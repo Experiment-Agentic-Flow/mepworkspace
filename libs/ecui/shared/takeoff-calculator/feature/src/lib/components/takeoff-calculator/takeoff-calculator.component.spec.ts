@@ -1,5 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
-import { ElementRef, QueryList, SimpleChange } from '@angular/core';
+import { ElementRef, QueryList, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -200,7 +200,8 @@ describe('TakeoffCalculatorComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useFactory: () => graphicalTakeoffApi },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub }
+        { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -424,11 +425,8 @@ describe('TakeoffCalculatorComponent', () => {
     });
   });
 
-  it('should get formulas for existing pass via getFormulaById', (done: DoneFn) => {
+  it('should get formulas for existing pass via getFormulaById', fakeAsync(() => {
     const formulaId = Formula.composeAutoFormulaId('ft');
-    const expectedFormula = new Formula();
-    expectedFormula.id = formulaId;
-    expectedFormula.unit = 'ft';
 
     const existingPass = new Pass(PassType.Add, 1);
     existingPass.formulaId = formulaId;
@@ -440,17 +438,397 @@ describe('TakeoffCalculatorComponent', () => {
     passTable.currentPassIndex = 0;
     component.passTable = passTable;
 
-    const getFormulaByIdSpy = spyOn(component, 'getFormulaById').and.returnValue(of(expectedFormula));
-
     const estimateItem = new EstimateItem('estimate-id', 'item-id');
     estimateItem.takeoffUnit = 'ft';
 
+    let result: Formula[];
     component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
-      expect(getFormulaByIdSpy).toHaveBeenCalledTimes(1);
-      expect(getFormulaByIdSpy).toHaveBeenCalledWith(formulaId);
-      expect(formulas).toEqual([expectedFormula]);
-      done();
+      result = formulas;
     });
+    tick();
+
+    expect(result.length).toBe(1);
+    expect(result[0]).toBeDefined();
+    expect(result[0].id).toBe(formulaId);
+    expect(result[0].unit).toBe('ft');
+  }));
+
+  describe('getFormulasFromRepository', () => {
+    it('should get formula for non-assembly estimate item with formulaId', fakeAsync(() => {
+      const formula = new Formula();
+      formula.id = 'formula-123';
+      formula.name = 'Test Formula';
+      formula.unit = 'ft';
+
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
+
+      const estimateItem = new EstimateItem('estimate-id', 'item-id');
+      estimateItem.formulaId = 'formula-123';
+      estimateItem.takeoffUnit = 'ft';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(formula);
+    }));
+
+    it('should get formula for non-assembly estimate item without formulaId (auto formula)', fakeAsync(() => {
+      const estimateItem = new EstimateItem('estimate-id', 'item-id');
+      estimateItem.takeoffUnit = 'ft';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBeDefined();
+      expect(Formula.isAutoFormulaId(result[0].id)).toBe(true);
+    }));
+
+    it('should get formulas for assembly header with child items', fakeAsync(() => {
+      const headerFormula = new Formula();
+      headerFormula.id = 'header-formula-id';
+      headerFormula.name = 'Header Formula';
+
+      const memberFormula = new Formula();
+      memberFormula.id = 'member-formula-id';
+      memberFormula.name = 'Member Formula';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').and.returnValue(of(headerFormula));
+      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValue(of(memberFormula));
+
+      const estimateItem = new EstimateItem('estimate-id', 'header-id');
+      estimateItem.isAssemblyHeader = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+
+      const childItem = new EstimateItem('estimate-id', 'member-id');
+      childItem.isAssemblyMember = true;
+      childItem.assemblyHeaderId = 'header-id';
+      childItem.assemblyMemberId = 'member-id';
+
+      estimateItem.childItems = [childItem];
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(2);
+      expect(result[0]).toBe(headerFormula);
+      expect(result[1]).toBe(memberFormula);
+    }));
+
+    it('should get formula for assembly member', fakeAsync(() => {
+      const memberFormula = new Formula();
+      memberFormula.id = 'member-formula-id';
+      memberFormula.name = 'Member Formula';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValue(of(memberFormula));
+
+      const estimateItem = new EstimateItem('estimate-id', 'member-id');
+      estimateItem.isAssemblyMember = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+      estimateItem.assemblyMemberId = 'member-id';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(memberFormula);
+    }));
+
+    it('should use selected formula when useSelectedFormula is true', fakeAsync(() => {
+      const selectedFormula = new Formula();
+      selectedFormula.id = 'selected-formula-id';
+      selectedFormula.name = 'Selected Formula';
+
+      component.useSelectedFormula = true;
+      component.formula = selectedFormula;
+
+      const estimateItem = new EstimateItem('estimate-id', 'item-id');
+      estimateItem.takeoffUnit = 'ft';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(selectedFormula);
+    }));
+
+    it('should get formula by id when editing existing pass with formulaId', fakeAsync(() => {
+      const formula = new Formula();
+      formula.id = 'existing-formula-id';
+      formula.name = 'Existing Formula';
+
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
+
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = 'existing-formula-id';
+      existingPass.result.unit = 'ft';
+      const newPass = new Pass(PassType.New, 2);
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass, newPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'item-id');
+      estimateItem.takeoffUnit = 'ft';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(formula);
+    }));
+
+    it('should create auto formula when editing existing pass without formulaId', fakeAsync(() => {
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = '';
+      existingPass.result.unit = 'sqft';
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'item-id');
+      estimateItem.takeoffUnit = 'sqft';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBeDefined();
+      expect(Formula.isAutoFormulaId(result[0].id)).toBe(true);
+      expect(result[0].unit).toBe('sqft');
+    }));
+
+    it('should get assembly member formula when editing existing pass for assembly member', fakeAsync(() => {
+      const memberFormula = new Formula();
+      memberFormula.id = 'member-formula-id';
+      memberFormula.name = 'Member Formula';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValue(of(memberFormula));
+
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = '';
+      existingPass.result.unit = 'ft';
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'member-id');
+      estimateItem.isAssemblyMember = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+      estimateItem.assemblyMemberId = 'member-id';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(memberFormula);
+      expect(assemblyFormulaRepo.getAssemblyMemberFormulaById).toHaveBeenCalledWith('header-id', 'member-id');
+    }));
+
+    it('should get assembly header formula when editing existing pass for assembly header', fakeAsync(() => {
+      const headerFormula = new Formula();
+      headerFormula.id = 'header-formula-id';
+      headerFormula.name = 'Header Formula';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').and.returnValue(of(headerFormula));
+
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = '';
+      existingPass.result.unit = 'ft';
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'header-id');
+      estimateItem.isAssemblyHeader = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+      estimateItem.childItems = [];
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(headerFormula);
+      expect(assemblyFormulaRepo.getAssemblyFormulaById).toHaveBeenCalledWith('header-id');
+    }));
+
+    it('should get multiple formulas for assembly header with multiple child items', fakeAsync(() => {
+      const headerFormula = new Formula();
+      headerFormula.id = 'header-formula-id';
+
+      const member1Formula = new Formula();
+      member1Formula.id = 'member1-formula-id';
+
+      const member2Formula = new Formula();
+      member2Formula.id = 'member2-formula-id';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').and.returnValue(of(headerFormula));
+      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValues(
+        of(member1Formula),
+        of(member2Formula)
+      );
+
+      const estimateItem = new EstimateItem('estimate-id', 'header-id');
+      estimateItem.isAssemblyHeader = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+
+      const childItem1 = new EstimateItem('estimate-id', 'member1-id');
+      childItem1.isAssemblyMember = true;
+      childItem1.assemblyHeaderId = 'header-id';
+      childItem1.assemblyMemberId = 'member1-id';
+
+      const childItem2 = new EstimateItem('estimate-id', 'member2-id');
+      childItem2.isAssemblyMember = true;
+      childItem2.assemblyHeaderId = 'header-id';
+      childItem2.assemblyMemberId = 'member2-id';
+
+      estimateItem.childItems = [childItem1, childItem2];
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(3);
+      expect(result[0]).toBe(headerFormula);
+      expect(result[1]).toBe(member1Formula);
+      expect(result[2]).toBe(member2Formula);
+    }));
+
+    it('should get assembly member formula when editing existing pass without formulaId for assembly member', fakeAsync(() => {
+      const memberFormula = new Formula();
+      memberFormula.id = 'member-formula-id';
+      memberFormula.name = 'Member Formula';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValue(of(memberFormula));
+
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = ''; // No formula ID
+      existingPass.result.unit = 'ft';
+      const newPass = new Pass(PassType.New, 2);
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass, newPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'member-id');
+      estimateItem.isAssemblyMember = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+      estimateItem.assemblyMemberId = 'member-id';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(memberFormula);
+      expect(assemblyFormulaRepo.getAssemblyMemberFormulaById).toHaveBeenCalledWith('header-id', 'member-id');
+    }));
+
+    it('should get assembly header formula when editing existing pass without formulaId for assembly header', fakeAsync(() => {
+      const headerFormula = new Formula();
+      headerFormula.id = 'header-formula-id';
+      headerFormula.name = 'Header Formula';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').and.returnValue(of(headerFormula));
+
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = ''; // No formula ID
+      existingPass.result.unit = 'ft';
+      const newPass = new Pass(PassType.New, 2);
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass, newPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'header-id');
+      estimateItem.isAssemblyHeader = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+      estimateItem.childItems = [];
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(headerFormula);
+      expect(assemblyFormulaRepo.getAssemblyFormulaById).toHaveBeenCalledWith('header-id');
+    }));
+
+    it('should create auto formula from pass result unit when editing existing pass without formulaId for non-assembly item', fakeAsync(() => {
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = ''; // No formula ID
+      existingPass.result.unit = 'sqft';
+      const newPass = new Pass(PassType.New, 2);
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass, newPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'item-id');
+      estimateItem.takeoffUnit = 'sqft';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+      tick();
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBeDefined();
+      expect(Formula.isAutoFormulaId(result[0].id)).toBe(true);
+      expect(result[0].unit).toBe('sqft');
+    }));
   });
 
   it('should showFormulaSelect', () => {
@@ -634,15 +1012,6 @@ describe('TakeoffCalculatorComponent', () => {
     component.takeoffCalculatorEstimateItem.formulaId = '1';
     spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error') as any);
     component.calculateQuantityResult([]);
-  });
-
-  it('catch error from getAssemblyFormulaById', () => {
-    const estItem = new EstimateItem('1', '0');
-    estItem.formulaId = '1';
-    spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
-    spyOn(component, 'createAutoFormulaFromEstItem').and.throwError('error');
-    component.setupTakeoffCalculatorOnEstimateItem(estItem);
-    expect(component.takeoffCalculatorEstimateItem).toBeDefined();
   });
 
   it('should set_estimateItem', () => {
@@ -2010,5 +2379,121 @@ describe('TakeoffCalculatorComponent', () => {
       expect(focusFirstVariableFieldIfNeededSpy).toHaveBeenCalled();
       expect(component['focusFirstVariable']).toBe(false); // Should remain false
     });
+  });
+
+  describe('setupTakeoffCalculatorOnEstimateItem', () => {
+    let estimateItem: EstimateItem;
+
+    beforeEach(() => {
+      estimateItem = new EstimateItem('12', '1');
+      estimateItem.takeoffUnit = 'ft';
+      
+      component.passTable = new PassTable();
+      const pass = new Pass(PassType.New, 1);
+      pass.result = new PassValue('', 'ft', 0);
+      component.passTable.passes.push(pass);
+      component.passTable.currentPassIndex = 0;
+    });
+
+    it('catch error from getAssemblyFormulaById', () => {
+      const estItem = new EstimateItem('1', '0');
+      estItem.formulaId = '1';
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
+      spyOn(component, 'createAutoFormulaFromEstItem').and.throwError('error');
+      component.setupTakeoffCalculatorOnEstimateItem(estItem);
+      expect(component.takeoffCalculatorEstimateItem).toBeDefined();
+    });
+
+    it('should set empty formulaId for assembly header in last pass', fakeAsync(() => {
+      // Arrange
+      estimateItem.isAssemblyHeader = true;
+      estimateItem.assemblyHeaderId = 'header123';
+      
+      const mockFormula = new Formula();
+      mockFormula.id = 'headerFormulaId';
+      mockFormula.name = 'Header Formula';
+      mockFormula.unit = 'ft';
+      mockFormula.variables = [];
+      
+      spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById').and.returnValue(of(mockFormula));
+      
+      // Act
+      component.setupTakeoffCalculatorOnEstimateItem(estimateItem);
+      tick();
+      
+      // Assert
+      const lastPass = component.passTable.passes.last();
+      expect(lastPass.formulaId).toBe(''); // Should be empty for assembly header
+    }));
+
+    it('should set empty formulaId for assembly member in last pass', fakeAsync(() => {
+      // Arrange
+      estimateItem.isAssemblyMember = true;
+      estimateItem.assemblyHeaderId = 'header123';
+      estimateItem.assemblyMemberId = 'member456';
+      
+      const mockFormula = new Formula();
+      mockFormula.id = 'memberFormulaId';
+      mockFormula.name = 'Member Formula';
+      mockFormula.unit = 'ft';
+      mockFormula.variables = [];
+      
+      spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyMemberFormulaById').and.returnValue(of(mockFormula));
+      
+      // Act
+      component.setupTakeoffCalculatorOnEstimateItem(estimateItem);
+      tick();
+      
+      // Assert
+      const lastPass = component.passTable.passes.last();
+      expect(lastPass.formulaId).toBe(''); // Should be empty for assembly member
+    }));
+
+    it('should set formulaId for regular item in last pass', fakeAsync(() => {
+      // Arrange
+      estimateItem.isAssemblyHeader = false;
+      estimateItem.isAssemblyMember = false;
+      estimateItem.formulaId = 'regularFormulaId';
+      
+      const mockFormula = new Formula();
+      mockFormula.id = 'regularFormulaId';
+      mockFormula.name = 'Regular Formula';
+      mockFormula.unit = 'ft';
+      mockFormula.variables = [];
+      
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(mockFormula));
+      
+      // Act
+      component.setupTakeoffCalculatorOnEstimateItem(estimateItem);
+      tick();
+      
+      // Assert
+      const lastPass = component.passTable.passes.last();
+      expect(lastPass.formulaId).toBe('regularFormulaId'); // Should be set for regular items
+    }));
+
+    it('should set auto formulaId for regular item without formulaId in last pass', fakeAsync(() => {
+      // Arrange
+      estimateItem.isAssemblyHeader = false;
+      estimateItem.isAssemblyMember = false;
+      estimateItem.formulaId = '';
+      
+      const autoFormulaId = Formula.composeAutoFormulaId('ft');
+      const mockFormula = new Formula();
+      mockFormula.id = autoFormulaId;
+      mockFormula.name = 'ft';
+      mockFormula.unit = 'ft';
+      mockFormula.variables = [];
+      
+      spyOn<any>(component, 'createAutoFormulaFromEstItem').and.returnValue(mockFormula);
+      
+      // Act
+      component.setupTakeoffCalculatorOnEstimateItem(estimateItem);
+      tick();
+      
+      // Assert
+      const lastPass = component.passTable.passes.last();
+      expect(lastPass.formulaId).toBe(autoFormulaId); // Should be set for regular items with auto formula
+    }));
   });
 });

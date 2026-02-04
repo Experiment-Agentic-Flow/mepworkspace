@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   EstimateAssembliesDataSourceBuilderService,
   EstimateAssembliesGridFacade,
   EstimateAssemblyValidationService,
 } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
@@ -21,8 +23,11 @@ import { By } from '@angular/platform-browser';
 describe('EstimateAssembliesGridComponent', () => {
   let estimateAssembliesDataSourceBuilderService = MockService(EstimateAssembliesDataSourceBuilderService);
   let estimateAssembliesGridFacade: EstimateAssembliesGridFacade;
+  let isAssemblyReplacedSignal: WritableSignal<boolean>;
 
   beforeEach(() => {
+    isAssemblyReplacedSignal = signal(false);
+
     const stateService = {
       userId$: EMPTY,
       get isDeleteTakeoffSuccessfully$() {
@@ -34,11 +39,15 @@ describe('EstimateAssembliesGridComponent', () => {
     };
 
     const coreTakeoffFacade = {
-      takeoffSaveSuccess$: new Subject(),
+      takeoffSaved$: new Subject(),
     };
 
     const estimateAssemblyValidationServiceStub = {
       estimateAssemblyExists: of(false),
+    };
+
+    const estimateTakeoffApiMock = {
+      isAssemblyReplaced: isAssemblyReplacedSignal.asReadonly()
     };
 
     estimateAssembliesGridFacade = MockService(EstimateAssembliesGridFacade);
@@ -66,6 +75,8 @@ describe('EstimateAssembliesGridComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: EstimateAssembliesDataSourceBuilderService, useValue: estimateAssembliesDataSourceBuilderService },
+        { provide: EstimateTakeoffApi, useValue: estimateTakeoffApiMock },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 
@@ -99,12 +110,12 @@ describe('EstimateAssembliesGridComponent', () => {
       expect(estimateAssembliesDataSourceBuilderService.getDataSourceConfiguration).toHaveBeenCalled();
     });
 
-    it('should refresh grid when the takeoffSaveSuccess$ emits a value', () => {
+    it('should refresh grid when the takeoffSaved$ emits a value', () => {
       const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
       jest.spyOn(estimateAssembliesDataSourceBuilderService, 'getDataSourceConfiguration');
       const facade = TestBed.inject(CoreTakeoffFacade);
-      let takeoffSaveSuccessSubject = new Subject<any>();
-      facade.takeoffSaveSuccess$ = takeoffSaveSuccessSubject.asObservable();
+      let takeoffSavedSubject = new Subject<any>();
+      facade.takeoffSaved$ = takeoffSavedSubject.asObservable();
 
       TestBed.inject(StateService);
       const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
@@ -115,7 +126,7 @@ describe('EstimateAssembliesGridComponent', () => {
       component.deselectRow = of(false);
       fixture.detectChanges();
 
-      takeoffSaveSuccessSubject.next({});
+      takeoffSavedSubject.next({});
 
       expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
@@ -702,4 +713,69 @@ describe('EstimateAssembliesGridComponent', () => {
       expect(noDataDiv.innerHTML).not.toContain('<mep-no-data-placeholder');
     });
   });
+
+  describe('Assembly Replaced Effect', () => {
+    it('should refresh grid when isAssemblyReplaced signal becomes true', () => {
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+        component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+
+      fixture.detectChanges();
+
+      // Signal is false initially, should not refresh
+      expect(refreshGridSpy).not.toHaveBeenCalled();
+
+      // Set signal to true
+      isAssemblyReplacedSignal.set(true);
+      fixture.detectChanges();
+
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not refresh grid when isAssemblyReplaced signal is false', () => {
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+
+      fixture.detectChanges();
+
+      // Signal remains false
+      isAssemblyReplacedSignal.set(false);
+      fixture.detectChanges();
+
+      expect(refreshGridSpy).not.toHaveBeenCalled();
+    });
+
+    it('should refresh grid each time isAssemblyReplaced changes to true', () => {
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = {} as DataSource;
+      component.deselectRow = of(false);
+       component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+
+      fixture.detectChanges();
+
+      // First replace
+      isAssemblyReplacedSignal.set(true);
+      fixture.detectChanges();
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
+
+      // Reset and replace again
+      isAssemblyReplacedSignal.set(false);
+      fixture.detectChanges();
+      isAssemblyReplacedSignal.set(true);
+      fixture.detectChanges();
+
+      expect(refreshGridSpy).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  
 });

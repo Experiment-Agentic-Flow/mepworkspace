@@ -11,7 +11,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageTypicalsComponent } from './manage-typicals.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -88,6 +88,7 @@ describe('ManageTypicalsComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: EstimateTakeoffApi, useFactory: () => estimateTakeoffApiStub },
         { provide: HcuiWbsApi, useFactory: () => wbsHcuiApiStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

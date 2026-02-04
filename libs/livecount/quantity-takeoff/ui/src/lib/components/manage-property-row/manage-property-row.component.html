@@ -2,11 +2,14 @@
   <p *ngIf="!isActiveList" class="filter-results-header">{{ t('filterResultsHeader') }}</p>
 
   <div class="manage-property-row-list">
-    <mep-multi-select-dropdown
-      *ngIf="!isActiveList"
-      [dataSource]="modelList"
-      (modelsSelectionApplied)="applyModelSelection($event)"
-    ></mep-multi-select-dropdown>
+    <div class="filter-dropdowns">
+      <mep-multi-select-dropdown #modelDropdown *ngIf="!isActiveList" [dataSource]="modelList" [filterCategory]="FilterCategoryType.Models"
+        (opened)="handleDropdownOpen(modelDropdown)" (filterSelectionApplied)="handleSelectionApplied($event)"></mep-multi-select-dropdown>
+      <mep-multi-select-dropdown #propertySetDropdown *ngIf="!isActiveList" [dataSource]="propertySetsList" [filterCategory]="FilterCategoryType.PropertySets"
+        (opened)="handleDropdownOpen(propertySetDropdown)" (filterSelectionApplied)="handleSelectionApplied($event)"></mep-multi-select-dropdown>
+      <mep-multi-select-dropdown #propertyTypeDropdown *ngIf="!isActiveList" [dataSource]="propertyTypesList" [filterCategory]="FilterCategoryType.PropertyTypes"
+        (opened)="handleDropdownOpen(propertyTypeDropdown)" (filterSelectionApplied)="handleSelectionApplied($event)"></mep-multi-select-dropdown>
+    </div>
     <dx-list
       [ngClass]="{ allowItemReordering: allowItemReordering }"
       [dataSource]="dataSource"
@@ -70,5 +73,6 @@
         </div>
       </div>
     </dx-list>
+    
   </div>
 </div>

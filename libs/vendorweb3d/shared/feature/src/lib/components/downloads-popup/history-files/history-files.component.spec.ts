@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HistoryFilesComponent } from './history-files.component';
 import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -6,13 +7,14 @@ import { of, Subject } from 'rxjs';
 import { DOWNLOAD_HISTORY_EMPTY_STATE, DOWNLOAD_HISTORY_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
-import { ChallengeService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ChallengeService, UserAccessLevelFacade, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Column, OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 
 describe('HistoryFilesComponent', () => {
   let component: HistoryFilesComponent;
   let fixture: ComponentFixture<HistoryFilesComponent>;
   let downloadFilesService: DownloadFilesService;
+  let userAccessLevelFacade: UserAccessLevelFacade;
 
   const mockDataGrid = {
     instance: {
@@ -28,6 +30,10 @@ describe('HistoryFilesComponent', () => {
 
   const downloadFilesFacadeMock = {
     downloadHistoryList$: of(DOWNLOAD_HISTORY_EMPTY_STATE),
+  };
+
+   const mockUserAccessLevelFacade = {
+    hasBasicAccess$: new Subject<boolean>(),
   };
 
   const rowClickEvent: RowClickEvent = {
@@ -51,7 +57,9 @@ describe('HistoryFilesComponent', () => {
       providers: [
         { provide: downloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeMock },
+        { provide: UserAccessLevelFacade, useValue: mockUserAccessLevelFacade },
         { provide: ChallengeService, useFactory: () => {} },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 
@@ -59,6 +67,7 @@ describe('HistoryFilesComponent', () => {
     component = fixture.componentInstance;
     component.files = DOWNLOAD_HISTORY_PAGINATED_OBJECT.items;
     downloadFilesService = TestBed.inject(DownloadFilesService);
+    userAccessLevelFacade = TestBed.inject(UserAccessLevelFacade);
     fixture.detectChanges();
   });
 
@@ -159,5 +168,11 @@ describe('HistoryFilesComponent', () => {
     component.clearProductFilesImageLoadStateMap(mockEvent);
 
     expect(Object.keys(component.productFilesImageLoadStateMap).length).toEqual(2);
+  });
+
+  describe('TID authentication without license', () => {
+    it('should expose hasBasicAccess$ observable from userAccessLevelFacade', () => {
+      expect(component.hasBasicAccess$).toBe(mockUserAccessLevelFacade.hasBasicAccess$);
+    });
   });
 });

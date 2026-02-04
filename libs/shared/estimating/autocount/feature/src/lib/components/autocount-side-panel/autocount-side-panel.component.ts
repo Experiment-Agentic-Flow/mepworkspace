@@ -7,6 +7,7 @@ import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/g
 import { TranslocoService } from '@jsverse/transloco';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { featureScopeName } from '../../transloco.scope';
+import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-autocount-side-panel',
@@ -25,21 +26,65 @@ export class AutoCountSidePanelComponent {
   patternDataUrls = [];
 
   readonly searches = this.autocountFacade.activeDrawingSearches;
+  readonly autocountAICategoryValues = Object.values(AutocountAICategory);
+  readonly autoCountIndexMap = new Map<string, number>(
+    this.autocountAICategoryValues.map((val, index) => [val, index])
+  );
+
+  // Category display order for side panel
+  private readonly categoryOrder = [
+    AutocountAICategory.OutletsAndReceptacles,
+    AutocountAICategory.SwitchesAndSensors,
+    ScheduleCategory.ScheduleLightingFixtures, // Lighting Fixtures
+    AutocountAICategory.LightingFixtures, // Emergency and Exit Sign Fixtures
+    AutocountAICategory.FireAlarm,
+    ScheduleCategory.Security,
+    AutocountAICategory.Communications,
+    AutocountAICategory.MotorsAndControls,
+    AutocountAICategory.MotorizedAndHVACEquipment,
+    AutocountAICategory.PowerDistributionEquipment,
+    ScheduleCategory.ConduitsAndRaceways,
+    ScheduleCategory.Pipes,
+    ScheduleCategory.PipeFittings,
+    ScheduleCategory.Ducts,
+    ScheduleCategory.DuctFittings,
+    ScheduleCategory.Valves,
+    ScheduleCategory.Dampers,
+    ScheduleCategory.TrapsAndDrains,
+    ScheduleCategory.ControlsAndSensors,
+    ScheduleCategory.PlumbingFixtures,
+    ScheduleCategory.TerminalUnits,
+    ScheduleCategory.FireProtectionSystems,
+    ScheduleCategory.MechanicalEquipment,
+    ScheduleCategory.TanksAndStorage,
+    ScheduleCategory.Insulation,
+    AutocountAICategory.OldAutomatedSearch,
+  ];
+
+  private readonly categoryOrderMap = new Map<string, number>(
+    this.categoryOrder.map((category, index) => [category, index])
+  );
 
   readonly automatedSearchResults = computed(() => {
-    return (
-      this.searches()
-        ?.filter((search) => Boolean(search.isAutomated))
-        .sort((a, b) => (a.name || '').localeCompare(b.name || '')) || []
-    )
+    const groups = (this.searches()?.filter((search) => Boolean(search.isAutomated)) || [])
       .reduce((groups, search) => {
-        const category = search.autoDetectionCategory || AutocountAICategory.OldAutomatedSearch;
+        let category = search.autoDetectionCategory || AutocountAICategory.OldAutomatedSearch;
+
+        // SwitchesAndSensors and OutletsAndReceptacles have different enum values between ScheduleCategory and AutocountAICategory
+        // Squash here for grouping purposes while maintaining compatibility with both enums
+        if (category === ScheduleCategory.SwitchesAndSensors) {
+          category = AutocountAICategory.SwitchesAndSensors;
+        }
+
+        if (category === ScheduleCategory.OutletsAndReceptacles) {
+          category = AutocountAICategory.OutletsAndReceptacles;
+        }
 
         let existingGroup = groups.find((group) => group.category === category);
         if (!existingGroup) {
           existingGroup = {
             category: category,
-            categoryLabel: this.translateAutoDetectionCategory(category),
+            categoryLabel: this.translateCategory(category),
             searches: [],
           };
           groups.push(existingGroup);
@@ -48,14 +93,14 @@ export class AutoCountSidePanelComponent {
         existingGroup.searches.push(search);
 
         return groups;
-      }, [] as SearchGroup[])
-      .sort((a, b) => {
-        const categoryOrder = Object.values(AutocountAICategory);
+      }, [] as SearchGroup[]);
 
-        const indexA = categoryOrder.indexOf(a.category);
-        const indexB = categoryOrder.indexOf(b.category);
-        return indexA - indexB;
-      });
+    // Sort groups by the defined category order
+    return groups.sort((a, b) => {
+      const orderA = this.categoryOrderMap.get(a.category) ?? Number.MAX_SAFE_INTEGER;
+      const orderB = this.categoryOrderMap.get(b.category) ?? Number.MAX_SAFE_INTEGER;
+      return orderA - orderB;
+    });
   });
 
   readonly customSearchResults = computed(() => {
@@ -164,7 +209,7 @@ export class AutoCountSidePanelComponent {
     this.currentlyEditingSearchId.set(isEditing ? searchId : undefined);
   }
 
-  private translateAutoDetectionCategory(category: AutocountAICategory): string {
+  private translateCategory(category: AutocountAICategory | ScheduleCategory): string {
     switch (category) {
       case AutocountAICategory.OutletsAndReceptacles:
         return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`);
@@ -184,14 +229,16 @@ export class AutoCountSidePanelComponent {
         return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.MotorsAndControls`);
       case AutocountAICategory.PowerDistributionEquipment:
         return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`);
-      default:
+      case AutocountAICategory.Undefined:
         return '';
     }
+
+    return this.translocoService.translate(`${featureScopeName}.scheduleCategories.${category}`);
   }
 }
 
 class SearchGroup {
-  category: AutocountAICategory;
+  category: AutocountAICategory | ScheduleCategory;
   categoryLabel: string;
   searches: SearchResult[];
 }

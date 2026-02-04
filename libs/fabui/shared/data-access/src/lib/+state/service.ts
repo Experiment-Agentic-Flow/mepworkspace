@@ -1,12 +1,12 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { environment } from 'apps/fabui/src/environments/environment';
+import { Injectable, inject } from '@angular/core';
 import { delay, map, Observable, of } from 'rxjs';
 import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
 import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
 import { DataAccessFacade } from './facade';
+import { API_SERVICE_BASE_URI } from '../../tokens';
 
 // *** IMPORTANT ***
 // Aggregate stats interface only used by the Sandbox projects-demo componentand and will be dropped in the future...
@@ -17,6 +17,9 @@ export interface ProjectAggregateStats {
 
 @Injectable({ providedIn: 'root' })
 export class DataAccessService {
+
+  private readonly API_SERVICE_BASE_URI = inject(API_SERVICE_BASE_URI);
+
   constructor(
     private dataAccessFacade: DataAccessFacade,
     private httpClient: HttpClient
@@ -30,15 +33,15 @@ export class DataAccessService {
   > {
     const params = new URLSearchParams();
     listNames.forEach((name) => params.append('list', name));
-    const url = `${environment.corsaURI}/picklists?${params.toString()}`;
+    const url = `${this.API_SERVICE_BASE_URI}/picklists?${params.toString()}`;
     return this.httpClient.get<any>(url).pipe(
       map((result) => {
-        const picklistTypes = result.picklistTypes;
+        const picklistTypes = result.picklists;
         const lists = picklistTypes.map((type: any) => ({
           listName: type.name,
           list: type.items.map((item: any) => ({
             key: item.value,
-            value: item.displayName,
+            value: item.label,
           })),
         }));
         return lists;
@@ -96,7 +99,7 @@ export class DataAccessService {
           sortOrder: 'asc',
         },
       };
-      return this.httpClient.post<any>(`${environment.corsaURI}/project/search`, searchParams).pipe(
+      return this.httpClient.post<any>(`${this.API_SERVICE_BASE_URI}/project/search`, searchParams).pipe(
         map((result) => {
           const pagination = result.pagination;
           return {
@@ -216,7 +219,7 @@ export class DataAccessService {
       // console.log('\nMockDataMode mode disabled - calling real create endpoint');
       // console.log('projectData =', projectData);
       // console.log('project =', validProject);
-      return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
+      return this.httpClient.post<Project>(`${this.API_SERVICE_BASE_URI}/project`, validProject);
     }
   }
 
@@ -229,7 +232,7 @@ export class DataAccessService {
     } else {
       // console.log('\nMockDataMode mode disabled - calling real delete endpoint');
       // console.log('project =', project);
-      return this.httpClient.delete<Project>(`${environment.corsaURI}/project/${project.id}`);
+      return this.httpClient.delete<Project>(`${this.API_SERVICE_BASE_URI}/project/${project.id}`);
     }
   }
 

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -56,7 +57,7 @@ describe('CustomItemGridComponent', () => {
     });
 
     const coreTakeoffFacade = {
-      takeoffSuccess$: EMPTY,
+      takeoffCreated$: EMPTY,
     };
 
     customItemGridFacade = MockService(CustomItemGridFacade);
@@ -84,6 +85,7 @@ describe('CustomItemGridComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: CustomItemDataSourceBuilderService, useValue: customItemDataSourceBuilderService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 
@@ -122,7 +124,7 @@ describe('CustomItemGridComponent', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
       jest.spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
       const facade = TestBed.inject(CoreTakeoffFacade);
-      facade.takeoffSuccess$ = new BehaviorSubject(undefined);
+      facade.takeoffCreated$ = new BehaviorSubject(undefined);
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);

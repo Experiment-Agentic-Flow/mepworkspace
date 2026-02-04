@@ -24,16 +24,19 @@
         </span>
       </div>
       
-      
-      @if (!aiSchedules() || aiSchedules().length === 0) {
+      <div class="spinner-container" [mepSpinner]="loadSchedulesInProgress" mepSpinnerSize="medium"></div>
+      @if (!loadedSchedules() || loadedSchedules().length === 0) {
         <div class="no-schedules-container">
           <div class="no-schedules">{{ t('runAIOnDrawings.noSchedules') }}</div>
         </div>
       } 
       @else {
-        <mep-ai-schedules-list
-          [aiSchedules]="aiSchedules()"
-        ></mep-ai-schedules-list>
+        <div class="schedules-list-container">
+          <mep-ai-schedules-list
+            [aiSchedules]="loadedSchedules()"
+            (checkedItemsChange)="onScheduleSelectionChanged($event)"
+          ></mep-ai-schedules-list>
+        </div>
       }
 
       <div class="scan-schedules-container" (click)="onScanSchedulesClicked()">

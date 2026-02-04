@@ -213,6 +213,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     return this.exportService.exportDrawings(drawingIds, options);
   }
 
+  exportDrawingsAsFiles(drawingIds: string[], options: ExportDrawingOptions): Promise<File[]> {
+    return this.exportService.exportDrawingsAsFiles(drawingIds, options);
+  }
+
   cancelSelectionRectangle(rectangleId: string): void {
     this.selectionRectangleService.cancelSelectionRectangle(rectangleId);
   }

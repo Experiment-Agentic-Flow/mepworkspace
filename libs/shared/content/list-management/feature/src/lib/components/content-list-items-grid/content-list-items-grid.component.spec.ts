@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -30,7 +30,7 @@ describe('ContentListItemsGridComponent', () => {
   let translationScope = `${featureScopeName}.contentListsGrid`;
   let fixture: ComponentFixture<ContentListItemsGridComponent>;
   let component: ContentListItemsGridComponent;
-  let localStorage: {getItem: jest.Mock; setItem: jest.Mock};
+  let localStorage: { getItem: jest.Mock; setItem: jest.Mock };
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -38,12 +38,12 @@ describe('ContentListItemsGridComponent', () => {
       getItem: jest.fn().mockImplementation(() => {
         return JSON.stringify('favorite-lists-content-search-grid-user-state-user_123');
       }),
-      setItem: jest.fn()
+      setItem: jest.fn(),
     };
 
-     Object.defineProperty(window, 'localStorage', {
+    Object.defineProperty(window, 'localStorage', {
       value: localStorage,
-      writable: true
+      writable: true,
     });
 
     const listItemResolverProvider = MockService(ListItemResolverProvider);
@@ -124,6 +124,7 @@ describe('ContentListItemsGridComponent', () => {
           provide: ContextFacade,
           useFactory: () => contextFacade,
         },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(ContentListItemsGridComponent, {
@@ -1433,7 +1434,7 @@ describe('ContentListItemsGridComponent', () => {
       expect(spy).toHaveBeenCalledWith('test-storage-key');
     });
 
-    it('should call local storage for saving grid state with specific key and empty selected row keys', () => { 
+    it('should call local storage for saving grid state with specific key and empty selected row keys', () => {
       const spy = jest.spyOn(localStorage, 'setItem');
       const gridState = { columns: [{ dataField: 'column1' }], selectedRowKeys: ['row1', 'row2'] };
       initializeComponent();
@@ -1450,23 +1451,102 @@ describe('ContentListItemsGridComponent', () => {
       const mockState = {
         columns: [{ dataField: 'column1' }],
         selectedRowKeys: ['row1'],
-        pageIndex: 2
+        pageIndex: 2,
       };
 
       localStorage.getItem.mockImplementation(() => {
         return JSON.stringify(mockState);
       });
-      
+
       initializeComponent();
 
       const customLoadFn = component.gridOptions.stateStoring.customLoad;
       const loadedState = customLoadFn() as any;
-      
+
       expect(localStorage.getItem).toHaveBeenCalledWith('test-storage-key');
       expect(loadedState).toBeDefined();
       expect(loadedState.columns).toBeDefined();
       expect(loadedState.selectedRowKeys).toBeDefined();
       expect(loadedState.pageIndex).toBeUndefined();
+    });
+  });
+
+  describe('onEditorPreparing handler', () => {
+    it('should remove leading spaces and trailing spaces in text box editors', () => {
+      initializeComponent();
+
+      const mockValueChangeHandler = jest.fn();
+      const editorArgs = {
+        parentType: 'dataRow',
+        editorName: 'dxTextBox',
+        editorOptions: {
+          onValueChanged: mockValueChangeHandler,
+        },
+      };
+
+      component.gridOptions.onEditorPreparing(editorArgs as any);
+
+      const valueChangedArgs = { value: '  test value  ' };
+      editorArgs.editorOptions.onValueChanged(valueChangedArgs);
+
+      expect(valueChangedArgs.value).toBe('test value');
+      expect(mockValueChangeHandler).toHaveBeenCalledWith(valueChangedArgs);
+    });
+
+    it('should not modify non-string values', () => {
+      initializeComponent();
+
+      const mockValueChangeHandler = jest.fn();
+      const editorArgs = {
+        parentType: 'dataRow',
+        editorName: 'dxTextBox',
+        editorOptions: {
+          onValueChanged: mockValueChangeHandler,
+        },
+      };
+
+      component.gridOptions.onEditorPreparing(editorArgs as any);
+
+      const valueChangedArgs = { value: 123 };
+      editorArgs.editorOptions.onValueChanged(valueChangedArgs);
+
+      expect(valueChangedArgs.value).toBe(123);
+    });
+
+    it('should not modify editors that are not text boxes', () => {
+      initializeComponent();
+
+      const mockValueChangeHandler = jest.fn();
+      const editorArgs = {
+        parentType: 'dataRow',
+        editorName: 'dxNumberBox',
+        editorOptions: {
+          onValueChanged: mockValueChangeHandler,
+        },
+      };
+
+      const originalOnValueChanged = editorArgs.editorOptions.onValueChanged;
+      component.gridOptions.onEditorPreparing(editorArgs as any);
+
+      expect(editorArgs.editorOptions.onValueChanged).toBe(originalOnValueChanged);
+    });
+
+    it('should not modify editors that are not in data rows', () => {
+      initializeComponent();
+
+      const mockValueChangeHandler = jest.fn();
+      const editorArgs = {
+        parentType: 'filterRow',
+        editorName: 'dxTextBox',
+        editorOptions: {
+          onValueChanged: mockValueChangeHandler,
+        },
+      };
+
+      const originalOnValueChanged = editorArgs.editorOptions.onValueChanged;
+      component.gridOptions.onEditorPreparing(editorArgs as any);
+
+      expect(editorArgs.editorOptions.onValueChanged).toBe(originalOnValueChanged);
     });
   });
 });

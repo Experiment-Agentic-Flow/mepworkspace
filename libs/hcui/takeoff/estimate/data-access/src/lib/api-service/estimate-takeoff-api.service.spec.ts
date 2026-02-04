@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { EstimateTakeoffApiService } from './estimate-takeoff-api.service';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { signal } from '@angular/core';
 
 describe('EstimateTakeoffApiService', () => {
   let estimateTakeoffFacade: EstimateTakeoffFacade;
@@ -19,6 +20,7 @@ describe('EstimateTakeoffApiService', () => {
         lineItemType: AnnotationGroupType.areaTakeoff,
       }),
       toggleTakeoff$: of({ toggleTakeoff: true }),
+      isAssemblyReplaced: signal(false)
     });
 
 
@@ -78,4 +80,9 @@ describe('EstimateTakeoffApiService', () => {
 
     expect(selectedItemsSignalService.deleteSelectedItems).toHaveBeenCalledWith(deleteItemIds);
   });
+
+   it('should set isAssemblyReplaced', () => {
+     const api = TestBed.inject(EstimateTakeoffApiService);
+     expect(api.isAssemblyReplaced).toBe(estimateTakeoffFacade.isAssemblyReplaced);
+   });
 });

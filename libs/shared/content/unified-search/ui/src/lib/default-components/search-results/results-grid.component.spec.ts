@@ -7,7 +7,7 @@ import { SearchInfographicComponent } from '../search-infographic/search-infogra
 import { MockComponent, MockService } from 'ng-mocks';
 import { createGridOptions, MEPGridComponent, MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
-import { Renderer2 } from '@angular/core';
+import { Renderer2, provideZoneChangeDetection } from '@angular/core';
 import { ResultsGridColumnFilterComponent } from '../result-grid-column-filter/result-grid-column-filter.component';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 
@@ -54,6 +54,7 @@ describe('ResultsGridComponent', () => {
         { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
         { provide: MEPGridHelperService, useValue: mepGridHelperService },
         { provide: Renderer2, useValue: renderer2 },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

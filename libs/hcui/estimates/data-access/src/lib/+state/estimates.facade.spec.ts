@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { DuplicateOptions, HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
@@ -191,13 +191,19 @@ describe('HcuiEstimatesFacade', () => {
     [true, false].forEach((value) =>
       it('should dispatch a setIsOnCopyEstimateWithTakeoff action', () => {
         const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
-
-        hcuiEstimatesFacade.setIsOnCopyEstimateWithTakeoff(value, 'estinameName');
+        const duplicateOptions = {
+          copyCloseout: true,
+          copyDrawings: true,
+          copyEstimateLineItems: false,
+          copyEstimateWbs: false,
+        } as DuplicateOptions;
+        hcuiEstimatesFacade.setIsOnCopyEstimateWithTakeoff(value, 'estinameName', duplicateOptions);
 
         expect(dispatchSpy).toHaveBeenCalledWith(
           HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({
             isOnCopyEstimateWithTakeoff: value,
             estimateName: 'estinameName',
+            duplicateOptions: duplicateOptions,
           })
         );
       })
@@ -334,15 +340,11 @@ describe('HcuiEstimatesFacade', () => {
 
       hcuiEstimatesFacade.isValidMCAATokenSuccess$.subscribe((emit) => emits.push(emit));
 
-      actions$.next(
-        HcuiEstimateActions.validateMCAATokenSuccess());
+      actions$.next(HcuiEstimateActions.validateMCAATokenSuccess());
 
-      expect(emits[0]).toEqual(
-        HcuiEstimateActions.validateMCAATokenSuccess()
-      );
+      expect(emits[0]).toEqual(HcuiEstimateActions.validateMCAATokenSuccess());
     });
   });
-
 
   describe('validateMCAAToken', () => {
     it('should dispatch a validateMCAAToken action', () => {
@@ -350,9 +352,7 @@ describe('HcuiEstimatesFacade', () => {
 
       hcuiEstimatesFacade.validateMCAAToken();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        HcuiEstimateActions.validateMCAAToken()
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(HcuiEstimateActions.validateMCAAToken());
     });
   });
 });

@@ -1,0 +1,34 @@
+{
+  "name": "shared-estimating-user-company-settings-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/user-company-settings/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:estimating", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/user-company-settings/data-access/**/*.ts",
+          "libs/shared/estimating/user-company-settings/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-user-company-settings-data-access"],
+      "options": {
+        "jestConfig": "libs/shared/estimating/user-company-settings/data-access/jest.config.ts",
+        "stylePreprocessorOptions": {
+          "includePaths": ["trimbleThemes"]
+        }
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@ import { CableParallelCablesUi } from '../cable-parallel-cables/cable-parallel-c
 import { CableSupportUi } from '../cable-support/cable-support.ui';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BooleanOptions, ElectableNumberWithOptions, NumberOptions, NumberWithOptions, SelectionOptions, SpacingOptions, SpacingOptionsMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { defNumberOptions } from '../../../test-setup';
 
 describe('CableGroupingComponent', () => {
@@ -127,7 +127,9 @@ describe('CableGroupingComponent', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         })],
-      providers: [{ provide: CableFacade, useValue: cableFacade }]
+      providers: [{ provide: CableFacade, useValue: cableFacade },
+        provideZoneChangeDetection()
+      ]
 
     }).compileComponents();
 

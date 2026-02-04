@@ -10,11 +10,37 @@
   &.no-footer {
     height: 100%;
   }
+  &.no-container-scroll {
+    height: 100%;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  // Disable scroll when sub-contractors is loaded (has its own internal scrolling)
+  &:has(mep-estimate-closeout-sub-contractors) {
+    height: 100%;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  // Disable scroll for final pricing page
+  &:has(mep-estimate-closeout-final-pricing) {
+    height: 100%;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
 }
 
 .closeout-wrapper {
   position: relative;
   margin: 0;
+
+  #estimateCloseout {
+    .col{
+      padding: 0;
+      height: 100%;
+    }
+  }
 }
 
 .footer-title {

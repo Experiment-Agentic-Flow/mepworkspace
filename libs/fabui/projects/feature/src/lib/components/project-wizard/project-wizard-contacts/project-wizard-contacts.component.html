@@ -1,0 +1,61 @@
+<form [formGroup]="form" class="wizard-step-form" novalidate *transloco="let t; read: 'projects.wizard.steps.contacts'">
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">{{ t('projectTeam') }}</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('foreman') }}</span>
+        <input type="text" formControlName="foreman" [placeholder]="t('foremanPlaceholder')" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('projectManager') }}</span>
+        <input type="text" formControlName="projectManager" [placeholder]="t('projectManagerPlaceholder')" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('constructionManager') }}</span>
+        <input type="text" formControlName="constructionManager" [placeholder]="t('constructionManagerPlaceholder')" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('superintendent') }}</span>
+        <input type="text" formControlName="superintendent" [placeholder]="t('superintendentPlaceholder')" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('fieldEngineer') }}</span>
+        <input type="text" formControlName="fieldEngineer" [placeholder]="t('fieldEngineerPlaceholder')" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('architect') }}</span>
+        <input type="text" formControlName="architect" [placeholder]="t('architectPlaceholder')" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('generalContractor') }}</span>
+        <input type="text" formControlName="generalContractor" [placeholder]="t('generalContractorPlaceholder')" />
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">{{ t('customerShippingContacts') }}</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('customerContact') }}</span>
+        <input type="text" formControlName="customerContactPerson" [placeholder]="t('customerContactPlaceholder')" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('customerEmail') }}</span>
+        <input type="email" formControlName="customerEmail" [placeholder]="t('customerEmailPlaceholder')" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('customerPhone') }}</span>
+        <input type="tel" formControlName="customerPhone" [placeholder]="t('customerPhonePlaceholder')" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('shippingContact') }}</span>
+        <input type="text" formControlName="shippingContactPerson" [placeholder]="t('shippingContactPlaceholder')" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('shippingPhone') }}</span>
+        <input type="tel" formControlName="shippingContactPhone" [placeholder]="t('shippingPhonePlaceholder')" />
+      </label>
+    </div>
+  </fieldset>
+</form>

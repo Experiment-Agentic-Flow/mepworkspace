@@ -1,14 +1,47 @@
+import { provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ProtectivedeviceOcpdComponent } from './protectivedevice-ocpd.component';
 import { ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
+import { of } from 'rxjs';
+import { ProtectivedeviceOcpdComponent } from './protectivedevice-ocpd.component';
+import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+
+jest.mock('../../../../../../../shared/platform/gainsight/util/src/lib/services/aptrinsic.service', () => ({
+    AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+jest.mock('../../../../../../../shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service', () => ({
+    TokenParserService: jest.fn().mockImplementation(() => ({}))
+}));
+jest.mock('../../../../../../../shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade', () => ({
+    MepAuthenticateFacade: jest.fn().mockImplementation(() => ({
+        authenticatedLogin: jest.fn()
+    }))
+}));
+jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-account', () => ({
+  GainsightAccount: jest.fn().mockImplementation(() => ({}))
+}));
+jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
+  GainsightUser: jest.fn().mockImplementation(() => ({}))
+}));
 
 describe('ProtectivedeviceOcpdComponent', () => {
   let component: ProtectivedeviceOcpdComponent;
+  let gainsightHelperService: jest.Mocked<GainsightHelperService>;
+  let uiConfigReaderService: jest.Mocked<UiConfigReaderService>;
 
   beforeEach(async () => {
+
+    gainsightHelperService = {
+      prepareGainsightWhenAccessModeExternal : jest.fn(),
+      identifyGainsightUser: jest.fn(),
+    } as unknown as jest.Mocked<GainsightHelperService>
+    uiConfigReaderService = {
+      getUiConfig : jest.fn(),
+      setClientConfiguration : jest.fn()
+    } as unknown as jest.Mocked<UiConfigReaderService>;
+    
     await TestBed.configureTestingModule({
       imports: [
         ProtectivedeviceOcpdComponent,
@@ -51,6 +84,9 @@ describe('ProtectivedeviceOcpdComponent', () => {
             },
           },
         },
+        provideZoneChangeDetection(),
+        { provide: GainsightHelperService, useValue: gainsightHelperService },
+        { provide: UiConfigReaderService, useValue: uiConfigReaderService },
       ],
     }).compileComponents();
 

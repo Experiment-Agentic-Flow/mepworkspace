@@ -1,0 +1,54 @@
+/* DEV EXTREME OVERRIDES*/
+
+@import 'trimbleThemes/libraries/devextreme-overrides/dxi-form-overrides.scss';
+@import 'trimbleThemes/libraries/devextreme-overrides/dxi-button-overrides.scss';
+@import 'trimbleThemes/libraries/devextreme-overrides/dxi-popup-overrides.scss';
+@import 'trimbleThemes/libraries/devextreme-overrides/dx-dialog-overrides.scss';
+
+.dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
+  border-radius: 0;
+
+  .dx-texteditor-container {
+    border-radius: 0;
+
+    > .dx-texteditor-input {
+      border-radius: 0;
+    }
+  }
+}
+
+.dx-pager {
+  padding: 0px !important;
+}
+
+.dx-datagrid-header-panel .dx-toolbar {
+  margin-bottom: 16px;
+}
+
+.dx-datagrid-headers .dx-header-row {
+  background-color: #E0E1E9;
+}
+
+.dx-datagrid-text-content {
+  background-color: #E0E1E9 !important;
+}
+
+.grid-column-header {
+  font-weight: 700 !important;
+  line-height: 20px;
+  color: #6A6E79;
+}
+
+.dx-datagrid.dx-gridbase-container div.dx-datagrid-headers,
+.dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+  border: none !important;
+}
+
+.dx-datagrid>.dx-datagrid-headers {
+  background-color: transparent;
+}
+
+.dx-datagrid-headers .dx-datagrid-content {
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+}

@@ -2,7 +2,7 @@
 
 .image-button {
   @include trimble-toolbar-icon-wrapper;
-  --fill: #{$col_gray_8};
+  --fill: #{$col_neutral_gray_8};
 
   &:disabled:hover {
     background: none !important;
@@ -31,8 +31,8 @@
 
 .image-button.btn-disabled {
   pointer-events: none;
-  color: $col_gray_2;
-  --fill: #{$col_gray_2};
+  color: $col_neutral_gray_2;
+  --fill: #{$col_neutral_gray_2};
 }
 
 .dropdown-button {
@@ -167,7 +167,7 @@
   margin: 0px;
 
   /* Primary Palette/Trimble Blue */
-  border: 1px solid $col_trimble_blue;
+  border: 1px solid $col_blue;
   border-radius: 2px;
 
   &:has(> .button-outline-secondary:not(.btn-disabled)):hover {
@@ -176,7 +176,7 @@
   }
 
   &:has(> .button-outline-secondary.btn-disabled) {
-    border-color: rgba($col_trimble_blue, 0.3);
+    border-color: rgba($col_blue, 0.3);
   }
 
   .button-outline-secondary {
@@ -188,7 +188,7 @@
     min-height: 16px;
 
     &:not(.btn-disabled) {
-      color: $col_trimble_blue;
+      color: $col_blue;
 
       &:active {
         color: $col_blue_dark;
@@ -200,8 +200,8 @@
     }
 
     &.btn-disabled {
-      color: rgba($col_trimble_blue, 0.3);
-      background-color: $col_white;
+      color: rgba($col_blue, 0.3);
+      background-color: $col_neutral_white;
     }
   }
 }

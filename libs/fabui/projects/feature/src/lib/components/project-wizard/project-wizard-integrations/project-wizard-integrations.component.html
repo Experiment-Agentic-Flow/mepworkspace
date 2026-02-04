@@ -1,0 +1,97 @@
+<form [formGroup]="form" class="wizard-step-form" novalidate *transloco="let t; read: 'projects.wizard.steps.integrations'">
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">{{ t('trimbleConnect') }}</legend>
+    <div class="wizard-step-form__grid">
+      <div class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('mode') }}</span>
+        <div
+          class="wizard-step-form__radio-group"
+          role="radiogroup"
+          [attr.aria-label]="t('trimbleConnectModeAriaLabel')"
+        >
+          @for (mode of trimbleConnectModes; track mode) {
+            <modus-wc-radio
+              [name]="'trimbleConnectMode'"
+              [label]="connectModeLabel(mode)"
+              [required]="true"
+              [value]="form.controls.trimbleConnectMode.value === mode"
+              (inputChange)="onTrimbleConnectModeChange(mode, $event)"
+            ></modus-wc-radio>
+          }
+        </div>
+      </div>
+      @if (form.controls.trimbleConnectMode.value === 'link') {
+        <div class="wizard-step-form__field">
+          <modus-wc-select
+            [name]="'trimbleConnectLinkedWorkspaceId'"
+            [label]="t('workspaceToLink')"
+            [required]="true"
+            [options]="trimbleConnectSelectOptions"
+            [value]="form.controls.trimbleConnectLinkedWorkspaceId.value ?? ''"
+            (inputChange)="onTrimbleConnectLinkedWorkspaceChange($event)"
+            (inputBlur)="form.controls.trimbleConnectLinkedWorkspaceId.markAsTouched()"
+          ></modus-wc-select>
+        </div>
+      }
+      <div class="wizard-step-form__checkbox">
+        <modus-wc-checkbox
+          [name]="'autoSyncAccess'"
+          [label]="autoSyncAccessLabel"
+          [value]="form.controls.autoSyncAccess.value"
+          (inputChange)="onAutoSyncAccessChange($event)"
+          (inputBlur)="form.controls.autoSyncAccess.markAsTouched()"
+        ></modus-wc-checkbox>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">{{ t('projectSight') }}</legend>
+    <div class="wizard-step-form__grid">
+      <div class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('mode') }}</span>
+        <div
+          class="wizard-step-form__radio-group"
+          role="radiogroup"
+          [attr.aria-label]="t('projectSightModeAriaLabel')"
+        >
+          @for (mode of projectSightModes; track mode) {
+            <modus-wc-radio
+              [name]="'projectSightMode'"
+              [label]="integrationModeLabel(mode)"
+              [required]="true"
+              [value]="form.controls.projectSightMode.value === mode"
+              (inputChange)="onProjectSightModeChange(mode, $event)"
+            ></modus-wc-radio>
+          }
+        </div>
+      </div>
+      @if (form.controls.projectSightMode.value === 'create') {
+        <div class="wizard-step-form__field">
+          <modus-wc-text-input
+            [name]="'projectSightPortfolio'"
+            [label]="projectSightPortfolioLabel"
+            [required]="true"
+            [value]="form.controls.projectSightPortfolio.value ?? ''"
+            [placeholder]="projectSightPortfolioPlaceholder"
+            (inputChange)="onProjectSightPortfolioChange($event)"
+            (inputBlur)="form.controls.projectSightPortfolio.markAsTouched()"
+          ></modus-wc-text-input>
+        </div>
+      }
+      @if (form.controls.projectSightMode.value === 'link') {
+        <div class="wizard-step-form__field">
+          <modus-wc-select
+            [name]="'projectSightLinkedProjectId'"
+            [label]="t('projectToLink')"
+            [required]="true"
+            [options]="projectSightSelectOptions"
+            [value]="form.controls.projectSightLinkedProjectId.value ?? ''"
+            (inputChange)="onProjectSightLinkedProjectChange($event)"
+            (inputBlur)="form.controls.projectSightLinkedProjectId.markAsTouched()"
+          ></modus-wc-select>
+        </div>
+      }
+    </div>
+  </fieldset>
+</form>

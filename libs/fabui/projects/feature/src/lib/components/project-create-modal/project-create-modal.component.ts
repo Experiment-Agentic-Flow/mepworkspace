@@ -4,7 +4,7 @@ import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import { ModalComponent } from '@hcworkspace/fabui/shared/feature';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import {
   ModusWcButton,
   ModusWcCheckbox,
@@ -12,6 +12,7 @@ import {
   ModusWcSelect,
   ModusWcTextInput,
 } from '@trimble-oss/moduswebcomponents-angular';
+import { featureScopeFactory } from '../../transloco.scope';
 
 interface SelectOption {
   value: string;
@@ -32,8 +33,15 @@ interface SelectOption {
     ModusWcDate,
     ModusWcDateFormatPipe,
   ],
+  providers: [
+    ModusWcDateFormatPipe,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [ModusWcDateFormatPipe],
   templateUrl: './project-create-modal.component.html',
   styleUrls: ['./project-create-modal.component.scss'],
 })
@@ -42,7 +50,9 @@ export class ProjectCreateModalComponent {
   showCreateModal: InputSignal<boolean> = input.required<boolean>();
   newProject: InputSignal<Partial<Project>> = input.required<Partial<Project>>();
   validationErrors: InputSignal<Record<string, string>> = input.required<Record<string, string>>();
-  datePickerFormat: InputSignal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'> = input.required();
+  datePickerFormat: InputSignal<
+    'mm-dd-yyyy' | 'mm/dd/yyyy' | 'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'
+  > = input.required();
   datePickerWeekStartDay: InputSignal<
     'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'
   > = input.required();

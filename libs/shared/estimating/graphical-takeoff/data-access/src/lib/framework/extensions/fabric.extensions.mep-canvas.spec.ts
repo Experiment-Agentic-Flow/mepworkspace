@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasRenderSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasRenderSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MepCanvas } from 'fabric/fabric-impl';

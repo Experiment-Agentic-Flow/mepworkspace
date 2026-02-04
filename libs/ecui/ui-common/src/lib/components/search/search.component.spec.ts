@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TestHelper } from '../../test-helper';
 import { SearchComponent } from './search.component';
@@ -11,6 +12,9 @@ describe(SearchComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [SearchComponent, FormsModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

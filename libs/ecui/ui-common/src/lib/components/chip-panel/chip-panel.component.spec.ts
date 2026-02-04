@@ -6,8 +6,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco'
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale'
 import { ChipComponent, ChipItem, InputChipConfig } from "../chip/chip.component"
 import { ChipPanelComponent } from "./chip-panel.component"
-import { EventEmitter, SimpleChange } from "@angular/core"
-import { UiCommonModule } from "../../ui-common.module"
+import { EventEmitter, SimpleChange, provideZoneChangeDetection } from '@angular/core';import { UiCommonModule } from "../../ui-common.module"
 import { ChipPanelService } from "./chip-panel-service"
 
 describe(ChipPanelComponent.name,
@@ -31,6 +30,9 @@ describe(ChipPanelComponent.name,
           UiCommonModule,
           TranslocoLocaleModule,
         ],
+        providers: [
+          provideZoneChangeDetection()
+        ]
               }).compileComponents();
     });
 

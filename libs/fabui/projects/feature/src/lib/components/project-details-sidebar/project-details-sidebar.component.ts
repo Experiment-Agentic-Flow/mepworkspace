@@ -1,15 +1,24 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Project } from '@hcworkspace/fabui/projects/models';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { LabelBadgeComponent, ProjectTagBadgeComponent } from '@hcworkspace/fabui/shared/feature';
 import { formatDateShortMonth, getProjectAddress } from '@hcworkspace/fabui/shared/util';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'fabui-project-details-sidebar',
   standalone: true,
-  imports: [CommonModule, LabelBadgeComponent, ProjectTagBadgeComponent],
+  imports: [CommonModule, LabelBadgeComponent, ProjectTagBadgeComponent, TranslocoModule],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   templateUrl: './project-details-sidebar.component.html',
   styleUrls: ['./project-details-sidebar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +44,8 @@ export class ProjectDetailsSidebarComponent {
 
   locationOptions: { value: string; label: string }[] = [];
 
+  private readonly translocoService = inject(TranslocoService);
+
   constructor(sharedFacade: DataAccessFacade) {
     sharedFacade.locationRegionPicklist$.pipe(takeUntilDestroyed()).subscribe((regions) => {
       this.locationOptions = [...regions.map((item) => ({ value: item.key, label: item.value }))];
@@ -54,10 +65,10 @@ export class ProjectDetailsSidebarComponent {
   }
 
   formatDate(date: string | Date): string {
-    return formatDateShortMonth(date);
+    return formatDateShortMonth(date, (key: string) => this.translocoService.translate(key));
   }
 
   getProjectAddress(): string {
-    return getProjectAddress(this.project());
+    return getProjectAddress(this.project(), (key: string) => this.translocoService.translate(key));
   }
 }

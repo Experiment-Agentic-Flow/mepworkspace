@@ -7,6 +7,7 @@ import { UploadsPartialState } from './uploads.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as UploadsActions from './uploads.actions';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
+import { DocumentTypeHeaderFilter } from '@hcworkspace/materials-gpt/feedme/model';
 
 describe('MaterialsGptUploadsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -129,5 +130,23 @@ describe('MaterialsGptUploadsFacade', () => {
   it('should dispatch resetUploadsGridSearch action', () => {
     facade.resetUploadsGridSearch();
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.resetUploadsGridSearch());
+  });
+
+  it('should dispatch downloadFile action', () => {
+    const fileId = 1;
+    const fileName = 'test.txt';
+    facade.downloadFile(fileId, fileName);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.downloadFile({ fileId, fileName }));
+  });
+
+  it('should dispatch previewFile action', () => {
+    const fileId = 1;
+    facade.previewFile(fileId);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.previewFile({ fileId }));
+  });
+
+  it('should dispatch clearPreviewFile action', () => {
+    facade.clearPreviewFile();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearPreviewFile());
   });
 });

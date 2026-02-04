@@ -1,4 +1,4 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
@@ -22,7 +22,9 @@ describe('IndustryToolbarComponent', () => {
         }),
       ],
       declarations: [IndustryToolbarComponent],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });

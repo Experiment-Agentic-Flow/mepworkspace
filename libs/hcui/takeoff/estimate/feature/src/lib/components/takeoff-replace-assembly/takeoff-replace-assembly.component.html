@@ -40,9 +40,15 @@
         <h2>{{ t('selectReplacement') }}</h2>
         <div class="selected-replacement-assembly-section">
           <mep-takeoff-selected-replacement-assembly-grid
-            [selectedReplacementAssembly]="selectedReplacementAssembly$ | async"
+            [selectedReplacementAssembly]="isTakeoffTypeMismatch() ? null : selectedReplacementAssembly()"
+            [originalAssemblyLengthAndCount]="originalAssemblyLengthAndCount"
           >
           </mep-takeoff-selected-replacement-assembly-grid>
+        </div>
+
+        <div class="takeoff-type-validation-message {{ !isTakeoffTypeMismatch() ? 'info' : 'error' }}">
+          <img [src]="warningIconPath()" alt="warning" />
+          <span>{{ t('takeoffTypeValidationMessage') }}</span>
         </div>
 
         <h2>{{ t('searchForReplacementTitle') }}</h2>
@@ -67,7 +73,12 @@
                 <mep-content-search [options]="contentSearchOptions" (searchReady)="onContentSearchReady($event)" />
               }
               @case (toolbarOptions.Favorites) {
-                <mep-content-search [options]="contentSearchOptions" (searchReady)="onContentSearchReady($event)" />
+                <mep-content-search
+                  class="favorites-search-grid"
+                  [options]="contentSearchOptions"
+                  (searchReady)="onContentSearchReady($event)"
+                >
+                </mep-content-search>
               }
               @case (toolbarOptions.EstimateAssemblies) {
                 <mep-estimate-assemblies-takeoff-grid
@@ -110,7 +121,7 @@
         id="btnReplaceAssembly"
         type="button"
         (click)="onReplaceAssembly()"
-        [disabled]="!(selectedReplacementAssembly$ | async)"
+        [disabled]="!canReplaceAssembly()"
       >
         {{ t('replaceButton') }}
       </button>

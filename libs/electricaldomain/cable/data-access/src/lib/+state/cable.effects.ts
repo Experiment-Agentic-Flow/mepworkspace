@@ -83,9 +83,11 @@ this.actions$.pipe(
           (response: ApplyResponse) => {
             const aptrinsicParams = {
               AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-              Activity: "Cable",
+              Activity: "Apply command has been called for cable",
               Level: "Item",
-              Id: action.cableId,
+              ProjectId: action.projectId,
+              ComponentId: action.cableId,
+              Type: "Cable"
             };
             this.aptrinsicService.aptrinsicTrack("ED_Cable_Changes_Applied", aptrinsicParams);
             return CableActions.applyCableChangesSuccess({applyResponse: response});

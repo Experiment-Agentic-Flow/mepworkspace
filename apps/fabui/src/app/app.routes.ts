@@ -135,10 +135,10 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'sandbox/projects',
+    path: 'projects/edit/wizard',
     loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/projects-demo/projects-demo-page.component').then(
-        (m) => m.ProjectsDemoPageComponent
+      import('libs/fabui/projects/feature/src/lib/components/project-wizard/project-wizard-page.component').then(
+        (m) => m.ProjectWizardPageComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
     data: {
@@ -153,10 +153,10 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'sandbox/projects/:slug',
+    path: '3Dviewer',
     loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/project-details/project-details.component').then(
-        (m) => m.ProjectDetailsComponent
+      import('libs/fabui/viewer-3d/feature/src/lib/components/viewer-3d/viewer-3d.component').then(
+        (m) => m.Viewer3DComponent
       ),
     canActivate: [canActivateWithValidAuthentication],
     data: {
@@ -170,22 +170,5 @@ export const appRoutes: Route[] = [
       menuType: menuType.home,
     },
   },
-  {
-    path: 'sandbox/settings',
-    loadComponent: () =>
-      import('libs/fabui/sandbox/feature/src/lib/components/settings/settings-page.component').then(
-        (m) => m.SettingsPageComponent
-      ),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
+  //...
 ];

@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testi
 import { SelectionRectangleService, StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MockDirective, MockService } from 'ng-mocks';
 import { SelectionRectangleButtonsComponent } from './selection-rectangle-buttons.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SelectionRectangleButtonItem } from '../../models/selection-rectangle-button-item';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -23,7 +23,8 @@ describe('SelectionRectangleButtonsComponent', () => {
           tl: { x: 200, y: 100 },
           bl: { x: 200, y: 300 },
           br: { x: 300, y: 300 }
-        }
+        },
+        itemId: 'item-id'
       },
     aiScheduleSuccess: false,
     noResultsFound: false,
@@ -52,7 +53,9 @@ describe('SelectionRectangleButtonsComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: SelectionRectangleService, useValue: selectionRectangleService }],
+      providers: [{ provide: SelectionRectangleService, useValue: selectionRectangleService },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 
@@ -214,7 +217,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       
       expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalledWith('test-id');
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.onCancel.emit).toHaveBeenCalled();
+      expect(component.onCancel.emit).toHaveBeenCalledWith('item-id');
     });
 
     it('should reset the Selection Rectangle Color and cancel loading on Cancel button click if loading is in progress', () => {
@@ -230,7 +233,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       
       expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE, 'test-id');
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.onCancel.emit).toHaveBeenCalled();
+      expect(component.onCancel.emit).toHaveBeenCalledWith('item-id');
       expect(component.isLoading).toBe(false);
     });
   });

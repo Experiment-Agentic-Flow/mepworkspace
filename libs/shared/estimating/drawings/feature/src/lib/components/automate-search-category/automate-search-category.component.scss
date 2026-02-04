@@ -75,3 +75,8 @@
 .no-schedules-container {
   padding: 4px 0 8px 0;
 }
+
+.schedules-list-container {
+  max-height: calc(100vh - 555px);
+  overflow-y: auto;
+}

@@ -9,6 +9,7 @@ import { UploadsService } from '../services/uploads/uploads.service';
 import { StateRestoreService } from '../services/state-restore/state-restore.service';
 import { from, Observable, of } from 'rxjs';
 import { CatalogSupplier, Paginated, UploadFile } from '@hcworkspace/materials-gpt/feedme/model';
+import { saveAs } from 'file-saver';
 
 const mockUploadsResponse = {
   items: [],
@@ -77,23 +78,25 @@ export class MaterialsGptUploadsEffects {
     this.actions$.pipe(
       ofType(UploadsActions.loadFileUploads),
       switchMap((action) => {
-        return this.uploadsService.getFileUploads(action.pageSize, action.pageNumber, action.sortBy, action.sortDirection, action.searchText).pipe(
-          map((response) => {
-            if (response.status === 204) {
-              return UploadsActions.loadFileUploadsSuccess({ uploads: mockUploadsResponse });
-            }
-            return UploadsActions.loadFileUploadsSuccess({
-              uploads: response.body,
-            });
-          }),
-          catchError((error) => {
-            return of(
-              UploadsActions.loadFileUploadsFailure({
-                errorMessage: error,
-              })
-            );
-          })
-        );
+        return this.uploadsService
+          .getFileUploads(action.pageSize, action.pageNumber, action.sortBy, action.sortDirection, action.searchText, action.documentTypes)
+          .pipe(
+            map((response) => {
+              if (response.status === 204) {
+                return UploadsActions.loadFileUploadsSuccess({ uploads: mockUploadsResponse });
+              }
+              return UploadsActions.loadFileUploadsSuccess({
+                uploads: response.body,
+              });
+            }),
+            catchError((error) => {
+              return of(
+                UploadsActions.loadFileUploadsFailure({
+                  errorMessage: error,
+                })
+              );
+            })
+          );
       })
     )
   );
@@ -126,6 +129,34 @@ export class MaterialsGptUploadsEffects {
         this.fetchCatalogSuppliersRecursively(action.pageSize, 1).pipe(
           mergeMap((catalogSuppliers) => of(UploadsActions.loadCatalogSuppliersSuccess({ catalogSuppliers }))),
           catchError((error) => of(UploadsActions.loadCatalogSuppliersFailure({ errorMessage: error.message })))
+        )
+      )
+    )
+  );
+
+  downloadFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.downloadFile),
+      switchMap((action) =>
+        this.uploadsService.getFileStream(action.fileId).pipe(
+          tap((fileBuffer: ArrayBuffer) => {
+            const blob = new Blob([fileBuffer], { type: 'text/csv;charset=utf-8' });
+            saveAs(blob, action.fileName);
+          }),
+          map(() => UploadsActions.downloadFileSuccess()),
+          catchError((error) => of(UploadsActions.downloadFileFailure({ errorMessage: error.message })))
+        )
+      )
+    )
+  );
+
+  previewFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.previewFile),
+      switchMap((action) =>
+        this.uploadsService.getFileStream(action.fileId).pipe(
+          map((fileBytes) => UploadsActions.previewFileSuccess({ fileBytes: fileBytes as ArrayBuffer })),
+          catchError((error) => of(UploadsActions.previewFileFailure({ errorMessage: error.message })))
         )
       )
     )

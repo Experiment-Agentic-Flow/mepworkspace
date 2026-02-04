@@ -183,6 +183,7 @@ export class AnnotationObjectInfo {
       case AnnotationGroupType.lengthTakeoff.toLowerCase():
       case AnnotationGroupType.manualCountTakeoff.toLowerCase():
       case AnnotationGroupType.autoCountTakeoff.toLowerCase():
+      case AnnotationGroupType.pathway.toLowerCase():
         return true;
       default:
         return false;

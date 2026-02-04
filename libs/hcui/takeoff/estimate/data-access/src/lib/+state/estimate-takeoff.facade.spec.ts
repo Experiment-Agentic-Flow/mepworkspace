@@ -308,6 +308,8 @@ describe('EstimateTakeoffFacade', () => {
       workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
       workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
       workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+      workBreakdown5: { value: 'WBS5', action: WbsUpdateAction.Set },
+      workBreakdown6: { value: 'WBS6', action: WbsUpdateAction.Set },
     };
 
     subject.updateEstimateLineItemsWbs(wbsUpdateRequest);
@@ -335,5 +337,61 @@ describe('EstimateTakeoffFacade', () => {
     storeMock.refreshState();
 
     expect(subject.isWbsUpdatedSuccessfully()).toBe(false);
+  });
+
+  it('replaceAssembly() should dispatch a replaceAssembly() action to replace the assembly', () => {
+    const estimateId: string = 'estimateId';
+    const assemblyToReplace: EstimateLineItem = {
+      estimateId: estimateId,
+      itemDescription: 'assemblyToReplace',
+    } as EstimateLineItem;
+    const selectedReplacementAssembly: EstimateLineItem = {
+      estimateId: estimateId,
+      itemDescription: 'selectedReplacementAssembly',
+    } as EstimateLineItem;
+    const isReplaceAllEnabled: boolean = true;
+
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.replaceAssembly(estimateId, assemblyToReplace, selectedReplacementAssembly, isReplaceAllEnabled);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.replaceAssembly({
+        estimateId,
+        assemblyToReplace,
+        selectedReplacementAssembly,
+        isReplaceAllEnabled,
+      })
+    );
+  });
+
+  it('isAssemblyReplaced should return when assembly is replaced', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsAssemblyReplaced, true);
+    storeMock.refreshState();
+
+    expect(subject.isAssemblyReplaced()).toBe(true);
+
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsAssemblyReplaced, false);
+    storeMock.refreshState();
+
+    expect(subject.isAssemblyReplaced()).toBe(false);
+  });
+
+  it('isAssemblyReplaced$ should return true if assembly has been replaced', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsAssemblyReplaced, true);
+
+    const emits = [];
+    subject.isAssemblyReplaced$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('isAssemblyReplaced$ should return false if assembly has not been replaced', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsAssemblyReplaced, false);
+
+    const emits = [];
+    subject.isAssemblyReplaced$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(false);
   });
 });

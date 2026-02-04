@@ -2,6 +2,7 @@ import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffState, estimatesTakeoffReducer, initialState } from './estimate-takeoff.reducer';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('EstimateTakeoff Reducer', () => {
   it('should set the selectedEstimateLineItem in state when setSelectedLineItem is executed', () => {
@@ -63,6 +64,18 @@ describe('EstimateTakeoff Reducer', () => {
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.isEstimateItemReplaced).toEqual(false);
+    });
+
+     it('should set isAssemblyReplaced to false ', () => {
+      const action = EstimateTakeoffActions.clearSelectedLineItem();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isAssemblyReplaced: true,
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.isAssemblyReplaced).toEqual(false);
     });
   });
 
@@ -338,70 +351,24 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('editAssemblySuccess', () => {
-    it('should clear the currently selected estimate line item and the line item to create', () => {
-      const action = EstimateTakeoffActions.editAssemblySuccess(<any>{});
-      const currentState: EstimateTakeoffState = {
-        ...initialState,
-        selectedEstimateLineItem: <any>{},
-        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
-        isEstimateItemCreated: false,
-        isLineItemDescriptionUniqueError: true,
-      };
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-      expect(updatedState.selectedEstimateLineItem).toBeUndefined();
-    });
-
-    it('should set the isEstimateItemCreated on true and isLineItemDescriptionUniqueError on false', () => {
+  describe('editTakeoffSuccess', () => {
+    it('should clear the currently selected estimate line item', () => {
       const item = <EstimateLineItem>{
-        id: 'test123',
+        id: '123456',
         itemDescription: 'description',
       };
-
       const currentState: EstimateTakeoffState = {
         ...initialState,
-        isEstimateItemCreated: false,
-        isLineItemDescriptionUniqueError: true,
+        selectedEstimateLineItem: item,
       };
 
-      const action = EstimateTakeoffActions.editAssemblySuccess({ assembly: item });
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-      expect(result).toBeDefined();
-      expect(result.isEstimateItemCreated).toBe(true);
-      expect(result.isLineItemDescriptionUniqueError).toBe(false);
-    });
-
-    it('should clear the selected line item available sizes', () => {
-      const action = EstimateTakeoffActions.saveLineItemsSuccess(<any>{});
-      const currentState: EstimateTakeoffState = {
-        ...initialState,
-        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
-      };
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-      expect(updatedState.availableLineItemSizes).toEqual([]);
-    });
-
-    it('should clear the currently selected estimate line item and the line item to create', () => {
-      const action = EstimateTakeoffActions.editAssemblySuccess(<any>{});
-      const currentState: EstimateTakeoffState = {
-        ...initialState,
-        selectedEstimateLineItem: <any>{},
-        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
-        isEstimateItemCreated: false,
-        isLineItemDescriptionUniqueError: true,
-      };
-
+      const action = CoreTakeoffAction.takeoffEditSuccess({ id: item.id });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.selectedEstimateLineItem).toBeUndefined();
     });
 
-    it('should set the rowUpdated flag to true if the expanded row details exists in the auditTrailExpandedRowDetails array ', () => {
+    it('should mark the assembly as updated in the the expanded row details when it exists', () => {
       const item = <EstimateLineItem>{
         id: '123456',
         itemDescription: 'description',
@@ -421,7 +388,7 @@ describe('EstimateTakeoff Reducer', () => {
           },
         ],
       };
-      const action = EstimateTakeoffActions.editAssemblySuccess({ assembly: item });
+      const action = CoreTakeoffAction.takeoffEditSuccess({ id: item.id });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.auditTrailExpandedRowDetails).toEqual([
@@ -438,7 +405,7 @@ describe('EstimateTakeoff Reducer', () => {
       ]);
     });
 
-    it('should not set the rowUpdated flag to true if the expanded row details does not exist in the auditTrailExpandedRowDetails array ', () => {
+    it('should NOT mark the assembly as updated in the the expanded row details when it does not exist', () => {
       const item = <EstimateLineItem>{
         id: '13141516',
         itemDescription: 'description',
@@ -458,7 +425,7 @@ describe('EstimateTakeoff Reducer', () => {
           },
         ],
       };
-      const action = EstimateTakeoffActions.editAssemblySuccess({ assembly: item });
+      const action = CoreTakeoffAction.takeoffEditSuccess({ id: item.id });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.auditTrailExpandedRowDetails).toEqual([
@@ -856,6 +823,8 @@ describe('EstimateTakeoff Reducer', () => {
         workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
         workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
         workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+        workBreakdown5: { value: 'WBS5', action: WbsUpdateAction.Set },
+        workBreakdown6: { value: 'WBS6', action: WbsUpdateAction.Set },
       };
 
       const action = EstimateTakeoffActions.updateEstimateLineItemsWbs({ wbsUpdateRequest });
@@ -947,6 +916,40 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.isUpdatedWbsSuccessfully).toBe(false);
+    });
+  });
+
+  describe('replaceAssembly', () => {
+    it('should set isAssemblyReplaced to false', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isAssemblyReplaced: true,
+      };
+
+      const action = EstimateTakeoffActions.replaceAssembly({ estimateId: 'est123', assemblyToReplace: <EstimateLineItem>{}, selectedReplacementAssembly: <EstimateLineItem>{}, isReplaceAllEnabled: false } );
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isAssemblyReplaced).toBe(false);
+    });
+  });
+  
+  describe('replaceAssemblySuccess', () => {
+    it('should set isAssemblyReplaced to true and selectedEstimateLineItem to undefined', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isAssemblyReplaced: false,
+      };
+
+      const action = EstimateTakeoffActions.replaceAssemblySuccess({
+        newDescription: 'New Assembly Description',
+        takeoffIds: ['assembly-id-1']
+      });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isAssemblyReplaced).toBe(true);
+      expect(result.selectedEstimateLineItem).toBeUndefined();
     });
   });
 });

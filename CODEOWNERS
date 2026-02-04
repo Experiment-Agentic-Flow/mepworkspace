@@ -51,7 +51,7 @@ apps/quick-adds-assistant/                          @@SoftServe
 apps/materials-gpt/                                 @@SoftServe marius_golea@trimble.com
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
-apps/admin-assist-portal/                                  @@ConArtist
+apps/admin-assist-portal/                           @@ConArtist
 
 automation/                                         @@EstimationQAGroup
 automation/apps/liveCount-e2e/                      @@EstimationQAGroup @@PinkPanther
@@ -60,6 +60,7 @@ automation/shared/MEP.automation.graphicalTakeoff/  @@EstimationQAGroup @@PinkPa
 
 assets/estimation/                                  @@EstimationMepGroup
 
+libs/admin-assist-portal/                           @@ConArtist
 libs/analytics-portal/data-sharing/                 @@Analytics
 libs/ctui/                                          @@Beethoven
 libs/fabui/                                         @@Corsa
@@ -134,7 +135,7 @@ libs/shared/estimating/drawing-compare/             @@Phoenix
 libs/shared/estimating/drawings/                    @@PinkPanther
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther
 libs/shared/estimating/graphical-takeoff-main/      @@PinkPanther
-libs/shared/estimating/graphical-takeoff-settings/  @@PinkPanther
+libs/shared/estimating/user-company-settings/  @@PinkPanther
 libs/shared/estimating/graphical-takeoff/           @@PinkPanther @@Phoenix
 libs/shared/estimating/item-library/                @@Beethoven @@Willow
 libs/shared/estimating/measurements/                @@PinkPanther

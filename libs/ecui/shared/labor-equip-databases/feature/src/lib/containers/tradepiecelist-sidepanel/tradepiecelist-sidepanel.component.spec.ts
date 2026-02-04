@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { FormsModule } from "@angular/forms";
 import { RouterTestingModule } from "@angular/router/testing";
@@ -33,6 +34,9 @@ describe(TradePieceListSidePanelComponent.name, () => {
         CustomCheckBoxComponent, TextInputComponent,
         TradePieceListSidePanelComponent
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

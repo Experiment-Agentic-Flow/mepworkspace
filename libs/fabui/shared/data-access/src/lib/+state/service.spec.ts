@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { environment } from 'apps/fabui/src/environments/environment';
+import { API_SERVICE_BASE_URI } from '../../tokens';
 import { of, throwError } from 'rxjs';
 import { MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
@@ -11,8 +11,10 @@ describe('DataAccessService', () => {
   let service: DataAccessService;
   let httpClient: jest.Mocked<HttpClient>;
   let facade: jest.Mocked<DataAccessFacade>;
+  let apiBaseUri: string;
 
   beforeEach(() => {
+    apiBaseUri = 'http://api.test';
     const httpClientMock = {
       post: jest.fn(),
       get: jest.fn(),
@@ -30,6 +32,7 @@ describe('DataAccessService', () => {
         DataAccessService,
         { provide: HttpClient, useValue: httpClientMock },
         { provide: DataAccessFacade, useValue: facadeMock },
+        { provide: API_SERVICE_BASE_URI, useValue: apiBaseUri },
       ],
     });
 
@@ -59,19 +62,19 @@ describe('DataAccessService', () => {
   describe('getPicklists', () => {
     it('should construct correct URL with multiple list names', (done) => {
       const mockApiResponse = {
-        picklistTypes: [
+        picklists: [
           {
             name: 'status',
             items: [
-              { value: 'active', displayName: 'Active' },
-              { value: 'pending', displayName: 'Pending' },
+              { value: 'active', label: 'Active' },
+              { value: 'pending', label: 'Pending' },
             ],
           },
           {
             name: 'priority',
             items: [
-              { value: 'high', displayName: 'High' },
-              { value: 'low', displayName: 'Low' },
+              { value: 'high', label: 'High' },
+              { value: 'low', label: 'Low' },
             ],
           },
         ],
@@ -80,26 +83,26 @@ describe('DataAccessService', () => {
       httpClient.get.mockReturnValue(of(mockApiResponse));
 
       service.getPicklists(['status', 'priority']).subscribe((result) => {
-        expect(httpClient.get).toHaveBeenCalledWith(`${environment.corsaURI}/picklists?list=status&list=priority`);
+        expect(httpClient.get).toHaveBeenCalledWith(`${apiBaseUri}/picklists?list=status&list=priority`);
         done();
       });
     });
 
     it('should map API response to correct format', (done) => {
       const mockApiResponse = {
-        picklistTypes: [
+        picklists: [
           {
             name: 'status',
             items: [
-              { value: 'active', displayName: 'Active' },
-              { value: 'pending', displayName: 'Pending' },
+              { value: 'active', label: 'Active' },
+              { value: 'pending', label: 'Pending' },
             ],
           },
           {
             name: 'priority',
             items: [
-              { value: 'high', displayName: 'High' },
-              { value: 'low', displayName: 'Low' },
+              { value: 'high', label: 'High' },
+              { value: 'low', label: 'Low' },
             ],
           },
         ],
@@ -130,12 +133,12 @@ describe('DataAccessService', () => {
 
     it('should handle single list name', (done) => {
       const mockApiResponse = {
-        picklistTypes: [
+        picklists: [
           {
             name: 'materialType',
             items: [
-              { value: 'steel', displayName: 'Steel' },
-              { value: 'aluminum', displayName: 'Aluminum' },
+              { value: 'steel', label: 'Steel' },
+              { value: 'aluminum', label: 'Aluminum' },
             ],
           },
         ],
@@ -144,7 +147,7 @@ describe('DataAccessService', () => {
       httpClient.get.mockReturnValue(of(mockApiResponse));
 
       service.getPicklists(['materialType']).subscribe((result) => {
-        expect(httpClient.get).toHaveBeenCalledWith(`${environment.corsaURI}/picklists?list=materialType`);
+        expect(httpClient.get).toHaveBeenCalledWith(`${apiBaseUri}/picklists?list=materialType`);
         expect(result).toHaveLength(1);
         expect(result[0].listName).toBe('materialType');
         expect(result[0].list).toHaveLength(2);
@@ -154,13 +157,13 @@ describe('DataAccessService', () => {
 
     it('should handle empty list names array', (done) => {
       const mockApiResponse = {
-        picklistTypes: [],
+        picklists: [],
       };
 
       httpClient.get.mockReturnValue(of(mockApiResponse));
 
       service.getPicklists([]).subscribe((result) => {
-        expect(httpClient.get).toHaveBeenCalledWith(`${environment.corsaURI}/picklists?`);
+        expect(httpClient.get).toHaveBeenCalledWith(`${apiBaseUri}/picklists?`);
         expect(result).toEqual([]);
         done();
       });
@@ -174,7 +177,7 @@ describe('DataAccessService', () => {
         next: () => fail('Should have errored'),
         error: (err) => {
           expect(err).toEqual(error);
-          expect(httpClient.get).toHaveBeenCalledWith(`${environment.corsaURI}/picklists?list=status`);
+          expect(httpClient.get).toHaveBeenCalledWith(`${apiBaseUri}/picklists?list=status`);
           done();
         },
       });
@@ -216,7 +219,7 @@ describe('DataAccessService', () => {
       };
       service.getProjects().subscribe((result) => {
         expect(result.projects).toEqual(mockApiResponse.projects);
-        expect(httpClient.post).toHaveBeenCalledWith(`${environment.corsaURI}/project/search`, searchParams);
+        expect(httpClient.post).toHaveBeenCalledWith(`${apiBaseUri}/project/search`, searchParams);
         consoleSpy.mockRestore();
         done();
       });
@@ -388,7 +391,7 @@ describe('DataAccessService', () => {
         service.createProject(mockProjectData).subscribe((result) => {
           expect(result).toEqual(mockApiResponse);
           expect(httpClient.post).toHaveBeenCalledWith(
-            `${environment.corsaURI}/project`,
+            `${apiBaseUri}/project`,
             expect.objectContaining({
               name: mockProjectData.name,
               status: mockProjectData.status,
@@ -725,7 +728,7 @@ describe('DataAccessService', () => {
 
         service.deleteProject(mockProject).subscribe((result) => {
           expect(result).toEqual(mockApiResponse);
-          expect(httpClient.delete).toHaveBeenCalledWith(`${environment.corsaURI}/project/${mockProject.id}`);
+          expect(httpClient.delete).toHaveBeenCalledWith(`${apiBaseUri}/project/${mockProject.id}`);
           expect(httpClient.delete).toHaveBeenCalledTimes(1);
           consoleSpy.mockRestore();
           done();
@@ -744,7 +747,7 @@ describe('DataAccessService', () => {
 
           service.deleteProject(project).subscribe((result) => {
             expect(result).toEqual(project);
-            expect(httpClient.delete).toHaveBeenCalledWith(`${environment.corsaURI}/project/${project.id}`);
+            expect(httpClient.delete).toHaveBeenCalledWith(`${apiBaseUri}/project/${project.id}`);
 
             if (index === projects.length - 1) {
               done();
@@ -763,7 +766,7 @@ describe('DataAccessService', () => {
           next: () => fail('should have errored'),
           error: (error) => {
             expect(error).toBe(mockError);
-            expect(httpClient.delete).toHaveBeenCalledWith(`${environment.corsaURI}/project/${mockProject.id}`);
+            expect(httpClient.delete).toHaveBeenCalledWith(`${apiBaseUri}/project/${mockProject.id}`);
             done();
           },
         });
@@ -805,7 +808,7 @@ describe('DataAccessService', () => {
         httpClient.delete.mockReturnValue(of(projectWithSpecialId));
 
         service.deleteProject(projectWithSpecialId).subscribe(() => {
-          const expectedUrl = `${environment.corsaURI}/project/PROJ-XYZ-789`;
+          const expectedUrl = `${apiBaseUri}/project/PROJ-XYZ-789`;
           expect(httpClient.delete).toHaveBeenCalledWith(expectedUrl);
           done();
         });

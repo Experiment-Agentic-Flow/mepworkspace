@@ -7,6 +7,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  signal,
   Signal,
   ViewChild,
 } from '@angular/core';
@@ -47,7 +48,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   filter: FilterOptions;
   isReplaceTakeoffPanelOpen = false;
   isReplaceAssemblyDialogOpen = false;
-  isEditTakeoffPanelOpen = false;
+  isEditAssemblyTakeoffPanelOpen = signal(false);
   editItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
   assemblyToReplace: EstimateLineItem;
@@ -75,8 +76,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private authenticateApi: AuthenticateApi
   ) {
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.isEditTakeoffPanelOpen = false;
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe((result) => {
+      this.isEditAssemblyTakeoffPanelOpen.set(false);
+    });
+
+    this.coreTakeoffFacade.takeoffSaved$.pipe(takeUntilDestroyed()).subscribe((result) => {
+      this.reloadAuditTrail();
     });
   }
 
@@ -136,6 +141,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.isReplaceTakeoffPanelOpen = true;
   }
 
+  onReplaceItemPanelClosed() {
+    this.isReplaceTakeoffPanelOpen = false;
+    this.itemToReplace = null;
+  }
+
   onAuditTrailGridReplaceAssemblyClicked(assembly: EstimateLineItem) {
     this.assemblyToReplace = cloneDeep(assembly);
     this.isReplaceAssemblyDialogOpen = true;
@@ -156,7 +166,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   onAuditTrailGridEditRowClicked(item: EstimateLineItem) {
     this.editItem = cloneDeep(item);
-    this.isEditTakeoffPanelOpen = true;
+    this.isEditAssemblyTakeoffPanelOpen.set(true);
   }
 
   ngOnDestroy() {
@@ -183,5 +193,15 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   onWbsUpdateSuccess() {
     this.reloadAuditTrail();
     this.takeoffFacade.resetIsUpdatedWbsSuccessfully();
+  }
+
+  onReplacementSuccess() {
+    // Reload the grid to fetch the updated item data
+    this.reloadAuditTrail();
+    // Clear the itemToReplace reference to prevent stale data
+    this.itemToReplace = null;
+    this.assemblyToReplace = null;
+    // Clear grid selection to force fresh data on next replace
+    this.auditTrailGrid.clearRowSelection();
   }
 }

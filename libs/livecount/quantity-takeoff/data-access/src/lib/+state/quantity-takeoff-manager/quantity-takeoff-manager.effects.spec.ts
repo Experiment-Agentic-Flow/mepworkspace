@@ -14,7 +14,7 @@ import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, of, take, throwError } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
-import { QUANTITY_TAKEOFF_FEATURE_KEY } from './quantity-takeoff-manager.selectors';
+import { QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY } from './quantity-takeoff-manager.selectors';
 import * as QuantityTakeoffAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerEffects } from './quantity-takeoff-manager.effects';
 import { QuantityTakeoffManagerState } from './quantity-takeoff-manager.reducer';
@@ -52,6 +52,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
     estimatesApiMock = {
       selectedEstimateId: jest.fn().mockReturnValue('test-estimate-id'),
+      selectedEstimate$: of({ id: 'test-estimate-id' }),
     } as unknown as jest.Mocked<EstimatesApi>;
 
     opfsServiceMock = {
@@ -93,7 +94,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore({
           initialState: {
-            [QUANTITY_TAKEOFF_FEATURE_KEY]: featureState,
+            [QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY]: featureState,
           },
         }),
         { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceStub },
@@ -429,7 +430,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.removePropertyChangeset({ removePropertyChangesetRequest }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalResult({ isSuccess: true }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalSuccess());
     });
 
     it('should handle error when updating takeoff item fails', () => {
@@ -450,7 +451,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       effect.removePropertyChangeset$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.removePropertyChangeset({ removePropertyChangesetRequest }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalResult({ isSuccess: false }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setPropertyChangesetRemovalFailure({ error: 'Update failed' }));
     });
   });
 
@@ -888,7 +889,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     // Assert
     effects.addTakeoffEntries$.pipe(take(1)).subscribe(resultAction => {
       expect(resultAction).toEqual(
-        QuantityTakeoffAction.addTakeoffEntrySuccess({ result: false })
+        QuantityTakeoffAction.addTakeoffEntryFailure({ error: expect.any(Error) })
       );
       expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith({ itemsToUpsert: manualTakeoffEntries });
       done();
@@ -1269,6 +1270,44 @@ describe('QuantityTakeoffManagerEffects', () => {
           done();
         });
       });
+
+      it('should handle null values correctly in 3D model updates without stringifying to "null"', (done) => {
+        // Arrange
+        const itemToUpdate = {
+          id: '3d-item-3',
+          estimateId: 'est1',
+          origin: OriginType.model3D,
+          itemDescription: null,
+          parentId: null
+        } as ConnectFileItem;
+        const propertyName = 'itemDescription';
+        const action = QuantityTakeoffAction.updateTakeoffEntry({ 
+          itemToUpdate, 
+          propertyName, 
+          parentToUpdate: undefined 
+        });
+        
+        // Mock service calls
+        jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'updateEstimateItem').mockResolvedValue(true);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.updateTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(quantityTakeoffService.updateTakeoffItem).toHaveBeenCalledWith({
+            id: '3d-item-3',
+            estimateId: 'est1',
+            parentId: null,
+            changeset: {
+              fieldName: 'itemDescription',
+              value: null // null should remain null, not stringified to "null"
+            }
+          });
+          done();
+        });
+      });
     });
 
     describe('itemType Updates', () => {
@@ -1579,6 +1618,387 @@ describe('QuantityTakeoffManagerEffects', () => {
           itemsToUpsert: undefined
         });
         done();
+      });
+    });
+  });
+
+  describe('autoPublishTakeoffData$', () => {
+    let effects: QuantityTakeoffManagerEffects;
+    let quantityTakeoffService: QuantityTakeoffService;
+    let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
+    let estimatesApi: EstimatesApi;
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      effects = TestBed.inject(QuantityTakeoffManagerEffects);
+      quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+      quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      estimatesApi = TestBed.inject(EstimatesApi);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should auto-publish takeoff data after successful add entry and debounce', (done) => {
+      const estimateId = 'estimate-123';
+      const mockGridState = {
+        columns: [
+          { name: 'itemType' },
+          { name: 'quantity' },
+          { name: 'documentName' }, // Should be filtered out
+          { name: 'origin' }, // Should be filtered out
+        ]
+      };
+      const mockItems: ConnectFileItem[] = [{ id: '1', estimateId } as ConnectFileItem];
+
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(estimateId);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(quantityTakeoffQuery.getCurrentGridState, mockGridState);
+
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockItems));
+      jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+
+      effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+        expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId }));
+        expect(quantityTakeoffOPFSService.loadEstimateItems).toHaveBeenCalledWith(
+          ['id', 'jobModelId', 'estimateId', 'itemType', 'quantity'],
+          estimateId
+        );
+        expect(quantityTakeoffService.publishTakeoffData).toHaveBeenCalledWith(mockItems, estimateId);
+        done();
+      });
+
+      actions$.next(QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true }));
+      
+      // Advance timers past debounce period
+      jest.advanceTimersByTime(30000);
+    });
+
+    it('should handle publish failure and retry', (done) => {
+      const estimateId = 'estimate-456';
+      const mockGridState = { columns: [{ name: 'itemType' }] };
+      const mockItems: ConnectFileItem[] = [{ id: '2', estimateId } as ConnectFileItem];
+      const error = new Error('Publish failed');
+
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(estimateId);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(quantityTakeoffQuery.getCurrentGridState, mockGridState);
+
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockItems));
+      jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(throwError(() => error));
+
+      effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+        expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataFailure({ error, estimateId }));
+        // Verify retry was attempted (3 times)
+        expect(quantityTakeoffService.publishTakeoffData).toHaveBeenCalledTimes(4); // Initial + 3 retries
+        done();
+      });
+
+      actions$.next(QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true }));
+      
+      // Advance timers past debounce period
+      jest.advanceTimersByTime(30000);
+      // Advance timers for retry delays (1s + 2s + 3s = 6s total)
+      jest.advanceTimersByTime(6000);
+    });
+
+    it('should skip auto-publish when no estimate is selected', () => {
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(null);
+      const loadItemsSpy = jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems');
+      const publishSpy = jest.spyOn(quantityTakeoffService, 'publishTakeoffData');
+
+      actions$.next(QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true }));
+
+      // Advance timers - effect should be filtered out before debounce
+      jest.advanceTimersByTime(30000);
+
+      // Verify no service calls were made
+      expect(loadItemsSpy).not.toHaveBeenCalled();
+      expect(publishSpy).not.toHaveBeenCalled();
+    });
+
+    it('should include required columns even when grid state is empty', (done) => {
+      const estimateId = 'estimate-789';
+      const mockItems: ConnectFileItem[] = [{ id: '3', estimateId } as ConnectFileItem];
+
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(estimateId);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(quantityTakeoffQuery.getCurrentGridState, null);
+
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockItems));
+      jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+
+      effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+        expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId }));
+        // Should only have required columns when grid state is null
+        expect(quantityTakeoffOPFSService.loadEstimateItems).toHaveBeenCalledWith(
+          ['id', 'jobModelId', 'estimateId'],
+          estimateId
+        );
+        done();
+      });
+
+      actions$.next(QuantityTakeoffAction.takeoffEntryDeleteSuccess());
+      
+      // Advance timers past debounce period
+      jest.advanceTimersByTime(30000);
+    });
+
+    describe('Trigger Points', () => {
+      it('should trigger auto-publish on addTakeoffEntrySuccess', (done) => {
+        const estimateId = 'estimate-trigger-1';
+        const mockItems: ConnectFileItem[] = [{ id: 'item1', estimateId } as ConnectFileItem];
+
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(estimateId);
+        const store = TestBed.inject(MockStore);
+        store.overrideSelector(quantityTakeoffQuery.getCurrentGridState, { columns: [] });
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockItems));
+        jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+
+        effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+          expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId }));
+          expect(quantityTakeoffService.publishTakeoffData).toHaveBeenCalledWith(mockItems, estimateId);
+          done();
+        });
+
+        actions$.next(QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true }));
+        jest.advanceTimersByTime(30000);
+      });
+
+      it('should trigger auto-publish on updateTakeoffEntrySuccess', (done) => {
+        const estimateId = 'estimate-trigger-2';
+        const mockItems: ConnectFileItem[] = [{ id: 'item2', estimateId } as ConnectFileItem];
+
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(estimateId);
+        const store = TestBed.inject(MockStore);
+        store.overrideSelector(quantityTakeoffQuery.getCurrentGridState, { columns: [] });
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockItems));
+        jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+
+        effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+          expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId }));
+          done();
+        });
+
+        actions$.next(QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true }));
+        jest.advanceTimersByTime(30000);
+      });
+
+      it('should trigger auto-publish on takeoffEntryDeleteSuccess', (done) => {
+        const estimateId = 'estimate-trigger-3';
+        const mockItems: ConnectFileItem[] = [{ id: 'item3', estimateId } as ConnectFileItem];
+
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(estimateId);
+        const store = TestBed.inject(MockStore);
+        store.overrideSelector(quantityTakeoffQuery.getCurrentGridState, { columns: [] });
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockItems));
+        jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+
+        effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+          expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId }));
+          done();
+        });
+
+        actions$.next(QuantityTakeoffAction.takeoffEntryDeleteSuccess());
+        jest.advanceTimersByTime(30000);
+      });
+
+      it('should trigger auto-publish on processConnectModelsDataSuccess', (done) => {
+        const estimateId = 'estimate-trigger-4';
+        const mockItems: ConnectFileItem[] = [{ id: 'item4', estimateId } as ConnectFileItem];
+
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(estimateId);
+        const store = TestBed.inject(MockStore);
+        store.overrideSelector(quantityTakeoffQuery.getCurrentGridState, { columns: [] });
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockItems));
+        jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+
+        effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+          expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId }));
+          done();
+        });
+
+        actions$.next(QuantityTakeoffAction.processConnectModelsDataSuccess({ result: true }));
+        jest.advanceTimersByTime(30000);
+      });
+
+      it('should trigger auto-publish on setPropertyChangesetRemovalSuccess', (done) => {
+        const estimateId = 'estimate-trigger-5';
+        const mockItems: ConnectFileItem[] = [{ id: 'item5', estimateId } as ConnectFileItem];
+
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(estimateId);
+        const store = TestBed.inject(MockStore);
+        store.overrideSelector(quantityTakeoffQuery.getCurrentGridState, { columns: [] });
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockItems));
+        jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+
+        effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+          expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId }));
+          done();
+        });
+
+        actions$.next(QuantityTakeoffAction.setPropertyChangesetRemovalSuccess());
+        jest.advanceTimersByTime(30000);
+      });
+
+      it('should trigger auto-publish on setCurrentGridState', (done) => {
+        const estimateId = 'estimate-trigger-6';
+        const mockItems: ConnectFileItem[] = [{ id: 'item6', estimateId } as ConnectFileItem];
+
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue(estimateId);
+        const store = TestBed.inject(MockStore);
+        store.overrideSelector(quantityTakeoffQuery.getCurrentGridState, { columns: [{ name: 'itemType' }] });
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockItems));
+        jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+
+        effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+          expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId }));
+          done();
+        });
+
+        actions$.next(QuantityTakeoffAction.setCurrentGridState({ gridState: { columns: [{ name: 'itemType' }] } }));
+        jest.advanceTimersByTime(30000);
+      });
+    });
+
+    describe('Multi-Estimate Scenarios (groupBy + mergeMap)', () => {
+      it('should independently sync multiple estimates when switched within debounce period', (done) => {
+        const itemsA: ConnectFileItem[] = [{ id: 'itemA', estimateId: 'estimate-A' } as ConnectFileItem];
+        const itemsB: ConnectFileItem[] = [{ id: 'itemB', estimateId: 'estimate-B' } as ConnectFileItem];
+
+        const store = TestBed.inject(MockStore);
+        store.overrideSelector(quantityTakeoffQuery.getCurrentGridState, { columns: [] });
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems')
+          .mockImplementation((fields, estimateId) => {
+            if (estimateId === 'estimate-A') return of(itemsA);
+            if (estimateId === 'estimate-B') return of(itemsB);
+            return of([]);
+          });
+
+        const publishSpy = jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+        const estimateIdSpy = jest.spyOn(estimatesApi, 'selectedEstimateId');
+
+        const results: any[] = [];
+        effects.autoPublishTakeoffData$.subscribe((action) => {
+          results.push(action);
+          if (results.length === 2) {
+            // Both estimates should have synced independently
+            expect(results).toEqual([
+              QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId: 'estimate-A' }),
+              QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId: 'estimate-B' }),
+            ]);
+            expect(publishSpy).toHaveBeenCalledWith(itemsA, 'estimate-A');
+            expect(publishSpy).toHaveBeenCalledWith(itemsB, 'estimate-B');
+            done();
+          }
+        });
+
+        // Simulate editing estimate A at t=0s
+        estimateIdSpy.mockReturnValue('estimate-A');
+        actions$.next(QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true }));
+
+        // Simulate switching to estimate B at t=15s (within 30s debounce)
+        jest.advanceTimersByTime(15000);
+        estimateIdSpy.mockReturnValue('estimate-B');
+        actions$.next(QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true }));
+        
+        // Advance to t=30s (estimate A syncs)
+        jest.advanceTimersByTime(15000);
+        
+        // Advance to t=45s (estimate B syncs)
+        jest.advanceTimersByTime(15000);
+      });
+
+      it('should cancel outdated sync when same estimate receives new edits within debounce', (done) => {
+        const items: ConnectFileItem[] = [{ id: 'itemX', estimateId: 'estimate-X' } as ConnectFileItem];
+
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue('estimate-X');
+        const store = TestBed.inject(MockStore);
+        store.overrideSelector(quantityTakeoffQuery.getCurrentGridState, { columns: [] });
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(items));
+        const publishSpy = jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+
+        effects.autoPublishTakeoffData$.pipe(take(1)).subscribe((action) => {
+          expect(action).toEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId: 'estimate-X' }));
+          // Should only publish once (second edit should have reset debounce)
+          expect(publishSpy).toHaveBeenCalledTimes(1);
+          done();
+        });
+
+        // First edit at t=0s
+        actions$.next(QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true }));
+
+        // Second edit at t=20s (should reset debounce, canceling first sync)
+        jest.advanceTimersByTime(20000);
+        actions$.next(QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true }));
+        
+        // Advance final 30s for debounce to complete
+        jest.advanceTimersByTime(30000);
+      });
+
+      it('should handle concurrent syncs for different estimates without interference', (done) => {
+        const itemsA: ConnectFileItem[] = [{ id: 'A1', estimateId: 'estimate-concurrent-A' } as ConnectFileItem];
+        const itemsB: ConnectFileItem[] = [{ id: 'B1', estimateId: 'estimate-concurrent-B' } as ConnectFileItem];
+        const itemsC: ConnectFileItem[] = [{ id: 'C1', estimateId: 'estimate-concurrent-C' } as ConnectFileItem];
+
+        const store = TestBed.inject(MockStore);
+        store.overrideSelector(quantityTakeoffQuery.getCurrentGridState, { columns: [] });
+
+        jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems')
+          .mockImplementation((fields, estimateId) => {
+            if (estimateId === 'estimate-concurrent-A') return of(itemsA);
+            if (estimateId === 'estimate-concurrent-B') return of(itemsB);
+            if (estimateId === 'estimate-concurrent-C') return of(itemsC);
+            return of([]);
+          });
+
+        const publishSpy = jest.spyOn(quantityTakeoffService, 'publishTakeoffData').mockReturnValue(of(true));
+        const estimateIdSpy = jest.spyOn(estimatesApi, 'selectedEstimateId');
+
+        const results: any[] = [];
+        effects.autoPublishTakeoffData$.subscribe((action) => {
+          results.push(action);
+          if (results.length === 3) {
+            // All three estimates should have synced independently
+            expect(results).toContainEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId: 'estimate-concurrent-A' }));
+            expect(results).toContainEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId: 'estimate-concurrent-B' }));
+            expect(results).toContainEqual(QuantityTakeoffAction.autoPublishTakeoffDataSuccess({ estimateId: 'estimate-concurrent-C' }));
+            expect(publishSpy).toHaveBeenCalledTimes(3);
+            done();
+          }
+        });
+
+        // Edit estimate A at t=0s
+        estimateIdSpy.mockReturnValue('estimate-concurrent-A');
+        actions$.next(QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true }));
+
+        // Edit estimate B at t=10s
+        jest.advanceTimersByTime(10000);
+        estimateIdSpy.mockReturnValue('estimate-concurrent-B');
+        actions$.next(QuantityTakeoffAction.updateTakeoffEntrySuccess({ result: true }));
+
+        // Edit estimate C at t=20s
+        jest.advanceTimersByTime(10000);
+        estimateIdSpy.mockReturnValue('estimate-concurrent-C');
+        actions$.next(QuantityTakeoffAction.takeoffEntryDeleteSuccess());
+        
+        // Advance to t=30s (estimate A syncs)
+        jest.advanceTimersByTime(10000);
+        
+        // Advance to t=40s (estimate B syncs)
+        jest.advanceTimersByTime(10000);
+        
+        // Advance to t=50s (estimate C syncs)
+        jest.advanceTimersByTime(10000);
       });
     });
   });

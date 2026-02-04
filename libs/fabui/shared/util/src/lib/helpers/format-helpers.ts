@@ -1,6 +1,6 @@
 import { Project } from '@hcworkspace/fabui/projects/models';
 
-export function getProjectAddress(project: Project): string {
+export function getProjectAddress(project: Project, translateFn?: (key: string) => string): string {
   // Build address from shipping fields (excluding zip code and country)
   const parts: string[] = [];
 
@@ -13,16 +13,26 @@ export function getProjectAddress(project: Project): string {
     return parts.join(', ');
   }
 
-  return 'No location specified';
+  return translateFn ? translateFn('sharedComponents.common.noLocationSpecified') : 'No location specified';
+}
+
+// Returns 'mm/dd/yyyy' for en-US locale, otherwise 'dd/mm/yyyy'
+export function getDateFormatFromLocale() {
+  return navigator.language === 'en-US' ? 'mm/dd/yyyy' : 'dd/mm/yyyy';
 }
 
 // Format date using browser's locale settings
-export function formatDateShortMonth(date: string | Date | null | undefined): string {
+export function formatDateShortMonth(
+  date: string | Date | null | undefined,
+  translateFn?: (key: string) => string
+): string {
   return date
     ? new Intl.DateTimeFormat(navigator.language, {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
       }).format(new Date(date))
-    : 'N/A';
+    : translateFn
+      ? translateFn('sharedComponents.common.na')
+      : 'N/A';
 }
