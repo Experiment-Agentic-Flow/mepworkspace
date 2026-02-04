@@ -1,7 +1,7 @@
 import { discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { MultiWindowManager, CommunicationStatusChangedPayload, Message } from './multi-window-manager';
-import { Observable, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { TabInfo, TabManager, TabRole } from './tab-manager';
 
 class MockBroadcastChannel {
