@@ -776,6 +776,55 @@ describe('LinkedMeasurementsService', () => {
     expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(0);
   }));
 
+  it('should set failureReason when expected measurements have zero value', fakeAsync(() => {
+    // length pass value, measurement length = 0 triggers zero-value failure
+    const item = createEstimateItem('i1',
+      createPass('formula-1', 10, 'ft', [ 
+        new PassValue('L1', 'ft', 11, 'Length', 'drawing1', 'm1'), 
+        new PassValue('A1', 'sqft', 22, 'Area', 'drawing1', 'm1'),
+        new PassValue('C1', 'count', 33, 'Count', 'drawing1', 'm1'), // No updates, has value
+        new PassValue('C2', 'count', 44, 'Count', 'drawing1', 'm2')
+      ])
+    );
+    const measurements: Measurement[] = [ 
+      { id: 'm1', length: 0, area: 0, count: 33, isLinked: true } as Measurement, 
+      { id: 'm2', length: 1, area: 2, count: 0, isLinked: true } as Measurement 
+    ];
+    measurementsApiMock.getMeasurementsByEstimateId.and.returnValue(of(measurements));
+    formulaRepoMock.getById.withArgs('formula-1').and.returnValue(of({ id: 'formula-1', name: 'F1'} as unknown as Formula));
+
+    let result: UpdateFromOutOfSyncMeasurementsResult;
+    service.getUpdatedValuesFromOutOfSyncMeasurements(new Map([[item.id, item]])).subscribe(r => result = r);
+    tick();
+
+    const expectedResult: UpdateFromOutOfSyncMeasurementsResult = {
+      itemsWithOutOfSyncMeasurements: [
+        {
+          estimateItem: item,
+          passes: new Map<string, PassWithOutOfSyncMeasurements>([
+            ['1', 
+              {
+                updatedPassResult: null,
+                updatedPassValues: null,
+                outOfSyncPassValues: new Map<string, PassValueWithOutOfSyncMeasurement>([
+                  ['L1', { updatedMeasurementValue: null, failureReason: 'updateFromLinkedMeasurements.measurementUnitDoesntMatchPass Length' } as PassValueWithOutOfSyncMeasurement],
+                  ['A1', { updatedMeasurementValue: null, failureReason: 'updateFromLinkedMeasurements.measurementUnitDoesntMatchPass Area' } as PassValueWithOutOfSyncMeasurement],
+                  ['C2', { updatedMeasurementValue: null, failureReason: 'updateFromLinkedMeasurements.measurementUnitDoesntMatchPass Count' } as PassValueWithOutOfSyncMeasurement],
+                ]),
+                failureReason: 'updateFromLinkedMeasurements.measurementUnitDoesntMatchPass Length',
+              } as PassWithOutOfSyncMeasurements
+            ],
+          ]),
+        }
+      ]
+    };
+
+    checkResultMatchesExpected(expectedResult, result);
+
+    expect(formulaRepoMock.getById).not.toHaveBeenCalledWith('formula-1');
+    expect(formulaEngineManagerMock.evaluateFormula).toHaveBeenCalledTimes(0);
+  }));
+
   it('should set failureReason when formula repository getById errors', fakeAsync(() => {
     const item = createEstimateItem('i1',
       createPass('formula-err', 10, 'ft', [ new PassValue('L1', 'ft', 5, 'Length', 'drawing1', 'm1') ])
