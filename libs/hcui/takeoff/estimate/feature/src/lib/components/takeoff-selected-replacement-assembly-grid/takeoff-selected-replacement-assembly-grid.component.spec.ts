@@ -123,34 +123,71 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
   });
 
   describe('updateDataSource', () => {
-    it('should return early when selectedReplacementAssembly has no children', () => {
+    it('should reset to empty state when selectedReplacementAssembly has no children', () => {
       component.selectedReplacementAssembly = { id: '1', children: [] } as EstimateLineItem;
       component.originalAssemblyLengthAndCount = { length: 10, count: 5 };
+
+      const createDataSourceSpy = jest.spyOn(component as any, 'createDataSource');
 
       component.updateDataSource();
 
       expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+      expect(createDataSourceSpy).toHaveBeenCalledWith([{ id: null }]);
     });
 
-    it('should return early when originalAssemblyLengthAndCount is not provided', () => {
+    it('should reset to empty state when originalAssemblyLengthAndCount is not provided', () => {
       component.selectedReplacementAssembly = {
         id: '1',
         children: [{ id: 'child1' } as EstimateLineItem],
       } as EstimateLineItem;
       component.originalAssemblyLengthAndCount = null as any;
 
+      const createDataSourceSpy = jest.spyOn(component as any, 'createDataSource');
+
       component.updateDataSource();
 
       expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+      expect(createDataSourceSpy).toHaveBeenCalledWith([{ id: null }]);
     });
 
-    it('should return early when selectedReplacementAssembly is null', () => {
+    it('should reset to empty state when selectedReplacementAssembly is null', () => {
       component.selectedReplacementAssembly = null as any;
       component.originalAssemblyLengthAndCount = { length: 10, count: 5 };
 
+      const createDataSourceSpy = jest.spyOn(component as any, 'createDataSource');
+
       component.updateDataSource();
 
       expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+      expect(createDataSourceSpy).toHaveBeenCalledWith([{ id: null }]);
+    });
+
+    it('should refresh grid when resetting to empty state', () => {
+      component.selectedReplacementAssembly = null as any;
+      component.originalAssemblyLengthAndCount = { length: 10, count: 5 };
+
+      const mockGridInstance = { refresh: jest.fn() };
+      component.mepGrid = {
+        dxGrid: {
+          instance: mockGridInstance,
+        },
+      } as any;
+
+      component.updateDataSource();
+
+      expect(mockGridInstance.refresh).toHaveBeenCalled();
+    });
+
+    it('should reset to empty state when selectedReplacementAssembly has undefined children', () => {
+      component.selectedReplacementAssembly = { id: '1' } as EstimateLineItem;
+      component.originalAssemblyLengthAndCount = { length: 10, count: 5 };
+
+      const createDataSourceSpy = jest.spyOn(component as any, 'createDataSource');
+
+      component.updateDataSource();
+
+      expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+      expect(createDataSourceSpy).toHaveBeenCalledWith([{ id: null }]);
     });
 
     it('should map children and call API with correct parameters', () => {
