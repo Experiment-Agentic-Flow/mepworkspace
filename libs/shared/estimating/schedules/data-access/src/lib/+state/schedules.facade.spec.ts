@@ -277,6 +277,20 @@ describe('SchedulesFacade', () => {
     );
   });
 
+  it('onaiDesignationsKeyChanged should dispatch aiDesignationKeyChanged action', () => {
+    const subject = TestBed.inject(SchedulesFacade);
+
+    subject.aiDesignationsKeyChanged('schedule-1', 'designation-1', 'New Key');
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AiDesignationsActions.aiDesignationKeyChanged({
+        scheduleId: 'schedule-1',
+        designationId: 'designation-1',
+        newKey: 'New Key',
+      })
+    );
+  });
+
   it('onaiDesignationsDescriptionChanged should dispatch aiDesignationDescriptionChanged action', () => {
     const subject = TestBed.inject(SchedulesFacade);
 

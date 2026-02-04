@@ -6,6 +6,18 @@ import { TranslocoService } from '@jsverse/transloco';
 export class AiSchedulesPreviewGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
+  get designationKey() {
+    return createColumnOptions({
+      caption: this.translocoService.translate('schedules.scheduleReader.key'),
+      dataField: 'key',
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      allowEditing: true,
+      width: 'auto'
+    });
+  }
+  
   get designationDescription() {
     return createColumnOptions({
       caption: this.translocoService.translate('schedules.scheduleReader.description'),
@@ -14,6 +26,7 @@ export class AiSchedulesPreviewGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
+      width: '100%'
     });
   }
 }
