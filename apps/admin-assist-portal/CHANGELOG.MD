@@ -40,3 +40,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [2025.9.0] [12/10/2025]
 - Add HTML IDs to Admin Assist Login Page for Test Automation [CONHI-64755](https://jira.trimble.tools/browse/CONHI-64755)
 - Add HTML IDs to Admin Assist Welcome Page for Test Automation [CONHI-64749](https://jira.trimble.tools/browse/CONHI-64749)
+
+## [2025.10.0] [01/16/2026]
+- Replace Hero and Footer Images with SVGs – Admin Assist Welcome Page [CONHI-65479](https://jira.trimble.tools/browse/CONHI-65479)

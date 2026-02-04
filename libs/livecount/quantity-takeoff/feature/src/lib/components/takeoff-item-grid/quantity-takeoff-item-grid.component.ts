@@ -527,18 +527,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const store = dataSource.store();
 
     try {
-      this.beginCustomLoading();
       store.remove(takeoffItemId);
     } catch (error) {
       console.log('Failed to Delete Item', error);
       this.quantityTakeoffManagerFacade.resetIsTakeoffItemDeleted();
-      this.endCustomLoading();
     }
   }
 
   handleDeleteSuccess() {
     this.toastService.success(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful'));
-    this.endCustomLoading();
     this.resetGridRowSelectionData();
   }
 

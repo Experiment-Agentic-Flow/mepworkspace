@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -52,6 +52,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
       providers: [
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -14,7 +14,7 @@ import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-g
 import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
 import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
@@ -64,6 +64,7 @@ describe('VersionDrawingsLinkComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

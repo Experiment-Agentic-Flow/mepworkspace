@@ -2,7 +2,7 @@
 
 #rename-current-drawing-container {
   box-shadow: 0px 0px 4px rgb(54 53 69 / 40%);
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   padding: $spacing-02;
 
   #rename-drawing-form {
@@ -14,7 +14,7 @@
       font-weight: $font-weight-bold;
       line-height: 15px;
       font-size: $font-size-regular;
-      color: $col_trimble_gray;
+      color: $col_trimble_brand_neutral_gray;
       margin: 6px;
       text-align: left;
     }

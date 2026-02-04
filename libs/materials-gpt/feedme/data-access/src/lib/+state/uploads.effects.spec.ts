@@ -11,78 +11,13 @@ import { UploadsService } from '../services/uploads/uploads.service';
 import { HttpResponse } from '@angular/common/http';
 import { PaginatedFileUploads } from '@hcworkspace/quick-adds-assistant/uploads/model';
 import { CatalogSupplier, Paginated } from '@hcworkspace/materials-gpt/feedme/model';
+jest.mock('file-saver', () => ({
+  saveAs: jest.fn(),
+}));
+
+import * as FileSaver from 'file-saver';
 
 describe('UploadsEffects', () => {
-  describe('uploadFiles$', () => {
-    it('should dispatch uploadFilesComplete with all successes for multiple files', (done) => {
-      // Arrange
-      const files = [new File(['a'], 'a.txt'), new File(['b'], 'b.txt')];
-      jest.spyOn(uploadsService, 'uploadFiles').mockImplementation(() => of(new FormData()));
-
-      // Act
-      actions$.next(UploadsActions.uploadFiles({ files, documentType: 'Catalog' }));
-
-      // Assert
-      effects.uploadFiles$.subscribe((action) => {
-        expect(uploadsService.uploadFiles).toHaveBeenCalledTimes(2);
-        expect(action).toEqual(
-          UploadsActions.uploadFilesComplete({
-            results: [
-              { fileName: 'a.txt', success: true },
-              { fileName: 'b.txt', success: true },
-            ],
-          })
-        );
-        done();
-      });
-    });
-
-    it('should dispatch uploadFilesComplete with partial success/failure', (done) => {
-      // Arrange
-      const files = [new File(['a'], 'a.txt'), new File(['b'], 'b.txt')];
-      jest.spyOn(uploadsService, 'uploadFiles').mockImplementation((formData: FormData) => {
-        const fileName = formData.get('FileName');
-        return fileName === 'a.txt' ? of(new FormData()) : throwError(() => new Error('upload failed'));
-      });
-
-      // Act
-      actions$.next(UploadsActions.uploadFiles({ files, documentType: 'Catalog' }));
-
-      // Assert
-      effects.uploadFiles$.subscribe((action) => {
-        expect(uploadsService.uploadFiles).toHaveBeenCalledTimes(2);
-        expect(action).toEqual(
-          UploadsActions.uploadFilesComplete({
-            results: [
-              { fileName: 'a.txt', success: true },
-              { fileName: 'b.txt', success: false },
-            ],
-          })
-        );
-        done();
-      });
-    });
-
-    it('should dispatch uploadFilesComplete with all failures', (done) => {
-      const files = [new File(['a'], 'a.txt'), new File(['b'], 'b.txt')];
-      jest.spyOn(uploadsService, 'uploadFiles').mockImplementation(() => throwError(() => new Error('upload failed')));
-
-      actions$.next(UploadsActions.uploadFiles({ files, documentType: 'Catalog' }));
-
-      effects.uploadFiles$.subscribe((action) => {
-        expect(uploadsService.uploadFiles).toHaveBeenCalledTimes(2);
-        expect(action).toEqual(
-          UploadsActions.uploadFilesComplete({
-            results: [
-              { fileName: 'a.txt', success: false },
-              { fileName: 'b.txt', success: false },
-            ],
-          })
-        );
-        done();
-      });
-    });
-  });
   let actions$: ReplaySubject<any>;
   let effects: MaterialsGptUploadsEffects;
   let store: MockStore;
@@ -96,21 +31,6 @@ describe('UploadsEffects', () => {
         status: 'Failed',
         statusDetail: 'test',
         downloadUrl: 'test',
-      },
-    ],
-    itemCount: 15,
-    totalPages: 1,
-    totalItems: 15,
-    pageNumber: 1,
-    pageSize: 15,
-    loading: false,
-  };
-
-  const mockedCatalogSuppliersData = {
-    items: [
-      {
-        id: '1',
-        name: 'supplier1',
       },
     ],
     itemCount: 15,
@@ -136,6 +56,7 @@ describe('UploadsEffects', () => {
       uploadFiles: jest.fn().mockReturnValue(of({})),
       deleteFile: jest.fn().mockReturnValue(of({})),
       getCatalogSuppliers: jest.fn().mockReturnValue(of({})),
+      getFileStream: jest.fn().mockReturnValue(of({})),
     };
 
     TestBed.configureTestingModule({
@@ -206,11 +127,19 @@ describe('UploadsEffects', () => {
       let result: Action | null = null;
       effects.loadFileUploads$.subscribe((action) => (result = action));
       actions$.next(
-        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc', searchText: 'test' })
+        UploadsActions.loadFileUploads({
+          pageSize: 15,
+          pageNumber: 1,
+          sortBy: 'dateUploaded',
+          sortDirection: 'asc',
+          searchText: 'test',
+          documentTypes: 'PurchaseOrder',
+        })
       );
-      expect(uploadsService.getFileUploads).toHaveBeenCalledWith(15, 1, 'dateUploaded', 'asc', 'test');
+      expect(uploadsService.getFileUploads).toHaveBeenCalledWith(15, 1, 'dateUploaded', 'asc', 'test', 'PurchaseOrder');
       expect(result).toEqual(UploadsActions.loadFileUploadsSuccess({ uploads: mockedUploadsData }));
     });
+  
     it('should dispatch loadFileUploadsSuccess with mockUploadsResponse if response.status === 204', () => {
       const mockUploadsResponse = {
         items: [],
@@ -227,7 +156,13 @@ describe('UploadsEffects', () => {
       let result: Action | null = null;
       effects.loadFileUploads$.subscribe((action) => (result = action));
       actions$.next(
-        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc', searchText: undefined })
+        UploadsActions.loadFileUploads({
+          pageSize: 15,
+          pageNumber: 1,
+          sortBy: 'dateUploaded',
+          sortDirection: 'asc',
+          searchText: undefined,
+        })
       );
       expect(result).toEqual(UploadsActions.loadFileUploadsSuccess({ uploads: mockUploadsResponse }));
     });
@@ -237,7 +172,13 @@ describe('UploadsEffects', () => {
       let result: Action | null = null;
       effects.loadFileUploads$.subscribe((action) => (result = action));
       actions$.next(
-        UploadsActions.loadFileUploads({ pageSize: 15, pageNumber: 1, sortBy: 'dateUploaded', sortDirection: 'asc', searchText: undefined })
+        UploadsActions.loadFileUploads({
+          pageSize: 15,
+          pageNumber: 1,
+          sortBy: 'dateUploaded',
+          sortDirection: 'asc',
+          searchText: undefined,
+        })
       );
       expect(result).toEqual(UploadsActions.loadFileUploadsFailure({ errorMessage: error }));
     });
@@ -336,6 +277,7 @@ describe('UploadsEffects', () => {
       done();
     });
   });
+
   it('should NOT append CatalogSupplierId for non-Catalog type', (done) => {
     const files = [new File(['a'], 'a.txt')];
     const documentType = 'Invoice';
@@ -349,6 +291,154 @@ describe('UploadsEffects', () => {
       expect(uploadSpy).toHaveBeenCalled();
       expect(action).toEqual(UploadsActions.uploadFilesComplete({ results: [{ fileName: 'a.txt', success: true }] }));
       done();
+    });
+  });
+
+  describe('downloadFile$', () => {
+    it('should save CSV via file-saver and dispatch success', (done) => {
+      const fileId = 1 as any;
+      const fileName = 'export.csv';
+      const csvText = 'a,b\n1,2\n';
+
+      (uploadsService.getFileStream as jest.Mock).mockReturnValue(of(csvText));
+
+      effects.downloadFile$.subscribe((action) => {
+        expect(action).toEqual(UploadsActions.downloadFileSuccess());
+        expect(uploadsService.getFileStream).toHaveBeenCalledWith(fileId);
+
+        expect(FileSaver.saveAs).toHaveBeenCalledTimes(1);
+
+        const [blobArg, nameArg] = (FileSaver.saveAs as jest.Mock).mock.calls[0];
+        expect(blobArg).toBeInstanceOf(Blob);
+        expect((blobArg as Blob).type).toBe('text/csv;charset=utf-8');
+        expect(nameArg).toBe(fileName);
+
+        done();
+      });
+
+      actions$.next(UploadsActions.downloadFile({ fileId, fileName }));
+      actions$.complete();
+    });
+
+    it('should dispatch failure when service errors', (done) => {
+      const fileId = 1;
+      const fileName = 'export.csv';
+      const error = { message: 'error' };
+
+      jest.spyOn(uploadsService, 'getFileStream').mockReturnValue(throwError(() => error));
+
+      actions$.next(UploadsActions.downloadFile({ fileId, fileName }));
+
+      effects.downloadFile$.subscribe((action) => {
+        expect(action).toEqual(UploadsActions.downloadFileFailure({ errorMessage: error.message }));
+        expect(uploadsService.getFileStream).toHaveBeenCalledWith(fileId);
+        done();
+      });
+    });
+  });
+
+  describe('previewFile$', () => {
+    it('should dispatch success with ArrayBuffer when service returns bytes', (done) => {
+      const fileId = 1;
+      const buffer = new ArrayBuffer(8);
+
+      jest.spyOn(uploadsService, 'getFileStream').mockReturnValue(of(buffer));
+
+      actions$.next(UploadsActions.previewFile({ fileId }));
+
+      effects.previewFile$.subscribe((action) => {
+        expect(action).toEqual(UploadsActions.previewFileSuccess({ fileBytes: buffer }));
+        expect(uploadsService.getFileStream).toHaveBeenCalledWith(fileId);
+        done();
+      });
+    });
+
+    it('should dispatch failure when service errors', (done) => {
+      const error = { message: 'error' };
+
+      jest.spyOn(uploadsService, 'getFileStream').mockReturnValue(throwError(() => error));
+
+      effects.previewFile$.subscribe((action) => {
+        expect(action).toEqual(
+          UploadsActions.previewFileFailure({
+            errorMessage: error.message,
+          })
+        );
+        done();
+      });
+
+      actions$.next(UploadsActions.previewFile({ fileId: 1 }));
+    });
+  });
+
+  describe('uploadFiles$', () => {
+    it('should dispatch uploadFilesComplete with all successes for multiple files', (done) => {
+      // Arrange
+      const files = [new File(['a'], 'a.txt'), new File(['b'], 'b.txt')];
+      jest.spyOn(uploadsService, 'uploadFiles').mockImplementation(() => of(new FormData()));
+
+      // Act
+      actions$.next(UploadsActions.uploadFiles({ files, documentType: 'Catalog' }));
+
+      // Assert
+      effects.uploadFiles$.subscribe((action) => {
+        expect(uploadsService.uploadFiles).toHaveBeenCalledTimes(2);
+        expect(action).toEqual(
+          UploadsActions.uploadFilesComplete({
+            results: [
+              { fileName: 'a.txt', success: true },
+              { fileName: 'b.txt', success: true },
+            ],
+          })
+        );
+        done();
+      });
+    });
+
+    it('should dispatch uploadFilesComplete with partial success/failure', (done) => {
+      // Arrange
+      const files = [new File(['a'], 'a.txt'), new File(['b'], 'b.txt')];
+      jest.spyOn(uploadsService, 'uploadFiles').mockImplementation((formData: FormData) => {
+        const fileName = formData.get('FileName');
+        return fileName === 'a.txt' ? of(new FormData()) : throwError(() => new Error('upload failed'));
+      });
+
+      // Act
+      actions$.next(UploadsActions.uploadFiles({ files, documentType: 'Catalog' }));
+
+      // Assert
+      effects.uploadFiles$.subscribe((action) => {
+        expect(uploadsService.uploadFiles).toHaveBeenCalledTimes(2);
+        expect(action).toEqual(
+          UploadsActions.uploadFilesComplete({
+            results: [
+              { fileName: 'a.txt', success: true },
+              { fileName: 'b.txt', success: false },
+            ],
+          })
+        );
+        done();
+      });
+    });
+
+    it('should dispatch uploadFilesComplete with all failures', (done) => {
+      const files = [new File(['a'], 'a.txt'), new File(['b'], 'b.txt')];
+      jest.spyOn(uploadsService, 'uploadFiles').mockImplementation(() => throwError(() => new Error('upload failed')));
+
+      actions$.next(UploadsActions.uploadFiles({ files, documentType: 'Catalog' }));
+
+      effects.uploadFiles$.subscribe((action) => {
+        expect(uploadsService.uploadFiles).toHaveBeenCalledTimes(2);
+        expect(action).toEqual(
+          UploadsActions.uploadFilesComplete({
+            results: [
+              { fileName: 'a.txt', success: false },
+              { fileName: 'b.txt', success: false },
+            ],
+          })
+        );
+        done();
+      });
     });
   });
 });

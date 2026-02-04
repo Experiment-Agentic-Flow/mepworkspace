@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ManagePropertyButtonComponent } from './manage-property-button.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { By } from '@angular/platform-browser';
@@ -19,6 +20,9 @@ describe('ManagePropertyButtonComponent', () => {
           },
         }),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyButtonComponent);

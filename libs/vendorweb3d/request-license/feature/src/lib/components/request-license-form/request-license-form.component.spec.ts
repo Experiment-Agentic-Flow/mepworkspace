@@ -3,7 +3,7 @@ import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { RequestLicenseFormComponent } from './request-license-form.component';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Observable, of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { RequestLicenseService } from '../../services/request-license.service';
 import { Vendorweb3dRequestLicenseFacade } from '@hcworkspace/vendorweb3d/request-license/data-access';
 
@@ -45,6 +45,7 @@ describe('RequestLicenseFormComponent', () => {
         { provide: MepAuthenticateFacade, useValue: authFacadeMock },
         { provide: RequestLicenseService, useValue: requestLicenseServiceMock },
         { provide: Vendorweb3dRequestLicenseFacade, useValue: requestLicenseFacadeStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

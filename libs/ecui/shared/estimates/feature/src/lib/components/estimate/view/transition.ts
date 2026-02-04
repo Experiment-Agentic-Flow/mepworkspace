@@ -546,7 +546,8 @@ export class Transition {
 
             this.allTotalsPageRowItemFields = EstimateFieldsLoader.getTotalsPageRowItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageRowItems(), costTypes);
             this.allTotalsPageItemFields = EstimateFieldsLoader.getTotalsPageItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageItems());
-            this.allEstimateItemFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypes);
+            const estimateItemTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(estimate ? estimate.enableRateTables : false);
+            this.allEstimateItemFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, estimateItemTemplates, costTypes, wbsTypes);
             this.allWbsItemFields = EstimateFieldsLoader.getWbsItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsWbsItems());
             this.allEstimateFields = EstimateFieldsLoader.getEstimateFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimate());
             

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -49,6 +50,7 @@ describe('AnnotationDetailsStyleCreator', () => {
       providers: [
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

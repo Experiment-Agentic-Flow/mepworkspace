@@ -7,10 +7,10 @@
             </mat-toolbar>
         </div>
         <div class="common-contentarea" style="width:100%">
-            <mat-sidenav-container class="common-side-nav-container">
+            <mat-sidenav-container class="common-side-nav-container" autosize="true">
                 <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav" [disableClose]="true">
                     <mat-nav-list>
-                        <mat-list-item id="cableConnectionTab" 
+                        <mat-list-item id="cableConnectionTab"
                             routerLink="connection"
                             queryParamsHandling="merge"
                             class="common-nav-list-item"
@@ -18,15 +18,15 @@
                             >
                             <span [ngClass]="{'error':  hasConnectionValidationErrorsSignal()}">{{ t('cable.navigation.connection')}}</span>
                         </mat-list-item>
-                        <mat-list-item id="cableProtectionTab" 
-                            *uiconfig="'cable.navigation.protection'" 
+                        <mat-list-item id="cableProtectionTab"
+                            *uiconfig="'cable.navigation.protection'"
                             routerLink="protection"
                             queryParamsHandling="merge"
                             class="common-nav-list-item"
                             [routerLinkActive]="['is-active']">
                             {{ t('cable.navigation.protection')}}
                         </mat-list-item>
-                        <mat-list-item id="cableDetailsTab" 
+                        <mat-list-item id="cableDetailsTab"
                             routerLink="details"
                             queryParamsHandling="merge"
                             class="common-nav-list-item"
@@ -34,7 +34,7 @@
                             >
                             <span [ngClass]="{'error':  hasDetailsValidationErrorsSignal()}">{{ t('cable.navigation.details')}}</span>
                         </mat-list-item>
-                        <mat-list-item id="cableGroupingTab" 
+                        <mat-list-item id="cableGroupingTab"
                             routerLink="grouping"
                             queryParamsHandling="merge"
                             class="common-nav-list-item"
@@ -42,7 +42,7 @@
                             >
                             <span [ngClass]="{'error':  hasGroupingValidationErrorsSignal()}">{{ t('cable.navigation.grouping')}}</span>
                         </mat-list-item>
-                        <mat-list-item id="cableCpcTab" 
+                        <mat-list-item id="cableCpcTab"
                             routerLink="cpc"
                             queryParamsHandling="merge"
                             class="common-nav-list-item"

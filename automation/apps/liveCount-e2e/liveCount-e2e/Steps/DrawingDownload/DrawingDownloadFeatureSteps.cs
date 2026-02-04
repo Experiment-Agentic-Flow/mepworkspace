@@ -128,6 +128,8 @@ namespace liveCount_e2e.Steps.DrawingDownload
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickDownloadDrawingsButton();
+      _waitHelper.PowerNap("large");
+      _drawingsPage.ClickDownloadDrawingWithOptionsButton();
     }
 
     #endregion Scenario: Download Multiple Drawings from the Drawings Page

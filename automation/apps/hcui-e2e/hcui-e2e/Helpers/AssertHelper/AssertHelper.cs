@@ -170,7 +170,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       if (scrollFullscreenAndSplitWindows && necessaryToScrollRight)
       {
         _auditTrailPage.ClickScrollBar(index);
-        _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
+        _auditTrailPage.MoveScrollbarInAuditTrailToLeft(xyCoords);
       }
       if (assertionFailures.Any())
       {

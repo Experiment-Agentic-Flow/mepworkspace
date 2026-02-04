@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RequestStatusPopupGridComponent } from './request-status-popup-grid.component';
 import { DxDataGridComponent, DxDataGridModule, DxDateRangeBoxComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ValueChangedEvent } from 'devextreme/ui/date_range_box';
 
 describe('RequestStatusPopupGridComponent', () => {
@@ -23,6 +23,9 @@ describe('RequestStatusPopupGridComponent', () => {
       declarations: [RequestStatusPopupGridComponent],
       imports: [DxDataGridModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(RequestStatusPopupGridComponent);

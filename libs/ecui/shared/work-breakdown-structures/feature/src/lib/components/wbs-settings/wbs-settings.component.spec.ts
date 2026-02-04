@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { WbsSettingsComponent } from './wbs-settings.component';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
@@ -71,7 +72,8 @@ describe('WbsSettingsComponent', () => {
         { provide: Store },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         WbsLoadSaveServiceStub.provide(),
-        { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } }
+        { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

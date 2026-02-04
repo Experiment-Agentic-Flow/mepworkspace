@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -106,6 +106,7 @@ describe('AiSymbolRequestComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MepToastService, useValue: mepToastService },
         { provide: SymbolRequestService, useValue: symbolRequestService },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(AiSymbolRequestComponent, { set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] } })
@@ -168,44 +169,44 @@ describe('AiSymbolRequestComponent', () => {
 
         expect(component.categories()).toEqual([
           {
-            name: 'Communications',
-            label: 'autoCount.aiSymbolRequest.Communications',
+            name: 'Outlets and Receptacles',
+            label: 'autoCount.aiSymbolRequest.OutletsAndReceptacles',
           },
           {
-            name: 'Conduits and Raceways',
-            label: 'autoCount.aiSymbolRequest.ConduitsAndRaceways',
-          },
-          {
-            name: 'Fire Alarm',
-            label: 'autoCount.aiSymbolRequest.FireAlarm',
+            name: 'Switches and Sensors',
+            label: 'autoCount.aiSymbolRequest.SwitchesAndSensors',
           },
           {
             name: 'Lighting Fixtures',
             label: 'autoCount.aiSymbolRequest.LightingFixtures',
           },
           {
-            name: 'Motorized and HVAC Equipment',
-            label: 'autoCount.aiSymbolRequest.MotorizedAndHVACEquipment',
-          },
-          {
-            name: 'Motors and Controls',
-            label: 'autoCount.aiSymbolRequest.MotorsAndControls',
-          },
-          {
-            name: 'Outlets and Receptacles',
-            label: 'autoCount.aiSymbolRequest.OutletsAndReceptacles',
-          },
-          {
-            name: 'Power Distribution Equipment',
-            label: 'autoCount.aiSymbolRequest.PowerDistributionEquipment',
+            name: 'Fire Alarm',
+            label: 'autoCount.aiSymbolRequest.FireAlarm',
           },
           {
             name: 'Security',
             label: 'autoCount.aiSymbolRequest.Security',
           },
           {
-            name: 'Switches and Sensors',
-            label: 'autoCount.aiSymbolRequest.SwitchesAndSensors',
+            name: 'Communications',
+            label: 'autoCount.aiSymbolRequest.Communications',
+          },
+          {
+            name: 'Motors and Controls',
+            label: 'autoCount.aiSymbolRequest.MotorsAndControls',
+          },
+          {
+            name: 'Motorized and HVAC Equipment',
+            label: 'autoCount.aiSymbolRequest.MotorizedAndHVACEquipment',
+          },
+          {
+            name: 'Power Distribution Equipment',
+            label: 'autoCount.aiSymbolRequest.PowerDistributionEquipment',
+          },
+          {
+            name: 'Conduits and Raceways',
+            label: 'autoCount.aiSymbolRequest.ConduitsAndRaceways',
           },
         ]);
       });
@@ -219,92 +220,60 @@ describe('AiSymbolRequestComponent', () => {
 
         expect(component.categories()).toEqual([
           {
-            name: 'Controls and Sensors',
-            label: 'autoCount.aiSymbolRequest.ControlsAndSensors',
+            name: 'Pipes',
+            label: 'autoCount.aiSymbolRequest.Pipes',
           },
           {
-            name: 'Dampers',
-            label: 'autoCount.aiSymbolRequest.Dampers',
+            name: 'Pipe Fittings',
+            label: 'autoCount.aiSymbolRequest.PipeFittings',
           },
           {
-            name: 'Ductwork',
-            label: 'autoCount.aiSymbolRequest.Ductwork',
+            name: 'Ducts',
+            label: 'autoCount.aiSymbolRequest.Ducts',
           },
           {
-            name: 'Expansion Tanks',
-            label: 'autoCount.aiSymbolRequest.ExpansionTanks',
-          },
-          {
-            name: 'Fans and Blowers',
-            label: 'autoCount.aiSymbolRequest.FansAndBlowers',
-          },
-          {
-            name: 'Filters',
-            label: 'autoCount.aiSymbolRequest.Filters',
-          },
-          {
-            name: 'Fire Protection Systems',
-            label: 'autoCount.aiSymbolRequest.FireProtectionSystems',
-          },
-          {
-            name: 'Fittings',
-            label: 'autoCount.aiSymbolRequest.Fittings',
-          },
-          {
-            name: 'Grilles and Diffusers',
-            label: 'autoCount.aiSymbolRequest.GrillesAndDiffusers',
-          },
-          {
-            name: 'Heat Exchangers',
-            label: 'autoCount.aiSymbolRequest.HeatExchangers',
-          },
-          {
-            name: 'HVAC Systems',
-            label: 'autoCount.aiSymbolRequest.HVACSystems',
-          },
-          {
-            name: 'Insulation',
-            label: 'autoCount.aiSymbolRequest.Insulation',
-          },
-          {
-            name: 'Mechanical Equipment',
-            label: 'autoCount.aiSymbolRequest.MechanicalEquipment',
-          },
-          {
-            name: 'Meters',
-            label: 'autoCount.aiSymbolRequest.Meters',
-          },
-          {
-            name: 'Piping Systems',
-            label: 'autoCount.aiSymbolRequest.PipingSystems',
-          },
-          {
-            name: 'Plumbing Fixtures',
-            label: 'autoCount.aiSymbolRequest.PlumbingFixtures',
-          },
-          {
-            name: 'Pumps',
-            label: 'autoCount.aiSymbolRequest.Pumps',
-          },
-          {
-            name: 'Tanks and Storage',
-            label: 'autoCount.aiSymbolRequest.TanksAndStorage',
-          },
-          {
-            name: 'Terminal Units',
-            label: 'autoCount.aiSymbolRequest.TerminalUnits',
-          },
-          {
-            name: 'Traps and Drains',
-            label: 'autoCount.aiSymbolRequest.TrapsAndDrains',
+            name: 'Duct Fittings',
+            label: 'autoCount.aiSymbolRequest.DuctFittings',
           },
           {
             name: 'Valves',
             label: 'autoCount.aiSymbolRequest.Valves',
           },
           {
-            name: 'Vents and Louvers',
-            label: 'autoCount.aiSymbolRequest.VentsAndLouvers',
+            name: 'Dampers',
+            label: 'autoCount.aiSymbolRequest.Dampers',
+          },
+          {
+            name: 'Traps and Drains',
+            label: 'autoCount.aiSymbolRequest.TrapsAndDrains',
+          },
+          {
+            name: 'Controls and Sensors',
+            label: 'autoCount.aiSymbolRequest.ControlsAndSensors',
+          },
+          {
+            name: 'Plumbing Fixtures',
+            label: 'autoCount.aiSymbolRequest.PlumbingFixtures',
+          },
+          {
+            name: 'Terminal Units',
+            label: 'autoCount.aiSymbolRequest.TerminalUnits',
+          },
+          {
+            name: 'Fire Protection Systems',
+            label: 'autoCount.aiSymbolRequest.FireProtectionSystems',
+          },
+          {
+            name: 'Mechanical Equipment',
+            label: 'autoCount.aiSymbolRequest.MechanicalEquipment',
+          },
+          {
+            name: 'Tanks and Storage',
+            label: 'autoCount.aiSymbolRequest.TanksAndStorage',
+          },
+          {
+            name: 'Insulation',
+            label: 'autoCount.aiSymbolRequest.Insulation',
           },
         ]);
       });
@@ -367,172 +336,100 @@ describe('AiSymbolRequestComponent', () => {
 
       expect(component.categories()).toEqual([
         {
-          name: 'Beams',
-          label: 'autoCount.aiSymbolRequest.Beams',
-        },
-        {
-          name: 'Columns',
-          label: 'autoCount.aiSymbolRequest.Columns',
-        },
-        {
-          name: 'Communications',
-          label: 'autoCount.aiSymbolRequest.Communications',
-        },
-        {
-          name: 'Conduits and Raceways',
-          label: 'autoCount.aiSymbolRequest.ConduitsAndRaceways',
-        },
-        {
-          name: 'Controls and Sensors',
-          label: 'autoCount.aiSymbolRequest.ControlsAndSensors',
-        },
-        {
-          name: 'Dampers',
-          label: 'autoCount.aiSymbolRequest.Dampers',
-        },
-        {
-          name: 'Doors',
-          label: 'autoCount.aiSymbolRequest.Doors',
-        },
-        {
-          name: 'Ductwork',
-          label: 'autoCount.aiSymbolRequest.Ductwork',
-        },
-        {
-          name: 'Expansion Tanks',
-          label: 'autoCount.aiSymbolRequest.ExpansionTanks',
-        },
-        {
-          name: 'Fans and Blowers',
-          label: 'autoCount.aiSymbolRequest.FansAndBlowers',
-        },
-        {
-          name: 'Filters',
-          label: 'autoCount.aiSymbolRequest.Filters',
-        },
-        {
-          name: 'Fire Alarm',
-          label: 'autoCount.aiSymbolRequest.FireAlarm',
-        },
-        {
-          name: 'Fire Protection Systems',
-          label: 'autoCount.aiSymbolRequest.FireProtectionSystems',
-        },
-        {
-          name: 'Fittings',
-          label: 'autoCount.aiSymbolRequest.Fittings',
-        },
-        {
-          name: 'Floors',
-          label: 'autoCount.aiSymbolRequest.Floors',
-        },
-        {
-          name: 'Foundations',
-          label: 'autoCount.aiSymbolRequest.Foundations',
-        },
-        {
-          name: 'Furniture',
-          label: 'autoCount.aiSymbolRequest.Furniture',
-        },
-        {
-          name: 'Grilles and Diffusers',
-          label: 'autoCount.aiSymbolRequest.GrillesAndDiffusers',
-        },
-        {
-          name: 'Heat Exchangers',
-          label: 'autoCount.aiSymbolRequest.HeatExchangers',
-        },
-        {
-          name: 'HVAC Systems',
-          label: 'autoCount.aiSymbolRequest.HVACSystems',
-        },
-        {
-          name: 'Insulation',
-          label: 'autoCount.aiSymbolRequest.Insulation',
-        },
-        {
-          name: 'Lighting Fixtures',
-          label: 'autoCount.aiSymbolRequest.LightingFixtures',
-        },
-        {
-          name: 'Mechanical Equipment',
-          label: 'autoCount.aiSymbolRequest.MechanicalEquipment',
-        },
-        {
-          name: 'Meters',
-          label: 'autoCount.aiSymbolRequest.Meters',
-        },
-        {
-          name: 'Motorized and HVAC Equipment',
-          label: 'autoCount.aiSymbolRequest.MotorizedAndHVACEquipment',
-        },
-        {
-          name: 'Motors and Controls',
-          label: 'autoCount.aiSymbolRequest.MotorsAndControls',
-        },
-        {
           name: 'Outlets and Receptacles',
           label: 'autoCount.aiSymbolRequest.OutletsAndReceptacles',
-        },
-        {
-          name: 'Piping Systems',
-          label: 'autoCount.aiSymbolRequest.PipingSystems',
-        },
-        {
-          name: 'Plumbing Fixtures',
-          label: 'autoCount.aiSymbolRequest.PlumbingFixtures',
-        },
-        {
-          name: 'Power Distribution Equipment',
-          label: 'autoCount.aiSymbolRequest.PowerDistributionEquipment',
-        },
-        {
-          name: 'Pumps',
-          label: 'autoCount.aiSymbolRequest.Pumps',
-        },
-        {
-          name: 'Roofs',
-          label: 'autoCount.aiSymbolRequest.Roofs',
-        },
-        {
-          name: 'Security',
-          label: 'autoCount.aiSymbolRequest.Security',
-        },
-        {
-          name: 'Stairs and Elevators',
-          label: 'autoCount.aiSymbolRequest.StairsAndElevators',
         },
         {
           name: 'Switches and Sensors',
           label: 'autoCount.aiSymbolRequest.SwitchesAndSensors',
         },
         {
-          name: 'Tanks and Storage',
-          label: 'autoCount.aiSymbolRequest.TanksAndStorage',
+          name: 'Lighting Fixtures',
+          label: 'autoCount.aiSymbolRequest.LightingFixtures',
         },
         {
-          name: 'Terminal Units',
-          label: 'autoCount.aiSymbolRequest.TerminalUnits',
+          name: 'Fire Alarm',
+          label: 'autoCount.aiSymbolRequest.FireAlarm',
         },
         {
-          name: 'Traps and Drains',
-          label: 'autoCount.aiSymbolRequest.TrapsAndDrains',
+          name: 'Security',
+          label: 'autoCount.aiSymbolRequest.Security',
+        },
+        {
+          name: 'Communications',
+          label: 'autoCount.aiSymbolRequest.Communications',
+        },
+        {
+          name: 'Motors and Controls',
+          label: 'autoCount.aiSymbolRequest.MotorsAndControls',
+        },
+        {
+          name: 'Motorized and HVAC Equipment',
+          label: 'autoCount.aiSymbolRequest.MotorizedAndHVACEquipment',
+        },
+        {
+          name: 'Power Distribution Equipment',
+          label: 'autoCount.aiSymbolRequest.PowerDistributionEquipment',
+        },
+        {
+          name: 'Conduits and Raceways',
+          label: 'autoCount.aiSymbolRequest.ConduitsAndRaceways',
+        },
+        {
+          name: 'Pipes',
+          label: 'autoCount.aiSymbolRequest.Pipes',
+        },
+        {
+          name: 'Pipe Fittings',
+          label: 'autoCount.aiSymbolRequest.PipeFittings',
+        },
+        {
+          name: 'Ducts',
+          label: 'autoCount.aiSymbolRequest.Ducts',
+        },
+        {
+          name: 'Duct Fittings',
+          label: 'autoCount.aiSymbolRequest.DuctFittings',
         },
         {
           name: 'Valves',
           label: 'autoCount.aiSymbolRequest.Valves',
         },
         {
-          name: 'Vents and Louvers',
-          label: 'autoCount.aiSymbolRequest.VentsAndLouvers',
+          name: 'Dampers',
+          label: 'autoCount.aiSymbolRequest.Dampers',
         },
         {
-          name: 'Walls',
-          label: 'autoCount.aiSymbolRequest.Walls',
+          name: 'Traps and Drains',
+          label: 'autoCount.aiSymbolRequest.TrapsAndDrains',
         },
         {
-          name: 'Windows',
-          label: 'autoCount.aiSymbolRequest.Windows',
+          name: 'Controls and Sensors',
+          label: 'autoCount.aiSymbolRequest.ControlsAndSensors',
+        },
+        {
+          name: 'Plumbing Fixtures',
+          label: 'autoCount.aiSymbolRequest.PlumbingFixtures',
+        },
+        {
+          name: 'Terminal Units',
+          label: 'autoCount.aiSymbolRequest.TerminalUnits',
+        },
+        {
+          name: 'Fire Protection Systems',
+          label: 'autoCount.aiSymbolRequest.FireProtectionSystems',
+        },
+        {
+          name: 'Mechanical Equipment',
+          label: 'autoCount.aiSymbolRequest.MechanicalEquipment',
+        },
+        {
+          name: 'Tanks and Storage',
+          label: 'autoCount.aiSymbolRequest.TanksAndStorage',
+        },
+        {
+          name: 'Insulation',
+          label: 'autoCount.aiSymbolRequest.Insulation',
         },
       ]);
     });

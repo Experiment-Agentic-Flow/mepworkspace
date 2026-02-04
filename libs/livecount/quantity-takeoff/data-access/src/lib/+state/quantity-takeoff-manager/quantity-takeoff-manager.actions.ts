@@ -25,7 +25,8 @@ export enum QuantityTakeoffManagerActionTypes {
   ResetProperty = '[Quantity Takeoff] Property Reset',
   ElementResetCompleted = '[Quantity Takeoff] Element Reset Completed',
   RemovePropertyChangeset = '[Quantity Takeoff] Remove Property Changeset',
-  SetPropertyChangesetRemovalResult = '[Quantity Takeoff] Set Property Changeset Removal Result',
+  SetPropertyChangesetRemovalSuccess = '[Quantity Takeoff] Set Property Changeset Removal Success',
+  SetPropertyChangesetRemovalFailure = '[Quantity Takeoff] Set Property Changeset Removal Failure',
   SetDrawingSelected = '[Quantity Takeoff] Set Drawing Selection',
   ClearDrawingSelected = '[Quantity Takeoff] Clear Drawing Selection',
   Set3DView = '[Quantity Takeoff Manager] Set 3D View',
@@ -49,6 +50,8 @@ export enum QuantityTakeoffManagerActionTypes {
   UpdateTakeoffEntry = '[Quantity Takeoff Manager] Update Takeoff Entry',
   UpdateTakeoffEntrySuccess = '[Quantity Takeoff Manager] Update Takeoff Entry Success',
   UpdateTakeoffEntryFailure = '[Quantity Takeoff Manager] Update Takeoff Entry Failure',
+  AutoPublishTakeoffDataSuccess = '[Quantity Takeoff Manager] Auto Publish Takeoff Data Success',
+  AutoPublishTakeoffDataFailure = '[Quantity Takeoff Manager] Auto Publish Takeoff Data Failure',
 }
 
 export const rowSelected = createAction(
@@ -110,9 +113,12 @@ export const removePropertyChangeset = createAction(
   QuantityTakeoffManagerActionTypes.RemovePropertyChangeset,
   props<{ removePropertyChangesetRequest: ChangeSetUpdateRequest }>()
 );
-export const setPropertyChangesetRemovalResult = createAction(
-  QuantityTakeoffManagerActionTypes.SetPropertyChangesetRemovalResult,
-  props<{ isSuccess: boolean }>()
+export const setPropertyChangesetRemovalSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.SetPropertyChangesetRemovalSuccess
+);
+export const setPropertyChangesetRemovalFailure = createAction(
+  QuantityTakeoffManagerActionTypes.SetPropertyChangesetRemovalFailure,
+  props<{ error: any }>()
 );
 export const setDrawingSelected = createAction(
   QuantityTakeoffManagerActionTypes.SetDrawingSelected,
@@ -233,4 +239,14 @@ export const updateTakeoffEntrySuccess = createAction(
 export const updateTakeoffEntryFailure = createAction(
   QuantityTakeoffManagerActionTypes.UpdateTakeoffEntryFailure,
   props<{ error: any }>()
+);
+
+export const autoPublishTakeoffDataSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.AutoPublishTakeoffDataSuccess,
+  props<{ estimateId: string }>()
+);
+
+export const autoPublishTakeoffDataFailure = createAction(
+  QuantityTakeoffManagerActionTypes.AutoPublishTakeoffDataFailure,
+  props<{ error: any; estimateId: string }>()
 );

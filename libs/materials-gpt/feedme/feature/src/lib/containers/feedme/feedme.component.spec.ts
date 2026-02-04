@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FeedmeComponent } from './feedme.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { MaterialsGptUploadsFacade, UploadsService } from '@hcworkspace/materials-gpt/feedme/data-access';
@@ -48,6 +48,7 @@ describe('FeedmeComponent', () => {
       resetUploadsGridSearch: jest.fn(),
       toggleUploadsGridSearch$: of(false),
       toggleUploadsGridSearch: jest.fn(),
+      previewFile$: of(null),
     };
 
     uploadsService = {
@@ -84,6 +85,7 @@ describe('FeedmeComponent', () => {
         { provide: SidebarFacade, useValue: sidebarFacade },
         { provide: ActivatedRoute, useValue: {} },
         { provide: MepAuthenticateFacade, useClass: MepAuthenticateFacadeMock },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

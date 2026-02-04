@@ -1,16 +1,18 @@
 import { Component, Input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   AnnotationAddPointProcessor,
   AnnotationDeleteProcessor,
   AnnotationMergeProcessor,
+  AnnotationSaveProcessor,
   AnnotationSplitProcessor,
   AutoBranchingManager,
   CanvasManager,
@@ -22,7 +24,9 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
+  FabricAnnotation,
   FabricLengthTakeoffAnnotation,
+  FabricPathwayAnnotation,
   FabricTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
@@ -47,6 +51,7 @@ export class CanvasContextMenuComponent {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationsApi: AnnotationsApi,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private autoBranchingManager: AutoBranchingManager,
     private canvasManager: CanvasManager,
@@ -54,16 +59,16 @@ export class CanvasContextMenuComponent {
     private contextProcessor: ContextProcessor,
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
-    private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private measurementsApi: MeasurementsApi,
     private measurementsFeatures: MeasurementsFeatures,
+    private pendingSelectionManager: PendingSelectionManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
-    private translocoService: TranslocoService,
-    private pendingSelectionManager: PendingSelectionManager
+    private translocoService: TranslocoService
   ) {
-    this.graphicalTakeoffSettingsApi.canvasSettings$.pipe(takeUntilDestroyed()).subscribe((canvasSettings) => {
+    this.sharedUserCompanySettingsApi.canvasSettings$.pipe(takeUntilDestroyed()).subscribe((canvasSettings) => {
       this.canvasSettings = canvasSettings;
     });
 
@@ -141,6 +146,24 @@ export class CanvasContextMenuComponent {
         id: 'addToRunMenuItem',
         text: this.translocoService.translate(`${featureScopeName}.contextMenu.addToRun`),
         callback: () => {
+          if (
+            contextInfo.selectedObject.groupType === AnnotationGroupType.pathway &&
+            contextInfo.selectedObject.type === AnnotationType.line
+          ) {
+            const { addedPoint } = this.annotationAddPointProcessor.addPointToLine(
+              contextInfo.groups[0] as FabricPathwayAnnotation[],
+              contextInfo.selectedObject,
+              contextInfo.canvasClickPoint
+            );
+            addedPoint.counted = false;
+
+            // set pending annotation group to be able to select the new added point
+            this.annotationSaveProcessor.setPendingAnnotationGroups(contextInfo.groups[0] as FabricAnnotation[]);
+
+            // set selected the new added point to be able to add it to the "Add to run" when activate the tool
+            this.sharedGraphicalTakeoffFacade.setSelectedAnnotations([addedPoint.id]);
+          }
+
           this.sharedGraphicalTakeoffFacade.activateAddToRunTool();
         },
       });

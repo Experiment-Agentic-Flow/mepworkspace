@@ -1,5 +1,6 @@
 import {
   Component,
+  effect,
   EventEmitter,
   HostListener,
   Input,
@@ -24,6 +25,7 @@ import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate-assemblies-grid-column-definition';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 
 @Component({
   selector: 'mep-estimate-assemblies-takeoff-grid',
@@ -58,12 +60,20 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     private estimateAssembliesDataSourceBuilderService: EstimateAssembliesDataSourceBuilderService,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private estimateAssembliesGridFacade: EstimateAssembliesGridFacade,
-    private viewContainerRef: ViewContainerRef
+    private viewContainerRef: ViewContainerRef,
+    private estimateTakeoffApi: EstimateTakeoffApi,
   ) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
     });
     this.setUpGridOptions();
+
+    // Refresh grid when assembly is replaced using signal effect
+    effect(() => {
+      if (this.estimateTakeoffApi.isAssemblyReplaced()) {
+        this.refreshGrid();
+      }
+    });
   }
 
   @HostListener('window:resize', ['$event'])
@@ -89,7 +99,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.coreTakeoffFacade.takeoffSaveSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.coreTakeoffFacade.takeoffSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
 

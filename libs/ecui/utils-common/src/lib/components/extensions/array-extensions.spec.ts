@@ -33,7 +33,7 @@ describe('ArrayExtensions.ts tests', () => {
 
   it('mustFind() failure finding a < 1', () => {
     // Must use ()=> for toThrowError
-    expect(() => subject.mustFind(a => a < 1)).toThrowError();
+    expect(() => subject.mustFind(a => a < 1)).toThrow();
   });
 
   it('last() succcess', () => {

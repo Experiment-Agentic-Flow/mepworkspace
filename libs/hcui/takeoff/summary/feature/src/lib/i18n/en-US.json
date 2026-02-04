@@ -35,7 +35,14 @@
       }
     },
     "installationType": "Installation Type",
-    "designation": "Designation"
+    "designation": "Designation",
+    "priceCode": "Price Code",
+    "confirmEditDialog":{
+      "title": "Save changes",
+      "message": "You are making changes in a grouped view. Changes will be applied to all instances of this item regardless of grouping.",
+      "cancelButton": "Cancel",
+      "saveChangesButton": "Save Changes"
+    }
   },
   "CheckingPrices": "Checking for updated prices",
   "ApplyingPrices": "Applying updated prices",

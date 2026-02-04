@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -26,6 +26,7 @@ describe('CustomDialogComponent', () => {
       primaryButtonText: 'Primary text',
       useInnerHTML: false,
     },
+    close: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -46,7 +47,9 @@ describe('CustomDialogComponent', () => {
         MockComponent(DxTooltipComponent),
         MockDirective(DxTemplateDirective),
       ],
-      providers: [{ provide: DialogRef, useFactory: () => dialogRef }],
+      providers: [{ provide: DialogRef, useFactory: () => dialogRef },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 
@@ -102,5 +105,106 @@ describe('CustomDialogComponent', () => {
     expect(message.textContent).toEqual('Test message bold color');
     expect(cancelButton.textContent).toEqual(' Secondary text ');
     expect(submitButton.textContent).toEqual(' Primary text ');
+  });
+
+  describe('onDontShowAgainChange', () => {
+    let localStorageSetItemSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      localStorageSetItemSpy = jest.spyOn(Storage.prototype, 'setItem');
+      localStorage.clear();
+    });
+
+    afterEach(() => {
+      localStorageSetItemSpy.mockRestore();
+      localStorage.clear();
+    });
+
+    it('should store "true" in localStorage when checkbox is checked', () => {
+      const mockCheckbox = document.createElement('input');
+      mockCheckbox.type = 'checkbox';
+      mockCheckbox.checked = true;
+
+      const mockEvent = { target: mockCheckbox } as unknown as Event;
+      component.dialogOptions.doNotShowAgainOptions = { key: 'test-dialog-key'};
+
+      component.onDontShowAgainChange(mockEvent);
+
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith('test-dialog-key', 'true');
+    });
+
+    it('should store "false" in localStorage when checkbox is unchecked', () => {
+      const mockCheckbox = document.createElement('input');
+      mockCheckbox.type = 'checkbox';
+      mockCheckbox.checked = false;
+
+      const mockEvent = { target: mockCheckbox } as unknown as Event;
+      component.dialogOptions.doNotShowAgainOptions = { key: 'test-dialog-key'};
+
+      component.onDontShowAgainChange(mockEvent);
+
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith('test-dialog-key', 'false');
+    });
+
+    it('should use the correct key from dialog options when storing in localStorage', () => {
+      const mockCheckbox = document.createElement('input');
+      mockCheckbox.type = 'checkbox';
+      mockCheckbox.checked = true;
+
+      const mockEvent = { target: mockCheckbox } as unknown as Event;
+      const customKey = 'my-custom-dialog-key';
+      component.dialogOptions.doNotShowAgainOptions = { key: customKey};
+
+      component.onDontShowAgainChange(mockEvent);
+
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith(customKey, 'true');
+    });
+
+    it('should overwrite existing localStorage value when checkbox state changes', () => {
+      const mockCheckbox = document.createElement('input');
+      mockCheckbox.type = 'checkbox';
+      const key = 'test-dialog-key';
+      component.dialogOptions.doNotShowAgainOptions = { key};
+
+      // First set to true
+      mockCheckbox.checked = true;
+      let mockEvent = { target: mockCheckbox } as unknown as Event;
+      component.onDontShowAgainChange(mockEvent);
+
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith(key, 'true');
+      expect(localStorageSetItemSpy).toHaveBeenCalledTimes(1);
+
+      // Then set to false
+      mockCheckbox.checked = false;
+      mockEvent = { target: mockCheckbox } as unknown as Event;
+      component.onDontShowAgainChange(mockEvent);
+
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith(key, 'false');
+      expect(localStorageSetItemSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('should handle multiple different keys independently', () => {
+      const mockCheckbox = document.createElement('input');
+      mockCheckbox.type = 'checkbox';
+      mockCheckbox.checked = true;
+
+      const key1 = 'dialog-key-1';
+      const key2 = 'dialog-key-2';
+
+      // First dialog key
+      component.dialogOptions.doNotShowAgainOptions = { key: key1};
+      let mockEvent = { target: mockCheckbox } as unknown as Event;
+      component.onDontShowAgainChange(mockEvent);
+
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith(key1, 'true');
+
+      // Second dialog key
+      component.dialogOptions.doNotShowAgainOptions = { key: key2};
+      mockEvent = { target: mockCheckbox } as unknown as Event;
+      component.onDontShowAgainChange(mockEvent);
+
+      expect(localStorageSetItemSpy).toHaveBeenCalledWith(key2, 'true');
+      expect(localStorageSetItemSpy).toHaveBeenCalledTimes(2);
+    });
   });
 });

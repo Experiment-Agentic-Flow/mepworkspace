@@ -1,4 +1,5 @@
 import { of, throwError } from 'rxjs';
+import { provideZoneChangeDetection } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -45,7 +46,8 @@ describe('ProjectsAdminComponent', () => {
                     ProjectServiceStub.provide(),
               ProjectArchitectServiceStub.provide(),
               ProjectClientServiceStub.provide(),
-              { provide: ProjectEstimateService, useFactory: () => projectEstimateServiceStub }
+              { provide: ProjectEstimateService, useFactory: () => projectEstimateServiceStub },
+              provideZoneChangeDetection()
             ]
         }).compileComponents();
     });

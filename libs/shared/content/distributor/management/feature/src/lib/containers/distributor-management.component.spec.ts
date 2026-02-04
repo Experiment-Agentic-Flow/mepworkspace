@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router, RouterModule, Routes } from '@angular/router';
@@ -48,6 +48,9 @@ describe('DistributorManagementComponent', () => {
           MockComponent(MepBreadcrumbComponent),
           MockComponent(DistributorsGridComponent),
         ],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
 
       router = TestBed.inject(Router);

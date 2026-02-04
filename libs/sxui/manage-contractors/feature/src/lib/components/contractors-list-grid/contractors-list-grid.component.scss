@@ -2,14 +2,14 @@
 
 .contractors-container {
   padding: 16px;
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   height: calc(100vh - 60px);
   overflow: hidden;
 }
 
 #contractorsListContainer {
   box-sizing: border-box;
-  background-color: $col-white;
+  background-color: $col_neutral_white;
 
   .dx-widget {
     font-family: $sans-serif;
@@ -27,7 +27,7 @@
   flex-grow: 1;
   padding-top: 1px;
   overflow-y: auto;
-  
+
   .contractors-count {
     padding: 8px 0 8px 0;
     font-size: 14px;
@@ -35,21 +35,21 @@
 
   .dx-datagrid .dx-datagrid-rowsview {
     .dx-column-lines > td {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
     }
   }
 
   .dx-datagrid .dx-datagrid-headers {
     tr:nth-child(1).dx-column-lines > td {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
     }
 
     tr:nth-child(2).dx-column-lines {
-      border-top: 1px solid $col_gray_11;
+      border-top: 1px solid $col_neutral_gray_1;
     }
 
     tr.dx-column-lines > td {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
     }
 
     td {
@@ -62,7 +62,7 @@
   }
 
   .dx-datagrid tr.dx-row.dx-data-row {
-    border-color: $col_gray_11;
+    border-color: $col_neutral_gray_1;
   }
 
   .dx-column-indicators {
@@ -71,17 +71,18 @@
     color: #464b52;
   }
 
-  .dx-datagrid-text-content, .custom-column-header {
+  .dx-datagrid-text-content,
+  .custom-column-header {
     font-family: $sans-serif;
     font-style: normal !important;
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
     line-height: 20px !important;
-    color: $col_gray_14 !important;
+    color: $col_neutral_gray_8 !important;
   }
 
   .dx-datagrid-column-chooser-button {
-    background: $col-white;
+    background: $col_neutral_white;
     border: none;
 
     .dx-icon {
@@ -165,64 +166,64 @@
     background-color: #fbd4d7;
 
     .ng-value {
-      color: $col_red_1;
+      color: $col_red_dark;
     }
   }
 
   .ng-select.rejected .ng-arrow-wrapper .ng-arrow {
-    border-color: $col_red_1 transparent transparent;
+    border-color: $col_red_dark transparent transparent;
   }
 
   .ng-select.rejected.ng-select-opened > .ng-select-container .ng-arrow {
-    border-color: transparent transparent $col_red_1 !important;
+    border-color: transparent transparent $col_red_dark !important;
   }
 
   .ng-select.approved > .ng-select-container {
     background-color: #e0eccf;
 
     .ng-value {
-      color: $col_green_1;
+      color: $col_green_dark;
     }
   }
 
   .ng-select.approved .ng-arrow-wrapper .ng-arrow {
-    border-color: $col_green_1 transparent transparent;
+    border-color: $col_green_dark transparent transparent;
   }
 
   .ng-select.approved.ng-select-opened > .ng-select-container .ng-arrow {
-    border-color: transparent transparent $col_green_1 !important;
+    border-color: transparent transparent $col_green_dark !important;
   }
 
   .ng-select.pending > .ng-select-container {
     background-color: #fff5e4;
 
     .ng-value {
-      color: $col_yellow_1;
+      color: $col_yellow_dark;
     }
   }
 
   .ng-select.pending .ng-arrow-wrapper .ng-arrow {
-    border-color: $col_yellow_1 transparent transparent;
+    border-color: $col_yellow_dark transparent transparent;
   }
 
   .ng-select.pending.ng-select-opened > .ng-select-container .ng-arrow {
-    border-color: transparent transparent $col_yellow_1 !important;
+    border-color: transparent transparent $col_yellow_dark !important;
   }
 
   .ng-select.pricefile > .ng-select-container {
-    background-color: $col_gray_11;
+    background-color: $col_neutral_gray_1;
 
     .ng-value {
-      color: $col_gray_13;
+      color: $col_trimble_brand_neutral_gray;
     }
   }
 
   .ng-select.pricefile .ng-arrow-wrapper .ng-arrow {
-    border-color: $col_gray_13 transparent transparent;
+    border-color: $col_trimble_brand_neutral_gray transparent transparent;
   }
 
   .ng-select.pricefile.ng-select-opened > .ng-select-container .ng-arrow {
-    border-color: transparent transparent $col_gray_13 !important;
+    border-color: transparent transparent $col_trimble_brand_neutral_gray !important;
   }
 }
 
@@ -231,13 +232,13 @@
 
   .side-drawer-template.dx-template-wrapper {
     width: 360px;
-    background: $col-white;
+    background: $col_neutral_white;
     box-shadow: 0px 0px 8px rgba(54, 53, 69, 0.3);
 
     .header {
       font-size: $font-size-18;
       font-weight: $font-weight-semi-bold;
-      color: $col_gray_13;
+      color: $col_trimble_brand_neutral_gray;
       font-family: $sans-serif;
     }
 
@@ -267,7 +268,7 @@
 :host ::ng-deep #manageContractorsHeaderPanel {
   padding: 24px 32px;
   background-color: #f1f1f6;
-  border: 1px solid $col_gray_11;
+  border: 1px solid $col_neutral_gray_1;
 
   .header {
     font-style: normal;
@@ -338,7 +339,7 @@
 }
 
 ::ng-deep .custom-column-chooser-btn {
-  border-right: 1px solid $col_gray_11;
+  border-right: 1px solid $col_neutral_gray_1;
 }
 
 ::ng-deep .list-count {

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PurchaseListItemComponent } from './purchase-list-item.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { PurchaseListItemType } from '@hcworkspace/sxmobile/projects/model';
 
 describe('PurchaseListItemComponent', () => {
@@ -21,6 +21,9 @@ describe('PurchaseListItemComponent', () => {
       ],
       declarations: [PurchaseListItemComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(PurchaseListItemComponent);

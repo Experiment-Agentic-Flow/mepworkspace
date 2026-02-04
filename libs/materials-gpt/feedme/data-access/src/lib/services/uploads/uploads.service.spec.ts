@@ -69,7 +69,9 @@ describe('UploadsService', () => {
       uploadsService.getFileUploads(10, 1, 'dateUploaded', 'asc').subscribe((resp) => {
         expect(resp.body).toEqual(mockResponse);
       });
-      const req = httpTestingController.expectOne(`${fullBaseUri}/fileUploads?pageSize=10&pageNumber=1&sortBy=dateUploaded&sortDirection=asc`);
+      const req = httpTestingController.expectOne(
+        `${fullBaseUri}/fileUploads?pageSize=10&pageNumber=1&sortBy=dateUploaded&sortDirection=asc`
+      );
       expect(req.request.method).toEqual('GET');
       req.flush(mockResponse);
     });
@@ -87,7 +89,29 @@ describe('UploadsService', () => {
       uploadsService.getFileUploads(10, 1, 'dateUploaded', 'asc', 'testsearch').subscribe((resp) => {
         expect(resp.body).toEqual(mockResponse);
       });
-      const req = httpTestingController.expectOne(`${fullBaseUri}/fileUploads?pageSize=10&pageNumber=1&sortBy=dateUploaded&sortDirection=asc&searchText=testsearch`);
+      const req = httpTestingController.expectOne(
+        `${fullBaseUri}/fileUploads?pageSize=10&pageNumber=1&sortBy=dateUploaded&sortDirection=asc&searchText=testsearch`
+      );
+      expect(req.request.method).toEqual('GET');
+      req.flush(mockResponse);
+    });
+
+    it('should get file uploads with document type filter', () => {
+      const mockResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 0,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 10,
+        loading: false,
+      };
+      uploadsService.getFileUploads(10, 1, 'dateUploaded', 'asc', 'testsearch', 'documentTypes=PurchaseOrders').subscribe((resp) => {
+        expect(resp.body).toEqual(mockResponse);
+      });
+      const req = httpTestingController.expectOne(
+        `${fullBaseUri}/fileUploads?pageSize=10&pageNumber=1&sortBy=dateUploaded&sortDirection=asc&searchText=testsearch&documentTypes=PurchaseOrders`
+      );
       expect(req.request.method).toEqual('GET');
       req.flush(mockResponse);
     });
@@ -140,6 +164,23 @@ describe('UploadsService', () => {
       const req = httpTestingController.expectOne(`${fullBaseUri}/catalogSuppliers?pageSize=10&pageNumber=1`);
       expect(req.request.method).toEqual('GET');
       req.flush(mockResponse);
+    });
+  });
+
+  describe('getFileStream', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
+    it('should get file stream (array buffer response)', () => {
+      const fileUploadId = 1;
+      const mockArrayBuffer = new ArrayBuffer(8);
+      uploadsService.getFileStream(fileUploadId).subscribe((resp) => {
+        expect(resp).toBe(mockArrayBuffer);
+      });
+      const req = httpTestingController.expectOne(`${fullBaseUri}/fileUploads/${fileUploadId}/content`);
+      expect(req.request.method).toEqual('GET');
+      req.flush(mockArrayBuffer);
     });
   });
 });

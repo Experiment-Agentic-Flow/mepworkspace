@@ -11,7 +11,7 @@ import { CosttypesFacade, CosttypeService } from '@hcworkspace/ecui/shared/cost-
 import { CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, provideZoneChangeDetection } from '@angular/core';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
@@ -142,7 +142,8 @@ describe('CostTypeTableComponent', () => {
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: CosttypeService, useFactory: () => costTypeSerivceStub },
-    ],
+        provideZoneChangeDetection()
+      ],
 }).compileComponents();
   });
 

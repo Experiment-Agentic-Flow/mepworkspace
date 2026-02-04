@@ -1,4 +1,4 @@
-@for (wbsItem of wbsItems; track wbsItem) {
+@for (wbsItem of wbsItems; track wbsItem.id) {
   <div class="row align-items-center w-100">
     <div class="col">
       <twineworkspace-estimate-wbs-item-row class="w-100" [wbsItem]="wbsItem" [leafWbsHierarchyId]="leafWbsHierarchyId"

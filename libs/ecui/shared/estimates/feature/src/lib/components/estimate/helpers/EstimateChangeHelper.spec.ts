@@ -5,7 +5,7 @@ import {
     ChangeModel, RepositoryById
 } from '@hcworkspace/ecui/utils-common';
 import { ConditionCriteria, ChangeType, ChangeMethod, DataType, FieldInfo, ChangeHistoryRow } from '@hcworkspace/ecui/utils-common-model';
-import { Estimate } from '../../../data/Estimate';
+import { Estimate, EstimateInfo } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
 import { TotalsPageRowItem } from "../../../data/totalspagerowitem";
@@ -85,8 +85,8 @@ describe(EstimateChangeHelper.name, () => {
     it('should work for estimate', () => {
         [
             {name: 'name', value: 'Est Name'},
-            {name: 'info.jobSize', value: 1000},
-            {name: 'info.jobUnit', value: 'm2'}
+            {name: 'estimateInfo.sections.jobEstimate.jobSize', value: 1000},
+            {name: 'estimateInfo.sections.jobEstimate.jobUnit', value: 'm2'}
         ].forEach(pair => {
             const fieldName = pair.name;
             const tcu = new TrackableChangeUpdate(eid, eid, Estimate.typeId, fieldName);
@@ -97,6 +97,23 @@ describe(EstimateChangeHelper.name, () => {
             expect(cm.values.length).toBe(1);
             expect(cm.values[0].fieldName).toBe(tcu.baseChangeFieldName);
         });
+    });
+
+    it('should handle formatChangeMethod with ChangeMethod.Edit', () => {
+      const pairs = [ 
+        {typeId: Estimate.typeId, text: 'editItemByType.estimate'},
+        {typeId: TotalsPageItem.typeId, text: 'editItemByType.totalsPageItem'},
+        {typeId: EstimateItem.typeId, text: 'editItemByType.estimateItem'},
+      ];
+
+      pairs.forEach(pair => {
+          const fieldName = 'name';
+          const tcu = new TrackableChangeUpdate(eid, eid, pair.typeId, fieldName);
+          tcu.addFieldChange(fieldName, undefined, 'Joe');
+          tcu.changeMethod = ChangeMethod.Edit;
+          const cm = subject.toChangeModel(uid, userName, tcu);
+          expect(cm.changeMethodText).toContain(pair.text); 
+      });
     });
 
     it('should work for estimate item', () => {
@@ -258,6 +275,34 @@ describe(EstimateChangeHelper.name, () => {
         expect(cm).toBeDefined();
     });
 
+    it('should work w/ Estimate DTO', () => {
+      const dto = new TrackableChangeDto();
+      dto.id = '1';
+      dto.idOfRecord = '3';
+      dto.typeIdOfRecord = TypeId.Estimate;
+      dto.changeType = ChangeType.Update;
+      dto.changeMethod = ChangeMethod.CellEdit;
+      dto.baseChangeFieldName = 'estimateInfo.sections.client.address1';
+      dto.timeStamp = new Date();
+      dto.userId = uid;
+      dto.userName = userName;
+      dto.fromValues = {
+          estimateInfo: JSON.stringify(new EstimateInfo('1'))
+      };
+      dto.toValues = {
+          estimateInfo: JSON.stringify(new EstimateInfo('1'))
+      };
+      dto.addedRecord = null;
+      dto.deletedRecord = null;
+     
+      const cm = subject.toChangeModelFromDto(estimate, dto);
+      expect(cm).toBeDefined();
+      let typeofTo = typeof dto.toValues['estimateInfo'];
+      let typeofFrom = typeof dto.fromValues['estimateInfo'];
+      expect(typeofTo).toBe('object');
+      expect(typeofFrom).toBe('object');
+    });
+
     it('Coverage', () => {
         const wbsKey = 'wbsItemsByCode';
         // subject.wbsChangeCodeName = wbsKey;
@@ -319,9 +364,9 @@ describe(EstimateChangeHelper.name, () => {
         EstimateChangeHelper.beforeUpdateItem(tcu, ei);
     });
 
-    describe('containsChangesForEstimateItem', () => {
+    describe('containsChangesForId', () => {
         it('should return false when no changes exist for item', () => {
-            expect(subject.containsChangesForEstimateItem('nonexistent-id')).toBe(false);
+            expect(subject.containsChangesForId('nonexistent-id')).toBe(false);
         });
 
         it('should return true when changes exist for item', () => {
@@ -331,7 +376,7 @@ describe(EstimateChangeHelper.name, () => {
             const cm = subject.toChangeModel(uid, userName, tcu);
             subject.receiveChange(cm);
 
-            expect(subject.containsChangesForEstimateItem(ei.id)).toBe(true);
+            expect(subject.containsChangesForId(ei.id)).toBe(true);
         });
     });
 
@@ -369,7 +414,7 @@ describe(EstimateChangeHelper.name, () => {
 
             subject.receiveTrackableChanges(estimate, [dto1, dto2]);
 
-            expect(subject.containsChangesForEstimateItem(ei.id)).toBe(true);            
+            expect(subject.containsChangesForId(ei.id)).toBe(true);            
             expect(subject.groups[0].changeHistoryRows.length).toBe(2);
             expect(subject.groups[0].changeHistoryRows[0].id).toBe('change-1');
             expect(subject.groups[0].changeHistoryRows[1].id).toBe('change-2');

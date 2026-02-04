@@ -7,16 +7,19 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationGridColumnDefinition } from './cost-allocation-grid-column-definition';
 import DataSource from 'devextreme/data/data_source';
+import { TranslocoService } from '@jsverse/transloco';
+import { CostAllocationItem } from '../models/cost-allocation.models';
 
 @Injectable()
 export class CostAllocationGridConfig {
   private readonly columnDefinitions = inject(CostAllocationGridColumnDefinition);
+  private readonly translocoService = inject(TranslocoService);
 
-  getGridOptions(dataSource: DataSource): MEPGridOptions {
+  getGridOptions(dataSource: DataSource | CostAllocationItem[]): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,
       keyExpr: 'id',
-      height: 'calc(100vh - 200px)',
+      height: '100%',
       columns: this.columnDefinitions.getColumns(),
       editing: {
         allowUpdating: false
@@ -41,7 +44,21 @@ export class CostAllocationGridConfig {
       }),
       stateStoring: {
         enabled: true,
-        type: 'localStorage'
+        type: 'localStorage',
+      },
+      summary: {
+        totalItems: [
+          {
+            column: 'id',
+            summaryType: 'count',
+          },
+        ],
+      },
+      noDataInfoGraphic: {
+        imageSrc: '',
+        title: this.translocoService.translate('closeoutFeature.costAllocationGrid.noDataTitle'),
+        message: ' ', // Will be populated dynamically with links
+        showOnlyOnInitialLoad: false,
       }
     });
 

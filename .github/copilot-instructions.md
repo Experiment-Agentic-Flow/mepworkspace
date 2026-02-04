@@ -79,36 +79,39 @@ All review commands utilize the dedicated Angular Reviewer agent mode (`agents/a
 
 | Command | Purpose | Mode Behavior |
 |---------|---------|---------------|
-| `/create-prd <JIRA-KEY>` | Generate implementation-ready PRD from Jira ticket | Fetches Jira ticket → analyzes codebase → generates PRD → validates quality → creates branch → commits locally → prompts for push confirmation → updates Jira. Use `--push` flag to skip confirmation and auto-push. |
+| `/create-specs <JIRA-KEY>` | Generate implementation-ready Specs from Jira ticket | Orchestrator coordinates multi-agent workflow: Jira Analyst → Tech Researcher → Specs Writer → Git Operator → Angular Reviewer. Use `--push` flag to skip push confirmation. |
 
-#### AI-Powered PRD Generation
+#### AI-Powered Specs Generation
 
-The `/create-prd` command provides end-to-end automation for converting Jira tickets into detailed, implementation-ready Product Requirements Documents (PRDs).
+The `/create-specs` command provides end-to-end automation for converting Jira tickets into detailed, implementation-ready Specs using the **Specs Workflow Orchestrator**.
 
 **Usage**:
 ```
-/create-prd HON-123
+/create-specs HON-123
 ```
 
-**What it does**:
-1. **Fetches Jira Ticket**: Retrieves ticket details including summary, description, acceptance criteria
-2. **Analyzes Codebase**: Uses semantic search to find similar features, existing patterns, and technical constraints
-3. **Generates PRD**: Creates comprehensive technical plan following workspace patterns (Angular 20+, Nx layering, NgRx state)
-4. **Validates Quality**: Runs Angular Reviewer to ensure PRD meets quality standards (architecture, security, testing)
-5. **Creates Feature Branch**: Branches from `develop` with naming convention (`feature/HON-123`, `bugfix/HON-123`)
-6. **Commits PRD**: Saves PRD file (`PRD-HON-123-Plan.md`) with validation results and commits locally
-7. **Push Confirmation**: Prompts user to confirm before pushing branch to remote (use `--push` flag to skip confirmation)
-8. **Updates Jira**: Attaches PRD and adds comment with quality metrics, branch link, complexity estimate
+**Orchestrator Workflow**:
+
+The [specs-workflow-orchestrator](agents/specs-workflow-orchestrator.agent.md) manages the entire workflow:
+
+1. **INIT**: Initialize workflow state with ticket key
+2. **ANALYZE** (Jira Analyst): Fetches Jira ticket, extracts metadata, generates Requirement Brief with YAML frontmatter containing `issueType`
+3. **ROUTE**: Validates `issueType` and routes to appropriate agent variants (Epic/Spike/Standard)
+4. **RESEARCH** (Tech Researcher variant): Analyzes codebase, discovers backend services, invokes Plan Agent, generates Technical Context
+5. **GENERATE** (Specs Writer variant): Synthesizes Requirement Brief and Technical Context into Spec file
+6. **COMMIT** (Git Operator): Creates branch, commits Spec, optionally pushes
+7. **VALIDATE** (Angular Reviewer): Computes quality score and validation report
+8. **COMPLETE**: Returns final summary with branch URL and next steps
 
 **Example Workflow**:
 ```
-User: /create-prd HON-456
+User: /create-specs HON-456
 
 Copilot:
-✅ PRD Generation Complete
+✅ Specs Generation Complete
 
 Branch Created: feature/HON-456
-PRD File: PRD-HON-456-Plan.md
+Specs File: SPEC-HON-456-Plan.md
 Quality Score: 85/100
 Complexity: 8 story points
 Risk: Moderate
@@ -116,12 +119,12 @@ Risk: Moderate
 View Branch: https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse?at=refs%2Fheads%2Ffeature%2FHON-456
 
 Next Steps:
-1. Review the PRD in the branch
+1. Review the Specs in the branch
 2. Discuss in grooming/planning session
 3. Begin implementation once approved
 ```
 
-**PRD Contents Include**:
+**Specs Contents Include**:
 - Overview (goal, success criteria, complexity estimate)
 - Background & context (business need, user story)
 - Functional & non-functional requirements (performance, security, accessibility)
@@ -137,7 +140,7 @@ Next Steps:
 - Score 60-79: ⚠️ Iterate (apply improvements, max 2 cycles)
 - Score <60: ❌ Abort (requires human review, may need ticket clarification)
 
-**Configuration**: See detailed workflow in [`instructions/create-prd.instructions.md`](instructions/create-prd.instructions.md)
+**Configuration**: See [`prompts/create-specs.prompt.md`](prompts/create-specs.prompt.md)
 
 #### Pull Request Reviews (Bitbucket)
 

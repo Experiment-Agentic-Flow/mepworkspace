@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, ManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
@@ -61,6 +61,7 @@ describe('AddEndpointComponent', () => {
         { provide: AutoBranchingManager, useValue: autoBranchingManager },
         { provide: Logger, useValue: logger },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

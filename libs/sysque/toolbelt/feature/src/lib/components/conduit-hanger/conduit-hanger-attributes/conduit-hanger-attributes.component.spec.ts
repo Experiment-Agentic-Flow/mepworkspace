@@ -8,7 +8,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DxButtonComponent, DxSelectBoxComponent, DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('ConduitHangerAttributesComponent', () => {
   let component: ConduitHangerAttributesComponent
@@ -23,7 +23,10 @@ describe('ConduitHangerAttributesComponent', () => {
         MockComponent(DxNumberBoxComponent)
       ],
       imports: [CommonModule, FormsModule],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConduitHangerAttributesComponent);

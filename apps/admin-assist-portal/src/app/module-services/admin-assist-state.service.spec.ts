@@ -9,6 +9,8 @@ import { DistributorSummary } from '../models/responses/distributor-summary.mode
 import { CompanySummary } from '../models/responses/company-summary.model';
 import { CompanySearchResults } from '../models/responses/company-search-results.model';
 import * as env from '../../environments/environment';
+import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
+import { SearchDistributorBranches } from '../models/requests/search-distributor-branches.model';
 
 describe('AdminAssistStateService', () => {
   let mockDistributorSummary = {
@@ -32,10 +34,21 @@ describe('AdminAssistStateService', () => {
     ] as CompanySummary[]
   } as CompanySearchResults<CompanySummary>;
 
+  let mockCompanySearchRequest = {
+    pagination: { pageNumber: 1, pageSize: 10 },
+    companyType: 'Distributor',
+    companyStatus: 'Active',
+    companyHierarchyLevel: 'Branch',
+    textFilterReferences: [],
+  } as SearchDistributorBranches;
+
   beforeEach(() => {
     const adminAssistFacadeStub = {
       get distributorSummary$() {
         return of(mockDistributorSummary);
+      },
+      get companySearchRequest$() {
+        return of(mockCompanySearchRequest);
       },
       get companySearchResults$() {
         return of(mockCompanySearchResults);
@@ -48,6 +61,7 @@ describe('AdminAssistStateService', () => {
       },
       getDistributorSummary: jest.fn(), 
       searchDistributorBranches: jest.fn(),
+      resetSearchResultsCache: jest.fn(),
     };
 
     const mepAuthenticationFacadeStub = {
@@ -56,11 +70,16 @@ describe('AdminAssistStateService', () => {
       },
     };
 
+    const loginOrchestrationFacadeStub = {
+      getUserProfile: jest.fn(),
+    }
+
     TestBed.configureTestingModule({
       providers: [
         AdminAssistStateService,
         { provide: AdminAssistFacade, useFactory: () => adminAssistFacadeStub },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticationFacadeStub }
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticationFacadeStub },
+        { provide: LoginOrchestrationFacade, useFactory: () => loginOrchestrationFacadeStub },
       ],
     });
   });
@@ -87,6 +106,14 @@ describe('AdminAssistStateService', () => {
     subject.distributorSummary$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(mockDistributorSummary);
+  });
+  
+  it('should provide the companySearchRequest from facade', () => {
+    const subject = TestBed.inject(AdminAssistStateService);
+    const emits = [];
+    subject.companySearchRequest$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(mockCompanySearchRequest);
   });
 
   it('should provide the companySearchResults from facade', () => {
@@ -123,6 +150,25 @@ describe('AdminAssistStateService', () => {
     subject.isSearchDistributorBranchesFailure$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(action);
+  });
+
+   it('should call getUserProfile operation from AdminAssistFacade', () => {
+    const loginOrchestrationFacade = TestBed.inject(LoginOrchestrationFacade);
+    jest.spyOn(loginOrchestrationFacade, 'getUserProfile');
+
+    const subject = TestBed.inject(AdminAssistStateService);
+    subject.getUserProfile();
+    expect(loginOrchestrationFacade.getUserProfile).toHaveBeenCalled();
+  });
+
+  it('should call resetSearchResultsCache operation from AdminAssistFacade', () => {
+    const adminAssistFacade = TestBed.inject(AdminAssistFacade);
+    jest.spyOn(adminAssistFacade, 'resetSearchResultsCache');
+
+    const subject = TestBed.inject(AdminAssistStateService);
+    subject.resetSearchResultsCache();
+
+    expect(adminAssistFacade.resetSearchResultsCache).toHaveBeenCalled();
   });
 
   it('should call getDistributorSummary operation from AdminAssistFacade', () => {

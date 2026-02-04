@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Input, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -124,6 +124,9 @@ describe('MEPGridComponent', () => {
         MockComponent(MepInfographicComponent),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
     TestBed.overrideProvider(CustomCellTemplateLoaderService, { useValue: customCellTemplateLoaderService });
@@ -1393,6 +1396,8 @@ describe('MEPGridComponent', () => {
 
     describe('Toolbar item', () => {
       it('should display the toolbar item as active when the item is clicked', () => {
+        // Set itemCount to 2 so reordering is not disabled
+        (component as any).itemCount$.next(2);
         fixture.detectChanges();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1409,7 +1414,6 @@ describe('MEPGridComponent', () => {
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
 
-        reorderItems.itemClicked();
         reorderItems.itemClicked();
 
         expect(reorderItems.templateClass()).toEqual('');
@@ -1435,7 +1439,46 @@ describe('MEPGridComponent', () => {
         expect(reorderItems.isDisabled()).toBeTruthy();
       });
 
+      it('should not disable the toolbar item when there are at least 2 items', () => {
+        fixture.detectChanges();
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+        component.dxGrid.onOptionChanged.emit(<any>{
+          fullName: 'dataSource',
+          value: [{ id: 'item1' }, { id: 'item2' }],
+        });
+
+        expect(component.itemCount()).toEqual(2);
+        expect(reorderItems.isDisabled()).toBeFalsy();
+      });
+
+      it('should disable the toolbar item when there are less than 2 items', () => {
+        fixture.detectChanges();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        component.dxGrid.onOptionChanged.emit(<any>{
+          fullName: 'dataSource',
+          value: [{ id: 'item1' }],
+        });
+
+        expect(component.itemCount()).toEqual(1);
+        expect(reorderItems.isDisabled()).toBeTruthy();
+      });
+
       describe('Tooltip', () => {
+        it('should display less than 2 disabled text when grid has less than 2 items', () => {
+          // Set itemCount to 1 to simulate having less than 2 items
+          (component as any).itemCount$.next(1);
+          fixture.detectChanges();
+
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+          expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabledLessThan2Rows');
+        });
+
         it('should display default disabled text when reordering was disabled by the consumer and no disabled text was provided', () => {
           component.gridOptions.toolbarOptions.reorderItems = {
             isVisible: signal(true),
@@ -1471,6 +1514,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
             showOnlyOnInitialLoad: true,
           };
+
           fixture.detectChanges();
 
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1489,6 +1533,8 @@ describe('MEPGridComponent', () => {
           Object.defineProperty(rowEditingService, 'isNewRowActive', {
             get: jest.fn().mockReturnValue(signal(true)),
           });
+          // Set itemCount to 2 so the check for new row active is reached
+          (component as any).itemCount$.next(2);
           component.gridOptions.noDataInfoGraphic = {
             imageSrc: 'noData.svg',
             message: 'no data',
@@ -1504,6 +1550,8 @@ describe('MEPGridComponent', () => {
         });
 
         it('should show default text when the toolbar item is active', () => {
+          // Set itemCount to 2 so the default text is shown
+          (component as any).itemCount$.next(2);
           fixture.detectChanges();
 
           const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1534,6 +1582,8 @@ describe('MEPGridComponent', () => {
 
     describe('Row drag icons', () => {
       it('should show the drag icons when the reorder option is clicked', () => {
+        // Set itemCount to 2 so reordering is not disabled
+        (component as any).itemCount$.next(2);
         fixture.detectChanges();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1575,6 +1625,8 @@ describe('MEPGridComponent', () => {
       });
 
       it('should NOT hide the row drag icons when some other option is changed', () => {
+        // Set itemCount to 2 so reordering is not disabled
+        (component as any).itemCount$.next(2);
         fixture.detectChanges();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1768,7 +1820,6 @@ describe('MEPGridComponent', () => {
           });
         component.gridOptions.dataSource = dataSource;
         fixture.detectChanges();
-
         const eventData = { data: [], totalCount: 0 };
         dataSourceDataChangedCallBack(eventData);
         fixture.detectChanges();
@@ -1852,7 +1903,7 @@ describe('MEPGridComponent', () => {
           totalCount: jest.fn().mockName('totalCount').mockReturnValue(1), // first call has data
         } as any;
 
-        dataSourceDataChangedCallBack(); // initial load
+        dataSourceDataChangedCallBack();
         fixture.detectChanges();
 
         component.dxGrid.instance = {
@@ -1871,7 +1922,8 @@ describe('MEPGridComponent', () => {
       it('should NOT show when the datasource finishes re-loading with NO data and has been configured to show on initial load ONLY', () => {
         const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
-        dataSource.on = jest
+       
+         dataSource.on = jest
           .fn()
           .mockName('on')
           .mockImplementation((eventName, eventCallBack) => {
@@ -2824,7 +2876,7 @@ describe('MEPGridComponent', () => {
 
       component.ngAfterViewInit();
 
-      expect(component.isGroupingApplied).toBeTrue();
+      expect(component.isGroupingApplied()).toBeTrue();
       expect(mockCustomCellTemplateComponent.instance.isGroupingApplied).toBeTrue();
     });
 
@@ -2847,7 +2899,7 @@ describe('MEPGridComponent', () => {
       });
 
       requestAnimationFrame(() => {
-        expect(component.isGroupingApplied).toBeTrue();
+        expect(component.isGroupingApplied()).toBeTrue();
         expect(mockCustomCellTemplateComponent.instance.isGroupingApplied).toBeTrue();
         done();
       });

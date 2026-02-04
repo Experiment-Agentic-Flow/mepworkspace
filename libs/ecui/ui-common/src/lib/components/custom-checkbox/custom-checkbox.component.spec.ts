@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideZoneChangeDetection } from '@angular/core';
 import { TestHelper } from '../../test-helper';
 import { KeyboardEventKey } from '../common/keyboard';
 import { CustomCheckBoxComponent } from "./custom-checkbox.component";
@@ -12,6 +13,9 @@ describe(CustomCheckBoxComponent.name, () => {
       await TestBed.configureTestingModule({
             imports: [
                 CustomCheckBoxComponent
+            ],
+            providers: [
+              provideZoneChangeDetection()
             ]
         }).compileComponents();
     });

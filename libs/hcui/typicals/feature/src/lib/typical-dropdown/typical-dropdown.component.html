@@ -1,40 +1,22 @@
-<dx-drop-down-button id="dropDownIconButton" class="image-dropdownbutton"
-  [icon]="'assets/estimation/images/typical.svg'" [showArrowIcon]="false"
+<dx-drop-down-button
+  id="dropDownIconButton"
+  class="image-dropdownbutton"
+  [icon]="'assets/estimation/images/typical.svg'"
+  [showArrowIcon]="false"
   dropDownContentTemplate="typicalDropDownMenuTemplate"
-  [dropDownOptions]="{ height: 'auto', width: 'auto', wrapperAttr:{ id: 'toolbarDropDownMenu'} }"
+  [dropDownOptions]="{ height: 'auto', width: 'auto', wrapperAttr: { id: 'toolbarDropDownMenu' } }"
   [disabled]="disableButton$ | async"
-  (onButtonClick)="dropdownButtonClick()">
-
+  (onButtonClick)="dropdownButtonClick()"
+>
   <div *dxTemplate="let data of 'typicalDropDownMenuTemplate'">
-    <div *transloco="let t; read: 'typicals'" id="typicalDropDownMenu" class="typical-dropdown-content">
-      <div id="dropDownHeader">
-        <span>{{ t('addToExistingTypical') }}</span>
-      </div>
-      <div id="dropDownContent">
-        <dx-list #list id="existingTypicalList"
+    <div id="typicalDropDownMenu" class="typical-dropdown-content">
+      <mep-typical-selection-base
         [dataSource]="existingTypicalItems"
-        noDataText="{{ t('noTypicalToDisplay') }}"
-        paginate="true"
-        pageLoadMode="scrollBottom"
-        (onItemClick)="itemClick($event)"
-        >
-          <div *dxTemplate="let item of 'item'" class="cls{{ item.id }}">
-            <div>
-              <div class="typicalItem">{{ item.itemDescription }}</div>
-              <dx-tooltip target=".cls{{ item.id }}" showEvent="mouseenter" hideEvent="mouseleave" position="top">
-                <div *dxTemplate="let data = data of 'content'">
-                  {{ item.itemDescription }}
-                </div>
-              </dx-tooltip>
-            </div>
-          </div> 
-        </dx-list>
-      </div>
-      <div id="dropDownFooter">
-        <button id="createTypicalButton" class="theme-button-ghost" type="button" (click)="openTypicalsMenu()">
-          <span>{{ t('createTypical') }}</span>
-        </button>
-      </div>
+        [showListTooltip]="true"
+        (listItemClick)="onItemClick($event)"
+        (createTypicalClick)="openTypicalsMenu()"
+        [typicalListSourceString]="'DropDownMenu'"
+      ></mep-typical-selection-base>
     </div>
   </div>
 </dx-drop-down-button>

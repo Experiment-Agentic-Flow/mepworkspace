@@ -49,7 +49,7 @@ export class AiScheduleReaderComponent {
   @Input() description: string = '';
   @Input() processButtonText: string = '';
   @Input() showScheduleCategories: boolean = false;
-  @Input() forceUniqueScheduleNames: boolean = false;
+  @Input() listCategories: string[] = [];
 
   readonly showPreviewPanel = this.schedulesFacade.showAISchedulesPreviewPanel;
   readonly selectedDrawing = this.schedulesFacade.aiSelectedDrawing;
@@ -79,8 +79,7 @@ export class AiScheduleReaderComponent {
 
     effect(() => {
       const selectedDrawing = this.schedulesFacade.aiSelectedDrawing();
-      const aiSchedules = this.schedulesFacade.aiSchedules();
-
+      const aiSchedules = this.schedulesFacade.aiSchedulesPending();
       this.processSchedulesButtonDisabled = true;
       this.getAiSchedulesSuccess = false;
       this.aiSchedules = null;
@@ -142,7 +141,6 @@ export class AiScheduleReaderComponent {
   resetReader(){
     this.schedulesFacade.scheduleDrawingSelected(null);
     this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
-    this.schedulesFacade.deleteAllSchedules();
   }
 
   onCloseSchedulesPanel() {
@@ -157,15 +155,16 @@ export class AiScheduleReaderComponent {
       drawingId: this.schedulesFacade.aiSelectedDrawing()?.id,
       snapshotImageUrl: e.drawingSnapshotUrl,
       estimateId: this.estimatesApi.selectedEstimateId(),
-    }, this.forceUniqueScheduleNames);
+      listCategories: this.listCategories
+    });
   }
 
-  onSelectionRectangleCancel() {
-    this.schedulesFacade.createAiDesignationsCancelled(this.selectedDrawing()?.id);
+  onSelectionRectangleCancel(itemId: string) {
+    this.schedulesFacade.createAiDesignationCancelled(this.selectedDrawing()?.id, itemId);
   }
 
   onProcessSchedulesButtonClicked(e) {
-    this.processButtonClicked.emit(this.schedulesFacade.aiSchedules());
+    this.processButtonClicked.emit(this.schedulesFacade.aiSchedulesPending());
   }
 
   onClosePopUp() {

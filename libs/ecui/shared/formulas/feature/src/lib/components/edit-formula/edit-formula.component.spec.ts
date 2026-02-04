@@ -1,4 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -83,7 +84,8 @@ describe('EditFormulaComponent', () => {
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         //{ provide: FormulaService, useFactory: () => formulaServiceStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
-        { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub }
+        { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

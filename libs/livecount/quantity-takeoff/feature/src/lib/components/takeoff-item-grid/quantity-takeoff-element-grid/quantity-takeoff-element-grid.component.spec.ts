@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -126,6 +127,7 @@ describe('TakeoffElementGridComponent', () => {
         },
         provideMockStore(),
         provideMockActions(() => actions$),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

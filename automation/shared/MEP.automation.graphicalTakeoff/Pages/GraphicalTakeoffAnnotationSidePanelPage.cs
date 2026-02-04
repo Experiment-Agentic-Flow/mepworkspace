@@ -79,7 +79,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
     private By _byTotalLength = By.CssSelector("#annotation-content .annotation-detail-value");
-    private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
+    private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _byTransparency = By.CssSelector("[data-test-id='annotationStyleTransparencyValue']");
     private By _byTransparencySlider = By.CssSelector("[formcontrolname=\"transparency\"]");
@@ -399,6 +399,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void WaitUntilSidePanelIsOpen()
     {
       WaitHelper.WaitUntilElementIsVisible(_byAnnotationDetailsSidePanel);
+    }
+
+    public void WaitUntilLinkStateIsVisible()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byAnnotationStateBadge);
     }
 
     #endregion Wait Methods

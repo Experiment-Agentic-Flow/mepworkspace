@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testi
 import { SelectionRectangleService, StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MockService } from 'ng-mocks';
 import { SelectionRectangleButtonsManagerComponent } from './selection-rectangle-buttons-manager.component';
-import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { MiscFabricGroupType, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { EMPTY, Subject } from 'rxjs';
 import { Actions } from '@ngrx/effects';
@@ -35,6 +35,7 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
       providers: [
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
         { provide: Actions, useValue: actions$ },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA], // Added to handle unknown properties like 'translocoRead'
     }).compileComponents();
@@ -336,12 +337,13 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
   });
 
   describe('onSelectionRectangleCancel', () => {
-    it (`should remove the selected rectangle in progress from the button items list, set the selection rectangle in progress to null and emit on cancel`, () => {
+    it (`should remove the selected rectangle in progress from the button items list, set the selection rectangle in progress to null and emit on cancel (emit only if itemId provided)`, () => {
         const selectionRectangle1 = {
           id: 'rect1',
           text: 'Test Title 1',
           drawingId: 'drawing1',
           status: SelectionRectangleStatus.Success,
+          itemId: 'item1'
         } as any;
 
         const selectionRectangle2 = {
@@ -372,12 +374,13 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         initComponent();
         component.selectionRectangleInProgress = selectionRectangle1;
         component.buttonsItems.set([buttonItem1, buttonItem2] as any);
+        jest.spyOn(component.onCancel, 'emit');
         
         fixture.detectChanges();
         
-        component.onSelectionRectangleCancel();
-        
+        component.onSelectionRectangleCancel('item1');
 
+        expect(component.onCancel.emit).toHaveBeenCalledWith('item1');
         expect(component.buttonsItems()).toEqual([
           {...buttonItem2}, 
          ]);

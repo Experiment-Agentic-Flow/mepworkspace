@@ -9,8 +9,7 @@
   "breakdownFactoring": "Facteurs de groupe",
   "indirectLabor": "Main d'œuvre indirecte",
   "costAllocation": "Allocation des coûts",
-  "quotesGrid":
-  {
+  "quotesGrid": {
     "columns": {
       "description": "Description",
       "cost": "Coût",
@@ -39,9 +38,19 @@
     "deleteQuote": "Supprimer le devis",
     "deleteQuoteDisabled": "Une citation doit être sélectionnée pour être supprimée",
     "quoteGridTotal": "Totale",
-    "quoteSaveFailureToast": "Échec de l'enregistrement des données, veuillez réessayer"
+    "quoteSaveFailureToast": "Échec de l'enregistrement des données, veuillez réessayer",
+    "allocateCost": "Allouer les coûts",
+    "allocateCostTooltip": "Allouer les devis aux répartitions du travail"
   },
   "costAllocationGrid": {
+    "tabs": {
+      "area": "Zone",
+      "phase": "Phase",
+      "system": "Système",
+      "wbs1": "WBS 1",
+      "wbs2": "WBS 2",
+      "workBreakdown": "Répartition du travail"
+    },
     "columns": {
       "description": "Description",
       "costCategory": "Catégorie de coût",
@@ -59,6 +68,20 @@
       "allocated": "Alloué",
       "partlyAllocated": "Partiellement alloué",
       "notAllocated": "Non alloué"
+    },
+    "noDataTitle": "Aucun coût spécifié",
+    "noDataDescriptionPrefix": "Il n'y a pas de coûts à attribuer aux répartitions du travail. Ajoutez les coûts dans",
+    "noDataDescriptionOr": "ou",
+    "links": {
+      "indirectLabor": "la Main d'œuvre indirecte",
+      "rentalEquipment": "le Matériel de location",
+      "generalExpenses": "les Dépenses générales",
+      "subContractors": "les Sous-traitants",
+      "quotes": "les Citations"
+    },
+    "wbsCostAllocation": {
+      "noCostSelectedPlaceholderTitle": "Sélectionné sans frais",
+      "noCostSelectedPlaceholderMessage": "Sélectionnez une ou plusieurs lignes pour répartir les coûts entre les subdivisions."
     }
   }
 }

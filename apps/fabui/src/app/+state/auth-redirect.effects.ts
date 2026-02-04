@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
@@ -7,11 +7,11 @@ import { map, tap } from 'rxjs/operators';
 
 @Injectable()
 export class AuthRedirectEffects {
-  constructor(
-    private actions$: Actions,
-    private router: Router,
-    private activatedRoute: ActivatedRoute
-  ) {}
+  private readonly actions$ = inject(Actions);
+  private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
+
+  constructor() {}
 
   loginSuccessRedirect$ = createEffect(
     () =>

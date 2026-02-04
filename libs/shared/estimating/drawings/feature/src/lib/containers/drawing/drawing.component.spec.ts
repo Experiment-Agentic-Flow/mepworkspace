@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MockComponent } from 'ng-mocks';
 import { DrawingGridComponent } from '../../components/drawing-grid/drawing-grid.component';
 import { DrawingComponent } from './drawing.component';
@@ -11,7 +12,9 @@ describe('DrawingComponent', () => {
     TestBed.configureTestingModule({
       declarations: [DrawingComponent, MockComponent(DrawingGridComponent)],
       imports: [],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

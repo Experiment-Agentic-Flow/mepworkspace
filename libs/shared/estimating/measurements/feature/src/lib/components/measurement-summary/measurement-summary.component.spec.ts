@@ -1,4 +1,4 @@
-import { ElementRef, Signal, signal } from '@angular/core';
+import { ElementRef, Signal, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -86,6 +86,7 @@ describe('MeasurementSummaryComponent', () => {
         { provide: MeasurementsFacade, useValue: measurementsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: UserSettingsApi, useValue: userSettingsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -8,17 +8,29 @@ export class AutoBranchingProcessor {
   generateRoutesPerStartPoints(
     startPointsCoords: Point[],
     endpointCoords: Point,
-    pathways: { id: string; points: Point[] }[],
+    pathways: { id: string; segments: { start: Point; end: Point }[] }[],
     avoidanceAreas: Point[][]
   ) {
-    const routesPerStartPoint: { pathwayId: string; points: Point[]; length: number; startPointCoords: Point }[][] = [];
+    const routesPerStartPoint: {
+      pathwayId: string;
+      points: Point[];
+      length: number;
+      startPointCoords: Point;
+      distanceToPathway: number;
+    }[][] = [];
 
     startPointsCoords.forEach((startPointCoords) => {
-      const pathwayRoutes: { pathwayId: string; points: Point[]; length: number; startPointCoords: Point }[] = [];
+      const pathwayRoutes: {
+        pathwayId: string;
+        points: Point[];
+        length: number;
+        startPointCoords: Point;
+        distanceToPathway: number;
+      }[] = [];
       pathways.forEach((pathway) => {
-        const { path, distance } = this.getPathwayRoutesAndDistances(
+        const { path, distance, distanceToPathway } = this.getPathwayRoutesAndDistances(
           startPointCoords,
-          pathway.points,
+          pathway.segments,
           endpointCoords,
           avoidanceAreas
         );
@@ -27,6 +39,7 @@ export class AutoBranchingProcessor {
           points: path,
           length: distance,
           startPointCoords,
+          distanceToPathway,
         });
       });
 
@@ -39,31 +52,96 @@ export class AutoBranchingProcessor {
           points: orthogonalFromStartToEnd,
           length: this.getPathDistance(orthogonalFromStartToEnd),
           startPointCoords,
+          distanceToPathway: undefined,
         },
       ]);
     });
 
-    return routesPerStartPoint;
+    return {
+      allRoutes: routesPerStartPoint,
+      smallestDistanceRoutes: this.getSmallestDistanceRoutes(routesPerStartPoint, endpointCoords),
+    };
+  }
+
+  private getSmallestDistanceRoutes(
+    allRoutes: {
+      pathwayId: string;
+      points: Point[];
+      length: number;
+      startPointCoords: Point;
+      distanceToPathway: number;
+    }[][],
+    endpointCoords: Point
+  ) {
+    return allRoutes.map((routesPerStartPoint) => {
+      const orthogonalRoute = routesPerStartPoint.find((route) => !route.pathwayId);
+      const startPoint = routesPerStartPoint[0].startPointCoords;
+      const distance = this.getDistanceBetweenPoints(startPoint, endpointCoords);
+
+      const bestPathwayRoute = routesPerStartPoint
+        .filter((route) => route.pathwayId)
+        .reduce((best, current) => {
+          if (!best || current.distanceToPathway < best.distanceToPathway) {
+            return current;
+          }
+          return best;
+        }, null);
+
+      // If a pathway is closer to the start than the endpoint, use the pathway
+      if (bestPathwayRoute && bestPathwayRoute.distanceToPathway < distance) {
+        return bestPathwayRoute;
+      }
+
+      // Otherwise, use the direct route
+      return orthogonalRoute;
+    });
   }
 
   private getPathwayRoutesAndDistances(
     startPointCoords: Point,
-    pathwayPoints: Point[],
+    pathwaySegments: { start: Point; end: Point }[],
     endpointCoords: Point,
     avoidanceAreas: Point[][]
   ) {
-    const closestPointToStart = this.getClosestPointOnPathway(startPointCoords, pathwayPoints);
-    const closestPointToEnd = this.getClosestPointOnPathway(endpointCoords, pathwayPoints);
-    const pointsInPathway = this.getPointsBetween(closestPointToStart, closestPointToEnd, pathwayPoints);
+    const closestStart = this.getClosestPointOnPathwaySegments(startPointCoords, pathwaySegments);
+    const closestEnd = this.getClosestPointOnPathwaySegments(endpointCoords, pathwaySegments);
+    const closestPointToStart = closestStart.point;
+    const closestPointToEnd = closestEnd.point;
+    if (!closestPointToStart || !closestPointToEnd) {
+      return {
+        path: [],
+        distance: Infinity,
+        distanceToPathway: Infinity,
+      };
+    }
+
+    const sameSegment = closestStart.segmentIndex >= 0 && closestStart.segmentIndex === closestEnd.segmentIndex;
+    const samePoint = this.distanceSquared(closestPointToStart, closestPointToEnd) <= this.EPSILON_SQ;
+    const pathwayPath = samePoint
+      ? [closestPointToStart]
+      : sameSegment
+        ? this.buildSameSegmentPath(closestPointToStart, closestPointToEnd)
+        : this.findShortestPathOnPathwaySegments(pathwaySegments, closestStart, closestEnd);
+    if (!samePoint && !sameSegment && pathwayPath.length < 2) {
+      return {
+        path: [],
+        distance: Infinity,
+        distanceToPathway: Infinity,
+      };
+    }
 
     const fromStartToClosestPoint = this.findOrthogonalPath(startPointCoords, closestPointToStart, avoidanceAreas);
 
     const fromClosestPointToEnd = this.findOrthogonalPath(closestPointToEnd, endpointCoords, avoidanceAreas);
 
-    const pathwayRoute = [...fromStartToClosestPoint, ...pointsInPathway, ...fromClosestPointToEnd];
+    const pathwayRoute = [...fromStartToClosestPoint, ...pathwayPath.slice(1), ...fromClosestPointToEnd.slice(1)];
     const pathwayRouteDistance = this.getPathDistance(pathwayRoute);
 
-    return { path: pathwayRoute, distance: pathwayRouteDistance };
+    return {
+      path: pathwayRoute,
+      distance: pathwayRouteDistance,
+      distanceToPathway: this.getPathDistance(fromStartToClosestPoint),
+    };
   }
 
   private getPathDistance(path: Point[]): number {
@@ -71,49 +149,403 @@ export class AutoBranchingProcessor {
     for (let i = 0; i < path.length - 1; i++) {
       const p1 = path[i];
       const p2 = path[i + 1];
-      distance += Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      distance += this.getDistanceBetweenPoints(p1, p2);
     }
     return distance;
   }
 
-  /**
-   * Finds the closest point on a pathway (a series of connected segments)
-   * to a given starting point.
-   *
-   * @param startPoint The point to find the closest point to.
-   * @param pathwayPoints An array of points defining the segments.
-   * @returns The point (x, y) on the pathway closest to startPoint, or null if the pathway is empty.
-   */
-  private getClosestPointOnPathway(startPoint: Point, pathwayPoints: Point[]): Point | null {
-    if (!pathwayPoints || pathwayPoints.length === 0) {
-      return null; // No pathway, no closest point
+  private getDistanceBetweenPoints(p1: Point, p2: Point): number {
+    return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+  }
+
+  private findShortestPathOnPathwaySegments(
+    pathwaySegments: { start: Point; end: Point }[],
+    startInfo: { point: Point | null; segmentIndex: number },
+    endInfo: { point: Point | null; segmentIndex: number }
+  ): Point[] {
+    if (pathwaySegments.length === 0 || !startInfo.point || !endInfo.point) {
+      return [];
     }
 
-    // If there's only one point, that's the closest
-    if (pathwayPoints.length === 1) {
-      return pathwayPoints[0];
-    }
+    const keyToPoint = new Map<string, Point>();
+    const edges = new Map<string, { to: string; dist: number }[]>();
+    const normalizedPoints: Point[] = [];
+    const normalize = (point: Point) => this.normalizePathwayPoint(point, normalizedPoints);
+    const normalizeEndpoint = (point: Point) => this.normalizeEndpointPoint(point, normalizedPoints);
+    const segmentPoints = pathwaySegments.map((segment) => [
+      normalizeEndpoint(segment.start),
+      normalizeEndpoint(segment.end),
+    ]);
 
-    // Initialize with the closest point on the *first* segment
-    let bestPoint = this.getClosestPointOnSegment(startPoint, pathwayPoints[0], pathwayPoints[1]);
-    let minDistanceSq = this.distanceSquared(startPoint, bestPoint);
+    for (let i = 0; i < pathwaySegments.length; i++) {
+      for (let j = i + 1; j < pathwaySegments.length; j++) {
+        const intersections = this.getSegmentIntersectionPoints(
+          pathwaySegments[i].start,
+          pathwaySegments[i].end,
+          pathwaySegments[j].start,
+          pathwaySegments[j].end
+        );
+        intersections.forEach((intersection) => {
+          const normalizedIntersection = normalize(intersection);
+          segmentPoints[i].push(normalizedIntersection);
+          segmentPoints[j].push(normalizedIntersection);
+        });
 
-    // Iterate through the rest of the segments
-    for (let i = 1; i < pathwayPoints.length - 1; i++) {
-      const segStart = pathwayPoints[i];
-      const segEnd = pathwayPoints[i + 1];
+        const a = pathwaySegments[i].start;
+        const b = pathwaySegments[i].end;
+        const c = pathwaySegments[j].start;
+        const d = pathwaySegments[j].end;
 
-      const currentPoint = this.getClosestPointOnSegment(startPoint, segStart, segEnd);
-      const currentDistanceSq = this.distanceSquared(startPoint, currentPoint);
+        this.attachEndpointIfCloseToSegment(a, c, d, segmentPoints[i], segmentPoints[j], normalize, normalizeEndpoint);
+        this.attachEndpointIfCloseToSegment(b, c, d, segmentPoints[i], segmentPoints[j], normalize, normalizeEndpoint);
+        this.attachEndpointIfCloseToSegment(c, a, b, segmentPoints[j], segmentPoints[i], normalize, normalizeEndpoint);
+        this.attachEndpointIfCloseToSegment(d, a, b, segmentPoints[j], segmentPoints[i], normalize, normalizeEndpoint);
 
-      // If this segment's closest point is *closer* than our current best, update it
-      if (currentDistanceSq < minDistanceSq) {
-        minDistanceSq = currentDistanceSq;
-        bestPoint = currentPoint;
+        this.attachEndpointsIfClose(a, c, segmentPoints[i], segmentPoints[j], normalizeEndpoint);
+        this.attachEndpointsIfClose(a, d, segmentPoints[i], segmentPoints[j], normalizeEndpoint);
+        this.attachEndpointsIfClose(b, c, segmentPoints[i], segmentPoints[j], normalizeEndpoint);
+        this.attachEndpointsIfClose(b, d, segmentPoints[i], segmentPoints[j], normalizeEndpoint);
       }
     }
 
-    return bestPoint;
+    const normalizedStart = normalize(startInfo.point);
+    const normalizedEnd = normalize(endInfo.point);
+
+    keyToPoint.set(this.pointKey(normalizedStart), normalizedStart);
+    keyToPoint.set(this.pointKey(normalizedEnd), normalizedEnd);
+    if (!edges.has(this.pointKey(normalizedStart))) {
+      edges.set(this.pointKey(normalizedStart), []);
+    }
+    if (!edges.has(this.pointKey(normalizedEnd))) {
+      edges.set(this.pointKey(normalizedEnd), []);
+    }
+
+    this.addPointOnSegmentPoints({ point: normalizedStart, segmentIndex: startInfo.segmentIndex }, segmentPoints);
+    this.addPointOnSegmentPoints({ point: normalizedEnd, segmentIndex: endInfo.segmentIndex }, segmentPoints);
+
+    const addEdge = (p: Point, q: Point) => {
+      const k1 = this.pointKey(p);
+      const k2 = this.pointKey(q);
+      keyToPoint.set(k1, p);
+      keyToPoint.set(k2, q);
+      const dist = this.getDistanceBetweenPoints(p, q);
+      if (!edges.has(k1)) {
+        edges.set(k1, []);
+      }
+      if (!edges.has(k2)) {
+        edges.set(k2, []);
+      }
+      edges.get(k1)!.push({ to: k2, dist });
+      edges.get(k2)!.push({ to: k1, dist });
+    };
+
+    segmentPoints.forEach((points, index) => {
+      const segment = pathwaySegments[index];
+      const startPoint = normalizeEndpoint(segment.start);
+      const endPoint = normalizeEndpoint(segment.end);
+      const dx = endPoint.x - startPoint.x;
+      const dy = endPoint.y - startPoint.y;
+      const lenSq = dx * dx + dy * dy;
+
+      const uniquePoints = new Map<string, Point>();
+      points.forEach((point) => uniquePoints.set(this.pointKey(point), point));
+      const ordered = Array.from(uniquePoints.values()).sort((a, b) => {
+        if (lenSq < this.EPSILON) {
+          return 0;
+        }
+        const ta = ((a.x - startPoint.x) * dx + (a.y - startPoint.y) * dy) / lenSq;
+        const tb = ((b.x - startPoint.x) * dx + (b.y - startPoint.y) * dy) / lenSq;
+        return ta - tb;
+      });
+
+      for (let i = 0; i < ordered.length - 1; i++) {
+        addEdge(ordered[i], ordered[i + 1]);
+      }
+    });
+
+    const startKey = this.pointKey(normalizedStart);
+    const endKey = this.pointKey(normalizedEnd);
+
+    const path = this.runDijkstra(keyToPoint, edges, startKey, endKey);
+
+    return path;
+  }
+
+  private addPointOnSegmentPoints(info: { point: Point | null; segmentIndex: number }, segmentPoints: Point[][]) {
+    if (!info.point || info.segmentIndex < 0 || info.segmentIndex >= segmentPoints.length) {
+      return;
+    }
+
+    segmentPoints[info.segmentIndex].push(info.point);
+  }
+
+  private normalizePathwayPoint(point: Point, knownPoints: Point[]): Point {
+    for (const existing of knownPoints) {
+      if (this.distanceSquared(point, existing) <= this.PATHWAY_SNAP_EPS_SQ) {
+        return existing;
+      }
+    }
+
+    knownPoints.push(point);
+    return point;
+  }
+
+  private normalizeEndpointPoint(point: Point, knownPoints: Point[]): Point {
+    for (const existing of knownPoints) {
+      if (this.distanceSquared(point, existing) <= this.ENDPOINT_SNAP_EPS_SQ) {
+        return existing;
+      }
+    }
+
+    knownPoints.push(point);
+    return point;
+  }
+
+  private getSegmentIntersectionPoints(a: Point, b: Point, c: Point, d: Point): Point[] {
+    const r = { x: b.x - a.x, y: b.y - a.y };
+    const s = { x: d.x - c.x, y: d.y - c.y };
+    const rxs = r.x * s.y - r.y * s.x;
+    const qpx = c.x - a.x;
+    const qpy = c.y - a.y;
+
+    if (Math.abs(rxs) < this.EPSILON) {
+      if (Math.abs(qpx * r.y - qpy * r.x) >= this.EPSILON) {
+        return [];
+      }
+
+      const points: Point[] = [];
+      if (this.onSegment(a, c, b)) points.push(c);
+      if (this.onSegment(a, d, b)) points.push(d);
+      if (this.onSegment(c, a, d)) points.push(a);
+      if (this.onSegment(c, b, d)) points.push(b);
+
+      return points;
+    }
+
+    const t = (qpx * s.y - qpy * s.x) / rxs;
+    const u = (qpx * r.y - qpy * r.x) / rxs;
+
+    if (t < -this.EPSILON || t > 1 + this.EPSILON || u < -this.EPSILON || u > 1 + this.EPSILON) {
+      return [];
+    }
+
+    return [
+      {
+        x: a.x + t * r.x,
+        y: a.y + t * r.y,
+      },
+    ];
+  }
+
+  private attachEndpointIfCloseToSegment(
+    endpoint: Point,
+    segStart: Point,
+    segEnd: Point,
+    endpointSegmentPoints: Point[],
+    otherSegmentPoints: Point[],
+    normalize: (point: Point) => Point,
+    normalizeEndpoint: (point: Point) => Point
+  ) {
+    const dx = segEnd.x - segStart.x;
+    const dy = segEnd.y - segStart.y;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < this.EPSILON_SQ) {
+      return;
+    }
+
+    const tRaw = ((endpoint.x - segStart.x) * dx + (endpoint.y - segStart.y) * dy) / lenSq;
+    if (tRaw < 0 || tRaw > 1) {
+      return;
+    }
+
+    const closest = {
+      x: segStart.x + tRaw * dx,
+      y: segStart.y + tRaw * dy,
+    };
+
+    if (this.distanceSquared(endpoint, closest) > this.ENDPOINT_SNAP_EPS_SQ) {
+      return;
+    }
+
+    if (tRaw < 0.05 || tRaw > 0.95) {
+      const endpointTarget = tRaw < 0.5 ? segStart : segEnd;
+      if (this.distanceSquared(endpoint, endpointTarget) > this.ENDPOINT_SNAP_EPS_SQ) {
+        return;
+      }
+      const normalized = normalizeEndpoint(endpointTarget);
+      endpointSegmentPoints.push(normalized);
+      otherSegmentPoints.push(normalized);
+      return;
+    }
+
+    const normalized = normalize(closest);
+    endpointSegmentPoints.push(normalized);
+    otherSegmentPoints.push(normalized);
+  }
+
+  private attachEndpointsIfClose(
+    endpointA: Point,
+    endpointB: Point,
+    segmentPointsA: Point[],
+    segmentPointsB: Point[],
+    normalizeEndpoint: (point: Point) => Point
+  ) {
+    if (this.distanceSquared(endpointA, endpointB) > this.ENDPOINT_SNAP_EPS_SQ) {
+      return;
+    }
+
+    const normalizedA = normalizeEndpoint(endpointA);
+    const normalizedB = normalizeEndpoint(endpointB);
+
+    segmentPointsA.push(normalizedA, normalizedB);
+    segmentPointsB.push(normalizedA, normalizedB);
+  }
+
+  private getClosestPointOnPathwaySegments(
+    target: Point,
+    segments: { start: Point; end: Point }[]
+  ): { point: Point | null; segmentIndex: number } {
+    if (!segments || segments.length === 0) {
+      return { point: null, segmentIndex: -1 };
+    }
+
+    let closestPoint: Point | null = null;
+    let closestSegmentIndex = -1;
+    let minDistanceSq = Infinity;
+
+    segments.forEach((segment, index) => {
+      const candidate = this.getClosestPointOnSegment(target, segment.start, segment.end);
+      const distanceSq = this.distanceSquared(target, candidate);
+      if (distanceSq < minDistanceSq) {
+        minDistanceSq = distanceSq;
+        closestPoint = candidate;
+        closestSegmentIndex = index;
+      }
+    });
+
+    return { point: closestPoint, segmentIndex: closestSegmentIndex };
+  }
+
+  private buildSameSegmentPath(startPoint: Point, endPoint: Point): Point[] {
+    if (this.distanceSquared(startPoint, endPoint) <= this.EPSILON_SQ) {
+      return [startPoint];
+    }
+
+    return [startPoint, endPoint];
+  }
+
+  private runDijkstra(
+    keyToPoint: Map<string, Point>,
+    edges: Map<string, { to: string; dist: number }[]>,
+    startKey: string,
+    endKey: string
+  ): Point[] {
+    const dist = new Map<string, number>();
+    const prev = new Map<string, string | null>();
+    const visited = new Set<string>();
+
+    type HeapItem = { key: string; priority: number };
+    const heap: HeapItem[] = [];
+
+    const heapSwap = (i: number, j: number) => {
+      const temp = heap[i];
+      heap[i] = heap[j];
+      heap[j] = temp;
+    };
+
+    const heapPush = (item: HeapItem) => {
+      heap.push(item);
+      let index = heap.length - 1;
+      while (index > 0) {
+        const parentIndex = Math.floor((index - 1) / 2);
+        if (heap[parentIndex].priority <= heap[index].priority) {
+          break;
+        }
+        heapSwap(parentIndex, index);
+        index = parentIndex;
+      }
+    };
+
+    const heapPop = (): HeapItem | undefined => {
+      if (heap.length === 0) {
+        return undefined;
+      }
+      const root = heap[0];
+      const last = heap.pop()!;
+      if (heap.length > 0) {
+        heap[0] = last;
+        let index = 0;
+        const length = heap.length;
+        while (true) {
+          const left = index * 2 + 1;
+          const right = left + 1;
+          let smallest = index;
+          if (left < length && heap[left].priority < heap[smallest].priority) {
+            smallest = left;
+          }
+          if (right < length && heap[right].priority < heap[smallest].priority) {
+            smallest = right;
+          }
+          if (smallest === index) {
+            break;
+          }
+          heapSwap(index, smallest);
+          index = smallest;
+        }
+      }
+      return root;
+    };
+
+    for (const k of keyToPoint.keys()) {
+      dist.set(k, Infinity);
+      prev.set(k, null);
+    }
+
+    dist.set(startKey, 0);
+    heapPush({ key: startKey, priority: 0 });
+
+    while (heap.length > 0) {
+      const current = heapPop();
+      if (!current) {
+        break;
+      }
+      const u = current.key;
+      if (visited.has(u)) {
+        continue;
+      }
+      visited.add(u);
+      if (u === endKey) {
+        break;
+      }
+
+      for (const { to, dist: edgeDistance } of edges.get(u) || []) {
+        if (visited.has(to)) continue;
+        const altPathDist = dist.get(u)! + edgeDistance;
+        if (altPathDist < dist.get(to)!) {
+          dist.set(to, altPathDist);
+          prev.set(to, u);
+          heapPush({ key: to, priority: altPathDist });
+        }
+      }
+    }
+
+    const path: Point[] = [];
+    let u: string | null = endKey;
+
+    while (u) {
+      const point = keyToPoint.get(u);
+      if (!point) {
+        break;
+      }
+      path.unshift(point);
+      u = prev.get(u) || null;
+    }
+
+    if (path.length === 0 || this.pointKey(path[0]) !== startKey) {
+      return [];
+    }
+
+    return path;
   }
 
   /**
@@ -161,102 +593,10 @@ export class AutoBranchingProcessor {
   // A very small number to handle floating-point inaccuracies
   readonly EPSILON = 1e-9;
   readonly EPSILON_SQ = this.EPSILON * this.EPSILON;
-
-  /**
-   * Gets all points along a pathway that fall between a start and end point,
-   * respecting the order from start to end.
-   *
-   * @param startPoint The starting point on the pathway.
-   * @param endPoint The ending point on the pathway.
-   * @param polylinePoints The full array of points that defines the pathway.
-   * @returns A new array of points representing the "trimmed" path,
-   * ordered from startPoint to endPoint.
-   */
-  private getPointsBetween(startPoint: Point, endPoint: Point, pathwayPoints: Point[]): Point[] {
-    const startIndex = this.findSegmentIndex(startPoint, pathwayPoints);
-    const endIndex = this.findSegmentIndex(endPoint, pathwayPoints);
-
-    const path: Point[] = [];
-
-    if (startIndex === -1 || endIndex === -1) {
-      console.error('Could not find start or end point on the polyline.');
-      return [];
-    }
-
-    // If start and end are on the same segment, there are no
-    // full vertices *between* them.
-    if (startIndex === endIndex) {
-      return [];
-    }
-
-    // Check if we need to traverse forward or backward
-    if (startIndex < endIndex) {
-      // --- Case 1: Traverse FORWARD ---
-      // The internal path is (pathwayPoints[startIndex + 1], ..., pathwayPoints[endIndex])
-      for (let i = startIndex + 1; i <= endIndex; i++) {
-        path.push(pathwayPoints[i]);
-      }
-    } else {
-      // --- Case 2: Traverse BACKWARD (startIndex > endIndex) ---
-      // The internal path is (pathwayPoints[startIndex], ..., pathwayPoints[endIndex + 1])
-      for (let i = startIndex; i > endIndex; i--) {
-        path.push(pathwayPoints[i]);
-      }
-    }
-
-    return path;
-  }
-
-  /**
-   * Finds the index of the segment a point lies on.
-   * @param point The point to check.
-   * @param polylinePoints The array of points defining the segments.
-   * @returns The index 'i' of the segment (from polylinePoints[i] to polylinePoints[i+1])
-   * that the point lies on, or -1 if not found.
-   */
-  private findSegmentIndex(point: Point, polylinePoints: Point[]): number {
-    for (let i = 0; i < polylinePoints.length - 1; i++) {
-      const b = polylinePoints[i]; // Segment start
-      const c = polylinePoints[i + 1]; // Segment end
-
-      // --- 1. Check if the point is on the segment's infinite line ---
-      const bc_x = c.x - b.x;
-      const bc_y = c.y - b.y;
-      const ba_x = point.x - b.x;
-      const ba_y = point.y - b.y;
-
-      const lengthSquared = bc_x * bc_x + bc_y * bc_y;
-
-      // Handle segment being just a point
-      if (lengthSquared === 0) {
-        if (this.distanceSquared(point, b) < this.EPSILON_SQ) {
-          return i;
-        }
-        continue;
-      }
-
-      // Project 'point' onto the line
-      const dotProduct = ba_x * bc_x + ba_y * bc_y;
-      const t = dotProduct / lengthSquared;
-
-      // --- 2. Check if the projection is *on the segment* (0 <= t <= 1) ---
-      // We use epsilon for a small margin of error
-      if (t < -this.EPSILON || t > 1 + this.EPSILON) {
-        continue; // Projection is outside the segment
-      }
-
-      // --- 3. Check if the point is *actually on* the line (not just close) ---
-      // Find the projected point P
-      const p_x = b.x + t * bc_x;
-      const p_y = b.y + t * bc_y;
-
-      // Check if the distance from the original point to the projected point is (almost) zero
-      if (this.distanceSquared(point, { x: p_x, y: p_y }) < this.EPSILON_SQ) {
-        return i; // Found it!
-      }
-    }
-    return -1; // Point was not found on any segment
-  }
+  readonly PATHWAY_SNAP_EPS = 8;
+  readonly PATHWAY_SNAP_EPS_SQ = this.PATHWAY_SNAP_EPS * this.PATHWAY_SNAP_EPS;
+  readonly ENDPOINT_SNAP_EPS = 20;
+  readonly ENDPOINT_SNAP_EPS_SQ = this.ENDPOINT_SNAP_EPS * this.ENDPOINT_SNAP_EPS;
 
   /**
    * Calculates the squared distance between two points.
@@ -282,23 +622,34 @@ export class AutoBranchingProcessor {
     // These are the primary points of interest.
     const baseNodes = this.buildNodes(a, b, avoidanceAreas);
 
-    // Create a "search grid" by adding potential "bend" points.
-    // For every pair of base nodes (p, q), we add (p.x, q.y) and (q.x, p.y).
-    // This creates a grid of all horizontal and vertical lines that pass
-    // through our base nodes, and their intersections are our potential turning points.
-    const extraNodes: Point[] = [];
-    for (let i = 0; i < baseNodes.length; i++) {
-      for (let j = i + 1; j < baseNodes.length; j++) {
-        const p = baseNodes[i];
-        const q = baseNodes[j];
-        extraNodes.push({ x: p.x, y: q.y });
-        extraNodes.push({ x: q.x, y: p.y });
-      }
-    }
+    // Create a compact "search grid" using unique X/Y coordinates from base nodes.
+    const xs = Array.from(new Set(baseNodes.map((n) => n.x)));
+    const ys = Array.from(new Set(baseNodes.map((n) => n.y)));
+    const gridNodes: Point[] = [];
+    xs.forEach((x) => {
+      ys.forEach((y) => {
+        gridNodes.push({ x, y });
+      });
+    });
 
-    // Combine all nodes into one list and create a quick lookup map.
-    const allNodes = [...baseNodes, ...extraNodes];
-    const keyToPoint = new Map(allNodes.map((n) => [this.pointKey(n), n]));
+    const startKey = this.pointKey(a);
+    const endKey = this.pointKey(b);
+    const filteredNodes = [...baseNodes, ...gridNodes].filter((node) => {
+      const key = this.pointKey(node);
+      if (key === startKey || key === endKey) {
+        return true;
+      }
+      return !this.isPointInsideOrOnAnyPolygon(node, avoidanceAreas);
+    });
+
+    // Combine all nodes and deduplicate.
+    const keyToPoint = new Map<string, Point>();
+    filteredNodes.forEach((node) => {
+      const key = this.pointKey(node);
+      if (!keyToPoint.has(key)) {
+        keyToPoint.set(key, node);
+      }
+    });
 
     // --- 2. Build Graph Edges (Adjacency List) ---
 
@@ -306,33 +657,54 @@ export class AutoBranchingProcessor {
     // Key: string (from node's key)
     // Value: Array of { to: string (to node's key), dist: number }
     const edges = new Map<string, { to: string; dist: number }[]>();
+    let edgeCount = 0;
 
-    for (const n1 of allNodes) {
-      for (const n2 of allNodes) {
-        if (n1 === n2) continue; // Skip self
-
-        // We only care about rectilinear paths.
-        // An edge can ONLY exist if nodes are aligned horizontally or vertically.
-        if (n1.x !== n2.x && n1.y !== n2.y) {
-          continue;
-        }
-
-        // Check if the straight line between n1 and n2 is blocked by any obstacle.
-        if (!this.blocksAnyPolygon(n1, n2, avoidanceAreas)) {
-          // It's a valid, unblocked, rectilinear edge.
-          // The distance is the Manhattan distance (which for aligned points
-          // is just the simple length).
-          const edgeDistance = Math.abs(n1.x - n2.x) + Math.abs(n1.y - n2.y);
-          const k1 = this.pointKey(n1);
-          const k2 = this.pointKey(n2);
-
-          if (!edges.has(k1)) {
-            edges.set(k1, []);
-          }
-          edges.get(k1)!.push({ to: k2, dist: edgeDistance });
-        }
+    const addEdge = (p: Point, q: Point) => {
+      if (this.blocksAnyPolygon(p, q, avoidanceAreas)) {
+        return;
       }
-    }
+      const k1 = this.pointKey(p);
+      const k2 = this.pointKey(q);
+      const dist = Math.abs(p.x - q.x) + Math.abs(p.y - q.y);
+      if (!edges.has(k1)) {
+        edges.set(k1, []);
+      }
+      if (!edges.has(k2)) {
+        edges.set(k2, []);
+      }
+      edges.get(k1)!.push({ to: k2, dist });
+      edges.get(k2)!.push({ to: k1, dist });
+      edgeCount++;
+    };
+
+    const nodes = Array.from(keyToPoint.values());
+    const nodesByX = new Map<number, Point[]>();
+    const nodesByY = new Map<number, Point[]>();
+
+    nodes.forEach((node) => {
+      if (!nodesByX.has(node.x)) {
+        nodesByX.set(node.x, []);
+      }
+      if (!nodesByY.has(node.y)) {
+        nodesByY.set(node.y, []);
+      }
+      nodesByX.get(node.x)!.push(node);
+      nodesByY.get(node.y)!.push(node);
+    });
+
+    nodesByX.forEach((list) => {
+      list.sort((p, q) => p.y - q.y);
+      for (let i = 0; i < list.length - 1; i++) {
+        addEdge(list[i], list[i + 1]);
+      }
+    });
+
+    nodesByY.forEach((list) => {
+      list.sort((p, q) => p.x - q.x);
+      for (let i = 0; i < list.length - 1; i++) {
+        addEdge(list[i], list[i + 1]);
+      }
+    });
 
     // --- 3. Run Dijkstra's Shortest Path Algorithm ---
 
@@ -349,8 +721,6 @@ export class AutoBranchingProcessor {
     }
 
     // The distance from the start node 'a' to itself is 0.
-    const startKey = this.pointKey(a);
-    const endKey = this.pointKey(b);
     dist.set(startKey, 0);
 
     while (unvisited.size > 0) {
@@ -537,6 +907,30 @@ export class AutoBranchingProcessor {
       }
     }
 
+    return false;
+  }
+
+  private isPointInsideOrOnAnyPolygon(point: Point, areas: Point[][]): boolean {
+    return areas.some((area) => this.isPointInsideOrOnPolygon(point, area));
+  }
+
+  private isPointInsideOrOnPolygon(point: Point, area: Point[]): boolean {
+    if (this.isPointOnPolygonEdge(point, area)) {
+      return true;
+    }
+
+    return this.isPointInPolygon(point, area);
+  }
+
+  private isPointOnPolygonEdge(point: Point, area: Point[]): boolean {
+    const n = area.length;
+    for (let i = 0; i < n; i++) {
+      const edgeStart = area[i];
+      const edgeEnd = area[(i + 1) % n];
+      if (this.onSegment(edgeStart, point, edgeEnd)) {
+        return true;
+      }
+    }
     return false;
   }
 

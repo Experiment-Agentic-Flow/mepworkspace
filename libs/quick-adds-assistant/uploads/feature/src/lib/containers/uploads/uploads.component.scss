@@ -35,9 +35,9 @@ $pageHeaderHeight: 60px;
           }
 
           &.dx-tab-selected {
-            border-bottom: 2px solid $col_trimble_gray;
+            border-bottom: 2px solid $col_trimble_brand_neutral_gray;
             .dx-tab-text {
-              color: $col_trimble_gray;
+              color: $col_trimble_brand_neutral_gray;
             }
             &::after {
               border: none;

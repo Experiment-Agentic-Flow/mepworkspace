@@ -16,55 +16,13 @@
         "polyfills": ["zone.js"],
         "tsConfig": "apps/fabui/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
-        "assets": [
-          {
-            "glob": "**/*",
-            "input": "apps/fabui/public"
-          },
-          {
-            "glob": "*.*",
-            "input": "assets/shared/icons",
-            "output": "/assets/shared/icons/"
-          },
-          {
-            "glob": "**/*",
-            "input": "assets/shared",
-            "output": "/assets/shared"
-          },
-          {
-            "glob": "**/*",
-            "input": "apps/fabui/src/assets",
-            "output": "/assets"
-          },
-          {
-            "glob": "**/*",
-            "input": "assets/estimation/images/menu",
-            "output": "/assets/images/menu"
-          },
-          {
-            "glob": "**/*",
-            "input": "libs/shared/application/navigation/feature/src/lib/components",
-            "output": "/assets/components"
-          },
-          {
-            "glob": "**/*.json",
-            "input": "libs/shared/application/error/feature/src/lib/assets/i18n",
-            "output": "/assets/i18n/sharedError"
-          }
-        ],
+        "assets": ["apps/fabui/src/assets"],
         "styles": [
-          "node_modules/bootstrap/dist/css/bootstrap.min.css",
           "node_modules/devextreme/dist/css/dx.common.css",
           "node_modules/devextreme/dist/css/dx.light.css",
-          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
-          "node_modules/@ng-select/ng-select/themes/default.theme.css",
           "apps/fabui/src/styles.scss"
         ],
-        "scripts": [
-          "node_modules/jquery/dist/jquery.min.js",
-          "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
-          "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
-        ],
+        "scripts": [],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/fabui/src/styles"]
         }
@@ -77,6 +35,9 @@
               "with": "apps/fabui/src/environments/environment.prod.ts"
             }
           ],
+          "scripts": [
+            "apps/fabui/src/assets/scripts/new-relic.prod.js"
+          ],
           "optimization": true,
           "outputHashing": "all"
         },
@@ -86,6 +47,9 @@
               "replace": "apps/fabui/src/environments/environment.ts",
               "with": "apps/fabui/src/environments/environment.stg.ts"
             }
+          ],
+          "scripts": [
+            "apps/fabui/src/assets/scripts/new-relic.stg.js"
           ],
           "optimization": false,
           "extractLicenses": false,
@@ -98,13 +62,20 @@
               "with": "apps/fabui/src/environments/environment.dev.ts"
             }
           ],
+          "scripts": [
+            "apps/fabui/src/assets/scripts/new-relic.dev.js"
+          ],
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
         },
         "local": {
+          "scripts": [
+            "apps/fabui/src/assets/scripts/new-relic.dev.js"
+          ],
           "optimization": false,
           "sourceMap": true
+
         }
       },
       "defaultConfiguration": ""
