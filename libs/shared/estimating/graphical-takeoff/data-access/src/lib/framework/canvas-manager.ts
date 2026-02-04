@@ -49,7 +49,7 @@ import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
-import AnnotationSaveProcessor from './core/annotation-save-processor';
+import { AnnotationSaveProcessor } from './core/annotation-save-processor';
 import Calculate from './core/calculate';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';

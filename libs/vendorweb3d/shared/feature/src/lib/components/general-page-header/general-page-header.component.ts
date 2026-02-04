@@ -12,7 +12,7 @@ import { UserAccessLevelFacade , Vendorweb3dDownloadFilesFacade } from '@hcworks
   standalone: false
 })
 export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
   hasBasicAccess : boolean;
   hasExtendedAccess: boolean;
   isAuthenticated: boolean;

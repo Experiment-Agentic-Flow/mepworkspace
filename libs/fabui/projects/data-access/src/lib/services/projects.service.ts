@@ -1,11 +1,14 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Project, ProjectAggregateStats, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
-import { environment } from 'apps/fabui/src/environments/environment';
+import { API_SERVICE_BASE_URI } from '../../tokens';
 import { map, Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsService {
+
+  private readonly API_SERVICE_BASE_URI = inject(API_SERVICE_BASE_URI);
+
   constructor(private httpClient: HttpClient) {}
 
   getProjects(
@@ -27,7 +30,7 @@ export class ProjectsService {
         sortOrder: 'asc',
       },
     };
-    return this.httpClient.post<any>(`${environment.corsaURI}/project/search`, searchParams).pipe(
+    return this.httpClient.post<any>(`${this.API_SERVICE_BASE_URI}/project/search`, searchParams).pipe(
       map((result) => {
         const pagination = result.pagination;
         return {
@@ -44,11 +47,11 @@ export class ProjectsService {
 
   createProject(projectData: Partial<Project>): Observable<Project> {
     const validProject = this.validateProjectData({ ...projectData });
-    return this.httpClient.post<Project>(`${environment.corsaURI}/project`, validProject);
+    return this.httpClient.post<Project>(`${this.API_SERVICE_BASE_URI}/project`, validProject);
   }
 
   deleteProject(project: Project): Observable<Project> {
-    return this.httpClient.delete<Project>(`${environment.corsaURI}/project/${project.id}`);
+    return this.httpClient.delete<Project>(`${this.API_SERVICE_BASE_URI}/project/${project.id}`);
   }
 
   private validateProjectData(projectData: Partial<Project>): Partial<Project> {
