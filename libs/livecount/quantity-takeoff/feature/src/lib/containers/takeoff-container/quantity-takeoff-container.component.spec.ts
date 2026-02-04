@@ -61,8 +61,10 @@ describe('TakeoffContainerComponent', () => {
     });
     spyOnAllFunctions(quantityTakeoffManagerFacade);
 
-    const annotationsApi = MockService(AnnotationsApi);
-    
+    const annotationsApi = MockService(AnnotationsApi, {
+      reloadAnnotationGroups: jest.fn(),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -85,7 +87,7 @@ describe('TakeoffContainerComponent', () => {
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: StateService, useValue: stateService },
         { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
-        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AnnotationsApi, useFactory: () => annotationsApi },
         provideZoneChangeDetection(),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
