@@ -233,7 +233,7 @@ export class LoadLoadingComponent implements OnInit {
 
   onDesignCurrentEditComplete(designCurrent: number | null): void {
     
-    if (!this.loadingOptions?.current) { return; }
+    if (!this.loadingOptions?.current || !designCurrent) { return; }
 
     this.isValidDesignCurrent = isNumberValid(designCurrent, this.loadingOptions.current);
     
@@ -244,6 +244,7 @@ export class LoadLoadingComponent implements OnInit {
     if (this.isValidDesignCurrent) {
       this.formatDesignCurrent = false;
       this.formatCalculatedTruePower = true;
+    }
       this.loadFacade.updateDesignCurrent(designCurrent!);
     }
   }
@@ -255,6 +256,7 @@ export class LoadLoadingComponent implements OnInit {
       ? this.calculatedTruePower
       : null;
   }
+
   set truePower(truePower: number | null){
     this.calculatedTruePower = truePower ?? 0;
   }
@@ -274,7 +276,7 @@ export class LoadLoadingComponent implements OnInit {
 
   onTruePowerEditComplete(truePower: number | null) {
     
-    if (!this.truePowerOptions) { return; }
+    if (!this.truePowerOptions || !truePower) { return; }
 
     this.isValidTruePower = isNumberValid(truePower, this.truePowerOptions);
 
@@ -285,6 +287,8 @@ export class LoadLoadingComponent implements OnInit {
     if (this.isValidTruePower) {
       this.formatDesignCurrent = true;
       this.formatCalculatedTruePower = false;
+    }
+
       this.loadFacade.updateTruePower(truePower!);
     }
   }
@@ -304,7 +308,7 @@ export class LoadLoadingComponent implements OnInit {
 
   onPowerFactorEditComplete(powerFactor: number | null) {
     
-    if (!this.loadingOptions?.powerFactor) { return; }
+    if (!this.loadingOptions?.powerFactor || !powerFactor) { return; }
 
     this.isValidPowerFactor = isNumberValid(powerFactor, this.loadingOptions.powerFactor);
     
@@ -314,6 +318,8 @@ export class LoadLoadingComponent implements OnInit {
 
     if (this.isValidPowerFactor) {
       this.formatCalculatedTruePower = true;
+    }
+
       this.loadFacade.updatePowerFactor(powerFactor!);
     }
   }
@@ -333,7 +339,7 @@ export class LoadLoadingComponent implements OnInit {
 
   onThirdHarmonicEditComplete(thirdHarmonic: number | null) {
     
-    if (!this.loadingOptions?.thirdHarmonic) { return; }
+    if (!this.loadingOptions?.thirdHarmonic || !thirdHarmonic) { return; }
 
     this.isValidThirdHarmonic = isNumberValid(thirdHarmonic, this.loadingOptions.thirdHarmonic);
 
