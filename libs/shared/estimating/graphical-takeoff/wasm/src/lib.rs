@@ -241,11 +241,12 @@ impl SpatialIndex {
     }
 }
 
-/// Optimized visibility graph algorithm:
-/// 1. Create nodes at intersections of all unique X and Y coordinates (including start/end)
-/// 2. Use spatial index to speed up polygon intersection checks
-/// 3. Only check edges between adjacent nodes on same row/column
-/// 4. Use A* with Manhattan heuristic for faster pathfinding
+/// Optimized visibility graph algorithm with reduced node density (like TypeScript version):
+/// 1. Create nodes only at start, end, and 4 inflated corners per polygon vertex
+/// 2. Build sparse grid from unique X/Y coordinates of these base nodes
+/// 3. Filter out grid nodes inside polygons
+/// 4. Connect adjacent nodes on same row/column
+/// 5. Use A* with Manhattan heuristic for faster pathfinding
 fn find_orthogonal_path_visibility_graph(
     start_x: f32,
     start_y: f32,
@@ -259,18 +260,14 @@ fn find_orthogonal_path_visibility_graph(
     let spatial_index = SpatialIndex::new(areas_flat, area_offsets, num_areas);
 
     //
-    // STEP 1 - Collect all unique X and Y coordinates
+    // STEP 1 - Build "base nodes" like TypeScript version:
+    // Only start, end, and 4 inflated corners per polygon vertex
     //
-    let mut unique_xs: Vec<f32> = Vec::new();
-    let mut unique_ys: Vec<f32> = Vec::new();
+    let mut base_nodes: Vec<(f32, f32)> = Vec::new();
+    base_nodes.push((start_x, start_y));
+    base_nodes.push((end_x, end_y));
 
-    // Add start and end coordinates
-    unique_xs.push(start_x);
-    unique_xs.push(end_x);
-    unique_ys.push(start_y);
-    unique_ys.push(end_y);
-
-    // Add margin-offset corner coordinates for each polygon vertex
+    // Add 4 corner offsets for each polygon vertex (like TypeScript)
     for area_idx in 0..(num_areas as usize) {
         let area_start = area_offsets[area_idx] as usize;
         let area_end = area_offsets[area_idx + 1] as usize;
@@ -279,13 +276,20 @@ fn find_orthogonal_path_visibility_graph(
             let vx = areas_flat[v_idx * 2];
             let vy = areas_flat[v_idx * 2 + 1];
 
-            // Add 4 corner offsets
-            unique_xs.push(vx - MARGIN);
-            unique_xs.push(vx + MARGIN);
-            unique_ys.push(vy - MARGIN);
-            unique_ys.push(vy + MARGIN);
+            // 4 inflated corners around each vertex
+            base_nodes.push((vx - MARGIN, vy - MARGIN));
+            base_nodes.push((vx + MARGIN, vy - MARGIN));
+            base_nodes.push((vx + MARGIN, vy + MARGIN));
+            base_nodes.push((vx - MARGIN, vy + MARGIN));
         }
     }
+
+    //
+    // STEP 2 - Build sparse grid from base nodes' unique X/Y coordinates
+    // This is how TypeScript does it too
+    //
+    let mut unique_xs: Vec<f32> = base_nodes.iter().map(|(x, _)| *x).collect();
+    let mut unique_ys: Vec<f32> = base_nodes.iter().map(|(_, y)| *y).collect();
 
     // Sort and deduplicate
     unique_xs.sort_by(|a, b| a.partial_cmp(b).unwrap());
@@ -293,72 +297,101 @@ fn find_orthogonal_path_visibility_graph(
     unique_ys.sort_by(|a, b| a.partial_cmp(b).unwrap());
     unique_ys.dedup();
 
-    let num_xs = unique_xs.len();
-    let num_ys = unique_ys.len();
-    let node_count = num_xs * num_ys;
+    //
+    // STEP 3 - Create grid nodes, filtering out those inside polygons
+    //
+    let mut valid_nodes: Vec<(f32, f32)> = Vec::new();
+    let mut node_to_idx: HashMap<(u32, u32), usize> = HashMap::new();
 
-    // Build coordinate to index maps
-    let x_to_idx: HashMap<u32, usize> = unique_xs
-        .iter()
-        .enumerate()
-        .map(|(i, x)| (x.to_bits(), i))
-        .collect();
-    let y_to_idx: HashMap<u32, usize> = unique_ys
-        .iter()
-        .enumerate()
-        .map(|(i, y)| (y.to_bits(), i))
-        .collect();
+    for &x in &unique_xs {
+        for &y in &unique_ys {
+            let key = (x.to_bits(), y.to_bits());
+            let is_start_or_end = (x == start_x && y == start_y) || (x == end_x && y == end_y);
+
+            // Skip nodes inside polygons (unless start/end)
+            if !is_start_or_end
+                && is_point_in_any_polygon(x, y, areas_flat, area_offsets, num_areas)
+            {
+                continue;
+            }
+
+            node_to_idx.insert(key, valid_nodes.len());
+            valid_nodes.push((x, y));
+        }
+    }
+
+    let node_count = valid_nodes.len();
+    if node_count == 0 {
+        return vec![];
+    }
 
     // Find start and end indices
-    let start_xi = *x_to_idx.get(&start_x.to_bits()).unwrap();
-    let start_yi = *y_to_idx.get(&start_y.to_bits()).unwrap();
-    let start_idx = start_yi * num_xs + start_xi;
+    let start_key = (start_x.to_bits(), start_y.to_bits());
+    let end_key = (end_x.to_bits(), end_y.to_bits());
 
-    let end_xi = *x_to_idx.get(&end_x.to_bits()).unwrap();
-    let end_yi = *y_to_idx.get(&end_y.to_bits()).unwrap();
-    let end_idx = end_yi * num_xs + end_xi;
+    let start_idx = match node_to_idx.get(&start_key) {
+        Some(&idx) => idx,
+        None => return vec![], // Start not reachable
+    };
+    let end_idx = match node_to_idx.get(&end_key) {
+        Some(&idx) => idx,
+        None => return vec![], // End not reachable
+    };
 
     //
-    // STEP 2 - Build adjacency list: only edges between adjacent nodes
+    // STEP 4 - Build adjacency list by connecting nodes on same row/column
     //
+
+    // Group nodes by X coordinate
+    let mut nodes_by_x: HashMap<u32, Vec<usize>> = HashMap::new();
+    for (idx, &(x, _)) in valid_nodes.iter().enumerate() {
+        nodes_by_x.entry(x.to_bits()).or_default().push(idx);
+    }
+
+    // Group nodes by Y coordinate
+    let mut nodes_by_y: HashMap<u32, Vec<usize>> = HashMap::new();
+    for (idx, &(_, y)) in valid_nodes.iter().enumerate() {
+        nodes_by_y.entry(y.to_bits()).or_default().push(idx);
+    }
+
     let mut adj: Vec<Vec<(usize, f32)>> = vec![Vec::new(); node_count];
 
-    // Horizontal edges (same Y, adjacent X)
-    for yi in 0..num_ys {
-        let y = unique_ys[yi];
-        for xi in 0..(num_xs - 1) {
-            let x1 = unique_xs[xi];
-            let x2 = unique_xs[xi + 1];
+    // Connect adjacent nodes on same X (vertical edges)
+    for (_, mut indices) in nodes_by_x {
+        indices.sort_by(|&a, &b| valid_nodes[a].1.partial_cmp(&valid_nodes[b].1).unwrap());
+        for i in 0..indices.len().saturating_sub(1) {
+            let idx_a = indices[i];
+            let idx_b = indices[i + 1];
+            let (x, y1) = valid_nodes[idx_a];
+            let (_, y2) = valid_nodes[idx_b];
 
-            if !blocks_any_polygon_indexed(x1, y, x2, y, areas_flat, area_offsets, &spatial_index) {
-                let i = yi * num_xs + xi;
-                let j = yi * num_xs + (xi + 1);
-                let dist = x2 - x1;
-                adj[i].push((j, dist));
-                adj[j].push((i, dist));
+            if !blocks_any_polygon_indexed(x, y1, x, y2, areas_flat, area_offsets, &spatial_index) {
+                let dist = (y2 - y1).abs();
+                adj[idx_a].push((idx_b, dist));
+                adj[idx_b].push((idx_a, dist));
             }
         }
     }
 
-    // Vertical edges (same X, adjacent Y)
-    for xi in 0..num_xs {
-        let x = unique_xs[xi];
-        for yi in 0..(num_ys - 1) {
-            let y1 = unique_ys[yi];
-            let y2 = unique_ys[yi + 1];
+    // Connect adjacent nodes on same Y (horizontal edges)
+    for (_, mut indices) in nodes_by_y {
+        indices.sort_by(|&a, &b| valid_nodes[a].0.partial_cmp(&valid_nodes[b].0).unwrap());
+        for i in 0..indices.len().saturating_sub(1) {
+            let idx_a = indices[i];
+            let idx_b = indices[i + 1];
+            let (x1, y) = valid_nodes[idx_a];
+            let (x2, _) = valid_nodes[idx_b];
 
-            if !blocks_any_polygon_indexed(x, y1, x, y2, areas_flat, area_offsets, &spatial_index) {
-                let i = yi * num_xs + xi;
-                let j = (yi + 1) * num_xs + xi;
-                let dist = y2 - y1;
-                adj[i].push((j, dist));
-                adj[j].push((i, dist));
+            if !blocks_any_polygon_indexed(x1, y, x2, y, areas_flat, area_offsets, &spatial_index) {
+                let dist = (x2 - x1).abs();
+                adj[idx_a].push((idx_b, dist));
+                adj[idx_b].push((idx_a, dist));
             }
         }
     }
 
     //
-    // STEP 3 - A* with Manhattan distance heuristic
+    // STEP 5 - A* with Manhattan distance heuristic
     //
     let mut g_score = vec![f32::INFINITY; node_count];
     let mut prev: Vec<i32> = vec![-1; node_count];
@@ -367,10 +400,7 @@ fn find_orthogonal_path_visibility_graph(
     g_score[start_idx] = 0.0;
 
     let heuristic = |idx: usize| -> f32 {
-        let xi = idx % num_xs;
-        let yi = idx / num_xs;
-        let x = unique_xs[xi];
-        let y = unique_ys[yi];
+        let (x, y) = valid_nodes[idx];
         (x - end_x).abs() + (y - end_y).abs()
     };
 
@@ -411,7 +441,7 @@ fn find_orthogonal_path_visibility_graph(
     }
 
     //
-    // STEP 4 - Reconstruct path
+    // STEP 6 - Reconstruct path
     //
     if prev[end_idx] == -1 && start_idx != end_idx {
         return vec![]; // No path found
@@ -426,23 +456,169 @@ fn find_orthogonal_path_visibility_graph(
     path.reverse();
 
     //
-    // STEP 5 - Build output (clean collinear points)
+    // STEP 7 - Aggressive path simplification
+    // Replace zig-zag patterns with simple L-shapes where possible
+    // For each pair of points, check if we can connect them with a single corner (L-shape)
     //
-    let path_len = path.len();
-    let mut result = Vec::with_capacity(path_len * 2);
+    let mut simplified_path: Vec<(f32, f32)> = Vec::new();
+    if !path.is_empty() {
+        simplified_path.push(valid_nodes[path[0]]);
 
-    let get_coords = |idx: usize| -> (f32, f32) {
-        let xi = idx % num_xs;
-        let yi = idx / num_xs;
-        (unique_xs[xi], unique_ys[yi])
-    };
+        let mut i = 0;
+        while i < path.len() - 1 {
+            let (from_x, from_y) = simplified_path[simplified_path.len() - 1];
+
+            // Try to find the furthest point we can reach with an L-shape (single corner)
+            let mut best_target = i + 1;
+
+            for j in (i + 2)..path.len() {
+                let (to_x, to_y) = valid_nodes[path[j]];
+
+                // Skip if same point
+                if (from_x - to_x).abs() < f32::EPSILON && (from_y - to_y).abs() < f32::EPSILON {
+                    continue;
+                }
+
+                // Try L-shape: horizontal first, then vertical
+                let corner1_x = to_x;
+                let corner1_y = from_y;
+                let h_then_v_ok = !blocks_any_polygon_indexed(
+                    from_x,
+                    from_y,
+                    corner1_x,
+                    corner1_y,
+                    areas_flat,
+                    area_offsets,
+                    &spatial_index,
+                ) && !blocks_any_polygon_indexed(
+                    corner1_x,
+                    corner1_y,
+                    to_x,
+                    to_y,
+                    areas_flat,
+                    area_offsets,
+                    &spatial_index,
+                ) && !is_point_in_any_polygon(
+                    corner1_x,
+                    corner1_y,
+                    areas_flat,
+                    area_offsets,
+                    num_areas,
+                );
+
+                // Try L-shape: vertical first, then horizontal
+                let corner2_x = from_x;
+                let corner2_y = to_y;
+                let v_then_h_ok = !blocks_any_polygon_indexed(
+                    from_x,
+                    from_y,
+                    corner2_x,
+                    corner2_y,
+                    areas_flat,
+                    area_offsets,
+                    &spatial_index,
+                ) && !blocks_any_polygon_indexed(
+                    corner2_x,
+                    corner2_y,
+                    to_x,
+                    to_y,
+                    areas_flat,
+                    area_offsets,
+                    &spatial_index,
+                ) && !is_point_in_any_polygon(
+                    corner2_x,
+                    corner2_y,
+                    areas_flat,
+                    area_offsets,
+                    num_areas,
+                );
+
+                // Also check direct line (same axis)
+                let same_x = (from_x - to_x).abs() < f32::EPSILON;
+                let same_y = (from_y - to_y).abs() < f32::EPSILON;
+                let direct_ok = (same_x || same_y)
+                    && !blocks_any_polygon_indexed(
+                        from_x,
+                        from_y,
+                        to_x,
+                        to_y,
+                        areas_flat,
+                        area_offsets,
+                        &spatial_index,
+                    );
+
+                if h_then_v_ok || v_then_h_ok || direct_ok {
+                    best_target = j;
+                }
+            }
+
+            // Add the path to best_target
+            let (to_x, to_y) = valid_nodes[path[best_target]];
+            let (from_x, from_y) = simplified_path[simplified_path.len() - 1];
+
+            // Determine which L-shape to use (or direct)
+            let same_x = (from_x - to_x).abs() < f32::EPSILON;
+            let same_y = (from_y - to_y).abs() < f32::EPSILON;
+
+            if same_x || same_y {
+                // Direct connection
+                simplified_path.push((to_x, to_y));
+            } else {
+                // Need an L-shape - try horizontal first, then vertical
+                let corner1_x = to_x;
+                let corner1_y = from_y;
+                let h_then_v_ok = !blocks_any_polygon_indexed(
+                    from_x,
+                    from_y,
+                    corner1_x,
+                    corner1_y,
+                    areas_flat,
+                    area_offsets,
+                    &spatial_index,
+                ) && !blocks_any_polygon_indexed(
+                    corner1_x,
+                    corner1_y,
+                    to_x,
+                    to_y,
+                    areas_flat,
+                    area_offsets,
+                    &spatial_index,
+                ) && !is_point_in_any_polygon(
+                    corner1_x,
+                    corner1_y,
+                    areas_flat,
+                    area_offsets,
+                    num_areas,
+                );
+
+                if h_then_v_ok {
+                    simplified_path.push((corner1_x, corner1_y));
+                    simplified_path.push((to_x, to_y));
+                } else {
+                    // Use vertical first, then horizontal
+                    let corner2_x = from_x;
+                    let corner2_y = to_y;
+                    simplified_path.push((corner2_x, corner2_y));
+                    simplified_path.push((to_x, to_y));
+                }
+            }
+
+            i = best_target;
+        }
+    }
+
+    //
+    // STEP 8 - Build output (clean collinear points)
+    //
+    let path_len = simplified_path.len();
+    let mut result = Vec::with_capacity(path_len * 2);
 
     for i in 0..path_len {
         // Skip collinear middle points
         if i > 0 && i < path_len - 1 {
-            let (px, py) = get_coords(path[i - 1]);
-            let (qx, qy) = get_coords(path[i]);
-            let (rx, ry) = get_coords(path[i + 1]);
+            let (px, py) = simplified_path[i - 1];
+            let (qx, qy) = simplified_path[i];
+            let (rx, ry) = simplified_path[i + 1];
 
             let is_collinear_x = (px - qx).abs() < f32::EPSILON && (qx - rx).abs() < f32::EPSILON;
             let is_collinear_y = (py - qy).abs() < f32::EPSILON && (qy - ry).abs() < f32::EPSILON;
@@ -452,12 +628,32 @@ fn find_orthogonal_path_visibility_graph(
             }
         }
 
-        let (x, y) = get_coords(path[i]);
+        let (x, y) = simplified_path[i];
         result.push(x);
         result.push(y);
     }
 
     result
+}
+
+/// Check if a point is inside any polygon
+fn is_point_in_any_polygon(
+    px: f32,
+    py: f32,
+    areas_flat: &[f32],
+    area_offsets: &[i32],
+    num_areas: i32,
+) -> bool {
+    for area_idx in 0..(num_areas as usize) {
+        let area_start = area_offsets[area_idx] as usize;
+        let area_end = area_offsets[area_idx + 1] as usize;
+        let n = area_end - area_start;
+
+        if n >= 3 && is_point_in_polygon_flat(px, py, areas_flat, area_start, n) {
+            return true;
+        }
+    }
+    false
 }
 
 /// Checks if a line segment blocks any polygon, using spatial index for fast lookup
