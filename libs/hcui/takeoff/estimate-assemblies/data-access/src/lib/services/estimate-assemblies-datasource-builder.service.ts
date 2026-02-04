@@ -43,14 +43,17 @@ export class EstimateAssembliesDataSourceBuilderService {
       onBeforeSend: async (method: any, options: any) => {
         errorHandler = (error) => this.onErrorHandler(method, error);
         const accessToken$ = this.authenticateApi.accessToken$.pipe(
-          tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
+          tap((token) => {
+            options.headers = {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            };
+          }),
           take(1)
         );
-        if (method === 'update' && options.data?.values) {
-          const parsed = JSON.parse(options.data.values);
-          const propertyName = Object.keys(parsed)[0];
-          if (propertyName == 'itemDescription') {
-            this.updateRequestWithComponentIdentifiers(dataSource, options);
+        if (method === 'update') {
+          if (options.data?.values) {
+            this.updateRequestBodyWithData(options);
           }
         }
         //To promise has been deprecated in rxjs 7.0.0
@@ -85,30 +88,41 @@ export class EstimateAssembliesDataSourceBuilderService {
     return dataSource;
   }
 
-  private updateRequestWithComponentIdentifiers(dataSource: DataSource<any, any>, options: any) {
-    // Find the item in the current data source that matches the composite key sent in the update request125
-    let updateItem;
-    const itemsStack = [...dataSource.items()];
-    while (itemsStack.length > 0) {
-      const item = itemsStack.pop();
-      const rowKey = item.id;
-      const updateKey = JSON.parse(options.data.key);
-      if (
-        updateKey.length === rowKey.length &&
-        updateKey.every((updateKeyEntry, index) => updateKeyEntry === rowKey[index])
-      ) {
-        updateItem = item;
-        break;
-      }
-    }
+  private updateRequestBodyWithData(options: any) {
+    // Override HTTP method to PATCH to match backend endpoint
+    options.method = 'PATCH';
+    // Parse values - handle both string and object formats
+    const parsedValue = typeof options.data.values === 'string' ? JSON.parse(options.data.values) : options.data.values;
+    const propertyName = Object.keys(parsedValue)[0];
 
-    if (updateItem) {
-      options.data.itemId = updateItem.itemId;
-      options.data.description = updateItem.itemDescription;
-      options.data.estimateId = this.selectedEstimateId;
+    if (propertyName == 'itemDescription') {
+      // Parse key - handle both JSON string array and plain string
+      let itemId: string;
+      if (typeof options.data.key === 'string') {
+        try {
+          // the key might be a JSON string representing an array
+          const keyArray = JSON.parse(options.data.key);
+          itemId = Array.isArray(keyArray) ? keyArray[0] : options.data.key;
+        } catch {
+          // If parsing fails, it's already a plain string (the ID)
+          itemId = options.data.key;
+        }
+      } else if (Array.isArray(options.data.key)) {
+        itemId = options.data.key[0];
+      } else {
+        itemId = options.data.key;
+      }
+
+      // Create the request body object for the PATCH endpoint
+      const requestBody = {
+        itemId: itemId,
+        itemDescription: parsedValue.itemDescription,
+        estimateId: this.selectedEstimateId,
+      };
+      // Replace options.data with the JSON string body
+      options.data = JSON.stringify(requestBody);
     }
   }
-
   private onErrorHandler(method: any, error: Error) {
     if (method === 'update') {
       this.toastService.error(
