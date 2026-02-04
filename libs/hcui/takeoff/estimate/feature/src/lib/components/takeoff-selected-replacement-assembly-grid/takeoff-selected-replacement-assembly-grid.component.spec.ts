@@ -146,11 +146,13 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
       component.originalAssemblyLengthAndCount = { length: 10, count: 5 };
 
       const createDataSourceSpy = jest.spyOn(component as any, 'createDataSource');
+      const emitSpy = jest.spyOn(component.showMepBusyChange, 'emit');
 
       component.updateDataSource();
 
       expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
       expect(createDataSourceSpy).toHaveBeenCalledWith([{ id: null }]);
+      expect(emitSpy).toHaveBeenCalledWith(false);
     });
 
     it('should reset to empty state when originalAssemblyLengthAndCount is not provided', () => {
@@ -161,11 +163,13 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
       component.originalAssemblyLengthAndCount = null as any;
 
       const createDataSourceSpy = jest.spyOn(component as any, 'createDataSource');
+      const emitSpy = jest.spyOn(component.showMepBusyChange, 'emit');
 
       component.updateDataSource();
 
       expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
       expect(createDataSourceSpy).toHaveBeenCalledWith([{ id: null }]);
+      expect(emitSpy).toHaveBeenCalledWith(false);
     });
 
     it('should reset to empty state when selectedReplacementAssembly is null', () => {
@@ -173,11 +177,13 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
       component.originalAssemblyLengthAndCount = { length: 10, count: 5 };
 
       const createDataSourceSpy = jest.spyOn(component as any, 'createDataSource');
+      const emitSpy = jest.spyOn(component.showMepBusyChange, 'emit');
 
       component.updateDataSource();
 
       expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
       expect(createDataSourceSpy).toHaveBeenCalledWith([{ id: null }]);
+      expect(emitSpy).toHaveBeenCalledWith(false);
     });
 
     it('should refresh grid when resetting to empty state', () => {
@@ -191,9 +197,12 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
         },
       } as any;
 
+      const emitSpy = jest.spyOn(component.showMepBusyChange, 'emit');
+
       component.updateDataSource();
 
       expect(mockGridInstance.refresh).toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalledWith(false);
     });
 
     it('should reset to empty state when selectedReplacementAssembly has undefined children', () => {
@@ -201,11 +210,13 @@ describe('TakeoffSelectedReplacementAssemblyGridComponent', () => {
       component.originalAssemblyLengthAndCount = { length: 10, count: 5 };
 
       const createDataSourceSpy = jest.spyOn(component as any, 'createDataSource');
+      const emitSpy = jest.spyOn(component.showMepBusyChange, 'emit');
 
       component.updateDataSource();
 
       expect(assembliesTakeoffApiService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
       expect(createDataSourceSpy).toHaveBeenCalledWith([{ id: null }]);
+      expect(emitSpy).toHaveBeenCalledWith(false);
     });
 
     it('should map children and call API with correct parameters', () => {
