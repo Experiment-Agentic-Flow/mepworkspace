@@ -73,9 +73,9 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     [When(@"the estimator clicks the View Options button, and selects the Discard Changes button")]
     public void WhenTheEstimatorClicksTheViewOptionsButtonAndSelectsTheDiscardChangesButton()
     {
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.ClickViewOptionsButton();
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.SelectDiscardChangesFromViewOptionsMenu();
     }
   }
