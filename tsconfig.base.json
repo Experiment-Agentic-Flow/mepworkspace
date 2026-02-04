@@ -174,6 +174,9 @@
       "@hcworkspace/fabui/projects/data-access": ["libs/fabui/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui/projects/models": ["libs/fabui/projects/model/src/index.ts"],
 
+      "@hcworkspace/fabui/viewer3D/data-access": ["libs/fabui/viewer-3d/data-access/src/index.ts"],
+      "@hcworkspace/fabui/viewer3D/models": ["libs/fabui/viewer-3d/model/src/index.ts"],
+
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/api": ["libs/hcui/closeout/api/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
@@ -584,17 +587,17 @@
       "@hcworkspace/shared/estimating/graphical-takeoff-main/flags": [
         "libs/shared/estimating/graphical-takeoff-main/flags"
       ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-api": [
-        "libs/shared/estimating/graphical-takeoff-settings/api/src/index.ts"
+      "@hcworkspace/shared/estimating/user-company-settings/api": [
+        "libs/shared/estimating/user-company-settings/api/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access": [
-        "libs/shared/estimating/graphical-takeoff-settings/data-access/src/index.ts"
+      "@hcworkspace/shared/estimating/user-company-settings/data-access": [
+        "libs/shared/estimating/user-company-settings/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-feature": [
-        "libs/shared/estimating/graphical-takeoff-settings/feature/src/index.ts"
+      "@hcworkspace/shared/estimating/user-company-settings/feature": [
+        "libs/shared/estimating/user-company-settings/feature/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-model": [
-        "libs/shared/estimating/graphical-takeoff-settings/model/src/index.ts"
+      "@hcworkspace/shared/estimating/user-company-settings/model": [
+        "libs/shared/estimating/user-company-settings/model/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/graphical-takeoff/api": [
         "libs/shared/estimating/graphical-takeoff/api/src/index.ts"

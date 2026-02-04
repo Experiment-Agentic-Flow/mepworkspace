@@ -11,6 +11,8 @@ import { featureScopeFactory } from './transloco.scope';
 import { ItemTypeComponent } from './components/item-type/item-type.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { ItemManufacturerComponent } from './components/item-manufacturer/item-manufacturer.component';
+import { MepGridCellComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { LaborHoursCellTemplateComponent } from './components/labor-hours-cell-template/labor-hours-cell-template.component';
 
 @NgModule({
   imports: [
@@ -21,6 +23,8 @@ import { ItemManufacturerComponent } from './components/item-manufacturer/item-m
     TranslocoLocaleModule,
     NgSelectModule,
     SharedLegacyUiModule,
+    MepGridCellComponent,
+    LaborHoursCellTemplateComponent
   ],
   declarations: [
     ItemDescriptionComponent,

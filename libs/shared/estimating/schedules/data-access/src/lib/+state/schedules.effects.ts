@@ -12,7 +12,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
+import { catchError, filter, map, merge, mergeMap, of, switchMap } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -55,9 +55,9 @@ export class SchedulesEffects {
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
-  orchestrateGetAiDesignations$ = createEffect(() =>
+  getAiDesignations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SchedulesActions.orchestrateGetAiDesignations),
+      ofType(SchedulesActions.getAiDesignations),
       switchMap((action) => {
         const aiDesignationsRequest: AiDesignationsOrchestrationRequest = {
           correlationId: Guid.create().toString(),
@@ -130,7 +130,8 @@ export class SchedulesEffects {
               //Only show messages if schedule is in the list of schedules in progress
               //This is to avoid showing messages for old requests that are no longer relevant
               const schedulesInProgress = this.schedulesFacade.aiSchedulesInProgress();
-              if (!schedulesInProgress || !schedulesInProgress.find((d) => d == result.schedules[0].drawingId)) {
+              const ScheduleInProgress = schedulesInProgress?.find((schedule) => schedule.drawingId == result.schedules[0].drawingId);
+              if (!ScheduleInProgress){
                 return { type: 'NO_ACTION' };
               }
 
@@ -144,7 +145,7 @@ export class SchedulesEffects {
                   this.translocoService.translate('schedules.scheduleReader.getAiDesignationsSuccess')
                 );
                 return SchedulesActions.getAiDesignationsReturned({
-                  aiSchedule: this.getSchedule(result.schedules),
+                  aiSchedule: this.getSchedule(result.schedules), listCategories: ScheduleInProgress.listCategories
                 });
               }
             })
@@ -200,7 +201,7 @@ export class SchedulesEffects {
               //Only show messages if schedule is in the list of schedules in progress
               //This is to avoid showing messages for old requests that are no longer relevant
               const schedulesInProgress = this.schedulesFacade.aiSchedulesInProgress();
-              if (!schedulesInProgress || !schedulesInProgress.find((d) => d == result.drawingId)) {
+              if (!schedulesInProgress || !schedulesInProgress.find((schedule) => schedule.drawingId == result.drawingId)) {
                 return { type: 'NO_ACTION' };
               }
 
@@ -232,17 +233,71 @@ export class SchedulesEffects {
     this.actions$.pipe(
       ofType(SchedulesActions.getAiDesignationsReturned),
       map((action) => {
-        if (this.schedulesFacade.forceUniqueScheduleNames()) {
-           return ContentListManagementCommands.checkListExists({
-            description: action.aiSchedule.name,
-            categories: ['Estimating:Designations'],
-            parentId: null,
-            entityId: this.estimatesApi.selectedEstimateId(),
-          });
+        return ContentListManagementCommands.checkListExists({
+          description: action.aiSchedule.name,
+          categories: action.listCategories,
+          parentId: null,
+          entityId: this.estimatesApi.selectedEstimateId(),
+          requestId: action.aiSchedule.drawingId
+        });
+      })
+    )
+  );
+
+  listsLoadedFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementEvents.listsLoadedFailure),
+      map(() => {
+         this.toastService.error(
+              this.translocoService.translate('schedulesDataAccess.effects.loadSchedulesFailed')
+            );
+        return SchedulesActions.loadSchedulesFailed();
+      })
+    )
+  );
+
+  loadSchedules$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SchedulesActions.loadSchedules),
+      map((action) => {
+        return ContentListManagementCommands.loadLists({ categories: action.listCategories, entityId: action.estimateId });
+      })
+    )
+  );  
+  
+  expandedListsLoadedSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementEvents.expandedListsLoadedSuccess),
+      filter((_) => this.schedulesFacade.loadingInProgress()),
+      mergeMap((action) => {
+        if (!action.loadedLists || action.loadedLists.length === 0) {
+          return of(SchedulesActions.loadSchedulesSuccess({ schedules: [] }));
         }
-        else {
-          return SchedulesActions.getAiDesignationsSuccess({ listName: action.aiSchedule.name, scheduleId: action.aiSchedule.id });
-        }
+
+        return this.schedulesService.getAiDesignationsByListIds(action.loadedLists.map(list => list.id)).pipe(
+          map((assemblies) => {
+            const aiSchedules = action.loadedLists.map(list => {
+              const schedule: AISchedule = {
+                id: Guid.create().toString(),
+                drawingId: '',
+                designations: assemblies.filter(assembly => assembly.listId === list.id).map(assembly => ({
+                  id: assembly.key,
+                  description: assembly.description,
+                })),
+                name: list.description,
+                category: assemblies.find(assembly => assembly.listId === list.id)?.scheduleCategory || ''
+              };
+              return schedule;
+            });
+            return SchedulesActions.loadSchedulesSuccess({ schedules: aiSchedules });
+          }),
+          catchError((error) => {
+            this.toastService.error(
+               this.translocoService.translate('schedulesDataAccess.effects.loadSchedulesFailed')
+            );
+            return of(SchedulesActions.loadSchedulesFailed());
+          })
+        );
       })
     )
   );
@@ -251,18 +306,19 @@ export class SchedulesEffects {
     this.actions$.pipe(
       ofType(ContentListManagementEvents.checkListExistsComplete),
       filter(
-        (action) =>
-          action.categories[0] === 'Estimating:Designations' &&
-          action.entityId === this.estimatesApi.selectedEstimateId()
-      ),
+        (action) => {
+          const schedulesInProgress = this.schedulesFacade.aiSchedulesInProgress();
+          const schedule = schedulesInProgress.find((schedule) => schedule.drawingId === action.requestId);
+          return action.categories[0] === schedule?.listCategories[0] && action.entityId === this.estimatesApi.selectedEstimateId()
+        }),
       map((action) => {
         const existsInContentLists = action.exists;
-        const existsInAiSchedules = this.schedulesFacade.aiSchedules().some(
+        const existsInAiSchedules = this.schedulesFacade.aiSchedulesPending().some(
           schedule => schedule.name === action.description
         );
         const isDuplicate = existsInContentLists || existsInAiSchedules;
         const listName = isDuplicate ? `${action.description}_${this.getDateTimeString()}` : action.description;
-        return SchedulesActions.getAiDesignationsSuccess({ listName, scheduleId: this.schedulesFacade.currentSchedule().id});
+        return SchedulesActions.getAiDesignationsSuccess({ listName, scheduleId: this.schedulesFacade.currentSchedule().id, drawingId: action.requestId});
       })
     )
   );
@@ -298,6 +354,7 @@ export class SchedulesEffects {
       return {
         ...d,
         description: !!d.id ? d.id + ' - ' + d.description : d.description,
+        key: d.id
       };
     });
     return schedule;

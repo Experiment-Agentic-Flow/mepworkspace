@@ -1,9 +1,10 @@
 <div class="report-fitting-issue-form">
   <form [formGroup]="reportFittingIssueForm" (ngSubmit)="onSubmit()">
     <div class="input-container">
-      <label>Issue Type</label>
+      <label for="issueTypes">Issue Type</label>
       <dx-tag-box
         ngDefaultControl
+        [inputAttr]="{ id: 'issueTypes' }"
         [dataSource]="issueTypesList"
         valueExpr="enumValue"
         showDropDownButton="true"
@@ -17,9 +18,10 @@
     </div>
 
     <div class="input-container description">
-      <label>Description</label>
+      <label for="description">Description</label>
       <dx-text-area
         ngDefaultControl
+        [inputAttr]="{ id: 'description' }"
         valueChangeEvent="input"
         formControlName="description"
         height="90"

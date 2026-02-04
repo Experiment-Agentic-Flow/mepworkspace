@@ -7,8 +7,8 @@
     <mep-product-popup-files
       *ngIf="productFilesList.length; else noData"
       [files]="productFilesList"
+      [hasBasicAccess]="hasBasicAccess"
       [hasExtendedAccess]="hasExtendedAccess"
-      [isAuthenticatedWithTIDButNoLicense]="isAuthenticatedWithTIDButNoLicense"
       [isDownloading]="isDownloading"
       (add)="addFilesToDownloadList($event)"
       (download)="initiateFileDownload($event)"
@@ -18,8 +18,8 @@
         <mep-product-popup-actions
           *ngIf="productFilesList.length"
           class="actions"
+          [hasBasicAccess]="hasBasicAccess"
           [hasExtendedAccess]="hasExtendedAccess"
-          [isAuthenticatedWithTIDButNoLicense]="isAuthenticatedWithTIDButNoLicense"
           [isDownloading]="isDownloading"
           [isDownloadingSingleFile]="isDownloadingSingleFile"
           [toastNotification]="showToastNotification"
@@ -41,7 +41,7 @@
 
 <ng-template #noData>
   <div class="no-data">
-    <img src="assets/images/icons/search-file-icon.svg" />
+    <img src="assets/images/icons/search-file-icon.svg" alt="No files found" />
     <p class="no-data-message">No files available on this product</p>
   </div>
 </ng-template>

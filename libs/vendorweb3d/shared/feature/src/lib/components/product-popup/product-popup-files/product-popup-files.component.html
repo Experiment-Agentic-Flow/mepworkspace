@@ -26,7 +26,7 @@
               <img
                 [src]="mkc.data.image"
                 mepImageFallback="{{ DEFAULT_IMAGE }}"
-                alt="Product Image"
+                alt="Product"
                 class="product-image"
                 [ngClass]="{ 'hide-product-file-image': !productFilesImageLoadStateMap[mkc.data.id] }"
                 (load)="setFileImageLoadedState(mkc.data.id)"
@@ -64,7 +64,7 @@
         [width]="35"
       >
         <div *dxTemplate="let mkc of 'add'">
-          @if (mkc.data.fileType === productFileType.ITM || (!hasExtendedAccess && !isAuthenticatedWithTIDButNoLicense)) {
+          @if (mkc.data.fileType === productFileType.ITM || (!hasBasicAccess && !hasExtendedAccess  )) {
             <img
               id="add-download-file-icon-{{ mkc.data.id }}"
               class="action"
@@ -74,7 +74,7 @@
             />
           }
 
-          @if (mkc.data.fileType === productFileType.RFA && (hasExtendedAccess || isAuthenticatedWithTIDButNoLicense)) {
+          @if (mkc.data.fileType === productFileType.RFA && (hasBasicAccess || hasExtendedAccess)) {
             <dx-drop-down-box
               fieldTemplate="field"
               labelMode="floating"

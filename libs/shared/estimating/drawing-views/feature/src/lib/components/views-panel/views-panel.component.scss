@@ -18,11 +18,11 @@
 }
 
 #saveView {
-    & #btnSaveView {
-      margin-left: 5px;
-      margin-right: 0;
-      display: block;
-    }
+  & #btnSaveView {
+    margin-left: 5px;
+    margin-right: 0;
+    display: block;
+  }
 
   display: flex;
   justify-content: space-between;
@@ -39,7 +39,7 @@
 
   &::-webkit-scrollbar-thumb {
     width: 5px;
-    background-color: $col_gray_11;
+    background-color: $col_neutral_gray_1;
     border-radius: 3px;
   }
 }
@@ -79,13 +79,12 @@
   background-color: $col_blue_pale;
   color: $col_blue;
   cursor: pointer;
-
 }
 
 .view-container:hover .delete-icon {
   display: block;
   cursor: pointer;
-  
+
   & i {
     line-height: 1.3em;
   }
@@ -102,7 +101,7 @@
   & div.theme-input-icon {
     top: 7px;
     left: 8px;
-    color: $col_gray_5;
+    color: $col_neutral_gray_5;
     font-size: 20px;
   }
 }

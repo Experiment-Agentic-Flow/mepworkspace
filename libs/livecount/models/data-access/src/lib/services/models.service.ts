@@ -30,20 +30,23 @@ export class ModelsService {
     private modelsOrchestratorApi: ModelsOrchestratorApi
   ) {}
 
-  loadModels(estimateId: string, includeFileDownloadURL:boolean): Observable<Model3D[]> {
+  loadModels(estimateId: string, includeFileDownloadURL: boolean): Observable<Model3D[]> {
     const params = new HttpParams().set('includeFileDownloadURL', String(includeFileDownloadURL));
     return this.httpClient.get<Model3D[]>(
-      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModels/${estimateId}`, { params }
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModels/${estimateId}`,
+      { params }
     );
   }
 
-  deleteModels(modelIds: string[]): Observable<boolean> {
+  deleteModels(jobId: string, groupId: string, modelIds: string[]): Observable<void> {
     let params = new HttpParams();
+    params = params.append('groupId', groupId);
+    params = params.append('jobId', jobId);
     modelIds.forEach((id) => {
       params = params.append('modelIds', id);
     });
 
-    return this.httpClient.delete<boolean>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`, { params });
+    return this.httpClient.delete<void>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`, { params });
   }
 
   addModel(model3D: AddModelDetails): Observable<Model3D> {

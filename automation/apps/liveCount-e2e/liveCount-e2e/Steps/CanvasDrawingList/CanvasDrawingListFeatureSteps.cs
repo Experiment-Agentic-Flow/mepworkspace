@@ -75,9 +75,7 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
       _drawingsPage.ClickActivatedStatusComboBox();
-      _waitHelper.PowerNap("large");
       _drawingsPage.ClickSpecificStatusInDropdown("Complete");
-      _waitHelper.PowerNap("large");
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       Assert.Equal(drawingStatus.completed, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingStatus());

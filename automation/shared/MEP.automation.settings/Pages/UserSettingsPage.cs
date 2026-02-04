@@ -22,6 +22,7 @@ namespace MEP.automation.settings.Pages
     private By _byElevationRadioButton = By.CssSelector("[value='Elevation']");
     private By _byPolarAngleRadioButton = By.CssSelector("[class=\"angle-interval ng-untouched ng-pristine ng-valid\"]");
     private By _by90DegreePolarAngle = By.XPath("(//input[@formcontrolname='angleInterval'])[6]");
+    private By _by45DegreePolarAngle = By.XPath("(//input[@formcontrolname='angleInterval'])[5]");
     private By _byPolarModeCountCheckbox = By.CssSelector("[formcontrolname=\"polarCountEnabled\"]");
     private By _byUserSettingsStyleTab = By.CssSelector("[class=\"navigation-link-selected\"]");
     private By _byUserSettingsPageSavedToaster = By.CssSelector("[class=\"dx-overlay-content dx-toast-success dx-toast-content\"]");
@@ -40,38 +41,15 @@ namespace MEP.automation.settings.Pages
 
     public bool Is90DegreePolarAngleSelected() => ActionsHelper.ReturnIsElementSelected(_by90DegreePolarAngle);
 
+    public bool Is45DegreePolarAngleSelected() => ActionsHelper.ReturnIsElementSelected(_by45DegreePolarAngle);
+
     public bool IsUserSettingsPageSavedToasterVisible() => ActionsHelper.IsElementVisible(_byUserSettingsPageSavedToaster);
 
     public bool IsUserSettingsPageSavedToasterInvisible() => ActionsHelper.IsElementInvisible(_byUserSettingsPageSavedToaster);
 
-    public void SelectDeselectPolarModeCountCheckbox(string actionCheckbox)
-    {
-      bool statusCheckbox = ActionsHelper.ReturnIsElementSelected(_byPolarModeCountCheckbox);
+    public void ClickPolarModeCountCheckbox() => ActionsHelper.Click(_byPolarModeCountCheckbox);
 
-      switch (actionCheckbox)
-      {
-        case "SelectCheckbox":
-          if (statusCheckbox == false)
-          {
-            ActionsHelper.Click(_byPolarModeCountCheckbox);
-          }
-          break;
-
-        case "DeselectCheckbox":
-          if (statusCheckbox == true)
-          {
-            ActionsHelper.Click(_byPolarModeCountCheckbox);
-          }
-          else if (statusCheckbox == false)
-          {
-          }
-          break;
-
-        default:
-          Console.WriteLine("Checkbox status is invalid !!!" + actionCheckbox);
-          break;
-      }
-    }
+    public bool IsSelectedPolarModeCountCheckbox() => ActionsHelper.ReturnIsElementSelected(_byPolarModeCountCheckbox);
 
     #endregion Methods
   }

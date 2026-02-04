@@ -633,9 +633,10 @@ describe('ContextProcessor', () => {
     describe('if run is active', () => {
       [
         AnnotationGroupType.areaTakeoff,
+        AnnotationGroupType.lengthTakeoff,
+        AnnotationGroupType.pathway,
         AnnotationGroupType.polygon,
         AnnotationGroupType.polygonWorkspace,
-        AnnotationGroupType.lengthTakeoff,
         AnnotationGroupType.manualCountTakeoff,
         MiscFabricGroupType.manualDrawingAlign,
       ].forEach((groupType) =>

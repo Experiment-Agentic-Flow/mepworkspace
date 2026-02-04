@@ -23,7 +23,7 @@
   .layers-label {
     font-size: 14px;
     font-weight: 700;
-    color: $col_black;
+    color: #000000;
   }
 
   .add-layers-container {
@@ -35,14 +35,14 @@
         // add virtual scroll bar only when needed
         max-height: 330px;
         overflow-y: auto;
-        border-right: 1px solid $col_gray_15;
+        border-right: 1px solid $col_neutral_gray_2;
 
         &::-webkit-scrollbar {
           width: 6px;
         }
         &::-webkit-scrollbar-thumb {
           width: 6px;
-          background-color: $col_gray_11;
+          background-color: $col_neutral_gray_1;
           border-radius: 3px;
         }
       }
@@ -50,7 +50,7 @@
       .add-layers-table-head,
       .add-layers-table-row {
         display: flex;
-        border: 1px solid $col_gray_15;
+        border: 1px solid $col_neutral_gray_2;
         .layer-style-table-column {
           .layer-style-selector {
             width: 100%;
@@ -60,7 +60,7 @@
         .layer-style-table-column {
           flex: 1 1;
           justify-content: flex-start;
-          border-right: 1px solid $col_gray_15;
+          border-right: 1px solid $col_neutral_gray_2;
           padding: 10px 12px;
         }
         .remove-layer-table-column {
@@ -82,7 +82,7 @@
 
         .remove-layer-table-column-scrollbar {
           min-width: 58px !important;
-          border-right: 1px solid $col_gray_15 !important;
+          border-right: 1px solid $col_neutral_gray_2 !important;
         }
 
         .layer-name-table-column,
@@ -92,14 +92,14 @@
           flex-direction: column;
           justify-content: center;
           .column-title {
-            color: $col_gray_15;
+            color: $col_neutral_gray_2;
             font-size: 14px;
             font-weight: 600;
           }
         }
       }
       .add-layers-table-head {
-        background-color: $col_gray_17;
+        background-color: $col_neutral_gray_light;
         height: 32px;
       }
       .add-layers-table-row {
@@ -109,7 +109,7 @@
     }
 
     .btn-primary {
-      background-color: $col_white;
+      background-color: $col_neutral_white;
       color: $col_blue;
       border: 1px solid $col_blue;
       border-radius: 2px;
