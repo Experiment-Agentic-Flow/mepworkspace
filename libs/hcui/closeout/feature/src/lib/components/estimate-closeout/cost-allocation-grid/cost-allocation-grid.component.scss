@@ -11,16 +11,14 @@ mep-grid {
 }
 
 :host ::ng-deep #costAllocationGrid {
-
-  // --- Header Border Removal ---
   .dx-datagrid-headers {
     border-top: 0 !important;
     border-bottom: 0 !important;
   }
 
-  // --- Filter Row Border (Existing) ---
-  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row.dx-datagrid-filter-row > td {
-    border-bottom: 1px solid white !important;
+  .dx-menu-item-content,
+  .dx-texteditor-input {
+    padding: 6px 10px 7px;
   }
 
   .dx-data-row td:first-child {
@@ -29,18 +27,17 @@ mep-grid {
 
   .dx-datagrid-content .dx-data-row td {
     height: 32px;
-    padding: 0 $spacing-02;
+    padding: 0 $spacing-03;
 
     .dx-template-wrapper {
       display: flex;
       align-items: center;
       height: 32px;
       font-size: 12px;
-      line-height: 18px;
+      line-height: 16px;
     }
   }
 
-  // --- Shared Background & Border Styles ---
   .dx-datagrid-headers .dx-header-row td,
   .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.read-only-cell:not(:first-child),
   .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.dx-editor-cell:not(:first-child) {
