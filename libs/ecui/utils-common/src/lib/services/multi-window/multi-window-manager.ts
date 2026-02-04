@@ -26,8 +26,22 @@ export interface CommunicationStatusChangedPayload
 class MultiWindowRelation
 {
   estimateId: string = null; // The id of the estimate associated with this relation
-  connectionStatus: ConnectionStatus = ConnectionStatus.Connected;
+  connectionStatus: ConnectionStatus = ConnectionStatus.Disconnected;
   disconnectIntervalId: ReturnType<typeof setInterval> | null = null;
+}
+
+/**
+ * Configuration for disconnect polling behavior
+ */
+interface DisconnectPollingConfig {
+  /** Description for logging (e.g., "child window", "parent window") */
+  lostWindowDescription: string;
+  /** Action to perform when max attempts reached */
+  onMaxAttemptsReached: () => void;
+  /** Whether this window was the parent before disconnection */
+  selfWasParent: boolean;
+  /** Whether this window was the child before disconnection */
+  selfWasChild: boolean;
 }
 
 const TIMEOUT_MAX_ATTEMPTS = 10;
@@ -35,9 +49,8 @@ const TIMEOUT_INTERVAL_MS = 2000;
 const REGISTER_CHILD_DELAY_MS = 3000;
 
 /*
- * TODOSS
- * Wrapper over the ngx-multi-window MultiWindowService, which limits the communication to
- * a two-way parent-child relationship. This was initially designed to support
+ * Handles the communication between the existing application tabs by limiting it to
+ * a two-way parent-child relationship + listeners. This was initially designed to support
  * the graphical takeoff feature, where we have a parent window (the main estimate window)
  * and the child window (the graphical takeoff window). The parent window can send messages only to
  * the child window, and the child window can send messages only to the parent window.
@@ -49,10 +62,9 @@ const REGISTER_CHILD_DELAY_MS = 3000;
 export class MultiWindowManager implements OnDestroy {
   private readonly isLoggingEnabled = true; // Set to true to enable logging // TODOSS
   
-  private cachedRelation: MultiWindowRelation = new MultiWindowRelation(); // This is used to keep track of the cached relation between the parent and child window
-  private messageSubject = new Subject<Message>();
-  private multiWindowRelationStatusSubject$ = new Subject<CommunicationStatusChangedPayload>();
-  private 
+  private readonly cachedRelation: MultiWindowRelation = new MultiWindowRelation(); // This is used to keep track of the cached relation between the parent and child window
+  private readonly messageSubject = new Subject<Message>();
+  private readonly multiWindowRelationStatusSubject$ = new Subject<CommunicationStatusChangedPayload>();
 
   // Will publish messages received from other windows which are addressed to this window.
   public readonly multiWindowMessage$: Observable<Message> = this.messageSubject.asObservable();
@@ -61,10 +73,9 @@ export class MultiWindowManager implements OnDestroy {
   // This is mostly used to highlight or not the drawings navigation side menu item 
   public readonly multiWindowRelationStatusChanged$: Observable<CommunicationStatusChangedPayload> = this.multiWindowRelationStatusSubject$.asObservable();
 
-  private channel = new BroadcastChannel('ecui_multiwindowcomm_channel');
+  private readonly channel = new BroadcastChannel('ecui_multiwindowcomm_channel');
   private otherWindows : TabInfo[] = [];
   
-
   constructor(
     private tabManager: TabManager
   ) {
@@ -72,6 +83,8 @@ export class MultiWindowManager implements OnDestroy {
 
     // Clean up any existing relations that are no longer valid
     effect(() => {
+      console.log('Effect triggered for otherWindows change', this.tabManager.getTabInfo());
+
       this.otherWindows = [...this.tabManager.otherTabs()];
       this.writeToConsole(`Other tabs changed, other windows:`, JSON.stringify(this.otherWindows, null, 2));
       this.writeToConsole(`Current tab info:`, JSON.stringify(this.tabManager.getTabInfo(), null, 2));
@@ -178,7 +191,7 @@ export class MultiWindowManager implements OnDestroy {
    * This will allow this window to send messages to the parent window.
    * It is expected that the parent window is already opened and registered as a parent for the estimateId.
    */
-  public registerAsChild(estimateId: string): boolean {
+  public scheduleRegisterAsChild(estimateId: string): boolean {
     this.writeToConsole(`Attempting to register as child for estimate Id: ${estimateId}`);
       setTimeout(() => {
         
@@ -207,7 +220,7 @@ export class MultiWindowManager implements OnDestroy {
       // Register the child window
       this.writeToConsole(`Successfully registered child with estimate Id: ${estimateId} and ` + `window Id: ${this.tabManager.getTabInfo().id}`);
       this.tabManager.setTabProperties(estimateId, TabRole.Child);
-    }, REGISTER_CHILD_DELAY_MS); // Allow enough time for the other tabs to announce themselves, since registerAsChild is called right after opening the child window.
+    }, REGISTER_CHILD_DELAY_MS); // Allow enough time for the other tabs to announce themselves, since scheduleRegisterAsChild is called right after opening the child window.
     return true;
   }
 
@@ -311,54 +324,15 @@ export class MultiWindowManager implements OnDestroy {
         return;
       }
 
-      if (this.cachedRelation.connectionStatus === ConnectionStatus.Connected) {
-        this.cachedRelation.connectionStatus = ConnectionStatus.Pending;
-
-        // Cancel any existing interval
-        this.resetDisconnectInterval();
-
-        let attemptCount = 0;
-
-        this.writeToConsole(`The child window for estimateId: ${estimateId} has been closed. Starting polling for reconnection (max ${TIMEOUT_MAX_ATTEMPTS} attempts).`);
-
-        this.cachedRelation.disconnectIntervalId = setInterval(() => {
-          attemptCount++;
-          this.writeToConsole(`The child window for estimateId: ${estimateId} has been closed. Checking if connection is reestablished (attempt ${attemptCount}/${TIMEOUT_MAX_ATTEMPTS}).`);
-          // Check if connection was reestablished or status changed - cancel polling
-          if (this.cachedRelation.connectionStatus !== ConnectionStatus.Pending) {
-            this.writeToConsole(`Connection status changed to '${this.cachedRelation.connectionStatus}' for estimateId: ${estimateId}. Cancelling polling.`);
-            this.resetDisconnectInterval();
-            return;
-          }
-
-          // Stop after max attempts and register as listener
-          if (attemptCount >= TIMEOUT_MAX_ATTEMPTS) {
-            this.writeToConsole(`Max attempts (${TIMEOUT_MAX_ATTEMPTS}) reached for estimateId: ${estimateId}. Stopping polling.`);
-
-            this.tabManager.setTabProperties(estimateId, TabRole.Listener);
-            this.cachedRelation.connectionStatus = ConnectionStatus.Disconnected;
-
-            this.writeToConsole(`Communication status changed for estimateId: ${estimateId}. Connection status: ${this.cachedRelation.connectionStatus}`);
-            this.multiWindowRelationStatusSubject$.next({
-              estimateId: estimateId,
-              connectionStatus: ConnectionStatus.Disconnected,
-              selfWasParent: selfIsParent,
-              selfWasChild: selfIsChild
-            });
-            
-            this.resetDisconnectInterval();
-          }
-        }, TIMEOUT_INTERVAL_MS);
-
-        // Send notification that the connection status is pending
-        this.writeToConsole(`Communication status changed for estimateId: ${estimateId}. Connection status: ${this.cachedRelation.connectionStatus}`);
-        this.multiWindowRelationStatusSubject$.next({
-          estimateId: estimateId,
-          connectionStatus: ConnectionStatus.Pending,
-          selfWasParent: selfIsParent,
-          selfWasChild: selfIsChild
-        });
-      }
+      this.startDisconnectPolling(estimateId, {
+        lostWindowDescription: 'child window',
+        onMaxAttemptsReached: () => {
+          // Demote from parent to listener
+          this.tabManager.setTabProperties(estimateId, TabRole.Listener);
+        },
+        selfWasParent: selfIsParent,
+        selfWasChild: selfIsChild
+      });
       return;
     }
 
@@ -369,54 +343,15 @@ export class MultiWindowManager implements OnDestroy {
         return;
       }
 
-      if (this.cachedRelation.connectionStatus === ConnectionStatus.Connected) {
-        this.cachedRelation.connectionStatus = ConnectionStatus.Pending;
-
-        this.resetDisconnectInterval();
-
-        let attemptCount = 0;
-
-        this.writeToConsole(`The parent window for estimateId: ${estimateId} has been closed. Starting polling for reconnection (max ${TIMEOUT_MAX_ATTEMPTS} attempts).`);
-
-        this.cachedRelation.disconnectIntervalId = setInterval(() => {
-          attemptCount++;
-          this.writeToConsole(`The parent window for estimateId: ${estimateId} has been closed. Checking if connection is reestablished (attempt ${attemptCount}/${TIMEOUT_MAX_ATTEMPTS}).`);
-          // Check if connection was reestablished or status changed - cancel polling
-          if (this.cachedRelation.connectionStatus !== ConnectionStatus.Pending) {
-            this.writeToConsole(`Connection status changed to '${this.cachedRelation.connectionStatus}' for estimateId: ${estimateId}. Cancelling polling.`);
-            this.resetDisconnectInterval();
-            return;
-          }
-
-          // Stop after max attempts
-          if (attemptCount >= TIMEOUT_MAX_ATTEMPTS) {
-            this.writeToConsole(`Max attempts (${TIMEOUT_MAX_ATTEMPTS}) reached for estimateId: ${estimateId}. Stopping polling.`);
-
-            // Unregister from this estimate. The child window should be closed manually.
-            this.unregister();
-            this.cachedRelation.connectionStatus = ConnectionStatus.Disconnected;
-
-            this.writeToConsole(`Communication status changed for estimateId: ${estimateId}. Connection status: ${this.cachedRelation.connectionStatus}`);
-            this.multiWindowRelationStatusSubject$.next({
-              estimateId: estimateId,
-              connectionStatus: ConnectionStatus.Disconnected,
-              selfWasParent: selfIsParent,
-              selfWasChild: selfIsChild
-            });
-
-            this.resetDisconnectInterval();
-          }
-        }, TIMEOUT_INTERVAL_MS);
-
-        // Send notification that the connection status is pending
-        this.writeToConsole(`Communication status changed for estimateId: ${estimateId}. Connection status: ${this.cachedRelation.connectionStatus}`);
-        this.multiWindowRelationStatusSubject$.next({
-          estimateId: estimateId,
-          connectionStatus: ConnectionStatus.Pending,
-          selfWasParent: selfIsParent,
-          selfWasChild: selfIsChild
-        });
-      }
+      this.startDisconnectPolling(estimateId, {
+        lostWindowDescription: 'parent window',
+        onMaxAttemptsReached: () => {
+          // Unregister completely - child should be closed manually
+          this.unregister();
+        },
+        selfWasParent: selfIsParent,
+        selfWasChild: selfIsChild
+      });
       return;
     }
 
@@ -437,54 +372,98 @@ export class MultiWindowManager implements OnDestroy {
       }
     } else {
       if (!selfIsChild && !selfIsParent) {
-        if (this.cachedRelation.connectionStatus === ConnectionStatus.Connected) {
-          this.cachedRelation.connectionStatus = ConnectionStatus.Pending;
-
-          this.resetDisconnectInterval();
-
-          let attemptCount = 0;
-
-          this.writeToConsole(`The parent window or child window for estimateId: ${estimateId} has been closed. Starting polling for reconnection (max ${TIMEOUT_MAX_ATTEMPTS} attempts).`);
-
-          this.cachedRelation.disconnectIntervalId = setInterval(() => {
-            attemptCount++;
-            this.writeToConsole(`The parent window or child window for estimateId: ${estimateId} has been closed. Checking if connection is reestablished (attempt ${attemptCount}/${TIMEOUT_MAX_ATTEMPTS}).`);
-            // Check if connection was reestablished or status changed - cancel polling
-            if (this.cachedRelation.connectionStatus !== ConnectionStatus.Pending) {
-              this.writeToConsole(`Connection status changed to '${this.cachedRelation.connectionStatus}' for estimateId: ${estimateId}. Cancelling polling.`);
-              this.resetDisconnectInterval();
-              return;
-            }
-
-            // Stop after max attempts
-            if (attemptCount >= TIMEOUT_MAX_ATTEMPTS) {
-              this.writeToConsole(`Max attempts (${TIMEOUT_MAX_ATTEMPTS}) reached for estimateId: ${estimateId}. Stopping polling.`);
-
-              // This window should remain a listener, so no need to change its properties.
-              this.cachedRelation.connectionStatus = ConnectionStatus.Disconnected;
-
-              this.writeToConsole(`Communication status changed for estimateId: ${estimateId}. Connection status: ${this.cachedRelation.connectionStatus}`);
-              this.multiWindowRelationStatusSubject$.next({
-                estimateId: estimateId,
-                connectionStatus: ConnectionStatus.Disconnected,
-                selfWasParent: selfIsParent,
-                selfWasChild: selfIsChild
-              });
-
-              this.resetDisconnectInterval();
-            }
-          }, TIMEOUT_INTERVAL_MS);
-
-          // Send notification that the connection status is pending
-          this.writeToConsole(`Communication status changed for estimateId: ${estimateId}. Connection status: ${this.cachedRelation.connectionStatus}`);
-          this.multiWindowRelationStatusSubject$.next({
-            estimateId: estimateId,
-            connectionStatus: ConnectionStatus.Pending,
-            selfWasParent: selfIsParent,
-            selfWasChild: selfIsChild
-          });
-        }
+        this.startDisconnectPolling(estimateId, {
+          lostWindowDescription: 'parent window or child window',
+          onMaxAttemptsReached: () => {
+            // This window should remain a listener, so no need to change its properties.
+          },
+          selfWasParent: selfIsParent,
+          selfWasChild: selfIsChild
+        });
       }
+    }
+  }
+
+    /**
+   * Starts polling to detect reconnection after a window disconnection.
+   * Transitions from Connected → Pending, and after max attempts → Disconnected.
+   * 
+   * @param estimateId - The estimate id associated with this relation
+   * @param config - Configuration for polling behavior and cleanup
+   */
+  private startDisconnectPolling(estimateId: string, config: DisconnectPollingConfig): void {
+    // Only start polling if currently connected
+    if (this.cachedRelation.connectionStatus !== ConnectionStatus.Connected) {
+      return;
+    }
+
+    this.cachedRelation.connectionStatus = ConnectionStatus.Pending;
+    this.resetDisconnectInterval();
+
+    let attemptCount = 0;
+
+    this.writeToConsole(
+      `The ${config.lostWindowDescription} for estimateId: ${estimateId} has been closed or refreshed. ` +
+      `Starting polling for reconnection (max ${TIMEOUT_MAX_ATTEMPTS} attempts).`
+    );
+
+    this.cachedRelation.disconnectIntervalId = setInterval(() => {
+      attemptCount++;
+      this.writeToConsole(
+        `The ${config.lostWindowDescription} for estimateId: ${estimateId} has been closed or refreshed. ` +
+        `Checking if connection is reestablished (attempt ${attemptCount}/${TIMEOUT_MAX_ATTEMPTS}).`
+      );
+
+      // Check if connection was reestablished or status changed - cancel polling
+      if (this.cachedRelation.connectionStatus !== ConnectionStatus.Pending) {
+        this.writeToConsole(
+          `Connection status changed to '${this.cachedRelation.connectionStatus}' for estimateId: ${estimateId}. Cancelling polling.`
+        );
+        this.resetDisconnectInterval();
+        return;
+      }
+
+      // Stop after max attempts
+      if (attemptCount >= TIMEOUT_MAX_ATTEMPTS) {
+        this.writeToConsole(
+          `Max attempts (${TIMEOUT_MAX_ATTEMPTS}) reached for estimateId: ${estimateId}. Stopping polling.`
+        );
+
+        // Execute the specific cleanup action for this scenario
+        config.onMaxAttemptsReached();
+        
+        this.cachedRelation.connectionStatus = ConnectionStatus.Disconnected;
+
+        this.writeToConsole(
+          `Communication status changed for estimateId: ${estimateId}. Connection status: ${this.cachedRelation.connectionStatus}`
+        );
+        this.multiWindowRelationStatusSubject$.next({
+          estimateId: estimateId,
+          connectionStatus: ConnectionStatus.Disconnected,
+          selfWasParent: config.selfWasParent,
+          selfWasChild: config.selfWasChild
+        });
+
+        this.resetDisconnectInterval();
+      }
+    }, TIMEOUT_INTERVAL_MS);
+
+    // Send notification that the connection status is pending
+    this.writeToConsole(
+      `Communication status changed for estimateId: ${estimateId}. Connection status: ${this.cachedRelation.connectionStatus}`
+    );
+    this.multiWindowRelationStatusSubject$.next({
+      estimateId: estimateId,
+      connectionStatus: ConnectionStatus.Pending,
+      selfWasParent: config.selfWasParent,
+      selfWasChild: config.selfWasChild
+    });
+  }
+
+  private resetDisconnectInterval(): void {
+    if (this.cachedRelation.disconnectIntervalId) {
+      clearInterval(this.cachedRelation.disconnectIntervalId);
+      this.cachedRelation.disconnectIntervalId = null;
     }
   }
 
@@ -520,10 +499,4 @@ export class MultiWindowManager implements OnDestroy {
     }
   }
 
-  private resetDisconnectInterval(): void {
-    if (this.cachedRelation.disconnectIntervalId) {
-      clearInterval(this.cachedRelation.disconnectIntervalId);
-      this.cachedRelation.disconnectIntervalId = null;
-    }
-  }
 }

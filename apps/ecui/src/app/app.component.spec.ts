@@ -140,7 +140,7 @@ const sharedEstimateServiceStub = {
 const multiWindowManagerStub = {
   multiWindowMessage$: new Subject<Message>(),
   multiWindowRelationStatusChanged$: new Subject<any>(),
-  registerAsChild: jasmine.createSpy('registerAsChild').and.returnValue(true),
+  scheduleRegisterAsChild: jasmine.createSpy('scheduleRegisterAsChild'),
   sendMessageToChild: jasmine.createSpy('sendMessageToChild'),
   sendMessageToParent: jasmine.createSpy('sendMessageToParent'),
   hasRegisteredChild: jasmine.createSpy('hasRegisteredChild'),

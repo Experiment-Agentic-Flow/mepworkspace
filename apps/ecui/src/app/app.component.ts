@@ -181,7 +181,7 @@ export class AppComponent implements OnInit, OnDestroy {
         this.setEstimateId(estimateIdFromUrl);
 
         const activeEstimate = this.allEstimates.find((estimate) => estimate.id === estimateIdFromUrl);
-        this.multiWindowManager.registerAsChild(estimateIdFromUrl);
+        this.multiWindowManager.scheduleRegisterAsChild(estimateIdFromUrl);
 
         this.titleBarItem.set({ id: activeEstimate.id, name: activeEstimate.name });
 
