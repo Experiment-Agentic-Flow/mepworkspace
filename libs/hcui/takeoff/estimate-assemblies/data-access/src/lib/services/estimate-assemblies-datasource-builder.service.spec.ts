@@ -216,4 +216,180 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
     // Assert
     expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).toHaveBeenCalled();
   });
+
+  describe('DataSource Update Operations', () => {
+    let service: EstimateAssembliesDataSourceBuilderService;
+    let configuredOptions: AspNetData.Options;
+
+    beforeEach(() => {
+      const createStoreMock = jest.spyOn(AspNetData, 'createStore');
+      const store = new CustomStore({
+        load: () => Promise.resolve([]),
+      });
+      createStoreMock.mockImplementation((options) => {
+        configuredOptions = options;
+        return store;
+      });
+
+      service = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
+      service.getDataSourceConfiguration(null);
+    });
+
+    it('should set PATCH method, Content-Type header and preserve estimateId from service context for update operations', async () => {
+      // Arrange
+      const options = {
+        headers: {},
+        data: {
+          key: '["test-id-123"]',
+          values: '{"itemDescription":"Updated Description"}'
+        }
+      };
+
+      // Act
+      await configuredOptions.onBeforeSend('update', options);
+
+      // Assert
+      const requestBody = JSON.parse(options.data);
+      expect(options.method).toBe('PATCH');
+      expect(options.headers['Content-Type']).toBe('application/json');
+      expect(requestBody.estimateId).toBeDefined(); // Verify estimateId is set from service
+    });
+
+    it('should handle update with JSON string array key and JSON string values', async () => {
+      // Arrange - First update scenario
+      const options = {
+        headers: {},
+        data: {
+          key: '["b03ebd33-6c1e-4e9a-9c3a-1234567890ab"]', // JSON string array
+          values: '{"itemDescription":"New Assembly Description"}' // JSON string
+        }
+      };
+
+      // Act
+      await configuredOptions.onBeforeSend('update', options);
+
+      // Assert
+      const requestBody = JSON.parse(options.data);
+      expect(requestBody.itemId).toBe('b03ebd33-6c1e-4e9a-9c3a-1234567890ab');
+      expect(requestBody.itemDescription).toBe('New Assembly Description');
+      expect(requestBody.estimateId).toBeDefined(); // Verify estimateId is included
+    });
+
+    it('should handle update with plain string key and object values', async () => {
+      // Arrange - Subsequent update scenario (from cache)
+      const options = {
+        headers: {},
+        data: {
+          key: 'b03ebd33-6c1e-4e9a-9c3a-1234567890ab', // Plain string (from cache)
+          values: { itemDescription: 'Updated Assembly Description' } // Object (from cache)
+        }
+      };
+
+      // Act
+      await configuredOptions.onBeforeSend('update', options);
+
+      // Assert
+      const requestBody = JSON.parse(options.data);
+      expect(requestBody.itemId).toBe('b03ebd33-6c1e-4e9a-9c3a-1234567890ab');
+      expect(requestBody.itemDescription).toBe('Updated Assembly Description');
+      expect(requestBody.estimateId).toBeDefined();
+    });
+
+    it('should handle key as JSON string non-array format', async () => {
+      // Arrange - Edge case: key is stringified but not an array
+      const options = {
+        headers: {},
+        data: {
+          key: '"single-id-string"', // JSON string but not array
+          values: '{"itemDescription":"Test Description"}'
+        }
+      };
+
+      // Act
+      await configuredOptions.onBeforeSend('update', options);
+
+      // Assert
+      const requestBody = JSON.parse(options.data);
+      expect(requestBody.itemId).toBe('"single-id-string"');
+      expect(requestBody.itemDescription).toBe('Test Description');
+    });
+
+    it('should not modify data when property is not itemDescription', async () => {
+      // Arrange
+      const originalData = {
+        key: '["test-id"]',
+        values: '{"otherProperty":"Some Value"}'
+      };
+      const options = {
+        headers: {},
+        data: { ...originalData }
+      };
+
+      // Act
+      await configuredOptions.onBeforeSend('update', options);
+
+      // Assert - Data should not be transformed to JSON string
+      expect(options.data).not.toEqual(expect.stringContaining('itemId'));
+      expect(options.method).toBe('PATCH'); // Method still set
+    });
+
+    it('should handle mixed format: JSON array key with object values', async () => {
+      // Arrange
+      const options = {
+        headers: {},
+        data: {
+          key: '["mixed-format-id"]',
+          values: { itemDescription: 'Mixed Format Description' }
+        }
+      };
+
+      // Act
+      await configuredOptions.onBeforeSend('update', options);
+
+      // Assert
+      const requestBody = JSON.parse(options.data);
+      expect(requestBody.itemId).toBe('mixed-format-id');
+      expect(requestBody.itemDescription).toBe('Mixed Format Description');
+      expect(requestBody.estimateId).toBeDefined();
+    });
+
+    it('should handle mixed format: plain string key with JSON string values', async () => {
+      // Arrange
+      const options = {
+        headers: {},
+        data: {
+          key: 'plain-string-id',
+          values: '{"itemDescription":"Plain Key Description"}'
+        }
+      };
+
+      // Act
+      await configuredOptions.onBeforeSend('update', options);
+
+      // Assert
+      const requestBody = JSON.parse(options.data);
+      expect(requestBody.itemId).toBe('plain-string-id');
+      expect(requestBody.itemDescription).toBe('Plain Key Description');
+      expect(requestBody.estimateId).toBeDefined();
+    });
+
+    it('should not process update when values is missing', async () => {
+      // Arrange
+      const options = {
+        headers: {},
+        data: {
+          key: 'test-id'
+          // values is missing
+        }
+      };
+
+      // Act
+      await configuredOptions.onBeforeSend('update', options);
+
+      // Assert
+      expect(options.method).toBeUndefined(); // Method not set when values missing
+      expect(options.data.key).toBe('test-id'); // Original data preserved
+    });
+
+  });
 });
