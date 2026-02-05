@@ -8,7 +8,7 @@ import {
 import { CostAllocationGridColumnDefinition } from './cost-allocation-grid-column-definition';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@jsverse/transloco';
-import { CostAllocationItem } from '../models/cost-allocation.models';
+import { CostAllocationItem } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable()
 export class CostAllocationGridConfig {

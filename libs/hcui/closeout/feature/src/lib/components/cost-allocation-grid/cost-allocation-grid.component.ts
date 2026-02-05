@@ -11,7 +11,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
-import { CostAllocationItem } from './models/cost-allocation.models';
+import { CostAllocationItem } from '@hcworkspace/hcui/closeout/model';
 
 @Component({
   selector: 'mep-cost-allocation-grid',
