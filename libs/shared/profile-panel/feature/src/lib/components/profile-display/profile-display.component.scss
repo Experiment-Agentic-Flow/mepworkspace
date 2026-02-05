@@ -1,0 +1,45 @@
+@import 'trimbleThemes/theme.scss';
+
+.profile-content {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+  align-items: center;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-01;
+  align-items: center;
+}
+
+.account-name {
+  font-size: $font-size-14;
+  color: $col_neutral_gray_10;
+  font-weight: $font-weight-semi-bold;
+  opacity: 0.7;
+}
+
+.full-name {
+  font-size: $font-size-18;
+  font-weight: $font-weight-semi-bold;
+  color: $col_neutral_gray_10;
+}
+
+.email {
+  font-size: $font-size-14;
+  opacity: 0.7;
+  color: $col_neutral_gray_10;
+  font-weight: $font-weight-semi-bold;
+}
+
+.manage-tid-link {
+  display: inline-flex;
+  align-items: center;
+  color: $col_blue;
+  font-size: $font-size-16;
+  text-decoration: underline;
+}
+
+

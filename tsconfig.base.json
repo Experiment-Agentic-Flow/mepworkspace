@@ -879,6 +879,9 @@
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "mep-tile": ["libs/shared/user-interface/mep-tile/src/index.ts"],
+      "profile-panel-model": ["libs/shared/profile-panel/model/src/index.ts"],
+      "profile-panel-data-access": ["libs/shared/profile-panel/data-access/src/index.ts"],
+      "profile-panel-feature": ["libs/shared/profile-panel/feature/src/index.ts"],
       "sld": ["libs/electricaldomain/sld/src/index.ts"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
       "wijmo-validator": ["wijmo-license-validator.ts"]
