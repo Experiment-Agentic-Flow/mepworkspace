@@ -1,11 +1,13 @@
-import { Component, HostListener, Inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, Inject, inject, Input, OnDestroy, OnInit, signal } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import { Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
+import { FeatureFlags } from '../../flags';
 
 @Component({
   selector: 'mep-user-settings-menu',
@@ -15,6 +17,10 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
 })
 export class UserSettingsMenuComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+
+  readonly showNewProfilePanel = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_ProfilePanelUpdate);
+  readonly isProfilePanelOpen = signal(false);
 
   isGainsightHidden$ = this.navigationFacade.topbarElements$.pipe(map((elements) => elements?.isGainsightHidden));
   isUserSettingsHidden$ = this.navigationFacade.topbarElements$.pipe(map((elements) => elements?.isUserSettingsHidden));
@@ -75,7 +81,19 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
 
   togglePopover() {
     this.navigationFacade.setGainsightPopover(false);
-    this.navigationFacade.toggleUserSettingsPopover();
+    if (this.showNewProfilePanel()) {
+      this.openProfilePanel();
+    } else {
+      this.navigationFacade.toggleUserSettingsPopover();
+    }
+  }
+
+  openProfilePanel() {
+    this.isProfilePanelOpen.set(true);
+  }
+
+  closeProfilePanel() {
+    this.isProfilePanelOpen.set(false);
   }
 
   onClickTrimbleAssistant() {
@@ -127,6 +145,10 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
 
     if (this.isGainsightPopoverVisible) {
       this.navigationFacade.setGainsightPopover(false);
+    }
+
+    if (this.isProfilePanelOpen()) {
+      this.closeProfilePanel();
     }
   }
 

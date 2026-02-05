@@ -52,54 +52,61 @@
       </dx-tooltip>
     </div>
 
-    <div id="userSettingsPopover" class="settings-popover" [hidden]="!(isUserSettingsPopoverVisible$ | async)">
-      <div class="user-settings">
-        <i class="ticons ticons-account_circle user-photo"></i>
-        <div class="user-details">
-          <div class="user-name" title="{{ userName$ | async }}">
-            {{ userName$ | async }}
-          </div>
-          <div class="company-name">
-            {{ companyName$ | async }}
-          </div>
+    @if (showNewProfilePanel()) {
+      <mep-profile-panel
+        [isOpen]="isProfilePanelOpen()"
+        (closeOnError)="closeProfilePanel()"
+      ></mep-profile-panel>
+    } @else {
+      <div id="userSettingsPopover" class="settings-popover" [hidden]="!(isUserSettingsPopoverVisible$ | async)">
+        <div class="user-settings">
+          <i class="ticons ticons-account_circle user-photo"></i>
+          <div class="user-details">
+            <div class="user-name" title="{{ userName$ | async }}">
+              {{ userName$ | async }}
+            </div>
+            <div class="company-name">
+              {{ companyName$ | async }}
+            </div>
 
-          <router-outlet name="mep-user-settings-menu-custom-content"></router-outlet>
+            <router-outlet name="mep-user-settings-menu-custom-content"></router-outlet>
+          </div>
+        </div>
+
+        <div class="settings-menu">
+          <ng-container *ngFor="let setting of userSettings$ | async">
+            <div *ngIf="setting.isVisible">
+              <a
+                *ngIf="setting.link"
+                id="{{ setting.id }}"
+                class="text-truncate"
+                [routerLink]="[setting.link]"
+                (click)="closeAllPopups()"
+              >
+                {{ setting.description }}
+              </a>
+              <a
+                *ngIf="!setting.link && setting.onClick"
+                id="{{ setting.id }}"
+                class="text-truncate"
+                (click)="closeAllPopups(); setting.onClick()"
+              >
+                {{ setting.description }}
+              </a>
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="settings-logout" *ngIf="canSignOut$ | async">
+          <button id="signOut" class="theme-button-ghost" data-test="sign-out-button" (click)="logout()">
+            {{ t('signOut') }}
+          </button>
+        </div>
+
+        <div class="privacy-terms">
+          <a id="termsMenuLink" target="_blank" [routerLink]="['/eula/download']">{{ t('termsOfService') }}</a>
         </div>
       </div>
-
-      <div class="settings-menu">
-        <ng-container *ngFor="let setting of userSettings$ | async">
-          <div *ngIf="setting.isVisible">
-            <a
-              *ngIf="setting.link"
-              id="{{ setting.id }}"
-              class="text-truncate"
-              [routerLink]="[setting.link]"
-              (click)="closeAllPopups()"
-            >
-              {{ setting.description }}
-            </a>
-            <a
-              *ngIf="!setting.link && setting.onClick"
-              id="{{ setting.id }}"
-              class="text-truncate"
-              (click)="closeAllPopups(); setting.onClick()"
-            >
-              {{ setting.description }}
-            </a>
-          </div>
-        </ng-container>
-      </div>
-
-      <div class="settings-logout" *ngIf="canSignOut$ | async">
-        <button id="signOut" class="theme-button-ghost" data-test="sign-out-button" (click)="logout()">
-          {{ t('signOut') }}
-        </button>
-      </div>
-
-      <div class="privacy-terms">
-        <a id="termsMenuLink" target="_blank" [routerLink]="['/eula/download']">{{ t('termsOfService') }}</a>
-      </div>
-    </div>
+    }
   </div>
 </ng-container>
