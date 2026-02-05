@@ -99,11 +99,11 @@ describe('BranchSearchGridComponent', () => {
   });
 
   describe('Pagination and Sorting', () => {
-    it('should update page number and call searchDistributorBranches onPageChange', () => {
+    it('should update page number and call searchDistributorBranches onPaginationChangeEvent', () => {
       fixture.detectChanges();
       const newPage = 2;
 
-      component.onPageChange(newPage);
+      component.onPaginationChangeEvent({ currentPage: newPage, currentPageSize: 10 });
 
       expect(mockStateService.searchDistributorBranches).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -112,12 +112,12 @@ describe('BranchSearchGridComponent', () => {
       );
     });
 
-    it('should update page size and call searchDistributorBranches onPageSizeChange', () => {
+    it('should update page size and call searchDistributorBranches onPaginationChangeEvent', () => {
       fixture.detectChanges();
       const newSize = 50;
 
-      component.onPageSizeChange(newSize);
-
+      component.onPaginationChangeEvent({ currentPage: 1, currentPageSize: newSize });
+      
       expect(mockStateService.searchDistributorBranches).toHaveBeenCalledWith(
         expect.objectContaining({
           pagination: expect.objectContaining({ pageSize: newSize })

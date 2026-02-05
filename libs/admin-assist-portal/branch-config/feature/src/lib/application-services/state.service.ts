@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { CompanyDetail } from '@hcworkspace/admin-assist-portal/app';
+import { CompanyDetail, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 
 export abstract class StateService {
   abstract companyDetail$ : Observable<CompanyDetail>;
@@ -8,4 +8,5 @@ export abstract class StateService {
   abstract showSpinner();
   abstract hideSpinner();
   abstract getCompanyDetail(companyId: string);
+  abstract showToastMessage(toastMessageConfig: ToastMessageConfig);
 }
