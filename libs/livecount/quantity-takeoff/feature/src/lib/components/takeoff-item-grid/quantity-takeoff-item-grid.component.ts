@@ -833,6 +833,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         if (response.isSuccess) {
           this.takeoffItems.reload().then(() => {
             this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
+            
+            // Force grid state re-application to trigger onSelectionChanged
+            this.refreshGridSelectionState();
+            
             this.toastService.success(
               this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntrySuccessMessage')
             );
@@ -844,6 +848,18 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
 
         this.endCustomLoading();
+      });
+
+    this.quantityTakeoffManagerFacade.updateTakeoffEntryResponse$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((response) => response !== undefined && response.isSuccess)
+      )
+      .subscribe(() => {
+        this.takeoffItems.reload().then(() => {
+          // Force grid state re-application to trigger onSelectionChanged
+          this.refreshGridSelectionState();
+        });
       });
   }
 
@@ -1513,6 +1529,25 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private hasValidGridInstance(): boolean {
     return !!this.mepGrid?.dxGrid?.instance;
+  }
+
+  /**
+   * Forces DevExtreme to re-evaluate selection state by re-applying grid state.
+   * This triggers onSelectionChanged event even when the same row remains selected,
+   * ensuring selectedRow data is refreshed after add/update operations.
+   */
+  private refreshGridSelectionState(): void {
+    if (!this.selectedRow || !this.mepGrid?.dxGrid?.instance) {
+      return;
+    }
+
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    
+    requestAnimationFrame(() => {
+      // Re-apply current grid state to force re-render and selection re-evaluation
+      // This mimics what happens during column configuration changes
+      gridInstance.state(this.currentGridStateInfo);
+    });
   }
 
   /**
