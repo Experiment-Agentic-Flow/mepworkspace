@@ -28,6 +28,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
   };
   const authenticateApi = {
     accessToken$: of(accessTokenValue),
+    accessToken: () => accessTokenValue,
   };
 
   let estimateItemUpdateNotificationsService: EstimateItemUpdateNotificationsService;
@@ -98,6 +99,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
     const estimatesApi = TestBed.inject(EstimatesApi);
     estimatesApi.selectedEstimateId$ = of('123');
     authenticateApi.accessToken$ = of(accessTokenValue);
+    authenticateApi.accessToken = () => accessTokenValue;
     const estimateLineItemService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
     const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
 
@@ -235,7 +237,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       service.getDataSourceConfiguration(null);
     });
 
-    it('should set PATCH method, Content-Type header and preserve estimateId from service context for update operations', async () => {
+    it('should set POST method, Content-Type header and preserve estimateId from service context for update operations', async () => {
       // Arrange
       const options = {
         headers: {},
@@ -250,7 +252,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
 
       // Assert
       const requestBody = JSON.parse(options.data);
-      expect(options.method).toBe('PATCH');
+      expect(options.method).toBe('POST');
       expect(options.headers['Content-Type']).toBe('application/json');
       expect(requestBody.estimateId).toBeDefined(); // Verify estimateId is set from service
     });
@@ -330,7 +332,7 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
 
       // Assert - Data should not be transformed to JSON string
       expect(options.data).not.toEqual(expect.stringContaining('itemId'));
-      expect(options.method).toBe('PATCH'); // Method still set
+      expect(options.method).toBe('POST'); // Method still set
     });
 
     it('should handle mixed format: JSON array key with object values', async () => {
