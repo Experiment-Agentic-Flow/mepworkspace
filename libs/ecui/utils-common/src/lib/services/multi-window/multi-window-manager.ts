@@ -60,7 +60,7 @@ const REGISTER_CHILD_DELAY_MS = 3000;
   providedIn: 'root'
 })
 export class MultiWindowManager implements OnDestroy {
-  private readonly isLoggingEnabled = true; // Set to true to enable logging // TODOSS
+  private readonly isLoggingEnabled = false; // Set to true to enable logging
   
   private readonly cachedRelation: MultiWindowRelation = new MultiWindowRelation(); // This is used to keep track of the cached relation between the parent and child window
   private readonly messageSubject = new Subject<Message>();
@@ -83,8 +83,6 @@ export class MultiWindowManager implements OnDestroy {
 
     // Clean up any existing relations that are no longer valid
     effect(() => {
-      console.log('Effect triggered for otherWindows change', this.tabManager.getTabInfo());
-
       this.otherWindows = [...this.tabManager.otherTabs()];
       this.writeToConsole(`Other tabs changed, other windows:`, JSON.stringify(this.otherWindows, null, 2));
       this.writeToConsole(`Current tab info:`, JSON.stringify(this.tabManager.getTabInfo(), null, 2));
