@@ -1850,6 +1850,49 @@
         <pre>{{ batchFilterConfig() | json }}</pre>
       </div>
     </div>
+
+    <div class="demo-group">
+      <h3>Advanced Section Types</h3>
+      <p>The filter panel supports multiple section types: <strong>Checkbox</strong> (default), <strong>Range</strong>, <strong>Date</strong>, and <strong>Chips</strong>.</p>
+    </div>
+
+    <div class="demo-group">
+      <h4>Date Section</h4>
+      <p>A date range filter with "From" and "To" date pickers. Automatically detects locale for date format (US: mm/dd/yyyy, others: dd/mm/yyyy). Includes validation to prevent "From" date being after "To" date.</p>
+    </div>
+
+    <div class="demo-group">
+      <h4>Chips Section</h4>
+      <p>A chip-based filter where chips can be highlighted/unhighlighted. Supports <strong>multi</strong> (multiple selection) or <strong>single</strong> (one at a time) modes. Great for tags, categories, or status values.</p>
+    </div>
+
+    <div class="demo-group">
+      <h4>Range Section</h4>
+      <p>A numeric range filter with min/max inputs. Supports <strong>simple</strong> mode (two number inputs) or <strong>feet-inches</strong> mode (four inputs for feet/inches measurements).</p>
+    </div>
+
+    <div class="demo-group">
+      <h3>Advanced Filter Panel Demo</h3>
+      <div class="filter-panel-demo-container">
+        <fabui-filter-panel
+          [config]="advancedFilterConfig()"
+          (filterChanged)="onAdvancedFilterChange($event)"
+          (selectAllChanged)="onAdvancedSelectAll($event)"
+          (dateChanged)="onAdvancedDateChange($event)"
+          (rangeChanged)="onAdvancedRangeChange($event)"
+          (chipRemoved)="onAdvancedChipRemoved($event)"
+          (clearAll)="onAdvancedClearAll()">
+        </fabui-filter-panel>
+      </div>
+    </div>
+
+    <div class="demo-group">
+      <h3>Advanced Filter State</h3>
+      <div class="filter-state-display">
+        <p><strong>Current Filters:</strong></p>
+        <pre>{{ advancedFilterConfig() | json }}</pre>
+      </div>
+    </div>
           </div>
           }
 

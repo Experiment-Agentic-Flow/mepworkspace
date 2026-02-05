@@ -62,7 +62,7 @@ npx nx test fabui --coverage
 ## Project Structure
 
 ```
-apps/fabui/
+apps/fabui-design/
 ├── docs/                                    # Documentation
 │   ├── responsive-design-guide.md           # 📱 Comprehensive responsive guide
 │   ├── responsive-quick-reference.md        # ⚡ Quick reference card
@@ -403,8 +403,8 @@ import { ModusWcTextInput } from '@hcworkspace/fabui-design/ui-components';
 
 ```scss
 :root {
-  --modus-primary: #0063a3;
-  --modus-secondary: #6a6e79;
+  --modus-wc-color-primary: #0063a3;
+  --modus-wc-color-secondary: #6a6e79;
   --page-padding: 2rem;
 }
 ```

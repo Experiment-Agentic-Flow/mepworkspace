@@ -59,6 +59,14 @@ export class NavigationStateService implements StateService {
           dataProductId: 'home',
         },
         {
+          id: 'workPackages',
+          text: 'Work Packages',
+          link: '/work-packages',
+          icon: 'package',
+          items: [],
+          dataProductId: 'workPackages',
+        },
+        {
           id: 'projects',
           text: 'Projects',
           link: '/projects',

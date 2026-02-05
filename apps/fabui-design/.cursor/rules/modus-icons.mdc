@@ -7,7 +7,7 @@ alwaysApply: false
 
 ## 🎨 Icon Style: Outlined (Default)
 
-**FAB UI uses outlined icons by default.** The icon stylesheet is configured to use the outlined style in `apps/fabui/src/index.html`:
+**FAB UI uses outlined icons by default.** The icon stylesheet is configured to use the outlined style in `apps/fabui-design/src/index.html`:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@trimble-oss/modus-icons@1/dist/modus-outlined/fonts/modus-icons.css">
@@ -17,112 +17,106 @@ All icons will render in outlined style automatically. No code changes needed.
 
 ## 🎯 Core Principle: Use Valid Icon Names Only
 
-**Always use valid Modus icon names.** Only the icons defined in the `ModusIconName` type are guaranteed to render properly. Invalid icon names will not display correctly.
+**Always use valid Modus icon names.** Only the icons defined in the [Modus Icons documentation](https://modus-icons.trimble.com/) are guaranteed to render properly. Invalid icon names will not display correctly.
 
 ## 🚀 Icon Implementation Patterns
 
-### ✅ Preferred: Use ModusIcon Component
+### ✅ Preferred: Use modus-wc-icon Component
 
-```vue
-<template>
-  <div>
-    <!-- Basic icon usage -->
-    <ModusIcon name="save_disk" />
+```html
+<!-- Basic icon usage -->
+<modus-wc-icon icon="save_disk"></modus-wc-icon>
 
-    <!-- Icon with custom size -->
-    <ModusIcon name="download" size="lg" />
+<!-- Icon with custom size -->
+<modus-wc-icon icon="download" size="24"></modus-wc-icon>
 
-    <!-- Icon with custom color -->
-    <ModusIcon name="warning" color="var(--modus-wc-color-warning)" />
+<!-- Icon with custom color (use CSS) -->
+<modus-wc-icon icon="warning" class="icon-warning"></modus-wc-icon>
 
-    <!-- Non-decorative icon with aria-label -->
-    <ModusIcon name="delete" :decorative="false" aria-label="Delete item" />
-  </div>
-</template>
-
-<script setup lang="ts">
-import ModusIcon from "@/components/ModusIcon.vue";
-</script>
+<!-- Non-decorative icon with aria-label -->
+<modus-wc-icon icon="delete" aria-label="Delete item"></modus-wc-icon>
 ```
 
-### ✅ Alternative: Direct HTML Usage
+```typescript
+// Component imports (Angular)
+import { ModusWcIcon } from '@hcworkspace/fabui-design/ui-components';
 
-```vue
-<template>
-  <!-- Basic icon -->
-  <i class="modus-icons">save_disk</i>
+@Component({
+  standalone: true,
+  imports: [ModusWcIcon],
+  // ...
+})
+export class MyComponent {}
+```
 
-  <!-- Icon with text in button -->
-  <modus-wc-button color="primary">
-    <i class="modus-icons" style="margin-right: 8px">download</i>
-    Download File
-  </modus-wc-button>
+### ✅ Alternative: Direct HTML Usage with Icon Font
 
-  <!-- Icon-only button -->
-  <modus-wc-button shape="circle" aria-label="Delete item">
-    <i class="modus-icons">delete</i>
-  </modus-wc-button>
-</template>
+```html
+<!-- Basic icon -->
+<i class="modus-icons">save_disk</i>
+
+<!-- Icon with text in button -->
+<modus-wc-button color="primary">
+  <i class="modus-icons" style="margin-right: 8px">download</i>
+  Download File
+</modus-wc-button>
+
+<!-- Icon-only button -->
+<modus-wc-button shape="circle" aria-label="Delete item">
+  <i class="modus-icons">delete</i>
+</modus-wc-button>
 ```
 
 ## 📏 Icon Sizing
 
 ### Predefined Sizes (Recommended)
 
-```vue
-<template>
-  <!-- Using ModusIcon component -->
-  <ModusIcon name="star" size="xs" />
-  <!-- 12px -->
-  <ModusIcon name="star" size="sm" />
-  <!-- 14px -->
-  <ModusIcon name="star" size="md" />
-  <!-- 16px (default) -->
-  <ModusIcon name="star" size="lg" />
-  <!-- 20px -->
-  <ModusIcon name="star" size="xl" />
-  <!-- 24px -->
+```html
+<!-- Using modus-wc-icon component -->
+<modus-wc-icon icon="star" size="12"></modus-wc-icon> <!-- xs: 12px -->
+<modus-wc-icon icon="star" size="14"></modus-wc-icon> <!-- sm: 14px -->
+<modus-wc-icon icon="star" size="16"></modus-wc-icon> <!-- md: 16px (default) -->
+<modus-wc-icon icon="star" size="20"></modus-wc-icon> <!-- lg: 20px -->
+<modus-wc-icon icon="star" size="24"></modus-wc-icon> <!-- xl: 24px -->
 
-  <!-- Custom size -->
-  <ModusIcon name="star" size="32px" />
-</template>
+<!-- Custom size -->
+<modus-wc-icon icon="star" size="32"></modus-wc-icon>
 ```
 
 ### Direct HTML Sizing
 
-```vue
-<template>
-  <!-- Using CSS classes -->
-  <i class="modus-icons icon-lg">star</i>
+```html
+<!-- Using CSS classes -->
+<i class="modus-icons icon-lg">star</i>
 
-  <!-- Using inline styles -->
-  <i class="modus-icons" style="font-size: 24px">star</i>
-</template>
+<!-- Using inline styles -->
+<i class="modus-icons" style="font-size: 24px">star</i>
+```
 
-<style scoped>
+```scss
+// Component SCSS
 .icon-lg {
   font-size: 20px;
 }
-</style>
 ```
 
 ## 🎨 Icon Colors
 
 ### Using Modus Color Variables
 
-```vue
-<template>
-  <!-- Using ModusIcon component -->
-  <ModusIcon name="check" color="var(--modus-wc-color-success)" />
-  <ModusIcon name="warning" color="var(--modus-wc-color-warning)" />
-  <ModusIcon name="error" color="var(--modus-wc-color-error)" />
+```html
+<!-- Using CSS classes for colors -->
+<modus-wc-icon icon="check" class="icon-success"></modus-wc-icon>
+<modus-wc-icon icon="warning" class="icon-warning"></modus-wc-icon>
+<modus-wc-icon icon="cancel_circle" class="icon-error"></modus-wc-icon>
 
-  <!-- Using CSS classes -->
-  <i class="modus-icons icon-success">check</i>
-  <i class="modus-icons icon-warning">warning</i>
-</template>
+<!-- Using icon font with CSS classes -->
+<i class="modus-icons icon-success">check</i>
+<i class="modus-icons icon-warning">warning</i>
+```
 
-<style scoped>
+```scss
+// Component SCSS
 .icon-success {
   color: var(--modus-wc-color-success);
 }
@@ -130,154 +124,155 @@ import ModusIcon from "@/components/ModusIcon.vue";
 .icon-warning {
   color: var(--modus-wc-color-warning);
 }
-</style>
+
+.icon-error {
+  color: var(--modus-wc-color-error);
+}
 ```
 
 ## ♿ Accessibility Guidelines
 
 ### Decorative Icons (Default)
 
-```vue
-<template>
-  <!-- Decorative icons (hidden from screen readers) -->
-  <ModusIcon name="star" />
-  <!-- decorative=true by default -->
-  <i class="modus-icons" aria-hidden="true">star</i>
-</template>
+```html
+<!-- Decorative icons (hidden from screen readers) -->
+<modus-wc-icon icon="star" aria-hidden="true"></modus-wc-icon>
+<i class="modus-icons" aria-hidden="true">star</i>
 ```
 
 ### Functional Icons
 
-```vue
-<template>
-  <!-- Icons that convey meaning -->
-  <ModusIcon name="delete" :decorative="false" aria-label="Delete item" />
+```html
+<!-- Icons that convey meaning -->
+<modus-wc-icon icon="delete" aria-label="Delete item"></modus-wc-icon>
 
-  <!-- Icon-only buttons -->
-  <modus-wc-button shape="circle" aria-label="Close dialog">
-    <i class="modus-icons">close</i>
-  </modus-wc-button>
-</template>
+<!-- Icon-only buttons -->
+<modus-wc-button shape="circle" aria-label="Close dialog">
+  <i class="modus-icons">close</i>
+</modus-wc-button>
 ```
 
 ## 📋 Common Icon Usage Patterns
 
 ### Navigation Icons
 
-```vue
-<template>
-  <!-- Back/Forward navigation -->
-  <ModusIcon name="arrow_left" />
-  <ModusIcon name="arrow_right" />
-  <ModusIcon name="arrow_back" />
+```html
+<!-- Back/Forward navigation -->
+<modus-wc-icon icon="arrow_left"></modus-wc-icon>
+<modus-wc-icon icon="arrow_right"></modus-wc-icon>
+<modus-wc-icon icon="arrow_back"></modus-wc-icon>
 
-  <!-- Menu and navigation -->
-  <ModusIcon name="menu" />
-  <ModusIcon name="home" />
-  <ModusIcon name="settings" />
-</template>
+<!-- Menu and navigation -->
+<modus-wc-icon icon="menu"></modus-wc-icon>
+<modus-wc-icon icon="home"></modus-wc-icon>
+<modus-wc-icon icon="settings"></modus-wc-icon>
 ```
 
 ### Action Icons
 
-```vue
-<template>
-  <!-- File operations -->
-  <ModusIcon name="save_disk" />
-  <ModusIcon name="download" />
-  <ModusIcon name="upload" />
-  <ModusIcon name="copy_content" />
+```html
+<!-- File operations -->
+<modus-wc-icon icon="save_disk"></modus-wc-icon>
+<modus-wc-icon icon="download"></modus-wc-icon>
+<modus-wc-icon icon="upload"></modus-wc-icon>
+<modus-wc-icon icon="copy_content"></modus-wc-icon>
 
-  <!-- CRUD operations -->
-  <ModusIcon name="add" />
-  <ModusIcon name="edit_combination" />
-  <ModusIcon name="delete" />
-  <ModusIcon name="search" />
-</template>
+<!-- CRUD operations -->
+<modus-wc-icon icon="add"></modus-wc-icon>
+<modus-wc-icon icon="edit_combination"></modus-wc-icon>
+<modus-wc-icon icon="delete"></modus-wc-icon>
+<modus-wc-icon icon="search"></modus-wc-icon>
 ```
 
 ### Status Icons
 
-```vue
-<template>
-  <!-- Success/Error states -->
-  <ModusIcon name="check_circle" color="var(--modus-wc-color-success)" />
-  <ModusIcon name="warning" color="var(--modus-wc-color-warning)" />
-  <ModusIcon name="cancel_circle" color="var(--modus-wc-color-error)" />
-  <ModusIcon name="info" color="var(--modus-wc-color-info)" />
-</template>
+```html
+<!-- Success/Error states (use CSS classes for colors) -->
+<modus-wc-icon icon="check_circle" class="icon-success"></modus-wc-icon>
+<modus-wc-icon icon="warning" class="icon-warning"></modus-wc-icon>
+<modus-wc-icon icon="cancel_circle" class="icon-error"></modus-wc-icon>
+<modus-wc-icon icon="info" class="icon-info"></modus-wc-icon>
+```
+
+```scss
+// Status icon colors
+.icon-success { color: var(--modus-wc-color-success); }
+.icon-warning { color: var(--modus-wc-color-warning); }
+.icon-error { color: var(--modus-wc-color-error); }
+.icon-info { color: var(--modus-wc-color-info); }
 ```
 
 ### UI Control Icons
 
-```vue
-<template>
-  <!-- Expand/Collapse -->
-  <ModusIcon name="expand_more" />
-  <ModusIcon name="expand_less" />
-  <ModusIcon name="chevron_right" />
-  <ModusIcon name="chevron_down" />
+```html
+<!-- Expand/Collapse -->
+<modus-wc-icon icon="expand_more"></modus-wc-icon>
+<modus-wc-icon icon="expand_less"></modus-wc-icon>
+<modus-wc-icon icon="chevron_right"></modus-wc-icon>
+<modus-wc-icon icon="chevron_down"></modus-wc-icon>
 
-  <!-- Visibility -->
-  <ModusIcon name="visibility_on" />
-  <ModusIcon name="visibility_off" />
-</template>
+<!-- Visibility -->
+<modus-wc-icon icon="visibility_on"></modus-wc-icon>
+<modus-wc-icon icon="visibility_off"></modus-wc-icon>
 ```
 
 ## 🔧 Icon Spacing and Layout
 
 ### Icons with Text
 
-```vue
-<template>
-  <!-- Icon before text -->
-  <modus-wc-button color="primary">
-    <i class="modus-icons" style="margin-right: 8px">save_disk</i>
-    Save Changes
-  </modus-wc-button>
+```html
+<!-- Icon before text -->
+<modus-wc-button color="primary">
+  <i class="modus-icons" style="margin-right: 8px">save_disk</i>
+  Save Changes
+</modus-wc-button>
 
-  <!-- Icon after text -->
-  <modus-wc-button color="secondary">
-    Next Step
-    <i class="modus-icons" style="margin-left: 8px">arrow_right</i>
-  </modus-wc-button>
+<!-- Icon after text -->
+<modus-wc-button color="secondary">
+  Next Step
+  <i class="modus-icons" style="margin-left: 8px">arrow_right</i>
+</modus-wc-button>
 
-  <!-- Using ModusIcon with spacing -->
-  <div class="action-item">
-    <ModusIcon name="check" className="icon-spacing-right" />
-    <span>Task completed</span>
-  </div>
-</template>
+<!-- Using modus-wc-icon with spacing -->
+<div class="action-item">
+  <modus-wc-icon icon="check" class="icon-spacing-right"></modus-wc-icon>
+  <span>Task completed</span>
+</div>
+```
 
-<style scoped>
+```scss
+// Component SCSS
 .action-item {
   display: flex;
   align-items: center;
 }
-</style>
+
+.icon-spacing-right {
+  margin-right: 8px;
+}
 ```
 
 ### Icon Grids and Lists
 
-```vue
-<template>
-  <div class="icon-grid">
-    <div class="icon-item">
-      <ModusIcon name="file" size="lg" />
-      <span>Documents</span>
-    </div>
-    <div class="icon-item">
-      <ModusIcon name="image" size="lg" />
-      <span>Images</span>
-    </div>
-    <div class="icon-item">
-      <ModusIcon name="video" size="lg" />
-      <span>Videos</span>
-    </div>
+```html
+<div class="icon-grid">
+  <div class="icon-item">
+    <modus-wc-icon icon="file" size="20"></modus-wc-icon>
+    <span>Documents</span>
   </div>
-</template>
+  <div class="icon-item">
+    <modus-wc-icon icon="image" size="20"></modus-wc-icon>
+    <span>Images</span>
+  </div>
+  <div class="icon-item">
+    <modus-wc-icon icon="video" size="20"></modus-wc-icon>
+    <span>Videos</span>
+  </div>
+</div>
+```
 
-<style scoped>
+```scss
+// Component SCSS
 .icon-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -293,44 +288,48 @@ import ModusIcon from "@/components/ModusIcon.vue";
   border: 1px solid var(--modus-wc-color-base-200);
   border-radius: 8px;
 }
-</style>
 ```
 
 ## 🚫 Icon Usage Anti-Patterns
 
 ### ❌ Don't Use Invalid Icon Names
 
-```vue
+```html
 <!-- WRONG: These icons don't exist -->
-<ModusIcon name="invalid-icon" />
+<modus-wc-icon icon="invalid-icon"></modus-wc-icon>
 <i class="modus-icons">non_existent_icon</i>
 <i class="modus-icons">custom-icon</i>
 ```
 
 ### ❌ Don't Use Non-Modus Icon Libraries
 
-```vue
+```html
 <!-- WRONG: Don't mix icon libraries -->
-<i class="fa fa-star"></i>
-<!-- Font Awesome -->
-<i class="material-icons">star</i>
-<!-- Material Icons -->
+<i class="fa fa-star"></i> <!-- Font Awesome -->
+<i class="material-icons">star</i> <!-- Material Icons -->
 ```
 
 ### ❌ Don't Hardcode Colors
 
-```vue
+```html
 <!-- WRONG: Hardcoded colors -->
-<ModusIcon name="star" color="#ff0000" />
+<modus-wc-icon icon="star" style="color: #ff0000"></modus-wc-icon>
 <i class="modus-icons" style="color: blue">star</i>
 
-<!-- CORRECT: Use Modus color variables -->
-<ModusIcon name="star" color="var(--modus-wc-color-error)" />
+<!-- CORRECT: Use Modus color variables via CSS -->
+<modus-wc-icon icon="star" class="icon-error"></modus-wc-icon>
+```
+
+```scss
+// CORRECT: Define colors using Modus variables
+.icon-error {
+  color: var(--modus-wc-color-error);
+}
 ```
 
 ### ❌ Don't Forget Accessibility
 
-```vue
+```html
 <!-- WRONG: Missing aria-label for functional icon -->
 <modus-wc-button shape="circle">
   <i class="modus-icons">delete</i>
@@ -404,10 +403,10 @@ table, tablet, tag, tag_disabled, template, text_align_left, text_align_right, t
 
 For every icon implementation:
 
-- [ ] ✅ **Valid Icon Name**: Used only icons from `ModusIconName` type
-- [ ] ✅ **Proper Component**: Used `ModusIcon` component or direct HTML with `modus-icons` class
-- [ ] ✅ **Appropriate Size**: Used predefined sizes (xs, sm, md, lg, xl) when possible
-- [ ] ✅ **Modus Colors**: Used only Modus CSS color variables
+- [ ] ✅ **Valid Icon Name**: Used only valid Modus icon names
+- [ ] ✅ **Proper Component**: Used `modus-wc-icon` component or direct HTML with `modus-icons` class
+- [ ] ✅ **Appropriate Size**: Used predefined sizes (12, 14, 16, 20, 24) when possible
+- [ ] ✅ **Modus Colors**: Used only Modus CSS color variables via CSS classes
 - [ ] ✅ **Accessibility**: Added `aria-label` for functional icons, kept decorative icons hidden
 - [ ] ✅ **Proper Spacing**: Used appropriate margins for icons with text
 - [ ] ✅ **Semantic Usage**: Chose icons that match their intended meaning
@@ -417,5 +416,5 @@ For every icon implementation:
 
 **Remember: Icons should enhance usability and provide visual clarity. Always choose icons that clearly represent their function and maintain consistency throughout your application.**
 
-**Icon Reference:** Check `src/types/modus.d.ts` for the complete list of available `ModusIconName` values.
+**Icon Reference:** See the [Modus Icons documentation](https://modus-icons.trimble.com/) for the complete list of available icon names.
 

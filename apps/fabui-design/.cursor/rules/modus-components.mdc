@@ -1,10 +1,58 @@
 ---
 description: Modus 2.0 UI Components for fabui-design (re-exported from @trimble-oss/moduswebcomponents-angular)
-alwaysApply: false
+alwaysApply: true
+globs:
+  - libs/fabui-design/**/*.ts
+  - libs/fabui-design/**/*.html
+  - apps/fabui-design/**/*.ts
+  - apps/fabui-design/**/*.html
 ---
 # Modus 2.0 UI Components (fabui-design)
 
-> **Current State:** fabui-design uses **Modus 2.0** components from `@trimble-oss/moduswebcomponents-angular`, re-exported through `@hcworkspace/fabui-design/ui-components` for convenience and backward compatibility.
+> **CRITICAL:** fabui-design uses **Modus 2.0** Angular wrappers. Do NOT use Modus 1.0 patterns (no `CUSTOM_ELEMENTS_SCHEMA`, no `button-style`, no `size="small"`).
+
+## 🚨 Common Mistakes (DO NOT DO THIS)
+
+| ❌ WRONG (Modus 1.0) | ✅ CORRECT (Modus 2.0) |
+|---------------------|------------------------|
+| `schemas: [CUSTOM_ELEMENTS_SCHEMA]` | No schema needed |
+| `button-style="borderless"` | `variant="borderless"` |
+| `button-style="fill"` | `variant="filled"` |
+| `button-style="outline"` | `variant="outlined"` |
+| `size="small"` | `size="sm"` |
+| `size="medium"` | `size="md"` |
+| `size="large"` | `size="lg"` |
+| `include-search-icon="true"` | `[include-search]="true"` |
+| No imports (raw web components) | Import from `@hcworkspace/fabui-design/ui-components` |
+
+### Wrong Pattern (Modus 1.0 - Do NOT use in fabui-design)
+```typescript
+// ❌ WRONG - This is the old Modus 1.0 pattern
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],  // ❌ NO!
+  template: `
+    <modus-wc-button button-style="borderless" size="small">  <!-- ❌ Wrong attributes -->
+  `
+})
+```
+
+### Correct Pattern (Modus 2.0)
+```typescript
+// ✅ CORRECT - Use Angular wrappers
+import { ModusWcButton } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcButton],  // ✅ Import the wrapper
+  // NO schemas needed!
+  template: `
+    <modus-wc-button variant="borderless" size="sm">  <!-- ✅ Correct attributes -->
+  `
+})
+```
+
+---
 
 ## 🎯 Quick Reference
 
@@ -19,7 +67,7 @@ import { ModusWcButtonComponent, ModusWcBadgeComponent } from '@hcworkspace/fabu
 **Key Points:**
 - ✅ Components come from official `@trimble-oss/moduswebcomponents-angular` package
 - ✅ Both `ModusWcButton` and `ModusWcButtonComponent` naming conventions work
-- ✅ No `CUSTOM_ELEMENTS_SCHEMA` required
+- ✅ **No `CUSTOM_ELEMENTS_SCHEMA` required**
 - ✅ Full TypeScript support and IntelliSense
 - ✅ No jQuery dependency
 
@@ -138,8 +186,37 @@ import { DxDataGridModule } from 'devextreme-angular';
 
 - [ ] Import components from `@hcworkspace/fabui-design/ui-components`
 - [ ] Add imports to `@Component.imports` array
-- [ ] Do NOT add `CUSTOM_ELEMENTS_SCHEMA`
+- [ ] **Do NOT add `CUSTOM_ELEMENTS_SCHEMA`** (unless using a component without Angular wrapper)
+- [ ] Use **Modus 2.0 attribute names**:
+  - `variant` (not `button-style`)
+  - `size="sm"` (not `size="small"`)
 - [ ] Use Modus event names (`buttonClick`, `valueChange`, etc.)
 - [ ] Use correct HTML tags (`<modus-wc-button>`, `<modus-wc-badge>`, etc.)
 - [ ] Provide accessibility attributes (`ariaLabel`, etc.)
 - [ ] For grids, use DevExtreme components
+
+---
+
+## ⚠️ Exceptions (Components Without Angular Wrappers)
+
+Some Modus components don't have Angular wrappers yet. For these, you **must** use `CUSTOM_ELEMENTS_SCHEMA`:
+
+| Component | Has Angular Wrapper? | Notes |
+|-----------|---------------------|-------|
+| `modus-wc-table` | ❌ No | Use `CUSTOM_ELEMENTS_SCHEMA` |
+| `modus-wc-button` | ✅ Yes | Use `ModusWcButton` |
+| `modus-wc-checkbox` | ✅ Yes | Use `ModusWcCheckbox` |
+| `modus-wc-text-input` | ✅ Yes | Use `ModusWcTextInput` |
+| `modus-wc-spinner` | ✅ Yes | Use `ModusWcSpinner` |
+
+```typescript
+// Only use CUSTOM_ELEMENTS_SCHEMA for components WITHOUT Angular wrappers
+@Component({
+  imports: [ModusWcButton],  // Has wrapper - import it
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],  // Only for modus-wc-table
+  template: `
+    <modus-wc-button variant="filled">OK</modus-wc-button>  <!-- Uses wrapper -->
+    <modus-wc-table ...></modus-wc-table>  <!-- No wrapper available -->
+  `
+})
+```

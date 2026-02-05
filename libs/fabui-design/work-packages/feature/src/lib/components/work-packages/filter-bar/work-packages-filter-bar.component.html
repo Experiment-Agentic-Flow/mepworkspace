@@ -1,0 +1,85 @@
+<div class="filter-toolbar">
+  <div class="filter-toolbar-main">
+    <!-- View Toggle -->
+    <div class="view-toggle-group">
+      <modus-wc-button
+        [variant]="viewMode === 'table' ? 'fill' : 'outlined'"
+        [color]="viewMode === 'table' ? 'primary' : 'tertiary'"
+        size="md"
+        ariaLabel="Table view"
+        (buttonClick)="onViewModeClick('table')">
+        <modus-wc-icon name="view_list" decorative></modus-wc-icon>
+        Table
+      </modus-wc-button>
+      <modus-wc-button
+        [variant]="viewMode === 'board' ? 'fill' : 'outlined'"
+        [color]="viewMode === 'board' ? 'primary' : 'tertiary'"
+        size="md"
+        ariaLabel="Prioritize view"
+        (buttonClick)="onViewModeClick('board')">
+        <modus-wc-icon name="dashboard" decorative></modus-wc-icon>
+        Prioritize
+      </modus-wc-button>
+    </div>
+
+    <!-- Quick Search Input -->
+    <div class="search-input-wrapper">
+      <modus-wc-text-input
+        placeholder="Search work packages..."
+        [value]="searchTerm"
+        include-search
+        include-clear
+        size="md"
+        (inputChange)="onSearchInput($event)">
+      </modus-wc-text-input>
+    </div>
+
+    <!-- Work Package Count -->
+    <span class="count-text">
+      @if (totalCount > 0) {
+        Showing {{ currentCount }} of {{ totalCount }} work packages
+      } @else {
+        {{ currentCount }} work packages
+      }
+    </span>
+
+    <!-- Bulk Actions (when items selected) -->
+    @if (selectedCount > 0) {
+      <div class="selection-actions">
+        <span class="selection-count">{{ selectedCount }} selected</span>
+        <modus-wc-button
+          variant="borderless"
+          size="sm"
+          (buttonClick)="onClearSelection()">
+          Clear
+        </modus-wc-button>
+        <!-- Release/Unrelease buttons only in Table view (not in Prioritize/board view) -->
+        @if (viewMode === 'table') {
+          @if (selectedReleasableCount > 0) {
+            <modus-wc-button
+              variant="fill"
+              color="primary"
+              size="sm"
+              (buttonClick)="onReleaseToShop()">
+              Release to Shop
+            </modus-wc-button>
+          }
+          @if (selectedReleasedCount > 0) {
+            <modus-wc-button
+              variant="outlined"
+              size="sm"
+              (buttonClick)="onUnreleaseFromShop()">
+              Unrelease from Shop
+            </modus-wc-button>
+          }
+          <modus-wc-button
+            variant="outlined"
+            size="sm"
+            (buttonClick)="onPutOnHold()">
+            Put on Hold
+          </modus-wc-button>
+        }
+      </div>
+    }
+  </div>
+</div>

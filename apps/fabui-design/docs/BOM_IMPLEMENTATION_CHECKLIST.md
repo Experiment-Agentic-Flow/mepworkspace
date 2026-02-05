@@ -62,7 +62,7 @@ npx nx g @nx/angular:library fabui-bom-feature --directory=libs/fabui-design/bom
 ### Step 4: Register in App Module ✓
 
 **File to modify:**
-- [ ] `apps/fabui/src/app/app.module.ts`
+- [ ] `apps/fabui-design/src/app/app.module.ts`
 
 **Changes:**
 ```typescript

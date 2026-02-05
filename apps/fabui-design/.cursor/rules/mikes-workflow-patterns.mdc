@@ -362,7 +362,7 @@ console.log('Loading projects...');  // ❌ Remove this
 
 ```bash
 # Mike sees this:
-FAIL  apps/fabui/src/app/basic.spec.ts
+FAIL  apps/fabui-design/src/app/basic.spec.ts
   ● Basic test suite › should correctly format dates
     Expected: "2023-01-15"
     Received: "2023-01-14"

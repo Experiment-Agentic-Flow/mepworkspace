@@ -679,7 +679,7 @@ export class MyComponent { }
 
 #### 9.2 Ensure `defineCustomElements()` is called
 
-**Check `apps/fabui/src/main.ts`:**
+**Check `apps/fabui-design/src/main.ts`:**
 ```typescript
 import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
 

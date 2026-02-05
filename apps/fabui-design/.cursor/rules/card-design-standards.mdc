@@ -126,7 +126,7 @@
   max-width: 100%;
   padding: 0 2rem 3rem 2rem;
   box-sizing: border-box;
-  background-color: var(--modus-gray-0, #f9fafb);
+  background-color: var(--modus-wc-color-base-page, #fff);
   min-height: 100vh;
 }
 
@@ -157,13 +157,13 @@
     h2 {
       font-size: 1.125rem;
       font-weight: 600;
-      color: var(--modus-gray-9, #252a2e);
+      color: var(--modus-wc-color-trimble-gray, #252a2e);
       margin: 0;
     }
     
     .section-count {
-      background: var(--modus-gray-2, #e0e1e9);
-      color: var(--modus-gray-9, #252a2e);
+      background: var(--modus-wc-color-gray-0, #e0e1e9);
+      color: var(--modus-wc-color-trimble-gray, #252a2e);
       padding: 0.25rem 0.75rem;
       border-radius: 0.25rem;
       font-size: 0.875rem;
@@ -394,7 +394,7 @@ Or in SCSS:
   max-width: 100%;
   padding: 0 2rem 3rem 2rem;
   box-sizing: border-box;
-  background-color: var(--modus-gray-0, #f9fafb);
+  background-color: var(--modus-wc-color-base-page, #fff);
   min-height: 100vh;
 }
 
@@ -411,13 +411,13 @@ Or in SCSS:
     h1 {
       font-size: 1.5rem;
       font-weight: 600;
-      color: var(--modus-gray-9, #252a2e);
+      color: var(--modus-wc-color-trimble-gray, #252a2e);
       margin: 0 0 0.25rem 0;
     }
     
     .subtitle {
       font-size: 0.875rem;
-      color: var(--modus-gray-7, #6a6e79);
+      color: var(--modus-wc-color-gray-7, #585c65);
       margin: 0;
     }
   }
@@ -435,13 +435,13 @@ Or in SCSS:
     h2 {
       font-size: 1.125rem;
       font-weight: 600;
-      color: var(--modus-gray-9, #252a2e);
+      color: var(--modus-wc-color-trimble-gray, #252a2e);
       margin: 0;
     }
     
     .section-count {
-      background: var(--modus-gray-2, #e0e1e9);
-      color: var(--modus-gray-9, #252a2e);
+      background: var(--modus-wc-color-gray-0, #e0e1e9);
+      color: var(--modus-wc-color-trimble-gray, #252a2e);
       padding: 0.25rem 0.75rem;
       border-radius: 0.25rem;
       font-size: 0.875rem;
@@ -467,8 +467,8 @@ Or in SCSS:
 }
 
 .view-card {
-  background: var(--modus-white, white);
-  border: 1px solid var(--modus-gray-3, #cbcdd6);
+  background: var(--modus-wc-color-white, white);
+  border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
   border-radius: 0.5rem;
   padding: 1.5rem;
   min-height: 280px;
@@ -483,7 +483,7 @@ Or in SCSS:
   
   &:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    border-color: var(--modus-primary, #0063a3);
+    border-color: var(--modus-wc-color-primary, #0063a3);
     transform: translateY(-2px);
   }
 }
@@ -524,8 +524,8 @@ Or in SCSS:
 
 ```scss
 .view-card {
-  background: var(--modus-white, white);
-  border: 1px solid var(--modus-gray-3, #cbcdd6);
+  background: var(--modus-wc-color-white, white);
+  border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
   border-radius: 0.5rem;
   padding: 1.5rem;
   
@@ -542,7 +542,7 @@ Or in SCSS:
   
   &:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    border-color: var(--modus-primary, #0063a3);
+    border-color: var(--modus-wc-color-primary, #0063a3);
     cursor: pointer;
   }
 }
@@ -558,7 +558,7 @@ Or in SCSS:
 .card-title {
   font-size: 1.125rem;  // 18px
   font-weight: 600;
-  color: var(--modus-gray-9, #252a2e);
+  color: var(--modus-wc-color-trimble-gray, #252a2e);
   margin: 0;
   
   // Truncate long titles
@@ -582,13 +582,13 @@ Or in SCSS:
   font-weight: 600;
   
   &.badge-models {
-    background-color: var(--modus-blue-light, #e3f2fd);
-    color: var(--modus-blue, #1976d2);
+    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+    color: var(--modus-wc-color-blue-light, #217cbb);
   }
   
   &.badge-wp {
-    background-color: var(--modus-orange-light, #fff3e0);
-    color: var(--modus-orange, #f57c00);
+    background-color: var(--modus-wc-color-yellow-pale, #fff5e4);
+    color: var(--modus-wc-color-warning, #fbad26);
   }
 }
 
@@ -616,7 +616,7 @@ Or in SCSS:
   .model-icon {
     width: 64px;
     height: 64px;
-    background: var(--modus-gray-1, #f1f1f6);
+    background: var(--modus-wc-color-gray-light, #f1f1f6);
     border-radius: 0.5rem;
     display: flex;
     align-items: center;
@@ -624,13 +624,13 @@ Or in SCSS:
     
     i {
       font-size: 2rem;  // 32px
-      color: var(--modus-gray-6, #6a6e7b);
+      color: var(--modus-wc-color-gray-6, #6a6e79);
     }
   }
   
   .model-name {
     font-size: 0.75rem;
-    color: var(--modus-gray-7, #6a6e79);
+    color: var(--modus-wc-color-gray-7, #585c65);
     text-align: center;
     
     // Truncate long names
@@ -645,12 +645,12 @@ Or in SCSS:
 .card-footer {
   flex-shrink: 0;  // Don't shrink
   padding-top: 0.75rem;
-  border-top: 1px solid var(--modus-gray-2, #e0e1e9);
+  border-top: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
 }
 
 .card-meta {
   font-size: 0.75rem;
-  color: var(--modus-gray-6, #6a6e7b);
+  color: var(--modus-wc-color-gray-6, #6a6e79);
 }
 ```
 
@@ -695,12 +695,12 @@ When a card has more models than can fit:
 ```scss
 .model-more {
   .model-icon {
-    background: var(--modus-primary, #0063a3);
+    background: var(--modus-wc-color-primary, #0063a3);
     
     .more-count {
       font-size: 1.25rem;
       font-weight: 600;
-      color: var(--modus-white, white);
+      color: var(--modus-wc-color-white, white);
     }
   }
 }
@@ -740,7 +740,7 @@ When a card has more models than can fit:
 .view-card {
   &:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    border-color: var(--modus-primary, #0063a3);
+    border-color: var(--modus-wc-color-primary, #0063a3);
     transform: translateY(-2px);
     transition: all 0.2s ease;
   }
@@ -752,7 +752,7 @@ When a card has more models than can fit:
 ```scss
 .view-card {
   &.selected {
-    border-color: var(--modus-primary, #0063a3);
+    border-color: var(--modus-wc-color-primary, #0063a3);
     box-shadow: 0 0 0 3px rgba(0, 99, 163, 0.15);
   }
 }
@@ -888,8 +888,8 @@ Before implementing a card component:
 ```scss
 // Complete implementation
 .view-card {
-  background: var(--modus-white, white);
-  border: 1px solid var(--modus-gray-3, #cbcdd6);
+  background: var(--modus-wc-color-white, white);
+  border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
   border-radius: 0.5rem;
   padding: 1.5rem;
   min-height: 280px;
@@ -902,7 +902,7 @@ Before implementing a card component:
   
   &:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    border-color: var(--modus-primary, #0063a3);
+    border-color: var(--modus-wc-color-primary, #0063a3);
     transform: translateY(-2px);
   }
   
@@ -916,7 +916,7 @@ Before implementing a card component:
   .card-title {
     font-size: 1.125rem;
     font-weight: 600;
-    color: var(--modus-gray-9, #252a2e);
+    color: var(--modus-wc-color-trimble-gray, #252a2e);
     margin: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -942,13 +942,13 @@ Before implementing a card component:
     }
     
     &.badge-models {
-      background-color: var(--modus-blue-light, #e3f2fd);
-      color: var(--modus-blue, #1976d2);
+      background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+      color: var(--modus-wc-color-blue-light, #217cbb);
     }
     
     &.badge-wp {
-      background-color: var(--modus-orange-light, #fff3e0);
-      color: var(--modus-orange, #f57c00);
+      background-color: var(--modus-wc-color-yellow-pale, #fff5e4);
+      color: var(--modus-wc-color-warning, #fbad26);
     }
   }
   
@@ -975,7 +975,7 @@ Before implementing a card component:
     .model-icon {
       width: 64px;
       height: 64px;
-      background: var(--modus-gray-1, #f1f1f6);
+      background: var(--modus-wc-color-gray-light, #f1f1f6);
       border-radius: 0.5rem;
       display: flex;
       align-items: center;
@@ -983,13 +983,13 @@ Before implementing a card component:
       
       i {
         font-size: 2rem;
-        color: var(--modus-gray-6, #6a6e7b);
+        color: var(--modus-wc-color-gray-6, #6a6e79);
       }
     }
     
     .model-name {
       font-size: 0.75rem;
-      color: var(--modus-gray-7, #6a6e79);
+      color: var(--modus-wc-color-gray-7, #585c65);
       text-align: center;
       max-width: 100%;
       overflow: hidden;
@@ -1001,12 +1001,12 @@ Before implementing a card component:
   .card-footer {
     flex-shrink: 0;
     padding-top: 0.75rem;
-    border-top: 1px solid var(--modus-gray-2, #e0e1e9);
+    border-top: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
   }
   
   .card-meta {
     font-size: 0.75rem;
-    color: var(--modus-gray-6, #6a6e7b);
+    color: var(--modus-wc-color-gray-6, #6a6e79);
     display: flex;
     align-items: center;
     gap: 0.25rem;

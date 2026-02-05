@@ -29,6 +29,8 @@ export interface Project {
   // Basic Info (Quick Create)
   id: string;
   name: string;
+  /** URL-friendly slug for filtering (optional, can be derived from name using projectNameToSlug) */
+  slug?: string;
   prefix?: string;
   sequence?: string;
   suffix?: string;

@@ -102,11 +102,11 @@ Search: console\.error
 
 ```bash
 # Search for console.log in FAB UI
-grep -r "console.log" apps/fabui/src/
+grep -r "console.log" apps/fabui-design/src/
 grep -r "console.log" libs/fabui-design/
 
 # Count occurrences
-grep -r "console.log" apps/fabui/src/ | wc -l
+grep -r "console.log" apps/fabui-design/src/ | wc -l
 ```
 
 ---
@@ -218,4 +218,4 @@ Future: Consider adding ESLint rule to automate enforcement.
 ---
 
 **Last Updated:** November 17, 2025  
-**Applies To:** FAB UI application only (`apps/fabui/`, `libs/fabui-design/`)
+**Applies To:** FAB UI application only (`apps/fabui-design/`, `libs/fabui-design/`)

@@ -482,10 +482,10 @@ export class MyModalComponent {
   // ... base styles ...
 
   &.error {
-    border-color: var(--modus-danger, #da212c);
+    border-color: var(--modus-wc-color-error, #da212c);
     
     &:focus {
-      outline-color: var(--modus-danger, #da212c);
+      outline-color: var(--modus-wc-color-error, #da212c);
     }
   }
 }
@@ -495,7 +495,7 @@ export class MyModalComponent {
   display: block;
   margin-top: 0.25rem;
   font-size: 0.75rem;
-  color: var(--modus-danger, #da212c);
+  color: var(--modus-wc-color-error, #da212c);
   font-weight: 500;
 }
 ```
@@ -563,11 +563,11 @@ if (data.selectedItems.length === 0) {
 ### 6. Reference Implementations
 
 **See these components for complete examples:**
-- `libs/fabui-design/sandbox/feature/src/lib/components/projects/projects.component.ts`
+- `libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.ts`
   - Project creation modal with validation
   - Handles Quick Create and Advanced tabs
   - Tab switching when errors in other tab
-- `libs/fabui-design/sandbox/feature/src/lib/components/settings/settings.component.ts`
+- `libs/fabui-design/settings/feature/src/lib/settings.component.ts`
   - Tag creation modal with validation
   - Conditional validation based on scope
   - Checkbox group validation
@@ -668,7 +668,7 @@ When creating a modal with forms:
 
 ## 📚 Reference Implementation
 
-**See:** `libs/fabui-design/sandbox/feature/src/lib/components/projects/projects.component.scss`
+**See:** `libs/fabui-design/projects/feature/src/lib/components/projects/projects.component.scss`
 
 The Create Project modal demonstrates the pattern with:
 - ✅ Full-width fields (Project Name, Location)
@@ -679,7 +679,7 @@ The Create Project modal demonstrates the pattern with:
 
 ## 🔗 Related Documentation
 
-- **Complete Guide:** `apps/fabui/docs/modal-form-alignment-guide.md`
+- **Complete Guide:** `apps/fabui-design/docs/modal-form-alignment-guide.md`
 - **Modus Components:** `.cursor/rules/modus-2.0-components.mdc`
 - **FAB UI Architecture:** `.cursor/rules/fabui-architecture.mdc`
 

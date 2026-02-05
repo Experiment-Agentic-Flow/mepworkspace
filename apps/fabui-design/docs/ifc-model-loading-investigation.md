@@ -296,7 +296,7 @@ async requestModelConversion(fileId: string): Promise<void> {
 
 ## 📖 Related Documentation
 
-- **Implementation Guide:** `apps/fabui/docs/3d-model-conversion-limitation.md`
+- **Implementation Guide:** `apps/fabui-design/docs/3d-model-conversion-limitation.md`
 - **Viewer Component:** `libs/fabui-design/sandbox/feature/.../model-panel.component.ts`
 - **Trimble Connect Integration:** Memory ID `11412382`
 

@@ -256,31 +256,33 @@
 ### Step-by-Step Process
 
 ```bash
+# Replace <domain> with your feature domain (e.g., projects, settings, shared)
+
 # 1. Create model in data-access
-touch libs/fabui-design/sandbox/data-access/src/lib/models/my-feature.model.ts
+touch libs/fabui-design/<domain>/data-access/src/lib/models/my-feature.model.ts
 
 # 2. Create service in data-access
-touch libs/fabui-design/sandbox/data-access/src/lib/services/my-feature.service.ts
+touch libs/fabui-design/<domain>/data-access/src/lib/services/my-feature.service.ts
 
 # 3. Create NgRx state (if shared across components)
-mkdir -p libs/fabui-design/sandbox/data-access/src/lib/+state/my-feature
+mkdir -p libs/fabui-design/<domain>/data-access/src/lib/+state/my-feature
 # Create actions, reducer, effects, selectors, facade
 
 # 4. Export from data-access
-# Add exports to libs/fabui-design/sandbox/data-access/src/index.ts
+# Add exports to libs/fabui-design/<domain>/data-access/src/index.ts
 
 # 5. Create component folder
-mkdir -p libs/fabui-design/sandbox/feature/src/lib/components/my-feature
+mkdir -p libs/fabui-design/<domain>/feature/src/lib/components/my-feature
 
 # 6. Create components
-touch libs/fabui-design/sandbox/feature/src/lib/components/my-feature/my-feature-page.component.ts
-touch libs/fabui-design/sandbox/feature/src/lib/components/my-feature/my-feature.component.ts
-touch libs/fabui-design/sandbox/feature/src/lib/components/my-feature/my-feature.component.html
-touch libs/fabui-design/sandbox/feature/src/lib/components/my-feature/my-feature.component.scss
-touch libs/fabui-design/sandbox/feature/src/lib/components/my-feature/my-feature.component.spec.ts
+touch libs/fabui-design/<domain>/feature/src/lib/components/my-feature/my-feature-page.component.ts
+touch libs/fabui-design/<domain>/feature/src/lib/components/my-feature/my-feature.component.ts
+touch libs/fabui-design/<domain>/feature/src/lib/components/my-feature/my-feature.component.html
+touch libs/fabui-design/<domain>/feature/src/lib/components/my-feature/my-feature.component.scss
+touch libs/fabui-design/<domain>/feature/src/lib/components/my-feature/my-feature.component.spec.ts
 
 # 7. Export from feature
-# Add exports to libs/fabui-design/sandbox/feature/src/index.ts
+# Add exports to libs/fabui-design/<domain>/feature/src/index.ts
 
 # 8. Add route
 # Update apps/fabui-design/src/app/app.routes.ts
@@ -325,9 +327,9 @@ npx nx serve fabui-design
 ✅ Use DevExtreme for grids  
 ✅ Use NgRx Facade pattern (never inject Store)  
 ✅ Use `takeUntilDestroyed()` for subscriptions  
-✅ Place code in `libs/fabui-design/sandbox/` (not `apps/fabui-design/src/app/`)  
+✅ Place code in `libs/fabui-design/<domain>/` (not `apps/fabui-design/src/app/`)  
 ✅ Use two-component pattern (page + feature)  
-✅ Import via path aliases (`@hcworkspace/fabui-design/sandbox/*`)  
+✅ Import via path aliases (`@hcworkspace/fabui-design/<domain>/*`)  
 ✅ Write unit tests with 80%+ coverage  
 ✅ Follow TypeScript strict mode (no `any`)  
 
@@ -358,21 +360,24 @@ apps/fabui-design/                          # Application shell ONLY
     │   └── module-configs/          # Module configurations
     └── environments/                # Environment configs
 
-libs/fabui-design/sandbox/                 # ALL feature code goes here
-├── data-access/                     # Data layer
-│   └── src/lib/
-│       ├── models/                  # TypeScript models
-│       ├── services/                # Services (API, data)
-│       └── +state/                  # NgRx state (Facade pattern)
+libs/fabui-design/                         # Feature code organized by domain
+├── projects/                        # Domain: projects
+│   ├── data-access/                 # Services, state, helpers
+│   ├── feature/                     # Page components
+│   └── model/                       # TypeScript models
 │
-└── feature/                         # Presentation layer
-    └── src/lib/
-        ├── components/              # Feature components
-        │   ├── home/
-        │   ├── projects/
-        │   ├── planner/
-        │   └── work-packages/
-        └── styles/                  # Shared SCSS
+├── settings/                        # Domain: settings
+│   └── feature/                     # Settings page
+│
+├── viewer-3d/                       # Domain: viewer-3d
+│   └── feature/                     # 3D viewer components
+│
+├── shared/                          # Domain: shared (cross-domain)
+│   ├── data-access/                 # Shared services & state
+│   ├── feature/                     # Shared feature components
+│   └── util/                        # Shared utilities
+│
+└── ui-components/                   # Modus UI component wrappers
 
 libs/fabui-design/ui-components/     # Modus UI components
 libs/fabui-design/shared/feature/   # Shared feature components
@@ -386,7 +391,7 @@ libs/fabui-design/shared/feature/   # Shared feature components
 
 ```typescript
 // ✅ CORRECT: fabui-design pattern
-import { DataAccessFacade } from '@hcworkspace/fabui-design/sandbox/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({...})
 export class MyComponent {
@@ -495,11 +500,11 @@ describe('MyComponent', () => {
 
 | ❌ Don't | ✅ Do |
 |---|---|
-| Put models in `apps/fabui-design/src/app/models/` | Put in `libs/fabui-design/sandbox/data-access/src/lib/models/` |
+| Put models in `apps/fabui-design/src/app/models/` | Put in `libs/fabui-design/<domain>/model/` or `<domain>/data-access/` |
 | Inject Store directly | Use DataAccessFacade |
 | Use `*ngIf`, `*ngFor` | Use `@if`, `@for` |
 | Use `any` type | Use proper types |
-| Use relative imports across libs | Use `@hcworkspace/fabui-design/sandbox/*` |
+| Use relative imports across libs | Use `@hcworkspace/fabui-design/<domain>/*` |
 | Forget barrel exports | Always export in `index.ts` |
 | Single component for routes | Use page + feature components |
 | Manual subscription cleanup | Use `takeUntilDestroyed()` |

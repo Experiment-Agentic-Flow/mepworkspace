@@ -86,15 +86,15 @@ npx nx build fabui --skip-nx-cache
 **Result:** ✅ Success (only Sass deprecation warnings, no errors)
 
 ### Rollback Available
-Full rollback instructions documented in: `apps/fabui/docs/ROLLBACK-shared-library-refactor.md`
+Full rollback instructions documented in: `apps/fabui-design/docs/ROLLBACK-shared-library-refactor.md`
 
 ## Files Changed
 
 ### Created
 1. `libs/fabui-design/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.ts`
 2. `libs/fabui-design/sandbox/data-access/src/lib/services/fabui-3d-viewer.service.spec.ts`
-3. `apps/fabui/docs/ROLLBACK-shared-library-refactor.md`
-4. `apps/fabui/docs/3d-viewer-service-refactor-summary.md` (this file)
+3. `apps/fabui-design/docs/ROLLBACK-shared-library-refactor.md`
+4. `apps/fabui-design/docs/3d-viewer-service-refactor-summary.md` (this file)
 
 ### Modified
 1. `libs/fabui-design/sandbox/data-access/src/index.ts` - Export new service
@@ -139,7 +139,7 @@ await this.fabUi3DViewerService.convertFileToTRB(project, file);
 
 ## Rollback Instructions
 
-If any issues arise, see: `apps/fabui/docs/ROLLBACK-shared-library-refactor.md`
+If any issues arise, see: `apps/fabui-design/docs/ROLLBACK-shared-library-refactor.md`
 
 Quick rollback:
 ```bash

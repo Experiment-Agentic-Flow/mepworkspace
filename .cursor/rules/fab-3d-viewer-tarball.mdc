@@ -1,0 +1,46 @@
+---
+description: Process for updating the @trimble/fab-3d-viewer tarball dependency
+alwaysApply: true
+---
+
+# Updating @trimble/fab-3d-viewer Tarball
+
+When the user asks to update the fab-3d-viewer tarball, follow this process:
+
+## Source Location
+
+The tarball is built from: `/Users/pborgst/3Dviewer/trimble-web-apps/clients/apps/fab-3d-viewer`
+
+## Build & Install Steps
+
+```bash
+# 1. Build the tarball (auto-bumps version)
+cd /Users/pborgst/3Dviewer/trimble-web-apps/clients/apps/fab-3d-viewer
+./scripts/publish.sh
+
+# 2. Copy to mepworkspace (note: destination filename is always trimble-fab-3d-viewer.tgz)
+cp /Users/pborgst/3Dviewer/trimble-web-apps/clients/dist/libs/packages/trimble-fab-3d-viewer/trimble-fab-3d-viewer-*.tgz \
+   /Users/pborgst/mepworkspace2/mepworkspace/apps/fabui/src/packages/trimble-fab-3d-viewer.tgz
+
+# 3. Delete package-lock.json BEFORE npm install (critical!)
+cd /Users/pborgst/mepworkspace2/mepworkspace
+rm -f package-lock.json
+
+# 4. Run npm install (NOT npm ci)
+npm install --legacy-peer-deps
+```
+
+## Critical Notes
+
+- **Always delete `package-lock.json`** before npm install - integrity hashes become invalid when tarball changes
+- **Use `npm install`**, never `npm ci` - ci enforces strict integrity checking which will fail
+- The `--legacy-peer-deps` flag is required due to peer dependency conflicts
+- The publish script auto-increments the patch version
+
+## Tarball Configuration
+
+The tarball's `package.json` should NOT have bundled dependencies (like `@fulcrum/lib`) in `dependencies` - they are bundled into the JS during build. This avoids registry access issues.
+
+## Reference
+
+- Tarball dependency in `package.json`: `"@trimble/fab-3d-viewer": "file:apps/fabui/src/packages/trimble-fab-3d-viewer.tgz"`

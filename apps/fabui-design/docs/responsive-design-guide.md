@@ -46,14 +46,14 @@ FAB UI uses a three-tier breakpoint system aligned with modern responsive design
 ### Implementation Location
 
 **Primary Responsive Logic:**
-- **TypeScript:** `apps/fabui/src/app/layout/fabui-layout.component.ts`
+- **TypeScript:** `apps/fabui-design/src/app/layout/fabui-layout.component.ts`
   - `checkScreenSize()` method handles breakpoint detection
   - `isMobileView` flag: `width <= 768`
   - `isMediumView` flag: `width > 768 && width <= 1200`
 
 **Responsive Styles:**
-- **Layout SCSS:** `apps/fabui/src/app/layout/fabui-layout.component.scss`
-- **Global Variables:** `apps/fabui/src/styles/variables.scss`
+- **Layout SCSS:** `apps/fabui-design/src/app/layout/fabui-layout.component.scss`
+- **Global Variables:** `apps/fabui-design/src/styles/variables.scss`
 - **Component-Specific:** Individual component `.scss` files
 
 ---
@@ -178,7 +178,7 @@ Slide-in Overlay
 
 **Signal-Based State:**
 ```typescript
-// apps/fabui/src/app/layout/fabui-layout.component.ts
+// apps/fabui-design/src/app/layout/fabui-layout.component.ts
 sideNavExpanded = signal(true);  // Default expanded
 ```
 
@@ -702,9 +702,9 @@ If new breakpoints are needed:
 - **Desktop:** Full width (250px)
 
 ### Key Files
-- Layout Component: `apps/fabui/src/app/layout/fabui-layout.component.ts`
-- Layout Styles: `apps/fabui/src/app/layout/fabui-layout.component.scss`
-- Global Variables: `apps/fabui/src/styles/variables.scss`
+- Layout Component: `apps/fabui-design/src/app/layout/fabui-layout.component.ts`
+- Layout Styles: `apps/fabui-design/src/app/layout/fabui-layout.component.scss`
+- Global Variables: `apps/fabui-design/src/styles/variables.scss`
 
 ### Test Devices
 - iPhone SE: 375px

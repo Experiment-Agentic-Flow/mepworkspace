@@ -1,0 +1,407 @@
+// Work Package Card styles - uses CSS custom properties from Modus theme
+
+:host {
+  display: block;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  background-color: var(--modus-wc-color-base-100, #fff);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  overflow: visible;
+  cursor: grab;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &.selected {
+    box-shadow: 0 0 0 2px var(--modus-wc-color-primary, #0063a3);
+  }
+
+  &.sibling-highlighted {
+    box-shadow: 0 0 0 2px var(--modus-wc-color-warning, #fbad26);
+    animation: pulse-highlight 1.5s ease-out;
+  }
+
+  // Completed work packages - distinct visual style
+  &.completed {
+    opacity: 0.7;
+    border-left: 3px solid var(--modus-wc-color-success, #1e8e3e);
+    background-color: rgba(30, 142, 62, 0.05);
+    
+    // Adjust project accent to not conflict with completed border
+    .project-accent {
+      display: none;
+    }
+    
+    .card-content {
+      padding-left: calc(0.75rem + 1px); // Compensate for hidden accent
+    }
+    
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+}
+
+@keyframes pulse-highlight {
+  0% {
+    box-shadow: 0 0 0 4px rgba(251, 173, 38, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 2px var(--modus-wc-color-warning, #fbad26);
+  }
+}
+
+.project-accent {
+  width: 4px;
+  flex-shrink: 0;
+  background-color: var(--project-color);
+  border-radius: 8px 0 0 8px;
+}
+
+.card-content {
+  flex: 1;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.card-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.multi-workshop-badge {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.125rem 0.375rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  color: var(--modus-wc-color-warning-content, #663c00);
+  background-color: var(--modus-wc-color-warning-light, #fff3cd);
+  border: 1px solid var(--modus-wc-color-warning, #fbad26);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1;
+  z-index: 1;
+  
+  &:hover {
+    background-color: var(--modus-wc-color-warning, #fbad26);
+    color: #fff;
+    transform: scale(1.05);
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.wp-id {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-primary, #0063a3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-name {
+  font-size: 0.6875rem;
+  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-container {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.status-badge,
+.mini-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background-color: var(--status-bg);
+  color: var(--status-color);
+  cursor: pointer;
+
+  modus-wc-icon {
+    --icon-color: currentColor;
+
+    &.dropdown-icon {
+      margin-left: 0.125rem;
+      opacity: 0.7;
+    }
+  }
+}
+
+.status-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 100;
+  min-width: 140px;
+  background-color: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  padding: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.status-option {
+  padding: 0.25rem;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+  }
+
+  &.selected {
+    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+  }
+
+  .mini-badge {
+    .dropdown-icon {
+      display: none;
+    }
+  }
+}
+
+.progress-section {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  modus-wc-progress {
+    flex: 1;
+
+    // Custom styling for compact card progress bar
+    &::part(progress-bar) {
+      height: 4px;
+    }
+  }
+
+  // Use custom class for height override
+  ::ng-deep .card-progress {
+    height: 4px;
+  }
+}
+
+.progress-text {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  min-width: 32px;
+  text-align: right;
+}
+
+// Workshop tags row - distinctive cyan styling (separate line)
+.workshop-tags-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  align-items: center;
+  overflow: hidden;
+
+  .workshop-icon {
+    --icon-color: #0e7490;
+    flex-shrink: 0;
+  }
+
+  .workshop-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    background-color: #0e7490;
+    color: #fff;
+    white-space: nowrap;
+
+    &.overflow {
+      background-color: transparent;
+      color: #0e7490;
+      border: 1px solid #0e7490;
+      font-weight: 500;
+    }
+  }
+}
+
+// Materials & general tags row (separate line)
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+
+  .material-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: #fff;
+    background-color: #6b7280;
+    white-space: nowrap;
+
+    // Material-specific colors
+    &[data-material="carbon"] { background-color: #374151; }
+    &[data-material="stainless"] { background-color: #6b7280; }
+    &[data-material="copper"] { background-color: #b45309; }
+    &[data-material="pvc"] { background-color: #7c3aed; }
+    &[data-material="aluminum"] { background-color: #0891b2; }
+    &[data-material="alloy"] { background-color: #059669; }
+    &[data-material="malleable"] { background-color: #dc2626; }
+  }
+
+  .general-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    background-color: #f1f1f6;
+    color: #6a6e79;
+    border: 1px solid #e0e1e9;
+    white-space: nowrap;
+  }
+
+  .chip-overflow {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.375rem;
+    border-radius: 4px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: #6a6e79;
+    border: 1px solid #e0e1e9;
+    background-color: transparent;
+  }
+}
+
+.card-footer {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.due-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--modus-wc-color-secondary-content, #6a6e79);
+
+  modus-wc-icon {
+    --icon-color: currentColor;
+  }
+
+  &.past-due {
+    color: var(--modus-wc-color-error, #da212c);
+    font-weight: 500;
+  }
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  
+  .modus-icons {
+    font-size: 16px;
+  }
+  
+  &:hover {
+    background-color: var(--modus-wc-color-base-200, #f0f1f4);
+  }
+  
+  &.split-btn:hover {
+    background-color: var(--modus-wc-color-primary-light, #dcedf9);
+    color: var(--modus-wc-color-primary, #0063a3);
+  }
+  
+  &.merge-btn:hover {
+    background-color: var(--modus-wc-color-success-light, #d4edda);
+    color: var(--modus-wc-color-success, #1e8e3e);
+  }
+  
+  &:active {
+    transform: scale(0.9);
+  }
+}
+
+.split-indicator {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem 0.375rem;
+  background-color: var(--modus-wc-color-warning-light, #fff3cd);
+  color: var(--modus-wc-color-warning-content, #663c00);
+  border: 1px solid var(--modus-wc-color-warning, #fbad26);
+  border-radius: 4px;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  line-height: 1;
+  
+  .modus-icons {
+    font-size: 10px;
+  }
+}

@@ -7,7 +7,7 @@
  * It only checks flags that start with "Corsa_" prefix.
  * 
  * Usage:
- *   node apps/fabui/scripts/validate-corsa-flags.js
+ *   node apps/fabui-design/scripts/validate-corsa-flags.js
  * 
  * Exit codes:
  *   0 - All Corsa flags are false (success)

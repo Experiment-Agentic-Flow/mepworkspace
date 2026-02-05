@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ModusWcTextInputComponent, ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FilterSectionComponent } from './filter-section/filter-section.component';
 import { FilterRangeSectionComponent } from './filter-range-section/filter-range-section.component';
+import { FilterDateSectionComponent } from './filter-date-section/filter-date-section.component';
+import { FilterChipsSectionComponent } from './filter-chips-section/filter-chips-section.component';
 import { ActiveFiltersBarComponent } from './active-filters-bar/active-filters-bar.component';
 import { FilterSummaryComponent } from './filter-summary/filter-summary.component';
 import { QuickFiltersComponent } from './quick-filters/quick-filters.component';
@@ -14,6 +16,7 @@ import {
   FilterChangeEvent,
   FilterSelectAllEvent,
   RangeFilterChangeEvent,
+  DateFilterChangeEvent,
   BatchFilterApplyEvent,
   FilterValidationError
 } from './filter-panel.models';
@@ -54,6 +57,8 @@ import {
     ModusWcButtonComponent,
     FilterSectionComponent,
     FilterRangeSectionComponent,
+    FilterDateSectionComponent,
+    FilterChipsSectionComponent,
     ActiveFiltersBarComponent,
     FilterSummaryComponent,
     QuickFiltersComponent,
@@ -74,6 +79,7 @@ export class FilterPanelComponent {
   readonly filterChanged = output<FilterChangeEvent>();
   readonly selectAllChanged = output<FilterSelectAllEvent>();
   readonly rangeChanged = output<RangeFilterChangeEvent>();
+  readonly dateChanged = output<DateFilterChangeEvent>();
   readonly chipRemoved = output<ActiveFilterChip>();
   readonly clearAll = output<void>();
   readonly quickFilterClicked = output<string>();
@@ -90,6 +96,7 @@ export class FilterPanelComponent {
   readonly pendingFilterChanges = signal<FilterChangeEvent[]>([]);
   readonly pendingSelectAllChanges = signal<FilterSelectAllEvent[]>([]);
   readonly pendingRangeChanges = signal<RangeFilterChangeEvent[]>([]);
+  readonly pendingDateChanges = signal<DateFilterChangeEvent[]>([]);
   
   // Validation errors from range sections
   readonly rangeValidationErrors = signal<Map<string, FilterValidationError>>(new Map());
@@ -160,7 +167,36 @@ export class FilterPanelComponent {
         return;
       }
       
-      // Handle checkbox sections
+      // Handle date sections
+      if (section.sectionType === 'date') {
+        if (section.dateFrom || section.dateTo) {
+          const formatDate = (dateStr: string | null | undefined): string => {
+            if (!dateStr) return '*';
+            try {
+              const date = new Date(dateStr);
+              return date.toLocaleDateString();
+            } catch {
+              return dateStr;
+            }
+          };
+          
+          const fromLabel = formatDate(section.dateFrom);
+          const toLabel = formatDate(section.dateTo);
+          const displayLabel = `${section.title}: ${fromLabel} - ${toLabel}`;
+          const valueStr = `${section.dateFrom ?? '*'}-${section.dateTo ?? '*'}`;
+          
+          chips.push({
+            id: `${section.id}-date`,
+            sectionId: section.id,
+            value: valueStr,
+            displayLabel,
+            color: config.chipColors?.[section.id] || 'tertiary'
+          });
+        }
+        return;
+      }
+      
+      // Handle checkbox and chips sections
       section.selectedValues.forEach(value => {
         // Skip unassigned if it's handled separately
         if (section.unassignedValue && value === section.unassignedValue) {
@@ -262,7 +298,8 @@ export class FilterPanelComponent {
     }
     return this.pendingFilterChanges().length > 0 || 
            this.pendingSelectAllChanges().length > 0 ||
-           this.pendingRangeChanges().length > 0;
+           this.pendingRangeChanges().length > 0 ||
+           this.pendingDateChanges().length > 0;
   });
   
   // Computed: Sections to display (uses pending state in batch mode, otherwise config)
@@ -399,6 +436,25 @@ export class FilterPanelComponent {
     this.onSectionRangeChange(sectionId, null, null);
   }
   
+  onSectionDateChange(sectionId: string, dateFrom: string | null, dateTo: string | null): void {
+    const dateEvent: DateFilterChangeEvent = { sectionId, dateFrom, dateTo };
+    
+    // Always emit immediately for reactive UI updates
+    this.dateChanged.emit(dateEvent);
+    
+    if (this.isBatchMode()) {
+      // Also store pending change for batch apply
+      const current = this.pendingDateChanges();
+      // Remove any existing change for this section, then add new one
+      const filtered = current.filter(c => c.sectionId !== sectionId);
+      this.pendingDateChanges.set([...filtered, dateEvent]);
+    }
+  }
+  
+  onSectionClearDate(sectionId: string): void {
+    this.onSectionDateChange(sectionId, null, null);
+  }
+  
   // Handle validation state changes from range sections
   onRangeValidationChange(sectionId: string, isValid: boolean, error: string | null): void {
     const current = new Map(this.rangeValidationErrors());
@@ -423,18 +479,21 @@ export class FilterPanelComponent {
     const filterChanges = [...this.pendingFilterChanges()];
     const selectAllChanges = [...this.pendingSelectAllChanges()];
     const rangeChanges = [...this.pendingRangeChanges()];
+    const dateChanges = [...this.pendingDateChanges()];
     
     // Emit batch event
     this.filtersApplied.emit({
       filterChanges,
       selectAllChanges,
-      rangeChanges
+      rangeChanges,
+      dateChanges
     });
     
     // Clear pending changes
     this.pendingFilterChanges.set([]);
     this.pendingSelectAllChanges.set([]);
     this.pendingRangeChanges.set([]);
+    this.pendingDateChanges.set([]);
   }
   
   // Cancel pending filters in batch mode
@@ -447,6 +506,7 @@ export class FilterPanelComponent {
     this.pendingFilterChanges.set([]);
     this.pendingSelectAllChanges.set([]);
     this.pendingRangeChanges.set([]);
+    this.pendingDateChanges.set([]);
     
     // Emit cancel event
     this.filtersCancelled.emit();

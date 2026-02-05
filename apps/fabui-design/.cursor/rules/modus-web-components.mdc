@@ -192,8 +192,8 @@ modus-button {
 }
 
 modus-card {
-  --modus-card-border-color: #e2e8f0;
-  --modus-card-background: white;
+  --modus-card-border-color: var(--modus-wc-color-base-300, #e0e1e9);
+  --modus-card-background: var(--modus-wc-color-white, white);
 }
 ```
 

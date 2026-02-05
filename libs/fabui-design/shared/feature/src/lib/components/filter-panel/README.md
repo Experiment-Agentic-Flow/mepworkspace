@@ -12,6 +12,7 @@ A reusable, configuration-based filter panel component that can be used in side 
 - ✅ **Select All/Deselect All** - Quick actions for each section
 - ✅ **Dark Mode Support** - Full dark mode styling
 - ✅ **Type-safe** - Full TypeScript support
+- ✅ **Multiple Section Types** - Checkbox, Range, Date, and Chips variants
 
 ## Installation
 
@@ -217,15 +218,135 @@ interface FilterPanelConfig {
 interface FilterSectionConfig {
   id: string;                    // Unique identifier
   title: string;                 // Display title
-  options: FilterOption[];       // Available options
-  selectedValues: string[];     // Currently selected values
+  sectionType?: 'checkbox' | 'range' | 'date' | 'chips'; // Section type (default: 'checkbox')
+  options: FilterOption[];       // Available options (for checkbox/chips)
+  selectedValues: string[];     // Currently selected values (for checkbox/chips)
   showSearch?: boolean;          // Auto-enabled if > 8 options
-  expanded?: boolean;            // Default: true
+  expanded?: boolean;            // Default: true (false for range/date)
   visible?: boolean;             // Default: true
   unassignedValue?: string;      // Special unassigned value
   includeUnassigned?: boolean;   // Whether unassigned is selected
+  
+  // Range section properties
+  rangeMin?: number;             // Minimum boundary value
+  rangeMax?: number;             // Maximum boundary value
+  currentMin?: number | null;    // Current min filter value
+  currentMax?: number | null;    // Current max filter value
+  rangeUnit?: string;            // Unit label (e.g., "ft", "mm")
+  rangeStep?: number;            // Step value for inputs
+  rangeMode?: 'simple' | 'feet-inches'; // Input mode
+  
+  // Date section properties
+  dateFrom?: string | null;      // Current "from" date (ISO string)
+  dateTo?: string | null;        // Current "to" date (ISO string)
+  dateFormat?: string;           // Date format (auto-detected by locale)
+  dateFromLabel?: string;        // Label for "from" input (default: 'From')
+  dateToLabel?: string;          // Label for "to" input (default: 'To')
+  
+  // Chips section properties
+  chipsMode?: 'single' | 'multi'; // Selection mode (default: 'multi')
+  chipsAllowDeselect?: boolean;  // Allow deselection (default: true)
 }
 ```
+
+## Section Types
+
+### 1. Checkbox Section (Default)
+
+Standard checkbox-based filter with Select All/Deselect All controls.
+
+```typescript
+{
+  id: 'status',
+  title: 'Status',
+  sectionType: 'checkbox', // or omit (default)
+  options: [
+    { value: 'active', label: 'Active', count: 10 },
+    { value: 'completed', label: 'Completed', count: 5 }
+  ],
+  selectedValues: []
+}
+```
+
+### 2. Range Section
+
+Numeric range filter with min/max inputs. Supports simple mode or feet-inches mode for length measurements.
+
+```typescript
+// Simple range (e.g., price, quantity)
+{
+  id: 'price',
+  title: 'Price',
+  sectionType: 'range',
+  rangeMin: 0,
+  rangeMax: 1000,
+  currentMin: null,
+  currentMax: null,
+  rangeUnit: '$',
+  rangeStep: 10
+}
+
+// Feet-inches range (e.g., length)
+{
+  id: 'length',
+  title: 'Length',
+  sectionType: 'range',
+  rangeMin: 0,
+  rangeMax: 100,
+  currentMin: null,
+  currentMax: null,
+  rangeMode: 'feet-inches'
+}
+```
+
+### 3. Date Section
+
+Date range filter with From/To date pickers. Automatically detects locale for date format.
+
+```typescript
+{
+  id: 'dueDate',
+  title: 'Due Date',
+  sectionType: 'date',
+  dateFrom: null,
+  dateTo: null,
+  dateFromLabel: 'From',
+  dateToLabel: 'To'
+}
+```
+
+**Features:**
+- Locale-aware date format (US: mm/dd/yyyy, others: dd/mm/yyyy)
+- Validation: "From" date cannot be after "To" date
+- "To" date minimum is automatically set to "From" date
+- Visual indicator (●) when filter is active
+
+### 4. Chips Section
+
+Chip-based filter where chips can be highlighted/unhighlighted. Great for tags, categories, or status values where visual grouping matters.
+
+```typescript
+{
+  id: 'tags',
+  title: 'Tags',
+  sectionType: 'chips',
+  options: [
+    { value: 'urgent', label: 'Urgent', count: 5 },
+    { value: 'review', label: 'Review', count: 3 },
+    { value: 'blocked', label: 'Blocked', count: 2 }
+  ],
+  selectedValues: [],
+  chipsMode: 'multi',        // or 'single' for single selection
+  chipsAllowDeselect: true   // allow deselecting all
+}
+```
+
+**Features:**
+- Multi-select or single-select mode
+- Select All / Clear controls
+- Optional search for many options
+- Visual summary badge showing selection count
+- Active chips are highlighted
 
 ### FilterOption
 
@@ -260,6 +381,30 @@ Emitted when Select All or Deselect All is clicked:
 interface FilterSelectAllEvent {
   sectionId: string;
   selectAll: boolean; // true = select all, false = deselect all
+}
+```
+
+### rangeChanged
+
+Emitted when a range filter value changes:
+
+```typescript
+interface RangeFilterChangeEvent {
+  sectionId: string;
+  minValue: number | null;
+  maxValue: number | null;
+}
+```
+
+### dateChanged
+
+Emitted when a date filter value changes:
+
+```typescript
+interface DateFilterChangeEvent {
+  sectionId: string;
+  dateFrom: string | null;
+  dateTo: string | null;
 }
 ```
 

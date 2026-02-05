@@ -60,6 +60,8 @@ import {
   FilterSelectAllEvent,
   ActiveFilterChip,
   BatchFilterApplyEvent,
+  DateFilterChangeEvent,
+  RangeFilterChangeEvent,
   SidePanelHeaderComponent,
   CardComponent
 } from '@hcworkspace/fabui-design/shared/feature';
@@ -571,6 +573,92 @@ export class UiComponentsDemoComponent {
     }
   });
 
+  // Advanced Section Types Filter Panel Demo (Date, Chips, Range)
+  advancedFilterConfig = signal<FilterPanelConfig>({
+    sections: [
+      {
+        id: 'dueDate',
+        title: 'Due Date',
+        sectionType: 'date',
+        options: [],
+        selectedValues: [],
+        dateFrom: null,
+        dateTo: null,
+        dateFromLabel: 'From',
+        dateToLabel: 'To',
+        expanded: true
+      },
+      {
+        id: 'tags',
+        title: 'Tags',
+        sectionType: 'chips',
+        options: [
+          { value: 'urgent', label: 'Urgent', count: 5 },
+          { value: 'review', label: 'Review', count: 3 },
+          { value: 'blocked', label: 'Blocked', count: 2 },
+          { value: 'approved', label: 'Approved', count: 8 },
+          { value: 'fabrication', label: 'Fabrication', count: 4 },
+          { value: 'design', label: 'Design', count: 6 }
+        ],
+        selectedValues: [],
+        chipsMode: 'multi',
+        chipsAllowDeselect: true,
+        expanded: true
+      },
+      {
+        id: 'priority',
+        title: 'Priority',
+        sectionType: 'chips',
+        options: [
+          { value: 'critical', label: 'Critical' },
+          { value: 'high', label: 'High' },
+          { value: 'medium', label: 'Medium' },
+          { value: 'low', label: 'Low' }
+        ],
+        selectedValues: [],
+        chipsMode: 'single',
+        chipsAllowDeselect: true,
+        expanded: true
+      },
+      {
+        id: 'length',
+        title: 'Length',
+        sectionType: 'range',
+        options: [],
+        selectedValues: [],
+        rangeMin: 0,
+        rangeMax: 100,
+        currentMin: null,
+        currentMax: null,
+        rangeMode: 'feet-inches',
+        expanded: false
+      },
+      {
+        id: 'price',
+        title: 'Price',
+        sectionType: 'range',
+        options: [],
+        selectedValues: [],
+        rangeMin: 0,
+        rangeMax: 10000,
+        currentMin: null,
+        currentMax: null,
+        rangeUnit: '$',
+        rangeStep: 100,
+        expanded: false
+      }
+    ],
+    showActiveFiltersBar: true,
+    showMainSearch: false,
+    chipColors: {
+      'dueDate': 'primary',
+      'tags': 'secondary',
+      'priority': 'tertiary',
+      'length': 'tertiary',
+      'price': 'primary'
+    }
+  });
+
   onFilterChange(event: FilterChangeEvent): void {
     const config = this.filterConfig();
     const section = config.sections.find(s => s.id === event.sectionId);
@@ -649,6 +737,88 @@ export class UiComponentsDemoComponent {
     // Reset to original state - in a real app, you might reload from a saved state
     // For demo purposes, we'll just keep the current config
     console.log('Batch filters cancelled');
+  }
+
+  // Advanced Filter Panel Handlers (Date, Chips, Range)
+  onAdvancedFilterChange(event: FilterChangeEvent): void {
+    const config = this.advancedFilterConfig();
+    const section = config.sections.find(s => s.id === event.sectionId);
+    if (section) {
+      if (event.selected) {
+        section.selectedValues = [...section.selectedValues, event.value];
+      } else {
+        section.selectedValues = section.selectedValues.filter(v => v !== event.value);
+      }
+      this.advancedFilterConfig.set({ ...config });
+    }
+  }
+
+  onAdvancedSelectAll(event: FilterSelectAllEvent): void {
+    const config = this.advancedFilterConfig();
+    const section = config.sections.find(s => s.id === event.sectionId);
+    if (section) {
+      if (event.selectAll) {
+        section.selectedValues = section.options.map(opt => opt.value);
+      } else {
+        section.selectedValues = [];
+      }
+      this.advancedFilterConfig.set({ ...config });
+    }
+  }
+
+  onAdvancedDateChange(event: DateFilterChangeEvent): void {
+    const config = this.advancedFilterConfig();
+    const section = config.sections.find(s => s.id === event.sectionId);
+    if (section) {
+      section.dateFrom = event.dateFrom;
+      section.dateTo = event.dateTo;
+      this.advancedFilterConfig.set({ ...config });
+    }
+  }
+
+  onAdvancedRangeChange(event: RangeFilterChangeEvent): void {
+    const config = this.advancedFilterConfig();
+    const section = config.sections.find(s => s.id === event.sectionId);
+    if (section) {
+      section.currentMin = event.minValue;
+      section.currentMax = event.maxValue;
+      this.advancedFilterConfig.set({ ...config });
+    }
+  }
+
+  onAdvancedChipRemoved(chip: ActiveFilterChip): void {
+    // Check if it's a date or range chip
+    if (chip.id.endsWith('-date')) {
+      this.onAdvancedDateChange({
+        sectionId: chip.sectionId,
+        dateFrom: null,
+        dateTo: null
+      });
+    } else if (chip.id.endsWith('-range')) {
+      this.onAdvancedRangeChange({
+        sectionId: chip.sectionId,
+        minValue: null,
+        maxValue: null
+      });
+    } else {
+      this.onAdvancedFilterChange({
+        sectionId: chip.sectionId,
+        value: chip.value,
+        selected: false
+      });
+    }
+  }
+
+  onAdvancedClearAll(): void {
+    const config = this.advancedFilterConfig();
+    config.sections.forEach(section => {
+      section.selectedValues = [];
+      section.dateFrom = null;
+      section.dateTo = null;
+      section.currentMin = null;
+      section.currentMax = null;
+    });
+    this.advancedFilterConfig.set({ ...config });
   }
 
   // Side Panel Header actions

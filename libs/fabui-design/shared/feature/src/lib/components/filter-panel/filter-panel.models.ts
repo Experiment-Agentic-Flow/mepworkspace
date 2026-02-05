@@ -22,7 +22,7 @@ export interface FilterOption {
 // ============================================================================
 
 /** Section type - determines the UI rendered */
-export type FilterSectionType = 'checkbox' | 'range';
+export type FilterSectionType = 'checkbox' | 'range' | 'date' | 'chips';
 
 /** Mode for range input: simple (single min/max) or feet-inches (4 inputs) */
 export type RangeInputMode = 'simple' | 'feet-inches';
@@ -81,6 +81,31 @@ export interface FilterSectionConfig {
   
   /** Input mode for range section: 'simple' (default) or 'feet-inches' */
   rangeMode?: RangeInputMode;
+  
+  // ---- Date section properties ----
+  
+  /** Current "from" date value (ISO string, null = no min date filter) */
+  dateFrom?: string | null;
+  
+  /** Current "to" date value (ISO string, null = no max date filter) */
+  dateTo?: string | null;
+  
+  /** Date format for display (e.g., 'mm/dd/yyyy' or 'dd/mm/yyyy'). Auto-detected based on locale if not provided. */
+  dateFormat?: string;
+  
+  /** Label for the "from" date input (default: 'From') */
+  dateFromLabel?: string;
+  
+  /** Label for the "to" date input (default: 'To') */
+  dateToLabel?: string;
+  
+  // ---- Chips section properties ----
+  
+  /** Mode for chips: 'single' (one at a time) or 'multi' (multiple selection, default) */
+  chipsMode?: 'single' | 'multi';
+  
+  /** Whether chips can be deselected (default: true) */
+  chipsAllowDeselect?: boolean;
 }
 
 // ============================================================================
@@ -187,6 +212,15 @@ export interface RangeFilterChangeEvent {
 }
 
 /**
+ * Event emitted when a date filter changes
+ */
+export interface DateFilterChangeEvent {
+  sectionId: string;
+  dateFrom: string | null;
+  dateTo: string | null;
+}
+
+/**
  * Event emitted when filters are applied in batch mode
  * Contains all pending changes to apply at once
  */
@@ -197,6 +231,8 @@ export interface BatchFilterApplyEvent {
   selectAllChanges: FilterSelectAllEvent[];
   /** All range filter change events that were pending */
   rangeChanges?: RangeFilterChangeEvent[];
+  /** All date filter change events that were pending */
+  dateChanges?: DateFilterChangeEvent[];
 }
 
 // ============================================================================

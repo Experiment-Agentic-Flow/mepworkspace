@@ -8,7 +8,7 @@ When the user asks to:
 
 ## Tarball Locations
 - **Source**: `/Users/pborgst/3Dviewer/trimble-web-apps/clients/dist/libs/packages/trimble-fab-3d-viewer/trimble-fab-3d-viewer-0.0.1.tgz`
-- **Destination**: `apps/fabui/src/packages/trimble-fab-3d-viewer.tgz`
+- **Destination**: `apps/fabui-design/src/packages/trimble-fab-3d-viewer.tgz`
 
 ## Update Script (PREFERRED METHOD)
 Run the automated script - it handles everything including restarting the server:
@@ -33,12 +33,12 @@ Run the automated script - it handles everything including restarting the server
 ## Manual Steps (if script fails)
 1. **Copy tarball**:
    ```bash
-   cp /Users/pborgst/3Dviewer/trimble-web-apps/clients/dist/libs/packages/trimble-fab-3d-viewer/trimble-fab-3d-viewer-0.0.1.tgz apps/fabui/src/packages/trimble-fab-3d-viewer.tgz
+   cp /Users/pborgst/3Dviewer/trimble-web-apps/clients/dist/libs/packages/trimble-fab-3d-viewer/trimble-fab-3d-viewer-0.0.1.tgz apps/fabui-design/src/packages/trimble-fab-3d-viewer.tgz
    ```
 
 2. **Generate integrity hash**:
    ```bash
-   shasum -a 512 apps/fabui/src/packages/trimble-fab-3d-viewer.tgz | awk '{print $1}' | xxd -r -p | base64
+   shasum -a 512 apps/fabui-design/src/packages/trimble-fab-3d-viewer.tgz | awk '{print $1}' | xxd -r -p | base64
    ```
 
 3. **Update package-lock.json** with the new integrity hash (search for `@trimble/fab-3d-viewer`)
@@ -47,7 +47,7 @@ Run the automated script - it handles everything including restarting the server
    ```bash
    rm -rf node_modules/@trimble/fab-3d-viewer
    mkdir -p node_modules/@trimble/fab-3d-viewer
-   tar -xzf apps/fabui/src/packages/trimble-fab-3d-viewer.tgz -C node_modules/@trimble/fab-3d-viewer --strip-components=1
+   tar -xzf apps/fabui-design/src/packages/trimble-fab-3d-viewer.tgz -C node_modules/@trimble/fab-3d-viewer --strip-components=1
    ```
 
 5. **Clear cache and restart**:
@@ -72,7 +72,7 @@ The 3D viewer requires web3d assets at `/assets/web3d/`. Key files:
 ## CSS Variables for Toolbar Theming
 The viewer toolbar uses these CSS variables (set in `viewer-3d.component.scss`):
 ```scss
---fab-button-active-background: #e8f4fc;  // Light blue for active state
---fab-button-active-text-color: #0063a3;  // Blue icon color
---fab-button-hover-background: #f1f1f6;   // Hover state
+--fab-button-active-background: var(--modus-wc-color-blue-0, #e8f4fc);  // Light blue for active state
+--fab-button-active-text-color: var(--modus-wc-color-primary, #0063a3);  // Blue icon color
+--fab-button-hover-background: var(--modus-wc-color-base-200, #f1f1f6);   // Hover state
 ```
