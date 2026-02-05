@@ -453,13 +453,13 @@ getViewLabel(): string {
 
 **✅ CORRECT:** Use SVG files when Modus doesn't have the icon
 ```html
-<!-- Store SVG in apps/fabui/src/assets/images/ -->
+<!-- Store SVG in apps/fabui-design/src/assets/images/ -->
 <img src="assets/images/custom-icon.svg" alt="Custom icon" />
 ```
 
 **Icon Location:**
 - **Modus icons:** Use `modus-icon` component or `<i class="modus-icons">icon_name</i>`
-- **Custom SVGs:** Store in `apps/fabui/src/assets/images/` and reference via `assets/images/`
+- **Custom SVGs:** Store in `apps/fabui-design/src/assets/images/` and reference via `assets/images/`
 - **Never use:** `??` placeholders, Unicode characters, emoji
 
 **📚 Reference:** See `.cursor/rules/modus-icons.mdc` for complete icon usage guide
@@ -504,7 +504,7 @@ getStatusLabel(): string {
 
 **Translation File Structure:**
 ```json
-// apps/fabui/src/assets/i18n/en-US.json
+// apps/fabui-design/src/assets/i18n/en-US.json
 {
   "alerts": {
     "high": "HIGH",
@@ -521,7 +521,7 @@ getStatusLabel(): string {
 
 **Rule:** 
 - ✅ ALL user-facing text must use Transloco
-- ✅ Add translation keys to `apps/fabui/src/assets/i18n/en-US.json`
+- ✅ Add translation keys to `apps/fabui-design/src/assets/i18n/en-US.json`
 - ✅ Use translation pipes in templates: `{{ 'key' | transloco }}`
 - ✅ Use `TranslocoService` in TypeScript for dynamic translations
 
@@ -642,7 +642,7 @@ Before submitting any AI-generated component, verify:
 
 - **Icons:** `.cursor/rules/modus-icons.mdc` - Complete Modus icon guide
 - **Testing:** `.cursor/rules/testing-standards.mdc` - Testing patterns
-- **Localization:** See `apps/fabui/docs/localization-parity-fixes.md`
+- **Localization:** See `apps/fabui-design/docs/localization-parity-fixes.md`
 - **Styling:** `.cursor/rules/fabui-architecture.mdc` - SCSS patterns
 
 ---

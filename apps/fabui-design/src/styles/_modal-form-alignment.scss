@@ -5,7 +5,7 @@
  * Use these mixins when creating modals with Modus Web Components to ensure
  * proper visual alignment regardless of component type.
  * 
- * @see apps/fabui/docs/modal-form-alignment-guide.md for usage examples
+ * @see apps/fabui-design/docs/modal-form-alignment-guide.md for usage examples
  */
 
 // ✅ Mixin: Apply to modal content containers
@@ -56,7 +56,7 @@
     // Use ::part to style the label (pierces Shadow DOM) - backup approach
     &::part(label) {
       font-size: 0.9375rem !important; // 15px
-      color: var(--modus-gray-8, #464b52) !important;
+      color: var(--modus-wc-color-gray-8, #464b52) !important;
       margin-left: 0.5rem !important; // Space between checkbox/radio and label
     }
     

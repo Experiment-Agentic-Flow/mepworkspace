@@ -1,0 +1,171 @@
+<div class="filter-panel">
+  <div class="filter-header">
+    <h3>Filters</h3>
+    <div class="header-actions">
+      @if (hasActiveFilters) {
+        <modus-wc-button
+          variant="borderless"
+          size="sm"
+          (buttonClick)="clearAll()"
+        >
+          Clear All
+        </modus-wc-button>
+      }
+      <modus-wc-button
+        variant="borderless"
+        size="sm"
+        shape="square"
+        aria-label="Close filters"
+        (buttonClick)="onClose()"
+      >
+        <i class="modus-icons notranslate" aria-hidden="true" slot="icon-only">close</i>
+      </modus-wc-button>
+    </div>
+  </div>
+
+  <div class="filter-sections">
+    <!-- Status Filter -->
+    <div class="filter-section">
+      <div
+        class="section-header"
+        (click)="toggleSection('status')"
+      >
+        <span>Status</span>
+        <i class="modus-icons notranslate" aria-hidden="true">
+          {{ isSectionExpanded('status') ? 'expand_less' : 'expand_more' }}
+        </i>
+      </div>
+      @if (isSectionExpanded('status')) {
+        <div class="section-content">
+          @for (option of statusOptions; track option.value) {
+            <label class="filter-option">
+              <modus-wc-checkbox
+                [checked]="selectedStatuses().has(option.value)"
+                size="sm"
+                (checkboxClick)="toggleStatus(option.value)"
+              />
+              <span class="option-label">
+                <i class="modus-icons notranslate" aria-hidden="true">{{ option.icon }}</i>
+                {{ option.label }}
+              </span>
+            </label>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Project Filter -->
+    <div class="filter-section">
+      <div
+        class="section-header"
+        (click)="toggleSection('project')"
+      >
+        <span>Project</span>
+        <i class="modus-icons notranslate" aria-hidden="true">
+          {{ isSectionExpanded('project') ? 'expand_less' : 'expand_more' }}
+        </i>
+      </div>
+      @if (isSectionExpanded('project')) {
+        <div class="section-content">
+          @for (project of projects; track project.id) {
+            <label class="filter-option">
+              <modus-wc-checkbox
+                [checked]="selectedProjects().has(project.id)"
+                size="sm"
+                (checkboxClick)="toggleProject(project.id)"
+              />
+              <span class="option-label">
+                <span
+                  class="project-color"
+                  [style.background-color]="project.color"
+                ></span>
+                {{ project.name }}
+              </span>
+            </label>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Workshop Filter -->
+    <div class="filter-section">
+      <div
+        class="section-header"
+        (click)="toggleSection('workshop')"
+      >
+        <span>Workshop</span>
+        <i class="modus-icons notranslate" aria-hidden="true">
+          {{ isSectionExpanded('workshop') ? 'expand_less' : 'expand_more' }}
+        </i>
+      </div>
+      @if (isSectionExpanded('workshop')) {
+        <div class="section-content">
+          @for (workshop of workshops; track workshop.slug) {
+            <label class="filter-option">
+              <modus-wc-checkbox
+                [checked]="selectedWorkshops().has(workshop.slug)"
+                size="sm"
+                (checkboxClick)="toggleWorkshop(workshop.slug)"
+              />
+              <span class="option-label">{{ workshop.name }}</span>
+            </label>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Material Filter -->
+    <div class="filter-section">
+      <div
+        class="section-header"
+        (click)="toggleSection('material')"
+      >
+        <span>Material</span>
+        <i class="modus-icons notranslate" aria-hidden="true">
+          {{ isSectionExpanded('material') ? 'expand_less' : 'expand_more' }}
+        </i>
+      </div>
+      @if (isSectionExpanded('material')) {
+        <div class="section-content">
+          @for (material of materialOptions; track material) {
+            <label class="filter-option">
+              <modus-wc-checkbox
+                [checked]="selectedMaterials().has(material)"
+                size="sm"
+                (checkboxClick)="toggleMaterial(material)"
+              />
+              <span class="option-label">{{ material }}</span>
+            </label>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Tags Filter -->
+    <div class="filter-section">
+      <div
+        class="section-header"
+        (click)="toggleSection('tags')"
+      >
+        <span>Tags</span>
+        <i class="modus-icons notranslate" aria-hidden="true">
+          {{ isSectionExpanded('tags') ? 'expand_less' : 'expand_more' }}
+        </i>
+      </div>
+      @if (isSectionExpanded('tags')) {
+        <div class="section-content">
+          @for (tag of tagOptions; track tag) {
+            <label class="filter-option">
+              <modus-wc-checkbox
+                [checked]="selectedTags().has(tag)"
+                size="sm"
+                (checkboxClick)="toggleTag(tag)"
+              />
+              <span class="option-label">{{ tag }}</span>
+            </label>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

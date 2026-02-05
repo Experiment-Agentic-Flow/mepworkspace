@@ -1,0 +1,139 @@
+// Work Packages component styles - uses standard page layout pattern
+
+:host {
+  display: block;
+  height: 100%;
+  width: 100%;
+  position: relative;
+}
+
+.page-container {
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  padding: 0; // Remove default padding - moved to child containers
+  height: 100%; // Fill parent height instead of min-height: 100vh
+  overflow: hidden; // Prevent page scroll - table scrolls internally
+  position: relative;
+  transition: margin-left 0.3s ease, margin-right 0.3s ease;
+
+  &.with-toolbar-panel {
+    // Right margin set dynamically via inline style for toolbar panel
+  }
+}
+
+// Fixed Header Container - Contains page header and filter toolbar
+.fixed-header-container {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  padding: 1.5rem 0.5rem 1rem 2rem;
+  margin: 0;
+}
+
+// Scrollable Content Area
+.scrollable-content {
+  padding: 0 0.5rem 3rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.page-header {
+  margin-bottom: 1rem;
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--modus-wc-color-base-content, #171c1e);
+      margin: 0 0 0.25rem 0;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .fixed-header-container {
+    padding: 1rem 1rem 0.75rem 1rem;
+  }
+
+  .scrollable-content {
+    padding: 0 1rem 3rem 1rem;
+  }
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  // Use calc to fill remaining viewport height minus header/toolbar
+  // This ensures the table can scroll internally for lazy loading
+  height: calc(100vh - 220px);
+  min-height: 400px;
+  background-color: var(--modus-wc-color-base-100, #fff);
+  border-radius: 8px;
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  overflow: hidden;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 1rem;
+  padding: 3rem;
+  color: var(--modus-wc-color-base-content, #252a2e);
+
+  p {
+    font-size: 0.875rem;
+    color: var(--modus-wc-color-secondary-content, #6a6e79);
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 0.5rem;
+  padding: 3rem;
+  text-align: center;
+
+  i {
+    font-size: 3rem;
+    color: var(--modus-wc-color-base-300, #e0e1e9);
+    margin-bottom: 0.5rem;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--modus-wc-color-base-content, #252a2e);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--modus-wc-color-secondary-content, #6a6e79);
+    max-width: 300px;
+  }
+}

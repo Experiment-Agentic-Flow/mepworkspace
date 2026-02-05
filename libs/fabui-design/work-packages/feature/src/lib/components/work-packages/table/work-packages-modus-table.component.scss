@@ -1,0 +1,586 @@
+// Work Packages Table - Custom design matching reference
+
+:host {
+  display: block;
+  flex: 1;
+  overflow: hidden;
+}
+
+.table-wrapper {
+  height: 100%;
+  overflow: auto;
+  background-color: var(--modus-wc-color-base-100, #fff);
+}
+
+.wp-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  border: none;
+  font-size: 0.875rem;
+
+  // Remove all borders from cells
+  th, td {
+    border: none !important;
+    border-left: none !important;
+    border-right: none !important;
+  }
+
+  // Header
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--modus-wc-color-base-100, #fff);
+
+    tr {
+      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    }
+
+    th {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: var(--modus-wc-color-secondary-content, #6a6e79);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      user-select: none;
+      border: none;
+      background-color: var(--modus-wc-color-base-100, #fff);
+
+      &.sortable {
+        cursor: pointer;
+
+        &:hover {
+          color: var(--modus-wc-color-base-content, #252a2e);
+        }
+      }
+
+      .sort-icon {
+        font-size: 1rem;
+        vertical-align: middle;
+        margin-left: 0.25rem;
+        opacity: 0.5;
+      }
+
+      // Sticky header cells need higher z-index
+      &.col-color-stripe,
+      &.col-checkbox {
+        z-index: 11;
+      }
+    }
+  }
+
+  // Body
+  tbody {
+    tr.wp-row {
+      position: relative;
+      transition: background-color 0.15s ease;
+      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      background-color: var(--modus-wc-color-base-100, #fff);
+
+      &:hover {
+        background-color: var(--modus-wc-color-base-200, #f9fafb);
+
+        // Keep sticky cells matching hover background
+        .col-color-stripe,
+        .col-checkbox {
+          background-color: var(--modus-wc-color-base-200, #f9fafb);
+        }
+      }
+
+      &.selected {
+        background-color: rgba(0, 99, 163, 0.08);
+
+        // Keep sticky cells matching selected background
+        .col-color-stripe,
+        .col-checkbox {
+          background-color: rgba(0, 99, 163, 0.08);
+        }
+      }
+
+      td {
+        padding: 1rem;
+        vertical-align: middle;
+      }
+
+      // Sticky cells inherit row background
+      td.col-color-stripe,
+      td.col-checkbox {
+        background-color: var(--modus-wc-color-base-100, #fff);
+      }
+    }
+
+    // Skeleton rows
+    tr.skeleton-row {
+      background-color: var(--modus-wc-color-base-100, #fff);
+
+      td.col-color-stripe,
+      td.col-checkbox {
+        background-color: var(--modus-wc-color-base-100, #fff);
+      }
+    }
+  }
+}
+
+// Column widths
+.col-color-stripe {
+  width: 4px;
+  min-width: 4px;
+  max-width: 4px;
+  padding: 0 !important;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background-color: inherit;
+
+  .color-stripe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background-color: var(--project-color);
+  }
+}
+
+.col-checkbox {
+  width: 48px;
+  min-width: 48px;
+  padding: 0.75rem 0.5rem !important;
+  text-align: center;
+  position: sticky;
+  left: 4px; // After color stripe
+  z-index: 2;
+  background-color: inherit;
+}
+
+.col-package-id {
+  width: 120px;
+}
+
+.col-project {
+  min-width: 160px;
+}
+
+.col-status {
+  width: 130px;
+}
+
+.col-workshop {
+  width: 120px;
+}
+
+.col-date {
+  width: 130px;
+}
+
+.col-progress {
+  width: 140px;
+}
+
+.col-material {
+  min-width: 120px;
+}
+
+.col-tags {
+  min-width: 150px;
+}
+
+// Package ID link
+.package-id-link {
+  color: var(--modus-wc-color-primary, #0063a3);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Project cell
+.project-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+
+  .project-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 0.375rem;
+  }
+
+  .project-name {
+    color: var(--modus-wc-color-base-content, #252a2e);
+    line-height: 1.4;
+  }
+}
+
+// Status badge
+.status-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.released-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--modus-wc-color-success, #1e8e3e);
+  
+  .modus-icons {
+    font-size: 16px;
+  }
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.375rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.85;
+  }
+}
+
+.status-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 0.25rem;
+  z-index: 100;
+  min-width: 140px;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 0.25rem;
+}
+
+.status-option {
+  display: block;
+  width: 100%;
+  padding: 0.375rem;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+  }
+
+  &.active {
+    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+  }
+}
+
+.status-badge-small {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+// Workshop chips
+.workshop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.workshop-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background-color: var(--modus-wc-color-base-200, #f1f1f6);
+  color: var(--modus-wc-color-base-content, #252a2e);
+
+  &.unassigned {
+    background-color: rgba(218, 33, 44, 0.1);
+    color: #da212c;
+  }
+}
+
+// Date
+.date-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--modus-wc-color-base-content, #252a2e);
+
+  &.past-due {
+    color: #da212c;
+    font-weight: 500;
+  }
+
+  .date-icon {
+    font-size: 1rem;
+  }
+}
+
+// Progress
+.progress-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  background-color: var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 3px;
+  overflow: hidden;
+  min-width: 60px;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--modus-wc-color-primary, #0063a3);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+
+  &.complete {
+    background-color: var(--modus-wc-color-success, #1e8a44);
+  }
+}
+
+.progress-text {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  min-width: 32px;
+  text-align: right;
+}
+
+// Material chips
+.material-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.material-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #fff;
+
+  &.overflow {
+    background-color: var(--modus-wc-color-base-300, #e0e1e9);
+    color: var(--modus-wc-color-secondary-content, #6a6e79);
+  }
+}
+
+// Tag chips
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  background-color: var(--modus-wc-color-base-200, #f1f1f6);
+  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+
+  &.overflow {
+    background-color: transparent;
+    border: none;
+  }
+}
+
+// Loading more
+.loading-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  font-size: 0.875rem;
+}
+
+// Load more hint
+.load-more-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  color: var(--modus-wc-color-base-content-secondary, #90939f);
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+// ==================== SKELETON LOADING STYLES ====================
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+// Skeleton base mixin
+@mixin skeleton-base {
+  background: linear-gradient(
+    90deg,
+    var(--modus-wc-color-base-200, #f0f0f0) 25%,
+    var(--modus-wc-color-base-300, #e0e0e0) 50%,
+    var(--modus-wc-color-base-200, #f0f0f0) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+.skeleton-row {
+  pointer-events: none;
+
+  // Color stripe skeleton
+  .color-stripe.skeleton {
+    @include skeleton-base;
+    opacity: 0.6;
+  }
+
+  // Checkbox skeleton
+  .skeleton-checkbox {
+    @include skeleton-base;
+    width: 18px;
+    height: 18px;
+    margin: 0 auto;
+  }
+
+  // Text skeletons
+  .skeleton-text {
+    @include skeleton-base;
+    height: 14px;
+
+    &.skeleton-id {
+      width: 70px;
+    }
+
+    &.skeleton-project {
+      width: 120px;
+      // Vary widths for more natural look
+      &:nth-child(odd) {
+        width: 100px;
+      }
+    }
+
+    &.skeleton-date {
+      width: 85px;
+    }
+
+    &.skeleton-percent {
+      width: 32px;
+      height: 12px;
+    }
+  }
+
+  // Dot skeleton (for project color dot)
+  .skeleton-dot {
+    @include skeleton-base;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 0.375rem;
+  }
+
+  // Badge skeleton (for status)
+  .skeleton-badge {
+    @include skeleton-base;
+    width: 80px;
+    height: 28px;
+    border-radius: 4px;
+  }
+
+  // Chip containers
+  .skeleton-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  // Chip skeleton
+  .skeleton-chip {
+    @include skeleton-base;
+    width: 60px;
+    height: 24px;
+    border-radius: 4px;
+
+    &.small {
+      width: 50px;
+      height: 22px;
+    }
+
+    // Vary chip widths
+    &:nth-child(1) {
+      width: 65px;
+    }
+    &:nth-child(2) {
+      width: 55px;
+    }
+    &:nth-child(3) {
+      width: 45px;
+    }
+  }
+
+  // Progress bar skeleton
+  .skeleton-progress-bar {
+    @include skeleton-base;
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    min-width: 60px;
+  }
+}
+
+// Vary skeleton row animations for staggered effect
+.skeleton-row {
+  @for $i from 1 through 10 {
+    &:nth-child(#{$i}) {
+      .skeleton-text,
+      .skeleton-checkbox,
+      .skeleton-dot,
+      .skeleton-badge,
+      .skeleton-chip,
+      .skeleton-progress-bar,
+      .color-stripe.skeleton {
+        animation-delay: #{$i * 0.05}s;
+      }
+    }
+  }
+}

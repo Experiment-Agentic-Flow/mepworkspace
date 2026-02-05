@@ -1,0 +1,87 @@
+// Work Packages Table styles - uses CSS custom properties from Modus theme
+
+:host {
+  display: block;
+  flex: 1;
+  overflow: hidden;
+}
+
+::ng-deep {
+  #workPackagesGrid {
+    height: 100%;
+    
+    .dx-datagrid {
+      background-color: var(--modus-wc-color-base-100, #fff);
+    }
+
+    .dx-datagrid-headers {
+      background-color: var(--modus-wc-color-base-200, #f1f1f6);
+      
+      .dx-header-row {
+        td {
+          font-weight: 600;
+          font-size: 0.75rem;
+          text-transform: uppercase;
+          letter-spacing: 0.025em;
+          color: var(--modus-wc-color-secondary-content, #6a6e79);
+          padding: 0.75rem 0.5rem;
+        }
+      }
+    }
+
+    .dx-data-row {
+      td {
+        padding: 0.75rem 0.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      }
+
+      &:hover {
+        background-color: var(--modus-wc-color-base-200, #f1f1f6);
+      }
+
+      &.dx-selection {
+        background-color: rgba(0, 123, 255, 0.08);
+        
+        &:hover {
+          background-color: rgba(0, 123, 255, 0.12);
+        }
+      }
+    }
+
+    .dx-datagrid-pager {
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    }
+  }
+}
+
+.name-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.wp-name {
+  font-weight: 500;
+  color: var(--modus-wc-color-base-content, #252a2e);
+}
+
+.wp-description {
+  font-size: 0.75rem;
+  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+.due-date {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content, #252a2e);
+
+  &.past-due {
+    color: var(--modus-wc-color-error, #da212c);
+    font-weight: 500;
+  }
+}

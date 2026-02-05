@@ -10,14 +10,14 @@ All UI components in FAB UI must strictly follow **Modus Design System** pattern
 
 ## 🎨 Color Usage Rules
 
-### ✅ ALWAYS Use Modus CSS Variables
+### ✅ ALWAYS Use Modus 2.0 CSS Variables
 
 **CORRECT:**
 ```scss
 .my-component {
-  color: var(--modus-primary, #0063a3);
-  background-color: var(--modus-gray-1, #f3f4f6);
-  border-color: var(--modus-gray-3, #cbcdd6);
+  color: var(--modus-wc-color-primary, #0063a3);
+  background-color: var(--modus-wc-color-base-100, #f1f1f6);
+  border-color: var(--modus-wc-color-gray-1, #cbcdd6);
 }
 ```
 
@@ -30,40 +30,83 @@ All UI components in FAB UI must strictly follow **Modus Design System** pattern
 }
 ```
 
-### Available Modus Color Variables
+### Available Modus 2.0 Color Variables
 
-**Primary Colors:**
+**Primary & Semantic Colors:**
 ```scss
-var(--modus-primary, #0063a3)           // Primary blue
-var(--modus-primary-dark, #004d7f)      // Darker primary
-var(--modus-secondary, #6a6e79)         // Secondary gray
+var(--modus-wc-color-primary, #0063a3)          // Primary blue (Trimble blue)
+var(--modus-wc-color-primary-content, #fff)     // Text on primary backgrounds
+var(--modus-wc-color-secondary, #6a6e79)        // Secondary gray
+var(--modus-wc-color-secondary-content, #fff)   // Text on secondary backgrounds
+```
+
+**Base UI Colors (Theme-aware):**
+```scss
+var(--modus-wc-color-base-page, #fff)           // Page background
+var(--modus-wc-color-base-100, #f1f1f6)         // Card/panel backgrounds
+var(--modus-wc-color-base-200, #e0e1e9)         // Borders, dividers
+var(--modus-wc-color-base-300, #cbcdd6)         // Disabled states
+var(--modus-wc-color-base-content, #171c1e)     // Primary text color
 ```
 
 **Grayscale:**
 ```scss
-var(--modus-white, white)               // Pure white
-var(--modus-gray-0, #f8f9fa)            // Lightest gray (page background)
-var(--modus-gray-1, #f1f1f6)            // Very light gray
-var(--modus-gray-2, #e0e1e9)            // Light gray
-var(--modus-gray-3, #cbcdd6)            // Border gray
-var(--modus-gray-4, #cbcdd6)            // Input border
-var(--modus-gray-5, #90939f)            // Medium gray
-var(--modus-gray-6, #6a6e7b)            // Dark gray
-var(--modus-gray-7, #6a6e79)            // Text gray
-var(--modus-gray-8, #464b52)            // Darker text
-var(--modus-gray-9, #252a2e)            // Almost black
+var(--modus-wc-color-white, #fff)               // Pure white
+var(--modus-wc-color-gray-light, #f1f1f6)       // Lightest gray
+var(--modus-wc-color-gray-0, #e0e1e9)           // Very light gray
+var(--modus-wc-color-gray-1, #cbcdd6)           // Border gray
+var(--modus-wc-color-gray-2, #b7b9c3)           // Light-medium gray
+var(--modus-wc-color-gray-3, #a3a6b1)           // Medium-light gray
+var(--modus-wc-color-gray-4, #90939f)           // Medium gray
+var(--modus-wc-color-gray-5, #7d808d)           // Medium-dark gray
+var(--modus-wc-color-gray-6, #6a6e79)           // Dark gray
+var(--modus-wc-color-gray-7, #585c65)           // Text gray
+var(--modus-wc-color-gray-8, #464b52)           // Darker text
+var(--modus-wc-color-gray-9, #353a40)           // Near black
+var(--modus-wc-color-gray-10, #171c1e)          // Almost black
+var(--modus-wc-color-trimble-gray, #252a2e)     // Trimble gray
+var(--modus-wc-color-black, #000)               // Pure black
 ```
 
-**Semantic Colors:**
+**Status Colors:**
 ```scss
-var(--modus-blue, #1976d2)              // Blue accent
-var(--modus-blue-light, #e3f2fd)        // Light blue background
-var(--modus-blue-pale, #eff6ff)         // Pale blue background
-var(--modus-orange, #f57c00)            // Orange accent
-var(--modus-orange-light, #fff3e0)      // Light orange background
-var(--modus-green, #388e3c)             // Green accent
-var(--modus-green-light, #e8f5e9)       // Light green background
-var(--modus-danger, #da212c)            // Error/danger red
+var(--modus-wc-color-success, #1e8a44)          // Success green
+var(--modus-wc-color-warning, #fbad26)          // Warning yellow
+var(--modus-wc-color-error, #da212c)            // Error/danger red
+var(--modus-wc-color-info, #019aeb)             // Info blue
+```
+
+**Blues:**
+```scss
+var(--modus-wc-color-blue-pale, #dcedf9)        // Light blue background
+var(--modus-wc-color-highlight-blue, #019aeb)   // Highlight blue
+var(--modus-wc-color-blue-light, #217cbb)       // Blue accent
+var(--modus-wc-color-trimble-blue, #0063a3)     // Primary Trimble blue
+var(--modus-wc-color-blue-dark, #0e416c)        // Darker blue
+```
+
+**Yellows/Oranges:**
+```scss
+var(--modus-wc-color-yellow-pale, #fff5e4)      // Light yellow background
+var(--modus-wc-color-yellow-light, #fec157)     // Light yellow
+var(--modus-wc-color-yellow, #fbad26)           // Warning yellow
+var(--modus-wc-color-yellow-dark, #e49325)      // Darker yellow
+```
+
+**Reds:**
+```scss
+var(--modus-wc-color-red-pale, #fbd4d7)         // Light red background
+var(--modus-wc-color-red-light, #e86363)        // Light red
+var(--modus-wc-color-red, #da212c)              // Error red
+var(--modus-wc-color-red-dark, #ab1f26)         // Darker red
+```
+
+**Greens:**
+```scss
+var(--modus-wc-color-green-pale, #e0eccf)       // Light green background
+var(--modus-wc-color-green-light, #4ea646)      // Light green
+var(--modus-wc-color-green, #1e8a44)            // Success green
+var(--modus-wc-color-green-dark, #006638)       // Darker green
 ```
 
 ### Exception: RGBA Values
@@ -76,7 +119,7 @@ background: rgba(0, 99, 163, 0.1);
 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 
 // ❌ NOT ACCEPTABLE - Use variable instead
-background: rgba(243, 244, 246, 1);  // Should be var(--modus-gray-1)
+background: rgba(241, 241, 246, 1);  // Should be var(--modus-wc-color-base-100)
 ```
 
 ---
@@ -140,12 +183,12 @@ Single pixel borders are acceptable for hairline borders:
 
 ```scss
 // ✅ ACCEPTABLE
-border: 1px solid var(--modus-gray-3);
-border-bottom: 1px solid var(--modus-gray-2);
+border: 1px solid var(--modus-wc-color-gray-1);
+border-bottom: 1px solid var(--modus-wc-color-gray-0);
 
 // ❌ NOT ACCEPTABLE - Use rem
-border: 2px solid var(--modus-gray-3);  // Should be 0.125rem
-border: 4px solid var(--modus-primary);  // Should be 0.25rem
+border: 2px solid var(--modus-wc-color-gray-1);  // Should be 0.125rem
+border: 4px solid var(--modus-wc-color-primary);  // Should be 0.25rem
 ```
 
 ### Exception: Percentages
@@ -217,7 +260,7 @@ Icons should inherit color from parent or use Modus variables:
 ```scss
 // ✅ CORRECT - Inherit from parent
 .stat-icon {
-  color: var(--modus-blue, #1976d2);
+  color: var(--modus-wc-color-blue-light, #217cbb);
   
   i {
     font-size: 1.5rem;
@@ -292,7 +335,7 @@ input[type="checkbox"] {
 
 ```scss
 .page-container {
-  background-color: var(--modus-gray-0, #f9fafb);
+  background-color: var(--modus-wc-color-base-page, #fff);
   padding: 0;
   min-height: 100vh;
   position: relative;
@@ -302,7 +345,7 @@ input[type="checkbox"] {
   position: sticky;
   top: 0;
   z-index: 5;
-  background-color: var(--modus-gray-0, #f9fafb);
+  background-color: var(--modus-wc-color-base-page, #fff);
   padding: 1.5rem 2rem 1rem 2rem;
 }
 
@@ -315,8 +358,8 @@ input[type="checkbox"] {
 
 ```scss
 .card {
-  background: var(--modus-white, white);
-  border: 1px solid var(--modus-gray-3, #cbcdd6);
+  background: var(--modus-wc-color-white, white);
+  border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   padding: 1rem;
@@ -346,20 +389,20 @@ input[type="checkbox"] {
 .custom-dropdown {
   .dropdown-trigger {
     height: 2.5rem;
-    border: 1px solid var(--modus-gray-3, #cbcdd6);
+    border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
     border-radius: 0.25rem;
-    background: var(--modus-white, white);
-    color: var(--modus-gray-9, #252a2e);
+    background: var(--modus-wc-color-white, white);
+    color: var(--modus-wc-color-trimble-gray, #252a2e);
     
     &:hover {
-      border-color: var(--modus-primary, #0063a3);
-      background-color: var(--modus-gray-0, #f9fafb);
+      border-color: var(--modus-wc-color-primary, #0063a3);
+      background-color: var(--modus-wc-color-base-100, #f1f1f6);
     }
   }
   
   .dropdown-menu {
-    background: var(--modus-white, white);
-    border: 1px solid var(--modus-gray-3, #d1d5db);
+    background: var(--modus-wc-color-white, white);
+    border: 1px solid var(--modus-wc-color-gray-1, #cbcdd6);
     border-radius: 0.375rem;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   }
@@ -388,8 +431,8 @@ Watch for these anti-patterns during code reviews:
 
 ### ❌ Direct Hex Codes
 ```scss
-color: #0063a3;           // Should be var(--modus-primary, #0063a3)
-background: #f3f4f6;      // Should be var(--modus-gray-1, #f3f4f6)
+color: #0063a3;           // Should be var(--modus-wc-color-primary, #0063a3)
+background: #f1f1f6;      // Should be var(--modus-wc-color-base-100, #f1f1f6)
 ```
 
 ### ❌ Pixel Values
@@ -422,7 +465,7 @@ margin: 7px 11px;         // Should use standard spacing scale
 
 - **Modus Design System Docs:** Use `mcp_modus-docs_*` tools to query component patterns
 - **Color Tokens:** `.cursor/rules/modus-styling-guidelines.mdc` (this file)
-- **Component Examples:** Review `libs/fabui-design/sandbox/feature/src/lib/components/projects/`
+- **Component Examples:** Review `libs/fabui-design/projects/feature/src/lib/components/projects/`
 - **Fixed Header Pattern Memory:** See workspace memory for sticky header implementation
 
 ---
@@ -460,8 +503,8 @@ margin: 7px 11px;         // Should use standard spacing scale
   }
   
   &.active {
-    background-color: var(--modus-blue-light, #e3f2fd);  // CSS variable
-    color: var(--modus-blue, #1976d2);  // Icon color via CSS
+    background-color: var(--modus-wc-color-blue-pale, #dcedf9);  // CSS variable
+    color: var(--modus-wc-color-blue-light, #217cbb);  // Icon color via CSS
   }
 }
 ```
@@ -481,10 +524,10 @@ margin: 7px 11px;         // Should use standard spacing scale
 **After (Correct):**
 ```scss
 .card {
-  background: var(--modus-white, white);  // CSS variable
-  border-radius: 0.5rem;                  // Rem value (8px)
-  padding: 1rem;                          // Rem value (16px)
-  margin-bottom: 1.5rem;                  // Rem value (24px)
+  background: var(--modus-wc-color-white, white);  // CSS variable
+  border-radius: 0.5rem;                            // Rem value (8px)
+  padding: 1rem;                                    // Rem value (16px)
+  margin-bottom: 1.5rem;                            // Rem value (24px)
 }
 ```
 
@@ -495,8 +538,8 @@ margin: 7px 11px;         // Should use standard spacing scale
 When updating existing code to follow these guidelines:
 
 1. **Find & Replace Patterns:**
-   - `background: white` → `background: var(--modus-white, white)`
-   - `color: #0063a3` → `color: var(--modus-primary, #0063a3)`
+   - `background: white` → `background: var(--modus-wc-color-white, white)`
+   - `color: #0063a3` → `color: var(--modus-wc-color-primary, #0063a3)`
    - `height: 40px` → `height: 2.5rem`
    - `border-radius: 8px` → `border-radius: 0.5rem`
 

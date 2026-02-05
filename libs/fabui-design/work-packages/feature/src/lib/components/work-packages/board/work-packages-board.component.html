@@ -1,0 +1,87 @@
+<div class="board-container" cdkDropListGroup>
+  <!-- Unassigned Column -->
+  @if (unassignedPackages().length > 0) {
+    <div class="board-column unassigned-column">
+      <div class="column-header">
+        <div class="column-header-left">
+          <h3>Unassigned</h3>
+          <span class="package-count">{{ unassignedPackages().length }}</span>
+        </div>
+        <button 
+          class="auto-assign-btn"
+          (click)="onAutoAssignAll()"
+          title="Auto-assign all unassigned packages based on their workshop tags">
+          <i class="modus-icons notranslate" aria-hidden="true">auto_fix</i>
+          Auto-Assign
+        </button>
+      </div>
+      <div
+        class="column-content"
+        cdkDropList
+        [cdkDropListData]="unassignedPackages()"
+        (cdkDropListDropped)="onDropUnassigned($event)"
+      >
+        @for (wp of unassignedPackages(); track trackByPackage($index, wp)) {
+          <fabui-work-package-card
+            cdkDrag
+            [cdkDragData]="wp"
+            [workPackage]="wp"
+            [project]="getProject(wp.projectId)"
+            [isSelected]="isSelected(wp.id)"
+            [showCheckbox]="false"
+            [instanceIndex]="0"
+            [totalInstances]="1"
+            [isSiblingHighlighted]="isSiblingHighlighted(wp.id)"
+            [isInUnassignedColumn]="true"
+            [canMerge]="canMergeWP(wp)"
+            (cardClick)="onCardClick(wp, $event)"
+            (statusChange)="onStatusChange(wp, $event)"
+            (highlightSiblings)="onHighlightSiblings($event)"
+            (splitRequested)="onSplitRequested($event)"
+            (mergeRequested)="onMergeRequested($event)"
+          />
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Workshop Columns -->
+  @for (column of columns(); track trackByWorkshop($index, column)) {
+    <div class="board-column">
+      <div class="column-header">
+        <h3>{{ column.workshop.name }}</h3>
+        <span class="package-count">{{ column.workPackages.length }}</span>
+      </div>
+      <div
+        class="column-content"
+        cdkDropList
+        [cdkDropListData]="column.workPackages"
+        (cdkDropListDropped)="onDrop($event, column.workshop.slug)"
+      >
+        @for (wp of column.workPackages; track trackByPackage($index, wp)) {
+          <fabui-work-package-card
+            cdkDrag
+            [cdkDragData]="wp"
+            [workPackage]="wp"
+            [project]="getProject(wp.projectId)"
+            [isSelected]="isSelected(wp.id)"
+            [showCheckbox]="false"
+            [instanceIndex]="getInstanceIndex(wp, column.workshop.slug)"
+            [totalInstances]="getTotalInstances(wp.id)"
+            [isSiblingHighlighted]="isSiblingHighlighted(wp.id)"
+            (cardClick)="onCardClick(wp, $event)"
+            (statusChange)="onStatusChange(wp, $event)"
+            (highlightSiblings)="onHighlightSiblings($event)"
+          />
+        }
+
+        @if (column.workPackages.length === 0) {
+          <div class="empty-column">
+            <p>No work packages</p>
+            <span>Drag packages here to assign to {{ column.workshop.name }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

@@ -9,7 +9,7 @@
           size="md"
           ariaLabel="Grid view"
           (buttonClick)="onViewModeChange('grid')">
-          <i class="modus-icons">view_grid</i>
+          <modus-wc-icon name="view_grid" decorative></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
           [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
@@ -17,7 +17,7 @@
           size="md"
           ariaLabel="Compact list view"
           (buttonClick)="onViewModeChange('list')">
-          <i class="modus-icons">view_list</i>
+          <modus-wc-icon name="view_list" decorative></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
           [variant]="viewMode() === 'table' ? 'fill' : 'outlined'"
@@ -25,14 +25,14 @@
           size="md"
           ariaLabel="Table view"
           (buttonClick)="onViewModeChange('table')">
-          <i class="modus-icons">table_chart</i>
+          <modus-wc-icon name="table" decorative></modus-wc-icon>
         </modus-wc-button>
       </div>
     }
 
     <!-- Quick Search Input -->
     <div class="search-input-wrapper">
-      <i class="modus-icons search-icon">search</i>
+      <modus-wc-icon name="search" decorative class="search-icon"></modus-wc-icon>
       <modus-wc-text-input
         placeholder="Search projects..."
         [value]="searchTerm()"

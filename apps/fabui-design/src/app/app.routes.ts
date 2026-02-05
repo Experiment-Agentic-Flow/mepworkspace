@@ -99,6 +99,24 @@ export const appRoutes: Route[] = [
     },
   },
   {
+    path: 'work-packages',
+    loadComponent: () =>
+      import('@hcworkspace/fabui-design/work-packages/feature').then(
+        (m) => m.WorkPackagesPageComponent
+      ),
+    canActivate: [canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
     path: 'projects',
     loadComponent: () =>
       import('@hcworkspace/fabui-design/projects/feature').then(

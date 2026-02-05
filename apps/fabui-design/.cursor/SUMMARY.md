@@ -9,7 +9,7 @@ Successfully moved all FAB UI development rules from the workspace root to the F
 ## 📁 New Structure
 
 ```
-apps/fabui/
+apps/fabui-design/
 ├── .cursor/
 │   ├── rules/                      # ✅ 15 rule files (320KB, ~11,000 lines)
 │   │   ├── README.md               # Comprehensive development guide
@@ -204,7 +204,7 @@ cat .cursor/rules/fabui-architecture.mdc
 
 **Date:** November 11, 2025  
 **Status:** ✅ Complete  
-**Location:** `apps/fabui/.cursor/`  
+**Location:** `apps/fabui-design/.cursor/`  
 **Impact:** FAB UI only (other apps unaffected)
 
 ---
@@ -223,14 +223,14 @@ cat .cursor/rules/fabui-architecture.mdc
 
 ### ⭐ Critical Rules for FAB UI
 
-1. **[FAB UI Architecture](./rules/fabui-architecture.mdc)** - Code goes in `libs/fabui-design/sandbox/`
+1. **[FAB UI Architecture](./rules/fabui-architecture.mdc)** - Code goes in `libs/fabui-design/<domain>/`
 2. **[NgRx State Management](./rules/ngrx-state-management.mdc)** - Always use Facade
 3. **[Modus 2.0 Components](./rules/modus-2.0-components.mdc)** - Use `ModusWc*` components
 4. **[FAB UI Modern Patterns](./rules/fabui-modern-patterns.mdc)** - Real-world examples
 
 ### 🚫 Never Do
 
-- ❌ Put feature code in `apps/fabui/src/app/`
+- ❌ Put feature code in `apps/fabui-design/src/app/`
 - ❌ Inject Store directly (use Facade)
 - ❌ Use `*ngIf`, `*ngFor` (use `@if`, `@for`)
 - ❌ Use Modus 1.0 (FAB UI uses Modus 2.0)
@@ -239,7 +239,7 @@ cat .cursor/rules/fabui-architecture.mdc
 
 ### ✅ Always Do
 
-- ✅ Put code in `libs/fabui-design/sandbox/`
+- ✅ Put code in `libs/fabui-design/<domain>/`
 - ✅ Use NgRx Facade pattern
 - ✅ Use modern control flow
 - ✅ Use Modus 2.0 (`ModusWc*`)

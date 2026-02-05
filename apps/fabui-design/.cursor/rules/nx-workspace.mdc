@@ -327,7 +327,7 @@ npx nx format:check
 
 ### Format Specific Files
 ```bash
-npx nx format:write --files=apps/fabui/src/app/app.component.ts
+npx nx format:write --files=apps/fabui-design/src/app/app.component.ts
 ```
 
 ## Migrations

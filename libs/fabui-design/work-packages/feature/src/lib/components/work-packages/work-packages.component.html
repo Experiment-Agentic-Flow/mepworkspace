@@ -1,0 +1,114 @@
+<!-- Toolbar Panel (right side - filters) -->
+<fabui-work-packages-toolbar-panel
+  #toolbarPanel
+  [currentFilter]="filter()"
+  [activeFilterCount]="activeFilterCount()"
+  (opened)="onToolbarPanelOpened()"
+  (closed)="onToolbarPanelClosed()"
+  (filterChange)="onFilterChange($event)"
+  (resizeChanged)="onToolbarPanelResizeChanged($event)"
+/>
+
+<div class="page-container" 
+     [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()" 
+     [style.margin-right.px]="isMobileViewport() ? 0 : (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth)">
+  <!-- Fixed Header Container -->
+  <div class="fixed-header-container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div>
+          <h1>Work Packages</h1>
+          <p class="subtitle">Manage and prioritize fabrication work packages</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <fabui-work-packages-filter-bar
+      [viewMode]="viewMode()"
+      [searchTerm]="searchTerm()"
+      [selectedCount]="selectedCount()"
+      [selectedDraftCount]="selectedDraftCount()"
+      [selectedReleasableCount]="selectedReleasableCount()"
+      [selectedReleasedCount]="selectedReleasedCount()"
+      [currentCount]="workPackages().length"
+      [totalCount]="totalCount()"
+      (viewModeChange)="onViewModeChange($event)"
+      (searchChange)="onSearchChange($event)"
+      (releaseToShop)="onReleaseToShop()"
+      (unreleaseFromShop)="onUnreleaseFromShop()"
+      (putOnHold)="onPutOnHold()"
+      (clearSelection)="clearSelection()"
+    />
+  </div>
+  <!-- End Fixed Header Container -->
+
+  <!-- Scrollable Content Area -->
+  <div class="scrollable-content">
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <!-- Empty State (only when not loading and no data) -->
+      @if (!isLoading() && workPackages().length === 0) {
+        <div class="empty-state">
+          <i class="modus-icons notranslate" aria-hidden="true">inbox</i>
+          <h3>No work packages found</h3>
+          <p>Try adjusting your filters or create a new work package.</p>
+          @if (filter() | json) {
+            <modus-wc-button 
+              variant="borderless" 
+              (buttonClick)="clearFilters()"
+            >
+              Clear Filters
+            </modus-wc-button>
+          }
+        </div>
+      } @else {
+        <!-- Table View (with built-in skeleton loading) -->
+        @if (viewMode() === 'table') {
+          <fabui-work-packages-modus-table
+            [workPackages]="workPackages()"
+            [projects]="projects()"
+            [workshops]="workshops()"
+            [selectedIds]="selectedIds()"
+            [totalCount]="totalCount()"
+            [loading]="isLoading()"
+            [loadingMore]="isLoadingMore()"
+            (selectionChange)="onSelectionChange($event)"
+            (statusChange)="onStatusChange($event)"
+            (priorityChange)="onPriorityChange($event)"
+            (workshopChange)="onWorkshopChange($event)"
+            (loadMore)="onLoadMore()"
+          />
+        }
+
+        <!-- Board View (only shows released to shop packages) -->
+        @if (viewMode() === 'board') {
+          <fabui-work-packages-board
+            [workPackages]="boardWorkPackages()"
+            [projects]="projects()"
+            [workshops]="workshops()"
+            [selectedIds]="selectedIds()"
+            (selectionChange)="onSelectionChange($event)"
+            (statusChange)="onStatusChange($event)"
+            (priorityChange)="onPriorityChange($event)"
+            (workshopChange)="onWorkshopChange($event)"
+            (autoAssignAll)="onAutoAssignAll()"
+            (splitPackage)="onSplitPackage($event)"
+            (mergePackages)="onMergePackages($event)"
+          />
+        }
+      }
+    </div>
+  </div>
+  <!-- End Scrollable Content -->
+</div>
+
+<!-- Release to Shop Modal -->
+@if (showReleaseModal()) {
+  <fabui-release-to-shop-modal
+    [workPackages]="releaseModalPackages()"
+    (confirm)="onConfirmRelease($event)"
+    (cancel)="onCancelRelease()"
+  />
+}

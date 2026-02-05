@@ -130,11 +130,11 @@ export class YourComponentComponent implements OnInit {
 ## 🎨 Component SCSS Template
 
 ```scss
-// Import shared styles
-@import './styles/page-header';
+// Import Trimble theme for access to variables and mixins
+@import 'trimbleThemes/theme.scss';
 
 .page-container {
-  background-color: #f9fafb;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
   padding: 0 2rem 3rem 2rem;  // CRITICAL: 0 top padding
   min-height: 100vh;
   box-sizing: border-box;
@@ -244,7 +244,7 @@ Add to `apps/fabui-design/src/app/app.routes.ts`:
 {
   path: 'your-route',
   loadComponent: () =>
-    import('@hcworkspace/fabui-design/sandbox/feature').then(
+    import('@hcworkspace/fabui-design/<domain>/feature').then(
       (m) => m.YourComponentComponent
     ),
   canActivate: [canActivateWithValidAuthentication],
@@ -272,7 +272,7 @@ import { Component, OnInit, signal, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { DataAccessFacade } from '@hcworkspace/fabui-design/sandbox/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({
   selector: 'fabui-your-component',
@@ -369,16 +369,16 @@ Generate a new component and open it for editing:
 ```bash
 # Generate component
 npx nx g @nx/angular:component your-component \
-  --project=fabui-sandbox-feature \
-  --path=libs/fabui-design/sandbox/feature/src/lib/components \
+  --project=fabui-design-<domain>-feature \
+  --path=libs/fabui-design/<domain>/feature/src/lib/components \
   --standalone=true \
   --changeDetection=OnPush \
   --style=scss
 
 # Open files for editing
-code libs/fabui-design/sandbox/feature/src/lib/components/your-component/your-component.component.ts
-code libs/fabui-design/sandbox/feature/src/lib/components/your-component/your-component.component.html
-code libs/fabui-design/sandbox/feature/src/lib/components/your-component/your-component.component.scss
+code libs/fabui-design/<domain>/feature/src/lib/components/your-component/your-component.component.ts
+code libs/fabui-design/<domain>/feature/src/lib/components/your-component/your-component.component.html
+code libs/fabui-design/<domain>/feature/src/lib/components/your-component/your-component.component.scss
 code libs/shared/feature-flags/model/src/lib/models/feature-flags.model.ts
 ```
 

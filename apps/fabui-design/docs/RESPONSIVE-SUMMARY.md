@@ -156,7 +156,7 @@ Desktop:  250px (icons + labels) [Default expanded]
 ### Core Components
 
 ```
-apps/fabui/src/app/layout/
+apps/fabui-design/src/app/layout/
 ├── fabui-layout.component.ts      ← Responsive logic & state
 ├── fabui-layout.component.html    ← Navigation structure
 └── fabui-layout.component.scss    ← Breakpoint styles
@@ -304,9 +304,9 @@ onHamburgerClick(): void {
 - [Forms & Modals](./modal-form-alignment-guide.md)
 
 ### Code
-- Layout Component: `apps/fabui/src/app/layout/fabui-layout.component.ts`
-- Layout Styles: `apps/fabui/src/app/layout/fabui-layout.component.scss`
-- Global Variables: `apps/fabui/src/styles/variables.scss`
+- Layout Component: `apps/fabui-design/src/app/layout/fabui-layout.component.ts`
+- Layout Styles: `apps/fabui-design/src/app/layout/fabui-layout.component.scss`
+- Global Variables: `apps/fabui-design/src/styles/variables.scss`
 
 ### Testing
 - Chrome DevTools: `F12` → Device Toolbar: `Ctrl+Shift+M`

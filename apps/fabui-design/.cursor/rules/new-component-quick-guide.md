@@ -35,9 +35,10 @@ Corsa_YourArea_YourFeature: true,  // Enabled for dev
 ### 2️⃣ Generate Component (1 min)
 
 ```bash
+# Replace <domain> with your feature domain (e.g., projects, settings, shared)
 npx nx g @nx/angular:component your-component \
-  --project=fabui-sandbox-feature \
-  --path=libs/fabui-design/sandbox/feature/src/lib/components \
+  --project=fabui-design-<domain>-feature \
+  --path=libs/fabui-design/<domain>/feature/src/lib/components \
   --standalone=true \
   --changeDetection=OnPush \
   --style=scss
@@ -104,7 +105,7 @@ Quick sanity check before you commit:
 - [ ] Component has `showFeature` signal
 - [ ] Template wrapped with `@if (showFeature())`
 - [ ] Template has `@else` fallback
-- [ ] No linter errors (`npx nx lint fabui-sandbox-feature`)
+- [ ] No linter errors (`npx nx lint fabui-design-<domain>-feature`)
 
 ---
 
@@ -187,8 +188,8 @@ Corsa_Planner_Timeline: true,  // Timeline visible during development
 ### 2. Component Generation
 ```bash
 npx nx g @nx/angular:component planner-timeline \
-  --project=fabui-sandbox-feature \
-  --path=libs/fabui-design/sandbox/feature/src/lib/components/planner \
+  --project=fabui-design-shared-feature \
+  --path=libs/fabui-design/shared/feature/src/lib/components/planner \
   --standalone=true
 ```
 

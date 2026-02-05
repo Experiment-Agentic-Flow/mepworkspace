@@ -15,8 +15,8 @@ alwaysApply: true
 
 Before starting any component development:
 
-- [ ] Theme service is available (`ThemeService` in `apps/fabui/src/app/services/theme.service.ts`)
-- [ ] Modus WC CSS variables are available (defined in `apps/fabui/src/styles.scss`)
+- [ ] Theme service is available (`ThemeService` in `apps/fabui-design/src/app/services/theme.service.ts`)
+- [ ] Modus WC CSS variables are available (defined in `apps/fabui-design/src/styles.scss`)
 - [ ] System preference detection is automatic (handled by `main.ts`)
 - [ ] Theme changes are reactive (no manual refresh needed)
 
@@ -59,7 +59,7 @@ Before starting any component development:
 
 ### 3. **Shadow Variables**
 
-**ALWAYS use theme-aware shadow variables** (defined in `apps/fabui/src/styles.scss`):
+**ALWAYS use theme-aware shadow variables** (defined in `apps/fabui-design/src/styles.scss`):
 
 ```scss
 // Available shadow variables
@@ -354,12 +354,12 @@ When updating existing components:
 
 ## 📖 Additional Resources
 
-- **Theme Service**: `apps/fabui/src/app/services/theme.service.ts`
-- **DevExtreme Theme Service**: `apps/fabui/src/app/services/devextreme-theme.service.ts`
-- **Global Styles**: `apps/fabui/src/styles.scss`
+- **Theme Service**: `apps/fabui-design/src/app/services/theme.service.ts`
+- **DevExtreme Theme Service**: `apps/fabui-design/src/app/services/devextreme-theme.service.ts`
+- **Global Styles**: `apps/fabui-design/src/styles.scss`
 - **Reference Components**: 
   - `libs/fabui-design/project/feature/src/lib/components/projects/projects.component.scss`
-  - `libs/fabui-design/sandbox/feature/src/lib/components/settings/settings.component.scss`
+  - `libs/fabui-design/settings/feature/src/lib/settings.component.scss`
 
 ## 🎯 Summary
 

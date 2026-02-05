@@ -62,12 +62,12 @@ Use this pattern for:
 Add these styles to your component's `.scss` file:
 
 ```scss
-// Import standardized page header styles
-@import './styles/page-header';
+// Import Trimble theme for access to variables and mixins
+@import 'trimbleThemes/theme.scss';
 
 // Page Container - Fixed header layout
 .page-container {
-  background-color: #f9fafb;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
   padding: 0;
   min-height: 100vh;
   position: relative;
@@ -86,13 +86,13 @@ Add these styles to your component's `.scss` file:
     h1 {
       font-size: 1.5rem;
       font-weight: 600;
-      color: var(--modus-primary, #252a2e);
+      color: var(--modus-wc-color-base-content, #252a2e);
       margin: 0 0 0.25rem 0;
     }
     
     .subtitle {
       font-size: 0.875rem;
-      color: var(--modus-gray-7, #6a6e79);
+      color: var(--modus-wc-color-gray-7, #585c65);
       margin: 0;
     }
     
@@ -170,15 +170,15 @@ Add these styles to your component's `.scss` file:
 ## Design Specifications
 
 ### Desktop (>768px)
-- **Title:** 1.5rem, 600 weight, `--modus-primary` color
-- **Subtitle:** 0.875rem, `--modus-gray-7` color
+- **Title:** 1.5rem, 600 weight, `--modus-wc-color-primary` color
+- **Subtitle:** 0.875rem, `--modus-wc-color-gray-7` color
 - **Button:** Full text with icon
 - **Layout:** Flexbox row, space-between
 - **Gap:** 1rem between title/button sections
 
 ### Mobile (≤768px)
-- **Title:** 1.125rem, 600 weight, `--modus-primary` color
-- **Subtitle:** 0.75rem, `--modus-gray-7` color (remains visible)
+- **Title:** 1.125rem, 600 weight, `--modus-wc-color-primary` color
+- **Subtitle:** 0.75rem, `--modus-wc-color-gray-7` color (remains visible)
 - **Button:** Icon only, text hidden
 - **Layout:** Flexbox row (inline), button pushed to right
 - **Gap:** 0.75rem between elements

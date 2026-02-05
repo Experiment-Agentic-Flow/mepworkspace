@@ -62,6 +62,34 @@
             (clearRange)="onSectionClearRange(section.id)"
             (validationChanged)="onRangeValidationChange(section.id, $event.isValid, $event.error)">
           </fabui-filter-range-section>
+        } @else if (section.sectionType === 'date') {
+          <!-- Date Section -->
+          <fabui-filter-date-section
+            [title]="section.title"
+            [dateFrom]="section.dateFrom ?? null"
+            [dateTo]="section.dateTo ?? null"
+            [dateFormat]="section.dateFormat"
+            [dateFromLabel]="section.dateFromLabel ?? 'From'"
+            [dateToLabel]="section.dateToLabel ?? 'To'"
+            [expanded]="section.expanded ?? false"
+            (dateChanged)="onSectionDateChange(section.id, $event.dateFrom, $event.dateTo)"
+            (clearDate)="onSectionClearDate(section.id)"
+            (validationChanged)="onRangeValidationChange(section.id, $event.isValid, $event.error)">
+          </fabui-filter-date-section>
+        } @else if (section.sectionType === 'chips') {
+          <!-- Chips Section -->
+          <fabui-filter-chips-section
+            [title]="section.title"
+            [options]="section.options"
+            [selectedValues]="section.selectedValues"
+            [showSearch]="section.showSearch ?? (section.options.length > 8)"
+            [expanded]="section.expanded ?? true"
+            [mode]="section.chipsMode ?? 'multi'"
+            [allowDeselect]="section.chipsAllowDeselect ?? true"
+            (selectionChanged)="onSectionFilterChange(section.id, $event.value, $event.selected)"
+            (selectAll)="onSectionSelectAll(section.id, true)"
+            (deselectAll)="onSectionSelectAll(section.id, false)">
+          </fabui-filter-chips-section>
         } @else if (section.options.length > 0) {
           <!-- Checkbox Section (default) -->
           <fabui-filter-section

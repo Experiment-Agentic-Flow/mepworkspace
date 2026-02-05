@@ -20,7 +20,7 @@ Every page should use a consistent container pattern:
 
 ```scss
 .page-container {
-  background-color: #f9fafb;        // Light gray background
+  background-color: var(--modus-wc-color-base-page, #f9fafb); // Light gray background
   padding: 1.5rem 2rem 3rem 2rem;   // 1.5rem top, 2rem sides, 3rem bottom
   min-height: 100vh;                // Full viewport height
   box-sizing: border-box;
@@ -86,7 +86,7 @@ Every page should use a consistent container pattern:
 |----------|-------|-----------|
 | Font Size | `1.5rem` (24px) | - |
 | Font Weight | `600` (Semi-bold) | - |
-| Color | Primary text | `var(--modus-primary, #252a2e)` |
+| Color | Primary text | `var(--modus-wc-color-base-content, #252a2e)` |
 | Line Height | Default | - |
 | Margin Bottom | `0.25rem` | 4px |
 | Margin Top | `0` | - |
@@ -97,7 +97,7 @@ Every page should use a consistent container pattern:
 |----------|-------|-----------|
 | Font Size | `0.875rem` (14px) | - |
 | Font Weight | `400` (Regular) | - |
-| Color | Secondary gray | `var(--modus-gray-7, #6a6e79)` |
+| Color | Secondary gray | `var(--modus-wc-color-gray-7, #585c65)` |
 | Line Height | Default | - |
 | Margin | `0` | - |
 
@@ -162,9 +162,9 @@ On mobile devices (≤768px width):
 
 | Usage | Token | Hex Value | When to Use |
 |-------|-------|-----------|-------------|
-| Primary Text | `--modus-primary` | `#252a2e` | Headers, important text |
-| Secondary Text | `--modus-gray-7` | `#6a6e79` | Subtitles, descriptions |
-| Tertiary Text | `--modus-gray-6` | `#90939e` | Metadata, timestamps |
+| Primary Text | `--modus-wc-color-primary` | `#252a2e` | Headers, important text |
+| Secondary Text | `--modus-wc-color-gray-7` | `#585c65` | Subtitles, descriptions |
+| Tertiary Text | `--modus-wc-color-gray-6` | `#90939e` | Metadata, timestamps |
 
 ### Brand Colors
 
@@ -237,7 +237,7 @@ When creating a new page, ensure:
 - [ ] Desktop padding is `1.5rem 2rem 3rem 2rem`
 - [ ] Mobile padding is `1rem` (with 3rem bottom)
 - [ ] Page header includes title (1.5rem, 600 weight)
-- [ ] Subtitle uses `--modus-gray-7` color
+- [ ] Subtitle uses `--modus-wc-color-gray-7` color
 - [ ] Header has 1.5rem bottom margin
 - [ ] Action buttons are in `.header-actions` div
 - [ ] Responsive styles handle mobile layout
@@ -252,22 +252,22 @@ When creating a new page, ensure:
 
 The following pages demonstrate correct implementation:
 
-1. **Dashboard** (`apps/fabui/src/app/dashboard`)
+1. **Dashboard** (`apps/fabui-design/src/app/dashboard`)
    - Clean page container
    - Proper header structure
    - Responsive layout
 
-2. **Projects** (`apps/fabui/src/app/projects`)
+2. **Projects** (`apps/fabui-design/src/app/projects`)
    - Title and subtitle pattern
    - Action buttons in header
    - Card-based content layout
 
-3. **Planner** (`apps/fabui/src/app/planner`)
+3. **Planner** (`apps/fabui-design/src/app/planner`)
    - Complex content with consistent spacing
    - Proper use of color palette
    - Mobile-responsive design
 
-4. **Workshop Settings** (`apps/fabui/src/app/workshop-settings`)
+4. **Workshop Settings** (`apps/fabui-design/src/app/workshop-settings`)
    - Settings page pattern
    - Form layouts with proper spacing
    - Consistent header implementation
@@ -310,7 +310,7 @@ h1 {
 
 // Correct: Using design tokens
 .title {
-  color: var(--modus-primary, #252a2e);  // ✅ Fallback included
+  color: var(--modus-wc-color-base-content, #252a2e);  // ✅ Fallback included
 }
 ```
 
@@ -359,7 +359,7 @@ h1 {
 ```scss
 // Component SCSS
 .page-container {
-  background-color: #f9fafb;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
   padding: 1.5rem 2rem 3rem 2rem;
   min-height: 100vh;
   box-sizing: border-box;
@@ -378,13 +378,13 @@ h1 {
     h1 {
       font-size: 1.5rem;
       font-weight: 600;
-      color: var(--modus-primary, #252a2e);
+      color: var(--modus-wc-color-base-content, #252a2e);
       margin: 0 0 0.25rem 0;
     }
     
     .subtitle {
       font-size: 0.875rem;
-      color: var(--modus-gray-7, #6a6e79);
+      color: var(--modus-wc-color-gray-7, #585c65);
       margin: 0;
     }
     

@@ -12,7 +12,7 @@ The FAB UI development rules have been **moved from the workspace root to the FA
 
 ### After
 ```
-apps/fabui/.cursor/rules/         # ✅ FAB UI-specific only
+apps/fabui-design/.cursor/rules/         # ✅ FAB UI-specific only
 └── [FAB UI rule files]
 ```
 
@@ -20,7 +20,7 @@ apps/fabui/.cursor/rules/         # ✅ FAB UI-specific only
 
 ## ✅ What Was Moved
 
-The following rule files are now located in `apps/fabui/.cursor/rules/`:
+The following rule files are now located in `apps/fabui-design/.cursor/rules/`:
 
 ### Core FAB UI Rules
 - ✅ `fabui-architecture.mdc` - FAB UI code organization
@@ -68,13 +68,13 @@ Or simply:
 @rules
 ```
 
-This will now reference the **FAB UI-specific rules** in `apps/fabui/.cursor/rules/`.
+This will now reference the **FAB UI-specific rules** in `apps/fabui-design/.cursor/rules/`.
 
 ### Reading Documentation
 
 ```bash
 # Navigate to FAB UI rules
-cd apps/fabui/.cursor/rules
+cd apps/fabui-design/.cursor/rules
 
 # Read the main README
 cat README.md
@@ -98,7 +98,7 @@ Comprehensive FAB UI development guide with:
 - Code examples
 
 ### 2. `.cursorrules`
-Quick reference file in `apps/fabui/.cursorrules` with:
+Quick reference file in `apps/fabui-design/.cursorrules` with:
 - Critical FAB UI rules
 - Feature development checklist
 - Common mistakes
@@ -112,7 +112,7 @@ Quick reference file in `apps/fabui/.cursorrules` with:
 
 1. **Read the main README:**
    ```bash
-   cat apps/fabui/.cursor/rules/README.md
+   cat apps/fabui-design/.cursor/rules/README.md
    ```
 
 2. **Follow the Quick Start Checklist:**
@@ -132,7 +132,7 @@ Quick reference file in `apps/fabui/.cursorrules` with:
 ### For Existing Developers
 
 1. **Familiarize with new location:**
-   - Rules are in `apps/fabui/.cursor/rules/`
+   - Rules are in `apps/fabui-design/.cursor/rules/`
    - Use `@rules` to reference them
    - No changes to actual patterns/standards
 
@@ -151,7 +151,7 @@ Quick reference file in `apps/fabui/.cursorrules` with:
 
 | Date | Action |
 |------|--------|
-| **November 11, 2025** | Rules moved to `apps/fabui/.cursor/rules/` |
+| **November 11, 2025** | Rules moved to `apps/fabui-design/.cursor/rules/` |
 | **Going Forward** | Use FAB UI-specific rules when working in FAB UI |
 
 ---
@@ -177,7 +177,7 @@ Quick reference file in `apps/fabui/.cursorrules` with:
 
 ## 📞 Questions?
 
-- Check `apps/fabui/.cursor/rules/README.md`
+- Check `apps/fabui-design/.cursor/rules/README.md`
 - Review `.cursorrules` for quick reference
 - Ask the development team
 - Consult official docs
@@ -190,22 +190,22 @@ To verify the migration was successful:
 
 ```bash
 # Check rules exist
-ls -la apps/fabui/.cursor/rules/
+ls -la apps/fabui-design/.cursor/rules/
 
 # Count rule files (should be 15)
-ls apps/fabui/.cursor/rules/*.mdc | wc -l
+ls apps/fabui-design/.cursor/rules/*.mdc | wc -l
 
 # Check .cursorrules exists
-cat apps/fabui/.cursorrules
+cat apps/fabui-design/.cursorrules
 
 # Read main README
-cat apps/fabui/.cursor/rules/README.md
+cat apps/fabui-design/.cursor/rules/README.md
 ```
 
 Expected output:
 - ✅ 15 `.mdc` rule files
 - ✅ 1 `README.md`
-- ✅ `.cursorrules` in `apps/fabui/`
+- ✅ `.cursorrules` in `apps/fabui-design/`
 
 ---
 

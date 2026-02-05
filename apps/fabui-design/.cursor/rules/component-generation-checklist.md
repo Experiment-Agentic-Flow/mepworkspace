@@ -25,9 +25,10 @@ This checklist ensures all new components in fabui-design (Corsa) follow establi
 ### Step 1: Generate Component with Nx
 ```bash
 # Use Nx generator to create the component
+# Replace <domain> with your feature domain (e.g., projects, settings, shared)
 npx nx g @nx/angular:component <component-name> \
-  --project=fabui-sandbox-feature \
-  --path=libs/fabui-design/sandbox/feature/src/lib/components \
+  --project=fabui-design-<domain>-feature \
+  --path=libs/fabui-design/<domain>/feature/src/lib/components \
   --standalone=true \
   --changeDetection=OnPush \
   --style=scss
@@ -156,11 +157,11 @@ export class <ComponentName>Component implements OnInit {
 **File:** `<component-name>.component.scss`
 
 ```scss
-// Import shared page header styles (if this is a page-level component)
-@import './styles/page-header';
+// Import Trimble theme for access to variables and mixins
+@import 'trimbleThemes/theme.scss';
 
 .page-container {
-  background-color: #f9fafb;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
   padding: 0 2rem 3rem 2rem;  // 0 top padding
   min-height: 100vh;
   box-sizing: border-box;
@@ -204,7 +205,7 @@ export class <ComponentName>Component implements OnInit {
 - [ ] Fallback UI is user-friendly and informative
 
 ### Code Quality
-- [ ] No linter errors (`npx nx lint fabui-sandbox-feature`)
+- [ ] No linter errors (`npx nx lint fabui-design-<domain>-feature`)
 - [ ] TypeScript compiles without errors
 - [ ] Follows NgRx facade pattern (if using state management)
 - [ ] Uses Angular signals for reactive state
@@ -220,7 +221,7 @@ If the component is a routable page, add to `apps/fabui-design/src/app/app.route
 {
   path: '<route-path>',
   loadComponent: () =>
-    import('@hcworkspace/fabui-design/sandbox/feature').then(
+    import('@hcworkspace/fabui-design/<domain>/feature').then(
       (m) => m.<ComponentName>Component
     ),
   canActivate: [canActivateWithValidAuthentication],

@@ -3,7 +3,7 @@
 ## 1. Logo Integration
 
 ### Change Implemented
-- Created the image assets directory: `apps/fabui/src/assets/images/`
+- Created the image assets directory: `apps/fabui-design/src/assets/images/`
 - Copied the Trimble Estimation MEP logo from HCUI to FABUI: `trimble-estimation-mep-logo.svg`
 - Modified the SVG logo to display "Application Name" text with larger font size (20px)
 - Increased the SVG viewBox width to accommodate the larger text
@@ -27,7 +27,7 @@ We identified and fixed issues with the Transloco localization configuration in 
 2. Error module localization files were missing, causing missing translations on error pages.
 
 ### Root Cause
-1. The `project.json` had an incorrect asset configuration that was attempting to load translation files from `libs/shared/application/navigation/feature/src/lib/i18n`, but this directory doesn't exist. Meanwhile, the correct translation files were already available in `apps/fabui/src/assets/i18n/`.
+1. The `project.json` had an incorrect asset configuration that was attempting to load translation files from `libs/shared/application/navigation/feature/src/lib/i18n`, but this directory doesn't exist. Meanwhile, the correct translation files were already available in `apps/fabui-design/src/assets/i18n/`.
 2. The Error module's translation files in `libs/shared/application/error/feature/src/lib/assets/i18n` weren't included in the build assets configuration.
 
 ### Fix Applied
@@ -61,7 +61,7 @@ The FABUI application was using the SharedApplicationNavigationFeatureModule whi
 
 ### Fix Applied
 1. Created a NavigationStateService implementation in FABUI that implements the required StateService interface:
-   - Created `apps/fabui/src/app/module-services/navigation-state.service.ts`
+   - Created `apps/fabui-design/src/app/module-services/navigation-state.service.ts`
    - Implemented all required properties and methods from the StateService interface
 
 2. Updated app.module.ts to include the provider:
@@ -116,11 +116,11 @@ Our implementation provides basic menu items in both menuTop and menuBottom sect
 ### Current Transloco Configuration
 
 1. **File Structure**
-   - Translation files are stored in: `apps/fabui/src/assets/i18n/`
+   - Translation files are stored in: `apps/fabui-design/src/assets/i18n/`
    - Available files: `en-US.json`, `en.json`
 
 2. **Loader Implementation**
-   - TranslocoHttpLoader is defined in: `apps/fabui/src/app/transloco.loader.ts`
+   - TranslocoHttpLoader is defined in: `apps/fabui-design/src/app/transloco.loader.ts`
    - The loader looks for files at: `/assets/i18n/${lang}.json`
 
 3. **Angular Configuration**
@@ -128,7 +128,7 @@ Our implementation provides basic menu items in both menuTop and menuBottom sect
    - Imports TranslocoModule and TranslocoLocaleModule
 
 4. **Asset Configuration**
-   - Translation files are included via: `"apps/fabui/src/assets"` in the project.json
+   - Translation files are included via: `"apps/fabui-design/src/assets"` in the project.json
    - Error module translations added via: `"libs/shared/application/error/feature/src/lib/assets/i18n"` -> `"/assets/i18n/sharedError"`
 
 ### Alignment with HCUI
@@ -278,7 +278,7 @@ The FABUI configuration is now aligned with HCUI's approach:
 
 ### Additional Notes
 
-- If adding new translation files, add them to `apps/fabui/src/assets/i18n/`
+- If adding new translation files, add them to `apps/fabui-design/src/assets/i18n/`
 - The current supported languages are: `en-US`, `en-GB`, `de`, `fr`
 - Browser language detection is handled in `transloco.loader.ts`
 

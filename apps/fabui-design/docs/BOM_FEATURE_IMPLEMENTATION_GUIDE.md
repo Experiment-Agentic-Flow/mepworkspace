@@ -991,7 +991,7 @@ Key styles to implement:
   z-index: 10;
   
   &:hover {
-    background-color: #0063a3;
+    background-color: var(--modus-wc-color-primary, #0063a3);
   }
 }
 
@@ -1001,8 +1001,8 @@ Key styles to implement:
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.5rem;
-  border-bottom: 1px solid #e5e7eb;
-  background-color: #f9fafb;
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
 }
 
 // Toolbar styles
@@ -1010,16 +1010,16 @@ Key styles to implement:
   display: flex;
   gap: 0.75rem;
   padding: 1rem 1.5rem;
-  border-bottom: 1px solid #e5e7eb;
-  background-color: white;
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background-color: var(--modus-wc-color-white, white);
   flex-wrap: wrap;
 }
 
 // Filter panel styles
 .bom-filter-panel {
   padding: 1.5rem;
-  border-bottom: 1px solid #e5e7eb;
-  background-color: #f9fafb;
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
   max-height: 300px;
   overflow-y: auto;
 }
@@ -1045,37 +1045,37 @@ Key styles to implement:
   thead {
     position: sticky;
     top: 0;
-    background-color: #f9fafb;
+    background-color: var(--modus-wc-color-base-page, #f9fafb);
     z-index: 1;
     
     th {
       padding: 0.75rem;
       text-align: left;
       font-weight: 600;
-      color: #374151;
+      color: var(--modus-wc-color-gray-7, #585c65);
       font-size: 0.75rem;
       text-transform: uppercase;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
     }
   }
   
   tbody {
     tr {
-      border-bottom: 1px solid #f3f4f6;
+      border-bottom: 1px solid var(--modus-wc-color-base-200, #f1f1f6);
       transition: background-color 0.15s;
       
       &:hover {
-        background-color: #f9fafb;
+        background-color: var(--modus-wc-color-base-page, #f9fafb);
       }
       
       &.selected {
-        background-color: #dbeafe;
+        background-color: var(--modus-wc-color-blue-0, #dbeafe);
       }
     }
     
     td {
       padding: 0.75rem;
-      color: #1f2937;
+      color: var(--modus-wc-color-base-content, #252a2e);
     }
   }
 }
@@ -1086,8 +1086,8 @@ Key styles to implement:
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.5rem;
-  border-top: 2px solid #0063a3;
-  background-color: #f9fafb;
+  border-top: 2px solid var(--modus-wc-color-primary, #0063a3);
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
 }
 
 // Toggle button styles (when closed)
@@ -1096,7 +1096,7 @@ Key styles to implement:
   top: 50%;
   right: 0;
   transform: translateY(-50%);
-  background-color: #0063a3;
+  background-color: var(--modus-wc-color-primary, #0063a3);
   color: white;
   border: none;
   padding: 1rem 0.5rem;
@@ -1112,8 +1112,8 @@ Key styles to implement:
   right: 0;
   left: 0;
   height: 40px;
-  background-color: #0063a3;
-  color: white;
+  background-color: var(--modus-wc-color-primary, #0063a3);
+  color: var(--modus-wc-color-white, white);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1148,7 +1148,7 @@ export * from './lib/components/bom-panel/bom-panel.component';
 
 ## Step 4: Register NgRx Store in App Module
 
-**`apps/fabui/src/app/app.module.ts`**
+**`apps/fabui-design/src/app/app.module.ts`**
 
 Add imports:
 ```typescript
@@ -1276,7 +1276,7 @@ Add wrapper styles and update container:
 }
 
 .viewer-page-container {
-  background-color: #f9fafb;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
   padding: 0;
   width: 100%;
   height: 100%;

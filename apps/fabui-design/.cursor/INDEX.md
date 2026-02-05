@@ -209,5 +209,5 @@ grep -E "^\s+[a-z_]+" .cursor/rules/modus-icons.mdc
 
 **Last Updated:** November 11, 2025  
 **Total Rules:** 15 files (~320KB, ~11,000 lines)  
-**Location:** `apps/fabui/.cursor/rules/`
+**Location:** `apps/fabui-design/.cursor/rules/`
 

@@ -1,0 +1,152 @@
+<div
+  class="card"
+  [class.selected]="isSelected"
+  [class.sibling-highlighted]="isSiblingHighlighted"
+  [class.completed]="workPackage.status === 'Complete'"
+  [style.--project-color]="project?.color || '#6a6e79'"
+  (click)="onCardClick($event)"
+>
+  <!-- Project Color Accent -->
+  <div class="project-accent"></div>
+
+  <div class="card-content">
+    <!-- Header: Checkbox (optional), Name, Status -->
+    <div class="card-header">
+      @if (showCheckbox) {
+        <modus-wc-checkbox
+          [value]="isSelected"
+          size="sm"
+          aria-label="Select work package"
+          (inputChange)="onCheckboxClick($event)"
+        ></modus-wc-checkbox>
+      }
+      <div class="card-title">
+        <span class="wp-id">{{ workPackage.id }}</span>
+        @if (project) {
+          <span class="project-name">{{ project.name }}</span>
+        }
+      </div>
+      <!-- Status Badge (clickable dropdown) -->
+      <div class="status-container" (click)="onStatusClick($event)">
+        <div
+          class="status-badge"
+          [style.--status-bg]="statusConfig.bgColor"
+          [style.--status-color]="statusConfig.textColor"
+        >
+          <span>{{ statusConfig.label }}</span>
+          <modus-wc-icon name="expand_more" size="xs" decorative class="dropdown-icon"></modus-wc-icon>
+        </div>
+
+        @if (showStatusDropdown()) {
+          <div class="status-dropdown" (click)="$event.stopPropagation()">
+            @for (option of statusOptions; track option.value) {
+              <div
+                class="status-option"
+                [class.selected]="option.value === workPackage.status"
+                (click)="onStatusSelect(option.value, $event)"
+              >
+                <div
+                  class="mini-badge"
+                  [style.--status-bg]="option.bgColor"
+                  [style.--status-color]="option.textColor"
+                >
+                  <span>{{ option.label }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-section">
+      <modus-wc-progress
+        [value]="percentage"
+        [max]="100"
+        aria-label="Work package progress"
+        custom-class="card-progress"
+      ></modus-wc-progress>
+      <span class="progress-text">{{ workPackage.completedItems }}/{{ workPackage.totalItems }}</span>
+    </div>
+
+    <!-- Workshop Tags (indicate which workshop WP should go to) -->
+    @if (displayWorkshopTags.length > 0) {
+      <div class="workshop-tags-row">
+        <modus-wc-icon name="build" size="xs" decorative class="workshop-icon"></modus-wc-icon>
+        @for (tag of displayWorkshopTags; track tag) {
+          <span class="workshop-tag">{{ tag }}</span>
+        }
+        @if (workshopTagsOverflow > 0) {
+          <span class="workshop-tag overflow">+{{ workshopTagsOverflow }}</span>
+        }
+      </div>
+    }
+
+    <!-- Materials & General Tags -->
+    <div class="chips-row">
+      @for (material of displayMaterials; track material) {
+        <span class="material-tag" [attr.data-material]="material.toLowerCase()">{{ material }}</span>
+      }
+      @if (materialsOverflow > 0) {
+        <span class="chip-overflow">+{{ materialsOverflow }}</span>
+      }
+      @for (tag of displayTags; track tag) {
+        <span class="general-tag">{{ tag }}</span>
+      }
+      @if (tagsOverflow > 0) {
+        <span class="chip-overflow">+{{ tagsOverflow }}</span>
+      }
+    </div>
+
+    <!-- Footer: Due Date & Actions -->
+    <div class="card-footer">
+      @if (workPackage.dueDate) {
+        <span class="due-date" [class.past-due]="isPastDue(workPackage.dueDate)">
+          <modus-wc-icon name="calendar_today" size="xs" decorative></modus-wc-icon>
+          {{ formatDate(workPackage.dueDate) }}
+        </span>
+      }
+      
+      <!-- Split/Merge actions for unassigned cards -->
+      @if (isInUnassignedColumn) {
+        <div class="card-actions">
+          @if (canSplit) {
+            <button 
+              class="action-btn split-btn" 
+              (click)="onSplitClick($event)"
+              title="Split this work package into multiple portions">
+              <i class="modus-icons notranslate" aria-hidden="true">call_split</i>
+            </button>
+          }
+          @if (canMerge && isSplitWP) {
+            <button 
+              class="action-btn merge-btn" 
+              (click)="onMergeClick($event)"
+              title="Merge split portions back together">
+              <i class="modus-icons notranslate" aria-hidden="true">merge</i>
+            </button>
+          }
+        </div>
+      }
+    </div>
+    
+    <!-- Split indicator badge -->
+    @if (isSplitWP) {
+      <div class="split-indicator" title="This is a split portion of {{ workPackage.splitFromId }}">
+        <i class="modus-icons notranslate" aria-hidden="true">content_copy</i>
+        <span>Split</span>
+      </div>
+    }
+  </div>
+  
+  <!-- Multi-workshop badge (bottom right) -->
+  @if (isMultiWorkshop) {
+    <button 
+      class="multi-workshop-badge" 
+      (click)="onMultiWorkshopBadgeClick($event)"
+      title="This package appears in {{ totalInstances }} workshops. Click to highlight all.">
+      {{ multiWorkshopBadge }}
+    </button>
+  }
+</div>

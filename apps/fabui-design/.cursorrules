@@ -2,7 +2,7 @@
 
 ## 🎯 Rule Priority
 
-When working in the FAB UI application (`apps/fabui/` or `libs/fabui-design/`), follow these rules IN ORDER:
+When working in the FAB UI application (`apps/fabui-design/` or `libs/fabui-design/`), follow these rules IN ORDER:
 
 1. **[Corsa PRD](.cursor/rules/corsa-prd.mdc)** - Product requirements and business context
 2. **[FAB UI Architecture](.cursor/rules/fabui-architecture.mdc)** ⭐ CRITICAL - Code organization
@@ -102,7 +102,7 @@ When creating a new feature:
 
 | ❌ Don't | ✅ Do |
 |---|---|
-| Put code in `apps/fabui/src/app/` | Put in `libs/fabui-design/sandbox/` |
+| Put code in `apps/fabui-design/src/app/` | Put in `libs/fabui-design/sandbox/` |
 | Inject Store directly | Use DataAccessFacade |
 | Use `*ngIf`, `*ngFor` | Use `@if`, `@for` |
 | Use Modus 1.0 | Use Modus 2.0 (`ModusWc*`) |

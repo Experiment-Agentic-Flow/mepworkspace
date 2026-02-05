@@ -57,7 +57,7 @@ export default {
 
 ### Project-Specific Configuration
 
-Each application and library has its own Jest configuration file (e.g., `apps/fabui/jest.config.ts`) that extends the root configuration with project-specific settings. For example, the `fabui` app uses the following configuration:
+Each application and library has its own Jest configuration file (e.g., `apps/fabui-design/jest.config.ts`) that extends the root configuration with project-specific settings. For example, the `fabui` app uses the following configuration:
 
 ```typescript
 import jestConfigBuilder from '../../jest.config-builder';

@@ -1,0 +1,195 @@
+<dx-data-grid
+  #dataGrid
+  id="workPackagesGrid"
+  [dataSource]="workPackages"
+  [showBorders]="true"
+  [showRowLines]="true"
+  [allowColumnResizing]="true"
+  [columnAutoWidth]="true"
+  [rowAlternationEnabled]="false"
+  keyExpr="id"
+  (onSelectionChanged)="onSelectionChanged($event)"
+>
+  <!-- Selection -->
+  <dxo-selection
+    mode="multiple"
+    showCheckBoxesMode="always"
+  />
+
+  <!-- Sorting -->
+  <dxo-sorting mode="multiple" />
+
+  <!-- Paging -->
+  <dxo-paging
+    [enabled]="true"
+    [pageSize]="pageSize"
+    [pageIndex]="currentPage - 1"
+  />
+
+  <!-- Pager -->
+  <dxo-pager
+    [visible]="true"
+    [showPageSizeSelector]="true"
+    [allowedPageSizes]="pageSizes"
+    [showInfo]="true"
+    infoText="Page {0} of {1} ({2} items)"
+    (pageIndexChange)="onPageIndexChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+  />
+
+  <!-- Column Chooser -->
+  <dxo-column-chooser [enabled]="false" />
+
+  <!-- Load Panel -->
+  <dxo-load-panel [enabled]="true" />
+
+  <!-- Columns -->
+  
+  <!-- Work Package Name -->
+  <dxi-column
+    dataField="name"
+    caption="Work Package"
+    [width]="250"
+    [allowSorting]="true"
+    cellTemplate="nameTemplate"
+  />
+
+  <!-- Status -->
+  <dxi-column
+    dataField="status"
+    caption="Status"
+    [width]="140"
+    [allowSorting]="true"
+    cellTemplate="statusTemplate"
+  />
+
+  <!-- Project -->
+  <dxi-column
+    dataField="projectId"
+    caption="Project"
+    [width]="180"
+    [allowSorting]="true"
+    cellTemplate="projectTemplate"
+  />
+
+  <!-- Priority -->
+  <dxi-column
+    dataField="priority"
+    caption="Priority"
+    [width]="80"
+    [allowSorting]="true"
+    alignment="center"
+  />
+
+  <!-- Progress -->
+  <dxi-column
+    caption="Progress"
+    [width]="150"
+    [allowSorting]="false"
+    cellTemplate="progressTemplate"
+  />
+
+  <!-- Materials -->
+  <dxi-column
+    dataField="materials"
+    caption="Materials"
+    [width]="200"
+    [allowSorting]="false"
+    cellTemplate="materialsTemplate"
+  />
+
+  <!-- Tags -->
+  <dxi-column
+    dataField="tags"
+    caption="Tags"
+    [width]="180"
+    [allowSorting]="false"
+    cellTemplate="tagsTemplate"
+  />
+
+  <!-- Workshops -->
+  <dxi-column
+    caption="Workshops"
+    [width]="200"
+    [allowSorting]="false"
+    cellTemplate="workshopsTemplate"
+  />
+
+  <!-- Due Date -->
+  <dxi-column
+    dataField="dueDate"
+    caption="Due Date"
+    [width]="120"
+    [allowSorting]="true"
+    cellTemplate="dueDateTemplate"
+  />
+
+  <!-- Cell Templates -->
+
+  <!-- Name Template -->
+  <div *dxTemplate="let data of 'nameTemplate'">
+    <div class="name-cell">
+      <span class="wp-name">{{ data.data.name }}</span>
+      @if (data.data.description) {
+        <span class="wp-description">{{ data.data.description }}</span>
+      }
+    </div>
+  </div>
+
+  <!-- Status Template -->
+  <div *dxTemplate="let data of 'statusTemplate'">
+    <fabui-work-package-status-cell
+      [status]="data.data.status"
+      [isEditing]="editingRowId() === data.data.id"
+      (click)="onStatusCellClick(data.data)"
+      (statusSelect)="onStatusSelect(data.data, $event)"
+    />
+  </div>
+
+  <!-- Project Template -->
+  <div *dxTemplate="let data of 'projectTemplate'">
+    <fabui-work-package-project-cell
+      [project]="getProject(data.data.projectId)"
+    />
+  </div>
+
+  <!-- Progress Template -->
+  <div *dxTemplate="let data of 'progressTemplate'">
+    <fabui-work-package-progress-cell
+      [completedItems]="data.data.completedItems"
+      [totalItems]="data.data.totalItems"
+    />
+  </div>
+
+  <!-- Materials Template -->
+  <div *dxTemplate="let data of 'materialsTemplate'">
+    <fabui-work-package-materials-cell
+      [materials]="data.data.materials"
+    />
+  </div>
+
+  <!-- Tags Template -->
+  <div *dxTemplate="let data of 'tagsTemplate'">
+    <fabui-work-package-tags-cell
+      [tags]="data.data.tags"
+    />
+  </div>
+
+  <!-- Workshops Template -->
+  <div *dxTemplate="let data of 'workshopsTemplate'">
+    <fabui-work-package-workshops-cell
+      [assignments]="data.data.workshopAssignments"
+      [workshops]="workshops"
+    />
+  </div>
+
+  <!-- Due Date Template -->
+  <div *dxTemplate="let data of 'dueDateTemplate'">
+    <span 
+      class="due-date"
+      [class.past-due]="isPastDue(data.data.dueDate)"
+    >
+      {{ formatDate(data.data.dueDate) }}
+    </span>
+  </div>
+</dx-data-grid>

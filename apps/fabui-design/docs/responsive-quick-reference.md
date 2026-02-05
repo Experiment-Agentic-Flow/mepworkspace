@@ -274,12 +274,12 @@ Desktop (>1200px)
 
 ### Layout Component
 ```
-TypeScript: apps/fabui/src/app/layout/fabui-layout.component.ts
+TypeScript: apps/fabui-design/src/app/layout/fabui-layout.component.ts
   - checkScreenSize() method
   - sideNavExpanded signal
   - Responsive logic
 
-SCSS: apps/fabui/src/app/layout/fabui-layout.component.scss
+SCSS: apps/fabui-design/src/app/layout/fabui-layout.component.scss
   - Breakpoint media queries
   - Side nav transitions
   - Mobile backdrop
