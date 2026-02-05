@@ -97,9 +97,9 @@ export class AddEndpointComponent {
     this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(false);
 
     const startPointIds = this.sharedGraphicalTakeoffFacade.startPointsForConnection();
-    this.sharedGraphicalTakeoffFacade.resetStartPointsForConnection();
 
     if (startPointIds.length > 0) {
+      this.sharedGraphicalTakeoffFacade.resetStartPointsForConnection();
       this.autoBranchingManager.connectPointsToEndpoint(startPointIds, annotationId);
     }
   }
