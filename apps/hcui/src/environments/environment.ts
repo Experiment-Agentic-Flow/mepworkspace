@@ -66,6 +66,12 @@ export const environment: IEnvironment = {
   get myTrimbleURI() {
     return 'https://sit.my.trimblecloud.com';
   },
+  get myTrimbleProfileUri() {
+    return 'https://stage.myprofile.trimblecloud.com';
+  },
+  get trimbleProfileApiUri() {
+    return 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0';
+  },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
   },
