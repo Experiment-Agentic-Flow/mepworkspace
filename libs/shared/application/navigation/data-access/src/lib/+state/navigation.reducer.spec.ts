@@ -132,27 +132,28 @@ describe('Navigation Reducer', () => {
     });
   });
 
-  describe('setTrimbleAssistantVisible action', () => {
-    it('should set isTrimbleAssistantVisible to true', () => {
-      const action = NavigationActions.setTrimbleAssistantVisible({ isTrimbleAssistantVisible: true });
+  describe('setSupportAssistantContext action', () => {
+    it('should set both applicationName and isTrimbleAssistantVisible', () => {
+      const applicationName = 'TestApp';
+      const isTrimbleAssistantVisible = true;
+      const action = NavigationActions.setSupportAssistantContext({ applicationName, isTrimbleAssistantVisible });
       const result: NavigationState = reducer(initialState, action);
 
+      expect(result.applicationName).toEqual(applicationName);
       expect(result.isTrimbleAssistantVisible).toBe(true);
     });
 
-    it('should set isTrimbleAssistantVisible to false', () => {
-      const action = NavigationActions.setTrimbleAssistantVisible({ isTrimbleAssistantVisible: false });
-      const result: NavigationState = reducer({ ...initialState, isTrimbleAssistantVisible: true }, action);
+    it('should update both values correctly', () => {
+      const applicationName = 'NewApp';
+      const isTrimbleAssistantVisible = false;
+      const action = NavigationActions.setSupportAssistantContext({ applicationName, isTrimbleAssistantVisible });
+      const result: NavigationState = reducer(
+        { ...initialState, applicationName: 'OldApp', isTrimbleAssistantVisible: true },
+        action
+      );
 
+      expect(result.applicationName).toEqual('NewApp');
       expect(result.isTrimbleAssistantVisible).toBe(false);
-    });
-  });
-  describe('setApplicationName action', () => {
-    it('should set applicationName', () => {
-      const applicationName = 'TestApp';
-      const action = NavigationActions.setApplicationName({ applicationName });
-      const result: NavigationState = reducer(initialState, action);
-      expect(result.applicationName).toEqual(applicationName);
     });
   });
 });
