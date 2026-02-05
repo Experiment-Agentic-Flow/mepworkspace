@@ -1,7 +1,9 @@
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { UserProfile } from 'profile-panel-model';
 import { ProfileAvatarComponent } from '../profile-avatar/profile-avatar.component';
+import { featureScopeFactory } from '../../transloco.scope';
 
 /**
  * Presentational component for displaying user profile information
@@ -9,7 +11,14 @@ import { ProfileAvatarComponent } from '../profile-avatar/profile-avatar.compone
 @Component({
   selector: 'mep-profile-display',
   standalone: true,
-  imports: [CommonModule, ProfileAvatarComponent],
+  imports: [CommonModule, TranslocoModule, ProfileAvatarComponent],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   templateUrl: './profile-display.component.html',
   styleUrls: ['./profile-display.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
