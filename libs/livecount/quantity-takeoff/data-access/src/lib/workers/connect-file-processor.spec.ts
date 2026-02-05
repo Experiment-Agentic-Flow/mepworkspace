@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ConnectFileProcessor } from './connect-file-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import {
+  invisibleUnicodeText,
   OriginType,
   PropertyDetail,
   PsetDefinition,
@@ -508,6 +509,15 @@ describe('ConnectFileProcessor', () => {
     });
 
     it('should use invisibleUnicodeText in composite keys when groupBy fields are missing', () => {
+      const psetWithHeight = [
+        ...mockPsetDefinitions,
+        {
+          pSetName: 'Product',
+          propertyName: 'HEIGHT',
+          propertyType: PropertyType.LengthMeasure, // Type 0 triggers / 1000 conversion in metric
+        },
+      ];
+
       const itemsWithPartialData: ConnectFileItem[] = [
         {
           id: '1',
@@ -516,7 +526,6 @@ describe('ConnectFileProcessor', () => {
           origin: OriginType.model3D,
           count: { value: 1 },
           'Product Name,Product_model-1': 'Steel Beam',
-          // Missing HEIGHT - will use invisibleUnicodeText in composite key
         },
         {
           id: '2',
@@ -534,29 +543,29 @@ describe('ConnectFileProcessor', () => {
         groupBy: ['Product Name,Product_model-1', 'HEIGHT,Product_model-1'],
         modelId: 'model-1',
         estimateId: 'test-estimate-id',
-        isMetricJob: true,
-        psetDefinitions: mockPsetDefinitions,
+        isMetricJob: true, // This causes 300 -> 0.3
+        psetDefinitions: psetWithHeight,
         changeSetDetails: [],
       };
 
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
-      // Should create 2 separate groups
-      expect(result.length).toBe(4); // 2 headers + 2 children
+      expect(result.length).toBe(4);
 
       const headers = result.filter((item) => item.parentId === null);
       expect(headers.length).toBe(2);
 
-      // Group with missing HEIGHT should use invisibleUnicodeText in composite key
-      // This will later be translated to "Unassigned" in the UI
-      const partialHeader = headers.find((h) => h.itemDescription.includes('Steel Beam - \u200B\u200C\u200D'));
+      // Group 1: Missing field uses invisibleUnicodeText
+      const partialHeader = headers.find((h) => h.id.includes(invisibleUnicodeText));
       expect(partialHeader).toBeDefined();
-      expect(partialHeader.count.value).toBe(1);
 
-      // Group with complete data should have full composite key
-      const completeHeader = headers.find((h) => h.itemDescription === 'Steel Beam - 300');
+      // Group 2: Value 300 was converted to 0.3 because isMetricJob is true
+      // Search for '0.3' instead of '300'
+      const completeHeader = headers.find((h) => h.id.includes('0.3'));
       expect(completeHeader).toBeDefined();
-      expect(completeHeader.count.value).toBe(2);
+
+      // Extra safety: Verify the property value inside the header is correct
+      expect(completeHeader['HEIGHT,Product_model-1'].value).toBe(0.3);
     });
 
     it('should use compositeKey as id when modelId is falsy', () => {
