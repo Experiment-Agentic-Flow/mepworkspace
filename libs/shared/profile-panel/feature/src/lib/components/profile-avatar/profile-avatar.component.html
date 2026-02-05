@@ -1,0 +1,15 @@
+<div class="avatar-container">
+  @if (imageUrl() && !imageLoadError()) {
+    @defer (on immediate) {
+      <img [src]="imageUrl()" [alt]="getUserInitials()" class="avatar-image" (error)="onImageError()" />
+    } @placeholder {
+      <div class="avatar-fallback">
+        <span class="avatar-initials">{{ getUserInitials() }}</span>
+      </div>
+    }
+  } @else {
+    <div class="avatar-fallback">
+      <span class="avatar-initials">{{ getUserInitials() }}</span>
+    </div>
+  }
+</div>

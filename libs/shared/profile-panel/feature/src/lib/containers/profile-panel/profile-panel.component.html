@@ -1,0 +1,8 @@
+@if (!error() && isOpen()) {
+  <div class="profile-panel-overlay">
+    <mep-profile-display
+      [profile]="profile()"
+      (manageTidClick)="handleManageTidClick()">
+    </mep-profile-display>
+  </div>
+}
