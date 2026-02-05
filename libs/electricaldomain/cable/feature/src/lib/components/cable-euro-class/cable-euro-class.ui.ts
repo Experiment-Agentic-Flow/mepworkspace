@@ -1,13 +1,15 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatIconModule } from '@angular/material/icon';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { TooltipPosition, MatTooltipModule } from '@angular/material/tooltip';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatSelect, MatSelectChange, MatSelectModule } from '@angular/material/select';
-import { Observable, of } from 'rxjs';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { CableEuroClassification, CableEuroClassificationOptions, CableFacade, EuroClass } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Observable } from 'rxjs';
 
 defineCustomElements();
 @Component({
@@ -23,11 +25,21 @@ export class CableEuroClassUi {
   euroClassOpts$: Observable<CableEuroClassificationOptions|undefined>;
 
   isInputEnabledSignal: Signal<boolean>;
+  currentStateEuroClassSignal = signal<number | undefined>(undefined);
+
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly projectId: string;
+  private readonly cableId: string;
+  private lastOptionKey: string | null = null;
+  private euroClassOptionMap: Map<number, SelectionOption<EuroClass>> = new Map();
 
   constructor(private cableFacade: CableFacade) {
     this.euroClassOpts$ = this.cableFacade.fetchedEuroClassificationOptions$;
     this.euroClass$ = this.cableFacade.cableEuroClass$;
     this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
+    this.currentStateEuroClassSignal.set(this.cableFacade.euroClassificationSignal());
+    this.projectId = cableFacade.projectIdSignal();
+    this.cableId = cableFacade.cableIdSignal();
   }
 
   get euroClassTooltipText(): string {
@@ -38,10 +50,35 @@ export class CableEuroClassUi {
     + "\n\nClass Fca = Has not been included in " + "electricaldomain" + " as it is not a valid cable option under " + "electricaldomain";
   }
 
-  onUpdateEuroClass(event: MatSelectChange, euroClass: CableEuroClassification): void {
+  onUpdateEuroClass(event: MatSelectChange, euroClass: CableEuroClassification, options: CableEuroClassificationOptions | undefined): void {
     console.log(event);
     let varEuroClass = euroClass;
     varEuroClass.euroClass = event.value;
+
+    if (!options) {
+      return;
+     }
+
+    // Optimize lookup using a Map for O(1) access
+    // The map is updated only when options change, to avoid rebuilding it on every user selection
+    this.updateCableTypeOptionMap(options);
+
+    const currentStateEuroClassId = this.currentStateEuroClassSignal();
+    const userSelectedOption = this.euroClassOptionMap.get(event.value);
+    const currentStateOption = currentStateEuroClassId !== undefined
+      ? this.euroClassOptionMap.get(currentStateEuroClassId)
+      : undefined;
+
+    if (userSelectedOption && currentStateOption && event.value !== this.currentStateEuroClassSignal()) {
+       this.aptrinsicService.aptrinsicTrack('EuroClassSelected', {
+         projectId: this.projectId,
+         cableId: this.cableId,
+         newEuroClassType: userSelectedOption.displayValue,
+         oldEuroClassType: currentStateOption.displayValue
+       });
+       this.cableFacade.euroClassChanged(varEuroClass, true);
+       this.currentStateEuroClassSignal.set(event.value);
+    }
     this.cableFacade.euroClassChanged(varEuroClass, true);
   }
 
@@ -66,4 +103,16 @@ export class CableEuroClassUi {
     this.cableFacade.euroClassChanged(varEuroClass, false);
   }
 
+  updateCableTypeOptionMap(opts: CableEuroClassificationOptions ) : void {
+    const key = JSON.stringify(opts.euroClass.availableOptions.map(option => option.value));
+    console.log("Generated key for euro class options:", key);
+    if (this.lastOptionKey !== key) {
+      this.euroClassOptionMap.clear();
+      for (const option of opts.euroClass.availableOptions) {
+        this.euroClassOptionMap.set(option.value, option);
+      }
+      console.log("Updated euroClassOptionMap:", this.euroClassOptionMap);
+      this.lastOptionKey = key;
+    }
+  }
 }

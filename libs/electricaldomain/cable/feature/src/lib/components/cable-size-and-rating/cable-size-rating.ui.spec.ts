@@ -4,6 +4,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, CableSize, CableSizeOptions, CableSizeSelectionOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { signal, provideZoneChangeDetection } from '@angular/core';
+import { AptrinsicService } from 'libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
 
 describe('CableSizeRatingUi', () => {
   let component: CableSizeRatingUi;
@@ -31,14 +32,23 @@ describe('CableSizeRatingUi', () => {
     size$: of(size),
     fetchedSizeOptions$: of(sizeOpts),
     inputEnabledSignal: signal(true),
+    updateSizeIsAuto: jest.fn(),
   }
+  let aptrinsicService : jest.Mocked<AptrinsicService>;
 
   beforeEach(async () => {
+    
+    aptrinsicService = {
+        aptrinsicTrack: jest.fn()
+    } as unknown as jest.Mocked<AptrinsicService>;
+      
     await TestBed.configureTestingModule({
       imports: [CableSizeRatingUi, TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
-      providers: [{ provide: CableFacade, useValue: cableFacade },
+      providers: [
+        { provide: CableFacade, useValue: cableFacade },
+        { provide: AptrinsicService, useValue: aptrinsicService },
         provideZoneChangeDetection()
       ]
     }).compileComponents();
@@ -126,5 +136,14 @@ describe('CableSizeRatingUi', () => {
     } as CableSizeOptions;
 
     expect(component.getDisplayedSelectedSizeId(setting, opts)).toBe(1);
+  });
+
+  it('should send Gainsight event and update facade when onUpdateAuto is called', () => {
+    const updateSizeIsAutoSpy = jest.spyOn(cableFacade, 'updateSizeIsAuto');
+    
+    component.onUpdateAuto(true);
+
+    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Cable Size and Rating Toggled', { isAuto: true });
+    expect(updateSizeIsAutoSpy).toHaveBeenCalledWith(false);
   });
 });

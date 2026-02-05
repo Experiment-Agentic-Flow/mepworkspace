@@ -100,6 +100,18 @@ export class CableFacade {
 
   overrideCaWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideCaWithOptions);
 
+  overriddenDesignAllowanceSignal = this.store.selectSignal(CableSelectors.overriddenDesignAllowance);
+
+  euroClassificationSignal = this.store.selectSignal(CableSelectors.euroClassification);
+
+  neutralCableSizeIdSignal = this.store.selectSignal(CableSelectors.neutralCableSizeId);
+
+  projectIdSignal = this.store.selectSignal(CableSelectors.projectId);
+
+  cableIdSignal = this.store.selectSignal(CableSelectors.cableId);
+
+  cableTypeIdSignal = this.store.selectSignal(CableSelectors.cableTypeId);
+
   //=============================================================================================================================
 
   groupedNoInGroup$ = this.store.pipe(select(CableSelectors.groupedNoInGroup));

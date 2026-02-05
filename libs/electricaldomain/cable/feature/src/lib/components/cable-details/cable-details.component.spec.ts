@@ -417,6 +417,12 @@ describe('CableDetailsComponent', () => {
     overrideCdWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
     soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
     overrideCsWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    overriddenDesignAllowanceSignal: signal<number | undefined>(undefined),
+    neutralCableSizeIdSignal: signal<number | undefined>(undefined),
+    euroClassificationSignal: signal<number | undefined>(undefined),
+    projectIdSignal: signal<string | undefined>(undefined),
+    cableIdSignal: signal<string | undefined>(undefined),
+    cableTypeIdSignal: signal<number | undefined>(undefined),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
 
     areNoneChecked(cpc, cpcOpts) {
