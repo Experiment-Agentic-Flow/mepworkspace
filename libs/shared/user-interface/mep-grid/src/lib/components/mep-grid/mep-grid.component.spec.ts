@@ -124,9 +124,7 @@ describe('MEPGridComponent', () => {
         MockComponent(MepInfographicComponent),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
     TestBed.overrideProvider(CustomCellTemplateLoaderService, { useValue: customCellTemplateLoaderService });
@@ -153,6 +151,7 @@ describe('MEPGridComponent', () => {
 
   it('should throw an error if the grid config does not contain any column options', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
+    fixture.componentInstance.gridOptions = { columns: null as any };
     expect(() => fixture.detectChanges()).toThrow();
   });
 
@@ -785,47 +784,80 @@ describe('MEPGridComponent', () => {
       ({ fixture, component } = initComponent());
     });
 
-    it('should addEventListener when expected', () => {
-      const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
-      const column2 = createColumnOptions({ caption: 'caption2', dataField: 'quantity' });
+    it('should add tooltip from column options or caption when not specified', () => {
+      const column1 = createColumnOptions({ caption: 'caption-1', dataField: 'quantity' });
+      const column2 = createColumnOptions({
+        caption: 'caption-2',
+        dataField: 'description',
+        columnHeaderTooltip: 'tooltip-1',
+      });
+      const column3 = createColumnOptions({ caption: 'caption-3', dataField: 'other' });
 
-      component.gridOptions.columns.push(column1);
-      component.gridOptions.columns.push(column2);
+      component.gridOptions.columns = [column1, column2, column3];
 
       fixture.detectChanges();
 
-      const cellElement = document.createElement('div');
+      const cellElementA = document.createElement('div');
+      const cellHeaderElementA = document.createElement('div');
+      const cellElementB = document.createElement('div');
+      const cellHeaderElementB = document.createElement('div');
 
       const cellPreparedEventWrongType = {
-        rowType: '',
+        rowType: 'other',
         columnIndex: 0,
-        cellElement: <any>cellElement,
+        cellElement: <any>cellElementA,
       } as CellPreparedEvent;
-      const cellPreparedEventBadColumn = {
-        rowType: 'header',
-        columnIndex: 3,
-        cellElement: <any>cellElement,
-      } as CellPreparedEvent;
-      const cellPreparedEvent = {
+
+      const cellPreparedEventFromOptions = {
         rowType: 'header',
         columnIndex: 1,
-        cellElement: <any>cellElement,
+        cellElement: <any>cellElementA,
       } as CellPreparedEvent;
 
-      jest.spyOn(cellElement, 'addEventListener');
+      const cellPreparedEventFromCaption = {
+        rowType: 'header',
+        columnIndex: 2,
+        cellElement: <any>cellElementB,
+      } as CellPreparedEvent;
 
-      component.onCellPrepared(cellPreparedEventWrongType);
-      expect(cellElement.addEventListener).not.toHaveBeenCalled();
+      const cellPreparedEventOutOfBoundsColumn = {
+        rowType: 'header',
+        columnIndex: 4,
+        cellElement: <any>cellElementA,
+      } as CellPreparedEvent;
 
-      component.onCellPrepared(cellPreparedEventBadColumn);
-      expect(cellElement.addEventListener).not.toHaveBeenCalled();
+      let mouseOverHandlerA;
+      jest.spyOn(cellElementA, 'addEventListener').mockImplementation((eventType, callback) => {
+        mouseOverHandlerA = callback;
+      });
+      jest.spyOn(cellHeaderElementA, 'setAttribute');
+      cellElementA.querySelector = () => cellHeaderElementA;
 
-      component.onCellPrepared(cellPreparedEvent);
-      expect(cellElement.addEventListener).not.toHaveBeenCalled();
+      let mouseOverHandlerB;
+      jest.spyOn(cellElementB, 'addEventListener').mockImplementation((eventType, callback) => {
+        mouseOverHandlerB = callback;
+      });
+      jest.spyOn(cellHeaderElementB, 'setAttribute');
+      cellElementB.querySelector = () => cellHeaderElementB;
 
       component.gridOptions.showColumnHeaderTooltips = true;
-      component.onCellPrepared(cellPreparedEvent);
-      expect(cellElement.addEventListener).toHaveBeenCalled();
+
+      component.onCellPrepared(cellPreparedEventWrongType);
+      expect(cellElementA.addEventListener).not.toHaveBeenCalled();
+
+      component.onCellPrepared(cellPreparedEventOutOfBoundsColumn);
+      expect(cellElementA.addEventListener).not.toHaveBeenCalled();
+
+      component.onCellPrepared(cellPreparedEventFromOptions);
+
+      // Assert tooltip from column options
+      mouseOverHandlerA?.();
+      expect(cellHeaderElementA.setAttribute).toHaveBeenCalledWith('title', 'tooltip-1');
+
+      // Assert fallback tooltip from caption
+      component.onCellPrepared(cellPreparedEventFromCaption);
+      mouseOverHandlerB?.();
+      expect(cellHeaderElementB.setAttribute).toHaveBeenCalledWith('title', 'caption-3');
     });
 
     it('should setCellElementDisabled when expected', () => {
@@ -889,38 +921,6 @@ describe('MEPGridComponent', () => {
 
       component.setCellElementDisabled(cellElement);
       expect(cellElement.setAttribute).toHaveBeenCalled();
-    });
-
-    it('should mouseOverCellHandler', () => {
-      const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
-      const cellElement = document.createElement('div');
-
-      jest.spyOn(component, 'setElementTooltipFromColumn');
-      component.mouseOverCellHandler(cellElement, column1);
-      expect(component.setElementTooltipFromColumn).toHaveBeenCalled();
-    });
-
-    it('should setElementTooltipFromColumn', () => {
-      const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
-      const column2 = createColumnOptions({
-        caption: 'caption2',
-        dataField: 'quantity',
-        columnHeaderTooltip: 'tooltip2',
-      });
-      const cellElement = document.createElement('div');
-      let tooltip = '';
-
-      component.setElementTooltipFromColumn(cellElement, undefined);
-      tooltip = cellElement.getAttribute('title');
-      expect(tooltip).toBeFalsy();
-
-      component.setElementTooltipFromColumn(cellElement, column1);
-      tooltip = cellElement.getAttribute('title');
-      expect(tooltip).toBe('caption1');
-
-      component.setElementTooltipFromColumn(cellElement, column2);
-      tooltip = cellElement.getAttribute('title');
-      expect(tooltip).toBe('tooltip2');
     });
   });
 
@@ -2057,6 +2057,21 @@ describe('MEPGridComponent', () => {
           })
         );
       });
+
+      it('should not add toolbar item when already configured', () => {
+        component.gridOptions.toolbarOptions.items = [
+          {
+            id: 'columnPicker',
+            location: 'after',
+            template: 'customAction',
+          },
+        ];
+        fixture.detectChanges();
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+        // Should not add another columnPicker item
+        expect(toolbarArgs.items.filter((item) => item.id === 'columnPicker').length).toBe(1);
+      });
     });
 
     describe('Sizing', () => {
@@ -2720,6 +2735,21 @@ describe('MEPGridComponent', () => {
             popupTemplateRef: component.columnGroupingTemplate,
           })
         );
+      });
+
+      it('should not add toolbar item item when already configured', () => {
+        component.gridOptions.toolbarOptions.items = [
+          {
+            id: columnGroupingActionId,
+            location: 'after',
+            template: 'customAction',
+          },
+        ];
+        fixture.detectChanges();
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+        // Should not add another columnPicker item
+        expect(toolbarArgs.items.filter((item) => item.id === columnGroupingActionId).length).toBe(1);
       });
 
       describe('Grouping selection change', () => {

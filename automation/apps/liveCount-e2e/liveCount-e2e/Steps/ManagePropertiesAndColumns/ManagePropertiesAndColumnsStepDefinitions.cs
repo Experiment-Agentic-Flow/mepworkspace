@@ -38,9 +38,9 @@ namespace liveCount_e2e.Steps.ManagePropertiesAndColumns
     public void WhenTheEstimatorNavigatesToTheManagePropertiesAndColumnsModal()
     {
       _modelsPage.ClickOnFirstModelThumbnail();
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _actionsHelper.RefreshPage();
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.ClickManagePropertyAndColumnOptionsButton();
     }
 
@@ -93,7 +93,7 @@ namespace liveCount_e2e.Steps.ManagePropertiesAndColumns
     [Given(@"the estimator adds properties from inactive to active list")]
     public void GivenTheEstimatorAddsPropertiesFromInactiveToActiveList()
     {
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.ClickManagePropertyAndColumnOptionsButton();
       string actualText = _takeoffManagerTablePage.ReturnInactivePropertiesAndColumnsList(0);
       _takeoffManagerTablePage.clickManagePropertiesAndColumnsPlusIcon(0);
@@ -115,7 +115,7 @@ namespace liveCount_e2e.Steps.ManagePropertiesAndColumns
       _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.ClickTakeoffItemDescriptionCellByIndex(0);
       string itemDescription = _takeoffManagerTablePage.ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode();
       Assert.Equal(_takeoffManagerGrid.DefineTakeoffItemDescription, itemDescription);

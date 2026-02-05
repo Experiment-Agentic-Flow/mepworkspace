@@ -62,14 +62,12 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"the estimator validates the drawing deletion completes")]
     public void ThenTheEstimatorValidatesTheDrawingDeletionCompletes()
     {
-      _waitHelper.PowerNap("large");
       Assert.Equal(alertMessages.noDrawings, _drawingsPage.ReturnTextNoDrawingsMessage());
     }
 
     [Then(@"the estimator validates the drawing deletion is restricted")]
     public void ThenTheEstimatorValidatesTheDrawingDeletionIsRestricted()
     {
-      _waitHelper.PowerNap("large");
       Assert.Equal(alertMessages.drawingDeleteRestricted, _drawingsPage.ReturnTextDrawingRestrictedPrompt());
     }
 
@@ -82,11 +80,9 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       };
       
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _waitHelper.PowerNap("large");
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.PowerNap("large");
       _drawingsHelper.DeleteDrawings();
     }
 
@@ -94,9 +90,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     public void WhenTheEstimatorDeletesADrawingWithNoAnnotations()
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _waitHelper.PowerNap("large");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.PowerNap("large");
       _drawingsHelper.DeleteDrawings();
       _drawingsPage.ClickConfirmDrawingDeleteButton();
     }
