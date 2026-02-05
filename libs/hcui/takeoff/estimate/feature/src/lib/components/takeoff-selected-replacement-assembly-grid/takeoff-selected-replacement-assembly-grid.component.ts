@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, inject, Input, OnChanges, OnInit, ViewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  EventEmitter,
+  inject,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffApiService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -13,6 +23,7 @@ import {
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
+import { finalize } from 'rxjs';
 import { TakeoffSelectedReplacementAssemblyGridColumnDefinition } from './configuration/takeoff-selected-replacement-assembly-grid-column-definition';
 import { TakeoffSelectedReplacementAssemblyGridConfig } from './configuration/takeoff-selected-replacement-assembly-grid.config';
 
@@ -26,8 +37,11 @@ import { TakeoffSelectedReplacementAssemblyGridConfig } from './configuration/ta
 })
 export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, OnChanges {
   @Input() selectedReplacementAssembly: EstimateLineItem;
-  @Input() showMepBusy = false;
   @Input() originalAssemblyLengthAndCount: { length: number; count: number };
+  @Input() set showMepBusy(value: boolean) {
+    this.applyLoadingState(value);
+  }
+  @Output() showMepBusyChange = new EventEmitter<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
@@ -52,6 +66,9 @@ export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, 
 
   updateDataSource(): void {
     if (!this.selectedReplacementAssembly?.children?.length || !this.originalAssemblyLengthAndCount) {
+      // Reset to empty state when no valid assembly is selected
+      this.createDataSource([{ id: null } as EstimateLineItem]);
+      this.showMepBusyChange.emit(false);
       return;
     }
 
@@ -71,7 +88,10 @@ export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, 
 
     this.assembliesTakeoffApi
       .calculateLengthCountAssemblyPriceLabor(length, count, assemblyItems)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.showMepBusyChange.emit(false))
+      )
       .subscribe((assemblyPriceAndLabor) => {
         const updatedAssembly: EstimateLineItem = {
           ...this.selectedReplacementAssembly,
@@ -80,7 +100,6 @@ export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, 
         };
 
         this.createDataSource([updatedAssembly]);
-        this.mepGrid?.dxGrid?.instance.refresh();
       });
   }
 
@@ -109,5 +128,15 @@ export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, 
 
   private normalizeQuantity(value: number | undefined): number {
     return Number.isFinite(value) && value ? value : 1;
+  }
+
+  private applyLoadingState(show: boolean): void {
+    if (!this.mepGrid?.dxGrid?.instance) return;
+
+    if (show) {
+      this.mepGrid.dxGrid.instance.beginCustomLoading('');
+    } else {
+      this.mepGrid.dxGrid.instance.endCustomLoading();
+    }
   }
 }

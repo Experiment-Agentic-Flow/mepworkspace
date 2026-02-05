@@ -283,6 +283,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   // This flag should be replaced with an actual license check or removed when MEPTW-5613 is handled.
   readonly featureEnableTakeoff2D: boolean = true; // Harcoded until this can be configured behind a license
   featureEnableRateTables: boolean = false;
+  featureEnableAlternates: boolean = false;
 
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
@@ -504,8 +505,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
-          this.panelToolbarItemAlternate.visible = true;
           this.featureEnableRateTables = data.Twine_LaborRateTables ?? false; // TODO: is "Twine_LaborRateTables" the right name?  How about "Twine_RateTables"?
+          this.featureEnableAlternates = data.Twine_Alternates ?? false;
+          this.panelToolbarItemAlternate.visible = this.featureEnableAlternates;
           this.includeWbsTableInViewManager = false;
           this.includeTotalsByWbsInViewManager = true;
 
@@ -1529,6 +1531,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
     this.estimate.enableRateTables = this.featureEnableRateTables;
+    this.estimate.enableAlternates = this.featureEnableAlternates;
 
     this.estimateStatusBar.estimate = this.estimate;
     this.estimateStatusBar.costTypes = costTypes;

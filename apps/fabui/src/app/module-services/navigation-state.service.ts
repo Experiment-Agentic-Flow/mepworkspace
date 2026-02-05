@@ -1,4 +1,4 @@
-import { Injectable, Signal } from '@angular/core';
+import { inject, Injectable, Signal } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
@@ -18,12 +18,12 @@ export class NavigationStateService implements StateService {
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
 
-  constructor(
-    private mepAuthenticationFacade: MepAuthenticateFacade,
-    private navigationFacade: NavigationFacade,
-    private featureFlagsApi: FeatureFlagsApiService,
-    private translocoService: TranslocoService
-  ) {
+  private readonly mepAuthenticationFacade = inject(MepAuthenticateFacade);
+  private readonly navigationFacade = inject(NavigationFacade);
+  private readonly featureFlagsApi = inject(FeatureFlagsApiService);
+  private readonly translocoService = inject(TranslocoService);
+
+  constructor() {
     // Combine menuType$ with feature flags data to make menu reactive
     this.menuOptions$ = combineLatest([
       this.navigationFacade.menuType$.pipe(filter((menuType) => !!menuType)),
@@ -39,9 +39,9 @@ export class NavigationStateService implements StateService {
       })
     );
 
-    navigationFacade.setMenuType('Home');
-    navigationFacade.setIsSidebarShown(true);
-    navigationFacade.setIsSidebarExpanded(true);
+    this.navigationFacade.setMenuType('Home');
+    this.navigationFacade.setIsSidebarShown(true);
+    this.navigationFacade.setIsSidebarExpanded(true);
 
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
@@ -68,6 +68,14 @@ export class NavigationStateService implements StateService {
           icon: 'icon-project.svg',
           items: [],
           dataProductId: 'projects',
+        },
+         {
+          id: '3dViewer',
+          text: this.getMenuLabel(menuTranslations, '3Dviewer'),
+          link: '/3Dviewer',
+          icon: 'cube',
+          items: [],
+          dataProductId: '3dViewer',
         },
       ],
       menuBottom: this.getFeatureFlagStatus('Corsa_Sandbox')
