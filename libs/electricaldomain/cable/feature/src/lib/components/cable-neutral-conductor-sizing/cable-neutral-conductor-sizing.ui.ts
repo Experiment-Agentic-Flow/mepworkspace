@@ -1,13 +1,15 @@
-import { Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Observable } from 'rxjs';
-import { CableFacade, CableNeutral, NeutralSizeConductorOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
+import { Component, inject, signal, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { CableFacade, CableNeutral, NeutralSizeConductorOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { Observable } from 'rxjs';
 import { NumberWithUnitsPipe } from '../../../../../../common/pipes/numberWithUnits.pipe';
+import { SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
     selector: 'mep-cable-neutral-conductor-sizing-ui',
@@ -20,11 +22,21 @@ export class CableNeutralConductorSizingUi {
   neutralSizeConductor$: Observable<CableNeutral | undefined>;
   neutralSizeConductorOpts$: Observable<NeutralSizeConductorOptions | undefined>;
   isInputEnabledSignal: Signal<boolean>;
+  currentStateNeutralSizeSignal = signal<number | undefined>(undefined);
+
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly projectId: string;
+  private readonly cableId: string;
+  private lastOptionKey: string | null = null;
+  private reducedNeutralSizeOptionMap: Map<number, SelectionOption<number>> = new Map();
 
   constructor(private cableFacade: CableFacade) {
     this.neutralSizeConductorOpts$ = cableFacade.fetchedCableNeutralSettingOptions$
     this.neutralSizeConductor$ = cableFacade.neutralSizeSetting$;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+    this.currentStateNeutralSizeSignal.set(cableFacade.neutralCableSizeIdSignal());
+    this.projectId = cableFacade.projectIdSignal();
+    this.cableId = cableFacade.cableIdSignal();
   }
 
   onUpdateReducedNeutral(event: MatSelectChange) {
@@ -32,9 +44,35 @@ export class CableNeutralConductorSizingUi {
     this.cableFacade.reducedNeutralMethodUpdated(event.value);
   }
 
-  onUpdateReducedNeutralSize(event: MatSelectChange) {
-    console.log(event);
-    this.cableFacade.reducedNeutralSizeUpdated(event.value);
+  onUpdateReducedNeutralSize(event: MatSelectChange, setting: CableNeutral | undefined, opts: NeutralSizeConductorOptions | undefined) {
+
+    if (!setting || !opts) {
+      return;
+    }
+    if (setting.reducedNeutral === ReducedNeutral.Manual) {
+      
+      // Optimize lookup using a Map for O(1) access
+      // The map is updated only when options change, to avoid rebuilding it on every user selection
+      this.updateReducedNeutralSizeOptionMap(opts);
+
+      const currentStateNeutralSizeId = this.currentStateNeutralSizeSignal();
+      const userSelectedOption = this.reducedNeutralSizeOptionMap.get(event.value);
+      const currentStateOption = currentStateNeutralSizeId !== undefined
+        ? this.reducedNeutralSizeOptionMap.get(currentStateNeutralSizeId)
+        : undefined;
+
+      if (userSelectedOption && currentStateOption && event.value !== currentStateNeutralSizeId) {
+        this.aptrinsicService.aptrinsicTrack('NeutralConductorSizeSelected', {
+          projectId: this.projectId,
+          cableId: this.cableId,
+          method: 'Manual',
+          newSize: userSelectedOption.displayValue,
+          oldSize: currentStateOption.displayValue
+        });
+        this.cableFacade.reducedNeutralSizeUpdated(event.value);
+        this.currentStateNeutralSizeSignal.set(event.value);
+      }
+    }
   }
   
   getDisplayedSelectedSizeId(setting: CableNeutral | undefined, opts: NeutralSizeConductorOptions | undefined): number {
@@ -49,5 +87,18 @@ export class CableNeutralConductorSizingUi {
       return matchedSizeOption?.value ?? setting.reducedNeutralSizeId;
     }
     return setting.reducedNeutralSizeId;
+  }
+
+  private updateReducedNeutralSizeOptionMap(opts: NeutralSizeConductorOptions ) {
+    const key = JSON.stringify(opts.reducedNeutralSizeId.availableOptions.map(option => option.value));
+    console.log("Generated key for reduced neutral size options:", key);
+    if (this.lastOptionKey !== key) {
+      this.reducedNeutralSizeOptionMap.clear();
+      for (const option of opts.reducedNeutralSizeId.availableOptions) {
+        this.reducedNeutralSizeOptionMap.set(option.value, option);
+        console.log("Updated reducedNeutralSizeOptionMap:", this.reducedNeutralSizeOptionMap);
+      }
+      this.lastOptionKey = key;
+    }
   }
 }

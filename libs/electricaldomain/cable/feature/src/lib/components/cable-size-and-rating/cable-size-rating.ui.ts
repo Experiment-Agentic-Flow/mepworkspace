@@ -1,11 +1,12 @@
-import { Component, Signal } from '@angular/core';
+import { Component, inject, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CableFacade, CableSize, CableSizeOptions, CableSizeSelectionOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableFacade, CableSize, CableSizeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable } from 'rxjs';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 
 @Component({
     selector: 'mep-cable-size-rating-ui',
@@ -18,6 +19,7 @@ export class CableSizeRatingUi {
   size$: Observable<CableSize | undefined>;
   sizeOptions$: Observable<CableSizeOptions | undefined>;
   isInputEnabledSignal: Signal<boolean>;
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
 
   constructor(private cableFacade: CableFacade) {
     this.size$ = cableFacade.size$;
@@ -26,6 +28,8 @@ export class CableSizeRatingUi {
   }
 
   onUpdateAuto(isAuto: boolean): void {
+    console.log('Cable Size Auto Toggled:', isAuto);
+    this.aptrinsicService.aptrinsicTrack('Cable Size and Rating Toggled', { isAuto: isAuto });
     this.cableFacade.updateSizeIsAuto(!isAuto);
   }
 

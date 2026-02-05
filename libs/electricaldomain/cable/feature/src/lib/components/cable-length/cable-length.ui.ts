@@ -1,16 +1,17 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { AllowanceType, CableFacade, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { Observable } from 'rxjs';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, inject, signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
-import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatChipsModule } from '@angular/material/chips';
+import { AllowanceType, CableFacade, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
+import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { Observable } from 'rxjs';
 
 defineCustomElements();
 
@@ -32,17 +33,22 @@ export class CableLengthUi implements OnInit {
   isDesignLengthValid: boolean = true;
   isDesignAllowanceValid: boolean = true;
   isInputEnabledSignal: Signal<boolean>; 
-  isCableLengthReadOnly : boolean = false;
+  isCableLengthReadOnly: boolean = false;
+  previousDesignAllowanceSignal = signal<number | undefined>(undefined);
 
   private calcDesignAllowance: number;
-  //private totalLength: number;
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly projectId: string;
+  private readonly cableId: string;
 
   constructor(private cableFacade: CableFacade, private uiconfigReaderService: UiConfigReaderService) {
     this.length$ = cableFacade.length$;
     this.lengthOptions$ = cableFacade.fetchedLengthOptions$;
     this.calcDesignAllowance = 0;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-    // this.totalLength = 0;
+    this.previousDesignAllowanceSignal.set(cableFacade.overriddenDesignAllowanceSignal());
+    this.projectId = cableFacade.projectIdSignal();
+    this.cableId = cableFacade.cableIdSignal();
   }
   
   ngOnInit() {
@@ -97,7 +103,6 @@ export class CableLengthUi implements OnInit {
   }
 
   onCableLengthEditComplete(cableLength: CableLength, opts: NumberOptions): void {
- 
     const isValid = this.checkIfDesignLengthValid(cableLength.length, opts);
  
     if ((cableLength.length !== null) && isValid) {
@@ -125,6 +130,17 @@ export class CableLengthUi implements OnInit {
       this.cableFacade.updateOverrideDesignAllowance(cableLength.overrideDesignAllowance);
       this.calculateLengths(cableLength);
     }
+    const previousDesignAllowanceValue = this.previousDesignAllowanceSignal();
+    if (previousDesignAllowanceValue !== undefined && previousDesignAllowanceValue !== cableLength.overrideDesignAllowance) {
+      this.aptrinsicService.aptrinsicTrack("Design allowance was changed", 
+        {
+          projectId: this.projectId,
+          cableId: this.cableId,
+          previousValue: previousDesignAllowanceValue,
+          currentValue: cableLength.overrideDesignAllowance,
+        });
+      this.previousDesignAllowanceSignal.set(cableLength.overrideDesignAllowance);
+    }
   }
 
   updateShouldOverrideDesignAllowance(overrideVal: boolean, cableLength: CableLength): void {
@@ -134,11 +150,21 @@ export class CableLengthUi implements OnInit {
     this.cableFacade.updateShouldOverrideDesignAllowance(overrideVal);
 
     this.calculateLengths(cableLength);
+    this.aptrinsicService.aptrinsicTrack('Cable Length Design Allowance Override Toggled', 
+      { projectId: this.projectId, 
+        cableId: this.cableId, 
+        shouldOverride: overrideVal 
+      });
   }
 
   updateOverrideDesignAllowanceType(allowanceType: AllowanceType, cableLength: CableLength): void {
     this.cableFacade.updateOverrideDesignAllowanceType(allowanceType);
     this.calculateLengths(cableLength);
+    this.aptrinsicService.aptrinsicTrack('Cable Length Design Allowance Type Changed', 
+      { projectId: this.projectId, 
+        cableId: this.cableId, 
+        allowanceType: AllowanceType[allowanceType] 
+      });
   }
 
   checkIfDesignLengthValid(length: number | null, opts: NumberOptions): boolean {
@@ -176,3 +202,4 @@ export class CableLengthUi implements OnInit {
   }
 
 }
+

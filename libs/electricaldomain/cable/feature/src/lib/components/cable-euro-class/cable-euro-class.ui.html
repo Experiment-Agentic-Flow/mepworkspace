@@ -24,7 +24,7 @@
                                     <mat-select id="euroClass" class="dropdown-input-text dropdown-icon-16"
                                         [(ngModel)]="ec.euroClass.euroClass"
                                         [ngStyle]="{'color': ec.euroClass.euroClass === 0 ? '#B7B9C3' : '#464B52'}"
-                                        (selectionChange)="onUpdateEuroClass($event,ec.euroClass)"
+                                        (selectionChange)="onUpdateEuroClass($event,ec.euroClass, ec.opts)"
                                         [disabled]="!isInputEnabledSignal()">
                                         <mat-option class="dropdown-input-text dropdown-option-notick"
                                             [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"

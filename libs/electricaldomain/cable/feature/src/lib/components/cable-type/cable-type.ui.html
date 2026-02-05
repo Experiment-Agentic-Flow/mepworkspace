@@ -13,7 +13,7 @@
                         style="flex-direction: row ;padding-top: 10px; padding-left: 10px; padding-right: 10px; background: aliceblue; width: 700px;"
                         [class.disabled]="!isInputEnabledSignal()">
                         <mat-select id="cableType" class="cable-type-text-input-content mat-select-type dropdown-icon-24"
-                            [(ngModel)]="cblType.typeId" (selectionChange)="onUpdateCableType($event)"
+                            [(ngModel)]="cblType.typeId" (selectionChange)="onUpdateCableType($event, cblType.opt)"
                             (openedChange)="onSelectOpened($event)" panelClass="cable-type-panel"
                             [disabled]= "!isInputEnabledSignal()">
                             <!-- Search for the select dropdown -->
