@@ -189,7 +189,7 @@ describe('MultiWindowManager', () => {
       expect(mockTabManager.getTabInfo().role).toBe(TabRole.Child);
     }));
 
-    it('should return true when already registered as child for the same estimate ID', () => {
+    it('should return true when already registered as child for the same estimate ID', fakeAsync(() => {
       mockTabManager.setTabProperties('testEstimateId', TabRole.Child);
       mockTabManager.id = 'child-window-id';
       
@@ -201,21 +201,38 @@ describe('MultiWindowManager', () => {
       setMockWindows(mockTabManager, windows);
       
       expect(multiWindowManager.scheduleRegisterAsChild('testEstimateId'));
-    });
-
-    it('should return false when another window is already registered as child', () => {
-      mockTabManager.setTabProperties('testEstimateId', TabRole.Child);
-      mockTabManager.id = 'child-window-id';
+      tick(3000);
       
-      // Set up mock windows to simulate a parent window
+      // Verify it remains registered as child with the same estimate ID
+      expect(mockTabManager.getTabInfo().estimateId).toBe('testEstimateId');
+      expect(mockTabManager.getTabInfo().role).toBe(TabRole.Child);
+    }));
+
+    it('should return false when another window is already registered as child', fakeAsync(() => {
+      mockTabManager.setTabProperties(null, null); // Start unregistered
+      mockTabManager.id = 'this-window-id';
+      
+      // Set up mock windows to simulate another child already registered
       const windows = [
         {id: 'parent-window-id', estimateId: 'testEstimateId', role: TabRole.Parent},
         {id: 'other-child-window-id', estimateId: 'testEstimateId', role: TabRole.Child}
       ];
       setMockWindows(mockTabManager, windows);
       
+      const consoleSpy = jest.spyOn(console, 'error');
+      
       expect(multiWindowManager.scheduleRegisterAsChild('testEstimateId'));
-    });
+      tick(3000);
+      
+      // Verify the error was logged
+      expect(consoleSpy).toHaveBeenCalledWith(
+        expect.stringContaining('already has a registered child')
+      );
+      
+      // Verify this window did not register as child
+      expect(mockTabManager.getTabInfo().estimateId).toBeNull();
+      expect(mockTabManager.getTabInfo().role).toBeNull();
+    }));
 
     it('should successfully register as child when parent exists', fakeAsync(() => {
       mockTabManager.setTabProperties(null, null);
@@ -393,6 +410,17 @@ describe('MultiWindowManager', () => {
       
       const windows = [
         {id: 'child-window-id', estimateId: 'testEstimateId', role: TabRole.Child},
+        {id: 'parent-window-id', estimateId: 'testEstimateId', role: TabRole.Parent}
+      ];
+      setMockWindows(mockTabManager, windows);
+      
+      expect(multiWindowManager.isAnyChildRegistered()).toBeTruthy();
+    });
+
+    it('should return true when this window is the child window', () => {
+      mockTabManager.setTabProperties('testEstimateId', TabRole.Child);
+      
+      const windows = [
         {id: 'parent-window-id', estimateId: 'testEstimateId', role: TabRole.Parent}
       ];
       setMockWindows(mockTabManager, windows);
