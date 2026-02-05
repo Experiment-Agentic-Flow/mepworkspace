@@ -1,16 +1,13 @@
 <div *transloco="let tl" class="hidescrollbar takeoff-calculator-container">
-  @if (variablesList && !(isLoading() || noCalculatorFormulaLoaded())) {
-    @if (formulaName) {
-      <div class="row">
-        <div class="col">
-          <span class="formula-name">{{ formulaName }}</span>
-        </div>
+  @if (!isLoading() && this.formula()) {
+    <div class="row ">
+      <div class="col">
+        <span class="formula-name">{{ tl('editFormula.testCalculation') }}</span>
       </div>
-    }
-
+    </div>
     <div id="variableField" class="variables-container">
       @for (item of variablesList; track item.id; let ix = $index) {
-        <div style="padding-top: 10px">
+        <div class="variable-item">
           <div class="row justify-content-between align-items-end mb-1">
             <div class="col-12">
               @if (item.hasChoices) {
@@ -28,13 +25,10 @@
                   inputDivHeight="37px"
                   [title]="item.toolTip"
                   [isBubbleErrorToolTip]="true"
-                  [rightLabel]="true"
                   [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : ' '"
-                  [isRightLabelReadOnly]="true"
                   [rightTextTitle]="item.variable.unit"
                   rightTextSize="12px"
                   [overrideCss]="true"
-                  [isReadOnly]="false"
                   (suggestionSelected)="onVariableChoiceSelected($event, item)"
                   (suggestionEntered)="onVariableChoiceEntered(item)"
                 >
@@ -47,16 +41,12 @@
                   [includeMagicLabel]="true"
                   [label]="item.variable.name"
                   [alwaysShowLabel]="true"
-                  [isReadOnly]="false"
                   [title]="item.toolTip"
                   [isBubbleErrorToolTip]="true"
-                  [rightLabel]="true"
                   [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : ' '"
-                  [isRightLabelReadOnly]="true"
                   [rightTextTitle]="item.variable.unit"
                   rightTextSize="12px"
                   [isCssMedium]="true"
-                  [restoreFocusOnError]="false"
                   (inputTextChanged)="onEnteringVariableValue($event, item)"
                   (editingComplete)="onChangeVariableValue(item)"
                 >
@@ -69,48 +59,41 @@
               variablesList.length - 1 == ix &&
               ((item.textInputLogic.hasError && item.textInputLogic.focused) || item.textInputLogic.hoverErrorIcon)
             ) {
-              <div style="height: 80px"></div>
+              <div class="variable-error-spacer"></div>
             }
             @if (variablesList.length >= 5 && variablesList.length - 1 == ix && item.textInputLogic.hasError) {
-              <div style="height: 80px"></div>
+              <div class="variable-error-spacer"></div>
             }
           </div>
         </div>
       }
     </div>
 
-    <div class="col" style="padding-top: 15px">
-      <div class="col">
+    <div class="result-section">
+      <div class="row" id="qtyResult">
         <div class="col-12">
-          <div class="row" id="qtyResult">
-            <div class="col-12">
-              <text-input
-                id="calculationResultInputId"
-                [textInput]="calculationResultLogic"
-                [includeMagicLabel]="true"
-                [label]="calculationResultLabel"
-                [alwaysShowLabel]="true"
-                [placeHolder]="resultPlaceholder()"
-                [rightLabel]="true"
-                [rightPlaceholder]="resultUnit ? resultUnit : ' '"
-                [rightTextTitle]="resultUnit"
-                [isRightLabelReadOnly]="true"
-                rightTextSize="12px"
-                [isCssMedium]="true"
-                [restoreFocusOnError]="false"
-                [isReadOnly]="true"
-                [backgroundColor]="'grey'"
-              ></text-input>
-            </div>
-          </div>
+          <text-input
+            id="calculationResultInputId"
+            [textInput]="calculationResultLogic"
+            [includeMagicLabel]="true"
+            [label]="calculationResultLabel"
+            [alwaysShowLabel]="true"
+            [placeHolder]="resultPlaceholder()"
+            [rightPlaceholder]="resultUnit ? resultUnit : ' '"
+            [rightTextTitle]="resultUnit"
+            rightTextSize="12px"
+            [isCssMedium]="true"
+            [isReadOnly]="true"
+            [backgroundColor]="'grey'"
+          ></text-input>
         </div>
       </div>
 
       @if (formulaCalculatorState.errorMessage()) {
-        <div class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
+        <div class="row justify-content-between message-row">
           <div class="col">
             <div class="mb-0">
-              <label class="text-area-label" style="padding-bottom: 18px" for="errorFieldControlTextarea">
+              <label class="text-area-label text-area-label-spaced" for="errorFieldControlTextarea">
                 {{ tl('takeoffCalculator.definitionErrorLabel') }}
               </label>
               <textarea
@@ -126,10 +109,10 @@
       }
 
       @if (formulaCalculatorState.warningMessage()) {
-        <div class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
+        <div class="row justify-content-between message-row">
           <div class="col">
             <div class="mb-0">
-              <label class="text-area-label" style="padding-bottom: 18px" for="warningMessageTextarea">
+              <label class="text-area-label text-area-label-spaced" for="warningMessageTextarea">
                 {{ tl('takeoffCalculator.warningMessageLabel') }}
               </label>
               <textarea
@@ -146,8 +129,8 @@
     </div>
   }
 
-  @if (!variablesList || noCalculatorFormulaLoaded()) {
-    <div class="row" style="padding-top: 10px">
+  @if (isLoading() || !this.formula()) {
+    <div class="row loading-row">
       <div class="col">
         <span>{{ tl('takeoffCalculator.loading') }}</span>
       </div>
