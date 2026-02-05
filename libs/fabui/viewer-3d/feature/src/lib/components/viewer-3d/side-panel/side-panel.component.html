@@ -1,0 +1,167 @@
+<!-- Toggle Button - Attached to panel -->
+<button
+  class="panel-toggle-button"
+  [class.active]="!toolbarCollapsed()"
+  [title]="'viewer3D.title' | transloco"
+  (click)="toggleToolbar()">
+  <i class="modus-icons">clipboard_planning</i>
+</button>
+
+<div class="bom-panel" [class.collapsed]="toolbarCollapsed()">
+  <!-- Header -->
+<div class="side-panel-header">
+  <div class="header-left">
+    <h2 class="panel-title">{{ 'viewer3D.title' | transloco }}</h2>
+  </div>
+  <div class="header-actions">
+    <button
+      class="close-button"
+      [title]="'viewer3D.close' | transloco"
+      (click)="close()">
+      <i class="modus-icons">close</i>
+    </button>
+  </div>
+</div>
+
+  <!-- Content -->
+  <div class="bom-panel-content">
+    @if (loading) {
+      <div class="loading-state">
+        <modus-wc-progress indeterminate></modus-wc-progress>
+        <p>{{ "viewer3D.loading" | transloco }}</p>
+      </div>
+    } @else if (error) {
+      <div class="error-state">
+        <i class="modus-icons error-icon">error</i>
+        <p>{{ error }}</p>
+        <modus-wc-button color="secondary" size="sm" button-style="borderless" (buttonClick)="loadBOM()">
+          {{ "viewer3D.retry" | transloco }}
+        </modus-wc-button>
+      </div>
+    } @else {
+      <!-- Data Grid -->
+  <div class="grid-wrapper">
+    <dx-data-grid
+      [dataSource]="items"
+      [showBorders]="true"
+      [hoverStateEnabled]="true"
+      [rowAlternationEnabled]="true"
+      [columnAutoWidth]="false"
+      [allowColumnResizing]="true"
+      [allowColumnReordering]="true"
+      [wordWrapEnabled]="false"
+      width="100%"
+      height="100%"
+      keyExpr="id">
+
+      <!-- Scrolling - Virtual Mode for large datasets -->
+      <dxo-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-scrolling>
+
+      <!-- Sorting -->
+      <dxo-sorting mode="multiple" [showSortIndexes]="true"></dxo-sorting>
+
+      <!-- Paging -->
+      <dxo-paging [pageSize]="50"></dxo-paging>
+      <dxo-pager
+        [showPageSizeSelector]="true"
+        [allowedPageSizes]="[25, 50, 100, 250]"
+        [showInfo]="true"
+        [showNavigationButtons]="true">
+      </dxo-pager>
+
+      <!-- Summary -->
+      <dxo-summary>
+        <dxi-total-item column="quantity" summaryType="sum" displayFormat="Qty: {0}"></dxi-total-item>
+        <dxi-total-item column="totalWeight" summaryType="sum" displayFormat="Weight: {0} lb" valueFormat="#,##0.00"></dxi-total-item>
+        <dxi-total-item column="length" summaryType="sum" displayFormat="Length: {0} ft" valueFormat="#,##0.00"></dxi-total-item>
+      </dxo-summary>
+
+      <!-- Columns -->
+      <dxi-column
+        dataField="partNumber"
+        [caption]="'viewer3D.partNumber' | transloco"
+        [width]="110"
+        [minWidth]="80"
+        sortOrder="asc">
+      </dxi-column>
+
+      <dxi-column
+        dataField="name"
+        [caption]="'viewer3D.name' | transloco"
+        [width]="180"
+        [minWidth]="120">
+      </dxi-column>
+
+      <dxi-column
+        dataField="category"
+        [caption]="'viewer3D.category' | transloco"
+        [width]="130"
+        [minWidth]="110">
+      </dxi-column>
+
+      <dxi-column
+        dataField="quantity"
+        [caption]="'viewer3D.quantity' | transloco"
+        dataType="number"
+        [width]="80"
+        [minWidth]="70">
+      </dxi-column>
+
+      <dxi-column
+        dataField="size"
+        [caption]="'viewer3D.size' | transloco"
+        [width]="100"
+        [minWidth]="75">
+      </dxi-column>
+
+      <dxi-column
+        dataField="length"
+        [caption]="'viewer3D.length' | transloco"
+        dataType="number"
+        [width]="100"
+        [minWidth]="90"
+        cellTemplate="lengthTemplate">
+      </dxi-column>
+
+      <dxi-column
+        dataField="weight"
+        [caption]="'viewer3D.unitWeight' | transloco"
+        dataType="number"
+        [width]="75"
+        [minWidth]="65"
+        [visible]="false"
+        cellTemplate="weightTemplate">
+      </dxi-column>
+
+      <dxi-column
+        dataField="totalWeight"
+        [caption]="'viewer3D.totalWeight' | transloco"
+        dataType="number"
+        [width]="110"
+        [minWidth]="105"
+        cellTemplate="totalWeightTemplate">
+      </dxi-column>
+
+      <dxi-column
+        dataField="status"
+        [caption]="'viewer3D.status' | transloco"
+        [width]="105"
+        [minWidth]="75">
+      </dxi-column>
+
+
+      <div *dxTemplate="let cell of 'lengthTemplate'" class="length-cell">
+        {{formatLength(cell.data.length) }}
+      </div>
+
+      <div *dxTemplate="let cell of 'weightTemplate'" class="weight-cell">
+        {{ formatWeight(cell.data.weight) }}
+      </div>
+
+      <div *dxTemplate="let cell of 'totalWeightTemplate'" class="weight-cell">
+        {{ formatWeight(cell.data.totalWeight) }}
+      </div>
+    </dx-data-grid>
+  </div>
+    }
+</div>

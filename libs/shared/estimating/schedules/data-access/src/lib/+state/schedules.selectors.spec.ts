@@ -133,4 +133,14 @@ describe('AiDesignations Selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('getLoadingInProgress()', () => {
+    it('should return if the schedulesLoaded state', () => {
+      storeState[SCHEDULES_FEATURE_KEY].loadingInProgress = true;
+
+      const result = schedulesQuery.getLoadingInProgress(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
 });

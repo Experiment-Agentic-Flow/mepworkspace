@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 import { ProjectsFacade } from './+state/projects.facade';
 import { ProjectsDataAccessConfig } from './config/projects.config';
@@ -22,6 +23,10 @@ describe('FabuiProjectsDataAccessModule', () => {
 					},
 				}),
 				FabuiProjectsDataAccessModule.forRoot(config),
+			],
+			providers: [
+				{ provide: ENVIRONMENT_TYPE, useValue: 'dev' },
+				{ provide: ENVIRONMENT_REGION, useValue: 'NA' },
 			],
 		});
 

@@ -3,12 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
-import { GainsightHelperService } from '../../../../../../electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
-import { UiConfigReaderService } from '../../../../../../electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
-import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, NavigationServiceAction, VoltageLevel } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { ProtectivedeviceSingleBaseComponent } from './protectivedevice-single-base';
+import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { NavigationServiceAction, CircuitProtectionDeviceType, DeviceUseCase, VoltageLevel, DeviceType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 jest.mock('../../../../../../shared/platform/gainsight/util/src/lib/services/aptrinsic.service', () => ({
     AptrinsicService: jest.fn().mockImplementation(() => ({}))

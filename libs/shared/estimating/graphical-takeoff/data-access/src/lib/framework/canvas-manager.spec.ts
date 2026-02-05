@@ -57,7 +57,7 @@ import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
-import AnnotationSaveProcessor from './core/annotation-save-processor';
+import { AnnotationSaveProcessor } from './core/annotation-save-processor';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
