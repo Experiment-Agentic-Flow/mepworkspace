@@ -61,14 +61,6 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     isTakeoffManagerLoaded: false,
   })),
-  on(quantityTakeoffManagerAction.itemDelete, (state) => ({
-    ...state,
-    isQuantityTakeoffLoading: true,
-  })),
-  on(quantityTakeoffManagerAction.deleteManualTakeoff, (state) => ({
-    ...state,
-    isQuantityTakeoffLoading: true,
-  })),
   on(quantityTakeoffManagerAction.takeoffEntryDeleteSuccess, (state) => ({
     ...state,
     isTakeoffItemDeleted: true,
