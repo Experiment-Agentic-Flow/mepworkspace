@@ -1,14 +1,22 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { EMPTY, catchError, tap } from 'rxjs';
 
-import { Formula, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
+import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { SuggestionSelection, TextInputLogic, TextInputLogicMode, TextInputComponent, AutoCompleteComponent } from '@hcworkspace/ecui/ui-common';
-import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ErrorMessageUtils, RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 import { FormulasCalculatorState } from '@hcworkspace/ecui/shared/formulas-calculator/data-access';
 import { FormulasCalculatorStatus } from '@hcworkspace/ecui/shared/formulas-calculator/model';
 import { FormulasCalculatorVariable } from './formulas-calculator-variable';
+
+const messageSeparator = '\r\n\r\n';
+const appendToMessage = (message: string, append: string): string =>
+  message ? message.concat(messageSeparator, append) : append;
 
 @Component({
   selector: 'twineworkspace-formulas-calculator',
@@ -18,17 +26,18 @@ import { FormulasCalculatorVariable } from './formulas-calculator-variable';
   styleUrl: './formulas-calculator.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FormulasCalculatorComponent implements OnDestroy {
+export class FormulasCalculatorComponent {
   public formula = input<Formula>();
   public readonly unitByCodeRepository = input<RepositoryByKey<UnitWithCode>>();
 
   public readonly formulaCalculatorState = inject(FormulasCalculatorState);
+  private readonly formulaEngineManager = inject(FormulaEngineManager);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly translationLanguageChanged: TranslationLanguageChanged;
 
   public variablesList: FormulasCalculatorVariable[] = [];
   public calculationResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, 'V6:Z-');
 
-  public formulaName = '';
   public resultUnit = '';
   public statusTextLoading = '';
   public statusTextCalculating = '';
@@ -36,7 +45,7 @@ export class FormulasCalculatorComponent implements OnDestroy {
 
   private values: VariableValue[] = [];
   private unitRepository: RepositoryByKey<UnitWithCode> = new RepositoryByKey<UnitWithCode>('code');
-  private currentFormulaId: string | undefined;
+  private currentFormulaDefinition: string | undefined;
 
   constructor(private readonly translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -51,8 +60,8 @@ export class FormulasCalculatorComponent implements OnDestroy {
 
     effect(() => {
       const formula = this.formula();
-      if (formula?.id !== this.currentFormulaId) {
-        this.currentFormulaId = formula?.id;
+      if (formula?.formulaDefinition !== this.currentFormulaDefinition) {
+        this.currentFormulaDefinition = formula?.formulaDefinition;
         this.setFormula(formula);
       }
     });
@@ -66,10 +75,7 @@ export class FormulasCalculatorComponent implements OnDestroy {
         this.setResultValue();
       }
     });
-  }
 
-  ngOnDestroy(): void {
-    this.translationLanguageChanged.destroy();
   }
 
   private languageChanged(): void {
@@ -82,10 +88,6 @@ export class FormulasCalculatorComponent implements OnDestroy {
 
   public readonly isLoading = computed(() => {
     return this.formulaCalculatorState.status() === FormulasCalculatorStatus.Loading;
-  });
-
-  public readonly noCalculatorFormulaLoaded = computed(() => {
-    return !this.formula();
   });
 
   public readonly resultPlaceholder = computed(() => {
@@ -104,16 +106,15 @@ export class FormulasCalculatorComponent implements OnDestroy {
       this.values = [];
       this.calculationResultLogic.value = '';
       this.resultUnit = '';
-      this.formulaCalculatorState.clear();
+      this.formulaCalculatorState.reset();
       return;
     }
 
-    this.formulaName = formula?.name ?? '';
-
     this.formulaCalculatorState.formulaLoaded(formula);
 
-    this.values = (formula.variables ?? []).map((v) => Variable.toVariableValue(v));
-    this.setVariablesList(formula.variables ?? []);
+    const filteredVariables = this.formulaCalculatorState.variablesList();
+    this.values = filteredVariables.map((v) => Variable.toVariableValue(v));
+    this.setVariablesList(filteredVariables);
 
     this.calculate();
   }
@@ -124,7 +125,9 @@ export class FormulasCalculatorComponent implements OnDestroy {
   }
 
   onChangeVariableValue(variable: FormulasCalculatorVariable): void {
-    if (variable.textInputLogic.hasError) return;
+    if (variable.textInputLogic.hasError) { 
+      return;
+    }
 
     variable.validateValue();
     const errorCode = variable.textInputLogic.errorCode;
@@ -206,14 +209,7 @@ export class FormulasCalculatorComponent implements OnDestroy {
         existingValue.valueName = valueName;
         changed = true;
       }
-    } else {
-      const formula = this.formula();
-      const variable = formula?.variables?.find((v) => v.name === name);
-      if (variable) {
-        this.values.push(new VariableValue(variable.name, value, variable.unit, valueName, '', ''));
-        changed = true;
-      }
-    }
+    } 
 
     return changed;
   }
@@ -247,16 +243,87 @@ export class FormulasCalculatorComponent implements OnDestroy {
     }
 
     this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Loading);
-    this.formulaCalculatorState.clearErrorMessage();
+    this.formulaCalculatorState.setMessages('', '');
 
-    this.formulaCalculatorState.calculateQuantityResultSingle(
-      formula,
-      this.values,
-      (unit: string) => this.unitRepository.getByKey(unit) as UnitWithCode
-    );
-
-    if (this.formulaCalculatorState.status() === FormulasCalculatorStatus.None) {
-      this.setResultValue();
+    if (!formula.formulaDefinition) {
+      const result = this.formulaEngineManager.emptyFormulaEvaluateResult(formula);
+      this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.None);
+      this.formulaCalculatorState.setMessages('', '');
+      this.formulaCalculatorState.setFormulaResult(
+        new FormulaResult(
+          formula.id,
+          formula.name,
+          result.resultVariableValue.value ?? 0,
+          result.resultVariableValue.unit ?? ''
+        )
+      );
+      return;
     }
+
+    this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Calculating);
+
+    this.formulaEngineManager
+      .evaluateFormula(formula, this.values, (unit: string) => this.unitRepository.getByKey(unit) as UnitWithCode)
+      .pipe(
+        tap((result) => {
+          if (!result) {
+            return;
+          }
+
+          let primaryErrorMessage = '';
+          let primaryWarningMessage = '';
+
+          if (result.errors?.length) {
+            primaryErrorMessage = appendToMessage(
+              primaryErrorMessage,
+              result.errors.map((e) => e.message).join(messageSeparator)
+            );
+          }
+
+          if (result.userErrorMessages?.length) {
+            primaryErrorMessage = appendToMessage(primaryErrorMessage, result.userErrorMessages.join(messageSeparator));
+          }
+
+          if (result.userWarningMessages?.length) {
+            primaryWarningMessage = appendToMessage(
+              primaryWarningMessage,
+              result.userWarningMessages.join(messageSeparator)
+            );
+          }
+
+          this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.None);
+          this.formulaCalculatorState.setMessages(primaryErrorMessage, primaryWarningMessage);
+          this.formulaCalculatorState.setFormulaResult(
+            new FormulaResult(
+              formula.id,
+              formula.name,
+              result.resultVariableValue?.value ?? 0,
+              result.resultVariableValue?.unit ?? formula.unit
+            )
+          );
+        }),
+        catchError((error) => {
+          const primaryErrorMessage = this.getErrorMessage(error);
+          this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.None);
+          this.formulaCalculatorState.setMessages(primaryErrorMessage, '');
+          return EMPTY;
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe();
+  }
+
+  private getErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      const status = ErrorMessageUtils.getStatusTextFromHttpErrorResponse(this.translation, error);
+      if (status) {
+        const errorMessage = this.translation.translate('errorMessageForServiceFailures.errorFormulaService');
+        return errorMessage + ': ' + status;
+      }
+
+      return error.message;
+    }
+
+    return JSON.stringify(error);
   }
 }
