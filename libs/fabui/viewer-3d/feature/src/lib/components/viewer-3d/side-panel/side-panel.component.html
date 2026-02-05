@@ -1,58 +1,69 @@
-<!-- Toggle Button - Attached to panel -->
-<button
-  class="panel-toggle-button"
-  [class.active]="!toolbarCollapsed()"
-  [title]="'viewer3D.title' | transloco"
-  (click)="toggleToolbar()">
-  <i class="modus-icons">clipboard_planning</i>
-</button>
+<div class="side-panel-container">
+  <dx-resizable
+    [handles]="toolbarCollapsed() ? 'none' : 'left'"
+    [width]="panelWidth()"
+    [minWidth]="300"
+    [maxWidth]="1200"
+    (onResize)="onPanelResize($event)"
+    class="resizable-wrapper"
+    [class.collapsed]="toolbarCollapsed()"
+    [style.width.px]="panelWidth()">
 
-<div class="bom-panel" [class.collapsed]="toolbarCollapsed()">
-  <!-- Header -->
-<div class="side-panel-header">
-  <div class="header-left">
-    <h2 class="panel-title">{{ 'viewer3D.title' | transloco }}</h2>
-  </div>
-  <div class="header-actions">
+    <!-- Toggle Button - Attached to left edge of panel -->
     <button
-      class="close-button"
-      [title]="'viewer3D.close' | transloco"
-      (click)="close()">
-      <i class="modus-icons">close</i>
+      class="panel-toggle-button"
+      [class.active]="!toolbarCollapsed()"
+      [title]="'viewer3D.title' | transloco"
+      (click)="toggleToolbar()">
+      <i class="modus-icons">clipboard_planning</i>
     </button>
-  </div>
-</div>
 
-  <!-- Content -->
-  <div class="bom-panel-content">
-    @if (loading) {
-      <div class="loading-state">
-        <modus-wc-progress indeterminate></modus-wc-progress>
-        <p>{{ "viewer3D.loading" | transloco }}</p>
+    <div class="bom-panel">
+      <!-- Header -->
+      <div class="side-panel-header">
+        <div class="header-left">
+          <h2 class="panel-title">{{ 'viewer3D.title' | transloco }}</h2>
+        </div>
+        <div class="header-actions">
+          <button
+            class="close-button"
+            [title]="'viewer3D.close' | transloco"
+            (click)="close()">
+            <i class="modus-icons">close</i>
+          </button>
+        </div>
       </div>
-    } @else if (error) {
-      <div class="error-state">
-        <i class="modus-icons error-icon">error</i>
-        <p>{{ error }}</p>
-        <modus-wc-button color="secondary" size="sm" button-style="borderless" (buttonClick)="loadBOM()">
-          {{ "viewer3D.retry" | transloco }}
-        </modus-wc-button>
-      </div>
-    } @else {
-      <!-- Data Grid -->
-  <div class="grid-wrapper">
-    <dx-data-grid
-      [dataSource]="items"
-      [showBorders]="true"
-      [hoverStateEnabled]="true"
-      [rowAlternationEnabled]="true"
-      [columnAutoWidth]="false"
-      [allowColumnResizing]="true"
-      [allowColumnReordering]="true"
-      [wordWrapEnabled]="false"
-      width="100%"
-      height="100%"
-      keyExpr="id">
+
+      <!-- Content -->
+      <div class="bom-panel-content">
+        @if (loading) {
+          <div class="loading-state">
+            <modus-wc-progress indeterminate></modus-wc-progress>
+            <p>{{ "viewer3D.loading" | transloco }}</p>
+          </div>
+        } @else if (error) {
+          <div class="error-state">
+            <i class="modus-icons error-icon">error</i>
+            <p>{{ error }}</p>
+            <modus-wc-button color="secondary" size="sm" button-style="borderless" (buttonClick)="loadBOM()">
+              {{ "viewer3D.retry" | transloco }}
+            </modus-wc-button>
+          </div>
+        } @else {
+          <!-- Data Grid -->
+          <div class="grid-wrapper">
+            <dx-data-grid
+              [dataSource]="items"
+              [showBorders]="true"
+              [hoverStateEnabled]="true"
+              [rowAlternationEnabled]="true"
+              [columnAutoWidth]="false"
+              [allowColumnResizing]="true"
+              [allowColumnReordering]="true"
+              [wordWrapEnabled]="false"
+              width="100%"
+              height="100%"
+              keyExpr="id">
 
       <!-- Scrolling - Virtual Mode for large datasets -->
       <dxo-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-scrolling>
@@ -161,7 +172,11 @@
       <div *dxTemplate="let cell of 'totalWeightTemplate'" class="weight-cell">
         {{ formatWeight(cell.data.totalWeight) }}
       </div>
-    </dx-data-grid>
-  </div>
-    }
+            </dx-data-grid>
+          </div>
+        }
+      </div>
+    </div>
+
+  </dx-resizable>
 </div>

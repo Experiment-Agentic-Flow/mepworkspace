@@ -168,6 +168,72 @@ describe('SidePanelComponent', () => {
     });
   });
 
+  describe('ngOnInit()', () => {
+    it('should clamp panel width to max 1200px', () => {
+      localStorage.setItem('bom-panel-width', '1500');
+      const newComponent = new SidePanelComponent();
+      newComponent.ngOnInit();
+      expect(newComponent.panelWidth()).toBe(1200);
+    });
+
+    it('should keep panel width if within bounds', () => {
+      localStorage.setItem('bom-panel-width', '800');
+      const newComponent = new SidePanelComponent();
+      newComponent.ngOnInit();
+      expect(newComponent.panelWidth()).toBe(800);
+    });
+
+    it('should save clamped width to localStorage', () => {
+      localStorage.setItem('bom-panel-width', '1500');
+      const newComponent = new SidePanelComponent();
+      newComponent.ngOnInit();
+      expect(localStorage.getItem('bom-panel-width')).toBe('1200');
+    });
+
+    it('should set CSS variable for panel position', () => {
+      const newComponent = new SidePanelComponent();
+      newComponent.panelWidth.set(600);
+      newComponent.ngOnInit();
+      expect(document.documentElement.style.getPropertyValue('--panel-position')).toBe('600px');
+    });
+  });
+
+  describe('onPanelResize()', () => {
+    it('should update panel width', () => {
+      component.panelWidth.set(500);
+      component.onPanelResize({ width: 700 });
+      expect(component.panelWidth()).toBe(700);
+    });
+
+    it('should clamp width to max 1200px', () => {
+      component.onPanelResize({ width: 1500 });
+      expect(component.panelWidth()).toBe(1200);
+    });
+
+    it('should save width to localStorage', () => {
+      component.onPanelResize({ width: 800 });
+      expect(localStorage.getItem('bom-panel-width')).toBe('800');
+    });
+
+    it('should update CSS variable for button positioning', () => {
+      component.onPanelResize({ width: 650 });
+      expect(document.documentElement.style.getPropertyValue('--panel-position')).toBe('650px');
+    });
+
+    it('should not update if width is undefined', () => {
+      component.panelWidth.set(600);
+      component.onPanelResize({});
+      expect(component.panelWidth()).toBe(600);
+    });
+
+    it('should not update if width is zero (falsy)', () => {
+      const initialWidth = component.panelWidth();
+      component.onPanelResize({ width: 0 });
+      expect(component.panelWidth()).toBe(initialWidth);
+      expect(localStorage.getItem('bom-panel-width')).not.toBe('0');
+    });
+  });
+
   describe('loadBOM()', () => {
     it('should clear error state', () => {
       component.error = 'Some error message';
