@@ -12,7 +12,7 @@ describe('AiAssistantComponent', () => {
 
   beforeEach(async () => {
     // Clear localStorage before each test
-    localStorage.removeItem('ai-assistant-size');
+    localStorage.removeItem('mep.ai-assistant-size');
 
     await TestBed.configureTestingModule({
       imports: [AiAssistantComponent, SharedMepChatBotFeatureModule],
@@ -23,10 +23,6 @@ describe('AiAssistantComponent', () => {
     component = fixture.componentInstance;
     resizeService = TestBed.inject(AiAssistantResizeService);
     fixture.detectChanges();
-  });
-
-  afterEach(() => {
-    localStorage.removeItem('ai-assistant-size');
   });
 
   it('should create', () => {
@@ -69,12 +65,12 @@ describe('AiAssistantComponent', () => {
       component.onResizeStop(event);
 
       expect(component.panelSize()).toEqual(newSize);
-      expect(localStorage.getItem('ai-assistant-size')).toBe(JSON.stringify(newSize));
+      expect(localStorage.getItem('mep.ai-assistant-size')).toBe(JSON.stringify(newSize));
     });
 
     it('should restore persisted size from localStorage', () => {
       const persistedSize = { width: 450, height: 550 };
-      localStorage.setItem('ai-assistant-size', JSON.stringify(persistedSize));
+      localStorage.setItem('mep.ai-assistant-size', JSON.stringify(persistedSize));
 
       const storedSize = resizeService.getStoredSize();
       expect(storedSize).toEqual(persistedSize);
