@@ -4,7 +4,7 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
 import { ActivatedRoute } from '@angular/router';
 import { StateService } from '../application-services/state.service';
 import { filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
-import { CompanyDetail } from '@hcworkspace/admin-assist-portal/app';
+import { CompanyDetail, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
 import { DistributorProfile } from 'apps/admin-assist-portal/src/app/models/responses/distributor-profile.model';
 
@@ -54,6 +54,7 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
       
       this.isLoading = false;
       this.stateService.hideSpinner();
+      this.stateService.showToastMessage(new ToastMessageConfig('Failed to return company data', 'error'));
     });
   }
 
@@ -72,20 +73,21 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
     const directConnectUseParentProfile = companyDetail.distributorProfile?.directConnectUseParentProfile;
 
     switch(true) {
+      case directConnectEnabled === false:
+        effectiveDirectConnectFields = undefined;
+        break;
+
       case directConnectEnabled === true && directConnectUseParentProfile === false:
         effectiveDirectConnectFields = companyDetail.distributorProfile;
         break;
 
       case directConnectEnabled === true && directConnectUseParentProfile === true:
-        effectiveDirectConnectFields = companyDetail.associatedCompanies.find((assocCompany) => assocCompany.tsoParentCompanyId === companyDetail.tsoParentCompanyId)?.distributorProfile;
+        effectiveDirectConnectFields = companyDetail.associatedCompanies.find((assocCompany) => assocCompany.tsoParentCompanyId === companyDetail.tsoParentCompanyId)?.distributorProfile ?? undefined
         break;
-      
-       default:
-        effectiveDirectConnectFields = undefined;
     }
 
     switch (true) {
-      case directConnectEnabled === false && effectiveDirectConnectFields !== undefined: 
+      case directConnectEnabled === false: 
         pricingSource = 'Price File';
         break;
 

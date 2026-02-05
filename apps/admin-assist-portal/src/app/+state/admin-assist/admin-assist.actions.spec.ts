@@ -6,7 +6,12 @@ describe('Admin Assist Actions', () => {
     expect(action.type).toEqual('[Admin Assist] Reset Distributor Summary Cache');
   });
 
-   it('should return reset search results cache action', () => {
+  it('should return reset search request cache action', () => {
+    const action = new AdminAssistActions.ResetSearchRequestCache();
+    expect(action.type).toEqual('[Admin Assist] Reset Search Request Cache');
+  });
+
+  it('should return reset search results cache action', () => {
     const action = new AdminAssistActions.ResetSearchResultsCache();
     expect(action.type).toEqual('[Admin Assist] Reset Search Results Cache');
   });

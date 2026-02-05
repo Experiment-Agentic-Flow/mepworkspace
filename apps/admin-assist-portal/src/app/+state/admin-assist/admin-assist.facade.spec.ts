@@ -3,7 +3,7 @@ import { Store } from "@ngrx/store";
 import { EMPTY, ReplaySubject } from "rxjs";
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { AdminAssistFacade } from "./admin-assist.facade";
-import { LoadDistributorSummary, SearchDistributorBranches, ResetSearchResultsCache, LoadCompanyDetail } from "./admin-assist.actions";
+import { LoadDistributorSummary, SearchDistributorBranches, ResetSearchResultsCache, LoadCompanyDetail, ResetSearchRequestCache } from "./admin-assist.actions";
 import { adminAssistQuery } from "./admin-assist.selector";
 import { provideMockActions } from "@ngrx/effects/testing";
 import * as AdminAssistActions from "./admin-assist.actions";
@@ -34,6 +34,17 @@ describe('AdminAssistFacade', () => {
     getTestScheduler().flush();
 
     expect(dispatchSpy).toHaveBeenCalledWith(new ResetSearchResultsCache());
+  });
+
+  it(`should dispatch 'ResetSearchRequestCache' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(AdminAssistFacade);
+    component.resetSearchRequestCache();
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new ResetSearchRequestCache());
   });
 
   it(`should dispatch 'LoadCompanyDetail' action`, () => {
