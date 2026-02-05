@@ -92,7 +92,7 @@ export class ModelsEffects {
 
   createDeleteModelsConnection$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.deleteModels),
+      ofType(ModelsActions.createDeleteModelsSignalRConnection),
       switchMap(() => {
         const hub = {
           ...this.getDeleteModelsHub(),
@@ -105,7 +105,7 @@ export class ModelsEffects {
 
   disconnectDeleteModels$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.deleteModelsSuccess, ModelsActions.deleteModelsFailure),
+      ofType(ModelsActions.disconnectDeleteModelsSignalR),
       switchMap(() => {
         return of(ngrxSignalr.stopSignalRHub(this.getDeleteModelsHub()));
       })

@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { GridColumn } from '@hcworkspace/shared/content/unified-search/ui';
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -18,7 +17,7 @@ export class ColumnFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getColumns(): Observable<GridColumn[]> {
+  getColumns(): Observable<MEPColumnOptions[]> {
     const providerColumns = [
       createColumnOptions({
         dataField: 'name',
@@ -45,7 +44,7 @@ export class ColumnFactory {
 
     const translatedColumns = providerColumns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.dataField}`, {}, this.translationScope).pipe(
-        map((translatedCaption) => ({ ...column, caption: translatedCaption }) as GridColumn),
+        map((translatedCaption) => ({ ...column, caption: translatedCaption }) as MEPColumnOptions),
         take(1)
       );
     });

@@ -302,7 +302,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.mepGridRowEditingService.onCellPrepared(event);
     if (event.rowType === 'header') {
       if (this.gridOptions.showColumnHeaderTooltips && event.columnIndex < this.gridOptions?.columns?.length) {
-        event.cellElement.addEventListener('mouseover', (mouseEvent: MouseEvent) =>
+        event.cellElement.addEventListener('mouseover', (_: MouseEvent) =>
           this.mouseOverCellHandler(event.cellElement, this.gridOptions.columns[event.columnIndex])
         );
       }
@@ -331,13 +331,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   mouseOverCellHandler(cellElement: HTMLElement, column: MEPColumnOptions) {
     const headerElement = cellElement.querySelector('.dx-datagrid-text-content');
-    this.setElementTooltipFromColumn(headerElement, column);
-  }
 
-  setElementTooltipFromColumn(element: Element, column: MEPColumnOptions) {
-    if (element && column) {
+    // set element tooltip per column options
+    if (headerElement && column) {
       let tooltip = column.columnHeaderTooltip ?? column.caption;
-      element.setAttribute('title', tooltip);
+      headerElement.setAttribute('title', tooltip);
     }
   }
 
@@ -573,6 +571,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private setupGridColumnPicker(gridToolbarItems: any[]) {
     const columnPickerId = 'columnPicker';
+    // Column picker was alrerady added, nothing to do
     if (gridToolbarItems.some((item) => item.id === columnPickerId)) return;
 
     const pickerLocation = this.gridOptions.toolbarOptions.columnPickerLocation || 'left';

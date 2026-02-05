@@ -70,6 +70,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   numberOfAssemblies$: Observable<number>;
   showReplaceAssemblyDialog = false;
   isReplaceAllEnabled = false;
+  showMepBusy = false;
   estimateId = '';
   originalAssemblyLengthAndCount: { length: number; count: number } = { length: 0, count: 0 };
 
@@ -210,6 +211,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
         this.estimateTakeoffFacade.setSelectedLineItem(null);
         return;
       }
+      this.showMepBusy = true;
 
       let itemId: string;
       let catalog: Catalog;
@@ -230,6 +232,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   onEstimateAssemblySelected(selectedItems: EstimateLineItem[]): void {
     if (!selectedItems?.length) return;
 
+    this.showMepBusy = true;
     const selectedAssembly = selectedItems[0];
     this.loadAndSetSelectedAssembly(selectedAssembly);
   }
