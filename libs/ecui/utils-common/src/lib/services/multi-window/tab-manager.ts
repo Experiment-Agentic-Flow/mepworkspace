@@ -33,15 +33,15 @@ export class TabManager implements OnDestroy {
   private readonly ecuiSessionStorageKey_Role = 'ecui-tab-role';
   private readonly ecuiSessionStorageKey_SessionKey = 'ecui-tab-session-key';
 
-  private readonly isLoggingEnabled = true; // Set to true to enable logging //TODOSS
+  private readonly isLoggingEnabled = false; // Set to true to enable logging
 
-  private channel: BroadcastChannel;
-  private myTab: TabInfo = { id: '', estimateId: null, role: null };
+  private readonly channel: BroadcastChannel;
+  private readonly myTab: TabInfo = { id: '', estimateId: null, role: null };
   
   // Use signal so components get the current value immediately
-  public otherTabs = signal<TabInfo[]>([]);
+  public readonly otherTabs = signal<TabInfo[]>([]);
 
-  constructor() { //TODOSS - ngZone for message handling in multi-window-manager
+  constructor() {
     this.writeToConsole('Initializing TabManager');
 
     // Recover candidate ID from sessionStorage

@@ -40,7 +40,7 @@ import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-database
 import { environment } from '../environments/environment';
 import LocalStore from 'devextreme/data/local_store';
 import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
-import { Message, MultiWindowManager } from '@hcworkspace/ecui/utils-common';
+import { CommunicationStatusChangedPayload, ConnectionStatus, Message, MultiWindowManager } from '@hcworkspace/ecui/utils-common';
 
 const featureMenuItems: any = [
   {
@@ -139,11 +139,11 @@ const sharedEstimateServiceStub = {
 
 const multiWindowManagerStub = {
   multiWindowMessage$: new Subject<Message>(),
-  multiWindowRelationStatusChanged$: new Subject<any>(),
+  multiWindowRelationStatusChanged$: new Subject<CommunicationStatusChangedPayload>(),
   scheduleRegisterAsChild: jasmine.createSpy('scheduleRegisterAsChild'),
   sendMessageToChild: jasmine.createSpy('sendMessageToChild'),
   sendMessageToParent: jasmine.createSpy('sendMessageToParent'),
-  hasRegisteredChild: jasmine.createSpy('hasRegisteredChild'),
+  isAnyChildRegistered: jasmine.createSpy('isAnyChildRegistered'),
   promoteToParent: jasmine.createSpy('promoteToParent').and.returnValue(true),
   registerAsListener: jasmine.createSpy('registerAsListener').and.returnValue(true),
   unregister: jasmine.createSpy('unregister'),
@@ -691,7 +691,7 @@ describe('AppComponent', () => {
         // Simulate a connection established message
         multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
           estimateId: '123',
-          isConnected: true,
+          connectionStatus: ConnectionStatus.Connected,
           selfWasParent: true,
           selfWasChild: false
         });
@@ -704,7 +704,7 @@ describe('AppComponent', () => {
         // Simulate a connection lost message
         multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
           estimateId: '123',
-          isConnected: false,
+          connectionStatus: ConnectionStatus.Disconnected,
           selfWasParent: true,
           selfWasChild: false
         });
@@ -713,6 +713,20 @@ describe('AppComponent', () => {
         // The drawings menu should be deselected and openingCanvasTab should be called again
         expect(component.featureMenuItems[0].selected).toBe(false);
         expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
+
+        // Simulate a connection pending message
+        multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
+          estimateId: '123',
+          connectionStatus: ConnectionStatus.Pending,
+          selfWasParent: true,
+          selfWasChild: false
+        });
+        fixture.detectChanges();
+
+        // The drawings menu should be selected and openingCanvasTab should be called with false
+        // (Pending status is treated similarly to Connected - menu is selected but openingCanvasTab(false) is called)
+        expect(component.featureMenuItems[0].selected).toBe(true);
+        expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
       });
     });
 
@@ -720,7 +734,7 @@ describe('AppComponent', () => {
       // Simulate a disconnection where this window was a child
       multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
         estimateId: '123',
-        isConnected: false,
+        connectionStatus: ConnectionStatus.Disconnected,
         selfWasChild: true
       });
       
@@ -755,7 +769,10 @@ describe('AppComponent', () => {
   });
 
   describe('navigateTo', () => {
-    it('should navigate', () => {
+    it('should navigate to drawings url', () => {
+      // Mock that there's no registered child window
+      multiWindowManagerStub.isAnyChildRegistered.and.returnValue(false);
+
       component.drawingsURL = '/drawings';
       component.estimateOpenedURL = '/estimates/';
       const location = TestBed.inject(Location);
@@ -774,13 +791,13 @@ describe('AppComponent', () => {
       component.estimateId = '1213';
       
       // Mock that there's no registered child window
-      multiWindowManagerStub.hasRegisteredChild.and.returnValue(false);
+      multiWindowManagerStub.isAnyChildRegistered.and.returnValue(false);
 
       // Call navigateTo to trigger the private navigateToDrawingsPage method
       component.navigateTo(component.drawingsURL);
 
       // Verify the MultiWindowManager methods were called
-      expect(multiWindowManagerStub.hasRegisteredChild).toHaveBeenCalled();
+      expect(multiWindowManagerStub.isAnyChildRegistered).toHaveBeenCalled();
       expect(multiWindowManagerStub.promoteToParent).toHaveBeenCalled();
       
       // Verify URL creation and window opening

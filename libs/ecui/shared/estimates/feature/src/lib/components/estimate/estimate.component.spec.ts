@@ -294,7 +294,7 @@ export async function estCompBeforeEachAsync() {
   const multiWindowManager = {
     multiWindowMessage$: messageSubject.asObservable(),
     registerAsListener: jasmine.createSpy('registerAsListener'),
-    hasRegisteredChild: jasmine.createSpy('hasRegisteredChild'),
+    isAnyChildRegistered: jasmine.createSpy('isAnyChildRegistered'),
     sendMessageToChild: jasmine.createSpy('sendMessageToChild'),
     promoteToParent: jasmine.createSpy('promoteToParent'),
     unregister: jasmine.createSpy('unregister')
@@ -1795,7 +1795,7 @@ describe('EstimateComponent', () => {
     const estimateFacade = TestBed.inject(EstimatesFacade);
     const openingCanvasTabSpy = spyOn(estimateFacade, 'openingCanvasTab');
 
-    multiWindowManager.hasRegisteredChild = jasmine.createSpy('hasRegisteredChild').and.returnValue(false);
+    multiWindowManager.isAnyChildRegistered = jasmine.createSpy('isAnyChildRegistered').and.returnValue(false);
 
     const router = TestBed.inject(Router);
     const serializeUrlSpy = spyOn(router, 'serializeUrl');
@@ -1807,7 +1807,7 @@ describe('EstimateComponent', () => {
 
     expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
     expect(openingCanvasTabSpy).toHaveBeenCalled();
-    expect(multiWindowManager.hasRegisteredChild).toHaveBeenCalled();
+    expect(multiWindowManager.isAnyChildRegistered).toHaveBeenCalled();
     expect(multiWindowManager.promoteToParent).toHaveBeenCalled();
   });
 
