@@ -25,7 +25,7 @@ import {
 import { distinctUntilChanged, filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { invisibleUnicodeText } from '../../../constants/constants';
+import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
