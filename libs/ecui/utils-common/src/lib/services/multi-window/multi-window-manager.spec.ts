@@ -37,14 +37,6 @@ describe('MultiWindowManager', () => {
 
   const originalBroadcastChannel = globalThis.BroadcastChannel;
 
-  // const syncWindows = (windows: TabInfo[]): void => {
-  //   const otherWindows = windows.filter(window => window.id !== mockTabManager.id);
-  //   const allWindows = [...otherWindows, mockTabManager.getTabInfo()];
-
-  //   (multiWindowManager as unknown as { otherWindows: TabInfo[] }).otherWindows = otherWindows;
-  //   (multiWindowManager as unknown as { updateRelations: (windows: TabInfo[]) => void }).updateRelations(allWindows);
-  // };
-
   beforeEach(() => {
     (globalThis as unknown as { BroadcastChannel: typeof MockBroadcastChannel }).BroadcastChannel = MockBroadcastChannel;
     MockBroadcastChannel.instance = null;
@@ -440,6 +432,25 @@ describe('MultiWindowManager', () => {
       
       expect(receivedMessage).toEqual(testMessage);
     }));
+
+    it('should not forward messages not intended for this window', fakeAsync(() => {
+      const testMessage: Message = {
+        event: 'testEvent',
+        data: { info: 'testData' },
+        senderId: 'sender-id',
+        recipientId: 'different-window-id', // Different from 'test-window-id'
+      };
+      
+      let receivedMessage: Message | null = null;
+      multiWindowManager.multiWindowMessage$.subscribe(msg => {
+        receivedMessage = msg;
+      });
+      
+      channel.emit(testMessage);
+      tick();
+      
+      expect(receivedMessage).toBeNull();
+    }));
   });
 
   describe('multiWindowRelationStatusChanged$', () => {
@@ -544,7 +555,7 @@ describe('MultiWindowManager', () => {
         
         // Now remove the parent to trigger child unregistration
         const nextWindows = [
-            {id: 'test-window-id', estimateId: 'testEstimateId', role: TabRole.Child}
+          {id: 'test-window-id', estimateId: 'testEstimateId', role: TabRole.Child}
         ];
         setMockWindows(mockTabManager, nextWindows);
         
