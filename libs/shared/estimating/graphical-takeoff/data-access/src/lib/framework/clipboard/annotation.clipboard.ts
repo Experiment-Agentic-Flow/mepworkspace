@@ -5,7 +5,7 @@ import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-ta
 import { groupBy, sortBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Connection from '../core/connection';
 import Decoration from '../core/decoration';

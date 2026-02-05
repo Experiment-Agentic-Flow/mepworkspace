@@ -3,20 +3,18 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal, inject } 
 import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { ProtectivedeviceEntity } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { applyCombinationChanges, ProtectivedeviceEntity, ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
-import { ProtectionComponent } from '../../../../../../common/components/protection/src/lib/protection/protection.component';
-import { customerConfigRoute, noExternalNavRequired } from '../../../../../../common/data-access/src/lib/common.constants';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
-import { GainsightHelperService } from '../../../../../../common/data-access/src/lib/services/gainsight-helper-service';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
-import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
-import { applyCombinationChanges } from '../../../../../data-access/src/lib/+state/protectivedevice.actions';
-import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { loader } from '../../transloco.scope';
+import { noExternalNavRequired, customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { DeviceCombinationEntity, NavigationServiceAction, CircuitProtectionDeviceType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { ProtectionComponent } from 'libs/electricaldomain/common/components/protection/src/lib/protection/protection.component';
 
 @Component({
   selector: 'mep-protectivedevice-combination',

@@ -689,3 +689,4 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(component.selectedItemKeys()).toEqual([1, 2, 3]);
     });
   });
+});
