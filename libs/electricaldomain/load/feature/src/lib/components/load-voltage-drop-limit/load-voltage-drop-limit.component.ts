@@ -24,7 +24,7 @@ import { loader } from '../../transloco.scope';
   templateUrl: './load-voltage-drop-limit.component.html',
   styleUrls: ['./load-voltage-drop-limit.component.scss', '../../../../../../common/styles/common.styles.scss'],
 })
-export class LoadVoltageDropLimitComponent implements OnInit {
+export class LoadVoltageDropLimitComponent {
   static validationGroup = 'VoltageDropLimit';
 
   readonly limitPercentageInputName: string = 'limitPercentage';
@@ -72,8 +72,6 @@ export class LoadVoltageDropLimitComponent implements OnInit {
     this.notApplicableString = translocoService.translate('load.general.notApplicable');
     //console.log('%cnotApplicableString = %s', 'background: black; color: LightBlue', this.notApplicableString);
   }
-
-  ngOnInit(): void { }
 
   initialize(): void {
     //console.log('initialize in mep-load-voltage-drop-limit');
