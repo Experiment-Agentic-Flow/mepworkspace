@@ -29,26 +29,11 @@
         "request": "launch",
         "runtimeArgs": [
           "--inspect-brk",
-          "${workspaceFolder}/node_modules/jest/bin/jest.js",
-          "--runInBand",
-          "--testPathPattern=libs/electricaldomain/cable/feature"
+          "${workspaceRoot}/node_modules/.bin/jest",
+          "--runInBand"
         ],
         "console": "integratedTerminal",
         "internalConsoleOptions": "neverOpen"
-      },
-      {
-        "name": "Debug Current File",
-        "type": "node",
-        "request": "launch",
-        "program": "${workspaceFolder}/node_modules/jest/bin/jest.js",
-        "args": [
-          "--runInBand",
-          "--config", "${workspaceFolder}/libs/electricaldomain/cable/feature/jest.config.ts",
-          "--testPathPattern", "${fileBasenameNoExtension}"
-        ],
-        "console": "integratedTerminal",
-        "internalConsoleOptions": "neverOpen",
-        "disableOptimisticBPS": true
       }
     ]
   }
