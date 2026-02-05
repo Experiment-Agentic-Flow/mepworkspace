@@ -183,8 +183,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private addNoDataText(): void {
-    const messageElement = document.querySelector('#noDataInfographic .infographic-message');
-    if (!messageElement || messageElement.querySelector('a')) return;
+    this.messageElement = document.querySelector('#noDataInfographic .infographic-message');
+    if (!this.messageElement || this.messageElement.querySelector('a')) return;
 
     const t = (key: string) => this.translocoService.translate(`closeoutFeature.costAllocationGrid.${key}`);
     const createLink = (textKey: string, route: string) =>
@@ -197,8 +197,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       `${createLink('links.subContractors', '/estimate-closeout/sub-contractors')} ` +
       `${t('noDataDescriptionOr')} ${createLink('links.quotes', '/estimate-closeout/quotes')}.`;
 
-    messageElement.innerHTML = message;
-    messageElement.addEventListener('navigate', (e: any) => this.router.navigate([e.detail]));
+     this.messageElement.innerHTML = message;
+    this.messageElement.addEventListener('navigate', this.handleNavigate);
   }
 
   private applyNavigationFilter(): void {
