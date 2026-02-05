@@ -169,6 +169,10 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(component.showReplaceAssemblyDialog).toBe(false);
     });
 
+    it('should initialize showMepBusy as false', () => {
+      expect(component.showMepBusy).toBe(false);
+    });
+
     it('should expose ToolbarOptions getter', () => {
       expect(component.toolbarOptions).toBe(ToolbarOptions);
     });
@@ -666,6 +670,16 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
     }));
 
+    it('should not set showMepBusy when data is null', fakeAsync(() => {
+      component.onContentSearchReady(mockContentSearchOptions);
+
+      component.showMepBusy = false;
+      selectedItemSubject.next({ data: null, providerKey: 'test' });
+      flush();
+
+      expect(component.showMepBusy).toBe(false);
+    }));
+
     it('should clear selected line item and not call prepareContentForTakeoff when data is undefined', fakeAsync(() => {
       component.onContentSearchReady(mockContentSearchOptions);
 
@@ -674,6 +688,16 @@ describe('TakeoffReplaceAssemblyComponent', () => {
 
       expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
       expect(contentService.prepareContentForTakeoff).not.toHaveBeenCalled();
+    }));
+
+    it('should not set showMepBusy when data is undefined', fakeAsync(() => {
+      component.onContentSearchReady(mockContentSearchOptions);
+
+      component.showMepBusy = false;
+      selectedItemSubject.next({ data: undefined, providerKey: 'test' });
+      flush();
+
+      expect(component.showMepBusy).toBe(false);
     }));
 
     describe('favorites provider selection', () => {
@@ -692,6 +716,23 @@ describe('TakeoffReplaceAssemblyComponent', () => {
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
         expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith('fav-assembly-123', Catalog.Assemblies);
+      }));
+
+      it('should set showMepBusy to true when valid favorite item is selected', fakeAsync(() => {
+        const mockEvent = {
+          providerKey: 'favorites',
+          data: {
+            source: Catalog.Assemblies,
+            sourceIdentifier: 'fav-assembly-123',
+          },
+        };
+
+        component.onContentSearchReady(mockContentSearchOptions);
+        component.showMepBusy = false;
+        selectedItemSubject.next(mockEvent);
+        flush();
+
+        expect(component.showMepBusy).toBe(true);
       }));
     });
 
@@ -712,6 +753,23 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(null);
         expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith('assembly-999', Catalog.Assemblies);
       }));
+
+      it('should set showMepBusy to true when valid assembly item is selected', fakeAsync(() => {
+        const mockEvent = {
+          providerKey: Catalog.Assemblies,
+          data: {
+            id: 'assembly-999',
+            name: 'Test Assembly',
+          },
+        };
+
+        component.onContentSearchReady(mockContentSearchOptions);
+        component.showMepBusy = false;
+        selectedItemSubject.next(mockEvent);
+        flush();
+
+        expect(component.showMepBusy).toBe(true);
+      }));
     });
   });
 
@@ -729,6 +787,12 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(loadAndSetSpy).not.toHaveBeenCalled();
     });
 
+    it('should not set showMepBusy when selectedItems is null', () => {
+      component.showMepBusy = false;
+      component.onEstimateAssemblySelected(null);
+      expect(component.showMepBusy).toBe(false);
+    });
+
     it('should return early if selectedItems is undefined', () => {
       const loadAndSetSpy = jest.spyOn(component as any, 'loadAndSetSelectedAssembly');
 
@@ -737,12 +801,24 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       expect(loadAndSetSpy).not.toHaveBeenCalled();
     });
 
+    it('should not set showMepBusy when selectedItems is undefined', () => {
+      component.showMepBusy = false;
+      component.onEstimateAssemblySelected(undefined);
+      expect(component.showMepBusy).toBe(false);
+    });
+
     it('should return early if selectedItems is empty array', () => {
       const loadAndSetSpy = jest.spyOn(component as any, 'loadAndSetSelectedAssembly');
 
       component.onEstimateAssemblySelected([]);
 
       expect(loadAndSetSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not set showMepBusy when selectedItems is empty array', () => {
+      component.showMepBusy = false;
+      component.onEstimateAssemblySelected([]);
+      expect(component.showMepBusy).toBe(false);
     });
 
     it('should call loadAndSetSelectedAssembly with first item when valid array provided', () => {
@@ -757,6 +833,20 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       component.onEstimateAssemblySelected([mockAssembly]);
 
       expect(loadAndSetSpy).toHaveBeenCalledWith(mockAssembly);
+    });
+
+    it('should set showMepBusy to true when valid items are provided', () => {
+      const mockAssembly = {
+        id: 'assembly-1',
+        estimateId: 'estimate-1',
+        itemDescription: 'Test Assembly',
+      } as EstimateLineItem;
+      assemblyTakeoffService.getAssemblyContents.mockReturnValue(of([]));
+
+      component.showMepBusy = false;
+      component.onEstimateAssemblySelected([mockAssembly]);
+
+      expect(component.showMepBusy).toBe(true);
     });
   });
 

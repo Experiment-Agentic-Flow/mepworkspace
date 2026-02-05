@@ -141,9 +141,7 @@ namespace liveCount_e2e.Steps.Settings
     public void ThenTheEstimatorValidatesTheDuplicatedStyle()
     {
       _settingsStylesPage.ClearStylesListSearchField();
-      _waitHelper.PowerNap("large");
       _settingsStylesPage.SendKeysStylesListSearchField(customStyleProperties.duplicateCompanyStyleName);
-      _waitHelper.PowerNap("large");
       Assert.Equal(customStyleProperties.duplicateCompanyStyleName, _settingsStylesPage.ReturnTextFirstRowInStylesList());
     }
 

@@ -40,7 +40,7 @@ describe('EstimateFieldInfoTemplates', () => {
 
     it('getTemplateFieldsEstimateItems excludes LabEq fields when disabled', () => {
       const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false);
+      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, true);
 
       const fieldSuffixes = [
         CostItem.nameof('labEqCrewName'),
@@ -59,4 +59,11 @@ describe('EstimateFieldInfoTemplates', () => {
       const codeField = disabledTemplates.find(template => template.fieldInfo.fieldName === codeFieldPath);
       expect(codeField?.fieldInfo.dataEntryMode).toBe(DataEntryMode.TextInput);
     });
-})
+
+    it('getTemplateFieldsEstimateItems excludes isActive field when Alternates are disabled', () => {
+      const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
+      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true, false);
+
+      expect(disabledTemplates.length).toBe(baseTemplates.length - 1); // isActive field removed
+    });
+ })

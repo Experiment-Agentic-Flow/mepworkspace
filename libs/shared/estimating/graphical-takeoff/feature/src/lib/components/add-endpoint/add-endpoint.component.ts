@@ -87,7 +87,12 @@ export class AddEndpointComponent {
     this.annotationsApi.scheduleAnnotationGroupUpdate(annotationGroup.id, (group) => {
       group.annotations.forEach((a) => {
         if (a.id === annotationId) {
-          (a as ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation).endPoint = { name };
+          const annotation = a as ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation;
+          annotation.endPoint = { name };
+
+          if (!annotation.pointText) {
+            annotation.pointText = name;
+          }
         }
       });
     });
