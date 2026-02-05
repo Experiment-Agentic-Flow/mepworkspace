@@ -109,7 +109,8 @@ export class LoadLoadingComponent implements OnInit {
 
       //console.log("%ctruePowerOptions %o", "background: black; color: LightGreen", this.truePowerOptions);
 
-      this.isValidTruePower = this.hasVoltage();
+      this.isValidTruePower = this.truePowerOptions ? this.hasVoltage() && isNumberValid(this.calculatedTruePower, this.truePowerOptions) 
+                                                    : this.hasVoltage();
 
       this.truePowerPlaceholder = 
         this.isValidTruePower 
@@ -246,7 +247,6 @@ export class LoadLoadingComponent implements OnInit {
       this.formatCalculatedTruePower = true;
     }
       this.loadFacade.updateDesignCurrent(designCurrent!);
-    }
   }
 
   get truePower(): number | null {
@@ -290,7 +290,6 @@ export class LoadLoadingComponent implements OnInit {
     }
 
       this.loadFacade.updateTruePower(truePower!);
-    }
   }
 
   onPowerFactorEditing(model: NgModel) {
@@ -321,7 +320,6 @@ export class LoadLoadingComponent implements OnInit {
     }
 
       this.loadFacade.updatePowerFactor(powerFactor!);
-    }
   }
 
   onThirdHarmonicEditing(model: NgModel) {
