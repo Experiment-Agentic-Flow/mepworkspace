@@ -1,0 +1,10 @@
+{
+  "name": "profile-panel-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/profile-panel/data-access/src",
+  "prefix": "mep",
+  "tags": ["domain:shared type:data-access scope:shared"],
+  "projectType": "library",
+  "// targets": "to see all targets run: nx show project profile-panel-data-access --web",
+  "targets": {}
+}
