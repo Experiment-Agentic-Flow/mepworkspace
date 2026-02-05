@@ -29,6 +29,7 @@ namespace liveCount_e2e.Steps.Settings
     private SettingsStyleHelper _settingsStyleHelper;
     private SettingsStylesPage _settingsStylesPage;
     private WaitHelper _waitHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
     #endregion Private Variables
 
@@ -44,7 +45,8 @@ namespace liveCount_e2e.Steps.Settings
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      SettingsStylesPage settingsStylesPage,
      SettingsStyleHelper settingsStyleHelper,
-     WaitHelper waitHelper
+     WaitHelper waitHelper,
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
      )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -56,6 +58,7 @@ namespace liveCount_e2e.Steps.Settings
       _settingsStylesPage = settingsStylesPage;
       _settingsStyleHelper = settingsStyleHelper;
       _waitHelper = waitHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
     #endregion Constructor
@@ -63,7 +66,6 @@ namespace liveCount_e2e.Steps.Settings
     [Then(@"the estimator deletes the created job style")]
     public void ThenTheEstimatorDeletesTheCreatedJobStyle()
     {
-      _waitHelper.PowerNap("large");
       _settingsStylesPage.ClickCancelButtonCreateStyle();
       _settingsStyleHelper.DeleteCanvasStyleByName("_CanvasStyle");
       _headerPage.ClickGoBackLink();
@@ -75,7 +77,7 @@ namespace liveCount_e2e.Steps.Settings
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _settingsStylesPage.ClickSettingsStyleTab();
       _settingsStylesPage.ClickJobStylesLink();
-      _waitHelper.PowerNap("large");
+      //_settingsStylesPage.SendKeysStyleNameField("_CanvasStyle");
       _settingsStylesPage.ClickFirstRowInStylesList();
       _settingsStylesPage.ClickEditStyleButton();
       _settingsStyleHelper.ValidatePropertiesOnEditExistingStyleModal();
@@ -91,9 +93,9 @@ namespace liveCount_e2e.Steps.Settings
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", lengthDrawCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectCoords);
-      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateLengthStyleAnnotationProperties();
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelHelper.CreateNewJobStyleFromCanvas();
     }
   }

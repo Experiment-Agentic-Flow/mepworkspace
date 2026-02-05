@@ -15,11 +15,9 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { BehaviorSubject, filter, withLatestFrom } from 'rxjs';
-import { FeatureFlags } from '../../../../../split-window-flags';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -43,7 +41,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private readonly drawingCompareApi = inject(DrawingCompareApi);
   private readonly drawingsApi = inject(DrawingsApi);
   private readonly estimatesApi = inject(EstimatesApi);
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly mepDialogService = inject(MepDialogService);
   private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
@@ -52,10 +49,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
 
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isPrimaryDrawingDisabled = false;
-
-  isUpdateFaultToleranceEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
-  );
 
   constructor() {
     this.splitWindowDrawingFacade.setIsWindowDrawingDetached();
@@ -167,24 +160,12 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   }
 
   private saveAnnotationGroups(allData: AnnotationGroupPersistenceData) {
-    if (this.isUpdateFaultToleranceEnabled()) {
-      // Process all annotation groups (both linked and unlinked) in a single batch using AnnotationPersistencePreparationService
-      const updateTakeoffSagaRequest =
-        this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
-          allData,
-          this.estimatesApi.selectedEstimateId()
-        );
-
-      this.splitWindowDrawingFacade.updateTakeoffWithSaga(updateTakeoffSagaRequest);
-    }
-    // TODO[HON-30833]: remove when TruEst_DEV_FaultToleranceUpdate is removed.
-    else {
-      const { unlinkedPersistenceData, linkedPersistenceData } =
-        this.annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage(allData);
-
-      this.splitWindowDrawingFacade.updateLineItemsByChangingAnnotationGroups(linkedPersistenceData);
-      this.annotationsApi.persistGroups(unlinkedPersistenceData);
-    }
+    const updateTakeoffSagaRequest =
+      this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
+        allData,
+        this.estimatesApi.selectedEstimateId()
+      );
+    this.splitWindowDrawingFacade.updateTakeoffWithSaga(updateTakeoffSagaRequest);
   }
 
   private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
