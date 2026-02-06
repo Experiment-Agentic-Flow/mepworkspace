@@ -64,6 +64,8 @@ describe('AiScheduleReaderComponent ', () => {
       aiSchedules: signal([]),
       aiSchedulesPending: signal([]),
       createAiDesignationsSuccess$: EMPTY,
+      getAiDesignationsFailed$: EMPTY,
+      getAiDesignationsNoResultsFound$: EMPTY,
     });
 
     annotationStylesApi = MockService(AnnotationStylesApi, {
@@ -520,6 +522,183 @@ describe('AiScheduleReaderComponent ', () => {
         tick();
 
         expect(mockApi.setCanvasTool).not.toHaveBeenCalled();
+      }));
+    });
+
+    describe('getAiDesignationsFailed$ and getAiDesignationsNoResultsFound$ subscriptions', () => {
+      it('should set no results found to true when getAiDesignationsFailed$ emits', fakeAsync(() => {
+        const failedSubject = new Subject<any>();
+
+        const mockFacade = {
+          ...schedulesFacade,
+          getAiDesignationsFailed$: failedSubject.asObservable(),
+          getAiDesignationsNoResultsFound$: EMPTY,
+        };
+
+        const mockApi = {
+          ...sharedGraphicalTakeoffApi,
+          loadedDrawingId$: of(null),
+          setCanvasTool: jest.fn(),
+          cancelSelectionRectangle: jest.fn(),
+          cancelAllSelectionRectangles: jest.fn(),
+        };
+
+        const estimate: Estimate = {
+          id: '123',
+          name: 'estimateName',
+          industry: Industry.Electrical,
+        } as Estimate;
+
+        const estimateIdSubject = new BehaviorSubject('123');
+        const selectedEstimateSubject = new BehaviorSubject(estimate);
+        const testJobStylesSubject = new BehaviorSubject<any>([]);
+
+        TestBed.overrideProvider(EstimatesApi, {
+          useValue: {
+            selectedEstimateId: signal('123'),
+            selectedEstimateId$: estimateIdSubject.asObservable(),
+            selectedEstimate$: selectedEstimateSubject.asObservable(),
+          }
+        });
+
+        TestBed.overrideProvider(AnnotationStylesApi, {
+          useValue: {
+            jobStyles$: testJobStylesSubject.asObservable(),
+            loadJobStyles: jest.fn(),
+          }
+        });
+
+        TestBed.overrideProvider(SchedulesFacade, { useValue: mockFacade });
+        TestBed.overrideProvider(SharedGraphicalTakeoffApi, { useValue: mockApi });
+
+        initComponent();
+        tick();
+
+        // Emit failure event
+        failedSubject.next({ error: 'Test error' });
+        tick();
+
+        expect(mockApi.cancelAllSelectionRectangles).toHaveBeenCalled();
+      }));
+
+      it('should set no results found to true when getAiDesignationsNoResultsFound$ emits', fakeAsync(() => {
+        const noResultsSubject = new Subject<any>();
+
+        const mockFacade = {
+          ...schedulesFacade,
+          getAiDesignationsFailed$: EMPTY,
+          getAiDesignationsNoResultsFound$: noResultsSubject.asObservable(),
+        };
+
+        const mockApi = {
+          ...sharedGraphicalTakeoffApi,
+          loadedDrawingId$: of(null),
+          setCanvasTool: jest.fn(),
+          cancelSelectionRectangle: jest.fn(),
+          cancelAllSelectionRectangles: jest.fn(),
+        };
+
+        const estimate: Estimate = {
+          id: '123',
+          name: 'estimateName',
+          industry: Industry.Electrical,
+        } as Estimate;
+
+        const estimateIdSubject = new BehaviorSubject('123');
+        const selectedEstimateSubject = new BehaviorSubject(estimate);
+        const testJobStylesSubject = new BehaviorSubject<any>([]);
+
+        TestBed.overrideProvider(EstimatesApi, {
+          useValue: {
+            selectedEstimateId: signal('123'),
+            selectedEstimateId$: estimateIdSubject.asObservable(),
+            selectedEstimate$: selectedEstimateSubject.asObservable(),
+          }
+        });
+
+        TestBed.overrideProvider(AnnotationStylesApi, {
+          useValue: {
+            jobStyles$: testJobStylesSubject.asObservable(),
+            loadJobStyles: jest.fn(),
+          }
+        });
+
+        TestBed.overrideProvider(SchedulesFacade, { useValue: mockFacade });
+        TestBed.overrideProvider(SharedGraphicalTakeoffApi, { useValue: mockApi });
+
+        initComponent();
+        component.noResultsFound = false; // Ensure initial state is false
+        tick();
+
+        // Emit no results event
+        noResultsSubject.next({});
+        tick();
+
+        expect(component.noResultsFound).toBe(true);
+      }));
+
+      it('should set no results found to true when either observable emits', fakeAsync(() => {
+        const failedSubject = new Subject<any>();
+        const noResultsSubject = new Subject<any>();
+
+        const mockFacade = {
+          ...schedulesFacade,
+          getAiDesignationsFailed$: failedSubject.asObservable(),
+          getAiDesignationsNoResultsFound$: noResultsSubject.asObservable(),
+        };
+
+        const mockApi = {
+          ...sharedGraphicalTakeoffApi,
+          loadedDrawingId$: of(null),
+          setCanvasTool: jest.fn(),
+          cancelSelectionRectangle: jest.fn(),
+          cancelAllSelectionRectangles: jest.fn(),
+        };
+
+        const estimate: Estimate = {
+          id: '123',
+          name: 'estimateName',
+          industry: Industry.Electrical,
+        } as Estimate;
+
+        const estimateIdSubject = new BehaviorSubject('123');
+        const selectedEstimateSubject = new BehaviorSubject(estimate);
+        const testJobStylesSubject = new BehaviorSubject<any>([]);
+
+        TestBed.overrideProvider(EstimatesApi, {
+          useValue: {
+            selectedEstimateId: signal('123'),
+            selectedEstimateId$: estimateIdSubject.asObservable(),
+            selectedEstimate$: selectedEstimateSubject.asObservable(),
+          }
+        });
+
+        TestBed.overrideProvider(AnnotationStylesApi, {
+          useValue: {
+            jobStyles$: testJobStylesSubject.asObservable(),
+            loadJobStyles: jest.fn(),
+          }
+        });
+
+        TestBed.overrideProvider(SchedulesFacade, { useValue: mockFacade });
+        TestBed.overrideProvider(SharedGraphicalTakeoffApi, { useValue: mockApi });
+
+        initComponent();
+        component.noResultsFound = false; // Ensure initial state is false
+        tick();
+
+        // Emit from failed observable
+        failedSubject.next({ error: 'Test error' });
+        tick();
+        expect(component.noResultsFound).toBe(true);  
+          component.noResultsFound = false; // Reset for next test
+
+
+        // Emit from no results observable
+        noResultsSubject.next({});
+        tick();
+
+        expect(component.noResultsFound).toBe(true);
       }));
     });
   });

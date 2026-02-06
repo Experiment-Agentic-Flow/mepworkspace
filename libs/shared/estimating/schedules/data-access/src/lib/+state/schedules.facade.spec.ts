@@ -171,6 +171,52 @@ describe('SchedulesFacade', () => {
     });
   });
 
+  describe('getAiDesignationsNoResultsFound$', () => {
+    it('should emit when getting AI designations results in no results found', () => {
+      const subject = TestBed.inject(SchedulesFacade);
+      const emits = [];
+
+      subject.getAiDesignationsNoResultsFound$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AiDesignationsActions.getAiDesignationsNoResultsFound({
+          drawingId: 'drawing-456',
+          itemId: 'item-789',
+        })
+      );
+
+      expect(emits[0]).toEqual({
+        drawingId: 'drawing-456',
+        itemId: 'item-789',
+        type: '[AI Designations] Get AI Designations No Results Found',
+      });
+    });
+  });
+
+  describe('getAiDesignationsFailed$', () => {
+    it('should emit when getting AI designations fails', () => {
+      const subject = TestBed.inject(SchedulesFacade);
+      const emits = [];
+
+      subject.getAiDesignationsFailed$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AiDesignationsActions.getAiDesignationsFailed({
+          drawingId: 'drawing-999',
+          itemId: 'item-888',
+          errorMessage: 'Failed to fetch designations',
+        })
+      );
+
+      expect(emits[0]).toEqual({
+        drawingId: 'drawing-999',
+        itemId: 'item-888',
+        errorMessage: 'Failed to fetch designations',
+        type: '[AI Designations] Get AI Designations failed',
+      });
+    });
+  });
+
   it('aiSelectedDrawing$ should return the selected drawing as an observable', () => {
     const expectedValue = { id: 'drawing-123' };
     const storeMock = TestBed.inject(Store) as MockStore;
