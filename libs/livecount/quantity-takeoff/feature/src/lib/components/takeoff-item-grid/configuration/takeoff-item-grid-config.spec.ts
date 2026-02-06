@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { of, Subject } from 'rxjs';
-import { MockService } from 'ng-mocks';
+import { Mock, MockService } from 'ng-mocks';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import {
   QuantityTakeoffService,
@@ -24,21 +24,19 @@ import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/esti
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 describe('TakeoffItemGridConfig', () => {
-  let mockModelsApi: Partial<jest.Mocked<ModelsApi>>;
-  let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
+  let mockModelsApi: ModelsApi;
+  let estimatesApi: EstimatesApi;
 
   let stateServiceStub = MockService(StateService, {
     userId$: of('1'),
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
-    getItemTypes: () => [
-      { id: 'door', name: 'Door' },
-      { id: 'window', name: 'Window' },
-      { id: 'wall', name: 'Wall' }
-    ],
     updateTakeoffItem: jest.fn(() => of(true)),
   });
 
@@ -88,12 +86,13 @@ describe('TakeoffItemGridConfig', () => {
       propertyType: PropertyType.VolumeMeasure,
     },
   ];
-  estimatesApi = {
+  estimatesApi = MockService(EstimatesApi, {
     selectedEstimateMeasurementSystem$: new Subject<MeasurementSystem>(),
     selectedEstimate$: new Subject<Estimate>(),
-  };
+    selectedEstimateIndustry: signal(Industry.GeneralConstruction),
+  });
 
-  mockModelsApi = {
+  mockModelsApi = MockService(ModelsApi, {
     models$: of([
       {
         name: 'Model1',
@@ -108,7 +107,11 @@ describe('TakeoffItemGridConfig', () => {
         activeProperties: [...mockActiveProperties],
       } as Model3D,
     ]),
-  } as Partial<jest.Mocked<ModelsApi>>;
+  });
+
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(true),
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -133,6 +136,7 @@ describe('TakeoffItemGridConfig', () => {
         { provide: Store, useValue: storeMock },
         { provide: ModelsApi, useValue: mockModelsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     });
   });

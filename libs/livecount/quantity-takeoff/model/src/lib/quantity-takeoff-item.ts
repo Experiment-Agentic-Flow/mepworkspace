@@ -14,5 +14,5 @@ export interface QuantityTakeoffItem {
   estimateId: string;
   count?: PropertyDetail;
   model3DItemIdIndex?: Model3DIdentifier;
-  properties?:ModelProperties[];
+  properties?: ModelProperties[];
 }

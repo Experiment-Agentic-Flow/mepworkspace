@@ -1,6 +1,5 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
-import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AddModelDialogService, getQuantityFields } from './add-model-dialog.service';
 import {
@@ -15,35 +14,18 @@ import { MappingQuantities } from '../assets/default-data/mapping-quantities';
 
 describe('AddModelDialogService', () => {
   let service: AddModelDialogService;
-  let quantityTakeoffService: jest.Mocked<QuantityTakeoffService>;
   let stateService: jest.Mocked<StateService>;
 
   beforeEach(() => {
-    const quantityTakeoffServiceMock = {
-      getItemTypes: jest.fn(),
-    };
-
-    quantityTakeoffServiceMock.getItemTypes.mockReturnValue([
-      { id: 'objectType', name: 'Object' },
-      { id: 'slab', name: 'Slab' },
-      { id: 'stair', name: 'Stair' },
-      { id: 'surface', name: 'Surface' },
-    ]);
-
     const stateServiceMock = {
       model3DProperties$: new BehaviorSubject<PropertyInfo[]>([]),
     } as unknown as jest.Mocked<StateService>;
 
     TestBed.configureTestingModule({
-      providers: [
-        AddModelDialogService,
-        { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock },
-        { provide: StateService, useValue: stateServiceMock },
-      ],
+      providers: [AddModelDialogService, { provide: StateService, useValue: stateServiceMock }],
     });
 
     service = TestBed.inject(AddModelDialogService);
-    quantityTakeoffService = TestBed.inject(QuantityTakeoffService) as jest.Mocked<QuantityTakeoffService>;
     stateService = TestBed.inject(StateService) as jest.Mocked<StateService>;
 
     (service as any).allModelProperties$ = (service as any).allModelProperties.asObservable();
@@ -81,17 +63,22 @@ describe('AddModelDialogService', () => {
     const template: Template = {
       id: '1',
       name: 'Template1',
-      itemTypes: ['objectType'],
+      itemTypes: ['object'],
       modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
       quantityMappings: [
         { quantityName: 'length', mappingFields: ['Length,Other'] },
         { quantityName: 'width', mappingFields: ['Width,Other'] },
       ],
-      groupProperties: ['Assembly Code,Identity Data', 'Length,Other' ],
+      groupProperties: ['Assembly Code,Identity Data', 'Length,Other'],
     };
 
     const allModelProperties = [
-      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
+      {
+        id: 'Assembly Code,Identity Data',
+        name: 'Assembly Code',
+        setName: 'Identity Data',
+        type: PropertyType.StringValue,
+      },
       {
         id: 'Assembly Description,Identity Data',
         name: 'Assembly Description',
@@ -101,9 +88,14 @@ describe('AddModelDialogService', () => {
       { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
     ];
 
-    const expectedItemTypes = [{ id: 'objectType', name: 'Object' }];
+    const expectedItemTypes = [{ id: 'object', name: 'object' }];
     const expectedSelectedModelProperties: PropertyInfo[] = [
-      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
+      {
+        id: 'Assembly Code,Identity Data',
+        name: 'Assembly Code',
+        setName: 'Identity Data',
+        type: PropertyType.StringValue,
+      },
       { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
     ];
     (service as any).allModelProperties.next(allModelProperties);
@@ -131,7 +123,7 @@ describe('AddModelDialogService', () => {
   });
 
   it('should set Selected Item Types', () => {
-    const itemTypes = [{ id: 'slab', name: 'Slab' }];
+    const itemTypes = [{ id: 'slab', name: 'slab' }];
     service.setSelectedItemTypes(itemTypes);
     expect((service as any).selectedItemTypes.getValue()).toEqual(itemTypes);
   });
@@ -139,7 +131,12 @@ describe('AddModelDialogService', () => {
   it('should set Selected Model Properties and reconcile', () => {
     // Arrange
     const selectedModelProperties: PropertyInfo[] = [
-      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
+      {
+        id: 'Assembly Code,Identity Data',
+        name: 'Assembly Code',
+        setName: 'Identity Data',
+        type: PropertyType.StringValue,
+      },
     ];
 
     const reconcileSelectedQuantityFieldMappingsSpy = jest.spyOn(service, 'reconcileSelectedQuantityFieldMappings');
@@ -156,7 +153,12 @@ describe('AddModelDialogService', () => {
 
   it('should set Selected Model Properties', () => {
     const selectedModelProperties: PropertyInfo[] = [
-      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
+      {
+        id: 'Assembly Code,Identity Data',
+        name: 'Assembly Code',
+        setName: 'Identity Data',
+        type: PropertyType.StringValue,
+      },
     ];
     service.setSelectedProperties(selectedModelProperties);
     expect((service as any).selectedModelProperties.getValue()).toEqual(selectedModelProperties);
@@ -164,7 +166,7 @@ describe('AddModelDialogService', () => {
 
   it('should set Selected Quantity Field Mappings', () => {
     const selectedQuantityFieldMappings: SelectedQuantityFieldMapping[] = [
-      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+      { id: 'length', name: 'length' as MappingQuantities, mappingFields: ['Length,Other'] },
     ];
     service.setSelectedQuantityFieldMappings(selectedQuantityFieldMappings);
     expect((service as any).selectedQuantityFieldMappings.getValue()).toEqual(selectedQuantityFieldMappings);
@@ -184,10 +186,10 @@ describe('AddModelDialogService', () => {
   it('should reconcile selected quantity field mappings', () => {
     // Arrange
     const selectedModelProperties: PropertyInfo[] = [
-      { id: 'Length,Other', name: 'Length', setName: 'Other', type: PropertyType.IntValue },
+      { id: 'Length,Other', name: 'length', setName: 'Other', type: PropertyType.IntValue },
     ];
     const selectedQuantityFieldMappings: SelectedQuantityFieldMapping[] = [
-      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other', 'Width,Other'] }
+      { id: 'length', name: 'length' as MappingQuantities, mappingFields: ['Length,Other', 'Width,Other'] },
     ];
 
     // Act
@@ -196,7 +198,7 @@ describe('AddModelDialogService', () => {
 
     // Assert
     expect((service as any).selectedQuantityFieldMappings.getValue()).toEqual([
-      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
+      { id: 'length', name: 'length' as MappingQuantities, mappingFields: ['Length,Other'] },
     ]);
   });
 
@@ -232,16 +234,32 @@ describe('AddModelDialogService', () => {
         { id: 'bottomSurfaceArea', name: 'Bottom Surface Area' as MappingQuantities, mappingFields: [] },
         { id: 'topSurfaceArea', name: 'Top Surface Area' as MappingQuantities, mappingFields: [] },
         { id: 'endsSurfaceArea', name: 'Ends Surface Area' as MappingQuantities, mappingFields: [] },
-        { id: 'referenceSideOpeningSurfaceArea', name: 'Reference Side Surface Area' as MappingQuantities, mappingFields: [] },
-        { id: 'oppositeReferenceSideOpeningSurfaceArea', name: 'Opposite Reference Side Surface Area' as MappingQuantities, mappingFields: [] },
+        {
+          id: 'referenceSideOpeningSurfaceArea',
+          name: 'Reference Side Surface Area' as MappingQuantities,
+          mappingFields: [],
+        },
+        {
+          id: 'oppositeReferenceSideOpeningSurfaceArea',
+          name: 'Opposite Reference Side Surface Area' as MappingQuantities,
+          mappingFields: [],
+        },
         { id: 'perimeter', name: 'Perimeter' as MappingQuantities, mappingFields: [] },
         { id: 'edgePerimeter', name: 'Edge Perimeter' as MappingQuantities, mappingFields: [] },
         { id: 'edgeSurfaceArea', name: 'Edge Surface Area' as MappingQuantities, mappingFields: [] },
         { id: 'holeCount', name: 'Hole Count' as MappingQuantities, mappingFields: [] },
         { id: 'holePerimeter', name: 'Hole Perimeter' as MappingQuantities, mappingFields: [] },
         { id: 'holeSurfaceArea', name: 'Hole Surface Area' as MappingQuantities, mappingFields: [] },
-        { id: 'referenceSideSurfaceArea', name: 'Reference Side Opening Surface Area' as MappingQuantities, mappingFields: [] },
-        { id: 'oppositeReferenceSideSurfaceArea', name: 'Opposite Reference Opening Side Surface Area' as MappingQuantities, mappingFields: [] },
+        {
+          id: 'referenceSideSurfaceArea',
+          name: 'Reference Side Opening Surface Area' as MappingQuantities,
+          mappingFields: [],
+        },
+        {
+          id: 'oppositeReferenceSideSurfaceArea',
+          name: 'Opposite Reference Opening Side Surface Area' as MappingQuantities,
+          mappingFields: [],
+        },
         { id: 'verticalSurfaceArea', name: 'Vertical Surface Area' as MappingQuantities, mappingFields: [] },
         { id: 'elementSurfaceArea', name: 'Element Surface Area' as MappingQuantities, mappingFields: [] },
         { id: 'floorSurfaceArea', name: 'Floor Surface Area' as MappingQuantities, mappingFields: [] },
@@ -273,7 +291,9 @@ describe('AddModelDialogService', () => {
     });
 
     it('should return true when there are properties selected', async () => {
-      service[`selectedModelProperties`].next([ { id: 'id1', name: 'name', setName: 'setName', type: PropertyType.StringValue } as PropertyInfo ]);
+      service[`selectedModelProperties`].next([
+        { id: 'id1', name: 'name', setName: 'setName', type: PropertyType.StringValue } as PropertyInfo,
+      ]);
 
       const value = await firstValueFrom(service.isInitialStateChanged$);
 
@@ -281,7 +301,9 @@ describe('AddModelDialogService', () => {
     });
 
     it('should return true when there are quantity mappings selected', async () => {
-      service[`selectedQuantityFieldMappings`].next([ { id: 'bottomSurfaceArea', mappingFields: [], name: MappingQuantities.bottomSurfaceArea } ]);
+      service[`selectedQuantityFieldMappings`].next([
+        { id: 'bottomSurfaceArea', mappingFields: [], name: MappingQuantities.bottomSurfaceArea },
+      ]);
 
       const value = await firstValueFrom(service.isInitialStateChanged$);
 
@@ -289,7 +311,7 @@ describe('AddModelDialogService', () => {
     });
 
     it('should return true when there are toi builder properties selected', async () => {
-      service[`selectedToiBuilderProperties`].next([ 'Length' ]);
+      service[`selectedToiBuilderProperties`].next(['Length']);
 
       const value = await firstValueFrom(service.isInitialStateChanged$);
 
@@ -302,13 +324,13 @@ describe('AddModelDialogService', () => {
     const template: Template = {
       id: '1',
       name: 'Template1',
-      itemTypes: ['objectType'],
+      itemTypes: ['object'],
       modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
       quantityMappings: [
         { quantityName: 'length', mappingFields: ['Length,Other'] },
         { quantityName: 'width', mappingFields: ['Width,Other'] },
       ],
-      groupProperties: ['Assembly Code,Identity Data', 'Length,Other' ],
+      groupProperties: ['Assembly Code,Identity Data', 'Length,Other'],
     };
 
     beforeEach(() => {
@@ -374,32 +396,57 @@ describe('AddModelDialogService', () => {
     describe('getCurrentSelectedData', () => {
       it('should return current selected data', () => {
         // Arrange
-        const selectedItemTypes = [
-          { id: 'wall', name: 'Wall' },
-        ];
+        const selectedItemTypes = [{ id: 'wall', name: 'Wall' }];
         const selectedModelProperties = [
-          { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
-          { id: 'NetSurfaceArea,Trimble Connect Quantity Data', name: 'NetSurfaceArea', setName: 'Trimble Connect Quantity Data', type: PropertyType.IntValue },
-          { id: 'NetVolume,Trimble Connect Quantity Data', name: 'NetVolume', setName: 'Trimble Connect Quantity Data', type: PropertyType.IntValue },
+          {
+            id: 'Assembly Code,Identity Data',
+            name: 'Assembly Code',
+            setName: 'Identity Data',
+            type: PropertyType.StringValue,
+          },
+          {
+            id: 'NetSurfaceArea,Trimble Connect Quantity Data',
+            name: 'NetSurfaceArea',
+            setName: 'Trimble Connect Quantity Data',
+            type: PropertyType.IntValue,
+          },
+          {
+            id: 'NetVolume,Trimble Connect Quantity Data',
+            name: 'NetVolume',
+            setName: 'Trimble Connect Quantity Data',
+            type: PropertyType.IntValue,
+          },
         ];
         const quantityFieldMappings = [
-            { id: 'netVolume' as keyof typeof MappingQuantities, name: 'NetVolume' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
-            { id: 'bottomSurfaceArea' as keyof typeof MappingQuantities, name: 'BottomSurfaceArea' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
+          {
+            id: 'netVolume' as keyof typeof MappingQuantities,
+            name: 'NetVolume' as MappingQuantities,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+          {
+            id: 'bottomSurfaceArea' as keyof typeof MappingQuantities,
+            name: 'BottomSurfaceArea' as MappingQuantities,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
         ];
         const toiBuilderProperties = ['Assembly Code,Identity Data'];
-  
+
         // Act
         service.setSelectedItemTypes(selectedItemTypes);
         service.setSelectedProperties(selectedModelProperties);
         service.setSelectedQuantityFieldMappings(quantityFieldMappings);
         service.setSelectedToiBuilderProperties(toiBuilderProperties);
-        
+
         const result = service.getCurrentSelectedData();
-  
+
         // Assert
         expect(result).toEqual({
           selectedItemTypes: ['wall'],
-          selectedProperties: ['Assembly Code,Identity Data', 'NetSurfaceArea,Trimble Connect Quantity Data', 'NetVolume,Trimble Connect Quantity Data'],
+          selectedProperties: [
+            'Assembly Code,Identity Data',
+            'NetSurfaceArea,Trimble Connect Quantity Data',
+            'NetVolume,Trimble Connect Quantity Data',
+          ],
           mappedQuantities: [
             { quantityName: 'netVolume', mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
             { quantityName: 'bottomSurfaceArea', mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
@@ -422,17 +469,22 @@ describe('AddModelDialogService', () => {
       const template: Template = {
         id: '1',
         name: 'Template1',
-        itemTypes: ['objectType'],
+        itemTypes: ['object'],
         modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
         quantityMappings: [
           { quantityName: 'length', mappingFields: ['Length,Other'] },
           { quantityName: 'width', mappingFields: ['Width,Other'] },
         ],
-        groupProperties: ['Assembly Code,Identity Data', 'Length,Other' ],
+        groupProperties: ['Assembly Code,Identity Data', 'Length,Other'],
       };
 
       const allModelProperties = [
-        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
+        {
+          id: 'Assembly Code,Identity Data',
+          name: 'Assembly Code',
+          setName: 'Identity Data',
+          type: PropertyType.StringValue,
+        },
         {
           id: 'Assembly Description,Identity Data',
           name: 'Assembly Description',
@@ -442,9 +494,14 @@ describe('AddModelDialogService', () => {
         { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
       ];
 
-      const expectedItemTypes = [{ id: 'objectType', name: 'Object' }];
+      const expectedItemTypes = [{ id: 'object', name: 'object' }];
       const expectedSelectedModelProperties: PropertyInfo[] = [
-        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
+        {
+          id: 'Assembly Code,Identity Data',
+          name: 'Assembly Code',
+          setName: 'Identity Data',
+          type: PropertyType.StringValue,
+        },
         { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
       ];
       (service as any).allModelProperties.next(allModelProperties);
@@ -452,7 +509,10 @@ describe('AddModelDialogService', () => {
       tick();
 
       // Act
-      service.setSelectedItemTypes([ {id: 'objectType', name: 'Object'}, { id: 'slab', name: 'slab'} ]);
+      service.setSelectedItemTypes([
+        { id: 'object', name: 'object' },
+        { id: 'slab', name: 'slab' },
+      ]);
       service.discardChangesToTemplate();
 
       // Assert

@@ -70,31 +70,13 @@
     }
   }
 
-  // Flat list styles (legacy)
-  .item-types-list {
-    overflow-y: auto;
-
-    &::-webkit-scrollbar {
-      width: 4px;
-      height: 4px;
-      background: transparent;
-    }
-    &::-webkit-scrollbar-thumb {
-      background-color: rgb(219, 219, 213);
-      border-radius: 2px;
-    }
-    &::-webkit-scrollbar-button {
-      display: none;
-    }
-
-    .item-type-option {
-      padding: 8px 16px; // Specific padding for flat list
-    }
-  }
-
   // Grouped list styles (with MEP feature flag)
   .item-types-grouped-list {
     overflow-y: auto;
+
+    .item-type-option {
+      padding: 4px 16px;
+    }
 
     &::-webkit-scrollbar {
       width: 4px;
@@ -162,7 +144,6 @@
 
       .group-items {
         .item-type-option {
-          padding: 4px 16px;
           padding-left: 32px; // Reduced indent for child items
         }
       }

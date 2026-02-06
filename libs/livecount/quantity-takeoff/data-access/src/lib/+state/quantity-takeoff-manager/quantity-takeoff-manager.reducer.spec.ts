@@ -6,10 +6,9 @@ import {
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import {
-  OriginType,
+  ArchitecturalItemTypes,
   PropertyResetRequest,
   QuantityTakeoffItem,
-  QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
@@ -32,7 +31,7 @@ describe('QuantityTakeoffItemDetailReducer', () => {
 
   describe('quantityTakeoffItemHeightUpdated', () => {
     it('should update height', () => {
-      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.object } as QuantityTakeoffItem;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.rowSelected({ value: row }));
 
       expect(result.selectedRowTakeoffItem).toEqual(row);
@@ -41,7 +40,7 @@ describe('QuantityTakeoffItemDetailReducer', () => {
 
   describe('clearRowSelection', () => {
     it('should clear the selected row takeoff item', () => {
-      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.object } as QuantityTakeoffItem;
       state.selectedRowTakeoffItem = row;
       
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearRowSelection());

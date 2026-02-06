@@ -93,8 +93,8 @@
   "templateOptions": {
     "buttonText": "Template options",
     "headerText": "Template Options",
-    "saveAs":"Save as new template",
-    "saveChanges":"Save changes",
+    "saveAs": "Save as new template",
+    "saveChanges": "Save changes",
     "discardChanges": "Discard changes for all steps"
   },
   "discardChangesDialog": {

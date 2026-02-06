@@ -264,7 +264,7 @@ function processAllModels(
 
     if (!items?.length) return;
 
-    const filteredItems = connectFileProcessor.filterItemsByType(items, selectedItemTypes);
+    const filteredItems = connectFileProcessor.filterAndClassifyItemsByIfcClass(items, request.estimateIndustry, selectedItemTypes);
 
     // Process each item to replace keys containing commas with new keys that include modelId
     let processedItems = processItemKeys(filteredItems, modelId);
@@ -385,7 +385,7 @@ async function loadAndProcessConnectFiles(
   opfsService: OPFSService
 ): Promise<boolean> {
   try {
-    const { connectFileIds, modelsList, isMetricJob, estimateId } = request;
+    const { connectFileIds, modelsList, isMetricJob, estimateId, estimateIndustry } = request;
     
     // Step 1: Load all required data from OPFS in parallel
     const fileData = await loadRequiredFileData(connectFileIds, estimateId, opfsService);
@@ -395,6 +395,7 @@ async function loadAndProcessConnectFiles(
       modelsList,
       isMetricJob,
       estimateId,
+      estimateIndustry,
       connectFilesData: fileData.connectFilesData,
       psetDefinitionsForConnectFileIds: fileData.psetDefinitionsForConnectFileIds,
       changeSetDetails: fileData.changeSetDetails,

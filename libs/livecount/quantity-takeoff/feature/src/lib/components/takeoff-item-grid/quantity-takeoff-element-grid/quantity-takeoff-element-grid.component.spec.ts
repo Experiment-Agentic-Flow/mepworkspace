@@ -19,9 +19,8 @@ import { clearSelectedAnnotation } from '../../../constants/constants';
 import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffOPFSService,
-  QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, ArchitecturalItemTypes } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffGridsCoordinatorService } from '../../../services/quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../../services/quantity-takeoff-grids-new-row-management.service';
@@ -40,7 +39,7 @@ describe('TakeoffElementGridComponent', () => {
     (takeoffManagerFacade as any).selectedRowItem$ = of({
       id: '1',
       itemDescription: 'item',
-      itemType: QuantityTakeoffItemType.other,
+      itemType: ArchitecturalItemTypes.object,
       estimateId: '1',
       origin: OriginType.manual,
     });
@@ -63,10 +62,6 @@ describe('TakeoffElementGridComponent', () => {
   const stateServiceStub = MockService(StateService, {
     getAllDocumentNames: () => [],
     userId$: EMPTY,
-  });
-
-  const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
-    getItemTypes: () => <any>{},
   });
 
   const quantityTakeoffOPFSServiceMock = MockService(QuantityTakeoffOPFSService, {
@@ -114,7 +109,6 @@ describe('TakeoffElementGridComponent', () => {
       declarations: [TakeoffElementGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TakeoffItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-        { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
@@ -363,7 +357,7 @@ describe('TakeoffElementGridComponent', () => {
       const row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         origin: OriginType.manual,
         estimateId: '1',
       };
@@ -396,7 +390,7 @@ describe('TakeoffElementGridComponent', () => {
       const row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         origin: OriginType.manual,
         estimateId: '1',
       };
@@ -420,7 +414,7 @@ describe('TakeoffElementGridComponent', () => {
       const row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         origin: OriginType.manual,
         estimateId: '1',
       };
@@ -511,7 +505,7 @@ describe('TakeoffElementGridComponent', () => {
       let row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         origin: OriginType.manual,
         estimateId: '1',
       };
@@ -710,7 +704,7 @@ describe('TakeoffElementGridComponent', () => {
       let row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         origin: OriginType.manual,
         estimateId: '1',
         parentId: null,
@@ -727,7 +721,7 @@ describe('TakeoffElementGridComponent', () => {
       let row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         origin: OriginType.manual,
         estimateId: '1',
         parentId: '2',
@@ -744,7 +738,7 @@ describe('TakeoffElementGridComponent', () => {
       let row = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         origin: OriginType.manual,
         estimateId: '1',
         parentId: '2',
@@ -752,7 +746,7 @@ describe('TakeoffElementGridComponent', () => {
       let selectedRow = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         origin: OriginType.manual,
         estimateId: '1',
         parentId: '22',
@@ -871,7 +865,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Test Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
@@ -885,21 +879,21 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Test Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
 
       component.gridOptions.onInitNewRow(mockEvent);
 
-      expect(mockEvent.data.itemType).toBe(QuantityTakeoffItemType.other);
+      expect(mockEvent.data.itemType).toBe(ArchitecturalItemTypes.object);
     });
 
     it('should always set origin to manual', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Test Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         estimateId: '1',
         origin: OriginType.model3D,
       } as any;
@@ -913,7 +907,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Test Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
@@ -927,7 +921,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: '3D Model Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         estimateId: '1',
         origin: OriginType.model3D,
         jobModelId: 'model-123',
@@ -942,7 +936,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Mixed Origin Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         estimateId: '1',
         origin: OriginType.varies,
         jobModelId: 'model-456',
@@ -957,7 +951,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Manual Item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         estimateId: '1',
         origin: OriginType.manual,
         jobModelId: 'model-789',
@@ -972,7 +966,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: '',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
@@ -987,7 +981,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'First Element',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
@@ -1003,7 +997,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: '',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
