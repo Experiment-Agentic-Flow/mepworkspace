@@ -102,7 +102,7 @@
               <div class="info-container">
                 <span class="info-title">{{ t('directConnectPricing') }}</span>
                 <ng-container *ngIf="companyDetail.effectiveDirectConnectFields?.directConnectUrl; else directConnectPricingWarning">
-                  <modus-wc-tooltip [content]="t('noChanges')" position="bottom">
+                  <modus-wc-tooltip [content]="companyDetail.effectiveDirectConnectFields?.directConnectUrl" position="bottom">
                     <span class="info-value">{{ companyDetail.effectiveDirectConnectFields?.directConnectUrl | noData }}</span>
                   </modus-wc-tooltip>
                 </ng-container>
