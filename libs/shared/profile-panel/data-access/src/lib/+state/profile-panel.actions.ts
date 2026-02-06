@@ -12,5 +12,3 @@ export const loadUserProfileFailure = createAction(
   '[Profile Panel] Load User Profile Failure',
   props<{ error: string }>()
 );
-
-export const clearProfileData = createAction('[Profile Panel] Clear Profile Data');
