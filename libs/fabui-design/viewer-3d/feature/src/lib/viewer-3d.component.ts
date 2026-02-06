@@ -313,7 +313,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.show3DViewer()) {
       return;
     }
-    
+
     // Enable animations after initial render to prevent animation on page load
     requestAnimationFrame(() => {
       this.viewerAnimationsEnabled.set(true);
