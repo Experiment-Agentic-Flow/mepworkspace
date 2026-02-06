@@ -8,7 +8,7 @@ import {
   AllocationStatus,
   CostCategoryFilterOption,
   AllocationStatusFilterOption
-} from '../models/cost-allocation.models';
+} from '@hcworkspace/hcui/closeout/model';
 
 @Injectable()
 export class CostAllocationGridColumnDefinition {
