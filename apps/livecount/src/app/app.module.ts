@@ -239,7 +239,7 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
     ConnectionInterruptedComponent,
     SharedSchedulesDataAccessModule,
     SharedMepChatBotDataAccessModule.forRoot(mepChatBotDataAccessConfig),
-    SharedMepChatBotFeatureModule
+    SharedMepChatBotFeatureModule,
   ],
   providers: [
     {
@@ -278,6 +278,9 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
           } catch (e) {
             console.error(e);
           }
+        },
+        track: (eventName: string, properties: Record<string, any>) => {
+          LogRocket.track(eventName, properties);
         },
       }),
     },
