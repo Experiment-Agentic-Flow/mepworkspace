@@ -8,7 +8,4 @@ export interface UserProfileApiResponse {
   email: string;
   picture?: string;
   accountName?: string;
-  language?: string;
-  timezone?: string;
-  country?: string;
 }

@@ -35,7 +35,6 @@ export class ProfilePanelComponent implements OnInit {
   readonly closeOnError = output<void>();
 
   readonly profile = this.profileFacade.profile;
-  readonly loading = this.profileFacade.loading;
   readonly error = this.profileFacade.error;
 
   constructor() {

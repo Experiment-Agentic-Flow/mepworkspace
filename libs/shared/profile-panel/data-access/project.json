@@ -5,6 +5,21 @@
   "prefix": "mep",
   "tags": ["domain:shared type:data-access scope:shared"],
   "projectType": "library",
-  "// targets": "to see all targets run: nx show project profile-panel-data-access --web",
-  "targets": {}
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/profile-panel/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/profile-panel-data-access"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/profile-panel/data-access/**/*.ts"
+        ]
+      }
+    }
+  }
 }
