@@ -23,12 +23,13 @@ export class ProfileAvatarComponent {
     if (!names) {
       return '';
     }
-    
-    if (names.length == 2) {
-      return `${names[0].charAt(0)}${names[names.length - 1].charAt(0)}`.toUpperCase();
+
+    const [firstName, lastName] = names;
+    if (firstName && lastName) {
+      return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
     }
 
-    return names[0].substring(0, 2).toUpperCase();
+    return firstName?.substring(0, 2).toUpperCase() ?? '';
   });
 
   onImageError(): void {

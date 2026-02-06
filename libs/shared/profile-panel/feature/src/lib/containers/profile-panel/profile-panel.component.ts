@@ -41,8 +41,10 @@ export class ProfilePanelComponent implements OnInit {
     effect(() => {
       if (this.isOpen() && this.error()) {
         const translatedError = this.translocoService.translate('profilePanel.profile.error');
+
         console.error(translatedError, this.error());
         this.toastService.error(translatedError);
+
         this.closeOnError.emit();
       }
     });
