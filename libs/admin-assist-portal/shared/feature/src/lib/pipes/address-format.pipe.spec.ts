@@ -46,13 +46,10 @@ describe('AddressFormatPipe', () => {
     );
   });
 
-  it('should return undefined when address is null', () => {
-    const result = pipe.transform(null as any);
-    expect(result).toBeUndefined();
-  });
-
-  it('should return undefined when address is undefined', () => {
-    const result = pipe.transform(undefined as any);
-    expect(result).toBeUndefined();
+  [null, undefined].forEach((value) => {
+    it(`should return a default info message when address is ${value}`, () => {
+      const result = pipe.transform(value as any);
+      expect(result).toBe('No billing or shipping address found');
+    });
   });
 });

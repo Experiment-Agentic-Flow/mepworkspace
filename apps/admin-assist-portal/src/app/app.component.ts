@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { combineLatest, filter, map, startWith } from 'rxjs';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
@@ -6,6 +6,9 @@ import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes'
 import jwt_decode from 'jwt-decode';
 import { UserCard } from './models/user-card.model';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { SpinnerFacade } from './+state/spinner/spinner.facade';
+import { ToastMessageConfig } from './models/toast-message-config.model';
+import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
 
 validateDevExtremeLicense();
 
@@ -17,6 +20,7 @@ validateDevExtremeLicense();
 })
 export class AppComponent implements OnInit {
   title = 'Admin Assist Portal';
+  showSpinner: boolean = false;
   showLayout: boolean = false;
   selectedPath: string = undefined;
   expanded: boolean = false;
@@ -25,10 +29,14 @@ export class AppComponent implements OnInit {
   navBarItems = { mainMenu: true, user: false };
   userCard: UserCard = new UserCard();
   copyrightCurrentYear = new Date().getFullYear();
+  toastMessageConfig: ToastMessageConfig = undefined;
 
   constructor(
     private router: Router,
+    private cd: ChangeDetectorRef,
     private route: ActivatedRoute,
+    private spinnerFacade: SpinnerFacade,
+    private toastMessageFacade: ToastMessageFacade,
     private stateService: LoginOrchestrationStateService
   ) {
     const navigationEnd$ = this.router.events.pipe(
@@ -50,6 +58,17 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.spinnerFacade.showSpinner$.subscribe((showSpinner) => {
+      this.showSpinner = showSpinner;
+      this.cd.detectChanges();
+    });
+
+    this.toastMessageFacade.toastMessage$.pipe(filter(toastMessage => !!toastMessage)).subscribe((toastMessage) => {
+      this.toastMessageConfig = toastMessage;
+      this.cd.detectChanges();
+    });
+
+    
     this.stateService.sessionToken$.subscribe((sessionToken) => {
       if (sessionToken) {
         const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;
