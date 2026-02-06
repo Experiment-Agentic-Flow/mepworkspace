@@ -40,7 +40,15 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   viewerInstance: any = null; // Will hold the Web3D viewer instance
   
   // Track loaded TC models: modelId -> { url, fileId }
-  private loadedTCModels = new Map<string, { url, fileId: string }>();  
+  private loadedTCModels = new Map<string, { url, fileId: string }>();
+  // Timer ID for disabling continuous rendering after model loading
+  private continuousRenderingTimer: any = null;
+  // Serialized model loading: the TrimbimWorker processes geometry incrementally and can only
+  // handle one model at a time. Loading multiple models concurrently causes subsequent models
+  // to get stuck with bounding box placeholder geometry (8 vertices/mesh).
+  // This promise chain ensures models are loaded one at a time, with geometry stabilization
+  // checks between loads.
+  private modelLoadChain: Promise<void> = Promise.resolve();  
   // Track if toolbar should be shown
   // The toolbar needs to be initialized, but we load models via API instead of model-url attribute
   showToolbar = signal<boolean>(true);
@@ -1140,6 +1148,47 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
+   * Wait for the TrimbimWorker to finish processing geometry for the most recently loaded model.
+   * The worker processes geometry incrementally — initial load creates bounding box placeholders
+   * (8 vertices per mesh), then the worker adds real geometry over the next few seconds.
+   * We detect stabilization by polling the total children count until it stops changing.
+   */
+  private async waitForGeometryStabilization(): Promise<void> {
+    if (!this.viewerInstance) return;
+
+    const maxWaitMs = 15000; // Max 15s wait
+    const pollIntervalMs = 500;
+    let elapsed = 0;
+    let lastChildrenCount = -1;
+    let stableCount = 0;
+    const stableThreshold = 3; // Need 3 consecutive stable readings (1.5s of no change)
+
+    while (elapsed < maxWaitMs) {
+      await new Promise(resolve => setTimeout(resolve, pollIntervalMs));
+      elapsed += pollIntervalMs;
+
+      try {
+        const models = this.viewerInstance.getModels?.() || [];
+        const nonMarkup = models.filter((m: any) => m.modelId !== 'markup');
+        // Sum total root children across all models as a proxy for geometry completeness
+        const totalChildren = nonMarkup.reduce((acc: number, m: any) => acc + (m.root?.children?.length ?? 0), 0);
+
+        if (totalChildren === lastChildrenCount) {
+          stableCount++;
+          if (stableCount >= stableThreshold) {
+            return; // Geometry has stabilized
+          }
+        } else {
+          stableCount = 0; // Reset counter
+          lastChildrenCount = totalChildren;
+        }
+      } catch {
+        // Ignore polling errors
+      }
+    }
+  }
+
+  /**
    * Toggle model loading/unloading in the 3D viewer
    * Based on UX prototype pattern: actually unload/reload models instead of just hiding them
    * @param modelId The model ID or filename to toggle
@@ -1172,6 +1221,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     }    
     try {
       if (visible) {
+        // SERIALIZED LOADING: Wait for any previous model load to complete
+        // (including its geometry stabilization) before starting a new one.
+        // The TrimbimWorker can only process one model at a time — loading concurrently
+        // causes subsequent models to get stuck with bounding box placeholders.
+        await this.modelLoadChain;
+
         // Set loading state for UI feedback
         this.isModelLoading.set(true);
         this.loadingModelName.set(fileName || modelId);
@@ -1283,13 +1338,35 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         const viewerModelId = modelId;
         
         // Load model via tc-fab-viewer-3d's modelData property
-        // The TrimBimProvider now handles stuck loading states properly        
         const tcFabViewer = this.viewerElement?.nativeElement;
+        
+        // Enable continuous rendering during model loading so geometry appears
+        // as soon as the TrimbimWorker delivers it.
+        // Cancel any pending timer from a previous model load to prevent race conditions.
+        if (this.continuousRenderingTimer) {
+          clearTimeout(this.continuousRenderingTimer);
+          this.continuousRenderingTimer = null;
+        }
+        if (this.viewerInstance?.settings) {
+          this.viewerInstance.settings.continuousRendering = true;
+        }
+        
         if (tcFabViewer) {
-          // Set the modelId and modelData properties - triggers SolidJS effect
+          // Reset modelData to undefined first, then set new values on next tick.
+          // The web component uses SolidJS signals via solid-element. When setting a new
+          // ArrayBuffer, SolidJS may not detect the change between two ArrayBuffer objects.
+          // Clearing to undefined first forces a definitive signal change: ArrayBuffer→undefined→ArrayBuffer
+          (tcFabViewer as any).modelData = undefined;
+          (tcFabViewer as any).modelId = undefined;
+
+          // Wait a microtask for SolidJS to process the undefined
+          await new Promise(resolve => setTimeout(resolve, 50));
+
+          // Now set the actual model data — this creates a clear undefined→ArrayBuffer change
           (tcFabViewer as any).modelId = viewerModelId;
-          (tcFabViewer as any).modelData = modelArrayBuffer;        }        
-        // Wait for the SolidJS effect to process - the provider now has timeout handling
+          (tcFabViewer as any).modelData = modelArrayBuffer;
+        }        
+        // Wait for the SolidJS effect to process
         await new Promise(resolve => setTimeout(resolve, 500));        
         // Simple resize dispatches
         for (let i = 0; i < 5; i++) {
@@ -1299,36 +1376,35 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         // Poll for model to appear
         const pollStart = Date.now();
         const maxWait = 30000;
-        let modelFound = false;        
+        let modelFound = false;
         while (!modelFound && (Date.now() - pollStart) < maxWait) {
-          // Keep forcing resize
           window.dispatchEvent(new Event('resize'));
           if (this.viewerInstance?.invalidate) this.viewerInstance.invalidate();
           
           await new Promise(resolve => setTimeout(resolve, 500));
           
-          // Check if model appeared
           try {
             const models = this.viewerInstance.getModels?.() || [];
-            // Look for our model by various ID patterns
             modelFound = models.some((m: any) => 
               m.modelId === viewerModelId || 
               m.modelId === modelId ||
               m.modelId?.includes(modelId)
             );
             
-            // Also check if there are more models than just markup
             if (!modelFound && models.length > 1) {
               const nonMarkup = models.filter((m: any) => m.modelId !== 'markup');
               modelFound = nonMarkup.length > 0;
-            }          } catch {
+            }
+          } catch {
             // Ignore polling errors
           }
         }
         
         if (!modelFound) {
           throw new Error(`Model ${modelId} did not appear within ${maxWait/1000}s`);
-        }        // Update loaded model state
+        }
+
+        // Update loaded model state
         this.hasLoadedModel.set(true);
         
         // Load assembly data for this model
@@ -1348,7 +1424,28 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
           }
         } else if (this.viewerInstance.fitToView) {
           await this.viewerInstance.fitToView();
-        }      } else {
+        }
+        
+        // FIX: Keep continuous rendering on for 5 seconds AFTER THE LAST MODEL IS FOUND
+        // to let the TrimbimWorker finish processing geometry, then disable to save CPU/GPU.
+        // Using a class-level timer that gets reset each time a new model loads prevents
+        // a previous model's timer from disabling rendering during a subsequent model's load.
+        if (this.continuousRenderingTimer) {
+          clearTimeout(this.continuousRenderingTimer);
+        }
+        const _viewerRef = this.viewerInstance;
+        this.continuousRenderingTimer = setTimeout(() => {
+          if (_viewerRef?.settings) {
+            _viewerRef.settings.continuousRendering = false;
+          }
+          this.continuousRenderingTimer = null;
+        }, 5000);
+
+        // SERIALIZED LOADING: Chain geometry stabilization wait onto the model load chain.
+        // This ensures the next model in the queue doesn't start loading until the
+        // TrimbimWorker has finished processing this model's geometry.
+        this.modelLoadChain = this.waitForGeometryStabilization();
+      } else {
         // UNLOAD MODEL using viewer.unload() API
         const models = this.viewerInstance.getModels();
         const nonMarkupModels = models.filter((m: any) => !m.modelId.includes('markup'));
