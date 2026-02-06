@@ -51,6 +51,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     private RectangularWorkspaceHelper _rectangularWorkspaceHelper;
     private SecondaryDrawingWindowHelper _secondaryDrawingWindowHelper;
     private WaitHelper _waitHelper;
+    private CanvasToasterPage _canvasToasterPage;
 
     #endregion Private Variables
 
@@ -100,7 +101,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
      RectangularWorkspaceHelper rectangularWorkspaceHelper,
      SecondaryDrawingWindowHelper secondaryDrawingWindowHelper,
      WaitHelper waitHelper,
-     WebDriverManager webDriverManager
+     WebDriverManager webDriverManager,
+     CanvasToasterPage canvasToasterPage
      )
     {
       _assertHelper = assertHelper;
@@ -127,6 +129,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _areaHelper = areaHelper;
       _waitHelper = waitHelper;
       _webDriverManager = webDriverManager;
+      _canvasToasterPage = canvasToasterPage;
       InitializeData();
     }
 
@@ -182,7 +185,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _assertHelper.WorkspaceAssertHelper("Workspace 1", "1/8\" = 1'");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "delete");
-      _waitHelper.PowerNap("xlarge");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
 
     [When(@"the estimator verifies the rectangular workspace is synced to the secondary drawing window")]
@@ -228,13 +232,14 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
 
       SwitchToPrimaryDrawingWindow();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
-      _waitHelper.PowerNap();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_polyWS);
       _assertHelper.WorkspaceAssertHelper("Polygon Workspace 1", "1/8\" = 1'");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "delete");
-      _waitHelper.PowerNap("xlarge");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
+
     }
 
     [When(@"the estimator verifies the polygon workspace is synced to the secondary drawing window")]
@@ -283,7 +288,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _assertHelper.AreaAssertHelper(areaAnnotationData);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(400, 400, "delete");
-      _waitHelper.PowerNap("xlarge");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
 
     [When(@"the estimator verifies the unlinked area is synced to the secondary drawing window")]
@@ -334,13 +340,13 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(350, 85, "delete");
-      _waitHelper.PowerNap("xlarge");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
 
     [When(@"the estimator verifies the unlinked length is synced to the secondary drawing window")]
     public void WhenTheEstimatorVerifiesTheUnlinkedLengthIsSyncedToTheSecondaryDrawingWindow()
     {
-      _waitHelper.PowerNap("large");
       SwitchToSecondaryDrawingWindowVerifyContextMenuShown(100, 85);
     }
 
@@ -383,7 +389,6 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _assertHelper.ManualCountTotalCountAssertHelper(manualCountData);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "delete");
-      _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator verifies the unlinked manual count is synced to the secondary drawing window")]
@@ -431,7 +436,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _assertHelper.PolygonAssertHelper(polygonData);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(350, 350, "delete");
-      _waitHelper.PowerNap("xlarge");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
 
     [When(@"the estimator verifies the polygon is synced to the secondary drawing window")]
@@ -479,9 +485,9 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _assertHelper.AnnotationTypeAssertHelper(_rectangle);
       _assertHelper.RectangleAssertHelper(rectangleData);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
-      _waitHelper.PowerNap();
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 250, "delete");
-      _waitHelper.PowerNap("xlarge");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
 
     [When(@"the estimator verifies the rectangle is synced to the secondary drawing window")]
@@ -528,7 +534,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _assertHelper.CircleAssertHelper(circleData);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCircleCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 250, "delete");
-      _waitHelper.PowerNap("xlarge");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
 
     [When(@"the estimator verifies the circle is synced to the secondary drawing window")]
@@ -562,7 +569,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       Assert.Equal("LCN 2ndDrawing", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteText());
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(95, 85, "delete");
-      _waitHelper.PowerNap("xlarge");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
 
     [Then(@"the estimator updates the note text on the secondary drawing window")]
@@ -582,7 +590,6 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     [When(@"the estimator verifies the note is synced to the secondary drawing window")]
     public void WhenTheEstimatorVerifiesTheNoteIsSyncedToTheSecondaryDrawingWindow()
     {
-      _waitHelper.PowerNap("large");
       SwitchToSecondaryDrawingWindowVerifyContextMenuShown(95, 85);
     }
 
@@ -618,9 +625,11 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _assertHelper.AnnotationTypeAssertHelper(_arrow);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(338, 278, "delete");
-      _waitHelper.PowerNap("large");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 85, "delete");
-      _waitHelper.PowerNap("xlarge");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
 
     [When(@"the estimator verifies the arrow is synced to the secondary drawing window")]
@@ -661,7 +670,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _assertHelper.AnnotationTypeAssertHelper(_lineHighlighter);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 150, "delete");
-      _waitHelper.PowerNap("xlarge");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
 
     [When(@"the estimator verifies the line highlighter is synced to the secondary drawing window")]
@@ -704,7 +714,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _assertHelper.AnnotationTypeAssertHelper(_freehandHighlighter);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "delete");
-      _waitHelper.PowerNap("xlarge");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
 
     [When(@"the estimator verifies the freehand highlighter is synced to the secondary drawing window")]
@@ -749,7 +760,8 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       Assert.Equal(dimensionData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "delete");
-      _waitHelper.PowerNap("xlarge");
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
 
     [When(@"the estimator verifies the dimension is synced to the secondary drawing window")]
@@ -768,7 +780,6 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("xlarge");
     }
 
     private void SwitchToSecondaryDrawingWindowVerifyContextMenuShown(int rightClickX, int rightClickY)
@@ -777,9 +788,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
 
       _secondaryDrawingWindowHelper.SwitchToSecondaryDrawingWindowTab(1);
       _waitHelper.WaitUntilUrlContains("drawing-viewer");
-      Thread.Sleep(2500); //wait is needed to load the drawing and have the canvas and annotations displayed
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("xLarge");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectlengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(rightClickX, rightClickY);
       Assert.True(_canvasContextMenuPage.IsContextMenuVisible());

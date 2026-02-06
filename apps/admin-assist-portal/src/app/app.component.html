@@ -97,6 +97,15 @@
       </modus-wc-side-navigation>
 
       <div class="page-content">
+        <!-- Spinner -->
+        <div *ngIf="showSpinner" class="spinner-container">
+          <modus-wc-loader aria-label="Loading spinner" color="primary" custom-class="" size="lg" variant="bars"></modus-wc-loader>
+        </div>
+
+        <!-- Toast Message -->
+        <modus-wc-toast *ngIf="toastMessageConfig" [delay]="toastMessageConfig.delay" [position]="toastMessageConfig.position" [open]="true">
+          <modus-wc-alert [alertTitle]="toastMessageConfig.message" [variant]="toastMessageConfig.type"></modus-wc-alert>
+        </modus-wc-toast>
         <router-outlet></router-outlet>
       </div>
     </div>

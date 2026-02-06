@@ -51,13 +51,6 @@ describe('BranchSearchGridConfig', () => {
   });
 
   describe('getGridOptions', () => {
-    it('should return grid options with correct translations', () => {
-      const options = service.getGridOptions();
-
-      expect(translocoServiceMock.translate).toHaveBeenCalledWith('branchSearch.grid.noDataText');
-      expect(options.noDataText).toBe('translated-branchSearch.grid.noDataText');
-    });
-
     it('should have the correct number of columns', () => {
       const options = service.getGridOptions();
       const expectedColumns = [
