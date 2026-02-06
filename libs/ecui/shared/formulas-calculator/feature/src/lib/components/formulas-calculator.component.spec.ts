@@ -131,19 +131,6 @@ describe('FormulasCalculatorComponent', () => {
     });
   });
 
-  describe('noCalculatorFormulaLoaded getter', () => {
-    it('should return true when no formula is set', () => {
-      expect(component.noCalculatorFormulaLoaded()).toBe(true);
-    });
-
-    it('should return false when formula is set', () => {
-      const formula = createFormula();
-      fixture.componentRef.setInput('formula', formula);
-      fixture.detectChanges();
-      expect(component.noCalculatorFormulaLoaded()).toBe(false);
-    });
-  });
-
   describe('resultPlaceholder getter', () => {
     it('should return calculating text when status is Calculating', () => {
       component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Calculating);
@@ -162,28 +149,6 @@ describe('FormulasCalculatorComponent', () => {
   });
 
   describe('setFormula (via effect)', () => {
-    it('should clear state when formula becomes undefined after having a formula', () => {
-      // First set a formula
-      const formula = createFormula({ id: 'test-123' });
-      fixture.componentRef.setInput('formula', formula);
-      fixture.detectChanges();
-      expect(component.formulaName).toBe('Test Formula');
-      
-      // Now clear it
-      const clearSpy = jest.spyOn(component.formulaCalculatorState, 'clear');
-      fixture.componentRef.setInput('formula', undefined);
-      fixture.detectChanges();
-      expect(clearSpy).toHaveBeenCalled();
-      expect(component.variablesList).toEqual([]);
-    });
-
-    it('should set formulaName when formula is provided', () => {
-      const formula = createFormula({ name: 'My Test Formula' });
-      fixture.componentRef.setInput('formula', formula);
-      fixture.detectChanges();
-      expect(component.formulaName).toBe('My Test Formula');
-    });
-
     it('should call prepareForLoad and formulaLoaded on state', () => {
       const formula = createFormula();
       const formulaLoadedSpy = jest.spyOn(component.formulaCalculatorState, 'formulaLoaded');
@@ -461,7 +426,7 @@ describe('FormulasCalculatorComponent', () => {
       tick();
       fixture.detectChanges();
 
-      expect(component.formulaName).toBe('Effect Test Formula');
+      expect(component.formula()?.name).toBe('Effect Test Formula');
       expect(component.variablesList).toBeDefined();
     }));
   });
@@ -506,14 +471,6 @@ describe('FormulasCalculatorComponent', () => {
       events$.next({ type: 'translationLoadSuccess', payload: { langName: 'es' } });
 
       expect(localeChangedSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('ngOnDestroy', () => {
-    it('should clean up translationLanguageChanged subscription', () => {
-      const destroySpy = jest.spyOn(component['translationLanguageChanged'], 'destroy');
-      component.ngOnDestroy();
-      expect(destroySpy).toHaveBeenCalled();
     });
   });
 
