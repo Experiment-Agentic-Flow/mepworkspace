@@ -1,0 +1,165 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ProfilePanelComponent } from './profile-panel.component';
+import { ProfileFacade } from 'profile-panel-data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { signal } from '@angular/core';
+import { UserProfile } from 'profile-panel-model';
+
+describe('ProfilePanelComponent', () => {
+  let component: ProfilePanelComponent;
+  let fixture: ComponentFixture<ProfilePanelComponent>;
+  let mockProfileFacade: jest.Mocked<ProfileFacade>;
+  let mockToastService: jest.Mocked<MepToastService>;
+  let consoleErrorSpy: jest.SpyInstance;
+
+  const mockProfile: UserProfile = {
+    firstName: 'John',
+    lastName: 'Doe',
+    email: 'john.doe@example.com',
+    profilePictureUrl: 'https://example.com/picture.jpg',
+    accountName: 'Trimble Inc.',
+  };
+
+  beforeEach(async () => {
+    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+    mockProfileFacade = {
+      profile: signal<UserProfile | null>(null),
+      error: signal<string | null>(null),
+      loadUserProfile: jest.fn(),
+    } as unknown as jest.Mocked<ProfileFacade>;
+
+    mockToastService = {
+      error: jest.fn(),
+    } as unknown as jest.Mocked<MepToastService>;
+
+    await TestBed.configureTestingModule({
+      imports: [
+        ProfilePanelComponent,
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {
+              profilePanel: {
+                profile: {
+                  error: 'An error occurred loading profile',
+                  manageTrimbleId: 'Manage Trimble ID',
+                },
+              },
+            },
+          },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+          preloadLangs: true,
+        }),
+      ],
+      providers: [
+        { provide: ProfileFacade, useValue: mockProfileFacade },
+        { provide: MepToastService, useValue: mockToastService },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ProfilePanelComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('isOpen', false);
+  });
+
+  afterEach(() => {
+    consoleErrorSpy.mockRestore();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should call loadUserProfile on init', () => {
+      fixture.detectChanges();
+
+      expect(mockProfileFacade.loadUserProfile).toHaveBeenCalled();
+    });
+  });
+
+  describe('error handling', () => {
+    it('should show toast and emit closeOnError when error occurs and panel is open', () => {
+      const closeOnErrorSpy = jest.fn();
+      component.closeOnError.subscribe(closeOnErrorSpy);
+
+      fixture.componentRef.setInput('isOpen', true);
+      fixture.detectChanges();
+
+      // Trigger error after panel is open
+      mockProfileFacade.error.set('API Error');
+      fixture.detectChanges();
+
+      expect(mockToastService.error).toHaveBeenCalledWith('An error occurred loading profile');
+      expect(closeOnErrorSpy).toHaveBeenCalled();
+    });
+
+    it('should not show toast when error occurs but panel is closed', () => {
+      const closeOnErrorSpy = jest.fn();
+      component.closeOnError.subscribe(closeOnErrorSpy);
+
+      fixture.componentRef.setInput('isOpen', false);
+      fixture.detectChanges();
+
+      // Trigger error while panel is closed
+      mockProfileFacade.error.set('API Error');
+      fixture.detectChanges();
+
+      expect(mockToastService.error).not.toHaveBeenCalled();
+    });
+
+    it('should not show toast when panel opens but no error', () => {
+      fixture.componentRef.setInput('isOpen', false);
+      fixture.detectChanges();
+
+      fixture.componentRef.setInput('isOpen', true);
+      fixture.detectChanges();
+
+      expect(mockToastService.error).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('template rendering', () => {
+    it('should not render profile display when panel is closed', () => {
+      fixture.componentRef.setInput('isOpen', false);
+      fixture.detectChanges();
+
+      const profileDisplay = fixture.nativeElement.querySelector('mep-profile-display');
+      expect(profileDisplay).toBeNull();
+    });
+
+    it('should not render profile display when error exists', () => {
+      fixture.componentRef.setInput('isOpen', true);
+      mockProfileFacade.error.set('API Error');
+      fixture.detectChanges();
+
+      const profileDisplay = fixture.nativeElement.querySelector('mep-profile-display');
+      expect(profileDisplay).toBeNull();
+    });
+
+    it('should render profile display when panel is open and no error', () => {
+      fixture.componentRef.setInput('isOpen', true);
+      mockProfileFacade.profile.set(mockProfile);
+      fixture.detectChanges();
+
+      const profileDisplay = fixture.nativeElement.querySelector('mep-profile-display');
+      expect(profileDisplay).toBeTruthy();
+    });
+  });
+
+  describe('handleManageTidClick', () => {
+    it('should open myTrimbleProfileUri in new window', () => {
+      const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation();
+
+      component.handleManageTidClick();
+
+      expect(windowOpenSpy).toHaveBeenCalledWith(expect.any(String), '_blank');
+
+      windowOpenSpy.mockRestore();
+    });
+  });
+});
