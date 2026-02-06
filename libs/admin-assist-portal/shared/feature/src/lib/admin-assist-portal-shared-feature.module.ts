@@ -9,6 +9,11 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { InfoModalComponent } from './containers/info-modal/info-modal.component';
 import { GridPaginationComponent } from './containers/grid-pagination/grid-pagination.component';
+import { AddressFormatPipe } from './pipes/address-format.pipe';
+import { PhoneNumberFormatPipe } from './pipes/phone-number-format.pipe';
+import { UserNameFormatPipe } from './pipes/user-name-format.pipe';
+import { CompanyStatusFormatPipe } from './pipes/company-status.pipe';
+import { NoDataPipe } from './pipes/no-data.pipe';
 
 @NgModule({
   imports: [
@@ -22,12 +27,24 @@ import { GridPaginationComponent } from './containers/grid-pagination/grid-pagin
   declarations: [
     InfoModalComponent,
     ColumnChooserComponent,
-    GridPaginationComponent
+    GridPaginationComponent,
+    //Pipes
+    NoDataPipe,
+    AddressFormatPipe,
+    PhoneNumberFormatPipe,
+    UserNameFormatPipe,
+    CompanyStatusFormatPipe
   ],
   exports: [
     InfoModalComponent,
     ColumnChooserComponent,
-    GridPaginationComponent
+    GridPaginationComponent,
+    //Pipes
+    NoDataPipe,
+    AddressFormatPipe,
+    PhoneNumberFormatPipe,
+    UserNameFormatPipe,
+    CompanyStatusFormatPipe
   ],
   providers: [
     {

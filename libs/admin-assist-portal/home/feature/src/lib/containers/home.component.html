@@ -247,10 +247,6 @@
   </div>
 </div>
 
-<modus-wc-toast *ngIf="showToast" delay="2000" position="bottom-center">
-  <modus-wc-alert [alertTitle]="'Failed to load the page!'" variant="error"></modus-wc-alert>
-</modus-wc-toast>
-
 <ng-template #noData>
   <span *transloco="let t; read: 'home'" class="no-data">
     {{ t('noData') }}

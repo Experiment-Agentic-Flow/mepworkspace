@@ -324,11 +324,18 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
       const featureFlagsApi = inject(FeatureFlagsApi);
       const licenseApi = inject(LicenseApi);
 
+      const forceEnableAiFeatures = computed(() => ['BS-SB-LCCP'].includes(licenseApi.productSku()));
+
       const disableAiFeatures = computed(() =>
         ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
           licenseApi.productSku()
         )
       );
+
+      const feature_ai = (flagName: string) => {
+        const ff = featureFlagsApi.getFlagStatus(flagName);
+        return computed(() => (forceEnableAiFeatures() ? true : !disableAiFeatures() && ff()));
+      };
 
       return {
         feature_addersElevation: signal(true),
@@ -336,26 +343,16 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
         feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
         feature_mergeSplit: signal(true),
         feature_multiPage: signal(true),
-        feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
-        feature_ai_takeoff_all: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffAll')()
-        ),
-        feature_ai_scales: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()
-        ),
-        feature_ai_symbol_suggestion: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
-        ),
-        feature_ai_rename: computed(
-          () =>
-            !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo')()
-        ),
-        feature_autoBranching: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching')()
-        ),
-        feature_ai_takeoff_schedules: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSchedules')()
-        ),
+        feature_ai_takeoff_receptacles: (() => {
+          const ff = featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles');
+          return computed(() => forceEnableAiFeatures() || ff());
+        })(),
+        feature_ai_takeoff_all: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffAll'),
+        feature_ai_scales: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffScales'),
+        feature_ai_symbol_suggestion: feature_ai('TruEst_LC_2DCanvas_AISymbolSuggestion'),
+        feature_ai_rename: feature_ai('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo'),
+        feature_autoBranching: feature_ai('TruEst_LC_2DCanvas_AutoBranching'),
+        feature_ai_takeoff_schedules: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffSchedules'),
       };
     }),
     provideUserCompanySettingsConfig(() => {

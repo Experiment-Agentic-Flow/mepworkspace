@@ -9,6 +9,8 @@ export class AddressFormatPipe implements PipeTransform {
       const fullAddress = [address.address1, address.address2, address.city, stateAndPostalCode, address.country];
 
       return fullAddress.filter(Boolean).join(', ');
+    } else {
+      return 'No billing or shipping address found';
     }
   }
 }
