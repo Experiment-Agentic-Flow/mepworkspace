@@ -1,23 +1,42 @@
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CableEuroClassUi } from './cable-euro-class.ui';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Acidity, CableEuroClassification, CableEuroClassificationOptions, CableFacade, EuroClass, FlamingDroplets, SmokeProduction } from '@hcworkspace/electricaldomain/cable/data-access';
-import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { of } from 'rxjs';
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { Acidity, CableEuroClassification, CableEuroClassificationOptions, CableFacade, FlamingDroplets, SmokeProduction } from '@hcworkspace/electricaldomain/cable/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { of } from 'rxjs';
+import { CableEuroClassUi } from './cable-euro-class.ui';
 
 describe('CableEuroClassUi', () => {
   let component: CableEuroClassUi;
   let fixture: ComponentFixture<CableEuroClassUi>;
-  let euroClass = { euroClass: 1 } as CableEuroClassification;
-  let euroClassOpts = {
+  let euroClass : CableEuroClassification = { 
+    euroClass: 1,
+    smokeProduction: SmokeProduction.Undefined,
+    acidity: Acidity.Undefined,
+    flamingDroplets: FlamingDroplets.Undefined 
+  };
+  let euroClassOpts : CableEuroClassificationOptions  = {
     euroClass: {
       availableOptions: [
         { value: 1, displayValue: 'Aca', available: true, notAvailableReason: '' },
         { value: 2, displayValue: 'B1ca', available: true, notAvailableReason: '' }
       ],
       available: true,
+      notAvailableReason: ''
+    },
+    smokeProduction: {
+      availableOptions: [],
+      available: false,
+      notAvailableReason: ''
+    },
+    acidity: {
+      availableOptions: [],
+      available: false,
+      notAvailableReason: ''
+    },
+    flamingDroplets: {
+      availableOptions: [],
+      available: false,
       notAvailableReason: ''
     }
   } as any;

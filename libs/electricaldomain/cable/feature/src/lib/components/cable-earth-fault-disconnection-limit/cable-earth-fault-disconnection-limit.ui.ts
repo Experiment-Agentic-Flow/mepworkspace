@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject } from '@angular/core';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { Store } from '@ngrx/store';
 import { CableFacade } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.facade';
 import { CableEntity } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.models';
@@ -21,10 +22,16 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
   earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
 
-  isInputEnabledSignal: Signal<boolean>; 
+  isInputEnabledSignal: Signal<boolean>;
+
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly projectId: string;
+  private readonly cableId: string;
 
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+    this.projectId = cableFacade.projectIdSignal();
+    this.cableId = cableFacade.cableIdSignal();
     this.initialize();
   }
 
@@ -50,7 +57,11 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
     console.log("Entered the \"updateMaxDisconnectionTimeMode\" function");
 
     //console.log("Called the \"setMaxDisconnectionTimeMode\" action");
-    this.store!.dispatch(setMaxDisconnectionTimeMode({ maxDisconnectionTimeMode: this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode }));
+    this.cableFacade.updateEarthFaultDisconnectionLimit(this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode);
+    this.aptrinsicService.aptrinsicTrack('Earth Fault Disconnection Limit Mode Toggled', { 
+      projectId: this.projectId, 
+      cableId: this.cableId,
+      maxDisconnectionTimeMode: this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode });
   }
 
   updateDisconnectionTime(): void {

@@ -1,14 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CableSeparateCpcComponent } from './cable-separate-cpc.component';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { CableFacade, SeparateCpcConductor, SeparateCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { CableSeparateCpcComponent } from './cable-separate-cpc.component';
 
 describe('CableSeparateCpcComponent', () => {
   let component: CableSeparateCpcComponent;
   let fixture: ComponentFixture<CableSeparateCpcComponent>;
+  let aptrinsicService : jest.Mocked<AptrinsicService>;
   
   // Define calculation results and available options at class level
   const calculationResults = { actualSize: 10 };
@@ -32,20 +34,34 @@ describe('CableSeparateCpcComponent', () => {
     separateCpc$: of(sepCpc),
     separateCpcOpts$: of(sepCpcOpts),
     inputEnabledSignal: signal(true),
+    updateSeparateCpc: jest.fn(),
+    projectIdSignal: signal<string | undefined>('test-project-id'),
+    cableIdSignal: signal<string | undefined>('test-cable-id'),
   };
-
+  
   beforeEach(() => {
+
+    aptrinsicService = {
+        aptrinsicTrack: jest.fn()
+    } as unknown as jest.Mocked<AptrinsicService>;
+
     TestBed.configureTestingModule({
       imports: [CableSeparateCpcComponent, TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
-      providers: [{provide: CableFacade, useValue: cableFacade},
+      providers: [
+        {provide: CableFacade, useValue: cableFacade},
+        { provide: AptrinsicService, useValue: aptrinsicService },
         provideZoneChangeDetection()
       ]
     });
     fixture = TestBed.createComponent(CableSeparateCpcComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
@@ -74,6 +90,34 @@ describe('CableSeparateCpcComponent', () => {
       };
       const validSepCpc: SeparateCpcConductor = { isAuto: true, isUsed: true, sizeId: 2.5 };
       expect(component.getDisplayedSize(validSepCpc, optsWithoutCalcSize)).toBe(2.5);
+    });
+  });
+
+  describe('onUpdateIsChecked', () => {  
+
+    it('should send Gainsight event and update facade when onUpdateIsChecked is called', () => {
+    
+      component.onUpdateIsChecked(sepCpc, true);
+
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Separate Circuit Protective Conductor Toggled', { 
+        projectId: 'test-project-id', 
+        cableId: 'test-cable-id',
+        isChecked: true });
+      expect(cableFacade.updateSeparateCpc).toHaveBeenCalledWith(sepCpc);
+    });
+  });
+
+  describe('onUpdateIsAuto', () => {  
+
+    it('should send Gainsight event and update facade when onUpdateIsAuto is called', () => {
+    
+      component.onUpdateIsAuto(sepCpc, true);
+
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Separate Circuit Protective Conductor Mode Toggled', { 
+        projectId: 'test-project-id', 
+        cableId: 'test-cable-id',
+        isAuto: true });
+      expect(cableFacade.updateSeparateCpc).toHaveBeenCalledWith(sepCpc);
     });
   });
 });
