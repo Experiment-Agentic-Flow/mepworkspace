@@ -18,7 +18,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
-import { BreakdownItem } from './models/breakdown-item.model';
+import { BreakdownItem } from '@hcworkspace/hcui/closeout/model';
 
 interface WbsTab {
   id: string;

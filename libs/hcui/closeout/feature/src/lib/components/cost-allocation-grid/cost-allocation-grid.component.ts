@@ -1,34 +1,27 @@
-import { Component, OnInit, AfterViewInit, ViewChild, inject, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, inject, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Router, ActivatedRoute } from '@angular/router';
 import {
   MEPGridComponent,
   MEPGridOptions,
-  SharedUserInterfaceMepGridModule
+  SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
-import { CostAllocationItem } from './models/cost-allocation.models';
+import { CostAllocationItem } from '@hcworkspace/hcui/closeout/model';
 
 @Component({
   selector: 'mep-cost-allocation-grid',
   templateUrl: './cost-allocation-grid.component.html',
   styleUrls: ['./cost-allocation-grid.component.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    SharedUserInterfaceMepGridModule
-  ],
-  providers: [
-    CostAllocationGridConfig,
-    CostAllocationGridColumnDefinition
-  ]
+  imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule],
+  providers: [CostAllocationGridConfig, CostAllocationGridColumnDefinition],
 })
-export class CostAllocationGridComponent implements OnInit, AfterViewInit {
+export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @Output() itemCountChanged = new EventEmitter<number>();
   @Output() selectionChanged = new EventEmitter<number>();
@@ -38,6 +31,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly translocoService = inject(TranslocoService);
+  private observer: MutationObserver | null = null;
+  private messageElement: Element | null = null;
 
   gridOptions: MEPGridOptions;
 
@@ -58,24 +53,24 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
     this.applyNavigationFilter();
 
     // Use MutationObserver to detect when infographic appears in DOM
-    const observer = new MutationObserver(() => {
+    this.observer = new MutationObserver(() => {
       const infographic = document.getElementById('noDataInfographic');
       if (infographic) {
-        observer.disconnect();
+        this.observer.disconnect();
         setTimeout(() => this.addNoDataText(), 100);
       }
     });
 
     // Observe the document for changes
-    observer.observe(document.body, {
+    this.observer.observe(document.body, {
       childList: true,
-      subtree: true
+      subtree: true,
     });
 
     // Fallback: try immediately in case it's already there
     setTimeout(() => {
       if (document.getElementById('noDataInfographic')) {
-        observer.disconnect();
+        this.observer.disconnect();
         this.addNoDataText();
       }
     }, 200);
@@ -106,7 +101,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
       'Quality control',
       'Testing services',
       'Inspection fees',
-      'Permits and licenses'
+      'Permits and licenses',
     ];
 
     // Get WBS trees to generate appropriate columns
@@ -117,7 +112,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
         id: `cost-${i + 1}`,
         description: descriptions[i % descriptions.length] + ` - Item ${i + 1}`,
         costCategory: costCategories[i % costCategories.length],
-        cost: Math.round((Math.random() * 50000 + 1000) * 100) / 100
+        cost: Math.round((Math.random() * 50000 + 1000) * 100) / 100,
       };
 
       // Generate realistic allocation patterns:
@@ -127,25 +122,22 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
       if (rand < 0.3) {
         // Fully allocated - all WBS columns are "Allocated"
         wbsTrees.forEach((tree) => {
-          const dataField = tree.name === 'Work Breakdown'
-            ? 'workBreakdown1'
-            : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
+          const dataField =
+            tree.name === 'Work Breakdown' ? 'workBreakdown1' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
           item[dataField] = 'Allocated';
         });
       } else if (rand < 0.6) {
         // Not allocated - all WBS columns are "NotAllocated"
         wbsTrees.forEach((tree) => {
-          const dataField = tree.name === 'Work Breakdown'
-            ? 'workBreakdown1'
-            : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
+          const dataField =
+            tree.name === 'Work Breakdown' ? 'workBreakdown1' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
           item[dataField] = 'NotAllocated';
         });
       } else {
         // Partly allocated - mix of statuses across WBS columns
         wbsTrees.forEach((tree) => {
-          const dataField = tree.name === 'Work Breakdown'
-            ? 'workBreakdown1'
-            : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
+          const dataField =
+            tree.name === 'Work Breakdown' ? 'workBreakdown1' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
 
           const statusRand = Math.random();
           if (statusRand < 0.4) {
@@ -174,38 +166,39 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
 
   getAllocationStatusClass(status: string): string {
     const statusMap: Record<string, string> = {
-      'Allocated': 'status-allocated',
-      'PartlyAllocated': 'status-partly-allocated',
-      'NotAllocated': 'status-not-allocated'
+      Allocated: 'status-allocated',
+      PartlyAllocated: 'status-partly-allocated',
+      NotAllocated: 'status-not-allocated',
     };
     return statusMap[status] || '';
   }
 
   getAllocationStatusText(status: string): string {
     const statusMap: Record<string, string> = {
-      'Allocated': this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.allocated'),
-      'PartlyAllocated': this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.partlyAllocated'),
-      'NotAllocated': this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.notAllocated')
+      Allocated: this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.allocated'),
+      PartlyAllocated: this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.partlyAllocated'),
+      NotAllocated: this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.notAllocated'),
     };
     return statusMap[status] || status;
   }
 
   private addNoDataText(): void {
-    const messageElement = document.querySelector('#noDataInfographic .infographic-message');
-    if (!messageElement || messageElement.querySelector('a')) return;
+    this.messageElement = document.querySelector('#noDataInfographic .infographic-message');
+    if (!this.messageElement || this.messageElement.querySelector('a')) return;
 
     const t = (key: string) => this.translocoService.translate(`closeoutFeature.costAllocationGrid.${key}`);
     const createLink = (textKey: string, route: string) =>
       `<a class="link" href="javascript:;" onclick="this.dispatchEvent(new CustomEvent('navigate', {detail: '${route}', bubbles: true}))">${t(textKey)}</a>`;
 
-    const message = `${t('noDataDescriptionPrefix')} ${createLink('links.indirectLabor', '/estimate-closeout/labor')}, ` +
+    const message =
+      `${t('noDataDescriptionPrefix')} ${createLink('links.indirectLabor', '/estimate-closeout/labor')}, ` +
       `${createLink('links.rentalEquipment', '/estimate-closeout/rental-equipment')}, ` +
       `${createLink('links.generalExpenses', '/estimate-closeout/general-expenses')}, ` +
       `${createLink('links.subContractors', '/estimate-closeout/sub-contractors')} ` +
       `${t('noDataDescriptionOr')} ${createLink('links.quotes', '/estimate-closeout/quotes')}.`;
 
-    messageElement.innerHTML = message;
-    messageElement.addEventListener('navigate', (e: any) => this.router.navigate([e.detail]));
+     this.messageElement.innerHTML = message;
+    this.messageElement.addEventListener('navigate', this.handleNavigate);
   }
 
   private applyNavigationFilter(): void {
@@ -218,6 +211,17 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit {
       }, 0);
     } else {
       this.mepGrid?.dxGrid?.instance?.clearFilter();
+    }
+  }
+
+  ngOnDestroy(): void {
+    // Clean up observer
+    this.observer?.disconnect();
+
+    // Clean up event listener and restore original message
+    if (this.messageElement) {
+      this.messageElement.removeEventListener('navigate', this.handleNavigate);
+      this.messageElement.innerHTML = '';
     }
   }
 }

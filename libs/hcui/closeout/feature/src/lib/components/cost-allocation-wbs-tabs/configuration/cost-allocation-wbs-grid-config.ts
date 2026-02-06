@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
 import { TranslocoService } from '@jsverse/transloco';
-import { BreakdownItem } from '../models/breakdown-item.model';
+import { BreakdownItem } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable()
 export class CostAllocationWbsGridConfig {
@@ -24,13 +24,15 @@ export class CostAllocationWbsGridConfig {
       keyExpr: 'id',
       height: '100%',
       columns: this.columnDefinitions.getColumns(),
+      columnAutoWidth: false,
       editing: {
         allowUpdating: true,
         mode: 'cell'
       },
       selection: createSelectionOptions({
         mode: 'multiple',
-        showCheckBoxesMode: 'always'
+        showCheckBoxesMode: 'always',
+        selectAllMode: 'page'
       }),
       sorting: {
         mode: 'none'

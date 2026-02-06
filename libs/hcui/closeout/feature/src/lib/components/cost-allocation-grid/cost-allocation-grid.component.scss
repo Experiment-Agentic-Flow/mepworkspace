@@ -1,6 +1,5 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-
 :host {
   display: block;
   height: 100%;
@@ -12,18 +11,30 @@ mep-grid {
 }
 
 :host ::ng-deep #costAllocationGrid {
+  .dx-datagrid-headers {
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+  }
+
+  .dx-menu-item-content,
+  .dx-texteditor-input {
+    padding: 6px 10px 7px;
+  }
+
   .dx-data-row td:first-child {
     padding-right: 0;
   }
 
   .dx-datagrid-content .dx-data-row td {
     height: 32px;
-    padding: 0 $spacing-02;
+    padding: 0 $spacing-03;
 
     .dx-template-wrapper {
       display: flex;
       align-items: center;
       height: 32px;
+      font-size: 12px;
+      line-height: 16px;
     }
   }
 
@@ -45,7 +56,7 @@ mep-grid {
     font-size: $font-size-10;
     font-weight: $font-weight-bold;
     white-space: nowrap;
-    line-height: 16px;
+    line-height: 14px;
 
     &.status-allocated {
       background-color: $col_green_dark;
