@@ -12,9 +12,11 @@ import { CompanyDetail } from '../models/admin-assist-service/responses/company-
 import { SpinnerFacade } from '../+state/spinner/spinner.facade';
 import { ToastMessageConfig } from '../models/shared/toast-message-config.model';
 import { ToastMessageFacade } from '../+state/toast-message/toast-message.facade';
+import { ErpRegistrationFacade } from '../+state/erp-registration/erp-registration.facade';
+import { DistributorErpRegistration } from '../models/erp-registration-service/responses/distributor-erp-registration.model';
 
 @Injectable({ providedIn: 'root' })
-export class AdminAssistStateService {
+export class AdminAssistPortalStateService {
     //Spinner
     showSpinner$: Observable<boolean>;
     sourcingReportsUrl: string;
@@ -22,8 +24,10 @@ export class AdminAssistStateService {
     isLoadCompanyDetailFailure$: Observable<void>;
     isLoadDistributorSummaryFailure$: Observable<void>;
     isSearchDistributorBranchesFailure$: Observable<void>;
+    isLoadDistributorErpRegistrationFailure$: Observable<void>;
     companyDetail$ : Observable<CompanyDetail>;
     distributorSummary$: Observable<DistributorSummary>;
+    distributorErpRegistration$: Observable<DistributorErpRegistration>;
     companySearchRequest$: Observable<SearchDistributorBranches>;
     companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
 
@@ -31,6 +35,7 @@ export class AdminAssistStateService {
       private spinnerFacade: SpinnerFacade,
       private toastMessageFacade: ToastMessageFacade,
       private adminAssistFacade: AdminAssistFacade, 
+      private erpRegistrationFacade: ErpRegistrationFacade,
       private mepAuthenticationFacade: MepAuthenticateFacade, 
       private loginOrchestrationFacade: LoginOrchestrationFacade) {
         this.showSpinner$ = this.spinnerFacade.showSpinner$;
@@ -39,9 +44,11 @@ export class AdminAssistStateService {
         this.distributorSummary$ = this.adminAssistFacade.distributorSummary$;
         this.companySearchRequest$ = this.adminAssistFacade.companySearchRequest$;
         this.companySearchResults$ = this.adminAssistFacade.companySearchResults$;
+        this.distributorErpRegistration$ = this.erpRegistrationFacade.distributorErpRegistration$;
         this.isLoadCompanyDetailFailure$ = this.adminAssistFacade.isLoadCompanyDetailFailure$;
         this.isLoadDistributorSummaryFailure$ = this.adminAssistFacade.isLoadDistributorSummaryFailure$;
         this.isSearchDistributorBranchesFailure$ = this.adminAssistFacade.isSearchDistributorBranchesFailure$;
+        this.isLoadDistributorErpRegistrationFailure$ = this.erpRegistrationFacade.isLoadDistributorErpRegistrationFailure$;
         this.sourcingReportsUrl = env.environment.sourcingReportsUrl;
     }
 
@@ -81,5 +88,9 @@ export class AdminAssistStateService {
 
     searchDistributorBranches(request: SearchDistributorBranches) {
       this.adminAssistFacade.searchDistributorBranches(request);
+    }
+
+    getDistributorErpRegistration(distributorId: string) {
+      this.erpRegistrationFacade.getDistributorErpRegistration(distributorId);
     }
 }
