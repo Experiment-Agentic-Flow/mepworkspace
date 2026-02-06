@@ -143,4 +143,7 @@ export class DistributionBoardFacade {
       })
     );
   }  
+  
+  updateInvalidNoOfWays(noOfWays: number): void {
+    this.store.dispatch(DistributionBoardActions.setInvalidNoOfWays({noOfWays}));
 }

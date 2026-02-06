@@ -19,6 +19,7 @@ export const emitDbTriggeredEventsFailure = createAction('[Emit DB Triggered Eve
 
 export const setNoOfWays = createAction('[Set Db No Of Ways]', props<{ noOfWays: number}>());
 export const setConnectionType = createAction('[Set Db ConnectionType]', props<{connectionType: ElectricalConnectionType}>());
+export const setInvalidNoOfWays = createAction('[Set Invalid Db No Of Ways]', props<{ noOfWays: number}>());
 
 export const setDiversityMode = createAction('[Set Db Diversity Mode]', props<{ diversityMode: DiversityMode }>());
 export const setManualDiversityL1 = createAction('[Set Db Manual Diversity L1]', props<{ manualDiversityL1: number }>());
