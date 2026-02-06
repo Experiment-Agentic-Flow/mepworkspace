@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { DistributorSummary } from '../models/responses/distributor-summary.model';
+import { DistributorSummary } from '../models/admin-assist-service/responses/distributor-summary.model';
 import { AdminAssistFacade } from '../+state/admin-assist/admin-assist.facade';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as env from '../../environments/environment';
-import { SearchDistributorBranches } from '../models/requests/search-distributor-branches.model';
-import { CompanySearchResults } from '../models/responses/company-search-results.model';
-import { CompanySummary } from '../models/responses/company-summary.model';
+import { SearchDistributorBranches } from '../models/admin-assist-service/requests/search-distributor-branches.model';
+import { CompanySearchResults } from '../models/admin-assist-service/responses/company-search-results.model';
+import { CompanySummary } from '../models/admin-assist-service/responses/company-summary.model';
 import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
-import { CompanyDetail } from '../models/responses/company-detail.model';
+import { CompanyDetail } from '../models/admin-assist-service/responses/company-detail.model';
 import { SpinnerFacade } from '../+state/spinner/spinner.facade';
-import { ToastMessageConfig } from '../models/toast-message-config.model';
+import { ToastMessageConfig } from '../models/shared/toast-message-config.model';
 import { ToastMessageFacade } from '../+state/toast-message/toast-message.facade';
 
 @Injectable({ providedIn: 'root' })
