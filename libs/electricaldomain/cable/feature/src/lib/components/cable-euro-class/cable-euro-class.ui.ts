@@ -8,6 +8,7 @@ import { CableEuroClassification, CableEuroClassificationOptions, CableFacade, E
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { EVENT_EURO_CLASS_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
 
@@ -70,7 +71,7 @@ export class CableEuroClassUi {
       : undefined;
 
     if (userSelectedOption && currentStateOption && event.value !== this.currentStateEuroClassSignal()) {
-       this.aptrinsicService.aptrinsicTrack('EuroClassSelected', {
+      this.aptrinsicService.aptrinsicTrack(EVENT_EURO_CLASS_SELECTED, {
          projectId: this.projectId,
          cableId: this.cableId,
          newEuroClassType: userSelectedOption.displayValue,

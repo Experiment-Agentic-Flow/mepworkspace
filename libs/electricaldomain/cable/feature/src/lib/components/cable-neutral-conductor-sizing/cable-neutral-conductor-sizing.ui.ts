@@ -10,6 +10,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 import { NumberWithUnitsPipe } from '../../../../../../common/pipes/numberWithUnits.pipe';
 import { SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { EVENT_NEUTRAL_CONDUCTOR_SIZE_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Component({
     selector: 'mep-cable-neutral-conductor-sizing-ui',
@@ -62,7 +63,7 @@ export class CableNeutralConductorSizingUi {
         : undefined;
 
       if (userSelectedOption && currentStateOption && event.value !== currentStateNeutralSizeId) {
-        this.aptrinsicService.aptrinsicTrack('NeutralConductorSizeSelected', {
+        this.aptrinsicService.aptrinsicTrack(EVENT_NEUTRAL_CONDUCTOR_SIZE_SELECTED, {
           projectId: this.projectId,
           cableId: this.cableId,
           method: 'Manual',

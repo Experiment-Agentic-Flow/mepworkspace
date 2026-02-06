@@ -6,7 +6,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MatSelectChange } from '@angular/material/select';
 import { of } from 'rxjs';
 import { signal, provideZoneChangeDetection } from '@angular/core';
-import { AptrinsicService } from 'libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 
 describe('CableTypeUi', () => {
   let component: CableTypeUi;

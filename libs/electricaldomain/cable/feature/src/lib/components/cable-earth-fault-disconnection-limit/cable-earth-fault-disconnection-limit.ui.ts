@@ -6,7 +6,8 @@ import { CableFacade } from 'libs/electricaldomain/cable/data-access/src/lib/+st
 import { CableEntity } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.models';
 import { EarthFaultDisconnectionLimitComponent } from 'libs/electricaldomain/common/components/earth-fault-disconnection-limit/src/lib/earth-fault-disconnection-limit/earth-fault-disconnection-limit.component';
 import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { setDisconnectionTime, setMaxDisconnectionTimeMode } from '../../../../../../cable/data-access/src/lib/+state/cable.actions';
+import { setDisconnectionTime } from '../../../../../../cable/data-access/src/lib/+state/cable.actions';
+import { EVENT_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Component({
     selector: 'mep-cable-earth-fault-disconnection-limit-ui',
@@ -58,7 +59,7 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
 
     //console.log("Called the \"setMaxDisconnectionTimeMode\" action");
     this.cableFacade.updateEarthFaultDisconnectionLimit(this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode);
-    this.aptrinsicService.aptrinsicTrack('Earth Fault Disconnection Limit Mode Toggled', { 
+    this.aptrinsicService.aptrinsicTrack(EVENT_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED, { 
       projectId: this.projectId, 
       cableId: this.cableId,
       maxDisconnectionTimeMode: this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode });

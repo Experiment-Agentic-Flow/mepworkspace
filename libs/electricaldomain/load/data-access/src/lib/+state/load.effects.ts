@@ -15,6 +15,7 @@ import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.
 import { LoadService } from '../services/load.services';
 import { LoadFacade } from './load.facade';
 import { CalculateCurrentRequest, CalculateTruePowerRequest, GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity } from './load.models';
+import { EVENT_ED_LOAD_CHANGES_APPLIED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 
 @Injectable()
@@ -77,7 +78,7 @@ export class LoadEffects {
               ComponentId: action.loadId,
               Type: "Load"
             };
-            this.aptrinsicService.aptrinsicTrack("ED_Load_Changes_Applied", aptrinsicParams);
+            this.aptrinsicService.aptrinsicTrack(EVENT_ED_LOAD_CHANGES_APPLIED, aptrinsicParams);
             return LoadActions.applyLoadChangesSuccess({ applyResponse: response })
           }),
           catchError((error) => {

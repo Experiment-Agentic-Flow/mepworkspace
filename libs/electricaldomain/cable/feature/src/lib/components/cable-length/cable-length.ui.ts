@@ -8,6 +8,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
+import { EVENT_CABLE_LENGTH_DESIGN_ALLOWANCE_OVERRIDE_TOGGLED, EVENT_CABLE_LENGTH_DESIGN_ALLOWANCE_TYPE_CHANGED, EVENT_DESIGN_ALLOWANCE_WAS_CHANGED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
@@ -132,7 +133,7 @@ export class CableLengthUi implements OnInit {
     }
     const previousDesignAllowanceValue = this.previousDesignAllowanceSignal();
     if (previousDesignAllowanceValue !== undefined && previousDesignAllowanceValue !== cableLength.overrideDesignAllowance) {
-      this.aptrinsicService.aptrinsicTrack("Design allowance was changed", 
+      this.aptrinsicService.aptrinsicTrack(EVENT_DESIGN_ALLOWANCE_WAS_CHANGED, 
         {
           projectId: this.projectId,
           cableId: this.cableId,
@@ -150,7 +151,7 @@ export class CableLengthUi implements OnInit {
     this.cableFacade.updateShouldOverrideDesignAllowance(overrideVal);
 
     this.calculateLengths(cableLength);
-    this.aptrinsicService.aptrinsicTrack('Cable Length Design Allowance Override Toggled', 
+    this.aptrinsicService.aptrinsicTrack(EVENT_CABLE_LENGTH_DESIGN_ALLOWANCE_OVERRIDE_TOGGLED, 
       { projectId: this.projectId, 
         cableId: this.cableId, 
         shouldOverride: overrideVal 
@@ -160,7 +161,7 @@ export class CableLengthUi implements OnInit {
   updateOverrideDesignAllowanceType(allowanceType: AllowanceType, cableLength: CableLength): void {
     this.cableFacade.updateOverrideDesignAllowanceType(allowanceType);
     this.calculateLengths(cableLength);
-    this.aptrinsicService.aptrinsicTrack('Cable Length Design Allowance Type Changed', 
+    this.aptrinsicService.aptrinsicTrack(EVENT_CABLE_LENGTH_DESIGN_ALLOWANCE_TYPE_CHANGED, 
       { projectId: this.projectId, 
         cableId: this.cableId, 
         allowanceType: AllowanceType[allowanceType] 

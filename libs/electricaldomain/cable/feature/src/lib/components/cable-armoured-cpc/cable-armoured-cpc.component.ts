@@ -5,6 +5,7 @@ import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions } from '@h
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { EVENT_ARMOURED_CIRCUIT_PROTECTIVE_CONDUCTOR_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { Observable } from 'rxjs';
 
 defineCustomElements();
@@ -36,7 +37,7 @@ export class CableArmouredCpcComponent {
   updateArmouredCpc(armouredCpc: GenericCpcConductor, isChecked: boolean) : void {
     armouredCpc.isUsed = isChecked;
     this.cableFacade.updateArmouredCpc(armouredCpc);
-    this.aptrinsicService.aptrinsicTrack('Armoured Circuit Protective Conductor Toggled', { 
+    this.aptrinsicService.aptrinsicTrack(EVENT_ARMOURED_CIRCUIT_PROTECTIVE_CONDUCTOR_TOGGLED, { 
       projectId: this.projectId, 
       cableId: this.cableId,
       isChecked: isChecked });
