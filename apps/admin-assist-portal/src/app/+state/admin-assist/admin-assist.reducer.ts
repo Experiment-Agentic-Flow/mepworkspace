@@ -1,8 +1,8 @@
-import { SearchDistributorBranches } from "../../models/requests/search-distributor-branches.model";
-import { CompanyDetail } from "../../models/responses/company-detail.model";
-import { CompanySearchResults } from "../../models/responses/company-search-results.model";
-import { CompanySummary } from "../../models/responses/company-summary.model";
-import { DistributorSummary } from "../../models/responses/distributor-summary.model";
+import { SearchDistributorBranches } from "../../models/admin-assist-service/requests/search-distributor-branches.model";
+import { CompanyDetail } from "../../models/admin-assist-service/responses/company-detail.model";
+import { CompanySearchResults } from "../../models/admin-assist-service/responses/company-search-results.model";
+import { CompanySummary } from "../../models/admin-assist-service/responses/company-summary.model";
+import { DistributorSummary } from "../../models/admin-assist-service/responses/distributor-summary.model";
 import * as AdminAssistActions from "./admin-assist.actions";
 
 export interface AdminAssistState {

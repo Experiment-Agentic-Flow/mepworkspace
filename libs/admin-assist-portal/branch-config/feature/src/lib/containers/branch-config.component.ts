@@ -4,9 +4,8 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
 import { ActivatedRoute } from '@angular/router';
 import { StateService } from '../application-services/state.service';
 import { filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
-import { CompanyDetail, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { CompanyDetail, DistributorProfile, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
-import { DistributorProfile } from 'apps/admin-assist-portal/src/app/models/responses/distributor-profile.model';
 
 @Component({
   selector: 'mep-branch-config',
