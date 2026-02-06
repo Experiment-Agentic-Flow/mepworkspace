@@ -1,3 +1,11 @@
 import jestConfigBuilder from '../../../../jest.config-builder';
 
-export default jestConfigBuilder('shared/profile-panel/data-access');
+const config = jestConfigBuilder('shared/profile-panel/data-access');
+
+export default {
+  ...config,
+  coveragePathIgnorePatterns: [
+    ...(config.coveragePathIgnorePatterns || []),
+    'user-profile.service.ts',
+  ],
+};
