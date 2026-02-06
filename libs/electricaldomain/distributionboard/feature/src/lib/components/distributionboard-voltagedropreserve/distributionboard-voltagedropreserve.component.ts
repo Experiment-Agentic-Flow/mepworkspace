@@ -41,11 +41,6 @@ export class DistributionboardVoltagedropreserveComponent {
 
         this.voltageDropReserveInPercent = newVoltageDropReserveInPercent ?? null;
   
-        this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
-          true,
-          DistributionboardVoltagedropreserveComponent.validationGroup,
-          this.voltageDropReserveInPercentInputName
-        );
       }
 
       this.diversity = diversity ?? null;
@@ -54,7 +49,7 @@ export class DistributionboardVoltagedropreserveComponent {
     this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
         
     this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
-      true,
+      this.checkIfVoltageDropReserveInPercentValid(this.voltageDropReserveInPercent, this.distributionBoardFacade.diversityOptionsSignal()?.voltageDropReserveInPercent!),
       DistributionboardVoltagedropreserveComponent.validationGroup,
       this.voltageDropReserveInPercentInputName
     );
@@ -64,14 +59,14 @@ export class DistributionboardVoltagedropreserveComponent {
     return isNumberValid(voltageDropReserveInPercent, numberOptions);
   }
 
-  onVoltageDropReserveInPercentEditing(model: NgModel, options: NumberOptions): void {
+  onVoltageDropReserveInPercentEditing(voltageDropReserveInPercent: number | null, options: NumberOptions): void {
 
-    let isValid = this.checkIfVoltageDropReserveInPercentValid(model.value, options);
+    let isValid = this.checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent, options);
 
     this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
       isValid,
       DistributionboardVoltagedropreserveComponent.validationGroup,
-      model.name
+      this.voltageDropReserveInPercentInputName
     );
   }
 
