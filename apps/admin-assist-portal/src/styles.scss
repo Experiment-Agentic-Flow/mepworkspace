@@ -17,3 +17,7 @@ label, span {
 .modus-wc-checkbox:disabled {
   --chkbg: #252A2E;
 }
+
+modus-wc-card .modus-wc-card:not(.modus-wc-card-bordered) {
+  background-color: white !important;
+}
