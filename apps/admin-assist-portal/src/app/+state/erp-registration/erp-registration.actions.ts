@@ -4,7 +4,8 @@ import { DistributorErpRegistration } from "../../models/erp-registration-servic
 export enum ErpRegistrationActionTypes {
   LoadDistributorErpRegistration = '[ERP Registration] Load Distributor ERP Registration',
   LoadDistributorErpRegistrationSuccess = '[ERP Registration] Load Distributor ERP Registration Success',
-  LoadDistributorErpRegistrationFailure = '[ERP Registration] Load Distributor ERP Registration Failure'
+  LoadDistributorErpRegistrationFailure = '[ERP Registration] Load Distributor ERP Registration Failure',
+  LoadDistributorErpRegistrationNotFound = '[ERP Registration] Load Distributor ERP Registration Not Found'
 }
 
 export class LoadDistributorErpRegistration implements Action {
@@ -17,6 +18,11 @@ export class LoadDistributorErpRegistrationSuccess implements Action {
   constructor(public distributorErpRegistration: DistributorErpRegistration) {}
 }
 
+export class LoadDistributorErpRegistrationNotFound implements Action {
+  readonly type = ErpRegistrationActionTypes.LoadDistributorErpRegistrationNotFound;
+  constructor(public error: any) {}
+}
+
 export class LoadDistributorErpRegistrationFailure implements Action {
   readonly type = ErpRegistrationActionTypes.LoadDistributorErpRegistrationFailure;
   constructor(public error: any) {}
@@ -25,4 +31,5 @@ export class LoadDistributorErpRegistrationFailure implements Action {
 export type ErpRegistrationActionsUnion =
   | LoadDistributorErpRegistration
   | LoadDistributorErpRegistrationSuccess
-  | LoadDistributorErpRegistrationFailure;
+  | LoadDistributorErpRegistrationFailure
+  | LoadDistributorErpRegistrationNotFound;
