@@ -89,15 +89,20 @@ export class CableNeutralConductorSizingUi {
     }
     return setting.reducedNeutralSizeId;
   }
-
+  
+  /*
+  The options for reduced neutral size can change based on the user's actions(e.g - a change in the installation method ), so we need to ensure the map is updated accordingly. 
+  A key is generated based on the available options to determine if the map needs to be rebuilt. 
+  In this way, it's avoided unnecessary processing on every user selection while ensuring the map is always up-to-date when the options change.
+  e.g - Installation method - In conduit in a thermally insulated wall (key - [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16])
+      - Installation method - In conduit on a wooden/masonry wall (key - [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19])
+  */
   private updateReducedNeutralSizeOptionMap(opts: NeutralSizeConductorOptions ) {
     const key = JSON.stringify(opts.reducedNeutralSizeId.availableOptions.map(option => option.value));
-    console.log("Generated key for reduced neutral size options:", key);
     if (this.lastOptionKey !== key) {
       this.reducedNeutralSizeOptionMap.clear();
       for (const option of opts.reducedNeutralSizeId.availableOptions) {
         this.reducedNeutralSizeOptionMap.set(option.value, option);
-        console.log("Updated reducedNeutralSizeOptionMap:", this.reducedNeutralSizeOptionMap);
       }
       this.lastOptionKey = key;
     }
