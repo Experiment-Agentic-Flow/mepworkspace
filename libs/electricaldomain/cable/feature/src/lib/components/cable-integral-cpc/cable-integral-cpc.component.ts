@@ -5,6 +5,7 @@ import { CableFacade, GenericCpcConductor, IntegralCpcConductorOptions } from '@
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { EVENT_INTEGRAL_CIRCUIT_PROTECTIVE_CONDUCTOR_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { Observable } from 'rxjs';
 
 defineCustomElements();
@@ -36,7 +37,7 @@ export class CableIntegralCpcComponent {
   updateIntegralCpc(integralCpc: GenericCpcConductor, isChecked: boolean) : void {
     integralCpc.isUsed = isChecked;
     this.cableFacade.updateIntegralCpc(integralCpc);
-    this.aptrinsicService.aptrinsicTrack('Integral Circuit Protective Conductor Toggled', { 
+    this.aptrinsicService.aptrinsicTrack(EVENT_INTEGRAL_CIRCUIT_PROTECTIVE_CONDUCTOR_TOGGLED, { 
       projectId: this.projectId, 
       cableId: this.cableId,
       isChecked: isChecked });

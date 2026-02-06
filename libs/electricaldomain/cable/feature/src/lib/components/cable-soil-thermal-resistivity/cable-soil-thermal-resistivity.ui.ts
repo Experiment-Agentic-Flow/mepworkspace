@@ -7,6 +7,7 @@ import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcw
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { EVENT_SET_SHOULD_OVERRIDE_CS } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
@@ -144,7 +145,7 @@ export class CableSoilThermalResistivityUi implements OnInit {
         CableSoilThermalResistivityUi.validationGroup, 
         this.csInputName);
     }
-    this.aptrinsicService.aptrinsicTrack('Set should override CS', { 
+    this.aptrinsicService.aptrinsicTrack(EVENT_SET_SHOULD_OVERRIDE_CS, { 
       projectId: this.projectId, 
       cableId: this.cableId,
       shouldOverrideCs: shouldOverrideCs });

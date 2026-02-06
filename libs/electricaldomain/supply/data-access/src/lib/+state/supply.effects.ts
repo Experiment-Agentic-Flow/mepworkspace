@@ -22,6 +22,7 @@ import * as SupplyActions from './supply.actions';
 import { SupplyFacade } from './supply.facade';
 import { FaultCurrent, GetFaultLevelsRequest, NominalVoltage, PowerFactor, Re, SupplyEntity, ViewSupply, Xe, Ze } from './supply.models';
 import { SupplyService } from './supply.services';
+import { EVENT_ED_SUPPLY_CHANGES_APPLIED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Injectable()
 export class SupplyEffects {
@@ -81,7 +82,7 @@ export class SupplyEffects {
               ComponentId: action.supplyId,
               Type: "Supply"
             };
-            this.aptrinsicService.aptrinsicTrack("ED_Supply_Changes_Applied", aptrinsicParams);
+            this.aptrinsicService.aptrinsicTrack(EVENT_ED_SUPPLY_CHANGES_APPLIED, aptrinsicParams);
             return SupplyActions.updateSupplySuccess({ applyResponse: response }) 
           }),
           catchError((error) => {

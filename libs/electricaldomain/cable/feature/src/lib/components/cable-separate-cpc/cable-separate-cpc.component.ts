@@ -7,6 +7,7 @@ import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/c
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { EVENT_SEPARATE_CIRCUIT_PROTECTIVE_CONDUCTOR_MODE_TOGGLED, EVENT_SEPARATE_CIRCUIT_PROTECTIVE_CONDUCTOR_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { NumberWithUnitsPipe } from 'libs/electricaldomain/common/pipes/numberWithUnits.pipe';
 import { Observable } from 'rxjs';
 
@@ -40,7 +41,7 @@ export class CableSeparateCpcComponent {
   onUpdateIsChecked(cpc: SeparateCpcConductor, checked: boolean){
     cpc.isUsed = checked;
     this.cableFacade.updateSeparateCpc(cpc);
-    this.aptrinsicService.aptrinsicTrack('Separate Circuit Protective Conductor Toggled', { 
+    this.aptrinsicService.aptrinsicTrack(EVENT_SEPARATE_CIRCUIT_PROTECTIVE_CONDUCTOR_TOGGLED, { 
       projectId: this.projectId, 
       cableId: this.cableId,
       isChecked: checked });
@@ -49,7 +50,7 @@ export class CableSeparateCpcComponent {
   onUpdateIsAuto(cpc: SeparateCpcConductor, isAuto: boolean){
     cpc.isAuto = !isAuto;
     this.cableFacade.updateSeparateCpc(cpc);
-    this.aptrinsicService.aptrinsicTrack('Separate Circuit Protective Conductor Mode Toggled', { 
+    this.aptrinsicService.aptrinsicTrack(EVENT_SEPARATE_CIRCUIT_PROTECTIVE_CONDUCTOR_MODE_TOGGLED, { 
       projectId: this.projectId, 
       cableId: this.cableId,
       isAuto: isAuto });
