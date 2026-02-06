@@ -1,3 +1,155 @@
-<div class="page-container" *transloco="let t; read: 'branchConfig'">
-    <span class="page-title">{{ t('pageTitle') }}</span>
+<div *transloco="let t; read: translationBaseSelector">
+  <div *ngIf="!isLoading" class="page-container">
+    <modus-wc-breadcrumbs id="breadcrumb" size="md" [items]="breadcrumbItems"></modus-wc-breadcrumbs>
+
+    <div class="title-container">
+      <div class="flex-row">
+        <modus-wc-tooltip [content]="companyDetail.companyName" position="bottom">
+          <span id="companyName" class="title">{{ companyDetail.companyName }}</span>
+        </modus-wc-tooltip>
+        <modus-wc-badge id="statusBadge" [color]="companyDetail.companyStatus | companyStatusBadge" size="lg" variant="outlined">{{ companyDetail.companyStatus }}</modus-wc-badge>
+      </div>
+
+      <span id="address">{{ (companyDetail.billingAddress ?? companyDetail.shippingAddress) | addressFormat }}</span>
+    </div>
+
+    <div class="page-content">
+      <modus-wc-card layout="vertical">
+        <div class="flex-column">
+          <div class="toolbar-container">
+            <span class="card-title">{{ t('branchConfiguration') }}</span>
+
+            <div class="flex-row">
+              <modus-wc-tooltip [content]="t('noChanges')" position="bottom">
+                <modus-wc-button size="sm" disabled="true" custom-class="custom-button"><modus-wc-icon name="history" size="xs"></modus-wc-icon>{{ t('viewHistory') }}</modus-wc-button>
+              </modus-wc-tooltip>
+              <modus-wc-button size="sm" disabled="true"><modus-wc-icon name="pencil" size="xs"></modus-wc-icon>{{ t('edit') }}</modus-wc-button>
+            </div>
+          </div>
+
+          <div class="flex-column">
+            <span class="section-title">{{ t('details') }}</span>
+
+            <div class="info-container">
+              <span class="info-title">{{ t('erpSystem') }}</span>
+              <span class="info-value">{{ t('noData') }}</span>
+            </div>
+
+            <div class="space-between-container">
+              <div class="info-container">
+                <span class="info-title">{{ t('companyCode') }}</span>
+                <span class="info-value">{{ t('noData') }}</span>
+              </div>
+
+              <div class="info-container">
+                <span class="info-title">{{ t('defaultPartNumber') }}</span>
+                <span class="info-value">{{ t('noData') }}</span>
+              </div>
+            </div>
+
+            <div class="info-container">
+              <span class="info-title">{{ t('allowedCustomerIds') }}</span>
+              <span class="info-value">{{ t('noData') }}</span>
+            </div>
+
+            <modus-wc-divider color="tertiary" orientation="vertical" position="center"></modus-wc-divider>
+          </div>
+
+          <div class="flex-column">
+            <span class="section-title">{{ t('pricingAndProcurement') }}</span>
+
+            <div class="space-between-container">
+              <modus-wc-checkbox [disabled]="isCheckboxDisabled" label="{{ t('priceInquiry') }}" size="sm"></modus-wc-checkbox>
+              <modus-wc-checkbox [disabled]="isCheckboxDisabled" label="{{ t('procurement') }}" size="sm"></modus-wc-checkbox>
+            </div>
+
+            <div class="space-between-container">
+              <div class="info-container">
+                <span class="info-title">{{ t('pricingSource') }}</span>
+                <span *ngIf="companyDetail.pricingSource; else pricingSourceWarning" class="info-value">{{ companyDetail.pricingSource }}</span>
+              </div>
+
+              <div class="info-container">
+                <span class="info-title">{{ t('procurementMethod') }}</span>
+                <span class="info-value">{{ t('noData') }}</span>
+              </div>
+            </div>
+
+            <div class="space-between-container">
+              <div class="info-container">
+                <span class="info-title">{{ t('procurementCode') }}</span>
+                <span class="info-value">{{ t('noData') }}</span>
+              </div>
+
+              <div class="info-container">
+                <span class="info-title">{{ t('pollingInterval') }}</span>
+                <span class="info-value">{{ t('noData') }}</span>
+              </div>
+            </div>
+
+            <modus-wc-divider color="tertiary" orientation="vertical" position="center"></modus-wc-divider>
+          </div>
+
+          <div class="flex-column">
+            <span class="section-title">{{ t('integrationType') }}</span>
+
+            <div class="space-between-container">
+              <div class="flex-column">
+                <modus-wc-checkbox [disabled]="isCheckboxDisabled" [value]="companyDetail.distributorProfile?.directConnectEnabled ?? false" label="{{ t('directConnect') }}" size="sm"></modus-wc-checkbox>
+                <modus-wc-checkbox [disabled]="isCheckboxDisabled" [value]="companyDetail.effectiveDirectConnectFields?.directConnectUseBoomi ?? false" label="{{ t('boomi') }}" size="sm"></modus-wc-checkbox>
+              </div>
+
+              <div class="info-container">
+                <span class="info-title">{{ t('directConnectPricing') }}</span>
+                <ng-container *ngIf="companyDetail.effectiveDirectConnectFields?.directConnectUrl; else directConnectPricingWarning">
+                  <modus-wc-tooltip [content]="t('noChanges')" position="bottom">
+                    <span class="info-value">{{ companyDetail.effectiveDirectConnectFields?.directConnectUrl | noData }}</span>
+                  </modus-wc-tooltip>
+                </ng-container>
+              </div>
+            </div>
+
+            <span>{{ t('or') }}</span>
+
+            <modus-wc-checkbox [disabled]="isCheckboxDisabled" [value]="companyDetail.distributorProfile?.directConnectUseParentProfile ?? false" label="{{ t('defaultParentProfile') }}" size="sm"></modus-wc-checkbox>
+          </div>
+        </div>
+      </modus-wc-card>
+
+      <modus-wc-card layout="vertical">
+        <span class="section-title">{{ t('basicInformation') }}</span>
+
+        <div class="space-between-container">
+          <div class="info-container">
+            <span class="info-title">{{ t('branchId') }}</span>
+            <span class="info-value">{{ companyDetail.tsoCompanyId | noData }}</span>
+          </div>
+
+          <div class="info-container">
+            <span class="info-title">{{ t('parentId') }}</span>
+            <span class="info-value">{{ companyDetail.tsoParentCompanyId | noData }}</span>
+          </div>
+        </div>
+
+        <div class="info-container">
+          <span class="info-title">{{ t('branchType') }}</span>
+          <span class="info-value">{{ companyDetail.companyHierarchyLevel | noData }}</span>
+        </div>
+      </modus-wc-card>
+    </div>
+  </div>
+
+  <ng-template #pricingSourceWarning>
+    <div class="warning-section">
+      <span class="warning-title">{{ t('calculated') }}</span>
+      <span class="warning-message">{{ t('parentProfile') }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template #directConnectPricingWarning>
+    <div class="warning-section">
+      <span class="warning-title">{{ t('notFound') }}</span>
+      <span class="warning-message">{{ t('parentProfile') }}</span>
+    </div>
+  </ng-template>
 </div>

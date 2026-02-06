@@ -9,6 +9,7 @@ import { SummaryCounters } from '../../models/responses/summary-counters.model';
 import { DistributorSummary } from '../../models/responses/distributor-summary.model';
 import { CompanySummary } from '../../models/responses/company-summary.model';
 import { CompanySearchResults } from '../../models/responses/company-search-results.model';
+import { CompanyDetail } from '../../models/responses/company-detail.model';
 
 describe('AdminAssistEffects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -31,8 +32,20 @@ describe('AdminAssistEffects', () => {
       { companyId: '2', companyBranchCode: '222', companyName: 'test2', tsoCompanyId: 2 } as CompanySummary
     ] as CompanySummary[]
   } as CompanySearchResults<CompanySummary>;
+  let mockDetailCompany = {
+    companyId: '1',
+    companyBranchCode: '111',
+    companyName: 'test1',
+    tsoCompanyId: 1,
+    companyType: 'Type1',
+    cmsAccountCode: 'CMS123',
+    companyLogoUrl: 'http://logo.url',
+    companyWebsiteUrl: 'http://website.url',
+    users: []
+  } as CompanyDetail;
 
   const mockAdminAssistService = {
+    getCompanyDetail: jest.fn(),
     getDistributorSummary: jest.fn(),
     searchDistributorBranches: jest.fn(),
   } as Partial<AdminAssistService>;
@@ -222,6 +235,64 @@ describe('AdminAssistEffects', () => {
 
       expect(searchDistributorBranchesSpy).toHaveBeenCalled();
       expect(emits[0]).toStrictEqual(new AdminAssistActions.SearchDistributorBranchesFailure('Error'));
+    });
+  });
+
+  describe('loadCompanyDetail$', () => {
+    it('should dispatch the LoadCompanyDetailSuccess action when searching succeeds', () => {
+      actions$ = of(new AdminAssistActions.LoadCompanyDetail(undefined));
+
+      const emits = [];
+      const adminAssistService = TestBed.inject(AdminAssistService);
+      const loadCompanyDetailSpy = jest
+        .spyOn(adminAssistService, 'getCompanyDetail')
+        .mockReturnValue(of(mockDetailCompany));
+
+      const effect = TestBed.inject(AdminAssistEffects);
+      effect.loadCompanyDetail$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadCompanyDetailSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new AdminAssistActions.LoadCompanyDetailSuccess(mockDetailCompany));
+    });
+
+    it('should dispatch the LoadCompanyDetailFailure action when load succeeds but the response is invalid', () => {
+      actions$ = of(new AdminAssistActions.LoadCompanyDetail(undefined));
+
+      const emits = [];
+      const adminAssistService = TestBed.inject(AdminAssistService);
+      const loadCompanyDetailSpy = jest
+        .spyOn(adminAssistService, 'getCompanyDetail')
+        .mockReturnValue(of(undefined));
+
+      const effect = TestBed.inject(AdminAssistEffects);
+      effect.loadCompanyDetail$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadCompanyDetailSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(
+        new AdminAssistActions.LoadCompanyDetailFailure('No company detail found.')
+      );
+    });
+
+    it('should dispatch the LoadCompanyDetailFailure action when load fails', () => {
+      actions$ = of(new AdminAssistActions.LoadCompanyDetail(undefined));
+
+      const emits = [];
+      const adminAssistService = TestBed.inject(AdminAssistService);
+      const loadCompanyDetailSpy = jest
+        .spyOn(adminAssistService, 'getCompanyDetail')
+        .mockReturnValue(throwError('Error'));
+
+      const effect = TestBed.inject(AdminAssistEffects);
+      effect.loadCompanyDetail$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadCompanyDetailSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new AdminAssistActions.LoadCompanyDetailFailure('Error'));
     });
   });
 });
