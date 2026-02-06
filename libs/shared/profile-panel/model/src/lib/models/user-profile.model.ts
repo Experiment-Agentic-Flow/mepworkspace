@@ -8,7 +8,4 @@ export interface UserProfile {
   email: string;
   profilePictureUrl: string | null;
   accountName: string;
-  language: string;
-  timezone: string;
-  country: string;
 }

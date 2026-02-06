@@ -8,7 +8,6 @@ export class ProfileFacade {
   private readonly store = inject(Store);
 
   public readonly profile = this.store.selectSignal(ProfilePanelSelectors.selectProfile);
-  public readonly loading = this.store.selectSignal(ProfilePanelSelectors.selectLoading);
   public readonly error = this.store.selectSignal(ProfilePanelSelectors.selectError);
 
   loadUserProfile(): void {

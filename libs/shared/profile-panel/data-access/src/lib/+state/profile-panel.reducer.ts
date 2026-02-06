@@ -6,7 +6,6 @@ export const PROFILE_PANEL_FEATURE_KEY = 'profilePanel';
 
 export interface ProfilePanelState {
   profile: UserProfile | null;
-  loading: boolean;
   error: string | null;
 }
 
@@ -16,7 +15,6 @@ export interface ProfilePanelPartialState {
 
 export const initialState: ProfilePanelState = {
   profile: null,
-  loading: false,
   error: null,
 };
 
@@ -25,20 +23,17 @@ const profilePanelReducer = createReducer(
 
   on(ProfilePanelActions.loadUserProfile, (state) => ({
     ...state,
-    loading: true,
     error: null,
   })),
 
   on(ProfilePanelActions.loadUserProfileSuccess, (state, { profile }) => ({
     ...state,
     profile,
-    loading: false,
     error: null,
   })),
 
   on(ProfilePanelActions.loadUserProfileFailure, (state, { error }) => ({
     ...state,
-    loading: false,
     error,
   }))
 );
