@@ -2,6 +2,7 @@ import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcButtonComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FSObject } from 'trimble-connect-sdk';
+import { isDemoFile } from '../demo-project';
 
 @Component({
   selector: 'fabui-models-tab',
@@ -76,7 +77,7 @@ import { FSObject } from 'trimble-connect-sdk';
                   }
                 </div>
                 <div class="model-meta">
-                  {{ getFileSize(file) }} • From Trimble Connect
+                  {{ getFileSize(file) }} • {{ getFileSource(file) }}
                   @if (!isValid3DModelFile(file)) {
                     <span class="unsupported-text">• Not supported for 3D viewing</span>
                   }
@@ -249,5 +250,9 @@ export class ModelsTabComponent {
   
   isModelLoading(modelId: string): boolean {
     return this.modelLoading().get(modelId) || false;
+  }
+
+  getFileSource(file: FSObject): string {
+    return isDemoFile(file.id) ? 'Demo Model' : 'From Trimble Connect';
   }
 }
