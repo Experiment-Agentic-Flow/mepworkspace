@@ -19,7 +19,7 @@
                     <div class="input-container medium"
                         [ngClass]="{
                             'error' : !checkIfVoltageDropReserveInPercentValid(
-                                voltageDropReserveInPercentModel.value, dbdiversity.opts.voltageDropReserveInPercent
+                              dbdiversity.setting.voltageDropReserveInPercent, dbdiversity.opts.voltageDropReserveInPercent
                             )
                         }">
                         <input id="voltageDropReserveInPercent"
@@ -27,24 +27,23 @@
                             type="number"
                             [disabled]="!isInputEnabledSignal()"
                             placeholder="{{t('distributionboard.voltageDropReserve.percentage')}}"
-                            #voltageDropReserveInPercentModel="ngModel"
-                            [(ngModel)]="voltageDropReserveInPercent"
+                            [(ngModel)]="dbdiversity.setting.voltageDropReserveInPercent"
                             (input)="onVoltageDropReserveInPercentEditing(
-                                voltageDropReserveInPercentModel, dbdiversity.opts.voltageDropReserveInPercent
+                              dbdiversity.setting.voltageDropReserveInPercent, dbdiversity.opts.voltageDropReserveInPercent
                             )" 
                             (change)="onVoltageDropReserveInPercentEditComplete(
-                                voltageDropReserveInPercentModel.value, dbdiversity.opts.voltageDropReserveInPercent
+                              dbdiversity.setting.voltageDropReserveInPercent, dbdiversity.opts.voltageDropReserveInPercent
                             )" 
                             />
                     </div>
                     <label
                         *ngIf="!checkIfVoltageDropReserveInPercentValid(
-                            voltageDropReserveInPercentModel.value, dbdiversity.opts.voltageDropReserveInPercent
+                          dbdiversity.setting.voltageDropReserveInPercent, dbdiversity.opts.voltageDropReserveInPercent
                         )"
                         class="sub-text error">{{
                             getvoltageDropReserveInPercentError(
                                 t('distributionboard.voltageDropReserve.voltageDropReserve'),
-                                voltageDropReserveInPercentModel.value, 
+                                dbdiversity.setting.voltageDropReserveInPercent, 
                                 dbdiversity.opts.voltageDropReserveInPercent
                             )
                         }}
@@ -59,7 +58,7 @@
                             type="number"
                             disabled="true"
                             [value]="getvoltageDropReserveInVolts(
-                                voltageDropReserveInPercentModel.value, 
+                                dbdiversity.setting.voltageDropReserveInPercent, 
                                 dbdiversity.opts.supplySecondaryV1Actual ?? null, 
                                 dbdiversity.opts.voltageDropReserveInPercent.decimalPlaces ?? null,
                                 dbdiversity.opts.voltageDropReserveInPercent
