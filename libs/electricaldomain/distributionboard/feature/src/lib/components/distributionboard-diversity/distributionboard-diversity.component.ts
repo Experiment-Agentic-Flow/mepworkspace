@@ -54,20 +54,18 @@ export class DistributionboardDiversityComponent {
         return; 
       }
 
-      this.diversity = { ...diversity };
+      this.diversity = diversity;
 
-      this.diversity.diversityBreakdownByPhase = { ...diversity.diversityBreakdownByPhase };
+      this.diversity.diversityBreakdownByPhase = diversity.diversityBreakdownByPhase;
 
-      this.diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA = { ...diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA };
+      this.diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA = diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA;
 
-      this.diversity.diversityBreakdownByPhase.singlePhaseB = { ...diversity.diversityBreakdownByPhase.singlePhaseB };
+      this.diversity.diversityBreakdownByPhase.singlePhaseB = diversity.diversityBreakdownByPhase.singlePhaseB;
       
-      this.diversity.diversityBreakdownByPhase.singlePhaseC = { ...diversity.diversityBreakdownByPhase.singlePhaseC };
+      this.diversity.diversityBreakdownByPhase.singlePhaseC = diversity.diversityBreakdownByPhase.singlePhaseC;
     });
 
     this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
-
-    this.distributionBoardFacade.clearBoardLoadingMethodValidationErrors(DistributionboardDiversityComponent.validationGroup);
 
     this.setStyles();
   }
@@ -359,7 +357,6 @@ export class DistributionboardDiversityComponent {
       this.onlockDefinedLoadDiversity(lockDiversity, diversity, diversityOptions);
    }
 
-    this.distributionBoardFacade.clearBoardLoadingMethodValidationErrors(DistributionboardDiversityComponent.validationGroup);
   }
 
   onlockManualDiversity(lockManualDiversity: boolean, diversity: Diversity, diversityOptions: DiversityOptions){
