@@ -3,8 +3,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { ActivatedRoute } from '@angular/router';
 import { StateService } from '../application-services/state.service';
-import { filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
-import { CompanyDetail, DistributorProfile, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { filter, map, skip, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
+import { CompanyDetail, DistributorErpRegistration, DistributorProfile, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
 
 @Component({
@@ -17,9 +17,10 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   breadcrumbItems = [];
-  companyDetail: CompanyDetail = null;
   isCheckboxDisabled = true;
   isLoading: boolean = false;
+  companyDetail: CompanyDetail = null;
+  distributorErpRegistration: DistributorErpRegistration = null;
   readonly translationBaseSelector = 'branchConfig';
 
   constructor(
@@ -35,25 +36,27 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
     this.activatedRoute.params.pipe(takeUntil(this.unsubscribe$),
       tap(() => this.stateService.showSpinner()),
       switchMap((params) => {
-        const companyId = params['id'];
-        this.stateService.getCompanyDetail(companyId)
+        this.stateService.getCompanyDetail(params['id']);
         
-        return this.stateService.companyDetail$.pipe(skip(1), filter(data => !!data));
-      })
-    ).subscribe((companyDetail) => {
-      this.calculatePricingSource(companyDetail);
+        return this.stateService.companyDetail$.pipe(filter(data => !!data), skip(1), take(1));
+      }),
+      switchMap((companyDetail) => {
+        this.calculatePricingSource(companyDetail);
+        this.stateService.getDistributorErpRegistration(companyDetail.companyId);
 
-      this.isLoading = false;
-      this.stateService.hideSpinner();
+        return this.stateService.distributorErpRegistration$.pipe(take(1));
+      })).subscribe((distributorErpRegistration) => {
+        this.distributorErpRegistration = distributorErpRegistration;
+        this.isLoading = false;
+        this.stateService.hideSpinner();
     });
 
     this.stateService.isLoadCompanyDetailFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      const companyBaseDetail = JSON.parse(localStorage.getItem(AdminAssistPortalConstants.COMPANY_BASE_DETAIL_KEY));
-      this.companyDetail = companyBaseDetail;
-      
-      this.isLoading = false;
-      this.stateService.hideSpinner();
-      this.stateService.showToastMessage(new ToastMessageConfig('Failed to return company data', 'error'));
+      this.handleFailureState('Failed to return company data');
+    });
+
+    this.stateService.isLoadDistributorErpRegistrationFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.handleFailureState('Failed to return ERP Registration data');
     });
   }
 
@@ -117,5 +120,14 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
         url: undefined,
       }
     ];
+  }
+
+  private handleFailureState(toastMessage: string) {
+    const companyBaseDetail = JSON.parse(localStorage.getItem(AdminAssistPortalConstants.COMPANY_BASE_DETAIL_KEY));
+    this.companyDetail = companyBaseDetail;
+      
+    this.isLoading = false;
+    this.stateService.hideSpinner();
+    this.stateService.showToastMessage(new ToastMessageConfig(toastMessage, 'error'));
   }
 }

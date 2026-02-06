@@ -6,6 +6,7 @@ import { TestBed } from "@angular/core/testing";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { ErpRegistrationEffects } from "./erp-registration.effects";
 import * as ErpRegistrationActions from './erp-registration.actions';
+import { HttpErrorResponse } from "@angular/common/http";
 
 describe('ErpRegistrationEffects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -102,6 +103,29 @@ describe('ErpRegistrationEffects', () => {
 
       expect(loadDistributorErpRegistrationSpy).toHaveBeenCalled();
       expect(emits[0]).toStrictEqual(new ErpRegistrationActions.LoadDistributorErpRegistrationFailure('Error'));
+    });
+
+    it('should dispatch the LoadDistributorErpRegistrationNotFound action when the distributor ERP registration is not found', () => {
+      actions$ = of(new ErpRegistrationActions.LoadDistributorErpRegistration(undefined));
+
+      const errorResponse = new HttpErrorResponse({
+        status: 404,
+        statusText: 'Not Found',
+      });
+  
+      const emits = [];
+      const erpRegistrationService = TestBed.inject(ErpRegistrationService);
+      const loadDistributorErpRegistrationSpy = jest
+        .spyOn(erpRegistrationService, 'getDistributorErpRegistration')
+        .mockReturnValue(throwError(() => errorResponse));
+
+      const effect = TestBed.inject(ErpRegistrationEffects);
+      effect.loadDistributorErpRegistration$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      expect(loadDistributorErpRegistrationSpy).toHaveBeenCalled();
+      expect(emits[0]).toStrictEqual(new ErpRegistrationActions.LoadDistributorErpRegistrationNotFound(errorResponse));
     });
   });
 });

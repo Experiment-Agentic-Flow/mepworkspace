@@ -21,6 +21,7 @@ export function erpRegistrationReducer(
         };
       
       case ErpRegistrationActions.ErpRegistrationActionTypes.LoadDistributorErpRegistrationFailure:
+      case ErpRegistrationActions.ErpRegistrationActionTypes.LoadDistributorErpRegistrationNotFound:
         return {
           ...state,
           distributorErpRegistration: null
