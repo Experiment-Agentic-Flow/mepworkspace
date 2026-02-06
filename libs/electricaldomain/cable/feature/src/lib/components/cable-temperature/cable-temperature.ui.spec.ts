@@ -1,11 +1,12 @@
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CableTemperatureUi } from './cable-temperature.ui';
-import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, CableThermalProperties, CableThermalPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { of } from 'rxjs';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ElectableNumberWithOptions, NumberOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { of } from 'rxjs';
 import { defNumberOptions } from '../../../test-setup';
+import { CableTemperatureUi } from './cable-temperature.ui';
 
 describe('CableTemperatureUi', () => {
   let component: CableTemperatureUi;
@@ -55,17 +56,30 @@ describe('CableTemperatureUi', () => {
     fetchedDefaultTemperature$:of(opts.defaultTemperature),
     fetchedCalculatedCa$: of(1.5),
     inputEnabledSignal: signal(true),
-    updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
+    updateDetailsValidationErrors: jest.fn(),
+    updateShouldOverrideCa: jest.fn(),
     temperatureWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
     overrideCaWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    projectIdSignal: signal<string | undefined>('test-project-id'),
+    cableIdSignal: signal<string | undefined>('test-cable-id'),
   }
+  let aptrinsicService: jest.Mocked<AptrinsicService>;
+  const temperatureInputName: string = 'Temperature';
+  const caInputName: string = 'ca';
 
   beforeEach(async () => {
+
+    aptrinsicService = {
+      aptrinsicTrack: jest.fn(),
+    } as unknown as jest.Mocked<AptrinsicService>;
+
     await TestBed.configureTestingModule({
       imports: [CableTemperatureUi, TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
-      providers: [{provide: CableFacade, useValue: cableFacade},
+      providers: [
+        {provide: CableFacade, useValue: cableFacade},
+        { provide: AptrinsicService, useValue: aptrinsicService },
         provideZoneChangeDetection()
       ]
     }).compileComponents();
@@ -75,7 +89,36 @@ describe('CableTemperatureUi', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('onUpdateShouldOverrideCa', () => {
+    
+    it('should send Gainsight event and update facade when onUpdateShouldOverrideCa is called', () => {
+    
+      component.onUpdateShouldOverrideCa(true);
+
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Set should override CA', { 
+        projectId: 'test-project-id', 
+        cableId: 'test-cable-id',
+        shouldOverrideCa: true });
+      expect(cableFacade.updateShouldOverrideCa).toHaveBeenCalledWith(true);
+    });
+
+    it('should send Gainsight event and update details validation errors when onUpdateShouldOverrideCa is called with false parameter', () => {
+      component.onUpdateShouldOverrideCa(false);
+
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Set should override CA', { 
+        projectId: 'test-project-id', 
+        cableId: 'test-cable-id',
+        shouldOverrideCa: false });
+      expect(cableFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(true, temperatureInputName, caInputName);
+      expect(cableFacade.updateShouldOverrideCa).toHaveBeenCalledWith(false);
+    });
   });
 });

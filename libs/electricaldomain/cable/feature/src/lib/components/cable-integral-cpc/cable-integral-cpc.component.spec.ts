@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CableIntegralCpcComponent } from './cable-integral-cpc.component';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { CableFacade, GenericCpcConductor, IntegralCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { of } from 'rxjs';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { of } from 'rxjs';
+import { CableIntegralCpcComponent } from './cable-integral-cpc.component';
 
 describe('CableIntegralCpcComponent', () => {
   let component: CableIntegralCpcComponent;
@@ -16,14 +17,25 @@ describe('CableIntegralCpcComponent', () => {
     integralCpc$: of(intCpc),
     integralCpcOpts$: of(intCpcOpts),
     inputEnabledSignal: signal(true),
-  }											  
+    updateIntegralCpc: jest.fn(),
+    projectIdSignal: signal<string | undefined>('test-project-id'),
+    cableIdSignal: signal<string | undefined>('test-cable-id'),
+  }
+  let aptrinsicService : jest.Mocked<AptrinsicService>;					  
 
   beforeEach(() => {
+
+    aptrinsicService = {
+      aptrinsicTrack: jest.fn(),
+    } as unknown as jest.Mocked<AptrinsicService>;
+
     TestBed.configureTestingModule({
       imports: [CableIntegralCpcComponent,
         TranslocoTestingModule.forRoot({langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }})	
       ],
-      providers: [{provide: CableFacade, useValue: cableFacade},
+      providers: [
+        {provide: CableFacade, useValue: cableFacade},
+        {provide: AptrinsicService, useValue: aptrinsicService},
         provideZoneChangeDetection()
       ]
     });
@@ -32,7 +44,25 @@ describe('CableIntegralCpcComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('updateIntegralCpc', () => {  
+
+    it('should send Gainsight event and update facade when updateIntegralCpc is called', () => {
+    
+      component.updateIntegralCpc(intCpc, true);
+
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Integral Circuit Protective Conductor Toggled', { 
+        projectId: 'test-project-id', 
+        cableId: 'test-cable-id',
+        isChecked: true });
+      expect(cableFacade.updateIntegralCpc).toHaveBeenCalledWith(intCpc);
+    });
   });
 });

@@ -1,10 +1,11 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { GenericCpcConductor, GenericCpcConductorOptions, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
-import { Observable } from 'rxjs';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { Observable } from 'rxjs';
 
 defineCustomElements();
 
@@ -20,14 +21,24 @@ export class CableArmouredCpcComponent {
   armouredCpcOpts$: Observable<GenericCpcConductorOptions | undefined>;
   isInputEnabledSignal: Signal<boolean>;
 
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly projectId: string;
+  private readonly cableId: string;
+
   constructor(private cableFacade: CableFacade) {
     this.armouredCpc$ = cableFacade.armouredCpc$;
     this.armouredCpcOpts$ = cableFacade.armouredCpcOpts$;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+    this.projectId = cableFacade.projectIdSignal();
+    this.cableId = cableFacade.cableIdSignal();
   }
 
   updateArmouredCpc(armouredCpc: GenericCpcConductor, isChecked: boolean) : void {
     armouredCpc.isUsed = isChecked;
     this.cableFacade.updateArmouredCpc(armouredCpc);
+    this.aptrinsicService.aptrinsicTrack('Armoured Circuit Protective Conductor Toggled', { 
+      projectId: this.projectId, 
+      cableId: this.cableId,
+      isChecked: isChecked });
   }
 }

@@ -1,12 +1,12 @@
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { CableConnectionComponent } from './cable-connection.component';
-import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableEntity, CableFacade, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
+import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { EarthFaultDisconnectionTimeOptions, ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { CableConnectionComponent } from './cable-connection.component';
 
 describe('CableConnectionComponent', () => {
   let component: CableConnectionComponent;
@@ -43,6 +43,9 @@ describe('CableConnectionComponent', () => {
     fetchedCable$: of(fetchedCable),
     connectionTypeOptions$: of(connectionTypeOptions),
     inputEnabledSignal: signal(true),
+    updateEarthFaultDisconnectionLimit: jest.fn(),
+    projectIdSignal: signal<string | undefined>('test-project-id'),
+    cableIdSignal: signal<string | undefined>('test-cable-id'),
   }
 
   beforeEach(async () => {

@@ -1,14 +1,15 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Observable } from 'rxjs';
-import { FormsModule, NgModel } from '@angular/forms';
-import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule, NgModel } from '@angular/forms';
+import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { Observable } from 'rxjs';
 
 @Component({
     selector: 'mep-cable-depth-of-lay-ui',
@@ -33,6 +34,9 @@ export class CableDepthOfLayUi implements OnInit {
 
   private isDepthOfLayValid: boolean;
   private isOverrideCdValid: boolean;
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly projectId: string;
+  private readonly cableId: string;
 
   constructor(private cableFacade: CableFacade, private applyService: ApplyStateService) {
     this.inGroudProperties$ = cableFacade.inGroudProperties$;
@@ -41,6 +45,8 @@ export class CableDepthOfLayUi implements OnInit {
     this.isDepthOfLayValid = true;
     this.isOverrideCdValid = true;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+    this.projectId = cableFacade.projectIdSignal();
+    this.cableId = cableFacade.cableIdSignal();
 
     cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCd = igp?.overrideCd ?? null);
   }
@@ -138,5 +144,9 @@ export class CableDepthOfLayUi implements OnInit {
     if (!shouldOverrideCd) {
       this.cableFacade.updateDetailsValidationErrors(true, CableDepthOfLayUi.validationGroup, this.cdInputName);
     }
+    this.aptrinsicService.aptrinsicTrack('Set should override CD', { 
+      projectId: this.projectId, 
+      cableId: this.cableId,
+      shouldOverrideCd: shouldOverrideCd });
   }
 }

@@ -1,13 +1,15 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Observable } from 'rxjs';
-import { CableFacade, SeparateCpcConductor, SeparateCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { CableFacade, SeparateCpcConductor, SeparateCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { NumberWithUnitsPipe } from 'libs/electricaldomain/common/pipes/numberWithUnits.pipe';
+import { Observable } from 'rxjs';
+
 defineCustomElements();
 
 @Component({
@@ -22,21 +24,35 @@ export class CableSeparateCpcComponent {
   separateCpc$ : Observable<SeparateCpcConductor|undefined>;
   separateCpcOpts$ : Observable<SeparateCpcConductorOptions | undefined>;
   isInputEnabledSignal: Signal<boolean>;
+  
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly projectId: string;
+  private readonly cableId: string;
 
   constructor(private cableFacade: CableFacade) {
     this.separateCpc$ = cableFacade.separateCpc$;
     this.separateCpcOpts$ = cableFacade.separateCpcOpts$;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+    this.projectId = cableFacade.projectIdSignal();
+    this.cableId = cableFacade.cableIdSignal();
   }
 
   onUpdateIsChecked(cpc: SeparateCpcConductor, checked: boolean){
     cpc.isUsed = checked;
     this.cableFacade.updateSeparateCpc(cpc);
+    this.aptrinsicService.aptrinsicTrack('Separate Circuit Protective Conductor Toggled', { 
+      projectId: this.projectId, 
+      cableId: this.cableId,
+      isChecked: checked });
   }
 
   onUpdateIsAuto(cpc: SeparateCpcConductor, isAuto: boolean){
     cpc.isAuto = !isAuto;
     this.cableFacade.updateSeparateCpc(cpc);
+    this.aptrinsicService.aptrinsicTrack('Separate Circuit Protective Conductor Mode Toggled', { 
+      projectId: this.projectId, 
+      cableId: this.cableId,
+      isAuto: isAuto });
   }
 
   onUpdateSizeId(cpc: SeparateCpcConductor, event: MatSelectChange){
