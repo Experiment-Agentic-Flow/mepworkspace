@@ -94,11 +94,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.ReviewOnDrawing
       };
 
       _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
-      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(annotationDrawCount.primaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
@@ -118,11 +115,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.ReviewOnDrawing
         xy900CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord,
         xy1080CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord
       };
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
-      _waitHelper.PowerNap("large");
     }
 
     private void CreatePrimaryAutoCountSearchReviewOnDrawing()
@@ -139,11 +133,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.ReviewOnDrawing
 
         );
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
-      // below naps are required as the review on drawing circles will not display correct state - will refactor once a solution is obtained
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickReviewOnDrawingButton();
     }
   }

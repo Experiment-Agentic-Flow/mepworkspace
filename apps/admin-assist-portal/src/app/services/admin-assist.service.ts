@@ -7,6 +7,7 @@ import { DistributorSummary } from "../models/responses/distributor-summary.mode
 import { SearchDistributorBranches } from "../models/requests/search-distributor-branches.model";
 import { CompanySummary } from "../models/responses/company-summary.model";
 import { CompanySearchResults } from "../models/responses/company-search-results.model";
+import { CompanyDetail } from "../models/responses/company-detail.model";
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +17,10 @@ export class AdminAssistService {
 
   getInternalMe(): Observable<UserProfile> {
     return this.httpClient.get<UserProfile>(`${this.baseUri}/Users/Internal/Me`);
+  }
+
+  getCompanyDetail(companyId: string): Observable<CompanyDetail> {
+    return this.httpClient.get<CompanyDetail>(`${this.baseUri}/Companies/${companyId}`);
   }
 
   getDistributorSummary(): Observable<DistributorSummary> {

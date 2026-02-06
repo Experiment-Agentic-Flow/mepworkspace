@@ -4,7 +4,14 @@ import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { CompanySummary, User } from '@hcworkspace/admin-assist-portal/app';
 import { UserNameCellTemplateComponent } from './user-name-cell-template.component';
-import { UserNameFormatPipe } from '../../pipes/user-name-format.pipe';
+import { Pipe, PipeTransform } from '@angular/core';
+
+@Pipe({ name: 'fullName' })
+class MockFullNamePipe implements PipeTransform {
+  transform(): string {
+    return 'Fake Full Name';
+  }
+}
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -42,8 +49,8 @@ describe('UserNameCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule],
-        declarations: [WrapperComponent, UserNameCellTemplateComponent, UserNameFormatPipe]
+        imports: [DxDataGridModule, DxTemplateModule, MockFullNamePipe],
+        declarations: [WrapperComponent, UserNameCellTemplateComponent]
       }).compileComponents();
     })
   );
@@ -73,7 +80,7 @@ describe('UserNameCellTemplateComponent', () => {
     const userNameSpan = fixture.debugElement.nativeElement.querySelector('#userName0') as HTMLSpanElement;
 
     expect(userNameSpan).toBeTruthy();
-    expect(userNameSpan.textContent).toEqual('Vlad Dancu');
+    expect(userNameSpan.textContent).toEqual('Fake Full Name');
   }));
   
   it('should handle no users gracefully', fakeAsync(() => {

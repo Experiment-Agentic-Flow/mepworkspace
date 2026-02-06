@@ -1,8 +1,6 @@
 import { UserProfile } from "../../models/responses/user-profile.model";
 import * as LoginOrchestrationActions from "./login-orchestration.actions";
 
-export const LOGIN_ORCHESTRATION_FEATURE_KEY = 'userContext';
-
 export interface LoginOrchestrationState {
   userProfile: UserProfile | null;
 }
