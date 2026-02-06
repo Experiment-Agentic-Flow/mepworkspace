@@ -68,6 +68,7 @@ import { cloneDeep } from 'lodash';
 import { QuantityTakeoffGridsCoordinatorService } from '../../services/quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
 
@@ -139,6 +140,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private mepGridViewsApiService: MepGridViewsApi,
     private estimatesApi: EstimatesApi,
     private modelsApi: ModelsApi,
+    private annotationsApi: AnnotationsApi,
     private readonly changeDetectorRef: ChangeDetectorRef,
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffGridsCoordinatorService: QuantityTakeoffGridsCoordinatorService,
@@ -684,6 +686,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           // Deletion succeeded
           this.takeoffItems.reload().then(() => {
             this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
+            this.annotationsApi.reloadAnnotationGroups();
             this.handleDeleteSuccess();
             this.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [] });
           });

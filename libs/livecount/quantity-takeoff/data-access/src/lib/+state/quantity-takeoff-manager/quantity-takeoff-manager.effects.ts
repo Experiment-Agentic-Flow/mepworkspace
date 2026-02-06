@@ -40,6 +40,13 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
+  /**
+   * Tracks pending async deletions to preserve parentToUpdate context for SignalR success handler.
+   * Key: takeoffEntryId, Value: parentToUpdate (or undefined for parent deletions)
+   * Entries are added when async deletion starts and removed on success/failure.
+   */
+  private readonly pendingAsyncDeletions = new Map<string, ConnectFileItem | undefined>();
+
   constructor(
     private actions$: Actions,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
@@ -289,6 +296,8 @@ export class QuantityTakeoffManagerEffects {
             
             // For async deletions (manual items/elements, 3D parent):
             // API just published the message - actual deletion happens async
+            // Store deletion context for SignalR success handler to access parentToUpdate
+            this.pendingAsyncDeletions.set(itemToDelete.id, parentToUpdate);
             // Wait for SignalR event; return NO_ACTION to avoid dispatching anything yet
             return { type: 'NO_ACTION' };
           }),
@@ -752,17 +761,23 @@ export class QuantityTakeoffManagerEffects {
 
   /**
    * Handles successful delete takeoff entry SignalR notification.
-   * For 3D parent deletions, this is where OPFS cleanup happens (after async backend processing).
-   * Performs OPFS cleanup and dispatches final success action.
+   * Handles all async deletions: manual items, manual elements, and 3D parents.
+   * Retrieves parentToUpdate from pending deletions map for OPFS cleanup.
    */
   handleDeleteTakeoffEntrySignalRSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.deleteTakeoffEntrySignalRSuccess),
       concatMap(async ({ takeoffEntryId }) => {
-        // 3D parent deletion confirmed by backend - perform OPFS cleanup
+        // Retrieve and remove parentToUpdate context stored when deletion was initiated
+        const parentToUpdate = this.pendingAsyncDeletions.get(takeoffEntryId);
+        this.pendingAsyncDeletions.delete(takeoffEntryId);
+        
+        // Async deletion confirmed by backend - perform OPFS cleanup
+        // For element deletions: parentToUpdate contains reaggregated parent values
+        // For parent deletions: parentToUpdate is undefined
         const opfsSuccess = await this.quantityTakeoffOPFSService.performTakeoffDeletion(
           takeoffEntryId,
-          undefined // 3D parent deletions don't have parentToUpdate
+          parentToUpdate
         );
         
         if (!opfsSuccess) {
