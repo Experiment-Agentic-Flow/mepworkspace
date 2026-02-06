@@ -3,6 +3,7 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 
 import { Formula, FormulaResult, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulasCalculatorStatus } from '@hcworkspace/ecui/shared/formulas-calculator/model';
+import { ErrorMessageUtils } from '@hcworkspace/ecui/utils-common';
 
 type FormulasCalculatorInternalState = {
   formulaResult: FormulaResult;
@@ -20,10 +21,6 @@ const initialState: FormulasCalculatorInternalState = {
   primaryWarningMessage: '',
 };
 
-const messageSeparator = '\r\n\r\n';
-const appendToMessage = (message: string, append: string): string =>
-  message ? message.concat(messageSeparator, append) : append;
-
 export const FormulasCalculatorState = signalStore(
   withState(initialState),
   withComputed(({ primaryWarningMessage, primaryErrorMessage }) => ({
@@ -31,7 +28,7 @@ export const FormulasCalculatorState = signalStore(
       let warningMessage = '';
       const warning = primaryWarningMessage();
       if (warning) {
-        warningMessage = appendToMessage(warningMessage, warning);
+        warningMessage = ErrorMessageUtils.appendToMessage(warningMessage, warning);
       }
 
       return warningMessage.trim();
@@ -39,9 +36,6 @@ export const FormulasCalculatorState = signalStore(
     errorMessage: computed(() => primaryErrorMessage() ?? ''),
   })),
   withMethods((store) => ({
-    reset(): void {
-      patchState(store, initialState);
-    },
     formulaLoaded(formula: Formula): void {
       let variables = [...formula.variables.sort((v1, v2) => v1.order - v2.order)];
       if (formula.formulaMetaData?.variablesUsed) {

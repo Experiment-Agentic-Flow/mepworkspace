@@ -14,10 +14,6 @@ import { FormulasCalculatorState } from '@hcworkspace/ecui/shared/formulas-calcu
 import { FormulasCalculatorStatus } from '@hcworkspace/ecui/shared/formulas-calculator/model';
 import { FormulasCalculatorVariable } from './formulas-calculator-variable';
 
-const messageSeparator = '\r\n\r\n';
-const appendToMessage = (message: string, append: string): string =>
-  message ? message.concat(messageSeparator, append) : append;
-
 @Component({
   selector: 'twineworkspace-formulas-calculator',
   imports: [TranslocoModule, TextInputComponent, AutoCompleteComponent],
@@ -106,7 +102,6 @@ export class FormulasCalculatorComponent {
       this.values = [];
       this.calculationResultLogic.value = '';
       this.resultUnit = '';
-      this.formulaCalculatorState.reset();
       return;
     }
 
@@ -274,20 +269,23 @@ export class FormulasCalculatorComponent {
           let primaryWarningMessage = '';
 
           if (result.errors?.length) {
-            primaryErrorMessage = appendToMessage(
+            primaryErrorMessage = ErrorMessageUtils.appendToMessage(
               primaryErrorMessage,
-              result.errors.map((e) => e.message).join(messageSeparator)
+              result.errors.map((e) => e.message).join(ErrorMessageUtils.messageSeparator)
             );
           }
 
           if (result.userErrorMessages?.length) {
-            primaryErrorMessage = appendToMessage(primaryErrorMessage, result.userErrorMessages.join(messageSeparator));
+            primaryErrorMessage = ErrorMessageUtils.appendToMessage(
+              primaryErrorMessage,
+              result.userErrorMessages.join(ErrorMessageUtils.messageSeparator)
+            );
           }
 
           if (result.userWarningMessages?.length) {
-            primaryWarningMessage = appendToMessage(
+            primaryWarningMessage = ErrorMessageUtils.appendToMessage(
               primaryWarningMessage,
-              result.userWarningMessages.join(messageSeparator)
+              result.userWarningMessages.join(ErrorMessageUtils.messageSeparator)
             );
           }
 
