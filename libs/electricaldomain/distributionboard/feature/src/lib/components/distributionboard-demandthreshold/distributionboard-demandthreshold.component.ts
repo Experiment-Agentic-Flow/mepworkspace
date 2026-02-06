@@ -44,12 +44,6 @@ export class DistributionboardDemandthresholdComponent {
       if(newLocalDemandThreshold !== this.diversity?.demandThreshold?.localDemandThreshold) {
 
         this.localDemandThreshold = newLocalDemandThreshold ?? null;
-
-        this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
-          true,
-          DistributionboardDemandthresholdComponent.validationGroup,
-          this.localDemandThresholdInputName
-        );
       }
 
       this.diversity = diversity ?? null;
@@ -58,7 +52,7 @@ export class DistributionboardDemandthresholdComponent {
     this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
 
     this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
-      true,
+      this.checkIfLocalDemandThresholdValid(this.localDemandThreshold, this.distributionBoardFacade.diversityOptionsSignal()?.demandThreshold?.localDemandThreshold!),
       DistributionboardDemandthresholdComponent.validationGroup,
       this.localDemandThresholdInputName
     );
@@ -82,11 +76,6 @@ export class DistributionboardDemandthresholdComponent {
   }
 
   onLocalDemandThresholdEditComplete(localDemandThreshold: number | null, numberOptions: NumberOptions): void {
- 
-    const isValid = this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
-
-    if(!isValid) { return; }
-
     this.distributionBoardFacade.updateLocalDemandThreshold(localDemandThreshold!);
   }
 
