@@ -147,3 +147,5 @@ export class DistributionBoardFacade {
   updateInvalidNoOfWays(noOfWays: number): void {
     this.store.dispatch(DistributionBoardActions.setInvalidNoOfWays({noOfWays}));
 }
+
+  diversityOptionsSignal = this.store.selectSignal(DistributionBoardSelectors.diversityOptions);
