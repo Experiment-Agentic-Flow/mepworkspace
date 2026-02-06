@@ -4,7 +4,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
+import { distinctUntilChanged, filter, merge, withLatestFrom } from 'rxjs';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DxPopupModule } from 'devextreme-angular';
@@ -126,6 +126,15 @@ export class AiScheduleReaderComponent {
             false
           );
         }
+      });
+
+    // Listen for AI designation failures or no results and stop spinner
+    merge(
+      this.schedulesFacade.getAiDesignationsFailed$,
+      this.schedulesFacade.getAiDesignationsNoResultsFound$
+    ).pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        this.noResultsFound = true;
       });
   }
 
