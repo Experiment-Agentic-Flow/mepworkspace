@@ -46,6 +46,9 @@ export class ViewerIntegrationService {
   // Element ID mappings (viewer ID <-> external ID)
   private elementMappings = new Map<string, ViewerElementInfo>();
 
+  // Model IDs whose entities should be excluded from selection events
+  private nonSelectableModelIds = new Set<string>();
+
   // ============================================
   // VIEWER SETUP
   // ============================================
@@ -59,6 +62,14 @@ export class ViewerIntegrationService {
 
     // Set up viewer event listeners
     this.setupViewerListeners(viewer);
+  }
+
+  /**
+   * Update the set of model IDs whose entities should be excluded from selection events.
+   * Called by the viewer component when demo models with `selectable: false` are loaded/unloaded.
+   */
+  setNonSelectableModels(modelIds: Set<string>): void {
+    this.nonSelectableModelIds = new Set(modelIds);
   }
 
   /**
@@ -117,6 +128,7 @@ export class ViewerIntegrationService {
         // Check for selectedModels Map
         if (selectionObj.selectedModels instanceof Map && selectionObj.selectedModels.size > 0) {
           selectionObj.selectedModels.forEach((entityIds: number[], modelId: string) => {
+            if (this.nonSelectableModelIds.has(modelId)) return;
             if (Array.isArray(entityIds)) {
               for (const entityId of entityIds) {
                 allSelectedIds.push(`${modelId}-${entityId}`);
@@ -127,6 +139,7 @@ export class ViewerIntegrationService {
         // Check if selection itself is a Map
         else if (selectionObj instanceof Map && selectionObj.size > 0) {
           selectionObj.forEach((entityIds: number[], modelId: string) => {
+            if (this.nonSelectableModelIds.has(modelId)) return;
             if (Array.isArray(entityIds)) {
               for (const entityId of entityIds) {
                 allSelectedIds.push(`${modelId}-${entityId}`);
@@ -139,6 +152,7 @@ export class ViewerIntegrationService {
           const selectedModels = selectionObj.getSelectedModels();
           if (selectedModels instanceof Map) {
             selectedModels.forEach((entityIds: number[], modelId: string) => {
+              if (this.nonSelectableModelIds.has(modelId)) return;
               if (Array.isArray(entityIds)) {
                 for (const entityId of entityIds) {
                   allSelectedIds.push(`${modelId}-${entityId}`);
@@ -152,6 +166,7 @@ export class ViewerIntegrationService {
           // Try to iterate if it's iterable
           if (typeof selectionObj[Symbol.iterator] === 'function') {
             for (const [modelId, entityIds] of selectionObj) {
+              if (this.nonSelectableModelIds.has(modelId)) continue;
               if (Array.isArray(entityIds)) {
                 for (const entityId of entityIds) {
                   allSelectedIds.push(`${modelId}-${entityId}`);
@@ -169,6 +184,7 @@ export class ViewerIntegrationService {
         for (const model of models) {
           const modelId = model.modelId || model.id;
           if (!modelId || modelId === 'markup') continue;
+          if (this.nonSelectableModelIds.has(modelId)) continue;
 
           // Try to get selection from model in various ways
           let entityIds: number[] = [];

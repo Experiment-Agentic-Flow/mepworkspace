@@ -31,6 +31,7 @@ import {
   getStatusColor,
   ViewerIntegrationService
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { DEMO_PROJECT, DEMO_PROJECT_ID, DEMO_MODEL_FILES, isDemoProject, isDemoFile } from '../demo-project';
 
 @Component({
   selector: 'fabui-model-panel-content',
@@ -276,7 +277,9 @@ export class ModelPanelContentComponent {
     ])
       .pipe(takeUntilDestroyed())
       .subscribe(([projects, storedProject]) => {
-        this.tcProjects.set(projects);
+        // Prepend the built-in demo project so testers without
+        // Trimble Connect can still exercise the viewer and BOM.
+        this.tcProjects.set([DEMO_PROJECT, ...projects]);
         this.loadingProjects.set(false);
         
         // If the store has a selected project, use it
@@ -304,9 +307,11 @@ export class ModelPanelContentComponent {
         }
       });
     
-    // Load projects on component creation if not already loaded
+    // Load projects on component creation if not already loaded.
+    // Check against the raw TC project count (exclude the demo project).
     setTimeout(() => {
-      if (this.tcProjects().length === 0 && !this.loadingProjects()) {
+      const realProjectCount = this.tcProjects().filter(p => p.id !== DEMO_PROJECT_ID).length;
+      if (realProjectCount === 0 && !this.loadingProjects()) {
         this.loadingProjects.set(true);
         this.projectsFacade.loadCustomerProjects();
       }
@@ -342,17 +347,28 @@ export class ModelPanelContentComponent {
    * Initialize panel (called when panel opens)
    */
   initialize(): void {
-    // Load Trimble Connect projects when panel opens if not already loaded
-    if (this.tcProjects().length === 0) {
+    // Load Trimble Connect projects when panel opens if not already loaded.
+    // Exclude the demo project from the count so TC projects still get fetched.
+    const realProjectCount = this.tcProjects().filter(p => p.id !== DEMO_PROJECT_ID).length;
+    if (realProjectCount === 0) {
       this.loadingProjects.set(true);
       this.projectsFacade.loadCustomerProjects();
     }
   }
 
   /**
-   * Load files/models for a specific Trimble Connect project
+   * Load files/models for a specific Trimble Connect project.
+   * When the demo project is selected the static asset list is used
+   * instead of calling the Trimble Connect API.
    */
   loadProjectFiles(projectId: string): void {
+    if (isDemoProject(projectId)) {
+      // Bypass Trimble Connect entirely — serve the bundled model files.
+      this.tcFiles.set(DEMO_MODEL_FILES);
+      this.loadingTCFiles.set(false);
+      return;
+    }
+
     this.loadingTCFiles.set(true);
     
     // First, set the selected project in the NgRx store
@@ -712,9 +728,12 @@ export class ModelPanelContentComponent {
   }
   
   /**
-   * Load thumbnail for a file from Trimble Connect
+   * Load thumbnail for a file from Trimble Connect.
+   * Skips demo asset files since they have no TC thumbnail.
    */
   async loadThumbnail(fileId: string): Promise<void> {
+    if (isDemoFile(fileId)) return;
+
     try {
       const response = await this.httpClient.get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
         `${this.connectURI}/files/${fileId}?tokenThumburl=true`
@@ -785,7 +804,8 @@ export class ModelPanelContentComponent {
    * Check conversion status for files that need conversion
    */
   async checkConversionStatusForFiles(files: FSObject[]): Promise<void> {
-    const filesToCheck = files.filter(file => this.needsConversion(file));
+    // Skip demo asset files — they are already in TRB format.
+    const filesToCheck = files.filter(file => !isDemoFile(file.id) && this.needsConversion(file));
     
     if (filesToCheck.length === 0) {
       return;
@@ -823,6 +843,8 @@ export class ModelPanelContentComponent {
    * Trigger conversion for a file
    */
   async triggerFileConversion(file: FSObject): Promise<void> {
+    if (isDemoFile(file.id)) return; // Demo files are already TRB
+
     const project = this.selectedProject();
     if (!project) {
       alert('No project selected. Please select a project first.');

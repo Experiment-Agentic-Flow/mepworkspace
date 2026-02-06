@@ -14,6 +14,7 @@ import {
   ModelCacheService
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { getDemoModelConfig, DemoModelConfig } from './components/model-panel/demo-project';
 
 @Component({
   selector: 'fabui-viewer-3d',
@@ -88,6 +89,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Track selection chain order for grow selection feature
   // This preserves the order in which elements were added via R/T keys
   private selectionChain: string[] = [];
+  
+  // Models whose entities should be excluded from selection events (e.g. architecture reference models)
+  private nonSelectableModelIds = new Set<string>();
   
   // Computed margin for viewer when panels are open
   // Toolbar always overlays the viewer (no margin for toolbar)
@@ -1148,6 +1152,120 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
+   * Apply demo-model overrides (opacity / selectability) after geometry has stabilized.
+   *
+   * The TrimbimWorker loads geometry incrementally, so calling `setTransparency` immediately
+   * after `loadModel` only affects the initial bounding-box placeholders; real meshes that
+   * arrive later keep their default material.  We therefore wait for geometry stabilization
+   * first, then apply the overrides.
+   */
+  private async applyDemoModelConfig(
+    modelId: string,
+    viewerModelId: string,
+    config: DemoModelConfig,
+  ): Promise<void> {
+    // Wait for geometry to finish loading before applying material overrides.
+    await this.waitForGeometryStabilization();
+
+    if (!this.viewerInstance) return;
+
+    const models: any[] = this.viewerInstance.getModels?.() || [];
+    const loadedModel = models.find(
+      (m: any) =>
+        m.modelId === viewerModelId ||
+        m.modelId === modelId ||
+        m.modelId?.includes(modelId) ||
+        modelId.includes(m.modelId),
+    );
+
+    if (!loadedModel) {
+      console.warn(`[DemoConfig] Could not locate model for "${modelId}". Available:`,
+        models.map((m: any) => m.modelId));
+      return;
+    }
+
+    console.log(`[DemoConfig] Applying overrides to model "${loadedModel.modelId}":`, config);
+
+    // --- Opacity -----------------------------------------------------------
+    // Apply using every available API to maximize compatibility.
+    // The viewer internally uses three approaches in order:
+    //   1. model.setCustomMaterial(null, { opacity })
+    //   2. model.setTransparency(opacity)
+    //   3. model.opacity = opacity  (direct property)
+    if (config.opacity != null) {
+      // Enable continuous rendering so the material change is immediately visible.
+      if (this.viewerInstance?.settings) {
+        this.viewerInstance.settings.continuousRendering = true;
+      }
+
+      let applied = false;
+      try {
+        if (typeof loadedModel.setCustomMaterial === 'function') {
+          await loadedModel.setCustomMaterial(null, { opacity: config.opacity });
+          console.log(`[DemoConfig] Applied opacity ${config.opacity} via model.setCustomMaterial`);
+          applied = true;
+        }
+      } catch (err) {
+        console.warn('[DemoConfig] setCustomMaterial failed:', err);
+      }
+
+      try {
+        if ('setTransparency' in loadedModel) {
+          loadedModel.setTransparency(config.opacity);
+          console.log(`[DemoConfig] Applied opacity ${config.opacity} via model.setTransparency`);
+          applied = true;
+        }
+      } catch (err) {
+        console.warn('[DemoConfig] setTransparency failed:', err);
+      }
+
+      // Direct property fallback (used by viewer internally as last resort)
+      if (loadedModel.opacity !== undefined) {
+        loadedModel.opacity = config.opacity;
+        console.log(`[DemoConfig] Applied opacity ${config.opacity} via direct property`);
+        applied = true;
+      }
+
+      if (!applied) {
+        console.warn('[DemoConfig] No transparency API found on model object.',
+          'Available keys:', Object.getOwnPropertyNames(Object.getPrototypeOf(loadedModel)));
+      }
+
+      // Turn off continuous rendering after a short delay
+      setTimeout(() => {
+        if (this.viewerInstance?.settings) {
+          this.viewerInstance.settings.continuousRendering = false;
+        }
+      }, 2000);
+    }
+
+    // --- Selectability & Pick-through ----------------------------------------
+    // The viewer's pickAllModels() calls model.pick() on every model and
+    // keeps only the closest hit.  If the architecture shell wins the ray-cast
+    // but is non-selectable, the inner model's hit is discarded — so the user
+    // can never click through.
+    //
+    // Fix: nullify `pick` and `pickSnapped` so the picker skips this model
+    // entirely, letting the ray reach the models behind it.
+    if (config.selectable === false) {
+      loadedModel.isSelectable = false;
+      loadedModel.isCollidable = false;
+      // Remove from the picking system so rays pass through to inner models.
+      loadedModel.pick = null;
+      loadedModel.pickSnapped = null;
+      // Also keep the service-level filter as a safety net for edge cases.
+      this.nonSelectableModelIds.add(loadedModel.modelId);
+      this.viewerIntegration.setNonSelectableModels(this.nonSelectableModelIds);
+      console.log(`[DemoConfig] Disabled picking on model "${loadedModel.modelId}" (pick=null, pickSnapped=null)`);
+    }
+
+    // Force a re-render so the changes are visible.
+    if (this.viewerInstance?.invalidate) {
+      this.viewerInstance.invalidate();
+    }
+  }
+
+  /**
    * Wait for the TrimbimWorker to finish processing geometry for the most recently loaded model.
    * The worker processes geometry incrementally — initial load creates bounding box placeholders
    * (8 vertices per mesh), then the worker adds real geometry over the next few seconds.
@@ -1425,6 +1543,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         } else if (this.viewerInstance.fitToView) {
           await this.viewerInstance.fitToView();
         }
+
+        // Apply demo-model overrides (opacity, selectability) if configured.
+        // Deferred until after geometry stabilizes so the viewer has materials to modify.
+        const demoConfig = getDemoModelConfig(modelId);
+        if (demoConfig) {
+          this.applyDemoModelConfig(modelId, viewerModelId, demoConfig);
+        }
         
         // FIX: Keep continuous rendering on for 5 seconds AFTER THE LAST MODEL IS FOUND
         // to let the TrimbimWorker finish processing geometry, then disable to save CPU/GPU.
@@ -1470,6 +1595,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
           
           // Clean up tracking
           this.loadedTCModels.delete(modelId);
+          this.nonSelectableModelIds.delete(matchingModel.modelId);
+          this.viewerIntegration.setNonSelectableModels(this.nonSelectableModelIds);
           
           // Check if any models remain loaded
           const remainingModels = this.viewerInstance.getModels();
