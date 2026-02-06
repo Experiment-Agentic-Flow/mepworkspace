@@ -1,4 +1,4 @@
-export interface PricingConfiguration {
+export class PricingConfiguration {
   distributorUrl: string;
   pricingErpCode: string;
   erpSystem: string;

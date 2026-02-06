@@ -38,13 +38,13 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
       switchMap((params) => {
         this.stateService.getCompanyDetail(params['id']);
         
-        return this.stateService.companyDetail$.pipe(filter(data => !!data), skip(1), take(1));
+        return this.stateService.companyDetail$.pipe(filter(data => !!data));
       }),
       switchMap((companyDetail) => {
         this.calculatePricingSource(companyDetail);
         this.stateService.getDistributorErpRegistration(companyDetail.companyId);
 
-        return this.stateService.distributorErpRegistration$.pipe(take(1));
+        return this.stateService.distributorErpRegistration$.pipe(skip(1), filter(data => !!data));
       })).subscribe((distributorErpRegistration) => {
         this.distributorErpRegistration = distributorErpRegistration;
         this.isLoading = false;

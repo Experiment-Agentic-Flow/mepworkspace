@@ -60,6 +60,7 @@ export function adminAssistReducer(
         companyDetail: action.companyDetail
       };
 
+    case AdminAssistActions.AdminAssistActionTypes.LoadCompanyDetail:
     case AdminAssistActions.AdminAssistActionTypes.LoadCompanyDetailFailure:
       return {
         ...state,

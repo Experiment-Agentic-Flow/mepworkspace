@@ -1,6 +1,6 @@
 import { DistributorErpRegistration } from "../../models/erp-registration-service/responses/distributor-erp-registration.model";
 import { PricingConfiguration } from "../../models/erp-registration-service/responses/pricing-configuration.model";
-import { LoadDistributorErpRegistrationFailure, LoadDistributorErpRegistrationNotFound, LoadDistributorErpRegistrationSuccess } from "./erp-registration.actions";
+import { LoadDistributorErpRegistration, LoadDistributorErpRegistrationFailure, LoadDistributorErpRegistrationNotFound, LoadDistributorErpRegistrationSuccess } from "./erp-registration.actions";
 import { erpRegistrationInitialState, erpRegistrationReducer, ErpRegistrationState } from "./erp-registration.reducer";
 
 describe('ErpRegistrationReducer', () => {
@@ -39,6 +39,16 @@ describe('ErpRegistrationReducer', () => {
 
     expect(newState.distributorErpRegistration).toEqual(mockDistributorErpRegistration);
   });
+
+  it('should clear the distributorErpRegistration object in state if the LoadDistributorErpRegistration action is dispatched', () => {
+    const fake = new FakeState();
+    fake.distributorErpRegistration = mockDistributorErpRegistration;
+
+    const action = new LoadDistributorErpRegistration(null);
+    const newState = erpRegistrationReducer(fake, action);
+
+    expect(newState.distributorErpRegistration).toEqual(null);
+  });
   
   it('should clear the distributorErpRegistration object in state if the LoadDistributorErpRegistrationFailure action is dispatched', () => {
     const fake = new FakeState();
@@ -57,6 +67,6 @@ describe('ErpRegistrationReducer', () => {
     const action = new LoadDistributorErpRegistrationNotFound(null);
     const newState = erpRegistrationReducer(fake, action);
 
-    expect(newState.distributorErpRegistration).toEqual(null);
+    expect(newState.distributorErpRegistration).toEqual(new DistributorErpRegistration());
   });
 });

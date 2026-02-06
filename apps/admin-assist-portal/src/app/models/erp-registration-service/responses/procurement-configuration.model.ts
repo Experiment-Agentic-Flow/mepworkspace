@@ -1,4 +1,4 @@
-export interface ProcurementConfiguration {
+export class ProcurementConfiguration {
   defaultItemCode: string;
   procurementErpCode: string;
   communicationMethod: string;
