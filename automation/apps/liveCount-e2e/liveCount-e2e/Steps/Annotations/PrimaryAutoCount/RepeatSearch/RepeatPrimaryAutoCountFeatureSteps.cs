@@ -117,7 +117,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       _graphicalTakeoffAutoCountHelper.CreateNewSecondaryAutoCountSearchAreaWithParameters(secondarySearchxyCoords, _secondarySearchOriginal.secondaryAutoCountSearchName, _rotationOption.originalRotation);
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResultCount();
       _graphicalTakeoffAutoCountPage.ClickOpenRepeatSearchDialogButton();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(1);
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(2);
       RepeatSelectedAutoCountSearches();
@@ -140,7 +139,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _ninetyRotation70Confidence.primaryAutoCountSearchName, _sliderConfidence.seventyPercent, _rotationOption.ninetyDegreeRotation);
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
       _graphicalTakeoffAutoCountPage.ClickOpenRepeatSearchDialogButton();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(0);
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(2);
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(4);
@@ -176,7 +174,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
         _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", xyCoordsPoly);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
         _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
-        _waitHelper.PowerNap("large");
       }
     }
 
