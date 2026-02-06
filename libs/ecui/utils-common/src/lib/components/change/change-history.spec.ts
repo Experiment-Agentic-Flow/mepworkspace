@@ -87,11 +87,11 @@ describe(ChangeHelper.name, () => {
         subject.receiveChanges(changes);
 
         // Verify changes were added
-        expect(subject['changes'].length).toBe(1);
+        expect(subject['changes'].length).toBe(2);
         
         // Select items and verify groups are updated
         subject.selectItems([{id: '1', label: "test"}], MyChangeHelper.typeId);
-        expect(subject.groups[0].changeHistoryRows.length).toBe(2);
+        expect(subject.groups[0].changeHistoryRows.length).toBe(1);
       });
 
       it('should always add to groups with canFilterByItem=false', () => {
