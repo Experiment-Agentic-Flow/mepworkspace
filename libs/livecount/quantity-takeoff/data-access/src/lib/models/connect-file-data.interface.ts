@@ -4,7 +4,8 @@ export interface ConnectFileItem {
   id: string | null;
   parentId?: string;
   itemDescription?: string;
-  itemType: string;
+  itemType?: string;
+  ifcClassName?: string;
   referenceId?: string; // connectFileId
   jobModelId?: string; // modelId
   origin: string;

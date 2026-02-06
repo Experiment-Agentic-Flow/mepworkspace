@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy, Signal } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin, firstValueFrom } from 'rxjs';
 import { map, catchError, takeUntil, switchMap, filter, distinctUntilChanged } from 'rxjs/operators';
 
@@ -36,7 +36,9 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ConnectFilePsetDefinition,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -240,7 +242,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       console.error('ParentId is required for loadEstimateElementsByParentId');
       return of([]);
     }
-    
+
     return from(this.opfsService.loadEstimateElementsForParent(this.estimateId, parentId)).pipe(
       switchMap((elements) => {
         // If no projection needed or no elements to process, return as-is
@@ -435,33 +437,34 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Promise<boolean> indicating whether the OPFS operations were successful
    * @remarks This method only handles OPFS operations. API calls are handled by the effects layer.
    */
-  async performTakeoffDeletion(
-    id: string,
-    parentToUpdate?: ConnectFileItem
-  ): Promise<boolean> {
+  async performTakeoffDeletion(id: string, parentToUpdate?: ConnectFileItem): Promise<boolean> {
     const parentId = parentToUpdate?.id;
-    
+
     if (parentId) {
       // Element deletion: delete element and replace parent in OPFS
       const elementDeleted = await this.deleteEstimateElement(id, parentId);
       const parentReplaced = parentToUpdate ? await this.replaceEstimateItem(parentToUpdate) : true;
-      
+
       if (!elementDeleted || !parentReplaced) {
-        console.error(`Failed to delete element ${id} from OPFS (elementDeleted: ${elementDeleted}, parentReplaced: ${parentReplaced})`);
+        console.error(
+          `Failed to delete element ${id} from OPFS (elementDeleted: ${elementDeleted}, parentReplaced: ${parentReplaced})`
+        );
         return false;
       }
-      
+
       return true;
     } else {
       // Item deletion: delete item and all its elements
       const itemDeleted = await this.deleteEstimateItem(id);
       const elementsDeleted = await this.deleteElementsByParentId(id);
-      
+
       if (!itemDeleted || !elementsDeleted) {
-        console.error(`Failed to delete item ${id} from OPFS (itemDeleted: ${itemDeleted}, elementsDeleted: ${elementsDeleted})`);
+        console.error(
+          `Failed to delete item ${id} from OPFS (itemDeleted: ${itemDeleted}, elementsDeleted: ${elementsDeleted})`
+        );
         return false;
       }
-      
+
       return true;
     }
   }
@@ -690,11 +693,15 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     jobModelsList: Model3D[],
     isMetricJob: boolean
   ): Observable<boolean> {
+    const hasExtendedItemTypesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
+    const estimateIndustry = hasExtendedItemTypesEnabled ? this.estimatesApi.selectedEstimateIndustry() : undefined;
+
     // Create request with minimal required information
     const request: ProcessConnectFileDataRequest = {
       connectFileIds,
       modelsList: jobModelsList,
       estimateId: this.estimateId,
+      estimateIndustry,
       isMetricJob,
     };
 
@@ -807,9 +814,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   getModel3DIndicesAssociatedWithTakeoffItem$(parentId: string): Observable<number[]> {
     return this.loadEstimateElementsByParentId(parentId).pipe(
-      map((elements) =>
-        elements.map((el) => el.model3DItemIdIndex?.idx)
-      )
+      map((elements) => elements.map((el) => el.model3DItemIdIndex?.idx))
     );
   }
 

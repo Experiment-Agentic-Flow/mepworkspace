@@ -6,13 +6,11 @@ import { cloneDeep } from 'lodash';
 import {
   QuantityTakeoffManagerState,
   initialTakeoffManagerState,
-  quantityTakeoffManagerReducer,
 } from './quantity-takeoff-manager.reducer';
 import {
+  ArchitecturalItemTypes,
   PropertyResetRequest,
   QuantityTakeoffItem,
-  QuantityTakeoffItemType,
-  OriginType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
@@ -32,7 +30,7 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.selectedRowTakeoffItem = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
       } as QuantityTakeoffItem;
 
       const result = quantityTakeoffManagerQuery.getQuantityTakeoffManagerState(storeState);
@@ -46,7 +44,7 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.selectedRowTakeoffItem = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
       } as QuantityTakeoffItem;
 
       const result = quantityTakeoffManagerQuery.getSelectedRowItem(storeState);
@@ -100,7 +98,7 @@ describe('Takeoff Labor Selectors', () => {
         fieldName: 'count',
         takeoffData: {
           id: '1',
-          itemType: QuantityTakeoffItemType.other,
+          itemType: ArchitecturalItemTypes.object,
           origin: 'test',
           count: { value: 1, isManuallyEdited: false },
         } as ConnectFileItem,

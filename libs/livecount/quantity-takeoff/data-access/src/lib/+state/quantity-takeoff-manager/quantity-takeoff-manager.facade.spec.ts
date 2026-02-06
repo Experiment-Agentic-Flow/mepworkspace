@@ -6,9 +6,9 @@ import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.action
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
 import {
+  ArchitecturalItemTypes,
   OriginType,
   QuantityTakeoffItem,
-  QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
@@ -46,7 +46,7 @@ describe('QuantityTakeoffManagerFacade', () => {
       const expectedResult = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.object,
       } as QuantityTakeoffItem;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffManagerSelector.getSelectedRowItem, expectedResult);
@@ -63,7 +63,7 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should update Selected row', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.object } as QuantityTakeoffItem;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.rowSelected(row);
