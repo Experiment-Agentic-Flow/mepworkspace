@@ -3,7 +3,6 @@ import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/li
 import { CableTypeUi } from './cable-type.ui';
 import { CableFacade, CableTypeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MatSelectChange } from '@angular/material/select';
 import { of } from 'rxjs';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -50,11 +49,10 @@ describe('CableTypeUi', () => {
     fetchedCableTypeOptions$: of(cableTypeOpts),
     typeIdChanged: jest.fn(),
     inputEnabledSignal: signal(true),
-    cableTypeIdSignal: signal<number | undefined>(undefined),
+    cableTypeIdSignal: signal<number | undefined>(123),
     projectIdSignal: signal<string | undefined>('proj1'),
     cableIdSignal: signal<string | undefined>('cable1'),
   };
-
   let aptrinsicService : jest.Mocked<AptrinsicService>;
 
   beforeEach(async () => {
@@ -170,23 +168,22 @@ describe('CableTypeUi', () => {
   });
 
   describe('onUpdateCableType', () => {
-    
-    const spycableTypeIdSignal = jest.spyOn(cableFacade, 'typeIdChanged');
 
     it('should call onUpdateCableType with the correct event', () => {
-      const mockEvent: MatSelectChange = { value: 963, source: { placeholder: 'mock' } as any };
 
-      component.onUpdateCableType(mockEvent, cableTypeOpts);
+      // Arrange
+      const event = { value: 100 } as any;
 
-      expect(spycableTypeIdSignal).toHaveBeenCalledWith(963);
+      // Act
+      component.onUpdateCableType(event, cableTypeOpts);
+       
+      // Assert
+      expect(cableFacade.typeIdChanged).toHaveBeenCalledWith(100);
     });
 
     it('should send Gainsight event when user selects a new cable type', () => {
       // Arrange
       const event = { value: 456 } as any;
-      component.currentStateCableTypeIdSignal = signal<number | undefined>(123);
-      // Pre-populate the map
-      (component as any).updateCableTypeOptionMap(cableTypeOpts);
 
       // Act
       component.onUpdateCableType(event, cableTypeOpts);
@@ -198,35 +195,44 @@ describe('CableTypeUi', () => {
         newTypeDescription: 'Type B',
         oldTypeDescription: 'Type A'
       });
-      expect(spycableTypeIdSignal).toHaveBeenCalledWith(456);
+      expect(cableFacade.typeIdChanged).toHaveBeenCalledWith(456);
       expect(component.currentStateCableTypeIdSignal()).toBe(456);
     });
 
     it('should not send Gainsight event if type is unchanged', () => {
       // Arrange
       const event = { value: 123 } as any;
-      component.currentStateCableTypeIdSignal = signal<number | undefined>(123);
-      (component as any).updateCableTypeOptionMap(cableTypeOpts);
 
       // Act
       component.onUpdateCableType(event, cableTypeOpts);
 
       // Assert
       expect(aptrinsicService.aptrinsicTrack).not.toHaveBeenCalled();
-      expect(spycableTypeIdSignal).toHaveBeenCalledWith(123);
-      expect(component.currentStateCableTypeIdSignal()).toBe(123);
     });
 
     it('should not send Gainsight event if options are missing', () => {
       // Arrange
       const event = { value: 999 } as any;
-      component.currentStateCableTypeIdSignal = signal<number | undefined>(123);
 
       // Act
       component.onUpdateCableType(event, undefined);
 
       // Assert
       expect(aptrinsicService.aptrinsicTrack).not.toHaveBeenCalled();
+      expect(cableFacade.typeIdChanged).not.toHaveBeenCalled();
+    });
+
+    it('should not send Gainsight event when there is no current state', () => {
+      // Arrange
+      const event = { value: 123 } as any;
+      jest.spyOn(component, 'currentStateCableTypeIdSignal').mockReturnValue(undefined);
+
+      // Act
+      component.onUpdateCableType(event, cableTypeOpts);
+
+      // Assert
+      expect(aptrinsicService.aptrinsicTrack).not.toHaveBeenCalled();
+      expect(cableFacade.typeIdChanged).not.toHaveBeenCalled();
     });
   });
 });

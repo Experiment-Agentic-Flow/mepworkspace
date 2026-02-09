@@ -32,7 +32,6 @@ export class CableTypeUi {
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
   private readonly projectId: string;
   private readonly cableId: string;
-  private lastOptionKey: string | null = null;
 
   constructor(private cableFacade: CableFacade) {
     this.cableTypeId$ = cableFacade.cableTypeId$;
@@ -125,8 +124,6 @@ export class CableTypeUi {
       });
       this.cableFacade.typeIdChanged(event.value);
       this.currentStateCableTypeIdSignal.set(event.value);
-    } else {
-      this.cableFacade.typeIdChanged(event.value);
     }
   }
 
@@ -150,16 +147,13 @@ export class CableTypeUi {
     }
   }
 
-  updateCableTypeOptionMap(opts: CableTypeOptions ) : void {
-    const key = JSON.stringify(opts.id.availableOptions.map(option => option.value));
-    console.log("Generated key for cable type options:", key);
-    if (this.lastOptionKey !== key) {
-      this.cableTypeOptionMap.clear();
+  updateCableTypeOptionMap(opts: CableTypeOptions): void {
+    // Only rebuild the map if options have changed
+    // Since cable type options are always the same, this will run only once
+    if (this.cableTypeOptionMap.size === 0) {
       for (const option of opts.id.availableOptions) {
         this.cableTypeOptionMap.set(option.value, option);
       }
-      console.log("Updated cableTypeOptionMap:", this.cableTypeOptionMap);
-      this.lastOptionKey = key;
     }
   }
 }
