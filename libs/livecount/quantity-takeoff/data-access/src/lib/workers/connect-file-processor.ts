@@ -703,12 +703,16 @@ export class ConnectFileProcessor {
     const applicableItemTypes = getItemTypesByIndustry(estimateIndustry);
     const ifcClassToItemTypesMap = getIfcClassNamesMapByItemTypes(applicableItemTypes);
 
-    return items.flatMap((item) => {
+    return items.reduce<ConnectFileItem[]>((result, item) => {
       const ifcClassName = this.resolveIfcClassName(item);
       const matchedTypes = this.getMatchingItemTypes(ifcClassName, ifcClassToItemTypesMap, selectedItemTypes);
 
-      return matchedTypes.length > 0 ? [{ ...item, itemType: matchedTypes[0] }] : [];
-    });
+      if (matchedTypes.length > 0) {
+        result.push({ ...item, itemType: matchedTypes[0] });
+      }
+
+      return result;
+    }, []);
   }
 
   /**
