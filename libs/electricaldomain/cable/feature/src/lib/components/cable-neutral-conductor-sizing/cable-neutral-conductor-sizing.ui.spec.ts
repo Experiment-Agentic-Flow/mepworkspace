@@ -181,7 +181,7 @@ describe('CableNeutralConductorSizingUi', () => {
     component.onUpdateReducedNeutralSize(event, setting, opts);
 
     // Assert
-    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('NeutralConductorSizeSelected', {
+    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Neutral Conductor Size Selected', {
       projectId: 'proj1',
       cableId: 'cable1',
       newSize: '70 mm²',
