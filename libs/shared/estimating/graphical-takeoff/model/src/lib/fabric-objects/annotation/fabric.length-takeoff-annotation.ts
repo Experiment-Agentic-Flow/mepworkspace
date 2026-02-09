@@ -9,7 +9,7 @@ import { MaybeDecorated } from '../common/fabric.common-decoration-props';
 export type FabricLengthTakeoffCircleAnnotation = UngroupedAnnotation<LengthTakeoffCircleAnnotation> &
   fabric.Circle &
   MaybeDecorated &
-  ConnectedObject<FabricLengthTakeoffLineAnnotation> & { supportHover?: boolean };
+  ConnectedObject<FabricLengthTakeoffLineAnnotation>;
 
 export type FabricLengthTakeoffLineAnnotation = UngroupedAnnotation<LengthTakeoffLineAnnotation> & ConnectableLine;
 
