@@ -114,6 +114,33 @@ const schedulesReducer = createReducer(
       aiSchedulesInProgress: [...schedulesInProgressFiltered],
     };
   }),
+  on(SchedulesActions.aiDesignationKeyChanged, (state, action) => {
+    const updatedSchedules = state.aiSchedulesPending.map((schedule) => {
+      if (schedule.id === action.scheduleId) {
+        return {
+          ...schedule,
+          designations: schedule.designations.map((designation) => {
+            if (designation.id === action.designationId) {
+              return {
+                ...designation,
+                key: action.newKey,
+              };
+            }
+            return designation;
+          }),
+        };
+      }
+      return schedule;
+    });
+
+    const currentSchedule = updatedSchedules.find((s) => s.id === action.scheduleId) || state.currentSchedule;
+
+    return {
+      ...state,
+      aiSchedulesPending: [...updatedSchedules],
+      currentSchedule: { ...currentSchedule },
+    };
+  }),
   on(SchedulesActions.aiDesignationDescriptionChanged, (state, action) => {
     const updatedSchedules = state.aiSchedulesPending.map((schedule) => {
       if (schedule.id === action.scheduleId) {
