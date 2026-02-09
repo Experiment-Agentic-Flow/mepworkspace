@@ -27,6 +27,8 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions = defaultMEPGridOptions;
   totalPages: number = 0;
   totalItems: number = 0;
+  currentPage: number = 1;
+  currentPageSize: number = 25;
 
   constructor(
     private stateService: StateService,
@@ -35,9 +37,9 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.stateService.companySearchResults$.pipe(takeUntil(this.unsubscribe$), filter(result => !!result)).subscribe((result) => {
-      this.totalItems = result.totalItems;
-      this.totalPages = result.totalPages;
+    this.stateService.companySearchRequest$.pipe(filter(request => !!request)).subscribe((request) => {
+      this.currentPage = request.pagination.pageNumber;
+      this.currentPageSize = request.pagination.pageSize;
     });
 
     this.branchSearchTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
@@ -55,6 +57,9 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
     this.stateService.companySearchResults$.pipe(takeUntil(this.unsubscribe$), filter(result => !!result)).subscribe((result) => {
       this.gridOptions.dataSource = result.items || [];
       this.isLoading = false;
+
+      this.totalItems = result.totalItems;
+      this.totalPages = result.totalPages;
     });
   }
 
@@ -87,24 +92,11 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  onPageChange(pageNumber: number) {
+  onPaginationChangeEvent(event: { currentPage: number; currentPageSize: number }) { 
     this.stateService.companySearchRequest$.pipe(take(1)).subscribe((cachedRequest: SearchDistributorBranches) => {
       const request: SearchDistributorBranches = {
         ...cachedRequest,
-        pagination: { ...cachedRequest.pagination, pageNumber: pageNumber }
-      };
-
-      this.isLoading = true;
-      this.stateService.searchDistributorBranches(request);
-      this.setupDataSource();
-    });
-  }
-
-  onPageSizeChange(pageSize: number) {
-    this.stateService.companySearchRequest$.pipe(take(1)).subscribe((cachedRequest: SearchDistributorBranches) => {
-      const request: SearchDistributorBranches = {
-        ...cachedRequest,
-        pagination: { ...cachedRequest.pagination, pageSize: pageSize }
+        pagination: { pageNumber: event.currentPage, pageSize: event.currentPageSize }
       };
 
       this.isLoading = true;

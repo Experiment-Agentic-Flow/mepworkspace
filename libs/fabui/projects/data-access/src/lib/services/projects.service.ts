@@ -6,7 +6,6 @@ import { map, Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsService {
-
   private readonly API_SERVICE_BASE_URI = inject(API_SERVICE_BASE_URI);
 
   constructor(private httpClient: HttpClient) {}
@@ -16,25 +15,23 @@ export class ProjectsService {
     pageSize: number = 100
   ): Observable<{ projects: Project[]; totalCount: number; stats: ProjectAggregateStats }> {
     const searchParams = {
-      // Optional params:
-      // status: undefined,
-      // priority: undefined,
-      // projectType: undefined,
-      // materialType: undefined,
-      // location: undefined,
-      // searchTerm: undefined,
+      // Optional search param:
+      // search: {
+      //   keyword: '',
+      //   fields: [],
+      // },
+      sort: [{ field: 'name', order: 'asc' }],
       pagination: {
-        page: page,
+        // type: 'offset',  // Default is 'offset'
+        pageIndex: page - 1, // Convert to 0-based index
         pageSize: pageSize,
-        sortBy: 'name',
-        sortOrder: 'asc',
       },
     };
     return this.httpClient.post<any>(`${this.API_SERVICE_BASE_URI}/project/search`, searchParams).pipe(
       map((result) => {
         const pagination = result.pagination;
         return {
-          projects: result.projects as Project[],
+          projects: result.data as Project[],
           totalCount: pagination.totalCount,
           stats: result.stats || {
             totalActiveProjects: 0,

@@ -99,26 +99,10 @@ namespace liveCount_e2e.Helper
           _drawingsPage.ClickDrawingName();
           _drawingsPage.ClearDrawingName();
           _drawingsPage.IsValidationErrorMessageVisible();
-
-          // Commented out due to HON-34985 > restore once fixed
-          //UpdateDrawingName(testDrawingName);
-          //_waitHelper.PowerNap("large");
-          //_drawingsPage.ClickShowPreviousVersionsButton();
-          //_waitHelper.PowerNap("large");
-
-          //_drawingsPage.ClickPreviousVersionedDrawingName();
-          //_drawingsPage.ClearPreviousVersionedDrawingName();
           break;
 
         case "Update":
           UpdateDrawingName(multiPageDrawingName);
-          // Commented out due to HON-34985 > restore once fixed
-          //UpdateDrawingName(testDrawingName);
-          //_waitHelper.PowerNap("large");
-          //_drawingsPage.ClickShowPreviousVersionsButton();
-          //_waitHelper.PowerNap("large");
-
-          //UpdatePreviousDrawingName(testDrawingName);
           break;
 
         default:
