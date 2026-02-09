@@ -66,6 +66,8 @@ export class AppComponent implements OnInit {
     this.toastMessageFacade.toastMessage$.pipe(filter(toastMessage => !!toastMessage)).subscribe((toastMessage) => {
       this.toastMessageConfig = toastMessage;
       this.cd.detectChanges();
+
+      this.toastMessageFacade.resetToastMessageConfig();
     });
 
     

@@ -19,6 +19,12 @@ export function toastMessageReducer(
         ...state,
         toastMessageConfig: action.toastMessageConfig
       };
+
+    case ToastMessageActions.ToastMessageActionTypes.ResetToastMessageConfig:
+      return {
+        ...state,
+        toastMessageConfig: null
+      };
       
     default:
       return state;
