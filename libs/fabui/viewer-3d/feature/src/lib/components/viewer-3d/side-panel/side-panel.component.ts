@@ -1,21 +1,18 @@
-import { Component, Input, Output, EventEmitter, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxDataGridModule, DxResizableModule } from 'devextreme-angular';
+import { Component, EventEmitter, Input, OnInit, Output, signal, ViewChild } from '@angular/core';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
-import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
 import { TranslocoModule } from '@jsverse/transloco';
+import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import { DxDataGridModule, DxResizableModule } from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import { exportDataGrid } from 'devextreme/excel_exporter';
+import { Workbook } from 'exceljs';
+import saveAs from 'file-saver';
 
 @Component({
   selector: 'fabui-side-panel',
   standalone: true,
-  imports: [
-    CommonModule,
-    DxDataGridModule,
-    DxResizableModule,
-    ModusWcButton,
-    ModusWcProgress,
-    TranslocoModule
-  ],
+  imports: [CommonModule, DxDataGridModule, DxResizableModule, ModusWcButton, ModusWcProgress, TranslocoModule],
   templateUrl: './side-panel.component.html',
   styleUrls: ['./side-panel.component.scss'],
 })
@@ -33,15 +30,14 @@ export class SidePanelComponent implements OnInit {
   @Output() isOpen = new EventEmitter<boolean>();
   @Output() retry = new EventEmitter<void>();
 
+  // Child elements
+  @ViewChild(DxDataGridComponent, { static: false }) dataGrid!: DxDataGridComponent;
+
   // State - Load collapsed state from localStorage on initialization
-  readonly toolbarCollapsed = signal<boolean>(
-    localStorage.getItem(this.panelCollapsedKey) === 'true'
-  );
+  readonly toolbarCollapsed = signal<boolean>(localStorage.getItem(this.panelCollapsedKey) === 'true');
 
   // Panel width - Load from localStorage or use default
-  readonly panelWidth = signal<number>(
-    parseInt(localStorage.getItem(this.panelWidthKey) || '600', 10)
-  );
+  readonly panelWidth = signal<number>(parseInt(localStorage.getItem(this.panelWidthKey) || '600', 10));
 
   ngOnInit(): void {
     const clampedWidth = Math.min(this.panelWidth(), this.maxPanelWidth);
@@ -86,5 +82,22 @@ export class SidePanelComponent implements OnInit {
       this.panelWidth.set(clampedWidth);
       localStorage.setItem(this.panelWidthKey, String(clampedWidth));
     }
+  }
+
+  onExportGrid() {
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet();
+    exportDataGrid({
+      component: this.dataGrid.instance,
+      worksheet,
+      autoFilterEnabled: true,
+    }).then(() => {
+      workbook.csv.writeBuffer().then((buffer: any) => {
+        saveAs(
+          new Blob([buffer], { type: 'application/octet-stream' }),
+          `bom-export-${new Date().toISOString().split('T')[0]}.csv`
+        );
+      });
+    });
   }
 }
