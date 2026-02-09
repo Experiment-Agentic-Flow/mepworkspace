@@ -31,7 +31,6 @@ namespace MEP.automation.drawingCompare.Helper
     {
       _drawingComparePage.ClickCanvasDrawingCompareButton();
       _drawingComparePage.ClickCompareToDrawingsButton();
-      _waitHelper.PowerNap("large");
       _drawingComparePage.ClickCompareToDrawingByIndex(0);
       _drawingComparePage.ClickModalCompareDrawingButton();
       WaitForDrawingCompareSpinner();
@@ -42,10 +41,7 @@ namespace MEP.automation.drawingCompare.Helper
 
     public void OverwriteSavedOverlay()
     {
-      _waitHelper.PowerNap("large");
-      //_drawingComparePage.ClickCanvasDrawingCompareButton();
       _drawingComparePage.ClickCompareDrawingsButtonExisting();
-      _waitHelper.PowerNap("large");
       _drawingComparePage.ClickCompareToDrawingByIndex(0);
       _drawingComparePage.ClickModalCompareDrawingButton();
       WaitForDrawingCompareSpinner();
@@ -61,7 +57,6 @@ namespace MEP.automation.drawingCompare.Helper
     {
       _drawingComparePage.ClickCanvasDrawingCompareButton();
       _drawingComparePage.ClickCompareToDrawingsButton();
-      _waitHelper.PowerNap("large");
       _drawingComparePage.ClickCompareToDrawingByIndex(0);
       _drawingComparePage.ClickModalCompareDrawingButton();
       WaitForDrawingCompareSpinner();
