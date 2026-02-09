@@ -2229,5 +2229,53 @@ describe('ConnectFileProcessor', () => {
       expect(result[0]['Length,Dimensions_model-1'].value).toEqual(100);
       expect(result[0].itemType).toEqual('pipe');
     });
+
+    it('should resolve IFC class name from Common Type and File Format when ifcClassName is missing', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: null,
+          'Common Type,Reference Object': 'PipeSegment',
+          'File Format,Reference Object': 'Ifc',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Mechanical', null);
+
+      expect(result.length).toEqual(1);
+      expect(result[0].itemType).toEqual('pipe');
+    });
+
+    it('should classify as other when ifcClassName is missing and Common Type/File Format are incomplete', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: null,
+          'Common Type,Reference Object': 'PipeSegment',
+          'File Format,Reference Object': null,
+        },
+        {
+          id: '2',
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          ifcClassName: undefined,
+          'Common Type,Reference Object': null,
+          'File Format,Reference Object': 'Ifc',
+        },
+      ] as ConnectFileItem[];
+
+      const result = processor.filterAndClassifyItemsByIfcClass(items, 'Mechanical', null);
+
+      expect(result.length).toEqual(2);
+      expect(result[0].itemType).toEqual('other');
+      expect(result[1].itemType).toEqual('other');
+    });
   });
 });

@@ -698,41 +698,53 @@ export class ConnectFileProcessor {
     estimateIndustry: string,
     selectedItemTypes: string[] | null | undefined
   ): ConnectFileItem[] {
-    // Early return if no items
     if (!items?.length) return [];
 
-    const filteredItems: ConnectFileItem[] = [];
     const applicableItemTypes = getItemTypesByIndustry(estimateIndustry);
-    let ifcClassNamesMapFromSelectedTypes: Map<string, string[]>;
-    ifcClassNamesMapFromSelectedTypes = getIfcClassNamesMapByItemTypes(applicableItemTypes);
+    const ifcClassToItemTypesMap = getIfcClassNamesMapByItemTypes(applicableItemTypes);
 
-    for (const item of items) {
-      let itemIfcClassName = item.ifcClassName?.toLocaleLowerCase();
+    return items.flatMap((item) => {
+      const ifcClassName = this.resolveIfcClassName(item);
+      const matchedTypes = this.getMatchingItemTypes(ifcClassName, ifcClassToItemTypesMap, selectedItemTypes);
 
-      if (!itemIfcClassName) {
-        const commonType = item['Common Type,Reference Object'];
-        const fileFormat = item['File Format,Reference Object'];
+      return matchedTypes.length > 0 ? [{ ...item, itemType: matchedTypes[0] }] : [];
+    });
+  }
 
-        if (!!commonType && !!fileFormat) {
-          itemIfcClassName = `${fileFormat}${commonType}`.toLocaleLowerCase();
-        }
-      }
-
-      const itemTypes = (
-        ifcClassNamesMapFromSelectedTypes.has(itemIfcClassName)
-          ? ifcClassNamesMapFromSelectedTypes.get(itemIfcClassName)
-          : ['other']
-      ).filter((type) => (selectedItemTypes?.length > 0 ? selectedItemTypes.includes(type) : true));
-
-      if (itemTypes.length > 0) {
-        filteredItems.push({
-          ...item,
-          itemType: itemTypes[0],
-        });
-      }
+  /**
+   * Resolves the IFC class name for an item, falling back to constructed name from Common Type and File Format
+   * @param item The ConnectFileItem to resolve the IFC class name for
+   * @returns Lowercased IFC class name or undefined if not resolvable
+   */
+  private resolveIfcClassName(item: ConnectFileItem): string | undefined {
+    if (item.ifcClassName) {
+      return item.ifcClassName.toLowerCase();
     }
 
-    return filteredItems;
+    const commonType = item['Common Type,Reference Object'];
+    const fileFormat = item['File Format,Reference Object'];
+
+    return commonType && fileFormat ? `${fileFormat}${commonType}`.toLowerCase() : undefined;
+  }
+
+  /**
+   * Gets matching item types for an IFC class name, filtered by selected types
+   * @param ifcClassName The resolved IFC class name to look up
+   * @param ifcClassToItemTypesMap Map of IFC class names to their corresponding item types
+   * @param selectedItemTypes Optional filter for specific item types
+   * @returns Array of matching item types (may be empty if filtered out)
+   */
+  private getMatchingItemTypes(
+    ifcClassName: string | undefined,
+    ifcClassToItemTypesMap: Map<string, string[]>,
+    selectedItemTypes: string[] | null | undefined
+  ): string[] {
+    const itemTypes =
+      ifcClassName && ifcClassToItemTypesMap.has(ifcClassName)
+        ? ifcClassToItemTypesMap.get(ifcClassName)!
+        : ['other'];
+
+    return selectedItemTypes?.length ? itemTypes.filter((type) => selectedItemTypes.includes(type)) : itemTypes;
   }
 
   /**
