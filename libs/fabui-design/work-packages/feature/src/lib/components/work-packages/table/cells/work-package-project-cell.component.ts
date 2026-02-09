@@ -47,7 +47,7 @@ import { Project } from '@hcworkspace/fabui-design/work-packages/data-access';
       }
 
       .no-project {
-        color: var(--modus-wc-color-secondary-content, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       }
     `,
   ],

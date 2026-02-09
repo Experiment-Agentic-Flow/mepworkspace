@@ -8,14 +8,15 @@
   position: relative;
   display: flex;
   background-color: var(--modus-wc-color-base-100, #fff);
+  color: var(--modus-wc-color-base-content, #252a2e);
   border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--fab-shadow-card, 0 1px 3px rgba(0, 0, 0, 0.08));
   overflow: visible;
   cursor: grab;
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 
   &:hover {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    box-shadow: var(--fab-shadow-card-hover, 0 2px 8px rgba(0, 0, 0, 0.12));
   }
 
   &:active {
@@ -134,7 +135,7 @@
 
 .project-name {
   font-size: 0.6875rem;
-  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -177,7 +178,7 @@
   background-color: var(--modus-wc-color-base-100, #fff);
   border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--fab-shadow-md, 0 2px 8px rgba(0, 0, 0, 0.12));
   padding: 0.25rem;
   margin-top: 0.25rem;
 }
@@ -225,7 +226,7 @@
 .progress-text {
   font-size: 0.6875rem;
   font-weight: 500;
-  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   min-width: 32px;
   text-align: right;
 }
@@ -298,9 +299,9 @@
     border-radius: 4px;
     font-size: 0.6875rem;
     font-weight: 500;
-    background-color: #f1f1f6;
-    color: #6a6e79;
-    border: 1px solid #e0e1e9;
+    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
     white-space: nowrap;
   }
 
@@ -311,8 +312,8 @@
     border-radius: 4px;
     font-size: 0.6875rem;
     font-weight: 500;
-    color: #6a6e79;
-    border: 1px solid #e0e1e9;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
     background-color: transparent;
   }
 }
@@ -330,7 +331,7 @@
   align-items: center;
   gap: 0.25rem;
   font-size: 0.6875rem;
-  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
 
   modus-wc-icon {
     --icon-color: currentColor;
@@ -358,7 +359,7 @@
   border: none;
   border-radius: 4px;
   background-color: transparent;
-  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   cursor: pointer;
   transition: all 0.15s ease;
   

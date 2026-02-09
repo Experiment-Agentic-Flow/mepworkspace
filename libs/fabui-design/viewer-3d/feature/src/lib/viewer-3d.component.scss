@@ -357,6 +357,61 @@ tc-fab-viewer-3d {
 }
 
 // ============================================
+// Compact Loading Toast (shown when a model is already visible)
+// ============================================
+
+.viewer-loading-toast {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  background-color: var(--modus-wc-color-base-100, #ffffff);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--modus-wc-color-base-300, #cbcdd6);
+  max-width: 420px;
+  pointer-events: none; // Don't block interaction with the viewer
+
+  .loading-spinner--small {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border-width: 3px;
+  }
+
+  .loading-toast-text {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--modus-wc-color-base-content, #252a2e);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+  }
+
+  .loading-toast-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 120px;
+
+    .download-progress-bar {
+      height: 6px;
+    }
+
+    .download-progress-text {
+      font-size: 0.75rem;
+      min-width: 36px;
+    }
+  }
+}
+
+// ============================================
 // Dark Mode Support
 // ============================================
 :host-context([data-theme='modus-modern-dark']) {
@@ -461,5 +516,15 @@ tc-fab-viewer-3d {
   
   .loading-hint {
     color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+  }
+
+  .viewer-loading-toast {
+    background-color: var(--modus-wc-color-base-100, #1e1e1e);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+
+    .loading-toast-text {
+      color: var(--modus-wc-color-base-content, #e8e8e8);
+    }
   }
 }

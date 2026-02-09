@@ -55,7 +55,7 @@ import {
         font-size: 0.6875rem;
         font-weight: 500;
         background-color: var(--modus-wc-color-base-300, #e0e1e9);
-        color: var(--modus-wc-color-secondary-content, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       }
     `,
   ],
