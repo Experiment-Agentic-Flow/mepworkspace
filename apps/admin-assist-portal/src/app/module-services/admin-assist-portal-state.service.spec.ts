@@ -1,22 +1,26 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { AdminAssistFacade } from '../+state/admin-assist/admin-assist.facade';
-import { AdminAssistStateService } from './admin-assist-state.service';
+import { AdminAssistPortalStateService } from './admin-assist-portal-state.service';
 import * as AdminAssistActions from '../+state/admin-assist/admin-assist.actions';
+import * as ErpRegistrationActions from '../+state/erp-registration/erp-registration.actions';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SummaryCounters } from '../models/responses/summary-counters.model';
-import { DistributorSummary } from '../models/responses/distributor-summary.model';
-import { CompanySummary } from '../models/responses/company-summary.model';
-import { CompanySearchResults } from '../models/responses/company-search-results.model';
+import { SummaryCounters } from '../models/admin-assist-service/responses/summary-counters.model';
+import { DistributorSummary } from '../models/admin-assist-service/responses/distributor-summary.model';
+import { CompanySummary } from '../models/admin-assist-service/responses/company-summary.model';
+import { CompanySearchResults } from '../models/admin-assist-service/responses/company-search-results.model';
 import * as env from '../../environments/environment';
 import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
-import { SearchDistributorBranches } from '../models/requests/search-distributor-branches.model';
-import { CompanyDetail } from '../models/responses/company-detail.model';
-import { ToastMessageConfig } from '../models/toast-message-config.model';
+import { SearchDistributorBranches } from '../models/admin-assist-service/requests/search-distributor-branches.model';
+import { CompanyDetail } from '../models/admin-assist-service/responses/company-detail.model';
+import { ToastMessageConfig } from '../models/shared/toast-message-config.model';
 import { SpinnerFacade } from '../+state/spinner/spinner.facade';
 import { ToastMessageFacade } from '../+state/toast-message/toast-message.facade';
+import { PricingConfiguration } from '../models/erp-registration-service/responses/pricing-configuration.model';
+import { DistributorErpRegistration } from '../models/erp-registration-service/responses/distributor-erp-registration.model';
+import { ErpRegistrationFacade } from '../+state/erp-registration/erp-registration.facade';
 
-describe('AdminAssistStateService', () => {
+describe('AdminAssistPortalStateService', () => {
   let mockDistributorSummary = {
     lastRefreshedDateTimeUtc: new Date().toString(),
     summaryCounters: [
@@ -65,6 +69,21 @@ describe('AdminAssistStateService', () => {
     message: 'Operation completed successfully.'
   } as ToastMessageConfig;
 
+  let mockDistributorErpRegistration = {
+    id: '1',
+    companyCode: 'COMP123',
+    distributorId: 'DIST123',
+    pricingConfiguration: {
+      priceListId: 'PL1',
+      currencyCode: 'USD',
+      distributorUrl: 'http://distributor.url',
+      erpSystem: 'ERP1',
+      pricingEnabled: true,
+      pricingErpCode: 'PRC123',
+      pricingSource: 'Source1'
+    } as PricingConfiguration
+  } as DistributorErpRegistration;
+
   beforeEach(() => {
     const adminAssistFacadeStub = {
       get companyDetail$() {
@@ -95,6 +114,16 @@ describe('AdminAssistStateService', () => {
       resetSearchRequestCache: jest.fn(),
     };
 
+    const erpRegistrationFacadeStub = {
+      get distributorErpRegistration$() {
+        return of(mockDistributorErpRegistration);
+      },
+      get isLoadDistributorErpRegistrationFailure$() {
+        return of(new ErpRegistrationActions.LoadDistributorErpRegistrationFailure({ error: 'error' }));
+      },
+      getDistributorErpRegistration: jest.fn()
+    };
+
     const mepAuthenticationFacadeStub = {
       get userName$() {
         return of('John Doe');
@@ -119,23 +148,24 @@ describe('AdminAssistStateService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        AdminAssistStateService,
+        AdminAssistPortalStateService,
         { provide: SpinnerFacade, useFactory: () => spinnerFacadeStub },
         { provide: ToastMessageFacade, useFactory: () => toastMessageFacadeStub },
         { provide: AdminAssistFacade, useFactory: () => adminAssistFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticationFacadeStub },
         { provide: LoginOrchestrationFacade, useFactory: () => loginOrchestrationFacadeStub },
+        { provide: ErpRegistrationFacade, useFactory: () => erpRegistrationFacadeStub },
       ],
     });
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     expect(subject).toBeTruthy();
   });
 
   it('should assign sourcingReportsUrl from environment', () => {
-    const service = TestBed.inject(AdminAssistStateService);
+    const service = TestBed.inject(AdminAssistPortalStateService);
     jest.mock('../../environments/environment', () => ({
       environment: {
         sourcingReportsUrl: 'https://example.com/sourcing-reports',
@@ -146,7 +176,7 @@ describe('AdminAssistStateService', () => {
   });
 
   it('should provide the spinner value from facade', () => {
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     const emits = [];
     subject.showSpinner$.subscribe((e) => emits.push(e));
 
@@ -154,15 +184,23 @@ describe('AdminAssistStateService', () => {
   });
 
   it('should provide the companyDetail from facade', () => {
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     const emits = [];
     subject.companyDetail$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(mockDetailCompany);
   });
 
+  it('should provide the distributorErpRegistration from facade', () => {
+    const subject = TestBed.inject(AdminAssistPortalStateService);
+    const emits = [];
+    subject.distributorErpRegistration$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(mockDistributorErpRegistration);
+  });
+
   it('should provide the distributorSummary from facade', () => {
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     const emits = [];
     subject.distributorSummary$.subscribe((e) => emits.push(e));
 
@@ -170,7 +208,7 @@ describe('AdminAssistStateService', () => {
   });
   
   it('should provide the companySearchRequest from facade', () => {
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     const emits = [];
     subject.companySearchRequest$.subscribe((e) => emits.push(e));
 
@@ -178,7 +216,7 @@ describe('AdminAssistStateService', () => {
   });
 
   it('should provide the companySearchResults from facade', () => {
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     const emits = [];
     subject.companySearchResults$.subscribe((e) => emits.push(e));
 
@@ -186,7 +224,7 @@ describe('AdminAssistStateService', () => {
   });
 
   it('should provide the userName from facade', () => {
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     const emits = [];
     subject.userName$.subscribe((e) => emits.push(e));
 
@@ -195,7 +233,7 @@ describe('AdminAssistStateService', () => {
 
   it('should emit LoadCompanyDetailFailure action', () => {
     const emits = [];
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     const action = new AdminAssistActions.LoadCompanyDetailFailure({ error: 'error' });
 
     subject.isLoadCompanyDetailFailure$.subscribe((e) => emits.push(e));
@@ -203,9 +241,19 @@ describe('AdminAssistStateService', () => {
     expect(emits[0]).toEqual(action);
   });
 
+  it('should emit LoadDistributorErpRegistrationFailure action', () => {
+    const emits = [];
+    const subject = TestBed.inject(AdminAssistPortalStateService);
+    const action = new ErpRegistrationActions.LoadDistributorErpRegistrationFailure({ error: 'error' });
+
+    subject.isLoadDistributorErpRegistrationFailure$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(action);
+  });
+
   it('should emit LoadDistributorSummaryFailure action', () => {
     const emits = [];
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     const action = new AdminAssistActions.LoadDistributorSummaryFailure({ error: 'error' });
 
     subject.isLoadDistributorSummaryFailure$.subscribe((e) => emits.push(e));
@@ -215,7 +263,7 @@ describe('AdminAssistStateService', () => {
 
   it('should emit SearchDistributorBranchesFailure action', () => {
     const emits = [];
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     const action = new AdminAssistActions.SearchDistributorBranchesFailure({ error: 'error' });
 
     subject.isSearchDistributorBranchesFailure$.subscribe((e) => emits.push(e));
@@ -227,7 +275,7 @@ describe('AdminAssistStateService', () => {
     const spinnerFacade = TestBed.inject(SpinnerFacade);
     jest.spyOn(spinnerFacade, 'showSpinner');
 
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     subject.showSpinner();
     expect(spinnerFacade.showSpinner).toHaveBeenCalled();
   });
@@ -236,7 +284,7 @@ describe('AdminAssistStateService', () => {
     const spinnerFacade = TestBed.inject(SpinnerFacade);
     jest.spyOn(spinnerFacade, 'hideSpinner');
 
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     subject.hideSpinner();
     expect(spinnerFacade.hideSpinner).toHaveBeenCalled();
   });
@@ -245,7 +293,7 @@ describe('AdminAssistStateService', () => {
     const toastMessageFacade = TestBed.inject(ToastMessageFacade);
     jest.spyOn(toastMessageFacade, 'showToastMessage');
 
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     subject.showToastMessage(mockToastMessageConfig);
     expect(toastMessageFacade.showToastMessage).toHaveBeenCalled();
   });
@@ -254,7 +302,7 @@ describe('AdminAssistStateService', () => {
     const loginOrchestrationFacade = TestBed.inject(LoginOrchestrationFacade);
     jest.spyOn(loginOrchestrationFacade, 'getUserProfile');
 
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     subject.getUserProfile();
     expect(loginOrchestrationFacade.getUserProfile).toHaveBeenCalled();
   });
@@ -263,7 +311,7 @@ describe('AdminAssistStateService', () => {
     const adminAssistFacade = TestBed.inject(AdminAssistFacade);
     jest.spyOn(adminAssistFacade, 'resetSearchRequestCache');
 
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     subject.resetSearchRequestCache();
 
     expect(adminAssistFacade.resetSearchRequestCache).toHaveBeenCalled();
@@ -273,7 +321,7 @@ describe('AdminAssistStateService', () => {
     const adminAssistFacade = TestBed.inject(AdminAssistFacade);
     jest.spyOn(adminAssistFacade, 'resetSearchResultsCache');
 
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     subject.resetSearchResultsCache();
 
     expect(adminAssistFacade.resetSearchResultsCache).toHaveBeenCalled();
@@ -283,17 +331,27 @@ describe('AdminAssistStateService', () => {
     const adminAssistFacade = TestBed.inject(AdminAssistFacade);
     jest.spyOn(adminAssistFacade, 'getCompanyDetail');
 
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     subject.getCompanyDetail('fake-company-id');
 
     expect(adminAssistFacade.getCompanyDetail).toHaveBeenCalledWith('fake-company-id');
+  });
+
+  it('should call getDistributorErpRegistration operation from ErpRegistrationFacade', () => {
+    const erpRegistrationFacade = TestBed.inject(ErpRegistrationFacade);
+    jest.spyOn(erpRegistrationFacade, 'getDistributorErpRegistration');
+
+    const subject = TestBed.inject(AdminAssistPortalStateService);
+    subject.getDistributorErpRegistration('fake-id');
+
+    expect(erpRegistrationFacade.getDistributorErpRegistration).toHaveBeenCalledWith('fake-id');
   });
 
   it('should call getDistributorSummary operation from AdminAssistFacade', () => {
     const adminAssistFacade = TestBed.inject(AdminAssistFacade);
     jest.spyOn(adminAssistFacade, 'getDistributorSummary');
 
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     subject.getDistributorSummary();
 
     expect(adminAssistFacade.getDistributorSummary).toHaveBeenCalled();
@@ -303,7 +361,7 @@ describe('AdminAssistStateService', () => {
     const adminAssistFacade = TestBed.inject(AdminAssistFacade);
     jest.spyOn(adminAssistFacade, 'searchDistributorBranches');
 
-    const subject = TestBed.inject(AdminAssistStateService);
+    const subject = TestBed.inject(AdminAssistPortalStateService);
     subject.searchDistributorBranches(undefined);
 
     expect(adminAssistFacade.searchDistributorBranches).toHaveBeenCalled();

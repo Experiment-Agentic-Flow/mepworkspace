@@ -9,14 +9,13 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/testing/devextreme/test-double/util/src/test.ts",
         "jestConfig": "libs/shared/testing/devextreme/test-double/util/jest.config.ts",
-        "codeCoverageExclude": ["**/*.test-double.ts", "**/*.test-double.ts"]
+        "tsConfig": "libs/shared/testing/devextreme/test-double/util/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-testing-devextreme-test-double-util"]
     },
     "lint": {
-      "executor": "@nx/jest:jest",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/shared/testing/devextreme/test-double/util/**/*.ts",

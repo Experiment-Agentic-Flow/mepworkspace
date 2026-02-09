@@ -32,24 +32,24 @@
 
             <div class="info-container">
               <span class="info-title">{{ t('erpSystem') }}</span>
-              <span class="info-value">{{ t('noData') }}</span>
+              <span class="info-value">{{ distributorErpRegistration?.pricingConfiguration.erpSystem | noData }}</span>
             </div>
 
             <div class="space-between-container">
               <div class="info-container">
                 <span class="info-title">{{ t('companyCode') }}</span>
-                <span class="info-value">{{ t('noData') }}</span>
+                <span class="info-value">{{ distributorErpRegistration?.companyCode | noData }}</span>
               </div>
 
               <div class="info-container">
                 <span class="info-title">{{ t('defaultPartNumber') }}</span>
-                <span class="info-value">{{ t('noData') }}</span>
+                <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.defaultItemCode | noData }}</span>
               </div>
             </div>
 
             <div class="info-container">
               <span class="info-title">{{ t('allowedCustomerIds') }}</span>
-              <span class="info-value">{{ t('noData') }}</span>
+              <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.allowedContractorIds | commaSeparator }}</span>
             </div>
 
             <modus-wc-divider color="tertiary" orientation="vertical" position="center"></modus-wc-divider>
@@ -59,8 +59,8 @@
             <span class="section-title">{{ t('pricingAndProcurement') }}</span>
 
             <div class="space-between-container">
-              <modus-wc-checkbox [disabled]="isCheckboxDisabled" label="{{ t('priceInquiry') }}" size="sm"></modus-wc-checkbox>
-              <modus-wc-checkbox [disabled]="isCheckboxDisabled" label="{{ t('procurement') }}" size="sm"></modus-wc-checkbox>
+              <modus-wc-checkbox [value]="distributorErpRegistration?.pricingConfiguration.pricingEnabled ?? false" [disabled]="isCheckboxDisabled" label="{{ t('priceInquiry') }}" size="sm"></modus-wc-checkbox>
+              <modus-wc-checkbox [value]="distributorErpRegistration?.procurementConfiguration.procurementEnabled ?? false" [disabled]="isCheckboxDisabled" label="{{ t('procurement') }}" size="sm"></modus-wc-checkbox>
             </div>
 
             <div class="space-between-container">
@@ -71,19 +71,19 @@
 
               <div class="info-container">
                 <span class="info-title">{{ t('procurementMethod') }}</span>
-                <span class="info-value">{{ t('noData') }}</span>
+                <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.communicationMethod | noData }}</span>
               </div>
             </div>
 
             <div class="space-between-container">
               <div class="info-container">
                 <span class="info-title">{{ t('procurementCode') }}</span>
-                <span class="info-value">{{ t('noData') }}</span>
+                <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.procurementErpCode | noData }}</span>
               </div>
 
               <div class="info-container">
                 <span class="info-title">{{ t('pollingInterval') }}</span>
-                <span class="info-value">{{ t('noData') }}</span>
+                <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.pollingInterval | noData }}</span>
               </div>
             </div>
 
@@ -102,7 +102,7 @@
               <div class="info-container">
                 <span class="info-title">{{ t('directConnectPricing') }}</span>
                 <ng-container *ngIf="companyDetail.effectiveDirectConnectFields?.directConnectUrl; else directConnectPricingWarning">
-                  <modus-wc-tooltip [content]="t('noChanges')" position="bottom">
+                  <modus-wc-tooltip [content]="companyDetail.effectiveDirectConnectFields?.directConnectUrl" position="bottom">
                     <span class="info-value">{{ companyDetail.effectiveDirectConnectFields?.directConnectUrl | noData }}</span>
                   </modus-wc-tooltip>
                 </ng-container>
