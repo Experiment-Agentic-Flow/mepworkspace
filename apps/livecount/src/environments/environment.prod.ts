@@ -30,6 +30,8 @@ export const environment: IEnvironment = {
   ],
   lmpURI: 'https://meplicensing.trimble.com',
   myTrimbleURI: 'https://my.trimble.com',
+  myTrimbleProfileUrl: 'https://myprofile.trimble.com',
+  trimbleProfileApiUri: 'https://cloud.api.trimble.com/access-management/1.0',
   features: {
     subJobs: true,
     useLicenseV4: LicenseV4Using.On,

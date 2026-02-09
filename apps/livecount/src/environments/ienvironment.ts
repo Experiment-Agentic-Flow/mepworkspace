@@ -32,6 +32,8 @@ export interface IEnvironment {
   readonly termsCommonTag: string;
   readonly lmpURI: string;
   readonly myTrimbleURI: string;
+  readonly myTrimbleProfileUrl: string;
+  readonly trimbleProfileApiUri: string;
   readonly viewsURI: string;
   readonly connectURI: string;
   readonly connectLicensesURI: string;
@@ -80,6 +82,8 @@ export class IEnvironmentTest implements IEnvironment {
   termsCommonTag = null;
   lmpURI = null;
   myTrimbleURI = null;
+  myTrimbleProfileUrl = null;
+  trimbleProfileApiUri = null;
   viewsURI = null;
   trimbleConnectEnvironment = null;
   psetsURI = null;

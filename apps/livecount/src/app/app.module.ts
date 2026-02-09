@@ -101,6 +101,13 @@ import { ENVIRONMENT_APPLICATION_ID, ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
+import {
+  ProfilePanelEffects,
+  PROFILE_PANEL_FEATURE_KEY,
+  reducer as profilePanelReducer,
+  PROFILE_API_URL,
+  MY_TRIMBLE_PROFILE_URL,
+} from 'profile-panel-data-access';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -183,6 +190,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
         },
       }
     ),
+    StoreModule.forFeature(PROFILE_PANEL_FEATURE_KEY, profilePanelReducer),
     SharedApplicationGuardDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     LivecountJobsFeatureModule,
@@ -225,7 +233,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
       windowTimeout: 15000,
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
-    EffectsModule.forRoot([LoginEffects, OrchestrationEffects, MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginEffects, OrchestrationEffects, MepAuthenticateEffects, ProfilePanelEffects]),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
@@ -280,6 +288,14 @@ import { TranslocoHttpLoader } from './transloco.loader';
           }
         },
       }),
+    },
+    {
+      provide: PROFILE_API_URL,
+      useFactory: () => env.environment.trimbleProfileApiUri,
+    },
+    {
+      provide: MY_TRIMBLE_PROFILE_URL,
+      useFactory: () => env.environment.myTrimbleProfileUrl,
     },
     {
       provide: MepEmailConfig,
