@@ -1,15 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProfilePanelComponent } from './profile-panel.component';
-import { ProfileFacade } from 'profile-panel-data-access';
+import { ProfileFacade, MY_TRIMBLE_PROFILE_URL } from 'profile-panel-data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { UserProfile } from 'profile-panel-model';
 
 describe('ProfilePanelComponent', () => {
   let component: ProfilePanelComponent;
   let fixture: ComponentFixture<ProfilePanelComponent>;
-  let mockProfileFacade: jest.Mocked<ProfileFacade>;
+  let mockProfileFacade: {
+    profile: WritableSignal<UserProfile | null>;
+    error: WritableSignal<string | null>;
+    loadUserProfile: jest.Mock;
+  };
   let mockToastService: jest.Mocked<MepToastService>;
   let consoleErrorSpy: jest.SpyInstance;
 
@@ -28,7 +32,7 @@ describe('ProfilePanelComponent', () => {
       profile: signal<UserProfile | null>(null),
       error: signal<string | null>(null),
       loadUserProfile: jest.fn(),
-    } as unknown as jest.Mocked<ProfileFacade>;
+    };
 
     mockToastService = {
       error: jest.fn(),
@@ -58,6 +62,7 @@ describe('ProfilePanelComponent', () => {
       providers: [
         { provide: ProfileFacade, useValue: mockProfileFacade },
         { provide: MepToastService, useValue: mockToastService },
+        { provide: MY_TRIMBLE_PROFILE_URL, useValue: 'https://test.myprofile.trimble.com' },
       ],
     }).compileComponents();
 
@@ -152,12 +157,12 @@ describe('ProfilePanelComponent', () => {
   });
 
   describe('handleManageTidClick', () => {
-    it('should open myTrimbleProfileUri in new window', () => {
+    it('should open myTrimbleProfileUrl in new window', () => {
       const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation();
 
       component.handleManageTidClick();
 
-      expect(windowOpenSpy).toHaveBeenCalledWith(expect.any(String), '_blank');
+      expect(windowOpenSpy).toHaveBeenCalledWith('https://test.myprofile.trimble.com', '_blank');
 
       windowOpenSpy.mockRestore();
     });

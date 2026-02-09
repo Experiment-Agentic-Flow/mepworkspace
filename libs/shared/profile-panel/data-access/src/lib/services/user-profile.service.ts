@@ -3,16 +3,15 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, delay, map } from 'rxjs/operators';
 import { UserProfile, UserProfileApiResponse } from 'profile-panel-model';
-import { environment } from 'apps/hcui/src/environments/environment';
+import { PROFILE_API_URL } from '../tokens/profile-api.tokens';
 
 @Injectable({ providedIn: 'root' })
 export class UserProfileService {
   private readonly httpClient = inject(HttpClient);
-
-  private readonly userProfileApiUrl = environment.trimbleProfileApiUri;
+  private readonly userProfileApiUrl = inject(PROFILE_API_URL);
 
   getUserProfile(): Observable<UserProfile> {
-    return of(this.getMockedData()).pipe(delay(5000));
+    return of(this.getMockedData());
 
     return this.httpClient.get<UserProfileApiResponse>(`${this.userProfileApiUrl}/profiles/users/me`).pipe(
       map((response) => this.mapToUserProfile(response)),

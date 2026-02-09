@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { UserProfileService } from './user-profile.service';
 import { UserProfile, UserProfileApiResponse } from 'profile-panel-model';
+import { PROFILE_API_URL } from '../tokens/profile-api.tokens';
 
 describe('UserProfileService', () => {
   let service: UserProfileService;
@@ -25,7 +26,10 @@ describe('UserProfileService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [UserProfileService],
+      providers: [
+        UserProfileService,
+        { provide: PROFILE_API_URL, useValue: 'https://test-api.trimble.com' }
+      ],
     });
 
     service = TestBed.inject(UserProfileService);

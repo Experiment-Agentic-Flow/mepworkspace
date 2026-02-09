@@ -45,7 +45,7 @@ export const environment: IEnvironment = {
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
-  myTrimbleProfileUri: 'https://stage.myprofile.trimblecloud.com',
+  myTrimbleProfileUrl: 'https://stage.myprofile.trimblecloud.com',
   trimbleProfileApiUri: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
