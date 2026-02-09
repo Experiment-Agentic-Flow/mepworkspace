@@ -7,6 +7,7 @@ import { Store } from '@ngrx/store';
 import { forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { BreakdownsPayload } from '../models';
+import { BidBreakdownService } from '../services/bid-breakdown.service';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutFacade } from './closeout.facade';
@@ -19,6 +20,7 @@ export class CloseoutEffects {
     private closeoutFacade: CloseoutFacade,
     private closeoutPartialStateStore$: Store<CloseoutPartialState>,
     private closeoutService: CloseoutService,
+    private bidBreakdownService: BidBreakdownService,
   ) {}
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
 
@@ -579,6 +581,26 @@ export class CloseoutEffects {
           console.error('Error', error);
           this.apiErrorRaise(error, 'LoadBreakdown');
           return new CloseoutActions.FinalPricingLoadError(error);
+        },
+      })
+    )
+  );
+
+  loadBidBreakdowns$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.CloseoutActionTypes.LoadBidBreakdowns),
+      fetch({
+        run: (action: CloseoutActions.LoadBidBreakdowns) => {
+          return this.bidBreakdownService.getBidBreakdowns().pipe(
+            map((data) => {
+              return new CloseoutActions.BidBreakdownsLoaded(data);
+            })
+          );
+        },
+        onError: (action: CloseoutActions.LoadBidBreakdowns, error) => {
+          console.error('Error loading bid breakdowns', error);
+          this.apiErrorRaise(error, 'LoadBidBreakdowns');
+          return new CloseoutActions.BidBreakdownsLoadError(error);
         },
       })
     )

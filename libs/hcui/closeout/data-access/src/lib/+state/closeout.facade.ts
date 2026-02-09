@@ -61,6 +61,9 @@ export class CloseoutFacade {
   systemBreakdownList$ = this.store.pipe(select(closeoutQuery.getSystemBreakdownList));
   drawingBreakdownList$ = this.store.pipe(select(closeoutQuery.getDrawingBreakdownList));
 
+  loadedBidBreakdowns$ = this.store.pipe(select(closeoutQuery.getLoadedBidBreakdowns));
+  bidBreakdowns$ = this.store.pipe(select(closeoutQuery.getBidBreakdowns));
+
   lineItemBreakdowns$ = this.store.select(closeoutQuery.getLineItemBreakdowns);
   lineItemTotalLaborAndTotalPrice$ = this.store.select(closeoutQuery.getLineItemTotalLaborAndPrice);
 
@@ -220,6 +223,10 @@ export class CloseoutFacade {
   //BEGIN BREAKDOWN
   loadBreakdown() {
     this.store.dispatch(new CloseoutActions.LoadBreakdown());
+  }
+
+  loadBidBreakdowns() {
+    this.store.dispatch(new CloseoutActions.LoadBidBreakdowns());
   }
 
   saveBreakdown(breakdownPayloadModel: BreakdownPayloadModel) {
