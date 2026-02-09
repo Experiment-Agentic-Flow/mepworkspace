@@ -20,6 +20,10 @@ import { TranslocoModule } from '@jsverse/transloco';
   styleUrls: ['./side-panel.component.scss'],
 })
 export class SidePanelComponent implements OnInit {
+  private readonly panelCollapsedKey = 'bom-panel-collapsed';
+  private readonly panelWidthKey = 'bom-panel-width';
+  private readonly maxPanelWidth = 1200;
+
   // Inputs
   @Input() items: BOMItem[] = [];
   @Input() loading = false;
@@ -27,20 +31,27 @@ export class SidePanelComponent implements OnInit {
 
   // Outputs
   @Output() isOpen = new EventEmitter<boolean>();
+  @Output() retry = new EventEmitter<void>();
 
   // State - Load collapsed state from localStorage on initialization
-  toolbarCollapsed = signal<boolean>(
-    localStorage.getItem('bom-panel-collapsed') === 'true'
+  readonly toolbarCollapsed = signal<boolean>(
+    localStorage.getItem(this.panelCollapsedKey) === 'true'
   );
 
   // Panel width - Load from localStorage or use default
-  panelWidth = signal<number>(
-    parseInt(localStorage.getItem('bom-panel-width') || '600', 10)
+  readonly panelWidth = signal<number>(
+    parseInt(localStorage.getItem(this.panelWidthKey) || '600', 10)
   );
+
+  ngOnInit(): void {
+    const clampedWidth = Math.min(this.panelWidth(), this.maxPanelWidth);
+    this.panelWidth.set(clampedWidth);
+    localStorage.setItem(this.panelWidthKey, String(clampedWidth));
+  }
 
   close(): void {
     this.toolbarCollapsed.set(true);
-    localStorage.setItem('bom-panel-collapsed', 'true');
+    localStorage.setItem(this.panelCollapsedKey, 'true');
     this.isOpen.emit(false);
   }
 
@@ -48,23 +59,15 @@ export class SidePanelComponent implements OnInit {
     const newState = !this.toolbarCollapsed();
     this.toolbarCollapsed.set(newState);
     // Save state to localStorage
-    localStorage.setItem('bom-panel-collapsed', String(newState));
+    localStorage.setItem(this.panelCollapsedKey, String(newState));
     // Emit open state (inverted because collapsed=true means closed)
     this.isOpen.emit(!newState);
-  }
-
-  ngOnInit(): void {
-    const clampedWidth = Math.min(this.panelWidth(), 1200);
-    this.panelWidth.set(clampedWidth);
-    localStorage.setItem('bom-panel-width', String(clampedWidth));
-    // Set initial CSS variable for button positioning
-    document.documentElement.style.setProperty('--panel-position', `${clampedWidth}px`);
   }
 
   loadBOM(): void {
     // Reload is handled by parent component via facade
     // This method is called from the error state retry button
-    this.error = null;
+    this.retry.emit();
   }
 
   formatWeight(value: number | undefined): string {
@@ -79,11 +82,9 @@ export class SidePanelComponent implements OnInit {
 
   onPanelResize(event: { width?: number }): void {
     if (event.width) {
-      const clampedWidth = Math.min(event.width, 1200);
+      const clampedWidth = Math.min(event.width, this.maxPanelWidth);
       this.panelWidth.set(clampedWidth);
-      localStorage.setItem('bom-panel-width', String(clampedWidth));
-      // Update CSS variable for button positioning
-      document.documentElement.style.setProperty('--panel-position', `${clampedWidth}px`);
+      localStorage.setItem(this.panelWidthKey, String(clampedWidth));
     }
   }
 }
