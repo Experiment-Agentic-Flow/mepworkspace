@@ -189,7 +189,7 @@ describe('CableTypeUi', () => {
       component.onUpdateCableType(event, cableTypeOpts);
 
       // Assert
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('CableTypeSelected', {
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Cable Type Selected', {
         projectId: 'proj1',
         cableId: 'cable1',
         newTypeDescription: 'Type B',

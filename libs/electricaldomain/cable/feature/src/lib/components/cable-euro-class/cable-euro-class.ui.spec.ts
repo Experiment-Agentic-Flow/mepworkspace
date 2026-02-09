@@ -102,7 +102,7 @@ describe('CableEuroClassUi', () => {
       // Act
       component.onUpdateEuroClass(event, euroClass, euroClassOpts);
       // Assert
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('EuroClassSelected', {
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Euro Class Selected', {
         projectId: 'proj1',
         cableId: 'cable1',
         newEuroClassType: 'B1ca',
