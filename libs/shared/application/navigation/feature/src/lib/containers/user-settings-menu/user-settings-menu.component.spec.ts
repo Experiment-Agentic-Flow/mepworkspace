@@ -7,12 +7,14 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 import { UserSettingsMenuComponent } from './user-settings-menu.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { ApplicationRef, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationRef, provideZoneChangeDetection, signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('UserSettingsMenuComponent', () => {
   let component: UserSettingsMenuComponent;
   let fixture: ComponentFixture<UserSettingsMenuComponent>;
   let navigationFacade: NavigationFacade;
+  let mockFeatureFlagsApi: { getFlagStatus: jest.Mock };
 
   beforeEach(() => {
     navigationFacade = MockService(NavigationFacade);
@@ -21,6 +23,10 @@ describe('UserSettingsMenuComponent', () => {
     navigationFacade.isUserSettingsPopoverVisible$ = EMPTY;
     navigationFacade.topbarElements$ = EMPTY;
     navigationFacade.userSettings$ = EMPTY;
+
+    mockFeatureFlagsApi = {
+      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -47,7 +53,8 @@ describe('UserSettingsMenuComponent', () => {
           }),
         },
         { provide: NavigationFacade, useValue: navigationFacade },
-        provideZoneChangeDetection()
+        { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -296,8 +303,77 @@ describe('UserSettingsMenuComponent', () => {
       component.isTrimbleAssistantPopUpVisible = true;
 
       component.closeTrimbleAssistantPopUp();
-      
+
       expect(component.isTrimbleAssistantPopUpVisible).toBe(false);
+    });
+  });
+
+  describe('profile panel', () => {
+    describe('when feature flag is enabled', () => {
+      beforeEach(() => {
+        mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
+      });
+
+      it('should open profile panel when togglePopover is called', () => {
+        initComponent();
+
+        component.togglePopover();
+
+        expect(component.isProfilePanelOpen()).toBe(true);
+        expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
+        expect(navigationFacade.toggleUserSettingsPopover).not.toHaveBeenCalled();
+      });
+
+      it('should open profile panel when openProfilePanel is called', () => {
+        initComponent();
+
+        component.openProfilePanel();
+
+        expect(component.isProfilePanelOpen()).toBe(true);
+      });
+
+      it('should close profile panel when closeProfilePanel is called', () => {
+        initComponent();
+        component.isProfilePanelOpen.set(true);
+
+        component.closeProfilePanel();
+
+        expect(component.isProfilePanelOpen()).toBe(false);
+      });
+
+      it('should close profile panel in closeAllPopups when panel is open', () => {
+        initComponent();
+        component.isProfilePanelOpen.set(true);
+
+        component.closeAllPopups();
+
+        expect(component.isProfilePanelOpen()).toBe(false);
+      });
+    });
+
+    describe('when feature flag is disabled', () => {
+      beforeEach(() => {
+        mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(false));
+      });
+
+      it('should not open profile panel when togglePopover is called', () => {
+        initComponent();
+
+        component.togglePopover();
+
+        expect(component.isProfilePanelOpen()).toBe(false);
+        expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
+        expect(navigationFacade.toggleUserSettingsPopover).toHaveBeenCalled();
+      });
+
+      it('should not close profile panel in closeAllPopups when flag is disabled', () => {
+        initComponent();
+        const closeProfilePanelSpy = jest.spyOn(component, 'closeProfilePanel');
+
+        component.closeAllPopups();
+
+        expect(closeProfilePanelSpy).not.toHaveBeenCalled();
+      });
     });
   });
 });
