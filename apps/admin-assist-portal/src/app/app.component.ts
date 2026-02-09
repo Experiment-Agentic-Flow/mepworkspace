@@ -4,10 +4,10 @@ import { combineLatest, filter, map, startWith } from 'rxjs';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
 import jwt_decode from 'jwt-decode';
-import { UserCard } from './models/user-card.model';
+import { UserCard } from './models/shared/user-card.model';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { SpinnerFacade } from './+state/spinner/spinner.facade';
-import { ToastMessageConfig } from './models/toast-message-config.model';
+import { ToastMessageConfig } from './models/shared/toast-message-config.model';
 import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
 
 validateDevExtremeLicense();

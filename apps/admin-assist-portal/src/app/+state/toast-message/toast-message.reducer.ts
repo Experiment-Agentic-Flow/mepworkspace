@@ -1,4 +1,4 @@
-import { ToastMessageConfig } from "../../models/toast-message-config.model";
+import { ToastMessageConfig } from "../../models/shared/toast-message-config.model";
 import * as ToastMessageActions from "./toast-message.actions";
 
 export interface ToastMessageState {

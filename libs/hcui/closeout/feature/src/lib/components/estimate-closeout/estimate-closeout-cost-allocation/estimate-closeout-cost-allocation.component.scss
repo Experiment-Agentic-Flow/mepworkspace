@@ -13,7 +13,7 @@
   width: 100%;
 }
 
-/*    
+/*
    NOTE: Uses :has() selector to ONLY apply when cost allocation component is present.
    This prevents affecting other closeout routes (sub-contractors, final pricing, etc.)
 */
@@ -44,7 +44,7 @@
 
       &:first-child {
         background-color: $col_neutral_white;
-        padding-bottom: $spacing-03; 
+        padding-bottom: $spacing-03;
       }
     }
   }
@@ -70,7 +70,7 @@ mep-cost-allocation-grid {
   mep-cost-allocation-wbs-tabs {
     @include flex-column-fill;
     overflow: auto; // Allow scroll for tabs content specifically
-    padding: $spacing-03;
+    padding: 0 0 8px;
   }
 
   .nodatatext-content {
