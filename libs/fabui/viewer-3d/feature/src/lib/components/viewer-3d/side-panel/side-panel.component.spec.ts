@@ -190,12 +190,6 @@ describe('SidePanelComponent', () => {
       expect(localStorage.getItem('bom-panel-width')).toBe('1200');
     });
 
-    it('should set CSS variable for panel position', () => {
-      const newComponent = new SidePanelComponent();
-      newComponent.panelWidth.set(600);
-      newComponent.ngOnInit();
-      expect(document.documentElement.style.getPropertyValue('--panel-position')).toBe('600px');
-    });
   });
 
   describe('onPanelResize()', () => {
@@ -215,11 +209,6 @@ describe('SidePanelComponent', () => {
       expect(localStorage.getItem('bom-panel-width')).toBe('800');
     });
 
-    it('should update CSS variable for button positioning', () => {
-      component.onPanelResize({ width: 650 });
-      expect(document.documentElement.style.getPropertyValue('--panel-position')).toBe('650px');
-    });
-
     it('should not update if width is undefined', () => {
       component.panelWidth.set(600);
       component.onPanelResize({});
@@ -235,15 +224,18 @@ describe('SidePanelComponent', () => {
   });
 
   describe('loadBOM()', () => {
-    it('should clear error state', () => {
-      component.error = 'Some error message';
+    it('should emit retry event', (done) => {
+      component.retry.subscribe(() => {
+        done();
+      });
+
       component.loadBOM();
-      expect(component.error).toBeNull();
     });
 
-    it('should not throw when error is already null', () => {
-      component.error = null;
-      expect(() => component.loadBOM()).not.toThrow();
+    it('should not mutate error input', () => {
+      component.error = 'Some error message';
+      component.loadBOM();
+      expect(component.error).toBe('Some error message');
     });
   });
 
@@ -348,6 +340,13 @@ describe('SidePanelComponent', () => {
       });
       component.isOpen.emit(true);
     });
+
+    it('should emit retry event', (done) => {
+      component.retry.subscribe(() => {
+        done();
+      });
+      component.retry.emit();
+    });
   });
 
   describe('Integration Tests', () => {
@@ -379,7 +378,7 @@ describe('SidePanelComponent', () => {
       expect(component.error).toBe('Network error');
 
       component.loadBOM();
-      expect(component.error).toBeNull();
+      expect(component.error).toBe('Network error');
     });
   });
 });

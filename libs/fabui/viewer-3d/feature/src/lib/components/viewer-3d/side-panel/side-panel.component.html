@@ -5,6 +5,7 @@
     [minWidth]="300"
     [maxWidth]="1200"
     (onResize)="onPanelResize($event)"
+    [elementAttr]="{ class: 'fabui-side-panel-resizable' }"
     class="resizable-wrapper"
     [class.collapsed]="toolbarCollapsed()"
     [style.width.px]="panelWidth()">
@@ -21,9 +22,7 @@
     <div class="bom-panel">
       <!-- Header -->
       <div class="side-panel-header">
-        <div class="header-left">
-          <h2 class="panel-title">{{ 'viewer3D.title' | transloco }}</h2>
-        </div>
+        <h2 class="panel-title">{{ 'viewer3D.title' | transloco }}</h2>
         <div class="header-actions">
           <button
             class="close-button"
@@ -45,11 +44,11 @@
           <div class="error-state">
             <i class="modus-icons error-icon">error</i>
             <p>{{ error }}</p>
-            <modus-wc-button color="secondary" size="sm" button-style="borderless" (buttonClick)="loadBOM()">
+            <modus-wc-button size="sm" button-style="borderless" (buttonClick)="loadBOM()">
               {{ "viewer3D.retry" | transloco }}
             </modus-wc-button>
           </div>
-        } @else {
+        } @else if( !loading && error == null) {
           <!-- Data Grid -->
           <div class="grid-wrapper">
             <dx-data-grid
@@ -115,7 +114,8 @@
         [caption]="'viewer3D.quantity' | transloco"
         dataType="number"
         [width]="80"
-        [minWidth]="70">
+        [minWidth]="70"
+        [alignment]="'left'">
       </dxi-column>
 
       <dxi-column
@@ -131,7 +131,8 @@
         dataType="number"
         [width]="100"
         [minWidth]="90"
-        cellTemplate="lengthTemplate">
+        cellTemplate="lengthTemplate"
+        [alignment]="'left'">
       </dxi-column>
 
       <dxi-column
@@ -141,7 +142,8 @@
         [width]="75"
         [minWidth]="65"
         [visible]="false"
-        cellTemplate="weightTemplate">
+        cellTemplate="weightTemplate"
+        [alignment]="'left'">
       </dxi-column>
 
       <dxi-column
@@ -150,7 +152,8 @@
         dataType="number"
         [width]="110"
         [minWidth]="105"
-        cellTemplate="totalWeightTemplate">
+        cellTemplate="totalWeightTemplate"
+        [alignment]="'left'">
       </dxi-column>
 
       <dxi-column
@@ -161,15 +164,15 @@
       </dxi-column>
 
 
-      <div *dxTemplate="let cell of 'lengthTemplate'" class="length-cell">
+      <div *dxTemplate="let cell of 'lengthTemplate'" class="transparent-cell-wrapper">
         {{formatLength(cell.data.length) }}
       </div>
 
-      <div *dxTemplate="let cell of 'weightTemplate'" class="weight-cell">
+      <div *dxTemplate="let cell of 'weightTemplate'" class="transparent-cell-wrapper">
         {{ formatWeight(cell.data.weight) }}
       </div>
 
-      <div *dxTemplate="let cell of 'totalWeightTemplate'" class="weight-cell">
+      <div *dxTemplate="let cell of 'totalWeightTemplate'" class="transparent-cell-wrapper">
         {{ formatWeight(cell.data.totalWeight) }}
       </div>
             </dx-data-grid>
