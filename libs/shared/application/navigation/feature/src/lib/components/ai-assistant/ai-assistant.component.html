@@ -1,5 +1,16 @@
 @if (visible()) {
-  <div class="ai-assistant-container">
+  <div
+    class="ai-assistant-container"
+    ngResizable
+    [rzHandles]="'w,s,sw'"
+    [rzMinWidth]="minWidth"
+    [rzMinHeight]="minHeight"
+    [rzMaxWidth]="maxWidth()"
+    [rzMaxHeight]="maxHeight()"
+    [style.width.px]="panelSize().width"
+    [style.height.px]="panelSize().height"
+    (rzStop)="onResizeStop($event)"
+  >
     <div class="ai-assistant-header">
       <button #closePanelButton id="closePanel" type="button" class="btn close-icon-holder" (click)="closePopUp()">
         <i class="ticons ticons-content_close"></i>

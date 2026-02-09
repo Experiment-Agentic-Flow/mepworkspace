@@ -51,7 +51,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     private drawingsApi: DrawingsApi,
     private translocoService: TranslocoService
   ) {
-    this.drawingsApi.allActiveDrawings$
+    this.drawingsApi.allActiveAndInactiveDrawings$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allDrawings) => (this.allDrawings = allDrawings));
 
@@ -221,7 +221,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     let overlayDrawingPath: string;
     let overlayMatrix: TransformMatrix;
     let invertOverlayMatrix = false;
-    this.activeDrawingName = this.activeDrawing.name;
+    this.activeDrawingName = this.getDrawingName(this.activeDrawing.id);
 
     this.activeDrawingTransparency = drawingOverlay.initialDrawingTransparency;
 
@@ -285,7 +285,9 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     const drawing = this.allDrawings.find((drawing) => drawing.id === drawingId);
 
     if (drawing) {
-      return drawing.name;
+      return (drawing.numberText && drawing.name) 
+        ? `${drawing.numberText} - ${drawing.name}` 
+        : drawing.name || '';
     } else {
       return this.translocoService.translate('sharedAnnotations.drawingCompare.deletedDrawing');
     }
