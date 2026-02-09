@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection, signal } from '@angular/core';
 import { BranchSearchComponent } from './branch-search.component';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { StateService } from '../application-services/state.service';
@@ -10,7 +10,7 @@ import { StatusEnum } from '../enums/status.enum';
 import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
 import { SortDirectionEnum } from '@hcworkspace/admin-assist-portal/app';
 import { TypeEnum } from '../enums/type.enum';
-import { Router } from '@angular/router';
+import { Navigation, Router } from '@angular/router';
 
 describe('BranchSearchComponent', () => {
   let failureSubject: Subject<any>;
@@ -34,12 +34,12 @@ describe('BranchSearchComponent', () => {
     } as Partial<StateService>;
 
     routerStub = {
-      getCurrentNavigation: jest.fn().mockReturnValue({
+      currentNavigation: signal({
         previousNavigation: {
-          finalUrl: "/previous-url"
-        }
-      })
-    };
+          finalUrl: '/previous-url',
+        },
+      }) as Partial<Navigation>,
+    } as Partial<Router>;
 
     TestBed.configureTestingModule({
       declarations: [BranchSearchComponent],
@@ -209,11 +209,13 @@ describe('BranchSearchComponent', () => {
 
   it('should populate the from with previous search criteria when previousUrl is undefined', () => {
     const router = TestBed.inject(Router);
-    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue({
+
+  jest.spyOn(router, 'currentNavigation').mockImplementation(signal({
       previousNavigation: {
         finalUrl: undefined
       }
-    } as any);
+    } as Navigation)
+  );
 
     const stateService = TestBed.inject(StateService);
     stateService.companySearchRequest$ = of({
