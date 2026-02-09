@@ -43,7 +43,7 @@ export const environment: IEnvironment = {
   lmpURI: 'https://meplicensing.trimble.com',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   myTrimbleURI: 'https://my.trimble.com',
-  myTrimbleProfileUri: 'https://myprofile.trimble.com',
+  myTrimbleProfileUrl: 'https://myprofile.trimble.com',
   trimbleProfileApiUri: 'https://cloud.api.trimble.com/access-management/1.0',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',

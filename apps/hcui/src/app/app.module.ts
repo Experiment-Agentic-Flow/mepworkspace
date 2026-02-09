@@ -17,9 +17,7 @@ import {
   StateService as ProjectsHcuiFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/projects/feature';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
-import {
-  HcuiSharedUtilBreadcrumbsModule,
-} from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { HcuiSharedUtilBreadcrumbsModule } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { StateService as TakeoffCustomItemsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { StateService as TakeoffCustomItemsStateServiceInterface } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { StateService as TakeoffEstimateAssembliesStateServiceInterface } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
@@ -61,9 +59,7 @@ import {
   StateService as SharedContentPricingStateServiceInterface,
 } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
-import {
-  SharedLayersDataAccessModule,
-} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
@@ -141,8 +137,7 @@ import {
   reducer as projectsReducer,
 } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/platform/projects/feature';
-import {
-  SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
@@ -180,7 +175,13 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
-import { ProfilePanelEffects, PROFILE_PANEL_FEATURE_KEY, reducer as profilePanelReducer } from 'profile-panel-data-access';
+import {
+  ProfilePanelEffects,
+  PROFILE_PANEL_FEATURE_KEY,
+  reducer as profilePanelReducer,
+  PROFILE_API_URL,
+  MY_TRIMBLE_PROFILE_URL,
+} from 'profile-panel-data-access';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -273,6 +274,14 @@ const providers: EnvironmentProviders | Provider = [
         }
       },
     }),
+  },
+  {
+    provide: PROFILE_API_URL,
+    useFactory: () => env.environment.trimbleProfileApiUri,
+  },
+  {
+    provide: MY_TRIMBLE_PROFILE_URL,
+    useFactory: () => env.environment.myTrimbleProfileUrl,
   },
   { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
   { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
@@ -446,8 +455,8 @@ const providers: EnvironmentProviders | Provider = [
       },
     };
   }),
-    provideAssembliesListDeletionHandler(),
-  ];
+  provideAssembliesListDeletionHandler(),
+];
 if (env.environment.type === 'dev') {
   providers.push(
     provideStoreDevtools({

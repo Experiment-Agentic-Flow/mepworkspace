@@ -1,3 +1,5 @@
+// Tokens
+export * from './lib/tokens/profile-api.tokens';
 // Services
 export * from './lib/services/user-profile.service';
 // NgRx State
