@@ -703,7 +703,6 @@ export class QuantityTakeoffManagerEffects {
 
   /**
    * Creates SignalR hub connection for delete takeoff entry notifications.
-   * Triggered by CreateDeleteTakeoffEntrySignalRConnection action.
    * Establishes real-time connection to receive success/failure events from backend.
    * Uses automatic reconnection to handle temporary network issues.
    */
@@ -720,7 +719,6 @@ export class QuantityTakeoffManagerEffects {
 
   /**
    * Disconnects from the delete takeoff entry SignalR hub.
-   * Triggered by DisconnectDeleteTakeoffEntrySignalR action.
    */
   disconnectDeleteTakeoffEntry$ = createEffect(() =>
     this.actions$.pipe(
