@@ -25,6 +25,7 @@ export class CostAllocationWbsGridConfig {
       height: '100%',
       columns: this.columnDefinitions.getColumns(),
       columnAutoWidth: false,
+      allowColumnResizing: false,
       editing: {
         allowUpdating: true,
         mode: 'cell'
@@ -43,10 +44,6 @@ export class CostAllocationWbsGridConfig {
       scrolling: {
         mode: 'standard',
         showScrollbar: 'always'
-      },
-      stateStoring: {
-        enabled: true,
-        type: 'localStorage'
       },
       summary: {
         totalItems: [
