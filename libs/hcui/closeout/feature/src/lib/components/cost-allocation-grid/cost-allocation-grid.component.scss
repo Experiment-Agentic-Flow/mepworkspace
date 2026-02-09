@@ -30,11 +30,9 @@ mep-grid {
     padding: 0 $spacing-03;
 
     .dx-template-wrapper {
-      display: flex;
-      align-items: center;
       height: 32px;
       font-size: 12px;
-      line-height: 16px;
+      line-height: 32px;
     }
   }
 
@@ -51,12 +49,12 @@ mep-grid {
 
   .allocation-status-chip {
     display: inline-block;
-    padding: 0 $spacing-01;
+    padding: 0 $spacing-02;
     border-radius: 2px;
-    font-size: $font-size-10;
+    font-size: $font-size-12;
     font-weight: $font-weight-bold;
     white-space: nowrap;
-    line-height: 14px;
+    line-height: 20px;
 
     &.status-allocated {
       background-color: $col_green_dark;
@@ -65,7 +63,7 @@ mep-grid {
 
     &.status-partly-allocated {
       background-color: $col_trimble_brand_yellow;
-      color: $col_neutral_white;
+      color: $col_trimble_brand_neutral_gray;
     }
 
     &.status-not-allocated {
