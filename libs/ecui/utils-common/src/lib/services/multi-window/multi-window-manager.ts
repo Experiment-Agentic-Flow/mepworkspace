@@ -1,27 +1,11 @@
 import { effect, Injectable, OnDestroy } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
-import { TabInfo, TabManager, TabRole } from './tab-manager';
-
-export interface Message {
-  recipientId: string;
-  event: string;
-  data?: any;
-  senderId: string;
-}
-
-export enum ConnectionStatus {
-  Connected = 'connected',
-  Pending = 'pending',
-  Disconnected = 'disconnected'
-}
-
-export interface CommunicationStatusChangedPayload
-{
-  estimateId: string; // The estimate ID associated with the communication status change
-  connectionStatus: ConnectionStatus;
-  selfWasParent?: boolean; // True if this window was the parent before the change
-  selfWasChild?: boolean; // True if this window was the child before the change
-}
+import { TabManager } from './tab-manager';
+import { TabInfo } from './tab-info';
+import { TabRole } from './tab-role';
+import { CommunicationStatusChangedPayload } from './communication-status-changed-payload';
+import { ConnectionStatus } from './connection-status';
+import { MultiWindowMessage } from './multi-window-message';
 
 class MultiWindowRelation
 {
@@ -55,6 +39,7 @@ const REGISTER_CHILD_DELAY_MS = 3000;
  * and the child window (the graphical takeoff window). The parent window can send messages only to
  * the child window, and the child window can send messages only to the parent window.
  * Other windows can register as listeners to the same estimate, but they will not be able to send messages to the parent or child window.
+ * The messages are sent through the BroadcastChannel API. The tab lifecycle and properties (id, estimateId, role) are managed through the TabManager service.
  */
 @Injectable({
   providedIn: 'root'
@@ -63,11 +48,11 @@ export class MultiWindowManager implements OnDestroy {
   private readonly isLoggingEnabled = false; // Set to true to enable logging
   
   private readonly cachedRelation: MultiWindowRelation = new MultiWindowRelation(); // This is used to keep track of the cached relation between the parent and child window
-  private readonly messageSubject = new Subject<Message>();
+  private readonly messageSubject = new Subject<MultiWindowMessage>();
   private readonly multiWindowRelationStatusSubject$ = new Subject<CommunicationStatusChangedPayload>();
 
   // Will publish messages received from other windows which are addressed to this window.
-  public readonly multiWindowMessage$: Observable<Message> = this.messageSubject.asObservable();
+  public readonly multiWindowMessage$: Observable<MultiWindowMessage> = this.messageSubject.asObservable();
 
   // Will publish status changes for the current window, e.g if a child window was connected or disconnected or a parent window was disconnected.
   // This is mostly used to highlight or not the drawings navigation side menu item 
@@ -238,7 +223,7 @@ export class MultiWindowManager implements OnDestroy {
     const parentWindowId = this.getExistingParentId(this.otherWindows, estimateId);
     if (parentWindowId) {
       if (this.tabManager.getTabInfo().role === TabRole.Child) {
-        const message : Message = {
+        const message : MultiWindowMessage = {
           recipientId: parentWindowId,
           event: event,
           data: payload,
@@ -277,7 +262,7 @@ export class MultiWindowManager implements OnDestroy {
       return;
     }
     
-    const message : Message = {
+    const message : MultiWindowMessage = {
       recipientId: childWindowId,
       event: event,
       data: payload,

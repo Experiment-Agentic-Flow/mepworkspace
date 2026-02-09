@@ -1,29 +1,15 @@
 import { Injectable, OnDestroy, signal } from '@angular/core';
 import { Guid } from 'guid-typescript';
+import { TabBroadcastMessage } from './tab-broadcast-message';
+import { TabRole } from './tab-role';
+import { TabInfo } from './tab-info';
 
-export interface TabInfo {
-  // The tab unique identifier, generated when the tab is created
-  id: string;  
-  // This can be later renamed to sessionId if we find additional use cases for multi-window-communication.
-  // At the moment with this name it is a lot clearer what it represents.
-  estimateId: string | null;
-  role: TabRole | null;
-}
-
-export enum TabRole {
-  Parent = 'parent',
-  Child = 'child',
-  Listener = 'listener'
-}
-
-export interface TabBroadcastMessage
-{
-  type: 'DETECT_PRESENCE' | 'ANNOUNCE_PRESENCE' | 'END_PRESENCE' | 'SET_PROPERTIES';
-  from: string;
-  estimateId: string | null;
-  role: TabRole | null;
-}
-
+/*
+ * The TabManager service is responsible for managing the tabs/windows that are open in the application and their roles
+ * in the multi-window communication system. It uses the BroadcastChannel API to communicate the lifecycle status between tabs 
+ * and keeps track of the current tab's information (id, estimateId, role) as well as the information of other tabs.
+ * The TabManager doesn't enforce any specific domain rules.
+ */
 @Injectable({
   providedIn: 'root'
 })

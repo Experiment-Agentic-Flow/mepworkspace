@@ -3749,7 +3749,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       );
       window.open(url, "_blank");
     } else {
-      this.showSnackbar(this.translation.translate("estimates.estimate.navigateToDrawingsPage.alreadyOpenMessage"), SnackbarEntryMessageType.Warning);
+      this.showSnackbar(this.translation.translate("app.drawingsAlreadyOpened"), SnackbarEntryMessageType.Warning);
     }
   }
 

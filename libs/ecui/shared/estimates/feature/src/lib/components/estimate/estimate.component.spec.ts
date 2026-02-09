@@ -46,7 +46,7 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { Message, MultiWindowManager, RepositoryById, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { MultiWindowMessage, MultiWindowManager, RepositoryById, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, ChangeType, DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
@@ -171,7 +171,7 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
   'Number'
 );
 
-let messageSubject : Subject<Message>;
+let messageSubject : Subject<MultiWindowMessage>;
 
 export async function estCompBeforeEachAsync() {
   const featureFlagsApiStub = {
@@ -289,7 +289,7 @@ export async function estCompBeforeEachAsync() {
     }
   }
 
-  messageSubject = new Subject<Message>();
+  messageSubject = new Subject<MultiWindowMessage>();
 
   const multiWindowManager = {
     multiWindowMessage$: messageSubject.asObservable(),
@@ -493,7 +493,7 @@ describe('EstimateComponent', () => {
             costCenterId: 'center1', 
             costLibraryId: 'library1' 
           }
-        } as Message;
+        } as MultiWindowMessage;
 
         messageSubject.next(message);
 
@@ -510,7 +510,7 @@ describe('EstimateComponent', () => {
 
         const message = {
           event: 'graphicalTakeoffInitialized',
-        } as Message;        
+        } as MultiWindowMessage;        
         messageSubject.next(message);
                 
         // Mock the active row
@@ -540,7 +540,7 @@ describe('EstimateComponent', () => {
             lengthValueAndUnit: new ValueAndUnit(0, 'ft'),
             areaValueAndUnit: new ValueAndUnit(0, 'sqft')
           }
-        } as Message;        
+        } as MultiWindowMessage;        
 
         messageSubject.next(message);
                 
@@ -582,7 +582,7 @@ describe('EstimateComponent', () => {
         const message = {
           event: 'showLinkedItems',
           data: { annotationId: 'annotation123' }
-        } as Message;
+        } as MultiWindowMessage;
         messageSubject.next(message);
         
         // Act
@@ -620,7 +620,7 @@ describe('EstimateComponent', () => {
         const message = {
           event: 'showLinkedItems',
           data: { annotationId: 'annotation123' }
-        } as Message;
+        } as MultiWindowMessage;
         messageSubject.next(message);
         
         // Act
@@ -649,7 +649,7 @@ describe('EstimateComponent', () => {
         const message = {
           event: 'showLinkedItems',
           data: { annotationId: 'annotation123' }
-        } as Message;
+        } as MultiWindowMessage;
         messageSubject.next(message);
         
         // Act
@@ -684,7 +684,7 @@ describe('EstimateComponent', () => {
         const message = {
           event: 'showLinkedItems',
           data: { annotationId: 'annotation123' }
-        } as Message;
+        } as MultiWindowMessage;
         messageSubject.next(message);
         
         // Act
@@ -722,7 +722,7 @@ describe('EstimateComponent', () => {
         const message = {
           event: 'showLinkedItems',
           data: { annotationId: 'annotation123' }
-        } as Message;
+        } as MultiWindowMessage;
         messageSubject.next(message);
         
         // Act

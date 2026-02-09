@@ -1,4 +1,5 @@
-import { TabInfo, TabRole } from './tab-manager';
+import { TabInfo } from './tab-info';
+import { TabRole } from './tab-role';
 import { signal } from '@angular/core';
 
 export class MockTabManager {

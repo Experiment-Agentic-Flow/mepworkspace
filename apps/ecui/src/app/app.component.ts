@@ -8,7 +8,7 @@ import { KeyboardEventKey, SnackbarEntryMessageType, SnackbarService, TitleBarIt
 import {
   ConnectionStatus,
   FormatParse,
-  Message,
+  MultiWindowMessage,
   ModalUrlService,
   MultiWindowManager,
   TranslationUtils,
@@ -391,7 +391,7 @@ export class AppComponent implements OnInit, OnDestroy {
     });
 
     // Listen estimate grid info name changes and update 2d takeoff page state and title bar
-    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
+    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: MultiWindowMessage) => {
       if (value.event === 'renameEstimate') {
         let estimate: MEPEstimateDto = value.data.estimate;
         this.estimatesFacade.updateEstimate(cloneDeep(estimate));
@@ -410,7 +410,6 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.multiWindowManager.multiWindowRelationStatusChanged$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
       this.ngZone.run(() => {
-        console.log('MultiWindowRelationStatusChanged', status);
         let drawingsMenu = this.featureMenuItems.find((mi) => mi.featureName === this.featureName2DTO); // Not available in the graphical takeoff window
         if (status.connectionStatus === ConnectionStatus.Connected || status.connectionStatus === ConnectionStatus.Pending) {
           if (drawingsMenu && !drawingsMenu.selected) {
@@ -673,7 +672,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
       window.open(url, '_blank');
     } else {
-      this.snackbarService.show("ecui-app", SnackbarEntryMessageType.Warning, this.translation.translate('estimates.estimate.navigateToDrawingsPage.alreadyOpenMessage'), null);
+      this.snackbarService.show("ecui-app", SnackbarEntryMessageType.Warning, this.translation.translate('app.drawingsAlreadyOpened'), null);
     }
   }
 

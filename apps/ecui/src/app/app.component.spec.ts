@@ -40,7 +40,7 @@ import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-database
 import { environment } from '../environments/environment';
 import LocalStore from 'devextreme/data/local_store';
 import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
-import { CommunicationStatusChangedPayload, ConnectionStatus, Message, MultiWindowManager } from '@hcworkspace/ecui/utils-common';
+import { CommunicationStatusChangedPayload, ConnectionStatus, MultiWindowMessage, MultiWindowManager } from '@hcworkspace/ecui/utils-common';
 
 const featureMenuItems: any = [
   {
@@ -138,7 +138,7 @@ const sharedEstimateServiceStub = {
 };
 
 const multiWindowManagerStub = {
-  multiWindowMessage$: new Subject<Message>(),
+  multiWindowMessage$: new Subject<MultiWindowMessage>(),
   multiWindowRelationStatusChanged$: new Subject<CommunicationStatusChangedPayload>(),
   scheduleRegisterAsChild: jasmine.createSpy('scheduleRegisterAsChild'),
   sendMessageToChild: jasmine.createSpy('sendMessageToChild'),

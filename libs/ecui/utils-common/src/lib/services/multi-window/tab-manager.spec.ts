@@ -1,4 +1,6 @@
-import { TabManager, TabRole, TabBroadcastMessage } from './tab-manager';
+import { TabBroadcastMessage } from './tab-broadcast-message';
+import { TabManager } from './tab-manager';
+import { TabRole } from './tab-role';
 
 class MockBroadcastChannel {
   public static instances: MockBroadcastChannel[] = [];

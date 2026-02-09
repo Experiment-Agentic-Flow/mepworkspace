@@ -1,25 +1,29 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ApplicationRef } from '@angular/core';
-import { MultiWindowManager, CommunicationStatusChangedPayload, Message } from './multi-window-manager';
-import { TabInfo, TabManager, TabRole } from './tab-manager';
+import { MultiWindowManager } from './multi-window-manager';
+import { TabManager } from './tab-manager';
 import { MockTabManager } from './mock-tab-manager';
+import { MultiWindowMessage } from './multi-window-message';
+import { CommunicationStatusChangedPayload } from './communication-status-changed-payload';
+import { TabInfo } from './tab-info';
+import { TabRole } from './tab-role';
 
 class MockBroadcastChannel {
   public static instance: MockBroadcastChannel | null = null;
   public onmessage: ((event: MessageEvent) => void) | null = null;
-  public posted: Message[] = [];
+  public posted: MultiWindowMessage[] = [];
 
   constructor() {
     MockBroadcastChannel.instance = this;
   }
 
-  postMessage(message: Message): void {
+  postMessage(message: MultiWindowMessage): void {
     this.posted.push(message);
   }
 
   close(): void {}
 
-  emit(message: Message): void {
+  emit(message: MultiWindowMessage): void {
     this.onmessage?.({ data: message } as MessageEvent);
   }
 }
@@ -443,14 +447,14 @@ describe('MultiWindowManager', () => {
 
   describe('multiWindowMessage$', () => {
     it('should forward received messages to subscribers', fakeAsync(() => {
-      const testMessage: Message = {
+      const testMessage: MultiWindowMessage = {
         event: 'testEvent',
         data: { info: 'testData' },
         senderId: 'sender-id',
         recipientId: 'test-window-id',
       };
       
-      let receivedMessage: Message | null = null;
+      let receivedMessage: MultiWindowMessage | null = null;
       multiWindowManager.multiWindowMessage$.subscribe(msg => {
         receivedMessage = msg;
       });
@@ -462,14 +466,14 @@ describe('MultiWindowManager', () => {
     }));
 
     it('should not forward messages not intended for this window', fakeAsync(() => {
-      const testMessage: Message = {
+      const testMessage: MultiWindowMessage = {
         event: 'testEvent',
         data: { info: 'testData' },
         senderId: 'sender-id',
         recipientId: 'different-window-id', // Different from 'test-window-id'
       };
       
-      let receivedMessage: Message | null = null;
+      let receivedMessage: MultiWindowMessage | null = null;
       multiWindowManager.multiWindowMessage$.subscribe(msg => {
         receivedMessage = msg;
       });
