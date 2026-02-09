@@ -197,7 +197,7 @@ import { WorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access
 
       .label {
         font-size: 0.875rem;
-        color: var(--modus-wc-color-secondary-content, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       }
 
       .packages-list {
@@ -227,7 +227,7 @@ import { WorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access
           border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
 
           li {
-            color: var(--modus-wc-color-secondary-content, #6a6e79);
+            color: var(--modus-wc-color-base-content-secondary, #6a6e79);
           }
         }
       }

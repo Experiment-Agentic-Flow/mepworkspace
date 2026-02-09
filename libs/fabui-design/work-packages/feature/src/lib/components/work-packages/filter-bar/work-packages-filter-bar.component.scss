@@ -10,7 +10,7 @@
   background: var(--modus-wc-color-base-100, #fff);
   border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
   border-radius: 0.5rem;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  box-shadow: var(--fab-shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
   overflow: visible;
   width: 100%;
   box-sizing: border-box;

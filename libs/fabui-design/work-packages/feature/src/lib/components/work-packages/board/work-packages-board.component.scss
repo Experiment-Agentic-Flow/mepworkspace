@@ -13,6 +13,7 @@
   height: 100%;
   overflow-x: auto;
   overflow-y: hidden;
+  color: var(--modus-wc-color-base-content, #252a2e);
 }
 
 .board-column {
@@ -98,7 +99,7 @@
   font-size: 0.75rem;
   font-weight: 600;
   background-color: var(--modus-wc-color-base-100, #fff);
-  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
 }
 
 .column-content {
@@ -119,7 +120,7 @@
   justify-content: center;
   padding: 2rem 1rem;
   text-align: center;
-  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
 
   p {
     margin: 0;
@@ -136,7 +137,7 @@
 
 // CDK Drag and Drop styles
 .cdk-drag-preview {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--fab-shadow-lg, 0 4px 16px rgba(0, 0, 0, 0.15));
   border-radius: 8px;
   opacity: 0.95;
 }

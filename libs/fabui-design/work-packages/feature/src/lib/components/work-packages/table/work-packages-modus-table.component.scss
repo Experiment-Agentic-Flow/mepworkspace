@@ -10,6 +10,7 @@
   height: 100%;
   overflow: auto;
   background-color: var(--modus-wc-color-base-100, #fff);
+  color: var(--modus-wc-color-base-content, #252a2e);
 }
 
 .wp-table {
@@ -42,7 +43,7 @@
       text-align: left;
       font-weight: 600;
       font-size: 0.75rem;
-      color: var(--modus-wc-color-secondary-content, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       text-transform: uppercase;
       letter-spacing: 0.05em;
       white-space: nowrap;
@@ -266,7 +267,7 @@
   background: var(--modus-wc-color-base-100, #fff);
   border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--fab-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.15));
   padding: 0.25rem;
 }
 
@@ -317,7 +318,7 @@
 
   &.unassigned {
     background-color: rgba(218, 33, 44, 0.1);
-    color: #da212c;
+    color: var(--modus-wc-color-error, #da212c);
   }
 }
 
@@ -329,7 +330,7 @@
   color: var(--modus-wc-color-base-content, #252a2e);
 
   &.past-due {
-    color: #da212c;
+    color: var(--modus-wc-color-error, #da212c);
     font-weight: 500;
   }
 
@@ -368,7 +369,7 @@
 .progress-text {
   font-size: 0.75rem;
   font-weight: 500;
-  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   min-width: 32px;
   text-align: right;
 }
@@ -391,7 +392,7 @@
 
   &.overflow {
     background-color: var(--modus-wc-color-base-300, #e0e1e9);
-    color: var(--modus-wc-color-secondary-content, #6a6e79);
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   }
 }
 
@@ -410,7 +411,7 @@
   font-size: 0.6875rem;
   font-weight: 500;
   background-color: var(--modus-wc-color-base-200, #f1f1f6);
-  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
 
   &.overflow {
@@ -426,7 +427,7 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 1.5rem;
-  color: var(--modus-wc-color-secondary-content, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   font-size: 0.875rem;
 }
 

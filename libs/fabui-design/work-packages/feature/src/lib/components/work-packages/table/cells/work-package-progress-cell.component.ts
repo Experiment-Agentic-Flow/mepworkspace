@@ -51,7 +51,7 @@ import { CommonModule } from '@angular/common';
       .progress-text {
         font-size: 0.75rem;
         font-weight: 500;
-        color: var(--modus-wc-color-secondary-content, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
         min-width: 40px;
         text-align: right;
       }
