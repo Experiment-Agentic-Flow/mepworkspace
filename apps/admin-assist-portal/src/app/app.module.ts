@@ -28,19 +28,19 @@ import { LoginOrchestrationStateService } from "./module-services/login-ochestra
 import { CommonModule } from "@angular/common";
 import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-orchestration.effects";
 import { AppEndpointModule } from "./app-endpoint.module";
-import * as loginReducer from './+state/login-orchestration/login-orchestration.reducer';
-import * as adminReducer from './+state/admin-assist/admin-assist.reducer';
 import * as spinnerReducer from './+state/spinner/spinner.reducer';
 import * as toastMessageReducer from './+state/toast-message/toast-message.reducer';
 import { loginOrchestrationReducer } from "./+state/login-orchestration/login-orchestration.reducer";
 import { adminAssistReducer } from "./+state/admin-assist/admin-assist.reducer";
 import { AdminAssistEffects } from "./+state/admin-assist/admin-assist.effects";
-import { AdminAssistStateService } from "./module-services/admin-assist-state.service";
+import { AdminAssistPortalStateService } from "./module-services/admin-assist-portal-state.service";
 import { AdminAssistPortalTransitionFeatureModule, TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
 import { AdminAssistPortalBranchConfigFeatureModule, BranchConfigStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-config/feature";
 import { AdminAssistPortalConstants } from "../settings/admin-assist-portal-constants";
 import { AdminAssistPortalDeveloperBranchConfigFeatureModule } from "@hcworkspace/admin-assist-portal/developer-branch-config/feature";
 import { AdminAssistPortalSharedFeatureModule } from "@hcworkspace/admin-assist-portal/shared/feature";
+import { erpRegistrationReducer } from "./+state/erp-registration/erp-registration.reducer";
+import { ErpRegistrationEffects } from "./+state/erp-registration/erp-registration.effects";
 
 @NgModule({
   declarations: [AppComponent],
@@ -69,19 +69,19 @@ import { AdminAssistPortalSharedFeatureModule } from "@hcworkspace/admin-assist-
     },
     { 
       provide: HomeStateServiceInterface, 
-      useExisting: AdminAssistStateService 
+      useExisting: AdminAssistPortalStateService 
     },
     { 
       provide: BranchSearchStateServiceInterface, 
-      useExisting: AdminAssistStateService 
+      useExisting: AdminAssistPortalStateService 
     }, 
     {
       provide: TransitionStateServiceInterface,
-      useExisting: AdminAssistStateService 
+      useExisting: AdminAssistPortalStateService 
     },
     {
       provide: BranchConfigStateServiceInterface,
-      useExisting: AdminAssistStateService
+      useExisting: AdminAssistPortalStateService
     }
   ],
   imports: [
@@ -104,7 +104,8 @@ import { AdminAssistPortalSharedFeatureModule } from "@hcworkspace/admin-assist-
     StoreModule.forFeature(AdminAssistPortalConstants.ADMIN_ASSIST_FEATURE_KEY, adminAssistReducer),
     StoreModule.forFeature(AdminAssistPortalConstants.SPINNER_FEATURE_KEY, spinnerReducer.spinnerReducer),
     StoreModule.forFeature(AdminAssistPortalConstants.TOAST_MESSAGE_FEATURE_KEY, toastMessageReducer.toastMessageReducer),
-    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects, AdminAssistEffects]),
+    StoreModule.forFeature(AdminAssistPortalConstants.ERP_REGISTRATION_FEATURE_KEY, erpRegistrationReducer),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects, AdminAssistEffects, ErpRegistrationEffects]),
     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,

@@ -245,7 +245,7 @@ describe('AnnotationAddPointProcessor', () => {
         thisRevisionId: 'this-revision-id',
         allCounts: [],
       };
-      firstCircleMultiDrawingLink.supportHover = true;
+      (firstCircleMultiDrawingLink as any).supportHover = true;
       const group = [firstCircleMultiDrawingLink, annotationLine1, annotationCircle2];
       const selectedObject = annotationLine1;
       const canvasClickPoint = { x: 5, y: 5 };
@@ -253,7 +253,7 @@ describe('AnnotationAddPointProcessor', () => {
       const { addedPoint } = annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
 
       expect((addedPoint as FabricLengthTakeoffCircleAnnotation).multiDrawingLink).toBeNull();
-      expect((addedPoint as FabricLengthTakeoffCircleAnnotation).supportHover).toBeFalse();
+      expect((addedPoint as any).supportHover).toBeFalse();
     });
 
     it('should always add a counted point', () => {

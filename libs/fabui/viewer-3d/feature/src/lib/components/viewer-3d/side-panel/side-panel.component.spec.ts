@@ -168,16 +168,74 @@ describe('SidePanelComponent', () => {
     });
   });
 
-  describe('loadBOM()', () => {
-    it('should clear error state', () => {
-      component.error = 'Some error message';
-      component.loadBOM();
-      expect(component.error).toBeNull();
+  describe('ngOnInit()', () => {
+    it('should clamp panel width to max 1200px', () => {
+      localStorage.setItem('bom-panel-width', '1500');
+      const newComponent = new SidePanelComponent();
+      newComponent.ngOnInit();
+      expect(newComponent.panelWidth()).toBe(1200);
     });
 
-    it('should not throw when error is already null', () => {
-      component.error = null;
-      expect(() => component.loadBOM()).not.toThrow();
+    it('should keep panel width if within bounds', () => {
+      localStorage.setItem('bom-panel-width', '800');
+      const newComponent = new SidePanelComponent();
+      newComponent.ngOnInit();
+      expect(newComponent.panelWidth()).toBe(800);
+    });
+
+    it('should save clamped width to localStorage', () => {
+      localStorage.setItem('bom-panel-width', '1500');
+      const newComponent = new SidePanelComponent();
+      newComponent.ngOnInit();
+      expect(localStorage.getItem('bom-panel-width')).toBe('1200');
+    });
+
+  });
+
+  describe('onPanelResize()', () => {
+    it('should update panel width', () => {
+      component.panelWidth.set(500);
+      component.onPanelResize({ width: 700 });
+      expect(component.panelWidth()).toBe(700);
+    });
+
+    it('should clamp width to max 1200px', () => {
+      component.onPanelResize({ width: 1500 });
+      expect(component.panelWidth()).toBe(1200);
+    });
+
+    it('should save width to localStorage', () => {
+      component.onPanelResize({ width: 800 });
+      expect(localStorage.getItem('bom-panel-width')).toBe('800');
+    });
+
+    it('should not update if width is undefined', () => {
+      component.panelWidth.set(600);
+      component.onPanelResize({});
+      expect(component.panelWidth()).toBe(600);
+    });
+
+    it('should not update if width is zero (falsy)', () => {
+      const initialWidth = component.panelWidth();
+      component.onPanelResize({ width: 0 });
+      expect(component.panelWidth()).toBe(initialWidth);
+      expect(localStorage.getItem('bom-panel-width')).not.toBe('0');
+    });
+  });
+
+  describe('loadBOM()', () => {
+    it('should emit retry event', (done) => {
+      component.retry.subscribe(() => {
+        done();
+      });
+
+      component.loadBOM();
+    });
+
+    it('should not mutate error input', () => {
+      component.error = 'Some error message';
+      component.loadBOM();
+      expect(component.error).toBe('Some error message');
     });
   });
 
@@ -282,6 +340,13 @@ describe('SidePanelComponent', () => {
       });
       component.isOpen.emit(true);
     });
+
+    it('should emit retry event', (done) => {
+      component.retry.subscribe(() => {
+        done();
+      });
+      component.retry.emit();
+    });
   });
 
   describe('Integration Tests', () => {
@@ -313,7 +378,7 @@ describe('SidePanelComponent', () => {
       expect(component.error).toBe('Network error');
 
       component.loadBOM();
-      expect(component.error).toBeNull();
+      expect(component.error).toBe('Network error');
     });
   });
 });

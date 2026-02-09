@@ -14,6 +14,7 @@ import { PhoneNumberFormatPipe } from './pipes/phone-number-format.pipe';
 import { UserNameFormatPipe } from './pipes/user-name-format.pipe';
 import { CompanyStatusFormatPipe } from './pipes/company-status.pipe';
 import { NoDataPipe } from './pipes/no-data.pipe';
+import { CommaSeparatorPipe } from './pipes/comma-separator.pipe';
 
 @NgModule({
   imports: [
@@ -31,6 +32,7 @@ import { NoDataPipe } from './pipes/no-data.pipe';
     //Pipes
     NoDataPipe,
     AddressFormatPipe,
+    CommaSeparatorPipe,
     PhoneNumberFormatPipe,
     UserNameFormatPipe,
     CompanyStatusFormatPipe
@@ -42,6 +44,7 @@ import { NoDataPipe } from './pipes/no-data.pipe';
     //Pipes
     NoDataPipe,
     AddressFormatPipe,
+    CommaSeparatorPipe,
     PhoneNumberFormatPipe,
     UserNameFormatPipe,
     CompanyStatusFormatPipe
