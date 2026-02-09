@@ -2,6 +2,9 @@ export * from './lib/utils-common.module';
 export * from './lib/directives/busy.directive';
 export * from './lib/services/modal-url/modal-url-service';
 export * from './lib/services/multi-window/multi-window-manager';
+export * from './lib/services/multi-window/communication-status-changed-payload';
+export * from './lib/services/multi-window/connection-status';
+export * from './lib/services/multi-window/multi-window-message';
 export * from './lib/components/common/nameof';
 
 export * from './lib/components/common/twineexception';

@@ -1,8 +1,12 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { MultiWindowManager, CommunicationStatusChangedPayload, ConnectionStatus } from './multi-window-manager';
+import { MultiWindowManager } from './multi-window-manager';
 import { MockTabManager } from './mock-tab-manager';
 import { ApplicationRef, InjectionToken } from '@angular/core';
-import { TabInfo, TabManager, TabRole } from './tab-manager';
+import { TabManager } from './tab-manager';
+import { CommunicationStatusChangedPayload } from './communication-status-changed-payload';
+import { ConnectionStatus } from './connection-status';
+import { TabInfo } from './tab-info';
+import { TabRole } from './tab-role';
 
 class MockBroadcastChannel {
   public onmessage: ((event: MessageEvent) => void) | null = null;
