@@ -1,5 +1,5 @@
-import { ToastMessageConfig } from "../../models/toast-message-config.model";
-import { ShowToastMessage } from "./toast-message.actions";
+import { ToastMessageConfig } from "../../models/shared/toast-message-config.model";
+import { ResetToastMessageConfig, ShowToastMessage } from "./toast-message.actions";
 import { toastMessageInitialState, toastMessageReducer } from "./toast-message.reducer";
 
 describe('ToastMessageReducer', () => {
@@ -22,5 +22,20 @@ describe('ToastMessageReducer', () => {
     const newState = toastMessageReducer(initial, action);
 
     expect(newState.toastMessageConfig).toEqual(toastMessageConfig);
+  });
+
+  it('should reset the toastMessageConfig object in state to undefined if the ResetToastMessageConfig action is dispatched', () => {
+    const initial = {
+      ...toastMessageInitialState,
+      toastMessageConfig: {
+        message: 'Test Message',
+        delay: 3000,
+        type: 'success',
+      } as ToastMessageConfig,
+    };
+    const action =  new ResetToastMessageConfig();
+    const newState = toastMessageReducer(initial, action);
+
+    expect(newState.toastMessageConfig).toBeNull();
   });
 });

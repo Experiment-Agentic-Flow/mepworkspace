@@ -13,11 +13,11 @@
 
   .toolbar-button {
     margin-right: 8px;
+    background-color: transparent;
 
     &.active {
       color: $col_blue;
       border-bottom: 3px solid $col_blue;
-      background-color: unset;
     }
 
     &:hover:not(.active) {
@@ -30,7 +30,7 @@
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    padding: 0 0 8px;
+    padding: 0 0 16px;
   }
 
   .tab-panel {

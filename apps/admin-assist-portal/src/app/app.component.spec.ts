@@ -48,6 +48,7 @@ describe('AppComponent', () => {
 
   const toastMessageFacadeStub = {
     toastMessage$: of(undefined),
+    resetToastMessageConfig: jest.fn()
   };
 
   //#endregion
@@ -105,6 +106,7 @@ describe('AppComponent', () => {
     fixture.detectChanges()
 
     expect(component.toastMessageConfig).toEqual([{ message: 'Test message', type: 'info' }]);
+    expect(toastMessageFacade.resetToastMessageConfig).toHaveBeenCalled();
   });
 
   it('should initialize subscriptions in constructor and update showLayout', () => {
