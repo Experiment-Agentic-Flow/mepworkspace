@@ -475,6 +475,37 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
       expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
     });
 
+    it('should save linked annotation groups and clear local state when committing new row changes', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+      service.linkAnnotationToField('count', QuantityAnnotationType.count);
+      
+      // Simulate linking an annotation so that annotationGroups has data
+      linkedAnnotationGroupsPersistenceRequiresHandlingSubject.next({
+        groupsToSave: [{ id: 'group-id-1', drawingId: 'drawing-id-1' }],
+      } as AnnotationGroupPersistenceData);
+
+      service.commitNewRowChanges();
+
+      // Verify persistence was called
+      expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
+        groupsToSave: [{ id: 'group-id-1', drawingId: 'drawing-id-1' }],
+        groupIdsToDelete: [],
+      });
+
+      // To verify this.annotationGroups = [], we check if a subsequent commit 
+      // DOES NOT call persistGroups again (or calls it with empty array if logic allowed)
+      // because the internal array was cleared.
+      jest.clearAllMocks();
+      service.commitNewRowChanges();
+      expect(annotationsApi.persistGroups).not.toHaveBeenCalled();
+    });
+
+    it('should save grid new row changes when committing new row changes', () => {
+      service.commitNewRowChanges();
+
+      expect(newRowGridInstance.saveEditData).toHaveBeenCalled();
+    });
+
     it('should discard pending annotation groups when committing new row changes', () => {
       const annotationsApi = TestBed.inject(AnnotationsApi);
       service.linkAnnotationToField('count', QuantityAnnotationType.count);
@@ -508,7 +539,6 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
       expect(newRowGridInstance.saveEditData).toHaveBeenCalled();
     });
   });
-
   describe('cancelNewRowChanges', () => {
     it('should cancel annotation linking when cancelling new row changes', () => {
       const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
