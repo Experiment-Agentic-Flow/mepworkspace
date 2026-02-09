@@ -1,5 +1,12 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .bid-breakdowns-container {
-  padding: $spacing-03;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  #bidBreakdownsGrid {
+    width: 100%;
+    overflow: auto;
+  }
 }
