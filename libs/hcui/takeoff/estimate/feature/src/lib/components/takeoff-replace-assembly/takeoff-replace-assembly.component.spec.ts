@@ -1487,6 +1487,18 @@ describe('TakeoffReplaceAssemblyComponent', () => {
         expect(newComponent.selectedReplacementAssembly()).toBeNull();
         expect(newComponent.canReplaceAssembly()).toBe(false);
       }));
+
+      it('should return false when selectedLineItem$ emits empty string', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+
+        selectedLineItemSubject.next('' as any);
+        flush();
+
+        expect(component.canReplaceAssembly()).toBe(false);
+      }));
     });
 
     describe('selectedReplacementAssembly update via facade', () => {
