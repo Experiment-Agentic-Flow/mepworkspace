@@ -707,7 +707,16 @@ export class ConnectFileProcessor {
     ifcClassNamesMapFromSelectedTypes = getIfcClassNamesMapByItemTypes(applicableItemTypes);
 
     for (const item of items) {
-      const itemIfcClassName = item.ifcClassName.toLocaleLowerCase();
+      let itemIfcClassName = item.ifcClassName?.toLocaleLowerCase();
+
+      if (!itemIfcClassName) {
+        const commonType = item['Common Type,Reference Object'];
+        const fileFormat = item['File Format,Reference Object'];
+
+        if (!!commonType && !!fileFormat) {
+          itemIfcClassName = `${fileFormat}${commonType}`.toLocaleLowerCase();
+        }
+      }
 
       const itemTypes = (
         ifcClassNamesMapFromSelectedTypes.has(itemIfcClassName)
