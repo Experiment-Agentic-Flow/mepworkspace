@@ -6,7 +6,7 @@
 @import '../../../../trimbleThemes/libraries/devextreme-overrides/dx-dialog-overrides.scss';
 @import '../../../../trimbleThemes/libraries/devextreme-overrides/dx-list-overrides.scss';
 
-@import '../styles/variables.scss';
+@import './variables.scss';
 
 .fabui-side-panel-resizable {
   .dx-resizable-handle-left {
@@ -14,39 +14,27 @@
     background: transparent;
 
     &:hover, &:active {
-      background: $trimble_blue_mid !important;
+      background: $trimble_blue_mid;
     }
   }
 
   .dx-datagrid {
-    background-color: $white !important;
-
-    tr.dx-row.dx-header-row td div.dx-datagrid-text-content {
-      background-color: $white !important;
-    }
-
     .dx-column-indicators {
-      height: 100% !important;
-      display: flex !important;
-      align-items: center !important;
+      height: 100%;
+      display: flex;
+      align-items: center;
       padding-right: 0.25rem;
-      color: $trimble_blue_mid !important;
+      color: $trimble_blue_mid;
     }
-
-    .dx-datagrid-headers td {
-        font-size: $font-size-small;
-        height: 20px;
-        background-color: $white !important;
-      }
 
     .dx-datagrid-rowsview {
       .dx-row {
         height: 20px;
-        background-color: transparent !important;
-        border-bottom: 1px solid $gray_1 !important;
+        background-color: transparent;
+        border-bottom: 1px solid $gray_1;
         &:hover
         {
-          background-color: $gray_half !important;
+          background-color: $gray_half;
         }
 
         td {
@@ -56,15 +44,15 @@
       }
 
       .dx-row-alt {
-          background-color: $gray_light !important;
+          background-color: $gray_light;
         }
     }
 
     .dx-datagrid-total-footer {
-      background-color: $white !important;
+      background-color: $white;
 
       td {
-        padding: 10px 12px !important;
+        padding: 10px 12px;
         font-size: $font-size-small;
         font-weight: 600;
       }
