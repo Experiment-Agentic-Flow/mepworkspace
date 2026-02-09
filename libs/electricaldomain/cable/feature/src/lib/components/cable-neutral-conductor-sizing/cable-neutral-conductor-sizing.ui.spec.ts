@@ -184,7 +184,6 @@ describe('CableNeutralConductorSizingUi', () => {
     expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('NeutralConductorSizeSelected', {
       projectId: 'proj1',
       cableId: 'cable1',
-      method: 'Manual',
       newSize: '70 mm²',
       oldSize: '50 mm²'
     });
