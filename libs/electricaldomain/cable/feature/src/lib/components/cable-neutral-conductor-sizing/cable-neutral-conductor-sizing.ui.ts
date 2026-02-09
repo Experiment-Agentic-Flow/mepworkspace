@@ -66,7 +66,6 @@ export class CableNeutralConductorSizingUi {
         this.aptrinsicService.aptrinsicTrack(EVENT_NEUTRAL_CONDUCTOR_SIZE_SELECTED, {
           projectId: this.projectId,
           cableId: this.cableId,
-          method: 'Manual',
           newSize: userSelectedOption.displayValue,
           oldSize: currentStateOption.displayValue
         });
