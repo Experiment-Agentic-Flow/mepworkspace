@@ -3,7 +3,8 @@
 :host {
   display: block;
   height: 100%;
-  max-width: 60%;
+  width: 100%;
+  max-width: 800px;
 }
 
 .wbs-tabs-container {
@@ -29,7 +30,7 @@
   .tab-content {
     flex: 1;
     min-height: 0;
-    overflow: hidden;
+    overflow: auto;
     padding: 0 0 8px;
   }
 
