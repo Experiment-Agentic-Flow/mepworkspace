@@ -1,3 +1,5 @@
 <div class="bid-breakdowns-container hasBreadcrumbs">
-  <mep-bid-breakdown-grid id="bidBreakdownsGrid" [data]="bidBreakdownData"></mep-bid-breakdown-grid>
+  @if (bidBreakdownData$ | async; as bidBreakdownData) {
+    <mep-bid-breakdown-grid id="bidBreakdownsGrid" [data]="bidBreakdownData"></mep-bid-breakdown-grid>
+  }
 </div>

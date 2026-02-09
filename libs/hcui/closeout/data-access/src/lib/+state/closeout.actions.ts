@@ -3,6 +3,7 @@ import { LaborSection } from './closeout.reducer';
 
 import {
   AllLaborPayloadModel,
+  BidBreakdownItem,
   Breakdown,
   BreakdownPayloadModel,
   BreakdownsPayload,
@@ -70,6 +71,9 @@ export enum CloseoutActionTypes {
   LoadBreakdown = '[Closeout] Load Breakdown',
   BreakdownLoaded = '[Closeout] Breakdown Loaded',
   BreakdownLoadError = '[Closeout] Breakdown Load Error',
+  LoadBidBreakdowns = '[Closeout] Load Bid Breakdowns',
+  BidBreakdownsLoaded = '[Closeout] Bid Breakdowns Loaded',
+  BidBreakdownsLoadError = '[Closeout] Bid Breakdowns Load Error',
   CreateBreakdownPayloadModel = '[Closeout] Save Breakdown',
   CreateBreakdownPayloadModelSaved = '[Closeout] Breakdown Saved',
   CreateBreakdownPayloadModelSaveError = '[Closeout] Breakdown Save Error',
@@ -392,6 +396,22 @@ export class BreakdownLoadError implements Action {
   readonly type = CloseoutActionTypes.BreakdownLoadError;
   constructor(public payload: any) {}
 }
+
+//BEGIN BID BREAKDOWNS
+export class LoadBidBreakdowns implements Action {
+  readonly type = CloseoutActionTypes.LoadBidBreakdowns;
+}
+
+export class BidBreakdownsLoaded implements Action {
+  readonly type = CloseoutActionTypes.BidBreakdownsLoaded;
+  constructor(public payload: BidBreakdownItem[]) {}
+}
+
+export class BidBreakdownsLoadError implements Action {
+  readonly type = CloseoutActionTypes.BidBreakdownsLoadError;
+  constructor(public payload: any) {}
+}
+//END BID BREAKDOWNS
 
 export class CreateBreakdownPayloadModel implements Action {
   readonly type = CloseoutActionTypes.CreateBreakdownPayloadModel;
