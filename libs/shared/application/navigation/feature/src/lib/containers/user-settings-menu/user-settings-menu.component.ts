@@ -1,11 +1,11 @@
-import { Component, HostListener, Inject, inject, Input, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, Inject, inject, Input, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { custom } from 'devextreme/ui/dialog';
-import { Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
 import { FeatureFlags } from '../../flags';
 
@@ -15,8 +15,8 @@ import { FeatureFlags } from '../../flags';
   styleUrls: ['./user-settings-menu.component.scss'],
   standalone: false,
 })
-export class UserSettingsMenuComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject<void>();
+export class UserSettingsMenuComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
 
   readonly showNewProfilePanel = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_ProfilePanelUpdate);
@@ -63,16 +63,16 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.navigationFacade.isGainsightBotPopoverVisible$
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isGainsightBotPopoverVisible) => (this.isGainsightPopoverVisible = isGainsightBotPopoverVisible));
 
     this.navigationFacade.isUserSettingsPopoverVisible$
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((isUserSettingsPopoverVisible) => (this.isUserSettingsPopoverVisible = isUserSettingsPopoverVisible));
     if (this.navSettingsIconsVisible) {
       this.stateService
         .getNavSettingsIcons()
-        .pipe(takeUntil(this.unsubscribe$))
+        .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((navSettingsIcons) => {
           this.navSettingsIcons = navSettingsIcons;
         });
@@ -158,9 +158,5 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
 
   closeTrimbleAssistantPopUp() {
     this.isTrimbleAssistantPopUpVisible = false;
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }
