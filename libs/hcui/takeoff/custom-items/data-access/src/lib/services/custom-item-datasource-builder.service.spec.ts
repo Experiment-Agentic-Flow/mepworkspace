@@ -84,7 +84,7 @@ describe('CustomItemDataSourceBuilderService', () => {
     expect(() => customItemDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
   });
 
-  it('should append estimateId on options data before making update request', () => {
+  it('should append estimateId and itemId to request data before making update request', () => {
     const stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('123');
 
