@@ -31,7 +31,6 @@ export class CableEuroClassUi {
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
   private readonly projectId: string;
   private readonly cableId: string;
-  private lastOptionKey: string | null = null;
   private euroClassOptionMap: Map<number, SelectionOption<EuroClass>> = new Map();
 
   constructor(private cableFacade: CableFacade) {
@@ -80,7 +79,6 @@ export class CableEuroClassUi {
        this.cableFacade.euroClassChanged(varEuroClass, true);
        this.currentStateEuroClassSignal.set(event.value);
     }
-    this.cableFacade.euroClassChanged(varEuroClass, true);
   }
 
   onUpdateSmokeProduction(event: MatSelectChange, euroClass: CableEuroClassification): void {
@@ -105,15 +103,10 @@ export class CableEuroClassUi {
   }
 
   updateCableTypeOptionMap(opts: CableEuroClassificationOptions ) : void {
-    const key = JSON.stringify(opts.euroClass.availableOptions.map(option => option.value));
-    console.log("Generated key for euro class options:", key);
-    if (this.lastOptionKey !== key) {
-      this.euroClassOptionMap.clear();
+    if (this.euroClassOptionMap.size === 0) {
       for (const option of opts.euroClass.availableOptions) {
         this.euroClassOptionMap.set(option.value, option);
       }
-      console.log("Updated euroClassOptionMap:", this.euroClassOptionMap);
-      this.lastOptionKey = key;
     }
   }
 }

@@ -29,9 +29,8 @@ export class CableSizeRatingUi {
   }
 
   onUpdateAuto(isAuto: boolean): void {
-    console.log('Cable Size Auto Toggled:', isAuto);
-    this.aptrinsicService.aptrinsicTrack(EVENT_CABLE_SIZE_AND_RATING_TOGGLED, { isAuto: isAuto });
     this.cableFacade.updateSizeIsAuto(!isAuto);
+    this.aptrinsicService.aptrinsicTrack(EVENT_CABLE_SIZE_AND_RATING_TOGGLED, { isAuto: isAuto });
   }
 
   onUpdateSizeId(event: MatSelectChange) {
