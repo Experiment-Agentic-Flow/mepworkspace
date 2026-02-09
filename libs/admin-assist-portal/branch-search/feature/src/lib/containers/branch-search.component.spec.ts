@@ -33,7 +33,7 @@ describe('BranchSearchComponent', () => {
       isSearchDistributorBranchesFailure$: failureSubject.asObservable()
     } as Partial<StateService>;
 
-    const routerStub = {
+    routerStub = {
       currentNavigation: signal({
         previousNavigation: {
           finalUrl: '/previous-url',
