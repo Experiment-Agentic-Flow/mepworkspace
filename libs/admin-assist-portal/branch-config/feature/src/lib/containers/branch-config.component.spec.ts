@@ -3,10 +3,11 @@ import { BranchConfigComponent } from './branch-config.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { CompanyDetail, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { CompanyDetail, DistributorErpRegistration, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { ActivatedRoute } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
+import { PricingConfiguration } from 'apps/admin-assist-portal/src/app/models/erp-registration-service/responses/pricing-configuration.model';
 
 describe('BranchConfigComponent', () => {
   let failureSubject: Subject<any>;
@@ -16,6 +17,7 @@ describe('BranchConfigComponent', () => {
   let component: BranchConfigComponent;
   let fixture: ComponentFixture<BranchConfigComponent>;
   let companyDetailSubject: BehaviorSubject<CompanyDetail | null>;
+  let distributorErpRegistrationSubject: BehaviorSubject<DistributorErpRegistration | null>;
 
   let mockDetailCompany = {
     companyId: '1',
@@ -29,16 +31,35 @@ describe('BranchConfigComponent', () => {
     users: []
   } as CompanyDetail;
 
+  let mockDistributorErpRegistration = {
+    id: '1',
+    companyCode: 'COMP123',
+    distributorId: 'DIST123',
+    pricingConfiguration: {
+      priceListId: 'PL1',
+      currencyCode: 'USD',
+      distributorUrl: 'http://distributor.url',
+      erpSystem: 'ERP1',
+      pricingEnabled: true,
+      pricingErpCode: 'PRC123',
+      pricingSource: 'Source1'
+    } as PricingConfiguration
+  } as DistributorErpRegistration;
+
   beforeEach(() => {
     failureSubject = new Subject();
     companyDetailSubject = new BehaviorSubject<CompanyDetail | null>(null);
+    distributorErpRegistrationSubject = new BehaviorSubject<DistributorErpRegistration | null>(null);
     stateServiceStub = {
       showSpinner: jest.fn(),
       hideSpinner: jest.fn(),
       getCompanyDetail: jest.fn(),
       showToastMessage: jest.fn(),
+      getDistributorErpRegistration: jest.fn(),
       companyDetail$: companyDetailSubject.asObservable(),
-      isLoadCompanyDetailFailure$: failureSubject.asObservable()
+      distributorErpRegistration$: distributorErpRegistrationSubject.asObservable(),
+      isLoadCompanyDetailFailure$: failureSubject.asObservable(),
+      isLoadDistributorErpRegistrationFailure$: failureSubject.asObservable()
     } as Partial<StateService>;
 
     activatedRouteStub = {
@@ -116,7 +137,9 @@ describe('BranchConfigComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
+    companyDetailSubject.next({} as CompanyDetail);
     companyDetailSubject.next(mockDetailCompany);
+    distributorErpRegistrationSubject.next(mockDistributorErpRegistration);
 
     expect(component.isLoading).toBe(false);  
     expect(component.companyDetail).not.toBeNull();
@@ -141,6 +164,25 @@ describe('BranchConfigComponent', () => {
     expect(component.isLoading).toBeFalsy();
     expect(hideSpinnerSpy).toHaveBeenCalled();
     expect(showToastMessageSpy).toHaveBeenCalledWith(new ToastMessageConfig('Failed to return company data', 'error'));
+  });
+
+  it('should handle load distributor erp registration failure', () => {
+    let stateService = TestBed.inject(StateService);
+    const hideSpinnerSpy = jest.spyOn(stateService, 'hideSpinner');
+    const showToastMessageSpy = jest.spyOn(stateService, 'showToastMessage');
+
+    component.isLoading = true;
+
+    fixture = TestBed.createComponent(BranchConfigComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    failureSubject.next(null);
+    distributorErpRegistrationSubject.next(mockDistributorErpRegistration);
+
+    expect(component.isLoading).toBeFalsy();
+    expect(hideSpinnerSpy).toHaveBeenCalled();
+    expect(showToastMessageSpy).toHaveBeenCalledWith(new ToastMessageConfig('Failed to return ERP Registration data', 'error'));
   });
 
   describe('CalculatePricingSource Method', () => {
