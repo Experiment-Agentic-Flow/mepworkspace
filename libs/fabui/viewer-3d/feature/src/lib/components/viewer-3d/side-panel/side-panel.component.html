@@ -48,7 +48,7 @@
               {{ "viewer3D.retry" | transloco }}
             </modus-wc-button>
           </div>
-        } @else if( !loading && error == null) {
+        } @else if( !loading && !error) {
           <!-- Data Grid -->
           <div class="grid-wrapper">
             <dx-data-grid
@@ -164,15 +164,15 @@
       </dxi-column>
 
 
-      <div *dxTemplate="let cell of 'lengthTemplate'" class="transparent-cell-wrapper">
+      <div *dxTemplate="let cell of 'lengthTemplate'" class="transparent-background">
         {{formatLength(cell.data.length) }}
       </div>
 
-      <div *dxTemplate="let cell of 'weightTemplate'" class="transparent-cell-wrapper">
+      <div *dxTemplate="let cell of 'weightTemplate'" class="transparent-background">
         {{ formatWeight(cell.data.weight) }}
       </div>
 
-      <div *dxTemplate="let cell of 'totalWeightTemplate'" class="transparent-cell-wrapper">
+      <div *dxTemplate="let cell of 'totalWeightTemplate'" class="transparent-background">
         {{ formatWeight(cell.data.totalWeight) }}
       </div>
             </dx-data-grid>

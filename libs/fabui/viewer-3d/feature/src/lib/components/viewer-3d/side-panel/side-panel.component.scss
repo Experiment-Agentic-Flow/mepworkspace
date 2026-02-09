@@ -10,7 +10,7 @@
   // Resizable wrapper
   .resizable-wrapper {
     position: fixed;
-    height: calc(100vh - 60px) !important;
+    height: calc(100vh - 60px);
     transform: translateX(0) !important;
     inset: auto 0 auto auto !important;
 
@@ -33,15 +33,15 @@
     border-radius: 4px 0 0 4px;
     padding: 8px;
     cursor: pointer;
-    color: $col_neutral_gray_10 !important;
-    background: $col_neutral_white !important;
+    color: $col_neutral_gray_10;
+    background: $col_neutral_white;
     box-shadow: -2px 0 4px rgba(0, 0, 0, 0.1);
     z-index: 1001;
     transition: background-color 0.2s;
 
     &:hover, &.active {
-      background: $col_blue_pale !important;
-      color: $col_blue_light !important;
+      background: $col_blue_pale;
+      color: $col_blue_light;
     }
 
     i {
@@ -53,11 +53,11 @@
   .bom-panel {
     width: 100%;
     height: 100%;
-    background: $col_neutral_white !important;
+    background: $col_neutral_white;
     box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
     display: flex;
     flex-direction: column;
-    right: 0 !important;
+    right: 0;
     position: relative;
 
     .side-panel-header {
@@ -66,7 +66,7 @@
       align-items: center;
       padding: 16px 20px;
       border-bottom: 1px solid $col_neutral_gray_5;
-      background: $col_neutral_white !important;
+      background: $col_neutral_white;
       flex-shrink: 0;
       z-index: 10;
       position: sticky;
@@ -79,7 +79,7 @@
         margin: 0;
         font-size: 18px;
         font-weight: 600;
-        color: $col_neutral_gray_10 !important;
+        color: $col_neutral_gray_10;
         overflow: hidden;
         text-overflow: ellipsis;
       }
@@ -95,7 +95,7 @@
         border: none;
         padding: 8px;
         cursor: pointer;
-        color: $col_neutral_gray_10 !important;
+        color: $col_neutral_gray_10;
         border-radius: 4px;
         transition: background-color 0.2s;
         flex-shrink: 0;
@@ -131,7 +131,7 @@
         gap: 16px;
 
         p {
-          color: $col_neutral_gray_10 !important;
+          color: $col_neutral_gray_10;
           font-size: 14px;
         }
       }
@@ -152,7 +152,7 @@
         }
 
         p {
-          color: $col_neutral_gray_10 !important;
+          color: $col_neutral_gray_10 ;
           font-size: 14px;
           text-align: center;
         }
@@ -168,7 +168,7 @@
         min-height: 0;
         overflow: hidden;
 
-        .transparent-cell-wrapper {
+        .transparent-background {
           background-color: transparent !important;
           font-size: 12px;
         }
