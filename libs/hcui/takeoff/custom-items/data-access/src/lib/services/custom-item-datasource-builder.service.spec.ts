@@ -92,7 +92,6 @@ describe('CustomItemDataSourceBuilderService', () => {
       id: [123, 456],
       itemName: 'widget',
       itemId: 'item-123',
-      sizeString: '2x3'
     };
 
     const getStore = (options: any) => {
@@ -130,7 +129,6 @@ describe('CustomItemDataSourceBuilderService', () => {
 
     expect(beforeSendOptions.data.estimateId).toEqual('123');
     expect(beforeSendOptions.data.itemId).toEqual('item-123');
-    expect(beforeSendOptions.data.sizeString).toEqual('2x3');
   });
 
   it('should append token on header before making request', () => {

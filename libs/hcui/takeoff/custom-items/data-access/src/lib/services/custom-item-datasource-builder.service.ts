@@ -117,7 +117,6 @@ export class CustomItemDataSourceBuilderService {
     if (updateItem) {
       options.data.key = JSON.stringify([]);
       options.data.itemId = updateItem.itemId;
-      options.data.sizeString = updateItem.sizeString;
     }
   }
 }
