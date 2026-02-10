@@ -126,6 +126,7 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
   dbFacadeStub.diversity$ = of(diversity);
   dbFacadeStub.diversityOptions$ = of(diversityOptions);
   dbFacadeStub.isInputEnabledSignal = signal<boolean>(true);
+  dbFacadeStub.diversityOptionsSignal = signal(diversityOptions);
   
   let supplySecondaryV1Actual: number | null;
   let voltageDropReserveInPercent: number;

@@ -126,6 +126,7 @@ describe('DistributionboardLoadingMethodComponent', () => {
   dbFacadeStub.diversity$ = of(diversity);
   dbFacadeStub.diversityOptions$ = of(diversityOptions);
   dbFacadeStub.isInputEnabledSignal = signal<boolean>(true);
+  dbFacadeStub.diversityOptionsSignal = signal(diversityOptions);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
