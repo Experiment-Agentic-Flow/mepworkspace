@@ -96,20 +96,43 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('takeoffItemDelete', () => {
-    it('should delete Item', () => {
+  describe('deleteTakeoffEntry', () => {
+    it('should dispatch deleteTakeoffEntry action with itemToDelete and parentToUpdate', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      const id = '1';
+      const itemToDelete = {
+        id: 'item-1',
+        estimateId: 'est1',
+        origin: OriginType.manual,
+      } as ConnectFileItem;
       const parentToUpdate = {
         id: 'parent-1',
         estimateId: 'est1',
       } as ConnectFileItem;
-      subject.deleteQuantityTakeoffItem(id, parentToUpdate);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({ id, parentToUpdate }));
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.deleteTakeoffEntry(itemToDelete, parentToUpdate);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.deleteTakeoffEntry({ itemToDelete, parentToUpdate })
+      );
+    });
+
+    it('should dispatch deleteTakeoffEntry action with itemToDelete and no parent', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const itemToDelete = {
+        id: 'item-1',
+        estimateId: 'est1',
+        origin: OriginType.model3D,
+      } as ConnectFileItem;
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.deleteTakeoffEntry(itemToDelete);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.deleteTakeoffEntry({ itemToDelete, parentToUpdate: undefined })
+      );
     });
   });
 
@@ -450,17 +473,30 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('deleteManualTakeoff', () => {
-    it('should dispatch deleteManualTakeoff action', () => {
+  describe('createDeleteTakeoffEntrySignalRConnection', () => {
+    it('should dispatch createDeleteTakeoffEntrySignalRConnection action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      const manualTakeoffId = 'manual-takeoff-123';
-      subject.deleteManualTakeoff(manualTakeoffId);
+      subject.createDeleteTakeoffEntrySignalRConnection();
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.deleteManualTakeoff({ id: manualTakeoffId })
+        QuantityTakeoffManagerAction.createDeleteTakeoffEntrySignalRConnection()
+      );
+    });
+  });
+
+  describe('disconnectDeleteTakeoffEntrySignalR', () => {
+    it('should dispatch disconnectDeleteTakeoffEntrySignalR action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.disconnectDeleteTakeoffEntrySignalR();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.disconnectDeleteTakeoffEntrySignalR()
       );
     });
   });

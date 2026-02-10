@@ -28,7 +28,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationDetailsToolbarButton = By.CssSelector("[data-test-id='annotationDetails']");
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
     private By _byAnnotationPropertiesColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
-    private By _byAnnotationStateBadge = By.XPath("//span[contains(@class, 'annotation-badge')]");
+    //private By _byAnnotationStateBadge = By.XPath("//span[contains(@class, 'annotation-badge')]");
+    private By _byAnnotationStateBadge = By.CssSelector(".annotation-type .annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.ClassName("annotation-detail-value");
     private By _byCanvasCreateJobStyleDialog = By.Id("create-style-title-popup-id");
@@ -79,7 +80,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
     private By _byTotalLength = By.CssSelector("#annotation-content .annotation-detail-value");
-    private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
+    private By _byTotalManualCount = By.XPath("//label[contains(text(), 'Total Count')]/following-sibling::span");
     private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _byTransparency = By.CssSelector("[data-test-id='annotationStyleTransparencyValue']");
     private By _byTransparencySlider = By.CssSelector("[formcontrolname=\"transparency\"]");

@@ -37,7 +37,6 @@ import { AdminAssistPortalStateService } from "./module-services/admin-assist-po
 import { AdminAssistPortalTransitionFeatureModule, TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
 import { AdminAssistPortalBranchConfigFeatureModule, BranchConfigStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-config/feature";
 import { AdminAssistPortalConstants } from "../settings/admin-assist-portal-constants";
-import { AdminAssistPortalDeveloperBranchConfigFeatureModule } from "@hcworkspace/admin-assist-portal/developer-branch-config/feature";
 import { AdminAssistPortalSharedFeatureModule } from "@hcworkspace/admin-assist-portal/shared/feature";
 import { erpRegistrationReducer } from "./+state/erp-registration/erp-registration.reducer";
 import { ErpRegistrationEffects } from "./+state/erp-registration/erp-registration.effects";
@@ -117,8 +116,7 @@ import { ErpRegistrationEffects } from "./+state/erp-registration/erp-registrati
     AdminAssistPortalLoginFeatureModule,
     AdminAssistPortalHomeFeatureModule,
     AdminAssistPortalBranchSearchFeatureModule,
-    AdminAssistPortalBranchConfigFeatureModule,
-    AdminAssistPortalDeveloperBranchConfigFeatureModule
+    AdminAssistPortalBranchConfigFeatureModule
   ],
   bootstrap: [AppComponent],
 })
