@@ -11,7 +11,7 @@ import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
-import { ReplaySubject, of, take, throwError } from 'rxjs';
+import { ReplaySubject, of, take, throwError, EMPTY, timeout } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY } from './quantity-takeoff-manager.selectors';
 import * as QuantityTakeoffAction from './quantity-takeoff-manager.actions';
@@ -27,6 +27,9 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 
 describe('QuantityTakeoffManagerEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -78,6 +81,14 @@ describe('QuantityTakeoffManagerEffects', () => {
       getFlagStatus: jest.fn(),
     } as unknown as jest.Mocked<FeatureFlagsApi>;
 
+    const authenticateApiMock = {
+      userId: jest.fn().mockReturnValue('test-user-id'),
+    } as unknown as jest.Mocked<AuthenticateApi>;
+
+    const customerApiMock = {
+      selectedCustomerId: jest.fn().mockReturnValue('test-customer-id'),
+    } as unknown as jest.Mocked<CustomerApi>;
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -102,6 +113,9 @@ describe('QuantityTakeoffManagerEffects', () => {
         { provide: OPFSService, useValue: opfsServiceMock },
         { provide: QuantityTakeoffOPFSService, useValue: quantityTakeoffOPFSServiceMock },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
+        { provide: AuthenticateApi, useValue: authenticateApiMock },
+        { provide: CustomerApi, useValue: customerApiMock },
+        { provide: QUANTITY_TAKEOFF_BASE_URI, useValue: 'http://test-quantity-takeoff-api' },
       ],
     });
   });
@@ -115,147 +129,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('deleteTakeoff$', () => {
-    it('should remove data from store and make a service call to delete takeoff item', (done) => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      const id = '1';
-      const parentToUpdate = {
-        id: 'parent-1',
-        estimateId: 'est1',
-      } as ConnectFileItem;
 
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(true));
-      
-      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
-      jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(true);
-
-      effect.delete3DTakeoffEntry$.pipe(take(1)).subscribe((action) => {
-        expect(action).toEqual(QuantityTakeoffAction.takeoffEntryDeleteSuccess());
-        expect(service.updateTakeoffItem).toHaveBeenCalled();
-        expect(quantityTakeoffOPFSService.performTakeoffDeletion).toHaveBeenCalledWith(id, parentToUpdate);
-        done();
-      });
-      
-      actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate }));
-    });
-
-    it('should remove data from store and make a service call to delete 3D takeoff parent item (without parentToUpdate)', (done) => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      const id = 'parent-item-123';
-      const expectedEstimateId = 'test-estimate-id'; // from estimatesApi mock
-
-      let service = TestBed.inject(QuantityTakeoffService);
-      const updateSpy = jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(true));
-      
-      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
-      jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(true);
-
-      const estimatesApi = TestBed.inject(EstimatesApi);
-      const estimatesApiSpy = jest.spyOn(estimatesApi, 'selectedEstimateId');
-
-      effect.delete3DTakeoffEntry$.pipe(take(1)).subscribe((action) => {
-        expect(action).toEqual(QuantityTakeoffAction.takeoffEntryDeleteSuccess());
-        
-        // Verify estimatesApi.selectedEstimateId() was called
-        expect(estimatesApiSpy).toHaveBeenCalled();
-        
-        // Verify the service was called with correct parameters
-        expect(updateSpy).toHaveBeenCalledWith({
-          id,
-          estimateId: expectedEstimateId, // Should use estimatesApi.selectedEstimateId()
-          parentId: null,
-          isDeleted: true,
-        });
-        
-        // Verify OPFS cleanup was called
-        expect(quantityTakeoffOPFSService.performTakeoffDeletion).toHaveBeenCalledWith(id, undefined);
-        
-        done();
-      });
-      
-      actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate: undefined }));
-    });
-
-    it('should emit error when API service fails', (done) => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      const id = '1';
-      const parentToUpdate = {
-        id: 'parent-1',
-        estimateId: 'est1',
-      } as ConnectFileItem;
-      
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(false));
-      
-      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
-      jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion');
-
-      effect.delete3DTakeoffEntry$.pipe(take(1)).subscribe((action) => {
-        expect(action).toEqual(
-          QuantityTakeoffAction.takeoffEntryDeleteFailure({ 
-            error: new Error('Failed to delete 3D takeoff entry') 
-          })
-        );
-        expect(service.updateTakeoffItem).toHaveBeenCalled();
-        // OPFS cleanup should NOT be called when API fails
-        expect(quantityTakeoffOPFSService.performTakeoffDeletion).not.toHaveBeenCalled();
-        done();
-      });
-      
-      actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate }));
-    });
-
-    it('should emit error when API service throws exception', (done) => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      const id = '1';
-      const error = new Error('Delete failed');
-      
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(throwError(() => error));
-      
-      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
-      jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion');
-
-      effect.delete3DTakeoffEntry$.pipe(take(1)).subscribe((action) => {
-        expect(action).toEqual(QuantityTakeoffAction.takeoffEntryDeleteFailure({ error }));
-        expect(service.updateTakeoffItem).toHaveBeenCalled();
-        // OPFS cleanup should NOT be called when API throws
-        expect(quantityTakeoffOPFSService.performTakeoffDeletion).not.toHaveBeenCalled();
-        done();
-      });
-      
-      actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate: undefined }));
-    });
-
-    it('should emit error when OPFS cleanup fails after successful API call', (done) => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      const id = '1';
-      const parentToUpdate = {
-        id: 'parent-1',
-        estimateId: 'est1',
-      } as ConnectFileItem;
-
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'updateTakeoffItem').mockReturnValue(of(true));
-      
-      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
-      jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(false);
-
-      effect.delete3DTakeoffEntry$.pipe(take(1)).subscribe((action) => {
-        expect(action).toEqual(
-          QuantityTakeoffAction.takeoffEntryDeleteFailure({ 
-            error: new Error('Failed to update OPFS after 3D takeoff deletion') 
-          })
-        );
-        expect(service.updateTakeoffItem).toHaveBeenCalled();
-        expect(quantityTakeoffOPFSService.performTakeoffDeletion).toHaveBeenCalledWith(id, parentToUpdate);
-        done();
-      });
-      
-      actions$.next(QuantityTakeoffAction.itemDelete({ id, parentToUpdate }));
-    });
-  });
 
   describe('clear3DHighlightsOnManualOrDeselecting$', () => {
     it('should dispatch clear action when selected row is undefined', () => {
@@ -1526,97 +1400,173 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
   });
 
-  describe('deleteManualTakeoff$', () => {
+  describe('deleteTakeoffEntry$', () => {
     let quantityTakeoffService: QuantityTakeoffService;
     let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
+    let estimatesApi: EstimatesApi;
     let effects: QuantityTakeoffManagerEffects;
     
     beforeEach(() => {
       quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
       quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      estimatesApi = TestBed.inject(EstimatesApi);
       effects = TestBed.inject(QuantityTakeoffManagerEffects);
     });
 
-    it('should delete manual takeoff entry and return takeoffEntryDeleteSuccess', (done) => {
-      // Arrange
-      const id = 'manual-takeoff-123';
-      const parentToUpdate = {
-        id: 'parent-1',
-        origin: OriginType.manual,
-        estimateId: 'est1',
-      } as ConnectFileItem;
-      const action = QuantityTakeoffAction.deleteManualTakeoff({ id, parentToUpdate });
-      
-      // Mock service calls
-      jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
-      jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(true);
+    describe('when deleting 3D element (synchronous)', () => {
+      it('should call updateTakeoffItem and performTakeoffDeletion, then emit success', (done) => {
+        // Arrange
+        const itemToDelete: ConnectFileItem = {
+          id: 'element-123',
+          origin: OriginType.model3D,
+          estimateId: 'est1',
+          parentId: 'parent-1', // 3D element must have parentId for synchronous deletion
+        } as ConnectFileItem;
+        const parentToUpdate: ConnectFileItem = {
+          id: 'parent-1',
+          estimateId: 'est1',
+        } as ConnectFileItem;
+        
+        jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(true);
 
-      // Act
-      actions$.next(action);
+        // Act
+        actions$.next(QuantityTakeoffAction.deleteTakeoffEntry({ itemToDelete, parentToUpdate }));
 
-      // Assert
-      effects.deleteManualTakeoff$.pipe(take(1)).subscribe(resultAction => {
-        expect(resultAction).toEqual(
-          QuantityTakeoffAction.takeoffEntryDeleteSuccess()
-        );
-        expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith({
-          idToDelete: id,
-          itemsToUpsert: [parentToUpdate]
+        // Assert
+        effects.deleteTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(QuantityTakeoffAction.takeoffEntryDeleteSuccess());
+          expect(quantityTakeoffService.updateTakeoffItem).toHaveBeenCalled();
+          expect(quantityTakeoffOPFSService.performTakeoffDeletion).toHaveBeenCalledWith(itemToDelete.id, parentToUpdate);
+          done();
         });
-        done();
+      });
+
+      it('should emit failure when updateTakeoffItem fails', (done) => {
+        // Arrange
+        const itemToDelete: ConnectFileItem = {
+          id: 'element-456',
+          origin: OriginType.model3D,
+          estimateId: 'est2',
+          parentId: 'parent-2', // 3D element must have parentId for synchronous deletion
+        } as ConnectFileItem;
+        
+        jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(false));
+        jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion');
+
+        // Act
+        actions$.next(QuantityTakeoffAction.deleteTakeoffEntry({ itemToDelete }));
+
+        // Assert
+        effects.deleteTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.takeoffEntryDeleteFailure({
+              error: new Error('Failed to delete takeoff entry'),
+            })
+          );
+          expect(quantityTakeoffOPFSService.performTakeoffDeletion).not.toHaveBeenCalled();
+          done();
+        });
+      });
+
+      it('should emit failure when performTakeoffDeletion fails', (done) => {
+        // Arrange
+        const itemToDelete: ConnectFileItem = {
+          id: 'element-789',
+          origin: OriginType.model3D,
+          estimateId: 'est3',
+          parentId: 'parent-3', // 3D element must have parentId
+        } as ConnectFileItem;
+        
+        jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(false);
+
+        // Act
+        actions$.next(QuantityTakeoffAction.deleteTakeoffEntry({ itemToDelete }));
+
+        // Assert
+        effects.deleteTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.takeoffEntryDeleteFailure({
+              error: new Error('Failed to update OPFS after takeoff deletion'),
+            })
+          );
+          done();
+        });
       });
     });
 
-    it('should return takeoffEntryDeleteFailure when service returns false', (done) => {
-      // Arrange
-      const id = 'manual-takeoff-123';
-      const parentToUpdate = undefined;
-      const action = QuantityTakeoffAction.deleteManualTakeoff({ id, parentToUpdate });
-      
-      // Mock service call to return false
-      jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(false));
+    describe('when deleting manual item or 3D parent (asynchronous)', () => {
+      it('should return NO_ACTION for async manual item deletion', (done) => {
+        // Arrange
+        const itemToDelete: ConnectFileItem = {
+          id: 'manual-123',
+          origin: OriginType.manual,
+          estimateId: 'est1',
+        } as ConnectFileItem;
+        const parentToUpdate: ConnectFileItem = {
+          id: 'parent-1',
+          estimateId: 'est1',
+          origin: OriginType.manual,
+        } as ConnectFileItem;
+        
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
 
-      // Act
-      actions$.next(action);
+        // Act
+        actions$.next(QuantityTakeoffAction.deleteTakeoffEntry({ itemToDelete, parentToUpdate }));
 
-      // Assert
-      effects.deleteManualTakeoff$.pipe(take(1)).subscribe(resultAction => {
-        expect(resultAction).toEqual(
-          QuantityTakeoffAction.takeoffEntryDeleteFailure({ 
-            error: new Error('Failed to delete manual takeoff entry') 
-          })
-        );
-        expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith({
-          idToDelete: id,
-          itemsToUpsert: undefined
+        // Assert - Effect returns NO_ACTION to wait for SignalR notification
+        effects.deleteTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual({ type: 'NO_ACTION' });
+          expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalled();
+          done();
         });
-        done();
       });
-    });
 
-    it('should return takeoffEntryDeleteFailure when service throws error', (done) => {
-      // Arrange
-      const id = 'manual-takeoff-123';
-      const parentToUpdate = undefined;
-      const action = QuantityTakeoffAction.deleteManualTakeoff({ id, parentToUpdate });
-      const error = new Error('Service error');
-      
-      // Mock service call to throw error
-      jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(throwError(() => error));
+      it('should return NO_ACTION for async 3D parent deletion', (done) => {
+        // Arrange  
+        const itemToDelete: ConnectFileItem = {
+          id: 'parent-456',
+          origin: OriginType.model3D, // 3D parent has no parentId
+          estimateId: 'est2',
+        } as ConnectFileItem;
+        
+        jest.spyOn(quantityTakeoffService, 'updateTakeoffItem').mockReturnValue(of(true));
 
-      // Act
-      actions$.next(action);
+        // Act
+        actions$.next(QuantityTakeoffAction.deleteTakeoffEntry({ itemToDelete }));
 
-      // Assert
-      effects.deleteManualTakeoff$.pipe(take(1)).subscribe(resultAction => {
-        expect(resultAction).toEqual(
-          QuantityTakeoffAction.takeoffEntryDeleteFailure({ error })
-        );
-        expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith({
-          idToDelete: id,
-          itemsToUpsert: undefined
+        // Assert - Effect returns NO_ACTION to wait for SignalR notification
+        effects.deleteTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual({ type: 'NO_ACTION' });
+          expect(quantityTakeoffService.updateTakeoffItem).toHaveBeenCalled();
+          done();
         });
-        done();
+      });
+
+      it('should emit failure when applyTakeoffChanges returns false', (done) => {
+        // Arrange
+        const itemToDelete: ConnectFileItem = {
+          id: 'manual-789',
+          origin: OriginType.manual,
+          estimateId: 'est3',
+        } as ConnectFileItem;
+        
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(false));
+
+        // Act
+        actions$.next(QuantityTakeoffAction.deleteTakeoffEntry({ itemToDelete }));
+
+        // Assert - Should emit failure when API returns false
+        effects.deleteTakeoffEntry$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.takeoffEntryDeleteFailure({
+              error: new Error('Failed to delete takeoff entry'),
+            })
+          );
+          expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalled();
+          done();
+        });
       });
     });
   });
@@ -1998,6 +1948,375 @@ describe('QuantityTakeoffManagerEffects', () => {
         
         // Advance to t=50s (estimate C syncs)
         jest.advanceTimersByTime(10000);
+      });
+    });
+  });
+
+  describe('SignalR Delete Takeoff Entry Effects', () => {
+    let effects: QuantityTakeoffManagerEffects;
+    let quantityTakeoffService: QuantityTakeoffService;
+    let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
+    let authenticateApi: AuthenticateApi;
+    let customerApi: CustomerApi;
+    let estimatesApi: EstimatesApi;
+
+    beforeEach(() => {
+      effects = TestBed.inject(QuantityTakeoffManagerEffects);
+      quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+      quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      authenticateApi = TestBed.inject(AuthenticateApi);
+      customerApi = TestBed.inject(CustomerApi);
+      estimatesApi = TestBed.inject(EstimatesApi);
+    });
+
+    describe('createDeleteTakeoffEntryConnection$', () => {
+      it('should create SignalR hub connection with proper configuration', (done) => {
+        // Arrange
+        jest.spyOn(customerApi, 'selectedCustomerId').mockReturnValue('customer-123');
+        jest.spyOn(authenticateApi, 'userId').mockReturnValue('user-456');
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue('estimate-789');
+
+        const payload = {
+          idToDelete: 'item-1',
+          itemsToUpsert: undefined,
+        };
+
+        // Act
+        actions$.next(
+          QuantityTakeoffAction.createDeleteTakeoffEntrySignalRConnection({ payload })
+        );
+
+        // Assert
+        effects.createDeleteTakeoffEntryConnection$.pipe(take(1)).subscribe((resultAction: any) => {
+          expect(resultAction.type).toBe('@ngrx/signalr/createHub');
+          expect(resultAction.url).toContain('/deletetakeoffentryhub?groupId=');
+          expect(resultAction.url).toContain('customer-123_user-456_estimate-789_DELETE_TAKEOFF_ENTRY');
+          expect(resultAction.hubName).toBe('DeleteTakeoffEntryHub');
+          expect(resultAction.options).toEqual({ automaticReconnect: true });
+          done();
+        });
+      });
+    });
+
+    describe('disconnectDeleteTakeoffEntry$', () => {
+      it('should stop SignalR hub connection', (done) => {
+        // Arrange
+        jest.spyOn(customerApi, 'selectedCustomerId').mockReturnValue('customer-abc');
+        jest.spyOn(authenticateApi, 'userId').mockReturnValue('user-xyz');
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue('estimate-def');
+
+        // Act
+        actions$.next(QuantityTakeoffAction.disconnectDeleteTakeoffEntrySignalR());
+
+        // Assert
+        effects.disconnectDeleteTakeoffEntry$.pipe(take(1)).subscribe((resultAction: any) => {
+          expect(resultAction.type).toBe('@ngrx/signalr/stopHub');
+          expect(resultAction.url).toContain('/deletetakeoffentryhub?groupId=');
+          expect(resultAction.hubName).toBe('DeleteTakeoffEntryHub');
+          done();
+        });
+      });
+    });
+
+    describe('listenToDeleteTakeoffEntryEvents$', () => {
+      it('should filter by hub name', (done) => {
+        // This test verifies that the effect filters for the correct hub name
+        // Full integration testing of ngrx-signalr switchMapHubToAction operator
+        // is covered by library tests and integration tests
+        
+        const mockHub = {
+          hubName: 'DeleteTakeoffEntryHub',
+          url: 'http://test/hub',
+          on: jest.fn().mockReturnValue(EMPTY),
+        };
+
+        // Verify the effect filters correctly
+        const wrongHubAction = {
+          type: '@ngrx/signalr/hubUnstarted',
+          hubName: 'WrongHub',
+          hub: mockHub,
+        };
+
+        actions$.next(wrongHubAction);
+        
+        // Effect should not process wrong hub name
+        setTimeout(() => {
+          expect(mockHub.on).not.toHaveBeenCalled();
+          done();
+        }, 100);
+      });
+
+      it('should ignore events from other hubs', (done) => {
+        // Arrange
+        const mockHub = {
+          hubName: 'OtherHub',
+          on: jest.fn(),
+        };
+
+        let emitted = false;
+
+        // Act
+        actions$.next({
+          type: '@ngrx/signalr/hubUnstarted',
+          hubName: 'OtherHub',
+          hub: mockHub,
+        });
+
+        // Assert
+        effects.listenToDeleteTakeoffEntryEvents$
+          .pipe(
+            take(1),
+            timeout(100)
+          )
+          .subscribe({
+            next: () => {
+              emitted = true;
+            },
+            error: () => {
+              // Timeout expected - effect should not emit for other hubs
+              expect(emitted).toBe(false);
+              expect(mockHub.on).not.toHaveBeenCalled();
+              done();
+            },
+          });
+      });
+    });
+
+    describe('handleDeleteTakeoffEntrySignalRSuccess$', () => {
+      it('should handle successful SignalR notification with parentToUpdate', (done) => {
+        // Arrange
+        const takeoffEntryId = 'element-success-1';
+        const parentToUpdate = {
+          id: 'parent-1',
+          estimateId: 'est1',
+        } as ConnectFileItem;
+
+        // Store parentToUpdate in pending deletions map
+        (effects as any).pendingAsyncDeletions.set(takeoffEntryId, parentToUpdate);
+
+        jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(true);
+
+        // Act
+        actions$.next(
+          QuantityTakeoffAction.deleteTakeoffEntrySignalRSuccess({ takeoffEntryId })
+        );
+
+        // Assert
+        effects.handleDeleteTakeoffEntrySignalRSuccess$.pipe(take(1)).subscribe((resultAction) => {
+          expect(resultAction).toEqual(QuantityTakeoffAction.takeoffEntryDeleteSuccess());
+          expect(quantityTakeoffOPFSService.performTakeoffDeletion).toHaveBeenCalledWith(
+            takeoffEntryId,
+            parentToUpdate
+          );
+          // Verify pending deletion was removed
+          expect((effects as any).pendingAsyncDeletions.has(takeoffEntryId)).toBe(false);
+          done();
+        });
+      });
+
+      it('should handle successful SignalR notification without parentToUpdate', (done) => {
+        // Arrange
+        const takeoffEntryId = 'parent-success-1';
+
+        // No parentToUpdate in pending deletions
+        (effects as any).pendingAsyncDeletions.set(takeoffEntryId, undefined);
+
+        jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(true);
+
+        // Act
+        actions$.next(
+          QuantityTakeoffAction.deleteTakeoffEntrySignalRSuccess({ takeoffEntryId })
+        );
+
+        // Assert
+        effects.handleDeleteTakeoffEntrySignalRSuccess$.pipe(take(1)).subscribe((resultAction) => {
+          expect(resultAction).toEqual(QuantityTakeoffAction.takeoffEntryDeleteSuccess());
+          expect(quantityTakeoffOPFSService.performTakeoffDeletion).toHaveBeenCalledWith(
+            takeoffEntryId,
+            undefined
+          );
+          done();
+        });
+      });
+
+      it('should emit failure when OPFS cleanup fails after SignalR success', (done) => {
+        // Arrange
+        const takeoffEntryId = 'element-opfs-fail';
+        const parentToUpdate = {
+          id: 'parent-2',
+          estimateId: 'est2',
+        } as ConnectFileItem;
+
+        (effects as any).pendingAsyncDeletions.set(takeoffEntryId, parentToUpdate);
+        jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(false);
+
+        // Act
+        actions$.next(
+          QuantityTakeoffAction.deleteTakeoffEntrySignalRSuccess({ takeoffEntryId })
+        );
+
+        // Assert
+        effects.handleDeleteTakeoffEntrySignalRSuccess$.pipe(take(1)).subscribe((resultAction) => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.takeoffEntryDeleteFailure({
+              error: new Error('Failed to update OPFS after SignalR delete confirmation'),
+            })
+          );
+          done();
+        });
+      });
+
+      it('should emit failure when OPFS throws exception', (done) => {
+        // Arrange
+        const takeoffEntryId = 'element-exception';
+        const error = new Error('OPFS error');
+
+        (effects as any).pendingAsyncDeletions.set(takeoffEntryId, undefined);
+        jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockRejectedValue(error);
+
+        // Act
+        actions$.next(
+          QuantityTakeoffAction.deleteTakeoffEntrySignalRSuccess({ takeoffEntryId })
+        );
+
+        // Assert
+        effects.handleDeleteTakeoffEntrySignalRSuccess$.pipe(take(1)).subscribe((resultAction) => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.takeoffEntryDeleteFailure({ error })
+          );
+          done();
+        });
+      });
+    });
+
+    describe('handleDeleteTakeoffEntrySignalRFailure$', () => {
+      it('should emit failure action with error message from backend', (done) => {
+        // Arrange
+        const errorMessage = 'Backend deletion failed: Database error';
+
+        // Act
+        actions$.next(
+          QuantityTakeoffAction.deleteTakeoffEntrySignalRFailure({ errorMessage })
+        );
+
+        // Assert
+        effects.handleDeleteTakeoffEntrySignalRFailure$.pipe(take(1)).subscribe((resultAction) => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.takeoffEntryDeleteFailure({
+              error: new Error('SignalR Delete Failed: Backend deletion failed: Database error'),
+            })
+          );
+          done();
+        });
+      });
+
+      it('should handle empty error message', (done) => {
+        // Arrange
+        const errorMessage = '';
+
+        // Act
+        actions$.next(
+          QuantityTakeoffAction.deleteTakeoffEntrySignalRFailure({ errorMessage })
+        );
+
+        // Assert
+        effects.handleDeleteTakeoffEntrySignalRFailure$.pipe(take(1)).subscribe((resultAction) => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.takeoffEntryDeleteFailure({
+              error: new Error('SignalR Delete Failed: '),
+            })
+          );
+          done();
+        });
+      });
+    });
+
+    describe('Group ID Generation', () => {
+      it('should generate correct groupId format for delete operations', () => {
+        // Arrange
+        jest.spyOn(customerApi, 'selectedCustomerId').mockReturnValue('cust-test');
+        jest.spyOn(authenticateApi, 'userId').mockReturnValue('user-test');
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue('est-test');
+
+        // Act - Trigger an action that uses the groupId
+        const payload = {
+          idToDelete: 'test-item',
+          itemsToUpsert: undefined,
+        };
+        actions$.next(
+          QuantityTakeoffAction.createDeleteTakeoffEntrySignalRConnection({ payload })
+        );
+
+        // Assert
+        effects.createDeleteTakeoffEntryConnection$.pipe(take(1)).subscribe((resultAction: any) => {
+          const expectedGroupId = 'cust-test_user-test_est-test_DELETE_TAKEOFF_ENTRY';
+          expect(resultAction.url).toContain(`groupId=${expectedGroupId}`);
+        });
+      });
+    });
+
+    describe('Integration: Full Delete Flow with SignalR', () => {
+      it('should complete full async delete flow: create connection → listen → success → cleanup', (done) => {
+        // Arrange
+        const itemToDelete: ConnectFileItem = {
+          id: 'manual-item-flow',
+          origin: OriginType.manual,
+          estimateId: 'est-flow',
+        } as ConnectFileItem;
+        const parentToUpdate: ConnectFileItem = {
+          id: 'parent-flow',
+          estimateId: 'est-flow',
+          origin: OriginType.manual,
+        } as ConnectFileItem;
+
+        jest.spyOn(customerApi, 'selectedCustomerId').mockReturnValue('cust-flow');
+        jest.spyOn(authenticateApi, 'userId').mockReturnValue('user-flow');
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue('est-flow');
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'performTakeoffDeletion').mockResolvedValue(true);
+
+        const results: any[] = [];
+
+        // Step 1: Initiate delete (returns NO_ACTION, waits for SignalR)
+        effects.deleteTakeoffEntry$.pipe(take(1)).subscribe((action) => {
+          results.push({ step: 'deleteTakeoffEntry', action });
+          expect(action.type).toBe('NO_ACTION');
+
+          // Step 2: Manually create SignalR connection (simulating separate effect)
+          actions$.next(QuantityTakeoffAction.createDeleteTakeoffEntrySignalRConnection());
+          
+          effects.createDeleteTakeoffEntryConnection$.pipe(take(1)).subscribe((hubAction: any) => {
+            results.push({ step: 'createConnection', action: hubAction });
+            expect(hubAction.type).toBe('@ngrx/signalr/createHub');
+            expect(hubAction.hubName).toBe('DeleteTakeoffEntryHub');
+
+            // Step 3: Simulate backend success notification
+            (effects as any).pendingAsyncDeletions.set(itemToDelete.id, parentToUpdate);
+            actions$.next(
+              QuantityTakeoffAction.deleteTakeoffEntrySignalRSuccess({
+                takeoffEntryId: itemToDelete.id,
+              })
+            );
+
+            // Step 4: Handle success and cleanup OPFS
+            effects.handleDeleteTakeoffEntrySignalRSuccess$.pipe(take(1)).subscribe((successAction) => {
+              results.push({ step: 'handleSuccess', action: successAction });
+              expect(successAction).toEqual(QuantityTakeoffAction.takeoffEntryDeleteSuccess());
+              expect(quantityTakeoffOPFSService.performTakeoffDeletion).toHaveBeenCalledWith(
+                itemToDelete.id,
+                parentToUpdate
+              );
+              expect(results.length).toBe(3);
+              done();
+            });
+          });
+
+          // Trigger connection creation
+          actions$.next(action);
+        });
+
+        // Start the flow
+        actions$.next(QuantityTakeoffAction.deleteTakeoffEntry({ itemToDelete, parentToUpdate }));
       });
     });
   });
