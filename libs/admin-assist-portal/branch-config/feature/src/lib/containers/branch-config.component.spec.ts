@@ -63,7 +63,8 @@ describe('BranchConfigComponent', () => {
     } as Partial<StateService>;
 
     activatedRouteStub = {
-      params: of({ id: '1' })
+      params: of({ id: '1' }), 
+      queryParams: of({ devMode: 'false' })
     } as Partial<ActivatedRoute>;
 
     TestBed.configureTestingModule({
@@ -100,11 +101,23 @@ describe('BranchConfigComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should set devMode to false by default', () => {
+    expect(component.devMode).toBe(false);
+  });
+
+  it('should set devMode to true when query param devMode is true', () => {
+    activatedRouteStub.queryParams = of({ devMode: 'true' });
+    fixture = TestBed.createComponent(BranchConfigComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component.devMode).toBe(true);
+  });
+
   it('should set the right translationBaseSelector when component initializes', () => {
     expect(component.translationBaseSelector).toBe('branchConfig');
   });
 
-  it('should set the right breadcrumbItems when component initializes', () => {
+  it('should set the right breadcrumbItems when component initializes and devMode is false', () => {
     const translocoService = TestBed.inject(TranslocoService);
 
     jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
@@ -126,6 +139,33 @@ describe('BranchConfigComponent', () => {
     expect(component.breadcrumbItems).toEqual([
       { label: 'Branch Search', url: AdminAssistPortalRoutes.BranchSearch},
       { label: 'Distributor Branch Config', url: undefined }
+    ]);
+  });
+
+  it('should set the right breadcrumbItems when component initializes and devMode is true', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
+      if (key === 'branchConfig.branchSearch') {
+        return 'Branch Search';
+      }
+
+      if (key === 'branchConfig.developerBranchConfig') {
+        return 'Developer Branch Configuration';
+      }
+
+      return key;
+    });
+
+    activatedRouteStub.queryParams = of({ devMode: 'true' });
+
+    fixture = TestBed.createComponent(BranchConfigComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.breadcrumbItems).toEqual([
+      { label: 'Branch Search', url: AdminAssistPortalRoutes.BranchSearch},
+      { label: 'Developer Branch Configuration', url: undefined }
     ]);
   });
 

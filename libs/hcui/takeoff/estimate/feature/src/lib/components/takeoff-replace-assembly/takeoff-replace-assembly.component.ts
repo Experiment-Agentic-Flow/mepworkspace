@@ -75,7 +75,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   originalAssemblyLengthAndCount: { length: number; count: number } = { length: 0, count: 0 };
 
   readonly selectedReplacementAssembly = toSignal(
-    this.estimateTakeoffFacade.selectedLineItem$.pipe(filter((value) => value !== null)),
+    this.estimateTakeoffFacade.selectedLineItem$.pipe(filter((value) => !!value)),
     { initialValue: null }
   );
 
@@ -95,7 +95,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   );
 
   readonly canReplaceAssembly = computed(() => {
-    return this.selectedReplacementAssembly() !== null && !this.isTakeoffTypeMismatch();
+    return !!this.selectedReplacementAssembly() && !this.isTakeoffTypeMismatch();
   });
 
   ngOnInit(): void {

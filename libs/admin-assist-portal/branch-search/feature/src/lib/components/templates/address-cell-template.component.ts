@@ -13,6 +13,10 @@ import { Component } from "@angular/core";
     </div>
   `,
   styles: [`
+    #address {
+      font-size: 16px;
+    }
+      
     .address-container {
       display: flex;
       align-items: center;
