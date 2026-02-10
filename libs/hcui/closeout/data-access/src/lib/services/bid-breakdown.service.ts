@@ -15,14 +15,14 @@ export class BidBreakdownService {
         name: 'System',
         unallocatedCost: 9999,
         groupedBy: 'System',
-        roundTotal: '10',
+        roundTotal: 10,
         autoAllocationMethod: 'Material',
       },
       {
         name: 'Unit',
         unallocatedCost: 56757,
         groupedBy: 'Unit',
-        roundTotal: '1000',
+        roundTotal: 1000,
         autoAllocationMethod: 'Labour',
       },
       {
