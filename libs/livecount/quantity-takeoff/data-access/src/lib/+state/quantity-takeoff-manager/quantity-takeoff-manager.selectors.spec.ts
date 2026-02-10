@@ -30,7 +30,7 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.selectedRowTakeoffItem = {
         id: '1',
         itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
       } as QuantityTakeoffItem;
 
       const result = quantityTakeoffManagerQuery.getQuantityTakeoffManagerState(storeState);
@@ -44,7 +44,7 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.selectedRowTakeoffItem = {
         id: '1',
         itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
       } as QuantityTakeoffItem;
 
       const result = quantityTakeoffManagerQuery.getSelectedRowItem(storeState);
@@ -98,7 +98,7 @@ describe('Takeoff Labor Selectors', () => {
         fieldName: 'count',
         takeoffData: {
           id: '1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'test',
           count: { value: 1, isManuallyEdited: false },
         } as ConnectFileItem,

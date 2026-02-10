@@ -913,7 +913,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         const itemToUpdate = {
           id: 'manual-item-1',
           estimateId: 'est1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.manual,
           netSurfaceArea: { 
             value: 5, 
@@ -977,7 +977,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           id: 'element-1',
           estimateId: 'est1',
           origin: OriginType.manual,
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           parentId: 'parent-1',
           netSurfaceArea: { 
             value: 3, 
@@ -991,7 +991,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           id: 'parent-1',
           estimateId: 'est1',
           origin: OriginType.manual,
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           netSurfaceArea: { 
             value: 10, 
             originalValue: null, 
@@ -1058,7 +1058,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           id: 'element-1',
           estimateId: 'est1',
           origin: OriginType.manual,
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           parentId: 'parent-1',
           netSurfaceArea: {
             value: 3,
@@ -1072,7 +1072,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           id: 'parent-1',
           estimateId: 'est1',
           origin: OriginType.model3D, // Parent has 3D Model origin
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           netSurfaceArea: {
             value: 10,
             originalValue: null,
@@ -1182,14 +1182,14 @@ describe('QuantityTakeoffManagerEffects', () => {
         const itemToUpdate = {
           id: '3d-element-1',
           estimateId: 'est1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           parentId: '3d-parent-1',
           length: { value: 15.5 }
         } as ConnectFileItem;
         const parentToUpdate = {
           id: '3d-parent-1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           length: { value: 100.5 }
         } as ConnectFileItem;
@@ -1316,7 +1316,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           id: 'parent-1',
           estimateId: 'est1',
           origin: OriginType.model3D,
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           parentId: null
         } as ConnectFileItem;
         const propertyName = 'itemType';
@@ -1343,7 +1343,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           expect(quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange).toHaveBeenCalledWith(
             'parent-1',
             'itemType',
-            ArchitecturalItemTypes.object
+            ArchitecturalItemTypes.objectType
           );
           done();
         });
@@ -1355,7 +1355,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           id: 'parent-1',
           estimateId: 'est1',
           origin: OriginType.model3D,
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           parentId: null
         } as ConnectFileItem;
         const propertyName = 'itemType';

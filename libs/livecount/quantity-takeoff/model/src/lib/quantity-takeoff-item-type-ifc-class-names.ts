@@ -9,7 +9,7 @@ const architecturalMap = new Map<ArchitecturalItemTypes, string[]>([
   [ArchitecturalItemTypes.column, ['IfcColumn', 'IfcPile']],
   [ArchitecturalItemTypes.door, ['IfcDoor']],
   [
-    ArchitecturalItemTypes.object,
+    ArchitecturalItemTypes.objectType,
     [
       'IfcBuildingElement',
       'IfcBuildingElementComponent',

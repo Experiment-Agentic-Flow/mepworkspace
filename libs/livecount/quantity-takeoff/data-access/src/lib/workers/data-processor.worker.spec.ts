@@ -35,7 +35,7 @@ describe('Data Processor Worker', () => {
         Product: 'Category A',
         Length: 10,
         Width: 5,
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         ifcClassName: 'IfcWall',
         origin: 'Origin1',
       },
@@ -45,7 +45,7 @@ describe('Data Processor Worker', () => {
         Product: 'Category B',
         Length: 15,
         Width: 8,
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         ifcClassName: 'IfcSlab',
         origin: 'Origin1',
       },
@@ -55,7 +55,7 @@ describe('Data Processor Worker', () => {
         Product: 'Category C',
         Length: 12,
         Width: 6,
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         ifcClassName: 'IfcDoor',
         origin: 'Origin2',
       },
@@ -88,7 +88,7 @@ describe('Data Processor Worker', () => {
       {
         id: 'manual-item1',
         itemDescription: 'Manual Item 1',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: 'Manual',
         estimateId: 'test-estimate-id',
         count: { value: 5 },
@@ -97,7 +97,7 @@ describe('Data Processor Worker', () => {
         id: 'manual-item2',
         parentId: 'manual-item1',
         itemDescription: 'Manual Item 1 (1)',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: 'Manual',
         estimateId: 'test-estimate-id',
         count: { value: 5 },
@@ -472,7 +472,7 @@ describe('Data Processor Worker', () => {
       const mockElements: ConnectFileItem[] = [
         {
           id: '1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref1',
           origin: 'origin1',
           length: { value: 5, propertyType: 0 },
@@ -481,7 +481,7 @@ describe('Data Processor Worker', () => {
         },
         {
           id: '2',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref1',
           origin: 'origin1',
           length: { value: 5, propertyType: 0 },
@@ -639,7 +639,7 @@ describe('Data Processor Worker', () => {
           // For model1, A is the value of the 'Product Name,Product_model1' field
           id: 'model1_A',
           jobModelId: 'model1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'Origin1',
           parentId: null,
           itemDescription: 'A', // Using group key as description
@@ -666,7 +666,7 @@ describe('Data Processor Worker', () => {
           // For model1, B is the value of the 'Product Name,Product_model1' field
           id: 'model1_B',
           jobModelId: 'model1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'Origin1',
           parentId: null,
           itemDescription: 'B', // Using group key as description
@@ -693,7 +693,7 @@ describe('Data Processor Worker', () => {
           // For model2, C is the value of the 'Product Name,Product_model2' field
           id: 'model2_C',
           jobModelId: 'model2',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'Origin2',
           parentId: null,
           itemDescription: 'C', // Using group key as description
@@ -724,7 +724,7 @@ describe('Data Processor Worker', () => {
           'Product Name,Product_model1': 'A',
           Product: 'Category A',
           jobModelId: 'model1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'Origin1',
           parentId: 'model1_A',
           itemDescription: 'A (1)',
@@ -736,7 +736,7 @@ describe('Data Processor Worker', () => {
           'Product Name,Product_model1': 'B',
           Product: 'Category B',
           jobModelId: 'model1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'Origin1',
           parentId: 'model1_B',
           itemDescription: 'B (1)',
@@ -748,7 +748,7 @@ describe('Data Processor Worker', () => {
           'Product Name,Product_model2': 'C',
           Product: 'Category C',
           jobModelId: 'model2',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'Origin2',
           parentId: 'model2_C',
           itemDescription: 'C (1)',
@@ -767,7 +767,7 @@ describe('Data Processor Worker', () => {
               'Product Name,Product_model1': 'A',
               Product: 'Category A',
               modelId: 'model1',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: 'Origin1',
               Length: 10,
               Width: 5,
@@ -777,7 +777,7 @@ describe('Data Processor Worker', () => {
               'Product Name,Product_model1': 'B',
               Product: 'Category B',
               modelId: 'model1',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: 'Origin1',
               Length: 15,
               Width: 8,
@@ -791,7 +791,7 @@ describe('Data Processor Worker', () => {
               'Product Name,Product_model2': 'C',
               Product: 'Category C',
               modelId: 'model2',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: 'Origin2',
               Length: 12,
               Width: 6,
@@ -879,7 +879,7 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          selectedItemTypes: [ArchitecturalItemTypes.object],
+          selectedItemTypes: [ArchitecturalItemTypes.objectType],
           activeProperties: [],
           isModelConverted: false,
         },
@@ -909,7 +909,7 @@ describe('Data Processor Worker', () => {
       const convertAndAggregateMock = jest
         .fn()
         .mockReturnValue([
-          { id: 'grouped1', jobModelId: 'model1', itemType: ArchitecturalItemTypes.object, origin: 'Origin1' },
+          { id: 'grouped1', jobModelId: 'model1', itemType: ArchitecturalItemTypes.objectType, origin: 'Origin1' },
         ]);
 
       jest
@@ -921,7 +921,7 @@ describe('Data Processor Worker', () => {
           {
             id: 'grouped1',
             jobModelId: 'model1',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: 'Origin1',
             count: { value: 1 },
           },
@@ -941,7 +941,7 @@ describe('Data Processor Worker', () => {
             thumbnailPath: '',
             createdDate: '',
             status: '',
-            selectedItemTypes: [ArchitecturalItemTypes.object],
+            selectedItemTypes: [ArchitecturalItemTypes.objectType],
             activeProperties: [],
             isModelConverted: false,
           },
@@ -993,7 +993,7 @@ describe('Data Processor Worker', () => {
           id: 'manual-element-1',
           jobModelId: 'model1', // This links it to model1
           itemDescription: 'Manual Element for Model 1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           parentId: 'model1_A', // Link to a parent item from model1
           origin: 'Manual',
           estimateId: 'test-estimate-id',
@@ -1003,7 +1003,7 @@ describe('Data Processor Worker', () => {
           id: 'manual-element-2',
           jobModelId: 'model1', // This also links to model1
           itemDescription: 'Another Manual Element for Model 1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           parentId: 'model1_A', // Link to another parent item from model1
           origin: 'Manual',
           estimateId: 'test-estimate-id',
@@ -1065,7 +1065,7 @@ describe('Data Processor Worker', () => {
           id: 'manual-item-1',
           // No jobModelId - this is a manual-only item
           itemDescription: 'Manual Only Item 1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'Manual',
           estimateId: 'test-estimate-id',
           count: { value: 1 },
@@ -1074,7 +1074,7 @@ describe('Data Processor Worker', () => {
           id: 'manual-element-1',
           jobModelId: 'model1', // Has jobModelId - this should be merged with 3D model
           itemDescription: 'Manual Element for 3D Model',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           parentId: 'model1_A',
           origin: 'Manual',
           estimateId: 'test-estimate-id',
@@ -1084,7 +1084,7 @@ describe('Data Processor Worker', () => {
           id: 'manual-item-2',
           parentId: 'manual-item-1', // Child of manual-only item
           itemDescription: 'Manual Only Item 1 (1)',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'Manual',
           estimateId: 'test-estimate-id',
           count: { value: 1 },
@@ -1111,7 +1111,7 @@ describe('Data Processor Worker', () => {
             id: 'manual-item-2',
             parentId: 'manual-item-1', // Child of manual-only item
             itemDescription: 'Manual Only Item 1 (1)',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: 'Manual',
             estimateId: 'test-estimate-id',
             count: { value: 1 },
@@ -1125,7 +1125,7 @@ describe('Data Processor Worker', () => {
             id: 'manual-element-1',
             jobModelId: 'model1', // Has jobModelId - this should be merged with 3D model
             itemDescription: 'Manual Element for 3D Model',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             parentId: 'model1_A',
             origin: 'Manual',
             estimateId: 'test-estimate-id',
@@ -1185,7 +1185,7 @@ describe('Data Processor Worker', () => {
         expect(call[2]).not.toContainEqual(
           expect.objectContaining({
             origin: 'Manual',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
           })
         );
       }
@@ -1361,7 +1361,7 @@ describe('Data Processor Worker', () => {
           {
             id: 'item1',
             jobModelId: 'model1',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: 'Origin1',
             count: { value: 1 },
           },
@@ -1405,14 +1405,14 @@ describe('Data Processor Worker', () => {
           {
             id: 'parent1',
             jobModelId: 'model1',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: 'Origin1',
             count: { value: 2 },
           },
           {
             id: 'parent2',
             jobModelId: 'model1',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: 'Origin1',
             count: { value: 1 },
           },
@@ -1422,14 +1422,14 @@ describe('Data Processor Worker', () => {
             id: 'child1',
             parentId: 'parent1',
             jobModelId: 'model1',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: 'Origin1',
           },
           {
             id: 'child2',
             parentId: 'parent2',
             jobModelId: 'model1',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: 'Origin1',
           },
         ],
@@ -1476,13 +1476,13 @@ describe('Data Processor Worker', () => {
         {
           id: 'child-with-parent',
           parentId: 'parent1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'Origin1',
         },
         {
           id: 'child-without-parent',
           // No parentId
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'Origin1',
         },
       ];
@@ -1523,7 +1523,7 @@ describe('Data Processor Worker', () => {
           Product: 'Category A',
           Length: 10,
           Width: 5,
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           ifcClassName: 'IfcWall',
           origin: 'Origin1',
         },
@@ -1549,7 +1549,7 @@ describe('Data Processor Worker', () => {
         {
           id: 'grouped1',
           jobModelId: 'model1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'Origin1',
           Product: 'Category A',
         },
@@ -1560,7 +1560,7 @@ describe('Data Processor Worker', () => {
           {
             id: 'grouped1',
             jobModelId: 'model1',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: 'Origin1',
             count: { value: 1 },
           },
@@ -1607,7 +1607,7 @@ describe('Data Processor Worker', () => {
           {
             id: 'parent1',
             jobModelId: 'model1',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: 'Origin1',
             count: { value: 0 },
           },
