@@ -29,6 +29,7 @@ import {
   DRAWINGS_HOST_URI_OVERRIDE,
   NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { DRAWING_COMPARE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/drawing-compare/tokens';
 import { SYMBOL_POINTS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-contacts/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
@@ -63,6 +64,7 @@ import { SCHEDULES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/sche
     // { provide: CONTRACTOR_INTEGRATION_BASE_URI, useValue: 'https://localhost:5001' }
     // { provide: CONVERSION_HOST_URI_OVERRIDE, useValue: 'http://localhost:47162' },
     // { provide: DISTRIBUTOR_BASE_URI, useValue: 'http://localhost:10025' }
+    // { provide: DRAWING_COMPARE_HOST_URI_OVERRIDE, useValue: 'https://localhost:47353' },
     // { provide: DRAWINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:29791' },
     // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
     // { provide: ESTIMATE_DATA_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },

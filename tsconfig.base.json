@@ -543,6 +543,7 @@
       "@hcworkspace/shared/estimating/drawing-compare/model": [
         "libs/shared/estimating/drawing-compare/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/drawing-compare/tokens": ["libs/shared/estimating/drawing-compare/tokens.ts"],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
       ],
