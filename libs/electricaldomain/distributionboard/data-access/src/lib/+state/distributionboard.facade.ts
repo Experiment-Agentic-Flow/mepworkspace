@@ -149,3 +149,4 @@ export class DistributionBoardFacade {
 }
 
   diversityOptionsSignal = this.store.selectSignal(DistributionBoardSelectors.diversityOptions);
+}

@@ -373,7 +373,7 @@ export class DistributionboardDiversityComponent {
     const manualDiversityL1: number = 
       isValid ? this.manualDiversityL1! : diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity;
 
-    if (lockManualDiversity) {
+    if (lockManualDiversity && isValid) {
       this.setManualDiversityForL1L2L3(manualDiversityL1);
     }
   }
