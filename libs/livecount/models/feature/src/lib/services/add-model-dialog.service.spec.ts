@@ -63,7 +63,7 @@ describe('AddModelDialogService', () => {
     const template: Template = {
       id: '1',
       name: 'Template1',
-      itemTypes: ['object'],
+      itemTypes: ['objectType'],
       modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
       quantityMappings: [
         { quantityName: 'length', mappingFields: ['Length,Other'] },
@@ -88,7 +88,7 @@ describe('AddModelDialogService', () => {
       { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
     ];
 
-    const expectedItemTypes = [{ id: 'object', name: 'object' }];
+    const expectedItemTypes = [{ id: 'objectType', name: 'objectType' }];
     const expectedSelectedModelProperties: PropertyInfo[] = [
       {
         id: 'Assembly Code,Identity Data',
@@ -324,7 +324,7 @@ describe('AddModelDialogService', () => {
     const template: Template = {
       id: '1',
       name: 'Template1',
-      itemTypes: ['object'],
+      itemTypes: ['objectType'],
       modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
       quantityMappings: [
         { quantityName: 'length', mappingFields: ['Length,Other'] },
@@ -469,7 +469,7 @@ describe('AddModelDialogService', () => {
       const template: Template = {
         id: '1',
         name: 'Template1',
-        itemTypes: ['object'],
+        itemTypes: ['objectType'],
         modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
         quantityMappings: [
           { quantityName: 'length', mappingFields: ['Length,Other'] },
@@ -494,7 +494,7 @@ describe('AddModelDialogService', () => {
         { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
       ];
 
-      const expectedItemTypes = [{ id: 'object', name: 'object' }];
+      const expectedItemTypes = [{ id: 'objectType', name: 'objectType' }];
       const expectedSelectedModelProperties: PropertyInfo[] = [
         {
           id: 'Assembly Code,Identity Data',
@@ -510,7 +510,7 @@ describe('AddModelDialogService', () => {
 
       // Act
       service.setSelectedItemTypes([
-        { id: 'object', name: 'object' },
+        { id: 'objectType', name: 'objectType' },
         { id: 'slab', name: 'slab' },
       ]);
       service.discardChangesToTemplate();
