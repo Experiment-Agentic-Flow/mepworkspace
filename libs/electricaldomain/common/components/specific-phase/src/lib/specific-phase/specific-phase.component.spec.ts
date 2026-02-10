@@ -1,7 +1,7 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { SpecificPhaseComponent } from './specific-phase.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { SpecificPhaseComponent } from './specific-phase.component';
 
 describe('SpecificPhaseComponent', () => {
   let component: SpecificPhaseComponent;
