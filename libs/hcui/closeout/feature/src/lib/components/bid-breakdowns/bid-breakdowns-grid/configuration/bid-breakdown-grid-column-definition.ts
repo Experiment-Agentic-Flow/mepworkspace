@@ -35,6 +35,7 @@ export class BidBreakdownGridColumnDefinition {
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
+      alignment: 'right',
     });
   }
 
@@ -54,6 +55,7 @@ export class BidBreakdownGridColumnDefinition {
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
+      alignment: 'right',
     });
   }
 

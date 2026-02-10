@@ -8,5 +8,17 @@
   #bidBreakdownsGrid {
     width: 100%;
     overflow: auto;
+
+    ::ng-deep .dx-scrollable-content {
+      padding-bottom: 0 !important;
+    }
+  }
+
+  .bottom-border {
+    flex: 1;
+    border: 1px solid var(--dx-color-border);
+    border-top: none;
+    min-height: 0;
+    margin-top: -1px;
   }
 }

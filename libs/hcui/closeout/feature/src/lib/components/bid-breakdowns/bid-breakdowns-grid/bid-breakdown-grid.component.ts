@@ -1,13 +1,14 @@
-import { Component, OnInit, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslocoModule } from '@jsverse/transloco';
-import {
-  SharedUserInterfaceMepGridModule,
-  MEPGridOptions
-} from '@hcworkspace/shared/user-interface/mep-grid';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
+import { Component, OnInit, inject, input } from '@angular/core';
 import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import {
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoModule } from '@jsverse/transloco';
+import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
+import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
 
 @Component({
   selector: 'mep-bid-breakdown-grid',
@@ -20,7 +21,8 @@ import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/data-access';
     SharedUserInterfaceMepGridModule
   ],
   providers: [
-    BidBreakdownGridConfig
+    BidBreakdownGridConfig,
+    BidBreakdownGridColumnDefinition
   ]
 })
 export class BidBreakdownGridComponent implements OnInit {
