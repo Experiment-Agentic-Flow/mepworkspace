@@ -28,8 +28,6 @@ export const environment: IEnvironment = {
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
   myTrimbleURI: 'https://my.trimble.com',
-  myTrimbleProfileUrl: 'https://myprofile.trimble.com',
-  trimbleProfileApiUri: 'https://cloud.api.trimble.com/access-management/1.0',
   lmpURI: 'https://meplicensing.trimble.com',
   features: {
     subJobs: true,

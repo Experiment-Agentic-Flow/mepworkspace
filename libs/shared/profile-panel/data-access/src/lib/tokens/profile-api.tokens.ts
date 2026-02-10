@@ -1,38 +1,40 @@
-import { InjectionToken } from '@angular/core';
+import { InjectionToken, inject } from '@angular/core';
+import {
+  ENVIRONMENT_TYPE,
+  ENVIRONMENT_REGION,
+  TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT,
+} from '@hcworkspace/shared/platform/tokens';
 
 /**
  * Injection token for the Trimble Profile API base URL.
- * Each app should provide this token with their environment-specific configuration.
+ * Automatically resolves based on ENVIRONMENT_TYPE and ENVIRONMENT_REGION.
  *
- * @example
- * // In app.module.ts or app.config.ts
- * providers: [
- *   { provide: PROFILE_API_URL, useValue: environment.trimbleProfileApiUri }
- * ]
  */
 export const PROFILE_API_URL = new InjectionToken<string>('PROFILE_API_URL', {
   providedIn: 'root',
   factory: () => {
-    console.warn('PROFILE_API_URL not provided. Using default mock URL.');
-    return '';
-  }
+    const env = inject(ENVIRONMENT_TYPE);
+    const region = inject(ENVIRONMENT_REGION);
+    const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT);
+
+    const baseUri = uriFactory(env, region);
+    const path = env === 'prod' ? '/access-management/1.0' : '/tcloud-profiles-stage/1.0';
+    return `${baseUri}${path}`;
+  },
 });
 
 /**
  * Injection token for the Trimble My Profile web URL.
  * Used to open the user's profile management page in a new window.
- * Each app should provide this token with their environment-specific configuration.
  *
- * @example
- * // In app.module.ts or app.config.ts
- * providers: [
- *   { provide: MY_TRIMBLE_PROFILE_URL, useValue: environment.myTrimbleProfileUrl }
- * ]
+ * @returns
+ * - dev/stg: `https://stage.myprofile.trimblecloud.com`
+ * - prod: `https://myprofile.trimble.com`
  */
 export const MY_TRIMBLE_PROFILE_URL = new InjectionToken<string>('MY_TRIMBLE_PROFILE_URL', {
   providedIn: 'root',
   factory: () => {
-    console.warn('MY_TRIMBLE_PROFILE_URL not provided. Using default URL.');
-    return '';
-  }
+    const env = inject(ENVIRONMENT_TYPE);
+    return env === 'prod' ? 'https://myprofile.trimble.com' : 'https://stage.myprofile.trimblecloud.com';
+  },
 });

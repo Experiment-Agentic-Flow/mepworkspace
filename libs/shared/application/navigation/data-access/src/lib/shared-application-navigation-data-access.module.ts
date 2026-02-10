@@ -6,12 +6,18 @@ import * as fromNavigation from './+state/navigation.reducer';
 import { NavigationEffects } from './+state/navigation.effects';
 import { NavigationFacade } from './+state/navigation.facade';
 import { NavigationConfig } from './config/navigation-config';
+import {
+  ProfilePanelEffects,
+  PROFILE_PANEL_FEATURE_KEY,
+  reducer as profilePanelReducer,
+} from 'profile-panel-data-access';
 
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(fromNavigation.NAVIGATION_FEATURE_KEY, fromNavigation.reducer),
-    EffectsModule.forFeature([NavigationEffects]),
+    StoreModule.forFeature(PROFILE_PANEL_FEATURE_KEY, profilePanelReducer),
+    EffectsModule.forFeature([NavigationEffects, ProfilePanelEffects]),
   ],
   providers: [NavigationFacade],
 })
