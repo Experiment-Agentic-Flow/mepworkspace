@@ -4,6 +4,7 @@ import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, ModusWcStat
 import { ModelPanelContentComponent } from './model-panel-content/model-panel-content.component';
 import { BomPanelComponent } from '../bom-panel/bom-panel.component';
 import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.models';
+import { ColorByMode } from './appearance-tab/appearance.models';
 
 /**
  * ModelPanelComponent - Thin wrapper around SidePanel + ModelPanelContentComponent
@@ -74,7 +75,8 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
               (activeFilterCountChanged)="activeFilterCount.set($event)"
               (filterStateChanged)="filterState.set($event)"
               (assemblyShowCreateFormChanged)="assemblyShowCreateForm.set($event)"
-              (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)" />
+              (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)"
+              (colorByModeOutput)="onColorByModeChanged($event)" />
           } @else {
             <fabui-bom-panel
               #bomPanel
@@ -105,9 +107,10 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
 
         <!-- Panel slider — animates width to reveal/hide panel -->
         <div class="panel-slider"
-             [class.animations-enabled]="animationsEnabled() || isClosing()"
+             [class.animations-enabled]="(animationsEnabled() || isClosing()) && !isResizing()"
              [class.closing]="isClosing()"
              [class.fully-open]="panelFullyOpen()"
+             [class.resizing]="isResizing()"
              [ngStyle]="panelSliderStyle()">
           <div class="panel-area" [style.width.px]="panelWidth()">
             @if (shouldShowPanel()) {
@@ -147,7 +150,8 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
                     (activeFilterCountChanged)="activeFilterCount.set($event)"
                     (filterStateChanged)="filterState.set($event)"
                     (assemblyShowCreateFormChanged)="assemblyShowCreateForm.set($event)"
-                    (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)" />
+                    (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)"
+                    (colorByModeOutput)="onColorByModeChanged($event)" />
                 } @else {
                   <fabui-bom-panel
                     #bomPanel
@@ -262,6 +266,13 @@ import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.mod
       overflow: visible;
     }
 
+    /* During active resize drag, disable transitions and allow overflow
+       so the slider width stays in perfect sync with the side-panel */
+    .panel-slider.resizing {
+      transition: none !important;
+      overflow: visible;
+    }
+
     .panel-area {
       height: 100%;
       flex-shrink: 0;
@@ -360,6 +371,8 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   
   // Tracks when the open animation has completed so overflow can be set to visible
   panelFullyOpen = signal<boolean>(false);
+  isResizing = signal<boolean>(false);
+  private resizeEndTimer: ReturnType<typeof setTimeout> | null = null;
   private openAnimationTimer: ReturnType<typeof setTimeout> | null = null;
   
   // Window resize listener for responsive max width
@@ -465,6 +478,9 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   // Assembly UI state - persisted at parent level to survive component recreation
   assemblyShowCreateForm = signal<boolean>(false);
   assemblyBatchModeEnabled = signal<boolean>(false);
+  
+  // Color-by mode - exposed so the viewer overlay button can read/write it
+  colorByMode = signal<ColorByMode>('default');
   
   /**
    * Style object for the panel-slider element.
@@ -686,6 +702,16 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     if (event.width) {
       this.panelWidth.set(event.width);
     }
+
+    // Mark as resizing and debounce the end so the slider width stays
+    // in lock-step with the side-panel (no CSS transition lag).
+    this.isResizing.set(true);
+    if (this.resizeEndTimer) { clearTimeout(this.resizeEndTimer); }
+    this.resizeEndTimer = setTimeout(() => {
+      this.isResizing.set(false);
+      this.resizeEndTimer = null;
+    }, 150);
+
     this.resizeChanged.emit(event);
   }
 
@@ -771,6 +797,24 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     setTimeout(() => {
       this.contentComponent?.openAssembliesCreate();
     }, 0);
+  }
+
+  /**
+   * Handle color-by mode change from content component
+   */
+  onColorByModeChanged(mode: ColorByMode): void {
+    this.colorByMode.set(mode);
+  }
+
+  /**
+   * Set the color-by mode from outside (e.g., the viewer overlay button).
+   * Pushes the change down to the content component which applies the actual colorization.
+   */
+  setColorByMode(mode: ColorByMode): void {
+    this.colorByMode.set(mode);
+    if (this.contentComponent) {
+      this.contentComponent.colorByMode.set(mode);
+    }
   }
 
   // Expose content component properties for backward compatibility

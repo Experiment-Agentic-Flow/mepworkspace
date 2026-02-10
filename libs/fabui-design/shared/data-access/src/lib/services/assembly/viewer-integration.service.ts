@@ -263,8 +263,14 @@ export class ViewerIntegrationService {
         }
       }
 
+      // During assembly creation mode, filter out already-assigned element IDs
+      // so users cannot accidentally select parts that belong to another assembly
+      const filteredIds = this.creationModeActive()
+        ? allSelectedIds.filter(id => !this.assignedElementIds.has(id))
+        : allSelectedIds;
+
       // Update facade with selected IDs
-      this.assemblyFacade.setSelectedElements(allSelectedIds);
+      this.assemblyFacade.setSelectedElements(filteredIds);
     } catch (error) {
     }
   }
@@ -317,6 +323,26 @@ export class ViewerIntegrationService {
    * Uses the web3d viewer.selection API which matches the pattern in
    * fab-viewer-host's selectInViewer(): selection.change(() => { clear; add })
    */
+  /**
+   * Clear all selections in the 3D viewer (both direct and iframe modes).
+   */
+  clearViewerSelection(): void {
+    const viewer = this.viewerInstance();
+
+    if (!viewer && this.iframeBridge) {
+      this.iframeBridge.clearSelection();
+      return;
+    }
+
+    if (viewer?.selection) {
+      try {
+        viewer.selection.clear();
+      } catch (error) {
+        console.error('[ViewerIntegration] clearViewerSelection error:', error);
+      }
+    }
+  }
+
   async selectElementsInViewer(elementIds: string[]): Promise<boolean> {
     if (elementIds.length === 0) return false;
 
@@ -2224,6 +2250,119 @@ export class ViewerIntegrationService {
   }
 
   // ============================================
+  // ASSEMBLY CREATION MODE
+  // ============================================
+
+  /** Whether assembly creation mode is active (ghosts assigned elements, filters selection) */
+  private creationModeActive = signal(false);
+
+  /** Element IDs already assigned to existing assemblies (used for ghost + filter) */
+  private assignedElementIds = new Set<string>();
+
+  /**
+   * Enter assembly creation mode.
+   * - Hides elements that already belong to an assembly (opacity 0)
+   *   so they are invisible and effectively non-selectable
+   * - Keeps unassigned elements fully visible and selectable
+   * - Filters future selection events to exclude assigned elements as a safety net
+   */
+  async enterAssemblyCreationMode(assemblies: IFabItem[]): Promise<void> {
+    // Build the set of already-assigned element IDs
+    this.assignedElementIds.clear();
+    for (const assembly of assemblies) {
+      if (assembly.itemIds) {
+        for (const id of assembly.itemIds) {
+          this.assignedElementIds.add(id);
+        }
+      }
+    }
+
+    this.creationModeActive.set(true);
+
+    // Clear any existing colorization first
+    await this.clearAllColors();
+
+    // Hide assigned elements by setting opacity to 0
+    // This makes them invisible so users can't click them
+    const assignedIds = Array.from(this.assignedElementIds);
+    if (assignedIds.length > 0) {
+      await this.colorizeElements(assignedIds, '#000000', 0);
+    }
+  }
+
+  /**
+   * Exit assembly creation mode and restore the active color mode.
+   */
+  async exitAssemblyCreationMode(
+    colorByMode: string,
+    assemblies: IFabItem[],
+    workPackages: IFabItem[]
+  ): Promise<void> {
+    this.creationModeActive.set(false);
+    this.assignedElementIds.clear();
+
+    // First, clear all custom materials (including the opacity=0 hiding)
+    await this.clearAllColors();
+
+    // Then restore the active color mode
+    const allElementIds = await this.getAvailableElementIds();
+
+    switch (colorByMode) {
+      case 'assemblies':
+        await this.colorizeByAssemblies(assemblies, allElementIds);
+        break;
+      case 'workPackages':
+        await this.colorizeByWorkPackages(workPackages, assemblies, allElementIds);
+        break;
+      case 'status':
+        await this.colorizeByStatus(assemblies, allElementIds);
+        break;
+      default:
+        // Already cleared above
+        break;
+    }
+  }
+
+  /**
+   * Whether assembly creation mode is currently active.
+   */
+  isCreationModeActive(): boolean {
+    return this.creationModeActive();
+  }
+
+  /**
+   * Filter selection events during assembly creation mode.
+   * Removes IDs that belong to already-assigned elements.
+   * Returns the filtered list (or the original list if not in creation mode).
+   *
+   * Call this from any code path that receives selection events (direct or iframe).
+   */
+  filterSelectionForCreationMode(elementIds: string[]): string[] {
+    if (!this.creationModeActive() || this.assignedElementIds.size === 0) {
+      return elementIds;
+    }
+    return elementIds.filter(id => !this.assignedElementIds.has(id));
+  }
+
+  /**
+   * Add newly created assembly elements to the hidden set during creation mode.
+   * Called after an assembly is successfully created while staying in creation mode
+   * ("Create & Continue" flow). Hides the new elements so they can't be re-selected.
+   */
+  async addToCreationModeHiddenElements(elementIds: string[]): Promise<void> {
+    if (!this.creationModeActive()) return;
+
+    for (const id of elementIds) {
+      this.assignedElementIds.add(id);
+    }
+
+    // Hide the newly assigned elements
+    if (elementIds.length > 0) {
+      await this.colorizeElements(elementIds, '#000000', 0);
+    }
+  }
+
+  // ============================================
   // ASSEMBLY HELPERS
   // ============================================
 
@@ -2296,11 +2435,13 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Colorize elements with a specific color (permanent until cleared).
+   * Colorize elements with a specific color and optional opacity (permanent until cleared).
    * Uses the web3d model.setCustomMaterial API (direct mode) or
    * postMessage via iframe bridge (federated mode).
+   *
+   * @param opacity 0 = fully transparent (hidden), 1 = fully opaque (default)
    */
-  async colorizeElements(elementIds: string[], color: string): Promise<void> {
+  async colorizeElements(elementIds: string[], color: string, opacity?: number): Promise<void> {
     if (elementIds.length === 0) return;
 
     const modelGroups = this.groupElementsByModel(elementIds);
@@ -2317,6 +2458,7 @@ export class ViewerIntegrationService {
         modelId,
         entityIds: ids,
         color,
+        ...(opacity !== undefined ? { opacity } : {}),
       }));
       this.iframeBridge.colorizeElements(entries);
 
@@ -2330,12 +2472,17 @@ export class ViewerIntegrationService {
     if (!viewer) return;
 
     try {
+      const materialProps: Record<string, unknown> = { color };
+      if (opacity !== undefined) {
+        materialProps['opacity'] = opacity;
+      }
+
       for (const [modelId, entityIds] of modelGroups) {
         const model = this.getModelById(viewer, modelId);
         if (!model) continue;
 
         if (typeof model.setCustomMaterial === 'function') {
-          await model.setCustomMaterial(entityIds, { color });
+          await model.setCustomMaterial(entityIds, materialProps);
         }
       }
 

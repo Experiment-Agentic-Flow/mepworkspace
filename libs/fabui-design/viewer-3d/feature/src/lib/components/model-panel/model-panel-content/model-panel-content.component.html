@@ -37,13 +37,13 @@
         [currentPreview]="currentPreview()"
         [assemblyLoading]="assemblyLoading()"
         [allWorkPackages]="allWorkPackages()"
+        [colorByMode]="colorByMode()"
         [showCreateFormInput]="assemblyShowCreateForm()"
         [batchModeEnabledInput]="assemblyBatchModeEnabled()"
         (createRequested)="onAssemblyCreateRequest($event)"
         (cancelRequested)="cancelCreate()"
         (assemblyClicked)="onAssemblyClick($event)"
-        (highlightRequested)="onAssemblyHighlight($event)"
-        (isolateRequested)="onAssemblyIsolate($event)"
+        (editRequested)="onAssemblyEdit($event)"
         (showAllRequested)="onShowAllAssemblies()"
         (deleteRequested)="onAssemblyDelete($event)"
         (showCreateFormChanged)="onAssemblyShowCreateFormChanged($event)"
@@ -78,7 +78,13 @@
     @case ('appearance') {
       <fabui-appearance-tab
         [assemblies]="allAssemblies()"
-        [workPackages]="allWorkPackages()" />
+        [workPackages]="allWorkPackages()"
+        [colorByMode]="colorByMode()"
+        [selectedElementIds]="selectedElementIds()"
+        (colorByModeChanged)="onColorByModeChanged($event)"
+        (tagsChanged)="onTagsChanged($event)"
+        (measurementsChanged)="onMeasurementsChanged($event)"
+        (transparencyChanged)="onTransparencyChanged($event)" />
     }
   }
 </div>

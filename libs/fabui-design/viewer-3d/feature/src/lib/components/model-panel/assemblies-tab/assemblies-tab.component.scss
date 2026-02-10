@@ -9,9 +9,6 @@
   display: flex;
   justify-content: center;
   padding: 12px;
-  margin: 0 12px 12px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
 
   modus-wc-button {
     width: 100%;
@@ -19,9 +16,29 @@
   }
 }
 
+.creation-mode-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background: var(--modus-wc-color-base-100, #f1f1f6);
+}
+
+.creation-mode-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #252a2e);
+}
+
+.inline-alert {
+  padding: 8px 12px;
+}
+
 // Dark mode support
 :host-context([data-theme='modus-modern-dark']) {
-  .create-button-section {
+  .creation-mode-header {
     border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    background: var(--modus-wc-color-base-100, #2b2b2b);
   }
 }

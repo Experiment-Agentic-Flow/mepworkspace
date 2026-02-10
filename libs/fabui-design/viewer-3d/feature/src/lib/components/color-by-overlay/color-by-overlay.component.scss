@@ -1,0 +1,134 @@
+// ============================================
+// Color-By Overlay — floating button + drop-up
+// ============================================
+
+:host {
+  display: block;
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 100; // Same layer as the custom toolbar
+}
+
+.color-by-overlay {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+// ── Trigger button tweaks ─────────────────────────────────────────
+
+modus-wc-button {
+  pointer-events: auto;
+}
+
+.btn-icon {
+  font-size: 14px;
+  margin-right: 2px;
+  line-height: 1;
+}
+
+.caret-icon {
+  font-size: 12px;
+  margin-left: 2px;
+  line-height: 1;
+}
+
+// ── Drop-up menu ──────────────────────────────────────────────────
+
+.dropup-menu {
+  position: absolute;
+  bottom: calc(100% + 6px); // Sits above the button with a small gap
+  left: 0;
+  min-width: 140px;
+  padding: 4px 0;
+  background-color: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 4px;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+  pointer-events: auto;
+  z-index: 110;
+
+  // Subtle entrance
+  animation: dropup-enter 0.12s ease-out;
+}
+
+@keyframes dropup-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropup-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 6px 12px;
+  margin: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--modus-wc-color-base-content, #252a2e);
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+  text-align: left;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--modus-wc-color-primary, #0063a3);
+    outline-offset: -2px;
+  }
+
+  // Active / selected option
+  &.active {
+    font-weight: 600;
+    color: var(--modus-wc-color-primary, #0063a3);
+    background-color: var(--modus-wc-color-primary-light, #e8f4fc);
+
+    &:hover {
+      background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
+    }
+  }
+}
+
+// ============================================
+// Dark Mode Support
+// ============================================
+
+:host-context([data-theme='modus-modern-dark']) {
+  .dropup-menu {
+    background-color: var(--modus-wc-color-base-100, #1e1e1e);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .dropup-item {
+    color: var(--modus-wc-color-base-content, #e8e8e8);
+
+    &:hover {
+      background-color: var(--modus-wc-color-base-200, #2a2a2a);
+    }
+
+    &.active {
+      color: var(--modus-wc-color-primary-light, #4da6ff);
+      background-color: var(--modus-wc-color-primary-dark, #1a4d73);
+
+      &:hover {
+        background-color: var(--modus-wc-color-primary-dark-hover, #1f5a85);
+      }
+    }
+  }
+}

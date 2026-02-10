@@ -42,6 +42,13 @@
           </tc-fab-viewer-3d>
         }
         
+        <!-- Color-by mode overlay button (bottom-left of viewer) -->
+        @if (hasLoadedModel() && !isModelLoading()) {
+          <fabui-color-by-overlay
+            [colorByMode]="modelPanel.colorByMode()"
+            (colorByModeChanged)="onColorByModeChanged($event)" />
+        }
+        
         <!-- Loading toast - always compact, never covers the viewer -->
         @if (isModelLoading()) {
           <div class="viewer-loading-toast">
