@@ -3,7 +3,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
 import { ActivatedRoute } from '@angular/router';
 import { StateService } from '../application-services/state.service';
-import { filter, map, skip, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
+import { filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
 import { CompanyDetail, DistributorErpRegistration, DistributorProfile, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
 
@@ -18,6 +18,7 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
 
   breadcrumbItems = [];
   isCheckboxDisabled = true;
+  devMode: boolean = false;
   isLoading: boolean = false;
   companyDetail: CompanyDetail = null;
   distributorErpRegistration: DistributorErpRegistration = null;
@@ -31,7 +32,11 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.isLoading = true;
-    this.setupBreadcrumbs();
+    
+    this.activatedRoute.queryParams.pipe(takeUntil(this.unsubscribe$)).subscribe(params => {
+      this.devMode = params['devMode'] === 'true';
+      this.setupBreadcrumbs();
+    });
 
     this.activatedRoute.params.pipe(takeUntil(this.unsubscribe$),
       tap(() => this.stateService.showSpinner()),
@@ -84,7 +89,7 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
         break;
 
       case directConnectEnabled === true && directConnectUseParentProfile === true:
-        effectiveDirectConnectFields = companyDetail.associatedCompanies.find((assocCompany) => assocCompany.tsoParentCompanyId === companyDetail.tsoParentCompanyId)?.distributorProfile ?? undefined
+        effectiveDirectConnectFields = companyDetail.associatedCompanies.find((assocCompany) => assocCompany.tsoCompanyId === companyDetail.tsoParentCompanyId)?.distributorProfile ?? undefined
         break;
     }
 
@@ -110,13 +115,15 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
   }
   
   private setupBreadcrumbs() {
+    const translationKey = this.devMode ? 'developerBranchConfig' : 'distributorBranchConfig';
+    
     this.breadcrumbItems = [
       {
         label: this.translocoService.translate(`${this.translationBaseSelector}.branchSearch`),
         url: AdminAssistPortalRoutes.BranchSearch,
       },
       {
-        label: this.translocoService.translate(`${this.translationBaseSelector}.distributorBranchConfig`),
+        label: this.translocoService.translate(`${this.translationBaseSelector}.${translationKey}`),
         url: undefined,
       }
     ];

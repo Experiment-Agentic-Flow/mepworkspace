@@ -24,6 +24,19 @@
       <div class="side-panel-header">
         <h2 class="panel-title">{{ 'viewer3D.title' | transloco }}</h2>
         <div class="header-actions">
+
+          <modus-wc-button
+            class="action-btn"
+            color="tertiary"
+            size="sm"
+            variant="icon"
+            button-style="borderless"
+            attr.title="Export to CSV"
+            (buttonClick)="onExportGrid()"
+          >
+            <i class="modus-icons">download</i>
+          </modus-wc-button>
+
           <button
             class="close-button"
             [title]="'viewer3D.close' | transloco"
@@ -52,6 +65,7 @@
           <!-- Data Grid -->
           <div class="grid-wrapper">
             <dx-data-grid
+              #dataGrid
               [dataSource]="items"
               [showBorders]="true"
               [hoverStateEnabled]="true"
@@ -62,7 +76,8 @@
               [wordWrapEnabled]="false"
               width="100%"
               height="100%"
-              keyExpr="id">
+              keyExpr="id"
+            >
 
       <!-- Scrolling - Virtual Mode for large datasets -->
       <dxo-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-scrolling>
@@ -163,7 +178,6 @@
         [minWidth]="75">
       </dxi-column>
 
-
       <div *dxTemplate="let cell of 'lengthTemplate'" class="transparent-background">
         {{formatLength(cell.data.length) }}
       </div>
@@ -180,6 +194,5 @@
         }
       </div>
     </div>
-
   </dx-resizable>
 </div>
