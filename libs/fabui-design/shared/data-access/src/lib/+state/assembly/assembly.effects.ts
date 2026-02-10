@@ -199,17 +199,25 @@ export class AssemblyEffects {
       ofType(AssemblyActions.updateAssembly),
       switchMap((action) => {
         try {
-          // TODO: Implement actual assembly update logic
-          // For now, return success with mock assembly
-          const mockAssembly = {
-            fabItemType: 'assembly' as const,
+          // TODO: Implement actual assembly update API call
+          // For now, build a partial update from the request fields.
+          // The reducer will merge this onto the existing assembly,
+          // so we only include fields that were explicitly provided.
+          const updates: Partial<IFabItem> & { id: string } = {
             id: action.request.assemblyId,
-            name: action.request.name || 'Updated Assembly',
-            domain: undefined,
-            itemIds: action.request.elementIds || [],
           };
 
-          return of(AssemblyActions.updateAssemblySuccess({ assembly: mockAssembly }));
+          if (action.request.name !== undefined) {
+            updates.name = action.request.name;
+          }
+          if (action.request.elementIds !== undefined) {
+            updates.itemIds = action.request.elementIds;
+          }
+          if (action.request.color !== undefined) {
+            updates.assemblyColor = action.request.color;
+          }
+
+          return of(AssemblyActions.updateAssemblySuccess({ assembly: updates as IFabItem }));
         } catch (error: any) {
           return of(
             AssemblyActions.updateAssemblyFailure({

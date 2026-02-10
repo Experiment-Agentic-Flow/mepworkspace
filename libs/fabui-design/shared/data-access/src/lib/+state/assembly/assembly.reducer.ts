@@ -283,13 +283,19 @@ export const assemblyReducer = createReducer(
     error: null,
   })),
 
-  on(AssemblyActions.updateAssemblySuccess, (state, { assembly }) => ({
-    ...state,
-    modelItems: updateAssemblyInHierarchy(state.modelItems, assembly.id, () => assembly),
-    assemblyMap: { ...state.assemblyMap, [assembly.id]: assembly },
-    loading: false,
-    error: null,
-  })),
+  on(AssemblyActions.updateAssemblySuccess, (state, { assembly }) => {
+    // Merge updated fields onto the existing assembly to preserve properties
+    // (like assemblyColor, domain, fabDataAssembly) that weren't part of the update.
+    const existing = state.assemblyMap[assembly.id];
+    const merged = existing ? { ...existing, ...assembly } : assembly;
+    return {
+      ...state,
+      modelItems: updateAssemblyInHierarchy(state.modelItems, assembly.id, () => merged),
+      assemblyMap: { ...state.assemblyMap, [assembly.id]: merged },
+      loading: false,
+      error: null,
+    };
+  }),
 
   on(AssemblyActions.updateAssemblyFailure, (state, { error }) => ({
     ...state,

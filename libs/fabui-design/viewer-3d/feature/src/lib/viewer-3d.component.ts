@@ -5,6 +5,8 @@ import { firstValueFrom } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
+import { ColorByOverlayComponent } from './components/color-by-overlay/color-by-overlay.component';
+import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { 
   FabUi3DViewerService, 
@@ -21,7 +23,7 @@ import { environment } from 'apps/fabui-design/src/environments/environment';
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent, FabViewerIframeComponent],
+  imports: [CommonModule, ModelPanelComponent, FabViewerIframeComponent, ColorByOverlayComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
   styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],
@@ -823,6 +825,40 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.modelPanel?.openAssembliesTab();
   }
 
+  /**
+   * Handle color-by mode change from the overlay button.
+   * Applies the colorization directly via ViewerIntegrationService (works
+   * even when the side panel is closed) and syncs the panel signal for UI consistency.
+   */
+  async onColorByModeChanged(mode: ColorByMode): Promise<void> {
+    // 1. Keep the panel signal in sync so the Appearance tab shows the correct state
+    this.modelPanel?.setColorByMode(mode);
+
+    // 2. Apply the actual colorization regardless of panel state
+    try {
+      const allElementIds = await this.viewerIntegration.getAvailableElementIds();
+      const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
+      const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+
+      switch (mode) {
+        case 'default':
+          await this.viewerIntegration.clearAllColors();
+          break;
+        case 'assemblies':
+          await this.viewerIntegration.colorizeByAssemblies(assemblies, allElementIds);
+          break;
+        case 'workPackages':
+          await this.viewerIntegration.colorizeByWorkPackages(workPackages, assemblies, allElementIds);
+          break;
+        case 'status':
+          await this.viewerIntegration.colorizeByStatus(assemblies, allElementIds);
+          break;
+      }
+    } catch (error) {
+      console.error('[Viewer3D] Failed to apply color-by mode:', error);
+    }
+  }
+
   // ============================================
   // VIEWER INTEGRATION SETUP
   // ============================================
@@ -1167,8 +1203,22 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Handle selection changes forwarded from the iframe. */
   onIframeSelectionChanged(elements: string[]): void {
-    this.selectedElements.set(elements);
-    this.assemblyFacade.setSelectedElements(elements);
+    // During assembly creation mode, filter out already-assigned element IDs
+    const filtered = this.viewerIntegration.filterSelectionForCreationMode(elements);
+
+    // If we filtered some out, update the viewer's selection to match
+    if (filtered.length !== elements.length) {
+      if (filtered.length === 0) {
+        // Clear selection entirely in the viewer
+        this.fabViewerIframe?.clearSelection();
+      } else {
+        // Replace viewer selection with only the allowed IDs
+        this.viewerIntegration.selectElementsInViewer(filtered);
+      }
+    }
+
+    this.selectedElements.set(filtered);
+    this.assemblyFacade.setSelectedElements(filtered);
   }
 
   /** Handle a model-loaded event from the iframe. */

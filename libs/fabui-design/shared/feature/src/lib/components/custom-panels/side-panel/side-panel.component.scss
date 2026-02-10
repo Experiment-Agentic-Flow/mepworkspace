@@ -61,6 +61,25 @@
   }
   
   // ============================================
+  // RESIZE HANDLE OFFSET
+  // Offset content so the resize handle doesn't cover it
+  // ============================================
+  &.resizable {
+    &.position-right {
+      padding-left: 8px;
+    }
+    &.position-left {
+      padding-right: 8px;
+    }
+    &.position-bottom {
+      padding-top: 8px;
+    }
+    &.position-top {
+      padding-bottom: 8px;
+    }
+  }
+
+  // ============================================
   // RESIZE HANDLE
   // ============================================
   .resize-handle {

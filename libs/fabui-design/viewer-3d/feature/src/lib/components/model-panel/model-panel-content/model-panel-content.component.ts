@@ -32,6 +32,7 @@ import {
   getStatusColor,
   ViewerIntegrationService
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { ColorByMode, TagsSettings, MeasurementsSettings, TransparencySettings } from '../appearance-tab/appearance.models';
 import { DEMO_PROJECT, DEMO_PROJECT_ID, DEMO_MODEL_FILES, isDemoProject, isDemoFile } from '../demo-project';
 
 @Component({
@@ -89,6 +90,12 @@ export class ModelPanelContentComponent {
   
   // Sync assembly UI state from inputs
   private assemblyStateInitialized = false;
+  
+  // Color-by mode (shared with AppearanceTab and synced with activeView)
+  colorByMode = signal<ColorByMode>('default');
+  
+  // Output to emit color-by mode changes to parent (for the color-by overlay button)
+  colorByModeOutput = output<ColorByMode>();
   
   // Model visibility states - received from parent to persist across view switches
   modelVisibility = input<Map<string, boolean>>(new Map());
@@ -205,9 +212,26 @@ export class ModelPanelContentComponent {
       this.activeFilterCountChanged.emit(count);
     });
     
+    // Effect to emit color-by mode changes to parent (for the color-by overlay button)
+    effect(() => {
+      const mode = this.colorByMode();
+      this.colorByModeOutput.emit(mode);
+    });
+    
     // Effect to handle side effects when view changes
     effect(() => {
       const view = this.activeView();
+      
+      // Sync color mode with the active tab
+      if (view === 'assemblies') {
+        this.colorByMode.set('assemblies');
+      } else if (view === 'workPackages') {
+        this.colorByMode.set('workPackages');
+      } else if (view !== 'appearance') {
+        // For non-domain tabs (models, filters, bom), revert to default
+        // but NOT when switching to the Appearance tab itself (keep current mode)
+        this.colorByMode.set('default');
+      }
       
       // Load BOM data when switching to filters tab if not already loaded
       if (view === 'filters' && this.bomParts().length === 0 && !this.bomLoading()) {
@@ -995,24 +1019,21 @@ export class ModelPanelContentComponent {
   }
   
   /**
-   * Click on assembly item
+   * Click on assembly item — sets active and highlights in viewer
    */
   onAssemblyClick(assembly: IFabItem): void {
     this.assemblyFacade.setActiveAssembly(assembly.id);
   }
   
   /**
-   * Highlight assembly
+   * Handle assembly edit request from assemblies-tab.
+   * The actual edit logic (enter creation mode, select elements, show form)
+   * is handled inside the assemblies-tab component itself.
    */
-  onAssemblyHighlight(assembly: IFabItem): void {
-    this.assemblyFacade.highlightAssembly(assembly.id, assembly.assemblyColor);
-  }
-  
-  /**
-   * Isolate assembly
-   */
-  onAssemblyIsolate(assembly: IFabItem): void {
-    this.assemblyFacade.isolateAssembly(assembly.id);
+  onAssemblyEdit(_assembly: IFabItem): void {
+    // The assemblies-tab handles everything internally:
+    // entering creation mode, selecting elements in the viewer,
+    // and showing the creation form. No action needed here.
   }
   
   /**
@@ -1067,6 +1088,37 @@ export class ModelPanelContentComponent {
     }
   }
   
+  /**
+   * Handle color-by mode change from the Appearance tab or tab-sync effect
+   */
+  onColorByModeChanged(mode: ColorByMode): void {
+    this.colorByMode.set(mode);
+  }
+
+  /**
+   * Handle tags settings change from Appearance tab.
+   * Placeholder — will be wired to viewer overlay API later.
+   */
+  onTagsChanged(settings: TagsSettings): void {
+    console.log('[ModelPanelContent] Tags settings changed:', settings);
+  }
+
+  /**
+   * Handle measurements settings change from Appearance tab.
+   * Placeholder — will be wired to viewer measurements API later.
+   */
+  onMeasurementsChanged(settings: MeasurementsSettings): void {
+    console.log('[ModelPanelContent] Measurements settings changed:', settings);
+  }
+
+  /**
+   * Handle transparency settings change from Appearance tab.
+   * Placeholder — will be wired to viewer ghosting API later.
+   */
+  onTransparencyChanged(settings: TransparencySettings): void {
+    console.log('[ModelPanelContent] Transparency settings changed:', settings);
+  }
+
   /**
    * Handle work package create request
    */

@@ -36,26 +36,6 @@ export interface SelectedElement {
           }
         </div>
         <div class="header-actions" (click)="$event.stopPropagation()">
-          @if (selectedCount() > 0) {
-            <modus-wc-button
-              variant="borderless"
-              color="tertiary"
-              size="sm"
-              shape="square"
-              title="Highlight selection in viewer"
-              (buttonClick)="highlightRequested.emit()">
-              <modus-wc-icon name="cursor" decorative size="sm"></modus-wc-icon>
-            </modus-wc-button>
-            <modus-wc-button
-              variant="borderless"
-              color="tertiary"
-              size="sm"
-              shape="square"
-              title="Clear selection"
-              (buttonClick)="clearRequested.emit()">
-              <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
-            </modus-wc-button>
-          }
         </div>
       </div>
 
@@ -170,7 +150,7 @@ export class SelectionSectionComponent {
   readonly addMoreToggled = output<boolean>();
 
   // Local state
-  readonly isExpanded = signal(true);
+  readonly isExpanded = signal(false);
   readonly isAddingMore = signal(false);
   private elementCheckState = signal<Map<string, boolean>>(new Map());
 

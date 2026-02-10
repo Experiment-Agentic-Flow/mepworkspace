@@ -1,22 +1,21 @@
 import { Component, input, output, signal, computed, inject, OnInit, effect } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcAlertComponent } from '@hcworkspace/fabui-design/ui-components';
 import { 
   IFabItem, 
   AssemblyPreview, 
   DomainType, 
   AssemblyFacade,
   AssemblyCreateRequest,
+  AssemblyUpdateRequest,
   ViewerIntegrationService,
   getNextAssemblyColor
 } from '@hcworkspace/fabui-design/shared/data-access';
-
 // Child components
 import { SelectionSectionComponent } from './components/selection-section/selection-section.component';
 import { AssemblyFormComponent, AssemblyFormData } from './components/assembly-form/assembly-form.component';
 import { AssemblyListComponent } from './components/assembly-list/assembly-list.component';
-import { BatchModeComponent } from './components/batch-mode/batch-mode.component';
 
 /**
  * Assemblies Tab Component
@@ -33,51 +32,64 @@ import { BatchModeComponent } from './components/batch-mode/batch-mode.component
     ModusWcButtonComponent, 
     ModusWcBadgeComponent,
     ModusWcIconComponent,
+    ModusWcAlertComponent,
     SelectionSectionComponent,
     AssemblyFormComponent,
-    AssemblyListComponent,
-    BatchModeComponent
+    AssemblyListComponent
   ],
   template: `
     <div class="tab-content">
-      <!-- Selection Section -->
-      <fabui-selection-section
-        [selectedElementIds]="selectedElementIds()"
-        [preview]="currentPreview()"
-        (highlightRequested)="onHighlightSelection()"
-        (clearRequested)="onClearSelection()"
-        (selectAllRequested)="onSelectAll()"
-        (deselectAllRequested)="onDeselectAll()"
-        (elementToggled)="onElementToggled($event)"
-        (addMoreToggled)="onAddMoreToggled($event)">
-      </fabui-selection-section>
+      <!-- Creation Mode: active when user clicks "Create New Assembly" -->
+      @if (showCreateForm()) {
+        <!-- Creation/Edit mode header -->
+        <div class="creation-mode-header">
+          <span class="creation-mode-title">{{ editingAssembly() ? 'Editing Assembly' : 'Creating Assemblies' }}</span>
+          <modus-wc-button
+            variant="outlined"
+            color="primary"
+            size="sm"
+            (buttonClick)="onCancelCreate()">
+            Done
+          </modus-wc-button>
+        </div>
 
-      <!-- Assembly Form (visible when elements are selected and not in batch mode) -->
-      @if (selectedElementIds().length > 0 && showCreateForm() && !batchModeEnabled()) {
+        <!-- Inline instruction alert -->
+        @if (selectedElementIds().length === 0) {
+          <div class="inline-alert">
+            <modus-wc-alert
+              variant="info"
+              alert-title="Select parts in the 3D viewer to create an assembly"
+              icon="cursor">
+            </modus-wc-alert>
+          </div>
+        }
+
+        <!-- Selection details (always visible in creation mode) -->
+        <fabui-selection-section
+          [selectedElementIds]="selectedElementIds()"
+          [preview]="currentPreview()"
+          (highlightRequested)="onHighlightSelection()"
+          (clearRequested)="onClearSelection()"
+          (selectAllRequested)="onSelectAll()"
+          (deselectAllRequested)="onDeselectAll()"
+          (elementToggled)="onElementToggled($event)"
+          (addMoreToggled)="onAddMoreToggled($event)">
+        </fabui-selection-section>
+
+        <!-- Assembly Form (always visible in creation mode, button disabled until selection) -->
         <fabui-assembly-form
           [selectedCount]="selectedElementIds().length"
           [workPackages]="allWorkPackages()"
+          [allAssemblies]="allAssemblies()"
           [nextColor]="nextAssemblyColor()"
           [loading]="assemblyLoading()"
           [suggestedName]="currentPreview()?.suggestedName || ''"
+          [editingAssembly]="editingAssembly()"
           (formSubmitted)="onFormSubmitted($event)"
           (cancelRequested)="onCancelCreate()">
         </fabui-assembly-form>
-      }
-
-      <!-- Batch Mode (visible when elements are selected) -->
-      @if (selectedElementIds().length > 0) {
-        <fabui-batch-mode
-          [selectedElementIds]="selectedElementIds()"
-          [usedColors]="usedAssemblyColors()"
-          (batchModeToggled)="onBatchModeToggled($event)"
-          (groupsCreated)="onBatchGroupsCreated($event)"
-          (cancelRequested)="onCancelCreate()">
-        </fabui-batch-mode>
-      }
-
-      <!-- Create Button (when no selection or form not showing and not in batch mode) -->
-      @if (!showCreateForm() && !batchModeEnabled() && selectedElementIds().length > 0) {
+      } @else {
+        <!-- Default state: "Create New Assembly" button always visible -->
         <div class="create-button-section">
           <modus-wc-button
             variant="filled"
@@ -86,22 +98,18 @@ import { BatchModeComponent } from './components/batch-mode/batch-mode.component
             [fullWidth]="true"
             (buttonClick)="onShowCreateForm()">
             <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-            Create Assembly
-            <modus-wc-badge color="primary" size="sm" style="margin-left: 8px;">
-              {{ selectedElementIds().length }}
-            </modus-wc-badge>
+            Create New Assembly
           </modus-wc-button>
         </div>
       }
 
-      <!-- Assembly List -->
+      <!-- Assembly List (always visible) -->
       <fabui-assembly-list
         [assemblies]="allAssemblies()"
         [activeAssemblyId]="activeAssembly()?.id || null"
+        [disabled]="showCreateForm()"
         (assemblyClicked)="onAssemblyClick($event)"
-        (highlightRequested)="onAssemblyHighlight($event)"
-        (isolateRequested)="onAssemblyIsolate($event)"
-        (colorToggleRequested)="onAssemblyColorToggle($event)"
+        (editRequested)="onAssemblyEdit($event)"
         (deleteRequested)="onAssemblyDelete($event)"
         (showAllRequested)="onShowAllAssemblies()"
         (colorizeAllRequested)="onColorizeAllAssemblies()">
@@ -121,6 +129,7 @@ export class AssembliesTabComponent implements OnInit {
   readonly currentPreview = input<AssemblyPreview | null>(null);
   readonly assemblyLoading = input<boolean>(false);
   readonly allWorkPackages = input<IFabItem[]>([]);
+  readonly colorByMode = input<string>('default');
   
   // UI state inputs (for persistence across panel close/reopen)
   readonly showCreateFormInput = input<boolean>(false);
@@ -130,8 +139,7 @@ export class AssembliesTabComponent implements OnInit {
   readonly createRequested = output<AssemblyCreateRequest>();
   readonly cancelRequested = output<void>();
   readonly assemblyClicked = output<IFabItem>();
-  readonly highlightRequested = output<IFabItem>();
-  readonly isolateRequested = output<IFabItem>();
+  readonly editRequested = output<IFabItem>();
   readonly showAllRequested = output<void>();
   readonly deleteRequested = output<IFabItem>();
   
@@ -143,6 +151,8 @@ export class AssembliesTabComponent implements OnInit {
   readonly showCreateForm = signal(false);
   readonly isAddingMore = signal(false);
   readonly batchModeEnabled = signal(false);
+  /** Tracks the assembly being edited (null = create mode) */
+  readonly editingAssembly = signal<IFabItem | null>(null);
   
   // Track if UI state has been initialized from inputs
   private uiStateInitialized = false;
@@ -170,15 +180,21 @@ export class AssembliesTabComponent implements OnInit {
       }
     });
     
-    // Subscribe to creation success to reset form
+    // Subscribe to creation success — stay in creation mode ("Create & Continue")
     this.assemblyFacade.createAssemblySuccess$
       .pipe(takeUntilDestroyed())
       .subscribe(({ result }) => {
         if (result.success && result.assembly) {
-          // Clear form and emit change for persistence
-          this.setShowCreateForm(false);
-          // Colorize the new assembly
-          this.viewerIntegration.colorizeAssemblyElements(result.assembly);
+          // Hide the newly created assembly's elements so they can't be re-selected
+          if (result.assembly.itemIds?.length) {
+            this.viewerIntegration.addToCreationModeHiddenElements(result.assembly.itemIds);
+          }
+
+          // Clear selection in the 3D viewer and the facade state
+          this.viewerIntegration.clearViewerSelection();
+          this.assemblyFacade.clearSelectedElements();
+
+          // Stay in creation mode — inline alert will reappear since selection is cleared
         }
       });
   }
@@ -219,7 +235,7 @@ export class AssembliesTabComponent implements OnInit {
 
   onClearSelection(): void {
     this.assemblyFacade.clearSelectedElements();
-    this.setShowCreateForm(false);
+    // Stay in creation mode — user can re-select different parts
   }
 
   onSelectAll(): void {
@@ -248,13 +264,25 @@ export class AssembliesTabComponent implements OnInit {
   // ============================================
 
   onShowCreateForm(): void {
+    this.editingAssembly.set(null); // ensure we're in create mode, not edit
     this.setShowCreateForm(true);
     this.generatePreview();
+
+    // Enter creation mode: ghost already-assigned elements, filter selections
+    this.viewerIntegration.enterAssemblyCreationMode(this.allAssemblies());
   }
 
   onCancelCreate(): void {
+    this.editingAssembly.set(null);
     this.setShowCreateForm(false);
     this.cancelRequested.emit();
+
+    // Exit creation mode: restore the active color mode
+    this.viewerIntegration.exitAssemblyCreationMode(
+      this.colorByMode(),
+      this.allAssemblies(),
+      this.allWorkPackages()
+    );
   }
 
   onFormSubmitted(formData: AssemblyFormData): void {
@@ -263,17 +291,47 @@ export class AssembliesTabComponent implements OnInit {
       return;
     }
 
-    const request: AssemblyCreateRequest = {
-      name: formData.name,
-      elementIds,
-      modelId: 'current-model', // TODO: Get actual model ID
-      domain: formData.domain,
-      workPackageId: formData.workPackageId || undefined,
-      color: formData.color || this.nextAssemblyColor(),
-    };
+    const editing = this.editingAssembly();
 
-    this.createRequested.emit(request);
-    this.assemblyFacade.createAssembly(request);
+    if (editing) {
+      // ---- Edit mode: update the existing assembly ----
+      // Always keep the original assembly color — the form has no color picker
+      const updateRequest: AssemblyUpdateRequest = {
+        assemblyId: editing.id,
+        name: formData.name,
+        elementIds,
+        color: editing.assemblyColor,
+      };
+
+      this.assemblyFacade.updateAssembly(updateRequest);
+
+      // Exit edit mode and close the form
+      this.editingAssembly.set(null);
+      this.setShowCreateForm(false);
+
+      // Exit creation mode: restore the active color mode
+      this.viewerIntegration.exitAssemblyCreationMode(
+        this.colorByMode(),
+        this.allAssemblies(),
+        this.allWorkPackages()
+      );
+    } else {
+      // ---- Create mode: create a new assembly ----
+      const request: AssemblyCreateRequest = {
+        name: formData.name,
+        elementIds,
+        modelId: 'current-model', // TODO: Get actual model ID
+        domain: formData.domain,
+        workPackageId: formData.workPackageId || undefined,
+        color: formData.color || this.nextAssemblyColor(),
+      };
+
+      this.createRequested.emit(request);
+      this.assemblyFacade.createAssembly(request);
+
+      // Stay in creation mode — the success handler will hide new elements
+      // and clear selection so user can continue creating more assemblies
+    }
   }
 
   // ============================================
@@ -282,37 +340,40 @@ export class AssembliesTabComponent implements OnInit {
 
   onAssemblyClick(assembly: IFabItem): void {
     this.assemblyFacade.setActiveAssembly(assembly.id);
+    // Highlight the assembly elements in the 3D viewer when the card is clicked
+    this.viewerIntegration.highlightAssembly(assembly);
     this.assemblyClicked.emit(assembly);
   }
 
-  onAssemblyHighlight(assembly: IFabItem): void {
-    this.assemblyFacade.highlightAssembly(assembly.id, assembly.assemblyColor);
-    this.viewerIntegration.highlightAssembly(assembly);
-    this.highlightRequested.emit(assembly);
-  }
+  async onAssemblyEdit(assembly: IFabItem): Promise<void> {
+    // 1. Set this assembly as active and track it for edit mode
+    this.assemblyFacade.setActiveAssembly(assembly.id);
+    this.editingAssembly.set(assembly);
 
-  onAssemblyIsolate(assembly: IFabItem): void {
-    this.assemblyFacade.isolateAssembly(assembly.id);
-    this.viewerIntegration.isolateAssembly(assembly);
-    this.isolateRequested.emit(assembly);
-  }
+    // 2. Enter creation mode but exclude this assembly so its elements
+    //    stay visible and selectable instead of being ghosted out.
+    const otherAssemblies = this.allAssemblies().filter(a => a.id !== assembly.id);
+    await this.viewerIntegration.enterAssemblyCreationMode(otherAssemblies);
 
-  onAssemblyColorToggle(assembly: IFabItem): void {
-    // Toggle colorization for this assembly
-    if (assembly.isColorized) {
-      this.viewerIntegration.clearAssemblyColors(assembly);
-    } else {
-      this.viewerIntegration.colorizeAssemblyElements(assembly);
+    // 3. Set the assembly's elements as the current selection — both in
+    //    NgRx state and in the 3D viewer so they appear highlighted.
+    if (assembly.itemIds?.length) {
+      this.assemblyFacade.setSelectedElements(assembly.itemIds);
+      await this.viewerIntegration.selectElementsInViewer(assembly.itemIds);
     }
+
+    // 4. Show the creation form so the user can add/remove elements.
+    this.setShowCreateForm(true);
+    this.generatePreview();
+
+    this.editRequested.emit(assembly);
   }
 
   onAssemblyDelete(assembly: IFabItem): void {
-    if (confirm(`Delete assembly "${assembly.name}"?`)) {
-      // Clear colors first
-      this.viewerIntegration.clearAssemblyColors(assembly);
-      this.assemblyFacade.deleteAssembly(assembly.id);
-      this.deleteRequested.emit(assembly);
-    }
+    // Confirmation is handled by the list item's modal — we just execute here
+    this.viewerIntegration.clearAssemblyColors(assembly);
+    this.assemblyFacade.deleteAssembly(assembly.id);
+    this.deleteRequested.emit(assembly);
   }
 
   onShowAllAssemblies(): void {

@@ -21,27 +21,6 @@ import { AssemblyListItemComponent } from './assembly-list-item.component';
           }
         </div>
         <div class="header-actions">
-          @if (assemblies().length > 0) {
-            <modus-wc-button
-              variant="outlined"
-              color="secondary"
-              size="xs"
-              size="sm"
-              title="Show all assemblies"
-              (buttonClick)="showAllRequested.emit()">
-              <modus-wc-icon name="visibility_on" decorative size="sm"></modus-wc-icon>
-              Show All
-            </modus-wc-button>
-            <modus-wc-button
-              variant="borderless"
-              color="secondary"
-              size="sm"
-              shape="square"
-              title="Colorize all assemblies"
-              (buttonClick)="colorizeAllRequested.emit()">
-              <modus-wc-icon name="palette" decorative size="sm"></modus-wc-icon>
-            </modus-wc-button>
-          }
         </div>
       </div>
 
@@ -63,7 +42,7 @@ import { AssemblyListItemComponent } from './assembly-list-item.component';
         @if (filteredAssemblies().length === 0) {
           @if (assemblies().length === 0) {
             <div class="empty-state">
-              <modus-wc-icon name="package" decorative size="lg"></modus-wc-icon>
+              <modus-wc-icon name="bolt" decorative size="lg"></modus-wc-icon>
               <p>No assemblies created</p>
               <span class="hint">Select elements in the 3D viewer and create an assembly</span>
             </div>
@@ -79,10 +58,9 @@ import { AssemblyListItemComponent } from './assembly-list-item.component';
             <fabui-assembly-list-item
               [assembly]="assembly"
               [isActive]="activeAssemblyId() === assembly.id"
+              [disabled]="disabled()"
               (itemClicked)="assemblyClicked.emit($event)"
-              (highlightRequested)="highlightRequested.emit($event)"
-              (isolateRequested)="isolateRequested.emit($event)"
-              (colorToggleRequested)="colorToggleRequested.emit($event)"
+              (editRequested)="editRequested.emit($event)"
               (deleteRequested)="deleteRequested.emit($event)">
             </fabui-assembly-list-item>
           }
@@ -96,12 +74,11 @@ export class AssemblyListComponent {
   // Inputs
   readonly assemblies = input<IFabItem[]>([]);
   readonly activeAssemblyId = input<string | null>(null);
+  readonly disabled = input<boolean>(false);
 
   // Outputs
   readonly assemblyClicked = output<IFabItem>();
-  readonly highlightRequested = output<IFabItem>();
-  readonly isolateRequested = output<IFabItem>();
-  readonly colorToggleRequested = output<IFabItem>();
+  readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
   readonly showAllRequested = output<void>();
   readonly colorizeAllRequested = output<void>();

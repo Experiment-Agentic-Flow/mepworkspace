@@ -1,18 +1,19 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcModalComponent } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({
   selector: 'fabui-assembly-list-item',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcModalComponent],
   template: `
     <div 
       class="assembly-item"
       [class.active]="isActive()"
       [class.colorized]="assembly().isColorized === true"
-      (click)="itemClicked.emit(assembly())">
+      [class.disabled]="disabled()"
+      (click)="onItemClick()">
       
       <!-- Color indicator -->
       <div 
@@ -36,46 +37,57 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
         </div>
       </div>
 
-      <!-- Quick actions -->
-      <div class="assembly-actions">
-        <modus-wc-button
-          variant="borderless"
-          color="tertiary"
-          size="sm"
-          shape="square"
-          [attr.title]="assembly().isColorized ? 'Hide color' : 'Show color'"
-          (buttonClick)="onColorToggle($event)">
-          <modus-wc-icon [name]="assembly().isColorized ? 'palette' : 'paint_bucket'" decorative size="sm"></modus-wc-icon>
+      <!-- Quick actions (hidden when disabled) -->
+      @if (!disabled()) {
+        <div class="assembly-actions">
+          <modus-wc-button
+            variant="borderless"
+            color="tertiary"
+            size="sm"
+            shape="square"
+            title="Edit assembly"
+            (buttonClick)="onEdit($event)">
+            <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+          <modus-wc-button
+            variant="borderless"
+            color="danger"
+            size="sm"
+            shape="square"
+            title="Delete assembly"
+            (buttonClick)="onDeleteClick($event)">
+            <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+          </modus-wc-button>
+        </div>
+      }
+    </div>
+
+    <!-- Delete confirmation modal -->
+    <modus-wc-modal
+      [attr.modal-id]="'delete-assembly-' + assembly().id"
+      (close)="onDeleteModalClose()">
+      <span slot="header">Delete Assembly</span>
+      <div slot="content">
+        <p>Are you sure you want to delete <strong>{{ assembly().name }}</strong>?</p>
+        <p class="delete-warning">This action cannot be undone. All {{ assembly().itemIds?.length || 0 }} parts will be unassigned.</p>
+      </div>
+      <div slot="footer" class="modal-footer">
+        <modus-wc-button 
+          color="secondary" 
+          variant="outlined" 
+          size="md" 
+          (buttonClick)="onDeleteCancel()">
+          Cancel
         </modus-wc-button>
-        <modus-wc-button
-          variant="borderless"
-          color="tertiary"
-          size="sm"
-          shape="square"
-          title="Highlight in viewer"
-          (buttonClick)="onHighlight($event)">
-          <modus-wc-icon name="cursor" decorative size="sm"></modus-wc-icon>
-        </modus-wc-button>
-        <modus-wc-button
-          variant="borderless"
-          color="tertiary"
-          size="sm"
-          shape="square"
-          title="Isolate in viewer"
-          (buttonClick)="onIsolate($event)">
-          <modus-wc-icon name="window" decorative size="sm"></modus-wc-icon>
-        </modus-wc-button>
-        <modus-wc-button
-          variant="borderless"
-          color="tertiary"
-          size="sm"
-          shape="square"
-          title="Delete assembly"
-          (buttonClick)="onDelete($event)">
-          <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+        <modus-wc-button 
+          color="danger" 
+          variant="fill" 
+          size="md" 
+          (buttonClick)="onDeleteConfirm()">
+          Delete
         </modus-wc-button>
       </div>
-    </div>
+    </modus-wc-modal>
   `,
   styleUrl: './assembly-list-item.component.scss'
 })
@@ -83,13 +95,28 @@ export class AssemblyListItemComponent {
   // Inputs
   readonly assembly = input.required<IFabItem>();
   readonly isActive = input<boolean>(false);
+  readonly disabled = input<boolean>(false);
 
   // Outputs
   readonly itemClicked = output<IFabItem>();
-  readonly highlightRequested = output<IFabItem>();
-  readonly isolateRequested = output<IFabItem>();
-  readonly colorToggleRequested = output<IFabItem>();
+  readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
+
+  /** Get the modal-id used on the inner <dialog> */
+  private get modalId(): string {
+    return 'delete-assembly-' + this.assembly().id;
+  }
+
+  /** Get the native <dialog> element by its modal-id */
+  private getDialogEl(): HTMLDialogElement | null {
+    return document.getElementById(this.modalId) as HTMLDialogElement | null;
+  }
+
+  onItemClick(): void {
+    if (!this.disabled()) {
+      this.itemClicked.emit(this.assembly());
+    }
+  }
 
   getStatusBadgeColor(): string {
     const status = this.assembly().fabDataAssembly?.assemblyStatus;
@@ -117,23 +144,27 @@ export class AssemblyListItemComponent {
     return this.assembly().fabDataAssembly?.assemblyStatus || 'None';
   }
 
-  onHighlight(event: Event): void {
+  onEdit(event: Event): void {
     event.stopPropagation();
-    this.highlightRequested.emit(this.assembly());
+    this.editRequested.emit(this.assembly());
   }
 
-  onIsolate(event: Event): void {
+  onDeleteClick(event: Event): void {
     event.stopPropagation();
-    this.isolateRequested.emit(this.assembly());
+    // modal-id targets the inner <dialog> — get it by ID and call showModal()
+    this.getDialogEl()?.showModal();
   }
 
-  onColorToggle(event: Event): void {
-    event.stopPropagation();
-    this.colorToggleRequested.emit(this.assembly());
-  }
-
-  onDelete(event: Event): void {
-    event.stopPropagation();
+  onDeleteConfirm(): void {
+    this.getDialogEl()?.close();
     this.deleteRequested.emit(this.assembly());
+  }
+
+  onDeleteCancel(): void {
+    this.getDialogEl()?.close();
+  }
+
+  onDeleteModalClose(): void {
+    // Modal closed via ESC or backdrop click — no action needed
   }
 }
