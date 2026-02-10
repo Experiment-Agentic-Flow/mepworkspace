@@ -437,7 +437,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   isClosing = signal<boolean>(false);
   
   // Active view state
-  activeView = signal<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom'>('models');
+  activeView = signal<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom' | 'appearance'>('models');
   
   // Track panel width for dynamic sliding transform
   panelWidth = signal<number>(374);
@@ -502,6 +502,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       case 'workPackages': return 'Work Packages';
       case 'filters': return 'Filters';
       case 'bom': return 'Bill of Materials';
+      case 'appearance': return 'Appearance';
       default: return 'Project Data';
     }
   });
@@ -543,6 +544,13 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       label: 'Bill of Materials',
       tooltip: 'Bill of Materials',
       active: this.isOpen() && this.activeView() === 'bom'
+    },
+    {
+      id: 'appearance',
+      icon: 'brush',
+      label: 'Appearance',
+      tooltip: 'Appearance',
+      active: this.isOpen() && this.activeView() === 'appearance'
     }
   ]);
 
@@ -725,6 +733,14 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
         this.close();
       } else {
         this.activeView.set('bom');
+        this.open();
+      }
+    } else if (item.id === 'appearance') {
+      // If already open and showing appearance, close it; otherwise open and switch to appearance
+      if (this.isOpen() && this.activeView() === 'appearance') {
+        this.close();
+      } else {
+        this.activeView.set('appearance');
         this.open();
       }
     }

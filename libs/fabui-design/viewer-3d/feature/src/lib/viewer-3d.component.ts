@@ -323,6 +323,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         this.mediaQuery.removeListener(this.mediaQueryHandler);
       }
     }
+
+    // Disconnect iframe color bridge
+    this.viewerIntegration.setIframeBridge(null);
   }
   
   private initMobileDetection(): void {
@@ -1155,6 +1158,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       theme: this.currentTheme(),
       projectUnit: this.currentProjectUnit(),
     });
+
+    // Wire the iframe as the colorization bridge for ViewerIntegrationService
+    if (this.fabViewerIframe) {
+      this.viewerIntegration.setIframeBridge(this.fabViewerIframe);
+    }
   }
 
   /** Handle selection changes forwarded from the iframe. */

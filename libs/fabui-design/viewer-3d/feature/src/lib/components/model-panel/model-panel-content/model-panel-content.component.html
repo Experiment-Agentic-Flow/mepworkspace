@@ -74,5 +74,11 @@
     @case ('bom') {
       <!-- BOM is handled directly in model-panel component, not here -->
     }
+    
+    @case ('appearance') {
+      <fabui-appearance-tab
+        [assemblies]="allAssemblies()"
+        [workPackages]="allWorkPackages()" />
+    }
   }
 </div>

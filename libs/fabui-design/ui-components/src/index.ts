@@ -32,6 +32,7 @@ export {
   ModusWcModal,
   ModusWcAccordion,
   ModusWcCollapse,
+  ModusWcButtonGroup,
 } from '@trimble-oss/moduswebcomponents-angular';
 
 // Backward-compatible aliases (ModusWcXxxComponent)
@@ -55,6 +56,7 @@ export { ModusWcTooltip as ModusWcTooltipComponent } from '@trimble-oss/modusweb
 export { ModusWcModal as ModusWcModalComponent } from '@trimble-oss/moduswebcomponents-angular';
 export { ModusWcAccordion as ModusWcAccordionComponent } from '@trimble-oss/moduswebcomponents-angular';
 export { ModusWcCollapse as ModusWcCollapseComponent } from '@trimble-oss/moduswebcomponents-angular';
+export { ModusWcButtonGroup as ModusWcButtonGroupComponent } from '@trimble-oss/moduswebcomponents-angular';
 
 // Skeleton component
 export { ModusWcSkeleton as ModusWcSkeletonComponent } from '@trimble-oss/moduswebcomponents-angular';

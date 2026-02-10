@@ -227,6 +227,32 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
     this.sendToIframe({ type: 'fab3d:settings', ...settings });
   }
 
+  /**
+   * Colorize specific entities in the 3D viewer with custom material properties.
+   * Each entry targets a model and its entity IDs with color/opacity overrides.
+   */
+  colorizeElements(
+    entries: { modelId: string; entityIds: number[]; color?: string; opacity?: number }[]
+  ): void {
+    this.sendToIframe({ type: 'fab3d:colorizeElements', entries });
+  }
+
+  /**
+   * Reset custom materials on specific entities back to their original appearance.
+   */
+  resetElementColors(
+    entries: { modelId: string; entityIds: number[] }[]
+  ): void {
+    this.sendToIframe({ type: 'fab3d:resetElementColors', entries });
+  }
+
+  /**
+   * Reset ALL custom materials across all models (full reset).
+   */
+  resetAllColors(): void {
+    this.sendToIframe({ type: 'fab3d:resetAllColors' });
+  }
+
   // -------------------------------------------------------------------------
   // PostMessage handling
   // -------------------------------------------------------------------------

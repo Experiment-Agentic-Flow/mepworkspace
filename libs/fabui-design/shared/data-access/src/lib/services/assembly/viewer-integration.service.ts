@@ -7,7 +7,7 @@
 
 import { Injectable, inject, signal } from '@angular/core';
 import { AssemblyFacade } from '../../+state/assembly/assembly.facade';
-import { DomainType, IFabItem } from '../../models/assembly.model';
+import { DomainType, IFabItem, AssemblyStatusType, STATUS_COLORS, getStatusColor, getNextWorkPackageColor } from '../../models/assembly.model';
 
 /**
  * Element info extracted from the viewer
@@ -33,12 +33,25 @@ export interface SelectionChangeEvent {
   elements: ViewerElementInfo[];
 }
 
+/**
+ * Lightweight interface for sending colorization commands to the 3D viewer
+ * when it runs in an iframe (federated mode). The iframe component implements this.
+ */
+export interface ViewerColorBridge {
+  colorizeElements(entries: { modelId: string; entityIds: number[]; color?: string; opacity?: number }[]): void;
+  resetElementColors(entries: { modelId: string; entityIds: number[] }[]): void;
+  resetAllColors(): void;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ViewerIntegrationService {
   private assemblyFacade = inject(AssemblyFacade);
 
-  // Current viewer instance reference
+  // Current viewer instance reference (direct/tarball mode)
   private viewerInstance = signal<any>(null);
+
+  // Iframe color bridge (federated mode)
+  private iframeBridge: ViewerColorBridge | null = null;
 
   // Current model ID
   private currentModelId = signal<string>('');
@@ -62,6 +75,14 @@ export class ViewerIntegrationService {
 
     // Set up viewer event listeners
     this.setupViewerListeners(viewer);
+  }
+
+  /**
+   * Set an iframe bridge for colorization commands in federated mode.
+   * Called by the viewer component when using the iframe viewer.
+   */
+  setIframeBridge(bridge: ViewerColorBridge | null): void {
+    this.iframeBridge = bridge;
   }
 
   /**
@@ -2358,96 +2379,116 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Colorize elements with a specific color (permanent until cleared)
-   * This applies the color to elements in the 3D viewer
+   * Group element IDs by model for batch API calls.
+   * Element IDs follow format "modelId-entityId" (e.g. "vTCSBht6P4s.trb-379").
+   */
+  private groupElementsByModel(elementIds: string[]): Map<string, number[]> {
+    const modelGroups = new Map<string, number[]>();
+    for (const id of elementIds) {
+      const parsed = this.parseElementId(id);
+      if (parsed) {
+        const existing = modelGroups.get(parsed.modelId) || [];
+        existing.push(parsed.entityId);
+        modelGroups.set(parsed.modelId, existing);
+      }
+    }
+    return modelGroups;
+  }
+
+  /**
+   * Colorize elements with a specific color (permanent until cleared).
+   * Uses the web3d model.setCustomMaterial API (direct mode) or
+   * postMessage via iframe bridge (federated mode).
    */
   async colorizeElements(elementIds: string[], color: string): Promise<void> {
+    if (elementIds.length === 0) return;
+
+    const modelGroups = this.groupElementsByModel(elementIds);
+    if (modelGroups.size === 0) {
+      console.warn('[ViewerIntegration] colorizeElements: No model groups parsed from element IDs.');
+      return;
+    }
+
     const viewer = this.viewerInstance();
-    if (!viewer || elementIds.length === 0) return;
 
-    try {
+    // ----- Federated (iframe) mode: use postMessage bridge -----
+    if (!viewer && this.iframeBridge) {
+      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
+        modelId,
+        entityIds: ids,
+        color,
+      }));
+      this.iframeBridge.colorizeElements(entries);
 
-      // Try various viewer APIs for setting element colors
-      if (viewer.setObjectsColor && typeof viewer.setObjectsColor === 'function') {
-        await viewer.setObjectsColor(elementIds, color);
-      } else if (viewer.setElementColors && typeof viewer.setElementColors === 'function') {
-        await viewer.setElementColors(elementIds, color);
-      } else if (viewer.setMaterialColor && typeof viewer.setMaterialColor === 'function') {
-        // Apply to each element individually
-        for (const elementId of elementIds) {
-          await viewer.setMaterialColor(elementId, color);
-        }
-      } else if (viewer.colorize && typeof viewer.colorize === 'function') {
-        await viewer.colorize(elementIds, color);
-      } else {
-        // Fallback: Try to access model and set material properties directly
-        const models = viewer.getModels?.();
-        if (models && models.length > 0) {
-          for (const model of models) {
-            if (model.setObjectColor) {
-              for (const elementId of elementIds) {
-                try {
-                  await model.setObjectColor(elementId, color);
-                } catch (e) {
-                  // Element might not be in this model, continue
-                }
-              }
-            }
-          }
-        } else {
-        }
-      }
-
-      // Track colorized elements
       for (const elementId of elementIds) {
         this.colorizedElements.set(elementId, color);
       }
+      return;
+    }
 
+    // ----- Direct (tarball) mode: use model.setCustomMaterial -----
+    if (!viewer) return;
+
+    try {
+      for (const [modelId, entityIds] of modelGroups) {
+        const model = this.getModelById(viewer, modelId);
+        if (!model) continue;
+
+        if (typeof model.setCustomMaterial === 'function') {
+          await model.setCustomMaterial(entityIds, { color });
+        }
+      }
+
+      for (const elementId of elementIds) {
+        this.colorizedElements.set(elementId, color);
+      }
     } catch (error) {
+      console.error('[ViewerIntegration] colorizeElements error:', error);
     }
   }
 
   /**
-   * Clear colors from specific elements (reset to default)
+   * Clear colors from specific elements (reset to default).
+   * Uses model.resetCustomMaterials (direct) or postMessage (iframe).
    */
   async clearElementColors(elementIds: string[]): Promise<void> {
+    if (elementIds.length === 0) return;
+
+    const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
-    if (!viewer || elementIds.length === 0) return;
 
-    try {
+    // ----- Federated (iframe) mode -----
+    if (!viewer && this.iframeBridge) {
+      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
+        modelId,
+        entityIds: ids,
+      }));
+      this.iframeBridge.resetElementColors(entries);
 
-      if (viewer.resetObjectsColor && typeof viewer.resetObjectsColor === 'function') {
-        await viewer.resetObjectsColor(elementIds);
-      } else if (viewer.clearObjectColors && typeof viewer.clearObjectColors === 'function') {
-        await viewer.clearObjectColors(elementIds);
-      } else if (viewer.resetMaterialColor && typeof viewer.resetMaterialColor === 'function') {
-        for (const elementId of elementIds) {
-          await viewer.resetMaterialColor(elementId);
-        }
-      } else {
-        // Fallback: Try model-level API
-        const models = viewer.getModels?.();
-        if (models && models.length > 0) {
-          for (const model of models) {
-            if (model.resetObjectColor) {
-              for (const elementId of elementIds) {
-                try {
-                  await model.resetObjectColor(elementId);
-                } catch (e) {
-                  // Element might not be in this model, continue
-                }
-              }
-            }
-          }
-        }
-      }
-
-      // Remove from tracking
       for (const elementId of elementIds) {
         this.colorizedElements.delete(elementId);
       }
+      return;
+    }
 
+    // ----- Direct (tarball) mode -----
+    if (!viewer) return;
+
+    try {
+      for (const [modelId, entityIds] of modelGroups) {
+        const model = this.getModelById(viewer, modelId);
+        if (!model) continue;
+
+        if (typeof model.resetCustomMaterials === 'function') {
+          await model.resetCustomMaterials(entityIds);
+        }
+      }
+
+      for (const elementId of elementIds) {
+        this.colorizedElements.delete(elementId);
+      }
     } catch (error) {
+      console.error('[ViewerIntegration] clearElementColors error:', error);
     }
   }
 
@@ -2492,6 +2533,160 @@ export class ViewerIntegrationService {
 
     await this.clearElementColors(elementIds);
     this.colorizedElements.clear();
+  }
+
+  /**
+   * Set elements to a ghosted appearance (grey + semi-transparent).
+   * Uses setCustomMaterial to apply both color and opacity in a single call.
+   */
+  async setElementsGhosted(elementIds: string[]): Promise<void> {
+    if (elementIds.length === 0) return;
+    const GHOST_COLOR = '#9E9E9E';
+    const GHOST_OPACITY = 0.25;
+
+    const modelGroups = this.groupElementsByModel(elementIds);
+    const viewer = this.viewerInstance();
+
+    // ----- Federated (iframe) mode -----
+    if (!viewer && this.iframeBridge) {
+      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
+        modelId,
+        entityIds: ids,
+        color: GHOST_COLOR,
+        opacity: GHOST_OPACITY,
+      }));
+      this.iframeBridge.colorizeElements(entries);
+
+      for (const elementId of elementIds) {
+        this.colorizedElements.set(elementId, GHOST_COLOR);
+      }
+      return;
+    }
+
+    // ----- Direct (tarball) mode -----
+    if (!viewer) return;
+
+    try {
+      for (const [modelId, entityIds] of modelGroups) {
+        const model = this.getModelById(viewer, modelId);
+        if (!model || typeof model.setCustomMaterial !== 'function') continue;
+
+        await model.setCustomMaterial(entityIds, {
+          color: GHOST_COLOR,
+          opacity: GHOST_OPACITY,
+        });
+      }
+
+      for (const elementId of elementIds) {
+        this.colorizedElements.set(elementId, GHOST_COLOR);
+      }
+    } catch (error) {
+      console.error('[ViewerIntegration] setElementsGhosted error:', error);
+    }
+  }
+
+  /**
+   * Reset any transparency/ghosting that was applied to elements.
+   * Delegates to clearElementColors which calls resetCustomMaterials.
+   */
+  private async resetElementsTransparency(elementIds: string[]): Promise<void> {
+    await this.clearElementColors(elementIds);
+  }
+
+  /**
+   * Colorize the model by assembly colors.
+   * Each assembly's elements get the assembly's color.
+   * Unassigned elements are ghosted (grey + semi-transparent).
+   */
+  async colorizeByAssemblies(assemblies: IFabItem[], allElementIds: string[]): Promise<void> {
+    await this.clearAllColors();
+    await this.resetElementsTransparency(allElementIds);
+
+    const assignedIds = new Set<string>();
+
+    // Colorize each assembly's elements
+    for (const assembly of assemblies) {
+      if (assembly.itemIds && assembly.itemIds.length > 0 && assembly.assemblyColor) {
+        await this.colorizeElements(assembly.itemIds, assembly.assemblyColor);
+        assembly.itemIds.forEach(id => assignedIds.add(id));
+      }
+    }
+
+    // Ghost unassigned elements
+    const unassignedIds = allElementIds.filter(id => !assignedIds.has(id));
+    if (unassignedIds.length > 0) {
+      await this.setElementsGhosted(unassignedIds);
+    }
+  }
+
+  /**
+   * Colorize the model by work package colors.
+   * Elements are colored based on their assembly's parent work package color.
+   * Unassigned elements are ghosted (grey + semi-transparent).
+   */
+  async colorizeByWorkPackages(
+    workPackages: IFabItem[],
+    assemblies: IFabItem[],
+    allElementIds: string[]
+  ): Promise<void> {
+    await this.clearAllColors();
+    await this.resetElementsTransparency(allElementIds);
+
+    const assignedIds = new Set<string>();
+
+    // Build a map of workPackageId -> workPackageColor
+    const wpColorMap = new Map<string, string>();
+    for (const wp of workPackages) {
+      if (wp.workPackageColor) {
+        wpColorMap.set(wp.id, wp.workPackageColor);
+      }
+    }
+
+    // Colorize assemblies by their work package's color
+    for (const assembly of assemblies) {
+      if (assembly.itemIds && assembly.itemIds.length > 0 && assembly.workPackageId) {
+        const wpColor = wpColorMap.get(assembly.workPackageId);
+        if (wpColor) {
+          await this.colorizeElements(assembly.itemIds, wpColor);
+          assembly.itemIds.forEach(id => assignedIds.add(id));
+        }
+      }
+    }
+
+    // Ghost unassigned elements
+    const unassignedIds = allElementIds.filter(id => !assignedIds.has(id));
+    if (unassignedIds.length > 0) {
+      await this.setElementsGhosted(unassignedIds);
+    }
+  }
+
+  /**
+   * Colorize the model by assembly status.
+   * Each assembly's elements get a color from STATUS_COLORS.
+   * Elements not assigned to any assembly get the "None" status color.
+   */
+  async colorizeByStatus(assemblies: IFabItem[], allElementIds: string[]): Promise<void> {
+    await this.clearAllColors();
+    await this.resetElementsTransparency(allElementIds);
+
+    const assignedIds = new Set<string>();
+
+    // Colorize each assembly's elements by its status
+    for (const assembly of assemblies) {
+      if (assembly.itemIds && assembly.itemIds.length > 0) {
+        const status = assembly.fabDataAssembly?.assemblyStatus || AssemblyStatusType.None;
+        const color = getStatusColor(status);
+        await this.colorizeElements(assembly.itemIds, color);
+        assembly.itemIds.forEach(id => assignedIds.add(id));
+      }
+    }
+
+    // Unassigned elements get the "None" status color (not ghosted)
+    const unassignedIds = allElementIds.filter(id => !assignedIds.has(id));
+    if (unassignedIds.length > 0) {
+      const noneColor = STATUS_COLORS[AssemblyStatusType.None];
+      await this.colorizeElements(unassignedIds, noneColor);
+    }
   }
 
   /**
@@ -2966,11 +3161,18 @@ export class ViewerIntegrationService {
                            properties.createdAt || 
                            undefined;
 
+        // Extract or auto-assign work package color
+        const usedColors = workPackages.map(wp => wp.workPackageColor).filter(Boolean) as string[];
+        const wpColor = properties.color || 
+                        properties.workPackageColor || 
+                        getNextWorkPackageColor(usedColors);
+
         const workPackage: IFabItem = {
           fabItemType: 'wp',
           id: String(wpId),
           name: String(name),
           description: description ? String(description) : undefined,
+          workPackageColor: String(wpColor),
           fabDataWorkPackage: {
             status: String(status),
           },

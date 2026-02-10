@@ -9,6 +9,7 @@ import { ModelsTabComponent } from '../models-tab/models-tab.component';
 import { AssembliesTabComponent } from '../assemblies-tab/assemblies-tab.component';
 import { WorkPackagesTabComponent } from '../work-packages-tab/work-packages-tab.component';
 import { FiltersTabComponent } from '../filters-tab/filters-tab.component';
+import { AppearanceTabComponent } from '../appearance-tab/appearance-tab.component';
 import { ModelFilterState, DEFAULT_FILTER_STATE, countActiveFilterCategories, Discipline, DISCIPLINE_CATEGORIES, hasActiveFilters } from '../filters-tab/filter.models';
 import { BOMCategory } from '../../bom-panel/bom.models';
 import { generateMockBOMData } from '../../bom-panel/bom-mock-data';
@@ -47,14 +48,15 @@ import { DEMO_PROJECT, DEMO_PROJECT_ID, DEMO_MODEL_FILES, isDemoProject, isDemoF
     ModelsTabComponent,
     AssembliesTabComponent,
     WorkPackagesTabComponent,
-    FiltersTabComponent
+    FiltersTabComponent,
+    AppearanceTabComponent
   ],
   templateUrl: './model-panel-content.component.html',
   styleUrls: ['./model-panel-content.component.scss'],
 })
 export class ModelPanelContentComponent {
   // Current active view (from parent component)
-  activeView = input<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom'>('models');
+  activeView = input<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom' | 'appearance'>('models');
   
   // Filter state input from parent (persisted at parent level)
   filterStateInput = input<ModelFilterState>(DEFAULT_FILTER_STATE);
