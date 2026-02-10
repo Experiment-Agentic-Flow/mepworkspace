@@ -1,3 +1,4 @@
+import { computed } from '@angular/core';
 import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
 import { CodeNumberAndNameSearchProvider, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 
@@ -20,17 +21,9 @@ export class FormulasCalculatorVariable {
     }
   }
 
-  get id(): string {
-    return this.variable.id ? this.variable.id : '';
-  }
-
-  get toolTip(): string {
-    return this.variable.note ? this.variable.note : '';
-  }
-
-  get hasChoices(): boolean {
-    return this.variable.choices && this.variable.choices.length > 0;
-  }
+  readonly id = computed(() => this.variable.id ?? '');
+  readonly toolTip = computed(() => this.variable.note ?? '');
+  readonly hasChoices = computed(() => (this.variable.choices?.length ?? 0) > 0);
 
   validateValue(): void {
     this.textInputLogic.clearError();

@@ -25,6 +25,32 @@ describe('FormulasCalculatorState', () => {
     expect(state.warningMessage()).toBe('warning');
   });
 
+  describe('computed messages', () => {
+    it('should return empty warning message when not set', () => {
+      const state = createState();
+
+      state.setMessages('error', '');
+
+      expect(state.warningMessage()).toBe('');
+    });
+
+    it('should return trimmed warning message when set', () => {
+      const state = createState();
+
+      state.setMessages('', ' warning ');
+
+      expect(state.warningMessage()).toBe('warning');
+    });
+
+    it('should return empty error message when set to undefined', () => {
+      const state = createState();
+
+      state.setMessages(undefined as any, '');
+
+      expect(state.errorMessage()).toBe('');
+    });
+  });
+
   describe('formulaLoaded', () => {
     it('should set formulaResult with correct values from formula', () => {
       const state = createState();
@@ -90,6 +116,49 @@ describe('FormulasCalculatorState', () => {
       expect(result.value).toBe(0);
       expect(result.unit).toBe('');
       expect(state.status()).toBe(FormulasCalculatorStatus.None);
+    });
+
+    it('should sort variables by order', () => {
+      const state = createState();
+
+      const formula = new Formula();
+      const variableA = { name: 'A', order: 2 } as any;
+      const variableB = { name: 'B', order: 1 } as any;
+      formula.variables = [variableA, variableB];
+      formula.formulaMetaData = undefined as any;
+
+      state.formulaLoaded(formula);
+
+      const variables = state.variablesList();
+      expect(variables.length).toBe(2);
+      expect(variables[0].name).toBe('B');
+      expect(variables[1].name).toBe('A');
+    });
+
+    it('should filter variables when metadata lists variablesUsed', () => {
+      const state = createState();
+
+      const formula = new Formula();
+      const variableA = { name: 'A', order: 1 } as any;
+      const variableB = { name: 'B', order: 2 } as any;
+      formula.variables = [variableA, variableB];
+      formula.formulaMetaData.variablesUsed = ['B'];
+
+      state.formulaLoaded(formula);
+
+      const variables = state.variablesList();
+      expect(variables.length).toBe(1);
+      expect(variables[0].name).toBe('B');
+    });
+  });
+
+  describe('setStatus', () => {
+    it('should update status state', () => {
+      const state = createState();
+
+      state.setStatus(FormulasCalculatorStatus.Calculating);
+
+      expect(state.status()).toBe(FormulasCalculatorStatus.Calculating);
     });
   });
 

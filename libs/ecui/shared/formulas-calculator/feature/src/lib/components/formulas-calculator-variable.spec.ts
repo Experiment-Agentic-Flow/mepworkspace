@@ -6,20 +6,20 @@ describe('FormulasCalculatorVariable', () => {
     const v = new Variable('v1', 'A', 'EA');
     v.note = 'hello';
     const calcVar = new FormulasCalculatorVariable(v);
-    expect(calcVar.id).toBe('v1');
-    expect(calcVar.toolTip).toBe('hello');
+    expect(calcVar.id()).toBe('v1');
+    expect(calcVar.toolTip()).toBe('hello');
   });
 
   it('id getter returns empty string when id is undefined', () => {
     const v = new Variable('', 'A', 'EA');
     const calcVar = new FormulasCalculatorVariable(v);
-    expect(calcVar.id).toBe('');
+    expect(calcVar.id()).toBe('');
   });
 
   it('toolTip getter returns empty string when note is undefined', () => {
     const v = new Variable('v1', 'A', 'EA');
     const calcVar = new FormulasCalculatorVariable(v);
-    expect(calcVar.toolTip).toBe('');
+    expect(calcVar.toolTip()).toBe('');
   });
 
   it('hasChoices returns true when variable has choices', () => {
@@ -28,13 +28,13 @@ describe('FormulasCalculatorVariable', () => {
     const choice2 = new VariableChoice(2, 'Choice 2', 1);
     v.choices = [choice1, choice2];
     const calcVar = new FormulasCalculatorVariable(v);
-    expect(calcVar.hasChoices).toBe(true);
+    expect(calcVar.hasChoices()).toBe(true);
   });
 
   it('hasChoices returns false when variable has no choices', () => {
     const v = new Variable('v1', 'A', 'EA');
     const calcVar = new FormulasCalculatorVariable(v);
-    expect(calcVar.hasChoices).toBe(false);
+    expect(calcVar.hasChoices()).toBe(false);
   });
 
   it('constructor initializes choicesSearchProvider when variable has choices', () => {
