@@ -26,6 +26,7 @@ export class CostAllocationWbsGridConfig {
       columns: this.columnDefinitions.getColumns(),
       columnAutoWidth: false,
       allowColumnResizing: false,
+      allowColumnReordering: false,
       editing: {
         allowUpdating: true,
         mode: 'cell'

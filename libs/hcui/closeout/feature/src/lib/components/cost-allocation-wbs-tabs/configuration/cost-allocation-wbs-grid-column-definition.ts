@@ -43,6 +43,7 @@ export class CostAllocationWbsGridColumnDefinition {
       allowFiltering: false,
       allowSorting: false,
       allowResizing: false,
+      allowReordering: false,
       minWidth: 200
     });
   }
@@ -61,6 +62,7 @@ export class CostAllocationWbsGridColumnDefinition {
       allowFiltering: false,
       allowSorting: false,
       allowResizing: false,
+      allowReordering: false,
       width: 140,
       editorOptions: {
         min: 0,
@@ -84,6 +86,7 @@ export class CostAllocationWbsGridColumnDefinition {
       allowFiltering: false,
       allowSorting: false,
       allowResizing: false,
+      allowReordering: false,
       visible: false,
       width: 140
     });
@@ -99,6 +102,7 @@ export class CostAllocationWbsGridColumnDefinition {
       allowFiltering: false,
       allowSorting: false,
       allowResizing: false,
+      allowReordering: false,
       width: 140,
       calculateCellValue: (rowData: any) => {
         return rowData.containsTakeoffs === true ? '✓' : '';
