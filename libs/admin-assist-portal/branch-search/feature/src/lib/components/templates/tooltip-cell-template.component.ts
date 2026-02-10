@@ -20,6 +20,7 @@ import { Component } from "@angular/core";
       overflow: hidden;         
       text-overflow: ellipsis;
       display: block;
+      font-size: 18px;
     }
   `],
   standalone: false
