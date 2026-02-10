@@ -7,6 +7,7 @@ import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import {
   ArchitecturalItemTypes,
+  OriginType,
   PropertyResetRequest,
   QuantityTakeoffItem,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
