@@ -165,6 +165,7 @@ export interface IFabItem {
   fabDataAssembly?: FabDataAssembly;
   
   // Work package-specific data
+  workPackageColor?: string; // Display color for work package colorization
   fabDataWorkPackage?: FabDataWorkPackage;
 
   // Organization/custom assembly reference
@@ -277,6 +278,18 @@ export const STATUS_COLORS: Record<AssemblyStatusType, string> = {
  * Get next available assembly color
  */
 export function getNextAssemblyColor(usedColors: string[]): string {
+  const available = ASSEMBLY_COLORS.filter((c) => !usedColors.includes(c));
+  if (available.length > 0) {
+    return available[0];
+  }
+  // If all colors used, return random one
+  return ASSEMBLY_COLORS[Math.floor(Math.random() * ASSEMBLY_COLORS.length)];
+}
+
+/**
+ * Get next available work package color (reuses ASSEMBLY_COLORS palette)
+ */
+export function getNextWorkPackageColor(usedColors: string[]): string {
   const available = ASSEMBLY_COLORS.filter((c) => !usedColors.includes(c));
   if (available.length > 0) {
     return available[0];
