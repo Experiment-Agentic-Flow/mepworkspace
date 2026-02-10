@@ -222,16 +222,9 @@ export class ModelPanelContentComponent {
     effect(() => {
       const view = this.activeView();
       
-      // Sync color mode with the active tab
-      if (view === 'assemblies') {
-        this.colorByMode.set('assemblies');
-      } else if (view === 'workPackages') {
-        this.colorByMode.set('workPackages');
-      } else if (view !== 'appearance') {
-        // For non-domain tabs (models, filters, bom), revert to default
-        // but NOT when switching to the Appearance tab itself (keep current mode)
-        this.colorByMode.set('default');
-      }
+      // NOTE: Do NOT auto-set colorByMode based on active tab.
+      // The user's explicit color-by selection (from the overlay or appearance tab)
+      // must always be respected. Switching tabs should not change the colorization.
       
       // Load BOM data when switching to filters tab if not already loaded
       if (view === 'filters' && this.bomParts().length === 0 && !this.bomLoading()) {

@@ -11,7 +11,8 @@
         (opened)="modelPanelOpen.set(true)"
         (closed)="modelPanelOpen.set(false)"
         (modelVisibilityChanged)="onModelVisibilityChanged($event)"
-        (resizeChanged)="onModelPanelResizeChanged($event)" />
+        (resizeChanged)="onModelPanelResizeChanged($event)"
+        (colorByModeChanged)="onColorByModeChanged($event)" />
       
       <!-- Main viewer area (resizes with panels) -->
       <div class="viewer-main-area" 

@@ -509,6 +509,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   layoutChanged = output<PanelPosition>();
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
   bomDetached = output<void>(); // Emitted when BOM panel is detached
+  colorByModeChanged = output<ColorByMode>(); // Emitted when color-by mode changes from within the panel
 
   // Panel title based on active view
   panelTitle = computed(() => {
@@ -804,6 +805,8 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
    */
   onColorByModeChanged(mode: ColorByMode): void {
     this.colorByMode.set(mode);
+    // Emit so viewer-3d can apply the actual colorization
+    this.colorByModeChanged.emit(mode);
   }
 
   /**
