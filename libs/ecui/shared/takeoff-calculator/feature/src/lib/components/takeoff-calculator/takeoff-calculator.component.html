@@ -107,7 +107,7 @@
         </div>
       }
       <div #variableField id="variableField" class="col" [style.overflow]="heightOfVariablesList() == 'auto' ? 'hidden' : 'auto'" style="align-items: flex-start;" [style.height]="heightOfVariablesList()">
-        @for (item of variablesList; track item; let ix = $index)
+        @for (item of variablesList; track item.id; let ix = $index)
         {
         <div style="padding-top: 10px; height: auto">
           @if (!hideVariables)

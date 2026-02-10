@@ -14,11 +14,8 @@ import { ActionsCellTemplateComponent } from './components/templates/actions-cel
 import { StatusCellTemplateComponent } from './components/templates/status-cell-template.component';
 import { AdminAssistPortalSharedFeatureModule } from '@hcworkspace/admin-assist-portal/shared/feature';
 import { TooltipCellTemplateComponent } from './components/templates/tooltip-cell-template.component';
-import { AddressFormatPipe } from './pipes/address-format.pipe';
 import { AddressCellTemplateComponent } from './components/templates/address-cell-template.component';
-import { PhoneNumberFormatPipe } from './pipes/phone-number-format.pipe';
 import { PhoneCellTemplateComponent } from './components/templates/phone-cell-template.component';
-import { UserNameFormatPipe } from './pipes/user-name-format.pipe';
 import { UserNameCellTemplateComponent } from './components/templates/user-name-cell-template.component';
 import { EmailAddressCellTemplateComponent } from './components/templates/email-address-cell-template.component';
 
@@ -52,11 +49,7 @@ export const branchSearchFeatureRoutes: Routes = [
     AddressCellTemplateComponent,
     PhoneCellTemplateComponent,
     UserNameCellTemplateComponent,
-    EmailAddressCellTemplateComponent,
-    //Pipes
-    AddressFormatPipe,
-    PhoneNumberFormatPipe,
-    UserNameFormatPipe
+    EmailAddressCellTemplateComponent
   ],
   providers: [
     {

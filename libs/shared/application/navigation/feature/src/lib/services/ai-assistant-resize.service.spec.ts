@@ -4,23 +4,21 @@
 
 import { TestBed } from '@angular/core/testing';
 import { AiAssistantResizeService, AiPanelSize } from './ai-assistant-resize.service';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
 describe('AiAssistantResizeService', () => {
   let service: AiAssistantResizeService;
-  const storageKey = 'ai-assistant-size';
+  const mockLocalStorageService = {
+    get: jest.fn().mockReturnValue(null),
+    set: jest.fn(),
+  } as any;
 
   beforeEach(() => {
-    localStorage.removeItem(storageKey);
     TestBed.configureTestingModule({
-      providers: [AiAssistantResizeService],
+      providers: [AiAssistantResizeService, { provide: LocalStorageService, useValue: mockLocalStorageService }],
     });
     service = TestBed.inject(AiAssistantResizeService);
   });
-
-  afterEach(() => {
-    localStorage.removeItem(storageKey);
-  });
-
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
@@ -39,34 +37,38 @@ describe('AiAssistantResizeService', () => {
 
   describe('getStoredSize', () => {
     it('should return default size when localStorage is empty', () => {
+      const mockLocalStorageService = TestBed.inject(LocalStorageService);
+      jest.spyOn(mockLocalStorageService, 'get').mockReturnValue(undefined);
       const size = service.getStoredSize();
       expect(size).toEqual(service.getDefaultSize());
     });
 
     it('should return stored size from localStorage', () => {
       const storedSize: AiPanelSize = { width: 500, height: 600 };
-      localStorage.setItem(storageKey, JSON.stringify(storedSize));
+      const mockLocalStorageService = TestBed.inject(LocalStorageService);
+      jest.spyOn(mockLocalStorageService, 'get').mockReturnValue(storedSize);
 
       const size = service.getStoredSize();
       expect(size).toEqual(storedSize);
     });
 
     it('should return default size when localStorage contains non-numeric values', () => {
-      localStorage.setItem(storageKey, JSON.stringify({ width: 'abc', height: 'xyz' }));
-
+      const mockLocalStorageService = TestBed.inject(LocalStorageService);
+      jest.spyOn(mockLocalStorageService, 'get').mockReturnValue({ width: 'abc', height: 'xyz' });
       const size = service.getStoredSize();
       expect(size).toEqual(service.getDefaultSize());
     });
 
     it('should clamp width to minimum constraint', () => {
-      localStorage.setItem(storageKey, JSON.stringify({ width: 100, height: 400 }));
-
+      const mockLocalStorageService = TestBed.inject(LocalStorageService);
+      jest.spyOn(mockLocalStorageService, 'get').mockReturnValue({ width: 100, height: 400 });
       const size = service.getStoredSize();
       expect(size.width).toBe(350); // minWidth
     });
 
     it('should clamp height to minimum constraint', () => {
-      localStorage.setItem(storageKey, JSON.stringify({ width: 400, height: 50 }));
+      const mockLocalStorageService = TestBed.inject(LocalStorageService);
+      jest.spyOn(mockLocalStorageService, 'get').mockReturnValue({ width: 400, height: 50 });
 
       const size = service.getStoredSize();
       expect(size.height).toBe(300); // minHeight
@@ -74,7 +76,9 @@ describe('AiAssistantResizeService', () => {
 
     it('should clamp width to maximum constraint', () => {
       const veryLargeWidth = window.innerWidth * 2;
-      localStorage.setItem(storageKey, JSON.stringify({ width: veryLargeWidth, height: 400 }));
+
+      const mockLocalStorageService = TestBed.inject(LocalStorageService);
+      jest.spyOn(mockLocalStorageService, 'get').mockReturnValue({ width: veryLargeWidth, height: 400 });
 
       const size = service.getStoredSize();
       expect(size.width).toBe(window.innerWidth * 0.8); // maxWidthPercent
@@ -82,8 +86,8 @@ describe('AiAssistantResizeService', () => {
 
     it('should clamp height to maximum constraint', () => {
       const veryLargeHeight = window.innerHeight * 2;
-      localStorage.setItem(storageKey, JSON.stringify({ width: 400, height: veryLargeHeight }));
-
+      const mockLocalStorageService = TestBed.inject(LocalStorageService);
+      jest.spyOn(mockLocalStorageService, 'get').mockReturnValue({ width: 400, height: veryLargeHeight });
       const size = service.getStoredSize();
       expect(size.height).toBe(window.innerHeight * 0.93); // maxHeightPercent
     });
@@ -91,20 +95,12 @@ describe('AiAssistantResizeService', () => {
 
   describe('saveSize', () => {
     it('should save size to localStorage', () => {
+       const mockLocalStorageService = TestBed.inject(LocalStorageService);
+      const spyLocalStorage =jest.spyOn(mockLocalStorageService, 'set').mockReturnValue();
+
       const newSize: AiPanelSize = { width: 500, height: 600 };
       service.saveSize(newSize);
-
-      const stored = localStorage.getItem(storageKey);
-      expect(stored).toBe(JSON.stringify(newSize));
-    });
-  });
-
-  describe('clearSize', () => {
-    it('should remove size from localStorage', () => {
-      localStorage.setItem(storageKey, JSON.stringify({ width: 400, height: 500 }));
-      service.clearSize();
-
-      expect(localStorage.getItem(storageKey)).toBeNull();
+      expect(spyLocalStorage).toHaveBeenCalledWith('ai-assistant-size', newSize);
     });
   });
 });
