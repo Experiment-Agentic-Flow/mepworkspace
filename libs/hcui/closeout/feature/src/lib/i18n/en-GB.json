@@ -84,5 +84,14 @@
       "noCostSelectedPlaceholderTitle": "No Cost Selected",
       "noCostSelectedPlaceholderMessage": "Select one or more rows to allocate costs to work breakdowns."
     }
+  },
+  "bidBreakdownsGrid": {
+    "columns": {
+      "name": "Name",
+      "unallocatedCost": "Unallocated Cost",
+      "groupedBy": "Grouped By",
+      "roundTotal": "Round Total",
+      "autoAllocationMethod": "Auto Allocation Method"
+    }
   }
 }

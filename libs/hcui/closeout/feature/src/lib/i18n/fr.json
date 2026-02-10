@@ -84,5 +84,14 @@
       "noCostSelectedPlaceholderTitle": "Sélectionné sans frais",
       "noCostSelectedPlaceholderMessage": "Sélectionnez une ou plusieurs lignes pour répartir les coûts entre les subdivisions."
     }
+  },
+  "bidBreakdownsGrid": {
+    "columns": {
+      "name": "Nom",
+      "unallocatedCost": "Coût non attribué",
+      "groupedBy": "Regroupé par",
+      "roundTotal": "Total arrondi",
+      "autoAllocationMethod": "Méthode d'attribution automatique"
+    }
   }
 }

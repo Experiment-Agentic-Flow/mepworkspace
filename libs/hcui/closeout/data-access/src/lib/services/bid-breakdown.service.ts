@@ -12,20 +12,6 @@ export class BidBreakdownService {
     // Mock data - replace with actual HTTP call when backend is ready
     const mockData: BidBreakdownItem[] = [
       {
-        name: 'aSystem',
-        unallocatedCost: 9999,
-        groupedBy: 'System',
-        roundTotal: '10',
-        autoAllocationMethod: 'Material',
-      },
-      {
-        name: 'zSystem',
-        unallocatedCost: 9999,
-        groupedBy: 'System',
-        roundTotal: '10',
-        autoAllocationMethod: 'Material',
-      },
-      {
         name: 'System',
         unallocatedCost: 9999,
         groupedBy: 'System',
