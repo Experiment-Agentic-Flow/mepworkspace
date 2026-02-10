@@ -23,7 +23,7 @@ export enum ArchitecturalItemTypes {
   stair = 'stair',
   room = 'room',
   surface = 'surface',
-  object = 'object',
+  objectType = 'objectType',
 }
 
 export enum ElectricalItemTypes {

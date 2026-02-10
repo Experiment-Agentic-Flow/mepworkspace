@@ -166,7 +166,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         {
           id: '1',
           itemDescription: 'Item 1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
@@ -175,7 +175,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         {
           id: '2',
           itemDescription: 'Item 2',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 2 },
@@ -195,7 +195,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         {
           id: '1',
           itemDescription: 'Item 1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
@@ -204,7 +204,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         {
           id: '2',
           itemDescription: 'Item 2',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 2 },
@@ -282,7 +282,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       const mockItem = {
         id: itemId,
         itemDescription: 'Test Item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.model3D,
         count: { value: 1, isManuallyEdited: false },
         length: { value: 10, isManuallyEdited: false },
@@ -336,7 +336,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         const mockItemWithoutCustomProperty = {
           id: itemId,
           itemDescription: 'Test Item',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           jobModelId: 'model-123',
           count: { value: 1, isManuallyEdited: false } as PropertyDetail,
@@ -396,7 +396,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         const mockManualItemWithoutCustomProperty = {
           id: itemId,
           itemDescription: 'Manual Test Item',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.manual,
           jobModelId: 'model-123',
           count: { value: 1, isManuallyEdited: false } as PropertyDetail,
@@ -455,7 +455,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       const mockParent = {
         id: parentId,
         itemDescription: 'Parent Item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.model3D,
         count: { value: 10, isManuallyEdited: false },
         length: { value: 100, isManuallyEdited: false },
@@ -465,7 +465,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         id: elementId,
         parentId,
         itemDescription: 'Element 1',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.model3D,
         count: { value: 3, isManuallyEdited: false },
         length: { value: 30, isManuallyEdited: false },
@@ -630,7 +630,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         const rowData = {
           estimateId, // Set by onInitNewRow in component
           itemDescription: 'New Manual Item',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.manual,
           count: { value: 5 },
           length: { value: 10.5 },
@@ -652,7 +652,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           id: expect.any(String),
           estimateId,
           itemDescription: 'New Manual Item',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.manual,
           count: { value: 5 },
           length: { value: 10.5 },
@@ -664,7 +664,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           id: expect.any(String),
           estimateId,
           itemDescription: 'New Manual Item (1)',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.manual,
           count: { value: 5 },
           length: { value: 10.5 },
@@ -715,7 +715,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       const mockParentItem = {
         id: parentId,
         itemDescription: 'Parent Item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.model3D,
         estimateId,
         jobModelId: '12345', // Add jobModelId for property type resolution
@@ -746,7 +746,7 @@ describe('TakeoffItemDataSourceConfig', () => {
             {
               id: 'element-1',
               parentId,
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               count_12345: { value: 10 },
               length_12345: { value: 20.5 },
@@ -1045,7 +1045,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         const mockParent = {
           id: 'parent-1',
           jobModelId: 'model-1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           'Length,Dimensions': { value: 10, propertyType: PropertyType.LengthMeasure },
           'Name,Product': { value: 'Widget', propertyType: PropertyType.StringValue },
@@ -1092,7 +1092,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         const mockParent = {
           id: 'parent-1',
           jobModelId: 'model-1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
         } as ConnectFileItem;
 
@@ -1131,7 +1131,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Arrange - Manual parent item (no jobModelId on item)
         const mockParent = {
           id: 'manual-parent-1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.manual,
           // Note: No jobModelId property on manual items
         } as ConnectFileItem;
@@ -1218,7 +1218,7 @@ describe('TakeoffItemDataSourceConfig', () => {
     const mockElement = {
       id: elementId,
       parentId: parentId,
-      itemType: ArchitecturalItemTypes.object,
+      itemType: ArchitecturalItemTypes.objectType,
       origin: OriginType.model3D,
       count: { value: 3 },
       length: { value: 8 },
@@ -1226,7 +1226,7 @@ describe('TakeoffItemDataSourceConfig', () => {
 
     const mockParentItem = {
       id: parentId,
-      itemType: ArchitecturalItemTypes.object,
+      itemType: ArchitecturalItemTypes.objectType,
       origin: OriginType.model3D,
       count: { value: 10, isManuallyEdited: false },
       length: { value: 20, isManuallyEdited: false },
@@ -1235,7 +1235,7 @@ describe('TakeoffItemDataSourceConfig', () => {
     const mockRemainingChildren = [
       {
         id: 'element-2',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.model3D,
         parentId: parentId,
         count: { value: 5 },
@@ -1367,7 +1367,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       const parentItem = {
         id: 'parent-1',
         jobModelId: 'model-1', // Add jobModelId for propertyType resolution
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.model3D,
         count: {
           value: 10,
@@ -1414,7 +1414,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       const parentItem = {
         id: 'parent-1',
         jobModelId: 'model-1',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.model3D,
         count: {
           value: 10,
@@ -1459,7 +1459,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       const parentItem = {
         id: 'parent-1',
         jobModelId: 'model-1',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.model3D,
         count: {
           value: 10,
@@ -1666,7 +1666,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           takeoffData: {
             id: 'manual-item-1',
             parentId: null,
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: OriginType.manual,
             count: {
               value: 10, // User's manual value
@@ -1719,7 +1719,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           takeoffData: {
             id: 'parent-item-1',
             parentId: null,
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: OriginType.model3D,
             level: {
               value: 'Custom Level', // User override
@@ -1735,19 +1735,19 @@ describe('TakeoffItemDataSourceConfig', () => {
           of([
             {
               id: 'child1',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               level: { value: 'Level 1' },
             } as ConnectFileItem,
             {
               id: 'child2',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               level: { value: 'Level 1' },
             } as ConnectFileItem,
             {
               id: 'child3',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               level: { value: 'Level 2' },
             } as ConnectFileItem,
@@ -1791,7 +1791,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Arrange - Element with user edit, parent auto-calculated
         const parentItem = {
           id: 'parent-1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           'length_model-1': {
             value: 100, // Current total
@@ -1806,7 +1806,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           takeoffData: {
             id: 'element-1',
             parentId: 'parent-1',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: OriginType.model3D,
             'length_model-1': {
               value: 50, // User set to 50
@@ -1875,7 +1875,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Arrange - Parent has manual override
         const parentItem = {
           id: 'parent-1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           'length_model-1': {
             value: 200, // User set parent to 200
@@ -1890,7 +1890,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           takeoffData: {
             id: 'element-1',
             parentId: 'parent-1',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: OriginType.model3D,
             'length_model-1': {
               value: 60, // User edited element
@@ -1943,7 +1943,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Arrange - Parent shows "Varies"
         const parentItem = {
           id: 'parent-1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           level: {
             value: 'Varies',
@@ -1958,7 +1958,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           takeoffData: {
             id: 'element-1',
             parentId: 'parent-1',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: OriginType.model3D,
             level: {
               value: 'custom level', // User override
@@ -1975,13 +1975,13 @@ describe('TakeoffItemDataSourceConfig', () => {
           of([
             {
               id: 'element-1',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               level: { value: 'level-1' },
             } as ConnectFileItem,
             {
               id: 'element-2',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               level: { value: 'level-1' },
             } as ConnectFileItem,
@@ -2028,7 +2028,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Arrange - Parent manually overridden
         const parentItem = {
           id: 'parent-1',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           level: {
             value: 'Custom Parent Override',
@@ -2043,7 +2043,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           takeoffData: {
             id: 'element-1',
             parentId: 'parent-1',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: OriginType.model3D,
             level: {
               value: 'Element Custom',
@@ -2059,7 +2059,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           of([
             {
               id: 'element-1',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               level: { value: 'level-0' },
             } as ConnectFileItem,
@@ -2103,7 +2103,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Arrange - Parent WITHOUT the property that child is trying to reset
         const parentItem = {
           id: 'parent-missing-property',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           // Note: 'customProperty_model-1' does NOT exist on parent
         } as ConnectFileItem;
@@ -2113,7 +2113,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           takeoffData: {
             id: 'element-1',
             parentId: 'parent-missing-property',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: OriginType.model3D,
             'customProperty_model-1': {
               value: 50,
@@ -2176,7 +2176,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Arrange - Parent with one child
         const parentItem = {
           id: 'parent-one-child',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           manufacturer: {
             value: 'Custom Manufacturer',
@@ -2197,7 +2197,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           of([
             {
               id: 'child-1',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               manufacturer: { value: 'Manufacturer B' },
             } as ConnectFileItem,
@@ -2230,7 +2230,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Arrange - Parent with multiple children having same value
         const parentItem = {
           id: 'parent-all-same',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           material: {
             value: 'Custom Material',
@@ -2251,19 +2251,19 @@ describe('TakeoffItemDataSourceConfig', () => {
           of([
             {
               id: 'child-1',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               material: { value: 'Steel' },
             } as ConnectFileItem,
             {
               id: 'child-2',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               material: { value: 'Steel' },
             } as ConnectFileItem,
             {
               id: 'child-3',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               material: { value: 'Steel' },
             } as ConnectFileItem,
@@ -2296,7 +2296,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Arrange - Parent with children having different values
         const parentItem = {
           id: 'parent-varies',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           finish: {
             value: 'Custom Finish',
@@ -2317,19 +2317,19 @@ describe('TakeoffItemDataSourceConfig', () => {
           of([
             {
               id: 'child-1',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               finish: { value: 'Glossy' },
             } as ConnectFileItem,
             {
               id: 'child-2',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               finish: { value: 'Matte' },
             } as ConnectFileItem,
             {
               id: 'child-3',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               finish: { value: 'Satin' },
             } as ConnectFileItem,
@@ -2362,7 +2362,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Arrange - Parent with children having null/undefined/empty values
         const parentItem = {
           id: 'parent-missing',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           color: {
             value: 'Custom Color',
@@ -2383,25 +2383,25 @@ describe('TakeoffItemDataSourceConfig', () => {
           of([
             {
               id: 'child-1',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               color: { value: 'Blue' },
             } as ConnectFileItem,
             {
               id: 'child-2',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               color: { value: null },
             } as ConnectFileItem,
             {
               id: 'child-3',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               color: { value: undefined },
             } as ConnectFileItem,
             {
               id: 'child-4',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               color: { value: '' },
             } as ConnectFileItem,
@@ -2434,7 +2434,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Arrange - Parent with children all having null values
         const parentItem = {
           id: 'parent-all-null',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           notes: {
             value: 'Custom Notes',
@@ -2455,13 +2455,13 @@ describe('TakeoffItemDataSourceConfig', () => {
           of([
             {
               id: 'child-1',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               notes: { value: null },
             } as ConnectFileItem,
             {
               id: 'child-2',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               notes: { value: null },
             } as ConnectFileItem,
@@ -2494,7 +2494,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Arrange - Parent with children all having empty string
         const parentItem = {
           id: 'parent-all-empty',
-          itemType: ArchitecturalItemTypes.object,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: OriginType.model3D,
           description: {
             value: 'Custom Description',
@@ -2515,13 +2515,13 @@ describe('TakeoffItemDataSourceConfig', () => {
           of([
             {
               id: 'child-1',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               description: { value: '' },
             } as ConnectFileItem,
             {
               id: 'child-2',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.model3D,
               description: { value: '' },
             } as ConnectFileItem,
@@ -2559,7 +2559,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           takeoffData: {
             id: 'item-1',
             parentId: null,
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: OriginType.manual,
             count: {
               value: 10,
@@ -2586,7 +2586,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           takeoffData: {
             id: 'item-1',
             parentId: null,
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: OriginType.manual,
             count: {
               value: 10,
@@ -2619,7 +2619,7 @@ describe('TakeoffItemDataSourceConfig', () => {
           takeoffData: {
             id: 'element-1',
             parentId: 'missing-parent',
-            itemType: ArchitecturalItemTypes.object,
+            itemType: ArchitecturalItemTypes.objectType,
             origin: OriginType.model3D,
             length: {
               value: 50,

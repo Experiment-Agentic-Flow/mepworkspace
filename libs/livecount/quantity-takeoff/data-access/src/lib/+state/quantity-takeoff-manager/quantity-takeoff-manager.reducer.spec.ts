@@ -31,7 +31,7 @@ describe('QuantityTakeoffItemDetailReducer', () => {
 
   describe('quantityTakeoffItemHeightUpdated', () => {
     it('should update height', () => {
-      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.object } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.objectType } as QuantityTakeoffItem;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.rowSelected({ value: row }));
 
       expect(result.selectedRowTakeoffItem).toEqual(row);
@@ -40,7 +40,7 @@ describe('QuantityTakeoffItemDetailReducer', () => {
 
   describe('clearRowSelection', () => {
     it('should clear the selected row takeoff item', () => {
-      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.object } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.objectType } as QuantityTakeoffItem;
       state.selectedRowTakeoffItem = row;
       
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearRowSelection());

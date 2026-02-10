@@ -668,7 +668,7 @@ describe(TakeoffItemGridComponent.name, () => {
             let row = {
               id: '1',
               itemDescription: 'item',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
             };
@@ -686,7 +686,7 @@ describe(TakeoffItemGridComponent.name, () => {
             let row = {
               id: '1',
               itemDescription: 'item',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
             };
@@ -1349,7 +1349,7 @@ describe(TakeoffItemGridComponent.name, () => {
             const row = {
               id: '1',
               itemDescription: 'item',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
               parentId: null,
@@ -1364,7 +1364,7 @@ describe(TakeoffItemGridComponent.name, () => {
             const row = {
               id: '1',
               itemDescription: 'item',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
               parentId: '2',
@@ -1379,7 +1379,7 @@ describe(TakeoffItemGridComponent.name, () => {
             component.selectedRow = {
               id: '1',
               itemDescription: 'item',
-              itemType: ArchitecturalItemTypes.object,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
               parentId: '2',

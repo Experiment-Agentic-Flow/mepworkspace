@@ -46,7 +46,7 @@ describe('QuantityTakeoffManagerFacade', () => {
       const expectedResult = {
         id: '1',
         itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
       } as QuantityTakeoffItem;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffManagerSelector.getSelectedRowItem, expectedResult);
@@ -63,7 +63,7 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should update Selected row', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.object } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.objectType } as QuantityTakeoffItem;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.rowSelected(row);

@@ -18,7 +18,7 @@ describe('ItemTypeCellTemplateComponent', () => {
     selectedRowItem$: of({
       id: '1',
       itemDescription: 'item',
-      itemType: ArchitecturalItemTypes.object,
+      itemType: ArchitecturalItemTypes.objectType,
       origin: OriginType.manual,
       estimateId: '1',
     }),
@@ -76,11 +76,11 @@ describe('ItemTypeCellTemplateComponent', () => {
   it('should handle itemTypeChanged correctly', () => {
     createComponent();
     const cell = { setValue: jest.fn() };
-    const event = { value: ArchitecturalItemTypes.object };
+    const event = { value: ArchitecturalItemTypes.objectType };
 
     component.itemTypeChanged(cell, event);
 
-    expect(cell.setValue).toHaveBeenCalledWith(ArchitecturalItemTypes.object);
+    expect(cell.setValue).toHaveBeenCalledWith(ArchitecturalItemTypes.objectType);
   });
 
   it('isElement() should return true if the item has parentId', () => {

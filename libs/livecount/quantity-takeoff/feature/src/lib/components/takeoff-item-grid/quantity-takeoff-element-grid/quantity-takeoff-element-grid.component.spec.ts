@@ -39,7 +39,7 @@ describe('TakeoffElementGridComponent', () => {
     (takeoffManagerFacade as any).selectedRowItem$ = of({
       id: '1',
       itemDescription: 'item',
-      itemType: ArchitecturalItemTypes.object,
+      itemType: ArchitecturalItemTypes.objectType,
       estimateId: '1',
       origin: OriginType.manual,
     });
@@ -357,7 +357,7 @@ describe('TakeoffElementGridComponent', () => {
       const row = {
         id: '1',
         itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
       };
@@ -390,7 +390,7 @@ describe('TakeoffElementGridComponent', () => {
       const row = {
         id: '1',
         itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
       };
@@ -414,7 +414,7 @@ describe('TakeoffElementGridComponent', () => {
       const row = {
         id: '1',
         itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
       };
@@ -505,7 +505,7 @@ describe('TakeoffElementGridComponent', () => {
       let row = {
         id: '1',
         itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
       };
@@ -704,7 +704,7 @@ describe('TakeoffElementGridComponent', () => {
       let row = {
         id: '1',
         itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
         parentId: null,
@@ -721,7 +721,7 @@ describe('TakeoffElementGridComponent', () => {
       let row = {
         id: '1',
         itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
         parentId: '2',
@@ -738,7 +738,7 @@ describe('TakeoffElementGridComponent', () => {
       let row = {
         id: '1',
         itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
         parentId: '2',
@@ -746,7 +746,7 @@ describe('TakeoffElementGridComponent', () => {
       let selectedRow = {
         id: '1',
         itemDescription: 'item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         origin: OriginType.manual,
         estimateId: '1',
         parentId: '22',
@@ -865,7 +865,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Test Item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
@@ -879,21 +879,21 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Test Item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
 
       component.gridOptions.onInitNewRow(mockEvent);
 
-      expect(mockEvent.data.itemType).toBe(ArchitecturalItemTypes.object);
+      expect(mockEvent.data.itemType).toBe(ArchitecturalItemTypes.objectType);
     });
 
     it('should always set origin to manual', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Test Item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.model3D,
       } as any;
@@ -907,7 +907,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Test Item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
@@ -921,7 +921,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: '3D Model Item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.model3D,
         jobModelId: 'model-123',
@@ -936,7 +936,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Mixed Origin Item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.varies,
         jobModelId: 'model-456',
@@ -951,7 +951,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'Manual Item',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
         jobModelId: 'model-789',
@@ -966,7 +966,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: '',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
@@ -981,7 +981,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: 'First Element',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
@@ -997,7 +997,7 @@ describe('TakeoffElementGridComponent', () => {
       component.selectedRow = {
         id: 'parent-1',
         itemDescription: '',
-        itemType: ArchitecturalItemTypes.object,
+        itemType: ArchitecturalItemTypes.objectType,
         estimateId: '1',
         origin: OriginType.manual,
       } as any;
