@@ -312,8 +312,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       selectedItemsStateOnAllPages.push(this.selectionService.getProductsPageSelectionState(this.items, +page));
     });
 
-    for (let pageState = 0; pageState < selectedItemsStateOnAllPages.length; pageState++) {
-      if (selectedItemsStateOnAllPages[pageState] === null || selectedItemsStateOnAllPages[pageState] === true) {
+    for (const pageState of selectedItemsStateOnAllPages) {
+      if (pageState === null || pageState === true) {
         return true; // there are still items selected on pages
       }
     }

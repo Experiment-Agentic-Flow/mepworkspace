@@ -1,8 +1,8 @@
 import { Component, inject, signal, computed, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
-import { CostAllocationGridComponent } from '../cost-allocation-grid/cost-allocation-grid.component';
-import { CostAllocationWbsTabsComponent } from '../cost-allocation-wbs-tabs/cost-allocation-wbs-tabs.component';
+import { CostAllocationGridComponent } from '../../cost-allocation-grid/cost-allocation-grid.component';
+import { CostAllocationWbsTabsComponent } from '../../cost-allocation-wbs-tabs/cost-allocation-wbs-tabs.component';
 import { AngularSplitModule } from 'angular-split';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';

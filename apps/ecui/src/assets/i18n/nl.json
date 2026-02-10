@@ -496,6 +496,7 @@
     "fieldMustBeFewerChars": "Dit veld mag niet meer dan {{maxLength}} tekens lang zijn",
     "blankFieldNotAllowed": "Dit veld mag niet leeg zijn",
     "fieldMustBeNumeric": "Dit veld moet een getal zijn",
+    "fieldMustBeInteger": "nl - This field must be an integer",
     "fieldMustBeNumericInRange": "Dit veld moet een getal zijn van {{minimumValue}} tot {{maximumValue}}.",
     "fieldMustBeNumericGreaterThan": "Dit veld moet een getal zijn dat groter dan of gelijk aan {{maximumValue}} is.",
     "fieldMustBeNumericLessThan": "Dit veld moet een getal zijn dat kleiner dan of gelijk aan {{minimumValue}} is.",

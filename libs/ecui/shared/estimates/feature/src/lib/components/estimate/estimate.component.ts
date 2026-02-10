@@ -283,6 +283,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   // This flag should be replaced with an actual license check or removed when MEPTW-5613 is handled.
   readonly featureEnableTakeoff2D: boolean = true; // Harcoded until this can be configured behind a license
   featureEnableRateTables: boolean = false;
+  featureEnableAlternates: boolean = false;
 
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
@@ -504,8 +505,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
-          this.panelToolbarItemAlternate.visible = true;
           this.featureEnableRateTables = data.Twine_LaborRateTables ?? false; // TODO: is "Twine_LaborRateTables" the right name?  How about "Twine_RateTables"?
+          this.featureEnableAlternates = data.Twine_Alternates ?? false;
+          this.panelToolbarItemAlternate.visible = this.featureEnableAlternates;
           this.includeWbsTableInViewManager = false;
           this.includeTotalsByWbsInViewManager = true;
 
@@ -1415,7 +1417,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private scheduleLoadHistoryFromService(estimateItemIds: string[]) {    
-    const ids = [...estimateItemIds, this.estimate.id]; // add in the estimate id for estimate tab on tyhge history panel
+    const ids = [...estimateItemIds];
+    if (!this.changeHelper.containsChangesForId(this.estimate.id))  
+      ids.push(this.estimate.id); // add in the estimate id for estimate tab on the history panel
+    
     this.changeHelper.isLoading = true;
     this.loadHistorySubject.next(ids);
   }
@@ -1529,6 +1534,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
     this.estimate.enableRateTables = this.featureEnableRateTables;
+    this.estimate.enableAlternates = this.featureEnableAlternates;
 
     this.estimateStatusBar.estimate = this.estimate;
     this.estimateStatusBar.costTypes = costTypes;
@@ -3117,7 +3123,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.multiWindowManager.sendMessageToChild('renameEstimate', { estimate: this.estimate.mepEstimate.mepEstimateDto });
 
       this.sharedEstimateService.updateEstimateName(this.estimate.id, this.estimate.name);
-      this.estimateDataAccess.updateEstimate();
+
+      let estimateFieldName = data.fieldName;
+      let newValue = FieldPath.getValueFromPropertyPath(this.estimate, estimateFieldName);
+      let trackableChangeUpdate = new TrackableChangeUpdate(
+        this.estimate.id,
+        this.estimate.id,
+        TypeId.Estimate,
+        estimateFieldName,
+        data.oldValue,
+        newValue
+      );
+  
+      trackableChangeUpdate.baseItemId = this.estimate.id;
+      trackableChangeUpdate.changeMethod = ChangeMethod.Edit;
+  
+      this.estimateDataAccess.updateItem(TypeId.Estimate, this.estimate, estimateFieldName, trackableChangeUpdate, ChangeMethod.Edit);
+  
+      const cm = this.changeHelper.toChangeModel(localStorage.getItem("userId"), localStorage.getItem("userName"), trackableChangeUpdate);
+      this.changeHelper.receiveChange(cm);    
+
       this.estimatesFacade.updateEstimate(cloneDeep(this.estimate.mepEstimate.mepEstimateDto));
     }
   }

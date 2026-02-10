@@ -44,6 +44,7 @@ describe('HomeComponent', () => {
       distributorSummary$: distributorSummarySubject.asObservable(),
       isLoadDistributorSummaryFailure$: failureSubject.asObservable(),
       getDistributorSummary: jest.fn(),
+      showToastMessage: jest.fn(),
       sourcingReportsUrl: 'http://sourcing.url',
     } as Partial<StateService>;
 
@@ -106,12 +107,18 @@ describe('HomeComponent', () => {
     expect(component.pieSections[0].value).toBe(6);
   });
 
-  it('should set showToast true on failure', () => {
+  it('should show toastMessage when GET operation failed', () => {
+    const stateService = TestBed.inject(StateService);
+    const showToastSpy = jest.spyOn(stateService, 'showToastMessage');
+
     component.ngOnInit();
 
     failureSubject.next();
-    expect(component.showToast).toBe(true);
     expect(component.showSkeleton).toBe(false);
+    expect(showToastSpy).toHaveBeenCalledWith(expect.objectContaining({
+      message: 'Failed to load the page data!',
+      type: 'error',
+    }));
   });
 
   it('should navigate on onSearchClick', () => {

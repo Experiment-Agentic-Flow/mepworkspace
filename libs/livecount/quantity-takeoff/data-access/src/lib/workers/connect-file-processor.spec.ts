@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ConnectFileProcessor } from './connect-file-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import {
+  invisibleUnicodeText,
   OriginType,
   PropertyDetail,
   PsetDefinition,
@@ -11,9 +12,7 @@ import { getCovertedPropertyValue } from '../utils/unit-conversion.util';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { getUnitForPropertyType } from '../utils/unit-conversion.util';
 import { ChangeSetDetails } from '../models/change-set-details';
-import {
-  ConnectFileProcessingRequest,
-} from '../models/data-processor';
+import { ConnectFileProcessingRequest } from '../models/data-processor';
 
 describe('ConnectFileProcessor', () => {
   let processor: ConnectFileProcessor;
@@ -436,19 +435,137 @@ describe('ConnectFileProcessor', () => {
       };
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
-      // Should have 2 headers - one for undefined and one for M_RPC Beetle
+      // Should have 2 headers - one for invisibleUnicodeText and one for M_RPC Beetle
       const headers = result.filter((item) => item.parentId === null);
       expect(headers.length).toBe(2);
 
-      // Find undefined property header
-      const undefinedHeader = headers.find((h) => h.id === 'model-1_');
+      // Find invisibleUnicodeText header (for undefined property)
+      const undefinedHeader = headers.find((h) => h.itemDescription === '\u200B\u200C\u200D');
       expect(undefinedHeader).toBeDefined();
       expect(undefinedHeader.count.value).toBe(10);
 
       // Find M_RPC Beetle header
-      const beetleHeader = headers.find((h) => h.id === 'model-1_M_RPC Beetle');
+      const beetleHeader = headers.find((h) => h.itemDescription === 'M_RPC Beetle');
       expect(beetleHeader).toBeDefined();
       expect(beetleHeader.count.value).toBe(20);
+    });
+
+    it('should group items with missing or empty Product Name using invisibleUnicodeText', () => {
+      const mixedItems: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          // Product Name field is undefined (missing from BIM)
+        },
+        {
+          id: '2',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 2 },
+          'Product Name,Product_model-1': '', // Product Name field is empty string
+        },
+        {
+          id: '3',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref3',
+          origin: OriginType.model3D,
+          count: { value: 3 },
+          'Product Name,Product_model-1': 'EMT Conduit 3/4"', // Valid Product Name
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: mixedItems,
+        groupBy: ['Product Name,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+
+      // Items with undefined and empty string should be grouped together
+      // Item with valid value should be in a separate group
+      expect(result.length).toBe(5); // 2 headers + 3 children
+
+      const headers = result.filter((item) => item.parentId === null);
+      expect(headers.length).toBe(2);
+
+      // Find header for undefined/empty items - will display as "Unassigned" in UI
+      const unassignedHeader = headers.find((h) => h.itemDescription === '\u200B\u200C\u200D');
+      expect(unassignedHeader).toBeDefined();
+      expect(unassignedHeader.count.value).toBe(3); // 1 (undefined) + 2 (empty string)
+
+      // Find header for valid Product Name
+      const validHeader = headers.find((h) => h.itemDescription === 'EMT Conduit 3/4"');
+      expect(validHeader).toBeDefined();
+      expect(validHeader.count.value).toBe(3);
+    });
+
+    it('should use invisibleUnicodeText in composite keys when groupBy fields are missing', () => {
+      const psetWithHeight = [
+        ...mockPsetDefinitions,
+        {
+          pSetName: 'Product',
+          propertyName: 'HEIGHT',
+          propertyType: PropertyType.LengthMeasure, // Type 0 triggers / 1000 conversion in metric
+        },
+      ];
+
+      const itemsWithPartialData: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          'Product Name,Product_model-1': 'Steel Beam',
+        },
+        {
+          id: '2',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref2',
+          origin: OriginType.model3D,
+          count: { value: 2 },
+          'Product Name,Product_model-1': 'Steel Beam',
+          'HEIGHT,Product_model-1': 300,
+        },
+      ];
+
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: itemsWithPartialData,
+        groupBy: ['Product Name,Product_model-1', 'HEIGHT,Product_model-1'],
+        modelId: 'model-1',
+        estimateId: 'test-estimate-id',
+        isMetricJob: true, // This causes 300 -> 0.3
+        psetDefinitions: psetWithHeight,
+        changeSetDetails: [],
+      };
+
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
+
+      expect(result.length).toBe(4);
+
+      const headers = result.filter((item) => item.parentId === null);
+      expect(headers.length).toBe(2);
+
+      // Group 1: Missing field uses invisibleUnicodeText
+      const partialHeader = headers.find((h) => h.id.includes(invisibleUnicodeText));
+      expect(partialHeader).toBeDefined();
+
+      // Group 2: Value 300 was converted to 0.3 because isMetricJob is true
+      // Search for '0.3' instead of '300'
+      const completeHeader = headers.find((h) => h.id.includes('0.3'));
+      expect(completeHeader).toBeDefined();
+
+      // Extra safety: Verify the property value inside the header is correct
+      expect(completeHeader['HEIGHT,Product_model-1'].value).toBe(0.3);
     });
 
     it('should use compositeKey as id when modelId is falsy', () => {

@@ -22,6 +22,7 @@ import { Router } from '@angular/router';
 class WrapperComponent {
   dataSource = [
     {
+      companyId: '123',
       actions: 'Edit',
     },
   ];
@@ -69,7 +70,7 @@ describe('ActionsCellTemplate', () => {
     const viewBranchConfig = cellTemplate.querySelector('modus-wc-menu-item[id="viewBranchConfig"]') as HTMLAnchorElement;
     viewBranchConfig.click();
 
-    expect(navigateSpyOn).toHaveBeenCalledWith(['/', 'branch-config']);
+    expect(navigateSpyOn).toHaveBeenCalledWith(['/', 'branch-config', '123']);
   }));
 
   it('should navigate to navigate To DeveloperBranchConfig page based on isDevelopment flag', fakeAsync(() => {
@@ -84,6 +85,6 @@ describe('ActionsCellTemplate', () => {
     const viewDeveloperBranchConfig = cellTemplate.querySelector('modus-wc-menu-item[id="viewDeveloperBranchConfig"]') as HTMLAnchorElement;
     viewDeveloperBranchConfig.click();
 
-    expect(navigateSpyOn).toHaveBeenCalledWith(['/', 'developer-branch-config']);
+    expect(navigateSpyOn).toHaveBeenCalledWith(['/', 'developer-branch-config', '123']);
   }));
 });
