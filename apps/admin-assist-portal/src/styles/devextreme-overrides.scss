@@ -36,10 +36,16 @@
   background-color: #E0E1E9 !important;
 }
 
+.text-truncate {
+  font-family: "Open Sans", sans-serif !important;
+  font-size: 16px !important;
+}
+
 .grid-column-header {
   font-weight: 700 !important;
   line-height: 20px;
   color: #6A6E79;
+  font-family: "Open Sans", sans-serif;
 }
 
 .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused).dx-row-lines>td {
