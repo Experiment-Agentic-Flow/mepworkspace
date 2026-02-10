@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
+import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { 
   FabUi3DViewerService, 
@@ -15,11 +16,12 @@ import {
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { getDemoModelConfig, DemoModelConfig } from './components/model-panel/demo-project';
+import { environment } from 'apps/fabui-design/src/environments/environment';
 
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent],
+  imports: [CommonModule, ModelPanelComponent, FabViewerIframeComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
   styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],
@@ -37,6 +39,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   show3DViewer!: Signal<boolean>;
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
+  @ViewChild(FabViewerIframeComponent) fabViewerIframe?: FabViewerIframeComponent;
+  
+  /** When true, the 3D viewer runs in a separate iframe via fab-viewer-host. */
+  useIframeMode = signal<boolean>(!!environment.fab3dViewerRemoteUrl);
+  /** Track which models are loaded in the iframe (for empty-state detection). */
+  private iframeLoadedModels = new Set<string>();
   
   viewerInstance: any = null; // Will hold the Web3D viewer instance
   
@@ -1122,6 +1130,73 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // once we get the assemblyId back from NgRx
   }
 
+  // -------------------------------------------------------------------------
+  // Iframe mode event handlers
+  // -------------------------------------------------------------------------
+
+  /** Called when the fab-viewer-host iframe signals it's ready. */
+  onIframeViewerReady(): void {
+    console.info('[Viewer3d] Iframe viewer ready.');
+    // Send initial settings (theme, units)
+    this.fabViewerIframe?.updateSettings({
+      theme: this.currentTheme(),
+      projectUnit: this.currentProjectUnit(),
+    });
+  }
+
+  /** Handle selection changes forwarded from the iframe. */
+  onIframeSelectionChanged(elements: string[]): void {
+    this.selectedElements.set(elements);
+    this.assemblyFacade.setSelectedElements(elements);
+  }
+
+  /** Handle a model-loaded event from the iframe. */
+  onIframeModelLoaded(modelId: string): void {
+    this.iframeLoadedModels.add(modelId);
+    this.hasLoadedModel.set(true);
+    this.isModelLoading.set(false);
+    this.loadingModelName.set('');
+    this.downloadProgress.set(0);
+
+    // Update visibility state in the panel
+    if (this.modelPanel) {
+      const currentVisibility = this.modelPanel.modelVisibility();
+      const newVisibility = new Map(currentVisibility);
+      newVisibility.set(modelId, true);
+      this.modelPanel.modelVisibility.set(newVisibility);
+      this.modelPanel.setModelLoading(modelId, false);
+    }
+
+    // Load assembly data for this model
+    this.assemblyFacade.loadAssemblyData(modelId);
+
+    // Apply demo-model overrides (opacity, selectability) if configured.
+    const demoConfig = getDemoModelConfig(modelId);
+    if (demoConfig) {
+      this.fabViewerIframe?.applyModelConfig(modelId, {
+        opacity: demoConfig.opacity,
+        selectable: demoConfig.selectable,
+      });
+    }
+  }
+
+  /** Handle a model-error event from the iframe. */
+  onIframeModelError(event: { modelId: string; error: string }): void {
+    console.error(`[Viewer3d] Iframe model error for ${event.modelId}:`, event.error);
+    this.isModelLoading.set(false);
+    this.loadingModelName.set('');
+    this.downloadProgress.set(0);
+
+    if (this.modelPanel) {
+      this.modelPanel.setModelLoading(event.modelId, false);
+    }
+  }
+
+  /** Handle loading progress updates from the iframe. */
+  onIframeLoadingProgress(event: { modelId: string; progress: number }): void {
+    this.downloadProgress.set(event.progress);
+  }
+
   /**
    * Handle model visibility change event from panel
    */
@@ -1315,7 +1390,69 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
    * @param visible Whether the model should be loaded (true) or unloaded (false)
    * @param fileName Optional file name to determine format (IFC/RVT/SKP will request TRB conversion)
    */
-  async setModelVisibility(modelId: string, visible: boolean, fileName?: string): Promise<void> {    
+  async setModelVisibility(modelId: string, visible: boolean, fileName?: string): Promise<void> {
+    // -----------------------------------------------------------------------
+    // IFRAME MODE: delegate to the iframe wrapper via postMessage
+    // -----------------------------------------------------------------------
+    if (this.useIframeMode()) {
+      if (!this.fabViewerIframe) {
+        throw new Error('Iframe viewer not ready');
+      }
+
+      if (visible) {
+        this.isModelLoading.set(true);
+        this.loadingModelName.set(fileName || modelId);
+        this.downloadProgress.set(0);
+
+        // Check if this is a local/demo file or a Trimble Connect file
+        const isTCFile = modelId.length < 20 && !modelId.includes('/') && !modelId.includes('.');
+
+        let modelUrl: string;
+
+        if (isTCFile) {
+          // Get signed download URL from Trimble Connect
+          let format: string | undefined;
+          if (fileName) {
+            const ext = fileName.toLowerCase().split('.').pop();
+            if (['ifc', 'rvt', 'skp', 'tekla'].includes(ext || '')) {
+              format = 'trb';
+            }
+          }
+
+          const downloadUrlResponse = await this.fabUi3DViewerService.getConnectFileDownloadUrl(modelId, format);
+          modelUrl = downloadUrlResponse.url;
+        } else {
+          // Local file path (e.g. /assets/models/demo-model.trb)
+          // For local files the iframe can't access host assets, so use the host's origin
+          modelUrl = window.location.origin + modelId;
+        }
+
+        // Send the URL to the iframe – the iframe will fetch and load the model
+        this.fabViewerIframe.loadModel(modelId, modelUrl, true);
+        // UI loading state will be cleared by onIframeModelLoaded / onIframeModelError
+      } else {
+        this.fabViewerIframe.unloadModel(modelId);
+        this.iframeLoadedModels.delete(modelId);
+
+        // Show empty state when no models remain
+        if (this.iframeLoadedModels.size === 0) {
+          this.hasLoadedModel.set(false);
+        }
+
+        if (this.modelPanel) {
+          const currentVisibility = this.modelPanel.modelVisibility();
+          const newVisibility = new Map(currentVisibility);
+          newVisibility.set(modelId, false);
+          this.modelPanel.modelVisibility.set(newVisibility);
+        }
+      }
+      return;
+    }
+
+    // -----------------------------------------------------------------------
+    // DIRECT MODE: existing logic (inline web component)
+    // -----------------------------------------------------------------------
+
     // If viewer instance is not set, try one more time to get it directly
     if (!this.viewerInstance && this.viewerElement) {
       const webComp = this.viewerElement.nativeElement as any;

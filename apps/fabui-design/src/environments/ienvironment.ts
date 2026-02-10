@@ -12,6 +12,6 @@ export interface IEnvironment {
   connectURI: string;
   connectLicensesURI: string;
   corsaURI: string;
-  /** URL of the civil-3d-viewer Module Federation remote (when using serve-mf). */
-  civil3dViewerRemoteUrl?: string;
+  /** URL of the fab-viewer-host iframe app for the 3D Viewer page. */
+  fab3dViewerRemoteUrl?: string;
 }
