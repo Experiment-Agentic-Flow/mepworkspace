@@ -21,7 +21,7 @@ export class BidBreakdownGridColumnDefinition {
   private getNameColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'name',
-      caption: 'Name',
+      caption: this.translocoService.translate('closeoutFeature.bidBreakdownsGrid.columns.name'),
       dataType: 'string',
       allowSorting: true,
       sortOrder: 'asc',
@@ -31,7 +31,7 @@ export class BidBreakdownGridColumnDefinition {
   private getUnallocatedCostColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'unallocatedCost',
-      caption: 'Unallocated Cost',
+      caption: this.translocoService.translate('closeoutFeature.bidBreakdownsGrid.columns.unallocatedCost'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -41,7 +41,7 @@ export class BidBreakdownGridColumnDefinition {
   private getGroupedByColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'groupedBy',
-      caption: 'Grouped By',
+      caption: this.translocoService.translate('closeoutFeature.bidBreakdownsGrid.columns.groupedBy'),
       dataType: 'string',
       allowSorting: true,
     });
@@ -50,7 +50,7 @@ export class BidBreakdownGridColumnDefinition {
   private getRoundTotalColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'roundTotal',
-      caption: 'Round Total',
+      caption: this.translocoService.translate('closeoutFeature.bidBreakdownsGrid.columns.roundTotal'),
       dataType: 'number',
       allowSorting: true,
       headerCellTemplate: 'currencyHeaderCell',
@@ -60,7 +60,7 @@ export class BidBreakdownGridColumnDefinition {
   private getAutoAllocationMethodColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'autoAllocationMethod',
-      caption: 'Auto Allocation Method',
+      caption: this.translocoService.translate('closeoutFeature.bidBreakdownsGrid.columns.autoAllocationMethod'),
       dataType: 'string',
       allowSorting: true,
     });

@@ -4,8 +4,8 @@ import {
   MEPGridOptions
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
-import { ApplicationSettingsApi } from 'libs/shared/application-settings/api/src/application-settings-api';
-import { RegionService } from 'libs/shared/utilities/region/src/lib/services/region.service';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
 import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/data-access';
 
