@@ -85,6 +85,6 @@ describe('ActionsCellTemplate', () => {
     const viewDeveloperBranchConfig = cellTemplate.querySelector('modus-wc-menu-item[id="viewDeveloperBranchConfig"]') as HTMLAnchorElement;
     viewDeveloperBranchConfig.click();
 
-    expect(navigateSpyOn).toHaveBeenCalledWith(['/', 'developer-branch-config', '123']);
+    expect(navigateSpyOn).toHaveBeenCalledWith(['/', 'branch-config', '123'], { queryParams: { devMode: true } });
   }));
 });

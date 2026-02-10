@@ -40,7 +40,7 @@ export class ActionsCellTemplateComponent {
     localStorage.setItem(AdminAssistPortalConstants.COMPANY_BASE_DETAIL_KEY, JSON.stringify(companyBaseDetail));
 
     if(isDeveloper) {
-      this.router.navigate(['/', AdminAssistPortalRoutes.BranchConfig, data.companyId]);
+      this.router.navigate(['/', AdminAssistPortalRoutes.BranchConfig, data.companyId], { queryParams: { devMode: true } });
     } else {
       this.router.navigate(['/', AdminAssistPortalRoutes.BranchConfig, data.companyId]);
     }
