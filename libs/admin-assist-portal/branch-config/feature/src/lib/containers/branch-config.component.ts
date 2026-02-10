@@ -89,7 +89,7 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
         break;
 
       case directConnectEnabled === true && directConnectUseParentProfile === true:
-        effectiveDirectConnectFields = companyDetail.associatedCompanies.find((assocCompany) => assocCompany.tsoParentCompanyId === companyDetail.tsoParentCompanyId)?.distributorProfile ?? undefined
+        effectiveDirectConnectFields = companyDetail.associatedCompanies.find((assocCompany) => assocCompany.tsoCompanyId === companyDetail.tsoParentCompanyId)?.distributorProfile ?? undefined
         break;
     }
 
