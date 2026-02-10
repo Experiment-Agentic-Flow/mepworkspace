@@ -19,6 +19,14 @@
   background-color: #f1f1f6;
 }
 
+.spinner-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+}
+
 .logo {
   right: 10px;
   position: relative;
@@ -115,6 +123,10 @@ label {
 }
 
 :host ::ng-deep {
+  .modus-wc-toast {
+    z-index: 1;
+  }
+  
   .modus-wc-side-navigation {
     top: 56px;
     position: fixed;
