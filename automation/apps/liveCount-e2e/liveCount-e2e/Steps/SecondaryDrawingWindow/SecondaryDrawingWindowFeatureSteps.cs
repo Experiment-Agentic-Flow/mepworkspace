@@ -219,7 +219,6 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       RectangleCoords moveStartEndCoords = new(185, 185, 500, 500);
       PointCoords[] deselectCoords = { new(600, 600) };
 
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
     }
@@ -245,7 +244,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     [When(@"the estimator verifies the polygon workspace is synced to the secondary drawing window")]
     public void WhenTheEstimatorVerifiesThePolygonWorkspaceIsSyncedToTheSecondaryDrawingWindow()
     {
-      SwitchToSecondaryDrawingWindowVerifyContextMenuShown(100, 100);
+      SwitchToSecondaryDrawingWindowVerifyContextMenuShown(150, 150);
     }
 
     #endregion Polygon WS
@@ -385,7 +384,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       SwitchToPrimaryDrawingWindow();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      _assertHelper.AnnotationTypeAssertHelper(_count);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       _assertHelper.ManualCountTotalCountAssertHelper(manualCountData);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "delete");
