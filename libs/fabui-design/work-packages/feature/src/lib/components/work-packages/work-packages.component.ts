@@ -1,6 +1,7 @@
 import {
   Component,
   OnInit,
+  OnDestroy,
   signal,
   computed,
   inject,
@@ -20,6 +21,7 @@ import {
   Material,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
 import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
 import { WorkPackagesModusTableComponent } from './table/work-packages-modus-table.component';
 import { WorkPackagesBoardComponent } from './board/work-packages-board.component';
@@ -28,8 +30,8 @@ import { WorkPackagesToolbarPanelComponent } from './toolbar-panel/work-packages
 
 export type ViewMode = 'table' | 'board';
 
-// Toolbar width constant (same as Projects page - compact vertical toolbar)
-const TOOLBAR_WIDTH = 44;
+// Toolbar width constant (same as Projects page - compact static toolbar)
+const TOOLBAR_WIDTH = 48;
 
 @Component({
   selector: 'fabui-work-packages',
@@ -46,7 +48,7 @@ const TOOLBAR_WIDTH = 44;
   templateUrl: './work-packages.component.html',
   styleUrls: ['./work-packages.component.scss'],
 })
-export class WorkPackagesComponent implements OnInit {
+export class WorkPackagesComponent implements OnInit, OnDestroy {
   private workPackagesService = inject(WorkPackagesService);
   private destroyRef = inject(DestroyRef);
 
@@ -54,7 +56,11 @@ export class WorkPackagesComponent implements OnInit {
   toolbarPanelOpen = signal(false);
   toolbarPanelWidth = signal(340);
   toolbarWidth = TOOLBAR_WIDTH;
+
+  // Mobile viewport detection (for conditional margin application)
   isMobileViewport = signal(false);
+  private mediaQuery?: MediaQueryList;
+  private mediaQueryHandler?: (event: MediaQueryListEvent) => void;
 
   // View state
   viewMode = signal<ViewMode>('table');
@@ -127,7 +133,37 @@ export class WorkPackagesComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.initMobileDetection();
     this.loadInitialData();
+  }
+
+  ngOnDestroy(): void {
+    // Clean up media query listener
+    if (this.mediaQuery && this.mediaQueryHandler) {
+      if (this.mediaQuery.removeEventListener) {
+        this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
+      } else {
+        this.mediaQuery.removeListener(this.mediaQueryHandler);
+      }
+    }
+  }
+
+  private initMobileDetection(): void {
+    // Check initial state
+    this.isMobileViewport.set(window.innerWidth <= MOBILE_BREAKPOINT);
+
+    // Set up media query listener for responsive updates
+    this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+    this.mediaQueryHandler = (event: MediaQueryListEvent) => {
+      this.isMobileViewport.set(event.matches);
+    };
+
+    // Use addEventListener for better browser support
+    if (this.mediaQuery.addEventListener) {
+      this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
+    } else {
+      this.mediaQuery.addListener(this.mediaQueryHandler);
+    }
   }
 
   private loadInitialData(): void {

@@ -119,8 +119,8 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   toolbarPanelOpen = signal<boolean>(false);
   toolbarPanelWidth = signal<number>(340);
   
-  // Toolbar width (always visible) - compact vertical toolbar is ~44px
-  readonly toolbarWidth = 44;
+  // Toolbar width (always visible) - compact static toolbar is 48px
+  readonly toolbarWidth = 48;
   
   // Mobile viewport detection (for conditional margin application)
   isMobileViewport = signal<boolean>(false);

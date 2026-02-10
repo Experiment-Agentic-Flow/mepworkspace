@@ -93,15 +93,17 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Models whose entities should be excluded from selection events (e.g. architecture reference models)
   private nonSelectableModelIds = new Set<string>();
   
-  // Computed margin for viewer when panels are open
-  // Toolbar always overlays the viewer (no margin for toolbar)
-  // Only add margin for the panel content when open (desktop only - mobile uses overlay)
+  // Width of the static toolbar (compact mode) — always visible on desktop
+  private static readonly TOOLBAR_WIDTH = 48;
+  
+  // Computed margin for viewer when toolbar/panel are visible (desktop only)
+  // The static toolbar is always visible, so we always reserve space for it.
+  // When the panel is open it pushes the viewer content aside.
   viewerRightMargin = computed(() => {
-    // On mobile, panel overlays content (no margin needed)
     if (this.isMobileViewport()) {
       return 0;
     }
-    let margin = 0;
+    let margin = Viewer3dComponent.TOOLBAR_WIDTH;
     if (this.modelPanelOpen()) {
       margin += this.modelPanelWidth();
     }

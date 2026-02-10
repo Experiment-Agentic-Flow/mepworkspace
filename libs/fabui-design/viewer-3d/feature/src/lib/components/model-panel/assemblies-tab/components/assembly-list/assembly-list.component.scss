@@ -32,15 +32,6 @@
     gap: 8px;
 
     modus-wc-button {
-      ::ng-deep button {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 11px !important;
-        padding: 6px 10px !important;
-        min-height: auto !important;
-      }
-
       .modus-icons {
         font-size: 14px !important;
       }
@@ -65,19 +56,9 @@
 
   modus-wc-text-input {
     flex: 1;
-    
-    ::ng-deep {
-      input {
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        font-size: 13px !important;
-        
-        &:focus {
-          box-shadow: none !important;
-        }
-      }
-    }
+    --modus-wc-font-size-sm: 13px;
+    --modus-wc-border-width-xs: 0;
+    --modus-wc-shadow-focus: none;
   }
 }
 

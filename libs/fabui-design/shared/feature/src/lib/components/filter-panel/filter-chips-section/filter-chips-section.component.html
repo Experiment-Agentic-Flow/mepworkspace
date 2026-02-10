@@ -1,7 +1,7 @@
 @if (options().length > 0) {
   <modus-wc-collapse
     [expanded]="expanded()"
-    [bordered]="false"
+    [bordered]="true"
     (expandedChange)="onExpandedChange($event)">
     <div slot="header" class="filter-section-header">
       <span class="filter-section-title">{{ title() }}</span>

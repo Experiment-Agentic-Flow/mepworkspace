@@ -69,7 +69,7 @@ import { ProjectsFilterState } from '../projects-filter/projects-filter.componen
       position: relative !important;
       animation: none !important;
       z-index: 1000 !important;
-      background: var(--modus-wc-color-base-page, #f9fafb) !important;
+      /* background now inherited from side-panel component */
       height: 100% !important;
       // Don't override width - let side panel component manage it via inline styles
     }

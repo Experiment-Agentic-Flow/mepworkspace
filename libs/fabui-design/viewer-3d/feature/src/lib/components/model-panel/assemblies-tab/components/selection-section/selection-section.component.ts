@@ -98,14 +98,14 @@ export interface SelectedElement {
                   <modus-wc-button
                     variant="borderless"
                     color="primary"
-                    size="sm"
+                    size="xs"
                     (buttonClick)="selectAllRequested.emit()">
                     Select All
                   </modus-wc-button>
                   <modus-wc-button
                     variant="borderless"
                     color="secondary"
-                    size="sm"
+                    size="xs"
                     (buttonClick)="deselectAllRequested.emit()">
                     Deselect All
                   </modus-wc-button>

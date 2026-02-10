@@ -10,8 +10,18 @@ export type DockedPanelPosition = 'left' | 'right' | 'top' | 'bottom';
  * Supports positioning on any edge (left, right, top, bottom) with proper animations.
  * The toolbar stays visible while the panel slides in/out.
  * 
+ * **Two layout modes:**
+ * 
+ * 1. **Default** (`fixedToolbar = false`) — toolbar and panel slide together as one unit.
+ *    The toolbar is always visible because it sits at the outer edge of the sliding group.
+ * 
+ * 2. **Fixed toolbar** (`fixedToolbar = true`) — the toolbar is anchored to the container
+ *    edge and does not move. Only the panel slides in/out beside the toolbar. Ideal when
+ *    using the static toolbar component.
+ * 
  * Usage:
  * ```html
+ * <!-- Default: sliding toolbar + panel -->
  * <modus-wc-docked-panel-container
  *   [position]="'right'"
  *   [panelSize]="374"
@@ -23,9 +33,24 @@ export type DockedPanelPosition = 'left' | 'right' | 'top' | 'bottom';
  *   </ng-template>
  *   
  *   <ng-template #panel>
- *     <modus-wc-side-panel ...>
- *       Panel content here
- *     </modus-wc-side-panel>
+ *     Panel content here
+ *   </ng-template>
+ * </modus-wc-docked-panel-container>
+ * 
+ * <!-- Fixed toolbar: only panel slides -->
+ * <modus-wc-docked-panel-container
+ *   [position]="'left'"
+ *   [panelSize]="374"
+ *   [fixedToolbar]="true"
+ *   [isOpen]="isOpen()"
+ *   (openChange)="onOpenChange($event)">
+ *   
+ *   <ng-template #toolbar>
+ *     <modus-wc-static-toolbar [items]="items" dockPosition="left" ... />
+ *   </ng-template>
+ *   
+ *   <ng-template #panel>
+ *     Panel content here
  *   </ng-template>
  * </modus-wc-docked-panel-container>
  * ```
@@ -41,6 +66,7 @@ export type DockedPanelPosition = 'left' | 'right' | 'top' | 'bottom';
     '[class.position-right]': 'position() === "right"',
     '[class.position-top]': 'position() === "top"',
     '[class.position-bottom]': 'position() === "bottom"',
+    '[class.fixed-toolbar-mode]': 'fixedToolbar()',
   }
 })
 export class ModusWcDockedPanelContainerComponent implements AfterViewInit {
@@ -57,6 +83,13 @@ export class ModusWcDockedPanelContainerComponent implements AfterViewInit {
   
   /** Whether the panel is open */
   isOpen = input<boolean>(false);
+  
+  /**
+   * When true the toolbar stays fixed at the container edge and only
+   * the panel slides in/out.  When false (default) the toolbar and
+   * panel slide together as one unit.
+   */
+  fixedToolbar = input<boolean>(false);
   
   /** Animation duration in milliseconds */
   animationDuration = input<number>(300);
@@ -128,6 +161,22 @@ export class ModusWcDockedPanelContainerComponent implements AfterViewInit {
   // Show panel content when open or closing (for animation)
   shouldShowPanel = computed(() => {
     return this.isOpen() || this.isClosing();
+  });
+  
+  /**
+   * For fixed-toolbar mode: the style object for the panel-slider element.
+   * Animates width (left/right) or height (top/bottom) between 0 and panelSize.
+   */
+  panelSliderStyle = computed(() => {
+    const pos = this.position();
+    const size = this.panelSize();
+    const open = this.isOpen() && !this.isClosing();
+    
+    if (pos === 'left' || pos === 'right') {
+      return { width: open ? `${size}px` : '0px' };
+    } else {
+      return { height: open ? `${size}px` : '0px' };
+    }
   });
   
   /**

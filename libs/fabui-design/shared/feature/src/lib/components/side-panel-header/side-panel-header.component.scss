@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: var(--modus-wc-color-base-page, #f9fafb);
+  background: var(--modus-wc-color-base-100, #fff);
   border-bottom: none;
   flex-shrink: 0;
   gap: 16px;
@@ -156,7 +156,7 @@
 // Dark mode support
 :host-context([data-theme='modus-modern-dark']) {
   .side-panel-header {
-    background: var(--modus-wc-color-base-100, #1e1e1e);
+    background: var(--modus-wc-color-base-page, #1e1e1e);
     border-bottom: none;
     
     .header-left {

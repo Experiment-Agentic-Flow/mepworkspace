@@ -254,7 +254,7 @@
     <div class="demo-group">
       <modus-wc-switch
         [value]="switchChecked()"
-        (switchClick)="onSwitchChange($event)"
+        (inputChange)="onSwitchChange($event)"
         label="Notifications: {{ switchChecked() ? 'On' : 'Off' }}"
         ariaLabel="Enable notifications">
       </modus-wc-switch>
@@ -263,7 +263,7 @@
     <div class="demo-group">
       <modus-wc-switch
         [value]="standaloneSwitch()"
-        (switchClick)="onStandaloneSwitchChange($event)"
+        (inputChange)="onStandaloneSwitchChange($event)"
         label="Standalone: {{ standaloneSwitch() ? 'On' : 'Off' }}"
         ariaLabel="Standalone switch">
       </modus-wc-switch>
@@ -1337,7 +1337,7 @@
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
                   <modus-wc-switch
                     [value]="sidePanelAllowDetach()"
-                    (switchClick)="sidePanelAllowDetach.set(!sidePanelAllowDetach())"
+                    (inputChange)="sidePanelAllowDetach.set(!sidePanelAllowDetach())"
                     ariaLabel="Enable detach functionality">
                   </modus-wc-switch>
                   <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Enable Detach</span>
@@ -1469,25 +1469,25 @@
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
                 <modus-wc-switch
                   [value]="floatingToolbarCompact()"
-                  (switchClick)="floatingToolbarCompact.set(!floatingToolbarCompact())"
+                  (inputChange)="floatingToolbarCompact.set(!floatingToolbarCompact())"
                   label="Compact Mode"
                   ariaLabel="Toggle compact mode">
                 </modus-wc-switch>
                 <modus-wc-switch
                   [value]="floatingToolbarShowLabels()"
-                  (switchClick)="floatingToolbarShowLabels.set(!floatingToolbarShowLabels())"
+                  (inputChange)="floatingToolbarShowLabels.set(!floatingToolbarShowLabels())"
                   label="Show Labels"
                   ariaLabel="Toggle show labels">
                 </modus-wc-switch>
                 <modus-wc-switch
                   [value]="floatingToolbarDraggable()"
-                  (switchClick)="floatingToolbarDraggable.set(!floatingToolbarDraggable())"
+                  (inputChange)="floatingToolbarDraggable.set(!floatingToolbarDraggable())"
                   label="Draggable"
                   ariaLabel="Toggle draggable">
                 </modus-wc-switch>
                 <modus-wc-switch
                   [value]="floatingToolbarDocked()"
-                  (switchClick)="floatingToolbarDocked.set(!floatingToolbarDocked())"
+                  (inputChange)="floatingToolbarDocked.set(!floatingToolbarDocked())"
                   label="Docked"
                   ariaLabel="Toggle docked mode">
                 </modus-wc-switch>
@@ -1516,6 +1516,97 @@
   [compact]="true"
   (itemClick)="onToolbarItemClick($event)"&gt;
 &lt;/modus-wc-floating-toolbar&gt;</code></pre>
+            </div>
+          </div>
+          }
+
+          @if (isComponentVisible('static-toolbar')) {
+          <div class="demo-section">
+            <h2>Static Toolbar</h2>
+            <div class="demo-group">
+              <p>A static toolbar that fills the full length (or height) of its container edge. Automatically switches between vertical and horizontal orientation based on the dock position. Buttons cluster at the start of the toolbar by default.</p>
+            </div>
+            <div class="demo-group">
+              <h3>Interactive Demo</h3>
+              <div class="static-toolbar-demo-container"
+                   [class.dock-horizontal]="staticToolbarDockPosition() === 'top' || staticToolbarDockPosition() === 'bottom'"
+                   [class.dock-end]="staticToolbarDockPosition() === 'right' || staticToolbarDockPosition() === 'bottom'">
+                <modus-wc-static-toolbar
+                  [items]="staticToolbarItems"
+                  [dockPosition]="staticToolbarDockPosition()"
+                  [alignment]="staticToolbarAlignment()"
+                  [compact]="staticToolbarCompact()"
+                  [showLabels]="staticToolbarShowLabels()"
+                  [variant]="staticToolbarVariant()"
+                  (itemClick)="onStaticToolbarItemClick($event)">
+                </modus-wc-static-toolbar>
+                <div class="static-toolbar-demo-content">
+                  <p class="static-toolbar-demo-label">Content Area</p>
+                  <p class="static-toolbar-demo-sublabel">Static toolbar docked at {{ staticToolbarDockPosition() }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="demo-group">
+              <h3>Controls</h3>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
+                <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Dock Position:</span>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="staticToolbarDockPosition.set('left')">Left</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="staticToolbarDockPosition.set('right')">Right</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="staticToolbarDockPosition.set('top')">Top</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="staticToolbarDockPosition.set('bottom')">Bottom</modus-wc-button>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
+                <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Item Alignment:</span>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="staticToolbarAlignment.set('start')">Start</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="staticToolbarAlignment.set('center')">Center</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="staticToolbarAlignment.set('end')">End</modus-wc-button>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem;">
+                <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Background:</span>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="staticToolbarVariant.set('white')">White</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="staticToolbarVariant.set('light-gray')">Light Gray</modus-wc-button>
+                <modus-wc-button color="secondary" variant="outlined" size="sm" (buttonClick)="staticToolbarVariant.set('gray')">Gray</modus-wc-button>
+              </div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                <modus-wc-switch
+                  [value]="staticToolbarCompact()"
+                  (inputChange)="staticToolbarCompact.set(!staticToolbarCompact())"
+                  label="Compact Mode"
+                  ariaLabel="Toggle compact mode">
+                </modus-wc-switch>
+                <modus-wc-switch
+                  [value]="staticToolbarShowLabels()"
+                  (inputChange)="staticToolbarShowLabels.set(!staticToolbarShowLabels())"
+                  label="Show Labels"
+                  ariaLabel="Toggle show labels">
+                </modus-wc-switch>
+              </div>
+            </div>
+            <div class="demo-group">
+              <h3>Usage Example</h3>
+              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;!-- Static toolbar docked to the left --&gt;
+&lt;div class="container"&gt;
+  &lt;modus-wc-static-toolbar
+    [items]="toolbarItems"
+    dockPosition="left"
+    alignment="start"
+    [compact]="true"
+    variant="light-gray"
+    (itemClick)="onToolbarItemClick($event)"&gt;
+  &lt;/modus-wc-static-toolbar&gt;
+  &lt;div class="content"&gt;...&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Static toolbar docked to the top --&gt;
+&lt;div class="container"&gt;
+  &lt;modus-wc-static-toolbar
+    [items]="toolbarItems"
+    dockPosition="top"
+    alignment="start"
+    (itemClick)="onToolbarItemClick($event)"&gt;
+  &lt;/modus-wc-static-toolbar&gt;
+  &lt;div class="content"&gt;...&lt;/div&gt;
+&lt;/div&gt;</code></pre>
             </div>
           </div>
           }
@@ -1643,6 +1734,120 @@
     &lt;/modus-wc-floating-toolbar&gt;
   &lt;/ng-template&gt;
   
+  &lt;ng-template #panel&gt;
+    &lt;!-- Your panel content --&gt;
+  &lt;/ng-template&gt;
+&lt;/modus-wc-docked-panel-container&gt;</code></pre>
+            </div>
+
+            <!-- ── Fixed Toolbar Variant ─────────────────────────── -->
+            <div class="demo-group" style="margin-top: 2rem;">
+              <h3>Fixed Toolbar Variant</h3>
+              <p>With <code>[fixedToolbar]="true"</code> the static toolbar stays anchored to the container edge — only the panel slides in and out. This is ideal for persistent navigation toolbars.</p>
+            </div>
+            <div class="demo-group">
+              <h3>Interactive Demo (Fixed Toolbar)</h3>
+              <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                <modus-wc-button
+                  color="primary"
+                  variant="fill"
+                  size="md"
+                  (buttonClick)="toggleFixedDockedPanel()">
+                  {{ fixedDockedPanelOpen() ? 'Close' : 'Open' }} Panel
+                </modus-wc-button>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                  <span style="font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">Position:</span>
+                  <modus-wc-button
+                    color="secondary"
+                    [variant]="fixedDockedPanelPosition() === 'left' ? 'fill' : 'outlined'"
+                    size="sm"
+                    (buttonClick)="fixedDockedPanelPosition.set('left')">
+                    Left
+                  </modus-wc-button>
+                  <modus-wc-button
+                    color="secondary"
+                    [variant]="fixedDockedPanelPosition() === 'right' ? 'fill' : 'outlined'"
+                    size="sm"
+                    (buttonClick)="fixedDockedPanelPosition.set('right')">
+                    Right
+                  </modus-wc-button>
+                  <modus-wc-button
+                    color="secondary"
+                    [variant]="fixedDockedPanelPosition() === 'top' ? 'fill' : 'outlined'"
+                    size="sm"
+                    (buttonClick)="fixedDockedPanelPosition.set('top')">
+                    Top
+                  </modus-wc-button>
+                  <modus-wc-button
+                    color="secondary"
+                    [variant]="fixedDockedPanelPosition() === 'bottom' ? 'fill' : 'outlined'"
+                    size="sm"
+                    (buttonClick)="fixedDockedPanelPosition.set('bottom')">
+                    Bottom
+                  </modus-wc-button>
+                </div>
+              </div>
+              <div style="position: relative; height: 400px; border: 1px solid var(--modus-wc-color-base-300, #e0e1e9); border-radius: 0.5rem; background: var(--modus-wc-color-base-page, #f9fafb); overflow: hidden;">
+                <modus-wc-docked-panel-container
+                  [position]="fixedDockedPanelPosition()"
+                  [panelSize]="fixedDockedPanelSize()"
+                  [isOpen]="fixedDockedPanelOpen()"
+                  [fixedToolbar]="true"
+                  (openChange)="onFixedDockedPanelOpenChange($event)">
+
+                  <ng-template #toolbar>
+                    <modus-wc-static-toolbar
+                      [items]="fixedDockedPanelToolbarItems"
+                      [dockPosition]="getFixedDockedToolbarDockPosition()"
+                      [compact]="true"
+                      [showLabels]="false"
+                      variant="light-gray"
+                      (itemClick)="onFixedDockedToolbarClick($event)">
+                    </modus-wc-static-toolbar>
+                  </ng-template>
+
+                  <ng-template #panel>
+                    <div style="background: white; height: 100%; display: flex; flex-direction: column; box-shadow: -2px 0 8px rgba(0,0,0,0.1);">
+                      <div style="padding: 1rem; border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);">
+                        <h3 style="margin: 0; font-size: 1rem; font-weight: 600;">Panel Title</h3>
+                      </div>
+                      <div style="padding: 1rem; flex: 1; overflow: auto;">
+                        <p style="margin: 0 0 1rem 0; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">
+                          Notice the static toolbar stays fixed — only the panel slides. Position: {{ fixedDockedPanelPosition() }}.
+                        </p>
+                        <p style="margin: 0; color: var(--modus-wc-color-base-content-secondary, #6a6e79);">
+                          Try switching positions to see how the toolbar remains anchored.
+                        </p>
+                      </div>
+                    </div>
+                  </ng-template>
+                </modus-wc-docked-panel-container>
+
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--modus-wc-color-base-content-secondary, #6a6e79); pointer-events: none;">
+                  <p style="font-size: 1.125rem; margin: 0 0 0.5rem 0;">Content Area</p>
+                  <p style="font-size: 0.875rem; margin: 0;">Fixed toolbar • Position: {{ fixedDockedPanelPosition() }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="demo-group">
+              <h3>Usage Example (Fixed Toolbar)</h3>
+              <pre style="background: var(--modus-wc-color-base-200, #f3f4f6); padding: 1rem; border-radius: 0.5rem; overflow-x: auto;"><code>&lt;modus-wc-docked-panel-container
+  [position]="'left'"
+  [panelSize]="374"
+  [fixedToolbar]="true"
+  [isOpen]="isOpen()"
+  (openChange)="onOpenChange($event)"&gt;
+
+  &lt;ng-template #toolbar&gt;
+    &lt;modus-wc-static-toolbar
+      [items]="toolbarItems"
+      dockPosition="left"
+      [compact]="true"
+      variant="light-gray"
+      (itemClick)="onToolbarClick($event)"&gt;
+    &lt;/modus-wc-static-toolbar&gt;
+  &lt;/ng-template&gt;
+
   &lt;ng-template #panel&gt;
     &lt;!-- Your panel content --&gt;
   &lt;/ng-template&gt;

@@ -1,5 +1,5 @@
 .active-filters-bar {
-  background-color: var(--modus-wc-color-base-100, #ffffff);
+  background-color: var(--modus-wc-color-base-100, #fff);
   border-bottom: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
 }
 
@@ -109,7 +109,7 @@
 // Dark mode support
 :host-context([data-theme='modus-modern-dark']) {
   .active-filters-bar {
-    background-color: var(--modus-wc-color-base-100, #171c1e);
+    background-color: var(--modus-wc-color-base-page, #171c1e);
     border-bottom-color: var(--modus-wc-color-base-400, #3a3f47);
   }
   

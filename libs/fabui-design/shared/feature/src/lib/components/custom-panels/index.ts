@@ -10,5 +10,8 @@ export * from './side-panel/side-panel.component';
 // Floating Toolbar
 export * from './floating-toolbar/floating-toolbar.component';
 
+// Static Toolbar
+export * from './static-toolbar/static-toolbar.component';
+
 // Docked Panel Container
 export * from './docked-panel-container/docked-panel-container.component';

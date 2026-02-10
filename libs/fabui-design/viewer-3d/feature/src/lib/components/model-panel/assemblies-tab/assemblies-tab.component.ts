@@ -83,6 +83,7 @@ import { BatchModeComponent } from './components/batch-mode/batch-mode.component
             variant="filled"
             color="primary"
             size="md"
+            [fullWidth]="true"
             (buttonClick)="onShowCreateForm()">
             <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
             Create Assembly

@@ -31,28 +31,32 @@
       top: 0;
       right: 0;
       bottom: 0;
-      box-shadow: -4px 0 12px rgba(0, 0, 0, 0.1);
+      box-shadow: -1px 0 4px rgba(0, 0, 0, 0.08);
+      border-right: 0.5px solid var(--modus-wc-color-base-300, #e0e1e9);
     }
     
     &.position-left {
       top: 0;
       left: 0;
       bottom: 0;
-      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.1);
+      box-shadow: 1px 0 4px rgba(0, 0, 0, 0.08);
+      border-left: 0.5px solid var(--modus-wc-color-base-300, #e0e1e9);
     }
     
     &.position-bottom {
       bottom: 0;
       left: 0;
       right: 0;
-      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.08);
+      border-bottom: 0.5px solid var(--modus-wc-color-base-300, #e0e1e9);
     }
     
     &.position-top {
       top: 0;
       left: 0;
       right: 0;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      border-top: 0.5px solid var(--modus-wc-color-base-300, #e0e1e9);
     }
   }
   
@@ -61,7 +65,7 @@
   // ============================================
   .resize-handle {
     position: absolute;
-    background: transparent;
+    background: var(--modus-wc-color-base-100, #fff);
     z-index: 100;
     transition: background 0.2s ease;
     
@@ -205,7 +209,7 @@
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    background: var(--modus-wc-color-base-page, #f9fafb);
+    background: var(--modus-wc-color-base-100, #fff);
     min-height: 0; // Allow flexbox to shrink below content size
   }
   
@@ -389,19 +393,19 @@
     
     &.mode-docked {
       &.position-right {
-        box-shadow: -4px 0 12px rgba(0, 0, 0, 0.3);
+        box-shadow: -1px 0 4px rgba(0, 0, 0, 0.15);
       }
       
       &.position-left {
-        box-shadow: 4px 0 12px rgba(0, 0, 0, 0.3);
+        box-shadow: 1px 0 4px rgba(0, 0, 0, 0.15);
       }
       
       &.position-bottom {
-        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.15);
       }
       
       &.position-top {
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
       }
     }
     
@@ -440,7 +444,7 @@
     }
     
     .panel-content {
-      background: var(--modus-wc-color-base-page, #1a1d21);
+      background: var(--modus-wc-color-base-page, #1e1e1e);
     }
   }
 }
@@ -582,7 +586,7 @@
   cursor: grab;
   touch-action: none; // Prevent browser handling of touch
   // Match the header background color
-  background: var(--modus-wc-color-base-page, #f9fafb);
+  background: var(--modus-wc-color-base-100, #fff);
   
   &:active {
     cursor: grabbing;

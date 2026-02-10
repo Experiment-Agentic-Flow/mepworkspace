@@ -27,8 +27,8 @@
     <!-- Package ID Search -->
     @if (showPackageIdSection()) {
       <modus-wc-collapse
-        [expanded]="true"
-        [bordered]="false">
+        [expanded]="false"
+        [bordered]="true">
         <div slot="header" class="filter-section-header">
           <span class="filter-section-title">Package ID</span>
           @if (packageIdSearch()) {
@@ -94,7 +94,7 @@
     @if (showReleasedToShopSection()) {
       <modus-wc-collapse
         [expanded]="false"
-        [bordered]="false">
+        [bordered]="true">
         <div slot="header" class="filter-section-header">
           <span class="filter-section-title">Released to Shop</span>
           @if (releasedToShopFilter() !== undefined) {
@@ -134,7 +134,7 @@
     @if (showAssignmentSection()) {
       <modus-wc-collapse
         [expanded]="false"
-        [bordered]="false">
+        [bordered]="true">
         <div slot="header" class="filter-section-header">
           <span class="filter-section-title">Assignment Status</span>
           @if (assignmentFilter() !== undefined) {
@@ -174,7 +174,7 @@
     @if (showNeedByDateSection()) {
       <modus-wc-collapse
         [expanded]="false"
-        [bordered]="false">
+        [bordered]="true">
         <div slot="header" class="filter-section-header">
           <span class="filter-section-title">Need By Date</span>
           @if (hasDateRangeFilter()) {

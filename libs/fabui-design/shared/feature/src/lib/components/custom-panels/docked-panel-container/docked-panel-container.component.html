@@ -1,24 +1,44 @@
 <div class="docked-container"
      [class]="containerClasses()"
-     [class.panel-open]="isOpen()">
-  
-  <!-- Sliding unit - toolbar and panel slide together -->
-  <div class="sliding-unit"
-       [class.animations-enabled]="animationsEnabled()"
-       [class.closing]="isClosing()"
-       [style.transform]="slideTransform()"
-       [style.--animation-duration]="animationDurationStyle()">
-    
-    <!-- Toolbar area -->
-    <div class="toolbar-area">
+     [class.panel-open]="isOpen()"
+     [class.fixed-toolbar-mode]="fixedToolbar()">
+
+  @if (fixedToolbar()) {
+    <!-- Fixed toolbar mode: toolbar stays put, only panel slides -->
+    <div class="toolbar-area toolbar-area--fixed">
       <ng-container *ngTemplateOutlet="toolbarTemplate"></ng-container>
     </div>
-    
-    <!-- Panel area -->
-    <div class="panel-area" [ngStyle]="panelSizeStyle()">
-      @if (shouldShowPanel()) {
-        <ng-container *ngTemplateOutlet="panelTemplate"></ng-container>
-      }
+
+    <div class="panel-slider"
+         [class.animations-enabled]="animationsEnabled()"
+         [class.closing]="isClosing()"
+         [ngStyle]="panelSliderStyle()"
+         [style.--animation-duration]="animationDurationStyle()">
+      <div class="panel-area" [ngStyle]="panelSizeStyle()">
+        @if (shouldShowPanel()) {
+          <ng-container *ngTemplateOutlet="panelTemplate"></ng-container>
+        }
+      </div>
     </div>
-  </div>
+  } @else {
+    <!-- Default mode: toolbar and panel slide together -->
+    <div class="sliding-unit"
+         [class.animations-enabled]="animationsEnabled()"
+         [class.closing]="isClosing()"
+         [style.transform]="slideTransform()"
+         [style.--animation-duration]="animationDurationStyle()">
+
+      <!-- Toolbar area -->
+      <div class="toolbar-area">
+        <ng-container *ngTemplateOutlet="toolbarTemplate"></ng-container>
+      </div>
+
+      <!-- Panel area -->
+      <div class="panel-area" [ngStyle]="panelSizeStyle()">
+        @if (shouldShowPanel()) {
+          <ng-container *ngTemplateOutlet="panelTemplate"></ng-container>
+        }
+      </div>
+    </div>
+  }
 </div>

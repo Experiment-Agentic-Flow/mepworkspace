@@ -14,20 +14,18 @@ import { isDemoFile } from '../demo-project';
         <h4>Project Models</h4>
         <div class="content-actions">
           <modus-wc-button
-            variant="icon"
-            button-style="borderless"
+            variant="borderless"
             color="tertiary"
-            size="sm"
+            size="xs"
             attr.title="Refresh models"
             [disabled]="loadingTCFiles() || !selectedProjectName()"
             (buttonClick)="refreshRequested.emit()">
             <i class="modus-icons" [class.spinning]="loadingTCFiles()">refresh</i>
           </modus-wc-button>
           <modus-wc-button
-            variant="icon"
-            button-style="borderless"
+            variant="borderless"
             color="tertiary"
-            size="sm"
+            size="xs"
             attr.title="Upload model"
             (buttonClick)="uploadRequested.emit()">
             <i class="modus-icons">upload</i>
@@ -88,10 +86,9 @@ import { isDemoFile } from '../demo-project';
               @if (!isValid3DModelFile(file)) {
                 <!-- Unsupported file type - show disabled button -->
                 <modus-wc-button
-                  variant="icon"
-                  button-style="borderless"
+                  variant="borderless"
                   color="tertiary"
-                  size="sm"
+                  size="xs"
                   [disabled]="true"
                   attr.title="File type not supported for 3D viewing">
                   <i class="modus-icons">visibility_off</i>
@@ -99,10 +96,9 @@ import { isDemoFile } from '../demo-project';
               } @else if (needsConversion(file) && !isFileConverted(file.id)) {
                 <!-- Conversion button for files that need conversion -->
                 <modus-wc-button
-                  variant="icon"
-                  button-style="borderless"
+                  variant="borderless"
                   color="tertiary"
-                  size="sm"
+                  size="xs"
                   [disabled]="isFileConversionInProgress(file.id)"
                   [attr.title]="isFileConversionInProgress(file.id) ? 'Converting...' : 'Convert file to viewable format'"
                   (buttonClick)="conversionRequested.emit(file)">
@@ -115,10 +111,9 @@ import { isDemoFile } from '../demo-project';
               } @else {
                 <!-- Load/unload button (for TRB files or already-converted files) -->
                 <modus-wc-button
-                  variant="icon"
-                  button-style="borderless"
+                  variant="borderless"
                   color="tertiary"
-                  size="sm"
+                  size="xs"
                   [class.active]="isModelVisible(file.id)"
                   [disabled]="isModelLoading(file.id)"
                   [attr.title]="isModelLoading(file.id) ? 'Loading...' : (isModelVisible(file.id) ? 'Unload model' : 'Load model')"
@@ -134,10 +129,9 @@ import { isDemoFile } from '../demo-project';
               }
               
               <modus-wc-button
-                variant="icon"
-                button-style="borderless"
+                variant="borderless"
                 color="tertiary"
-                size="sm"
+                size="xs"
                 [disabled]="!isValid3DModelFile(file)"
                 attr.title="More options"
                 (buttonClick)="moreOptionsRequested.emit(file)">

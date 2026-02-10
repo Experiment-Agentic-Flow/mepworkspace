@@ -83,18 +83,7 @@
   transition: opacity 0.15s ease;
 
   modus-wc-button {
-    ::ng-deep button {
-      width: 28px !important;
-      height: 28px !important;
-      min-width: 28px !important;
-      min-height: 28px !important;
-      padding: 4px !important;
-      border-radius: 4px !important;
-
-      &:hover {
-        background: var(--modus-wc-color-base-200, #f3f4f6) !important;
-      }
-    }
+    --modus-wc-size-sm: 28px;
 
     .modus-icons {
       font-size: 16px !important;
@@ -137,11 +126,7 @@
 
   .assembly-actions {
     modus-wc-button {
-      ::ng-deep button {
-        &:hover {
-          background: var(--modus-wc-color-base-400, #4a4a4a) !important;
-        }
-      }
+      --modus-wc-color-base-200: var(--modus-wc-color-base-400, #4a4a4a);
     }
   }
 }

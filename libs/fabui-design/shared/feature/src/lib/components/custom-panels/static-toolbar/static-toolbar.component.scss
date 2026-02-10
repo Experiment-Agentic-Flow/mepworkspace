@@ -1,0 +1,483 @@
+// =============================================================================
+// Static Toolbar
+// A full-length toolbar docked to one edge of a container.
+// =============================================================================
+
+.static-toolbar {
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  box-sizing: border-box;
+  z-index: 10;
+
+  // ── Orientation ──────────────────────────────────────────────────────────
+  &.orientation-horizontal {
+    flex-direction: row;
+    width: 100%;
+  }
+
+  &.orientation-vertical {
+    flex-direction: column;
+    height: 100%;
+  }
+
+  // ── Alignment along the main axis ────────────────────────────────────────
+  &.align-start {
+    justify-content: flex-start;
+  }
+
+  &.align-center {
+    justify-content: center;
+  }
+
+  &.align-end {
+    justify-content: flex-end;
+  }
+
+  // ── Dock positions ───────────────────────────────────────────────────────
+  // Each dock position removes the border on the docked edge and adds a
+  // subtle shadow towards the content side.
+
+  &.dock-left {
+    border-left: none;
+    border-top: none;
+    border-bottom: none;
+    border-right: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    // Remove radius on all edges since toolbar fills container edge-to-edge
+    border-radius: 0;
+  }
+
+  &.dock-right {
+    border-right: none;
+    border-top: none;
+    border-bottom: none;
+    border-left: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    border-radius: 0;
+  }
+
+  &.dock-top {
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    border-radius: 0;
+  }
+
+  &.dock-bottom {
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    border-radius: 0;
+  }
+
+  // ── Spacious mode ────────────────────────────────────────────────────────
+  // More breathing room between buttons and extra padding on the leading edge
+  &.spacious {
+    gap: 10px;
+
+    &.orientation-vertical {
+      padding-top: 14px;
+    }
+
+    &.orientation-horizontal {
+      padding-left: 14px;
+    }
+  }
+
+  // ── Compact mode ─────────────────────────────────────────────────────────
+  &.compact {
+    padding: 8px;
+    gap: 4px;
+
+    .toolbar-item {
+      padding: 4px;
+      min-width: 28px;
+      min-height: 28px;
+    }
+
+    .toolbar-divider {
+      margin: 0 2px;
+    }
+
+    &.orientation-vertical .toolbar-divider {
+      margin: 2px 0;
+    }
+  }
+
+  // ── With labels ──────────────────────────────────────────────────────────
+  &.with-labels {
+    .toolbar-item {
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 10px;
+    }
+
+    .item-label {
+      font-size: 10px;
+      line-height: 1.2;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      white-space: nowrap;
+    }
+  }
+
+  // ── Background variants ──────────────────────────────────────────────────
+  &.variant-white {
+    background: var(--modus-wc-color-base-100, #fff);
+  }
+
+  &.variant-light-gray {
+    background: var(--modus-wc-color-base-100, #fff);
+    border-color: var(--modus-wc-color-base-300, #b7b9c3);
+
+    .toolbar-item {
+      color: var(--modus-wc-color-base-content, #252a2e);
+
+      &:hover:not(.disabled) {
+        background-color: var(--modus-wc-color-base-200, #f1f1f6);
+      }
+
+      &:active:not(.disabled) {
+        background-color: var(--modus-wc-color-base-300, #e0e1e9);
+      }
+
+      &.active {
+        background-color: var(--modus-wc-color-primary-light, #e8f4fc);
+        color: var(--modus-wc-color-primary, #0063a3);
+
+        &:hover {
+          background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
+        }
+      }
+
+      &.disabled {
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        opacity: 0.5;
+      }
+    }
+
+    .toolbar-divider {
+      background-color: var(--modus-wc-color-base-300, #e0e1e9);
+    }
+
+    .item-label {
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    }
+  }
+
+  &.variant-gray {
+    background: var(--modus-wc-color-base-200, #f1f1f6);
+  }
+
+  &.variant-light-blue {
+    background: #f0f7fc;
+    border-color: #d6e8f5;
+  }
+
+  &.variant-blue {
+    background: #fff;
+    border-color: var(--modus-wc-color-base-300, #e0e1e9);
+
+    .toolbar-item {
+      color: var(--modus-wc-color-base-content, #252a2e);
+
+      &:hover:not(.disabled) {
+        background-color: var(--modus-wc-color-base-200, #f1f1f6);
+      }
+
+      &:active:not(.disabled) {
+        background-color: var(--modus-wc-color-base-300, #e0e1e9);
+      }
+
+      &.active {
+        background-color: var(--modus-wc-color-primary-light, #e8f4fc);
+        color: var(--modus-wc-color-primary, #0063a3);
+
+        &:hover {
+          background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
+        }
+      }
+
+      &.disabled {
+        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        opacity: 0.5;
+      }
+    }
+
+    .toolbar-divider {
+      background-color: var(--modus-wc-color-base-300, #e0e1e9);
+    }
+
+    .item-label {
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    }
+  }
+}
+
+// ── Toolbar items ────────────────────────────────────────────────────────────
+.toolbar-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  color: var(--modus-wc-color-base-content, #252a2e);
+  background: transparent;
+  border: none;
+  outline: none;
+
+  &:hover:not(.disabled) {
+    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--modus-focus-ring, #0063a3);
+  }
+
+  &:active:not(.disabled) {
+    background-color: var(--modus-wc-color-base-300, #e0e1e9);
+  }
+
+  &.active {
+    background-color: var(--modus-wc-color-primary-light, #e8f4fc);
+    color: var(--modus-wc-color-primary, #0063a3);
+
+    &:hover {
+      background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
+    }
+  }
+
+  &.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  modus-wc-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icon-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &.filter-has-active::after {
+      content: '';
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      background-color: var(--modus-wc-color-success, #1e8e5e);
+      border-radius: 50%;
+      border: 0.5px solid var(--modus-wc-color-base-100, #fff);
+      z-index: 2;
+      pointer-events: none;
+    }
+  }
+
+  .toolbar-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    background-color: var(--modus-wc-color-primary, #0063a3);
+    color: var(--modus-wc-color-base-100, #fff);
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+
+    .toolbar-item.active & {
+      background-color: var(--modus-wc-color-primary-dark, #004d7a);
+    }
+  }
+}
+
+// ── Dividers ─────────────────────────────────────────────────────────────────
+.toolbar-divider {
+  background-color: var(--modus-wc-color-base-300, #e0e1e9);
+  flex-shrink: 0;
+}
+
+.orientation-horizontal .toolbar-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+}
+
+.orientation-vertical .toolbar-divider {
+  width: 20px;
+  height: 1px;
+  margin: 4px 0;
+}
+
+.item-label {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+// ── Dark mode ────────────────────────────────────────────────────────────────
+:host-context([data-theme='modus-modern-dark']) {
+  .static-toolbar {
+    background: var(--modus-wc-color-base-100, #1e1e1e);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+
+    /* Shadows controlled by parent wrapper */
+  }
+
+  .toolbar-item {
+    color: var(--modus-wc-color-base-content, #e8e8e8);
+
+    &:hover:not(.disabled) {
+      background-color: var(--modus-wc-color-base-200, #2a2a2a);
+    }
+
+    &:active:not(.disabled) {
+      background-color: var(--modus-wc-color-base-300, #3a3a3a);
+    }
+
+    &.active {
+      background-color: var(--modus-wc-color-primary-dark, #1a4d73);
+      color: var(--modus-wc-color-primary-light, #4da6ff);
+
+      &:hover {
+        background-color: var(--modus-wc-color-primary-dark-hover, #1f5a85);
+      }
+    }
+  }
+
+  .toolbar-divider {
+    background-color: var(--modus-wc-color-base-300, #3a3a3a);
+  }
+
+  .item-label {
+    color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+  }
+
+  .toolbar-badge {
+    background-color: var(--modus-wc-color-primary-light, #4da6ff);
+    color: var(--modus-wc-color-base-100, #fff);
+
+    .toolbar-item.active & {
+      background-color: var(--modus-wc-color-primary, #0063a3);
+    }
+  }
+
+  .icon-wrapper.filter-has-active::after {
+    .toolbar-item.active & {
+      border-color: var(--modus-wc-color-base-page, #f9fafb);
+    }
+  }
+
+  // Background variants for dark mode
+  .static-toolbar.variant-white {
+    background: var(--modus-wc-color-base-100, #1e1e1e);
+  }
+
+  .static-toolbar.variant-light-gray {
+    background: var(--modus-wc-color-base-100, #1e293b);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+
+    .toolbar-item {
+      color: var(--modus-wc-color-base-content, #e8e8e8);
+
+      &:hover:not(.disabled) {
+        background-color: var(--modus-wc-color-base-200, #2a2a2a);
+      }
+
+      &:active:not(.disabled) {
+        background-color: var(--modus-wc-color-base-300, #3a3a3a);
+      }
+
+      &.active {
+        background-color: rgba(77, 166, 255, 0.2);
+        color: var(--modus-wc-color-primary-light, #4da6ff);
+
+        &:hover {
+          background-color: rgba(77, 166, 255, 0.3);
+        }
+      }
+
+      &.disabled {
+        color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+        opacity: 0.5;
+      }
+    }
+
+    .toolbar-divider {
+      background-color: var(--modus-wc-color-base-300, #3a3a3a);
+    }
+
+    .item-label {
+      color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+    }
+  }
+
+  .static-toolbar.variant-gray {
+    background: var(--modus-wc-color-base-200, #2a2a2a);
+  }
+
+  .static-toolbar.variant-light-blue {
+    background: var(--modus-wc-color-primary-dark, #1a4d73);
+    border-color: var(--modus-wc-color-primary, #0063a3);
+  }
+
+  .static-toolbar.variant-blue {
+    background: var(--modus-wc-color-base-100, #1e293b);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+
+    .toolbar-item {
+      color: var(--modus-wc-color-base-content, #e8e8e8);
+
+      &:hover:not(.disabled) {
+        background-color: var(--modus-wc-color-base-200, #2a2a2a);
+      }
+
+      &:active:not(.disabled) {
+        background-color: var(--modus-wc-color-base-300, #3a3a3a);
+      }
+
+      &.active {
+        background-color: rgba(77, 166, 255, 0.2);
+        color: var(--modus-wc-color-primary-light, #4da6ff);
+
+        &:hover {
+          background-color: rgba(77, 166, 255, 0.3);
+        }
+      }
+
+      &.disabled {
+        color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+        opacity: 0.5;
+      }
+    }
+
+    .toolbar-divider {
+      background-color: var(--modus-wc-color-base-300, #3a3a3a);
+    }
+
+    .item-label {
+      color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
+    }
+  }
+}

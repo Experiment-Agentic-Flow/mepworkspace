@@ -111,10 +111,7 @@
     min-width: 0;
 
     modus-wc-text-input {
-      ::ng-deep input {
-        font-size: 12px !important;
-        padding: 6px 8px !important;
-      }
+      --modus-wc-font-size-sm: 12px;
     }
 
     .group-meta {
@@ -146,11 +143,7 @@
   border-top: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
 
   modus-wc-button {
-    ::ng-deep button {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    display: inline-flex;
   }
 }
 

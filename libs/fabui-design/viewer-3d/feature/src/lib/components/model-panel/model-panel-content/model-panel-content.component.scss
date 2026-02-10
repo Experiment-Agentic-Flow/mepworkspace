@@ -4,7 +4,6 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: var(--modus-wc-color-base-page, #f9fafb);
 }
 
 // Panel header styles are now in the side-panel-header component
@@ -13,7 +12,6 @@
 .project-selector-container {
   position: relative;
   padding: 0.75rem 1rem;
-  background: var(--modus-wc-color-base-page, #f9fafb);
   border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   flex-shrink: 0;
 }
@@ -319,7 +317,6 @@ modus-wc-tabs {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  background: var(--modus-wc-color-base-page, #f9fafb);
 }
 
 // Tab content container
@@ -335,7 +332,7 @@ modus-wc-tabs {
   align-items: center;
   justify-content: space-between;
   padding: 1rem;
-  background: var(--modus-wc-color-base-page, #f9fafb) !important;
+  background: var(--modus-wc-color-base-100, #fff);
   border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   position: sticky;
   top: 0;
@@ -355,53 +352,10 @@ modus-wc-tabs {
     gap: 0.5rem;
     align-items: center;
     
-    // Ensure action buttons are borderless with no background, smaller size, no shadow
-    // But only for icon-only buttons (variant="icon" or button-style="borderless")
+    // Icon-only action buttons — use Modus size/variant props + CSS custom properties
     modus-wc-button[variant="icon"],
     modus-wc-button[button-style="borderless"] {
-      --modus-wc-button-height: 1.75rem !important;
-      --modus-wc-button-min-height: 1.75rem !important;
-      --modus-wc-button-padding: 0.375rem !important;
-      --modus-wc-button-border-color: transparent !important;
-      --modus-wc-button-border-width: 0 !important;
-      --modus-wc-button-border-style: none !important;
-      --modus-wc-button-background-color: transparent !important;
-      --modus-wc-button-hover-background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
-      --modus-wc-button-active-background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
-      
-      ::ng-deep button,
-      ::ng-deep .button,
-      ::ng-deep [role="button"] {
-        width: 1.75rem !important;
-        height: 1.75rem !important;
-        min-width: 1.75rem !important;
-        min-height: 1.75rem !important;
-        padding: 0.375rem !important;
-        border: none !important;
-        border-color: transparent !important;
-        background-color: transparent !important;
-        background: transparent !important;
-        box-shadow: none !important;
-        filter: none !important;
-        
-        &:hover {
-          border: none !important;
-          background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
-          box-shadow: none !important;
-          filter: none !important;
-        }
-        
-        &:active,
-        &:focus {
-          box-shadow: none !important;
-          filter: none !important;
-        }
-      }
-      
-      // Target icons to make them smaller
-      ::ng-deep i.modus-icons {
-        font-size: 18px !important;
-      }
+      --modus-wc-size-xs: 1.75rem;
     }
     
     // Regular buttons (like Create) should use normal Modus styling
@@ -426,7 +380,6 @@ modus-wc-tabs {
     align-items: center;
     gap: 0.5rem;
     padding: 0.75rem 1rem;
-    background: var(--modus-wc-color-base-page, #f9fafb);
     border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
     
     modus-wc-text-input {
@@ -459,7 +412,6 @@ modus-wc-tabs {
     align-items: center;
     justify-content: space-between;
     padding: 0.75rem 1rem;
-    background: var(--modus-wc-color-base-page, #f9fafb);
     border-bottom: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
     transition: background 0.2s ease;
     
@@ -572,51 +524,9 @@ modus-wc-tabs {
       gap: 0.25rem;
       flex-shrink: 0;
       
-      // Ensure all buttons in model actions are borderless, smaller, no shadow
+      // Icon-only action buttons — use Modus size/variant props + CSS custom properties
       modus-wc-button {
-        --modus-wc-button-height: 1.75rem !important;
-        --modus-wc-button-min-height: 1.75rem !important;
-        --modus-wc-button-padding: 0.375rem !important;
-        --modus-wc-button-border-color: transparent !important;
-        --modus-wc-button-border-width: 0 !important;
-        --modus-wc-button-border-style: none !important;
-        --modus-wc-button-background-color: transparent !important;
-        --modus-wc-button-hover-background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
-        --modus-wc-button-active-background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
-        
-        ::ng-deep button,
-        ::ng-deep .button,
-        ::ng-deep [role="button"] {
-          width: 1.75rem !important;
-          height: 1.75rem !important;
-          min-width: 1.75rem !important;
-          min-height: 1.75rem !important;
-          padding: 0.375rem !important;
-          border: none !important;
-          border-color: transparent !important;
-          background-color: transparent !important;
-          background: transparent !important;
-          box-shadow: none !important;
-          filter: none !important;
-          
-          &:hover {
-            border: none !important;
-            background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
-            box-shadow: none !important;
-            filter: none !important;
-          }
-          
-          &:active,
-          &:focus {
-            box-shadow: none !important;
-            filter: none !important;
-          }
-        }
-        
-        // Make icons smaller
-        ::ng-deep i.modus-icons {
-          font-size: 18px !important;
-        }
+        --modus-wc-size-xs: 1.75rem;
       }
       
       .visibility-toggle {

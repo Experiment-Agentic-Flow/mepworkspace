@@ -119,7 +119,7 @@ export class ProjectsFilterPanelContentComponent {
         title: 'Status',
         options: statusOptions,
         selectedValues: this.filterState()[`status`] || (filterState?.selectedStatus && filterState.selectedStatus !== 'all' ? [filterState.selectedStatus] : []),
-        expanded: true  // Status section expanded by default
+        expanded: false
       });
     }
     
@@ -139,7 +139,7 @@ export class ProjectsFilterPanelContentComponent {
         title: 'Priority',
         options: priorityOptions,
         selectedValues: this.filterState()[`priority`] || (filterState?.selectedPriority && filterState.selectedPriority !== 'all' ? [filterState.selectedPriority] : []),
-        expanded: true  // Priority section expanded by default
+        expanded: false
       });
     }
     
@@ -169,7 +169,7 @@ export class ProjectsFilterPanelContentComponent {
         title: 'Project Type',
         options: projectTypeOptions,
         selectedValues: this.filterState()[`projectType`] || (filterState?.selectedProjectType && filterState.selectedProjectType !== 'all' ? [filterState.selectedProjectType] : []),
-        expanded: true  // Project Type section expanded by default
+        expanded: false
       });
     }
     
