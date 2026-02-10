@@ -152,7 +152,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="autoSave"
-                  (switchClick)="onAutoSaveChange($event)">
+                  (inputChange)="onAutoSaveChange()">
                 </modus-wc-switch>
               </div>
               <div class="setting-row">
@@ -176,7 +176,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="useMockData()"
-                  (switchClick)="onMockDataToggle($event)">
+                  (inputChange)="onMockDataToggle()">
                 </modus-wc-switch>
               </div>
               <div class="setting-details">
@@ -186,6 +186,26 @@
                     <span>Currently using <strong>mock data</strong> (simulated project data for testing)</span>
                   } @else {
                     <span>Currently using <strong>database data</strong> (real API endpoints)</span>
+                  }
+                </p>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <label class="setting-label">3D Viewer Mode</label>
+                  <p class="setting-description">Switch between the bundled viewer and the federated (iframe) viewer</p>
+                </div>
+                <modus-wc-switch 
+                  [value]="useIframeViewer()"
+                  (inputChange)="onViewerModeToggle()">
+                </modus-wc-switch>
+              </div>
+              <div class="setting-details">
+                <p class="setting-helper-text">
+                  <i class="modus-icons">info</i>
+                  @if (useIframeViewer()) {
+                    <span>Currently using <strong>Federated viewer</strong> (iframe, requires fab-viewer-host running)</span>
+                  } @else {
+                    <span>Currently using <strong>Tarball viewer</strong> (bundled, no external dependencies)</span>
                   }
                 </p>
               </div>
@@ -220,7 +240,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="emailNotifications"
-                  (switchClick)="onEmailNotificationsChange($event)">
+                  (inputChange)="onEmailNotificationsChange()">
                 </modus-wc-switch>
               </div>
               <div class="notification-item">
@@ -230,7 +250,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="pushNotifications"
-                  (switchClick)="onPushNotificationsChange($event)">
+                  (inputChange)="onPushNotificationsChange()">
                 </modus-wc-switch>
               </div>
               <div class="notification-item">
@@ -240,7 +260,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="weeklyDigest"
-                  (switchClick)="onWeeklyDigestChange($event)">
+                  (inputChange)="onWeeklyDigestChange()">
                 </modus-wc-switch>
               </div>
             </div>
@@ -914,7 +934,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="workflowsEnabled"
-                  (switchClick)="onWorkflowsEnabledChange($event)">
+                  (inputChange)="onWorkflowsEnabledChange()">
                 </modus-wc-switch>
               </div>
 
@@ -925,7 +945,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="autoAssignTasks"
-                  (switchClick)="onAutoAssignTasksChange($event)">
+                  (inputChange)="onAutoAssignTasksChange()">
                 </modus-wc-switch>
               </div>
 
@@ -936,7 +956,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="requireApprovals"
-                  (switchClick)="onRequireApprovalsChange($event)">
+                  (inputChange)="onRequireApprovalsChange()">
                 </modus-wc-switch>
               </div>
 
@@ -2929,7 +2949,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="autocadEnabled"
-                  (switchClick)="onAutocadEnabledChange($event)">
+                  (inputChange)="onAutocadEnabledChange()">
                 </modus-wc-switch>
               </div>
 
@@ -2954,7 +2974,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="revitEnabled"
-                  (switchClick)="onRevitEnabledChange($event)">
+                  (inputChange)="onRevitEnabledChange()">
                 </modus-wc-switch>
               </div>
 
@@ -2979,7 +2999,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="teklaEnabled"
-                  (switchClick)="onTeklaEnabledChange($event)">
+                  (inputChange)="onTeklaEnabledChange()">
                 </modus-wc-switch>
               </div>
 
@@ -3018,7 +3038,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="trimbleConnectEnabled"
-                  (switchClick)="onTrimbleConnectEnabledChange($event)">
+                  (inputChange)="onTrimbleConnectEnabledChange()">
                 </modus-wc-switch>
               </div>
 
@@ -3040,7 +3060,7 @@
                   </div>
                   <modus-wc-switch 
                     [value]="trimbleConnectAutoSync"
-                    (switchClick)="onTrimbleConnectAutoSyncChange($event)">
+                    (inputChange)="onTrimbleConnectAutoSyncChange()">
                   </modus-wc-switch>
                 </div>
               }
@@ -3066,7 +3086,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="projectsightEnabled"
-                  (switchClick)="onProjectsightEnabledChange($event)">
+                  (inputChange)="onProjectsightEnabledChange()">
                 </modus-wc-switch>
               </div>
 
@@ -3212,7 +3232,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="autoBackupEnabled"
-                  (switchClick)="onAutoBackupEnabledChange($event)">
+                  (inputChange)="onAutoBackupEnabledChange()">
                 </modus-wc-switch>
               </div>
 
@@ -3281,7 +3301,7 @@
                 </div>
                 <modus-wc-switch 
                   [value]="disasterRecoveryEnabled"
-                  (switchClick)="onDisasterRecoveryEnabledChange($event)">
+                  (inputChange)="onDisasterRecoveryEnabledChange()">
                 </modus-wc-switch>
               </div>
 
