@@ -72,6 +72,8 @@ describe('Fabui Projects Data Access Tokens', () => {
       ],
     });
 
-    expect(() => TestBed.inject(API_SERVICE_BASE_URI)).toThrowError('Unsupported environment type: qa');
+    expect(() => {
+      TestBed.inject(API_SERVICE_BASE_URI);
+    }).toThrow(/Unsupported environment type: qa/);
   });
 });

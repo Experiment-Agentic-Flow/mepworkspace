@@ -104,10 +104,7 @@ namespace liveCount_e2e.Steps.NamedViews
     {
       // Create Named View and validate name and drawing on side panel
       _namedViewHelper.CreateNamedView("View B");
-      _waitHelper.PowerNap("large");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
       _assertHelper.NamedViewAssertHelper("View B", "MultiPageDrawing1", 1);
     }
 
@@ -132,11 +129,6 @@ namespace liveCount_e2e.Steps.NamedViews
     {
       // Access Named View after changing drawing
       _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(1);
-      // cannot remove this sleep , it is necessary for the test to pass
-      // tried waiting for the side toolbar to be enabled but it did not work
-      // tried waiting for the spinner to be invisible but it did not work
-      // will create a follow up ticket to investigate this
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.WaitForVisibilityOfCloseLeftHandSidePanelButton();
       _namedViewHelper.AccessSavedNamedViewByIndex(1);
     }

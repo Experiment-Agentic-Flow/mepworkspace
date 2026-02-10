@@ -25,4 +25,6 @@ export interface LengthCountAssemblyComponent {
   installationType: string;
   quantity: number;
   isQuotedItem?: boolean;
+  upc?: string;
+  tsi?: string;
 }
