@@ -11,14 +11,14 @@ describe('ProfilePanel Selectors', () => {
     accountName: 'Trimble Inc.',
   };
 
-  describe('selectProfile', () => {
+  describe('getProfile', () => {
     it('should select profile from state', () => {
       const state: ProfilePanelState = {
         profile: mockUserProfile,
         error: null,
       };
 
-      const result = ProfilePanelSelectors.selectProfile.projector(state);
+      const result = ProfilePanelSelectors.getProfile.projector(state);
       expect(result).toEqual(mockUserProfile);
     });
 
@@ -28,12 +28,12 @@ describe('ProfilePanel Selectors', () => {
         error: null,
       };
 
-      const result = ProfilePanelSelectors.selectProfile.projector(state);
+      const result = ProfilePanelSelectors.getProfile.projector(state);
       expect(result).toBeNull();
     });
   });
 
-  describe('selectError', () => {
+  describe('getError', () => {
     it('should select error message', () => {
       const errorMessage = 'Failed to load profile';
       const state: ProfilePanelState = {
@@ -41,7 +41,7 @@ describe('ProfilePanel Selectors', () => {
         error: errorMessage,
       };
 
-      const result = ProfilePanelSelectors.selectError.projector(state);
+      const result = ProfilePanelSelectors.getError.projector(state);
       expect(result).toBe(errorMessage);
     });
 
@@ -51,7 +51,7 @@ describe('ProfilePanel Selectors', () => {
         error: null,
       };
 
-      const result = ProfilePanelSelectors.selectError.projector(state);
+      const result = ProfilePanelSelectors.getError.projector(state);
       expect(result).toBeNull();
     });
   });
@@ -64,8 +64,8 @@ describe('ProfilePanel Selectors', () => {
         error: errorMessage,
       };
 
-      expect(ProfilePanelSelectors.selectProfile.projector(state)).toEqual(mockUserProfile);
-      expect(ProfilePanelSelectors.selectError.projector(state)).toBe(errorMessage);
+      expect(ProfilePanelSelectors.getProfile.projector(state)).toEqual(mockUserProfile);
+      expect(ProfilePanelSelectors.getError.projector(state)).toBe(errorMessage);
     });
 
     it('should handle initial state', () => {
@@ -74,8 +74,8 @@ describe('ProfilePanel Selectors', () => {
         error: null,
       };
 
-      expect(ProfilePanelSelectors.selectProfile.projector(initialState)).toBeNull();
-      expect(ProfilePanelSelectors.selectError.projector(initialState)).toBeNull();
+      expect(ProfilePanelSelectors.getProfile.projector(initialState)).toBeNull();
+      expect(ProfilePanelSelectors.getError.projector(initialState)).toBeNull();
     });
   });
 });

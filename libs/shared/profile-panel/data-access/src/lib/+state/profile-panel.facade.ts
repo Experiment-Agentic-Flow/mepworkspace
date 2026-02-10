@@ -7,8 +7,8 @@ import { ProfilePanelSelectors } from './profile-panel.selectors';
 export class ProfileFacade {
   private readonly store = inject(Store);
 
-  public readonly profile = this.store.selectSignal(ProfilePanelSelectors.selectProfile);
-  public readonly error = this.store.selectSignal(ProfilePanelSelectors.selectError);
+  public readonly profile = this.store.selectSignal(ProfilePanelSelectors.getProfile);
+  public readonly error = this.store.selectSignal(ProfilePanelSelectors.getError);
 
   loadUserProfile(): void {
     this.store.dispatch(ProfilePanelActions.loadUserProfile());

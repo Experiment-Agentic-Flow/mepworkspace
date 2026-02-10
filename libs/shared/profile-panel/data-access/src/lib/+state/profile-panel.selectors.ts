@@ -3,11 +3,11 @@ import { PROFILE_PANEL_FEATURE_KEY, ProfilePanelState } from './profile-panel.re
 
 const selectProfilePanelState = createFeatureSelector<ProfilePanelState>(PROFILE_PANEL_FEATURE_KEY);
 
-const selectProfile = createSelector(selectProfilePanelState, (state: ProfilePanelState) => state.profile);
+const getProfile = createSelector(selectProfilePanelState, (state: ProfilePanelState) => state.profile);
 
-const selectError = createSelector(selectProfilePanelState, (state: ProfilePanelState) => state.error);
+const getError = createSelector(selectProfilePanelState, (state: ProfilePanelState) => state.error);
 
 export const ProfilePanelSelectors = {
-  selectProfile,
-  selectError,
+  getProfile,
+  getError,
 };
