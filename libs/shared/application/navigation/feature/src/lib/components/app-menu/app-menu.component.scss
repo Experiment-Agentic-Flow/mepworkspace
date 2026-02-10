@@ -136,90 +136,87 @@ $menu-bottom-position: 90%;
   bottom: 0;
   width: 100%;
 }
- // ===========================================================================
-  // SIDEBAR COLLAPSED / EXPANDED
 // ===========================================================================
-::ng-deep {
-  #centralContainer .sidebar-collapsed:has(.menu) {
-    .menu-text {
-      display: none;
+// SIDEBAR COLLAPSED / EXPANDED
+// ===========================================================================
+:host-context(#centralContainer .sidebar-collapsed) {
+  .menu-text {
+    display: none;
+  }
+  .sub-menu-text {
+    margin-left: $spacing-03;
+  }
+  .menu-text.menu-text-children {
+    display: inline-block;
+    max-width: 144px;
+  }
+  .menu-icon {
+    padding-right: 0;
+  }
+  .menu-icon-children {
+    padding-left: $spacing-03;
+  }
+  .menu-item-content {
+    padding-left: 0;
+  }
+  .center {
+    text-align: center;
+  }
+  .menu-toggle-arrow {
+    font-size: $menu-toggle-arrow-size;
+    margin: $left-sidebar-arrow-offset 0 0 0;
+  }
+
+  .menu-icon.menu-expanded {
+    margin-left: $menu-icon-expanded-margin;
+  }
+  .menu-children {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    margin-left: $sidebar-collapsed-width;
+    width: $submenu-base-width;
+    margin-top: -$spacing-06;
+    height: $spacing-06;
+    a {
+      width: 100%;
+      background: $col_blue_dark;
     }
-    .sub-menu-text {
-      margin-left: $spacing-03;
-    }
-    .menu-text.menu-text-children {
-      display: inline-block;
-      max-width: 144px;
-    }
-    .menu-icon {
-      padding-right: 0;
-    }
-    .menu-icon-children {
-      padding-left: $spacing-03;
+  }
+  .menu-children.menu-children-expanded {
+    display: block;
+  }
+  .sub-menu {
+    display: flex;
+  }
+  .menu-active .menu-icon-children {
+    padding-left: $spacing-03;
+  }
+}
+
+:host-context(#centralContainer .sidebar-expanded) {
+  .menu-children {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    margin-left: $sidebar-expanded-width;
+    width: $submenu-base-width;
+    margin-top: -$spacing-06;
+    height: $spacing-06;
+    a {
+      width: 100%;
+      background: $col_blue_dark;
     }
     .menu-item-content {
       padding-left: 0;
     }
-    .center {
-      text-align: center;
-    }
-    .menu-toggle-arrow {
-      font-size: $menu-toggle-arrow-size;
-    }
-    .menu-icon.menu-expanded {
-      margin-left: $menu-icon-expanded-margin;
-    }
-    .menu-children {
-      display: none;
-      position: fixed;
-      z-index: 2000;
-      margin-left: $sidebar-collapsed-width;
-      width: $submenu-base-width;
-      margin-top: -$spacing-06;
-      height: $spacing-06;
-      a {
-        width: 100%;
-        background: $col_blue_dark;
-      }
-    }
-    .menu-children.menu-children-expanded {
-      display: block;
-    }
-    .sub-menu {
-      display: flex;
-    }
-    #left-sidebar .menu-toggle-arrow {
-      margin: $left-sidebar-arrow-offset 0 0 0;
-    }
-    .menu-active .menu-icon-children {
-      padding-left: $spacing-03;
-    }
   }
 
-  #centralContainer .sidebar-expanded:has(.menu) {
-    .menu-children {
-      display: none;
-      position: fixed;
-      z-index: 2000;
-      margin-left: $sidebar-expanded-width;
-      width: $submenu-base-width;
-      margin-top: -$spacing-06;
-      height: $spacing-06;
-      a {
-        width: 100%;
-        background: $col_blue_dark;
-      }
-      .menu-item-content {
-        padding-left: 0;
-      }
-    }
+  .menu-children.menu-children-expanded {
+    display: block;
 
-    .menu-children.menu-children-expanded {
-      display: block;
-
-      .sub-menu-text {
-        margin-left: $spacing-03;
-      }
+    .sub-menu-text {
+      margin-left: $spacing-03;
     }
   }
 }
