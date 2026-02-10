@@ -5,7 +5,8 @@
     "types": ["jest"],
     "target": "ES2022",
     "useDefineForClassFields": false,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "esModuleInterop": true,
   },
   "files": ["src/test.ts"],
   "include": ["jest.config.ts","**/*.spec.ts", "**/*.d.ts"]
