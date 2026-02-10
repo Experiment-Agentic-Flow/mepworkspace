@@ -102,7 +102,7 @@ describe('ModelsFacade', () => {
       subject.loadModels('estimateId', true);
 
       const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true  }));
+      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: true }));
     });
   });
 
@@ -490,6 +490,30 @@ describe('ModelsFacade', () => {
       subject.handleModelConversionFailure(jobModelId);
       const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsAction.handleModelConversionFailure({ jobModelId }));
+    });
+  });
+
+  describe('createDeleteModelsSignalRConnection', () => {
+    it('should dispatch a createDeleteModelsSignalRConnection action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+
+      subject.createDeleteModelsSignalRConnection();
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.createDeleteModelsSignalRConnection());
+    });
+  });
+
+  describe('disconnectDeleteModelsSignalR', () => {
+    it('should dispatch a disconnectDeleteModelsSignalR action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+
+      subject.disconnectDeleteModelsSignalR();
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.disconnectDeleteModelsSignalR());
     });
   });
 });

@@ -83,7 +83,6 @@ namespace liveCount_e2e.Helper
       }
     }
 
-    // PowerNap code lines are added temporarily until task HON-30325 is resolved.
     public void UpdateRectangleWorkSpaceStyleProperties()
     {
       _graphicalTakeoffAnnotationSidePanelHelper.SetFillColorPink();

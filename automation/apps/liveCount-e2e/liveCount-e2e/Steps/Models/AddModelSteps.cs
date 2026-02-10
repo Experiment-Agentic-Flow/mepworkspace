@@ -45,7 +45,7 @@ namespace liveCount_e2e.Steps.Models
     {
       _projectHelper.NavigateToProjects();
       _modelsHelper.CreateJobInExistingProject(unitOfMeasure);
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator adds 3D model to the current job")]
@@ -67,7 +67,7 @@ namespace liveCount_e2e.Steps.Models
     public void GivenTheEstimatorNavigatesToQuantityTakeoffPage()
     {
       _modelsPage.ClickOnFirstModelThumbnail();
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       //_actionsHelper.RefreshPage();
       //_waitHelper.PowerNap("xlarge");
     }
@@ -78,7 +78,7 @@ namespace liveCount_e2e.Steps.Models
       _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.ClickTakeoffItemDescriptionCellByIndex(0);
       string itemDescription = _takeoffManagerTablePage.ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode();
       Assert.Equal(_takeoffManagerGrid.ItemDescription, itemDescription);

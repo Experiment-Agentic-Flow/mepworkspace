@@ -1,13 +1,9 @@
 <div class="button-container" [ngClass]="buttonPosition">
   <button #chatBotButton class="round-button" (click)="onClick()">
-    <img src="{{ icon ?? 'assets/mep-chat-bot/ai-avatar.svg' }}" alt="Chat" width="25" height="25" tooltip="Chat Bot"/>
-    
-    <dx-tooltip
-      [target]="chatBotButton"
-      [position]="tooltipPosition"
-      showEvent="mouseenter"
-      hideEvent="mouseleave">
-        {{ tooltipText ?? 'Chat Bot' }}
+    <img src="{{ icon || 'assets/mep-chat-bot/ai-avatar.svg' }}" alt="Chat" width="25" height="25" tooltip="Chat Bot" />
+
+    <dx-tooltip [target]="chatBotButton" [position]="tooltipPosition" showEvent="mouseenter" hideEvent="mouseleave">
+      {{ tooltipText || 'Chat Bot' }}
     </dx-tooltip>
   </button>
 </div>

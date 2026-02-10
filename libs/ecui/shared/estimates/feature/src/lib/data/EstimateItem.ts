@@ -337,15 +337,25 @@ export class EstimateItem extends EstimateItemBase {
     this.childItems = [];
     this.parentItems = [];
 
-    if (!this.costItemsByCode) this.costItemsByCode = {};
+    if (this.code == undefined) {
+      this.code = "";
+    }
 
-    if (!this.wbsItemsByCode) this.wbsItemsByCode = {};
+    if (!this.costItemsByCode) {
+      this.costItemsByCode = {};
+    }
+
+    if (!this.wbsItemsByCode) {
+      this.wbsItemsByCode = {};
+    }
 
     // TODO remove this once we have this sorted out in the correct place
     if (this.takeoffQuantityMultiplier === 0 || this.takeoffQuantityMultiplier === undefined)
       this.takeoffQuantityMultiplier = 1;
 
-    if (this.takeoffQuantity === undefined) this.takeoffQuantity = 0;
+    if (this.takeoffQuantity === undefined) {
+      this.takeoffQuantity = 0;
+    }
 
     this.takeoffQuantityAdjusted = this.takeoffQuantity * this.takeoffQuantityMultiplier;
   }

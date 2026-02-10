@@ -144,6 +144,64 @@ describe('AutomateSearchCategoryComponent', () => {
   });
 
   describe('initialize', () => {
+    describe('AICategories array initialization', () => {
+      it('should initialize with OutletsAndReceptacles checked when aiTakeoffReceptacles is enabled', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffAll').mockImplementation(signal(false));
+
+        createComponent();
+
+        expect(component.AICategories.length).toBe(1);
+        expect(component.AICategories[0]).toEqual({
+          id: AutocountAICategory.OutletsAndReceptacles,
+          name: 'drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles',
+          checked: true,
+        });
+        expect(component.areCheckedCategories).toBeTrue();
+      });
+
+      it('should initialize with OutletsAndReceptacles checked when aiTakeoffAll is enabled', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(false));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffAll').mockImplementation(signal(true));
+
+        createComponent();
+
+        expect(component.AICategories[0]).toEqual({
+          id: AutocountAICategory.OutletsAndReceptacles,
+          name: 'drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles',
+          checked: true,
+        });
+        expect(component.areCheckedCategories).toBeTrue();
+      });
+
+      it('should initialize with OutletsAndReceptacles unchecked when both feature flags are disabled', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(false));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffAll').mockImplementation(signal(false));
+
+        createComponent();
+
+        expect(component.AICategories.length).toBe(1);
+        expect(component.AICategories[0]).toEqual({
+          id: AutocountAICategory.OutletsAndReceptacles,
+          name: 'drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles',
+          checked: false,
+        });
+        expect(component.areCheckedCategories).toBeFalse();
+      });
+
+      it('should use correct translation key for OutletsAndReceptacles category', () => {
+        createComponent();
+
+        expect(component.AICategories[0].name).toBe('drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles');
+      });
+
+      it('should set correct category id for OutletsAndReceptacles', () => {
+        createComponent();
+
+        expect(component.AICategories[0].id).toBe(AutocountAICategory.OutletsAndReceptacles);
+      });
+    });
+
     it('should initialize AICategories with unsupportedClasses', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'LC_2DCanvas_AutomateTakeoffInternalTesting') {
@@ -158,7 +216,7 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: AutocountAICategory.OutletsAndReceptacles,
           name: 'drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles',
-          checked: true,
+          checked: false,
         },
         {
           id: AutocountAICategory.UnsupportedClasses,
@@ -227,7 +285,7 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: AutocountAICategory.OutletsAndReceptacles,
           name: 'drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles',
-          checked: true,
+          checked: false,
         },
       ]);
     });
@@ -241,7 +299,7 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: AutocountAICategory.OutletsAndReceptacles,
           name: 'drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles',
-          checked: true,
+          checked: false,
         },
       ]);
     });
@@ -254,13 +312,6 @@ describe('AutomateSearchCategoryComponent', () => {
 
       expect(component.loadedSchedules()).toEqual([{ id: '1', name: 'Schedule 1' } as AISchedule]);
     });
-
-    it('should set areCheckedCategories to true', () => {
-      createComponent();
-
-      expect(component.areCheckedCategories).toBeTrue();
-    });
-
   });
 
   describe('schedules list component', () => {
@@ -921,7 +972,6 @@ describe('AutomateSearchCategoryComponent', () => {
     });
 
     it('should call setCheckedCategories after updating selectedScheduleItems', () => {
-      const setCheckedSpy = jest.spyOn(component, 'setCheckedCategories');
       const mockSchedules: AISchedule[] = [
         {
           id: 'schedule-1',
@@ -931,9 +981,10 @@ describe('AutomateSearchCategoryComponent', () => {
         } as AISchedule,
       ];
 
+      component.areCheckedCategories = false;
       component.onScheduleSelectionChanged(mockSchedules);
 
-      expect(setCheckedSpy).toHaveBeenCalled();
+      expect(component.areCheckedCategories).toBeTrue();
     });
 
     it('should set areCheckedCategories to true when schedules are selected', () => {

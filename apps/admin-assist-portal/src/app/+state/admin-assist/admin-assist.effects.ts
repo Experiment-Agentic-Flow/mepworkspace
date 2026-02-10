@@ -4,6 +4,9 @@ import { catchError, concat, map, of, switchMap, withLatestFrom } from 'rxjs';
 import { AdminAssistService } from '../../services/admin-assist.service';
 import {
   AdminAssistActionTypes,
+  LoadCompanyDetail,
+  LoadCompanyDetailFailure,
+  LoadCompanyDetailSuccess,
   LoadDistributorSummaryFailure,
   LoadDistributorSummarySuccess,
   ResetDistributorSummaryCache,
@@ -55,6 +58,27 @@ export class AdminAssistEffects {
               return of(new LoadDistributorSummaryFailure(error));
             })
           )
+        );
+      })
+    )
+  );
+
+  loadCompanyDetail$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AdminAssistActionTypes.LoadCompanyDetail),
+      switchMap((action: LoadCompanyDetail) => {
+        return this.adminAssistService.getCompanyDetail(action.companyId).pipe(
+          map((companyDetail) => {
+            if(companyDetail) {
+              return new LoadCompanyDetailSuccess(companyDetail);
+            } else {
+              return new LoadCompanyDetailFailure('No company detail found.');
+            }
+          }),
+          catchError((error) => {
+            console.error('Load Company Detail Error', error);
+            return of(new LoadCompanyDetailFailure(error));
+          })
         );
       })
     )

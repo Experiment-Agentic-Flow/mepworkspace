@@ -86,6 +86,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byUserName = By.CssSelector("#annotation-content > .annotation-details > .annotation-detail-value");
     private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
     private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
+    private By _byCanvasCreateStylePopup = By.Id("create-style-input-popup-id");
 
     #endregion By Locators
 
@@ -405,6 +406,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       WaitHelper.WaitUntilElementIsVisible(_byAnnotationStateBadge);
     }
+
+    public void SendKeysCreateStyleFromCanvas(string name)
+    {
+      ActionsHelper.Clear(_byCanvasCreateStylePopup);
+      ActionsHelper.SendKeys(_byCanvasCreateStylePopup, name);
+    } 
 
     #endregion Wait Methods
   }

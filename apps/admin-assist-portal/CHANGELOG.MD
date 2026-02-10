@@ -43,3 +43,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [2025.10.0] [01/16/2026]
 - Replace Hero and Footer Images with SVGs – Admin Assist Welcome Page [CONHI-65479](https://jira.trimble.tools/browse/CONHI-65479)
+
+## [2026.11.0] [02/06/2026]
+- UI Implementation - Distributor Branch Configuration Page [CONHI-65303](https://jira.trimble.tools/browse/CONHI-65303)
+- UI Implement Admin Assist Branch Search Results Grid [CONHI-63673](https://jira.trimble.tools/browse/CONHI-63673)
+- UI Implementation - Second Half Distributor Branch Configuration Page [CONHI-66118](https://jira.trimble.tools/browse/CONHI-66118)

@@ -7,11 +7,11 @@ import { of } from 'rxjs';
 import { Action, Store } from '@ngrx/store';
 import { StateRestoreService } from '../../services/state-restore/state-restore.service';
 import {
-  FITTING_ISSUES_FEATURE_KEY,
   fittingIssuesInitialState,
   Vendorweb3dFittingIssuesState,
 } from './fitting-issues.reducer';
 import { FittingIssuesService } from '../../services/fitting-issues/fitting-issues.service';
+import { getFittingIssuesState } from './fitting-issues.selectors';
 
 @Injectable()
 export class Vendorweb3dFittingIssuesEffects {
@@ -30,7 +30,7 @@ export class Vendorweb3dFittingIssuesEffects {
   initEffect$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FittingIssuesActions.fittingIssuesEffectsInit),
-      withLatestFrom(this.store.select(FITTING_ISSUES_FEATURE_KEY)),
+      withLatestFrom(this.store.select(getFittingIssuesState)),
       map(([_, currentState]) => {
         const restoredState = this.stateRestoreService.restoreState(currentState, fittingIssuesInitialState);
 
