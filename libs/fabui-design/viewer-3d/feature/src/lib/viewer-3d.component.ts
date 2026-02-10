@@ -42,7 +42,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(FabViewerIframeComponent) fabViewerIframe?: FabViewerIframeComponent;
   
   /** When true, the 3D viewer runs in a separate iframe via fab-viewer-host. */
-  useIframeMode = signal<boolean>(!!environment.fab3dViewerRemoteUrl);
+  useIframeMode = signal<boolean>(this.getViewerModePreference());
   /** Track which models are loaded in the iframe (for empty-state detection). */
   private iframeLoadedModels = new Set<string>();
   
@@ -132,6 +132,19 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.show3DViewer = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_3DViewer');
   }
   
+  /**
+   * Read the viewer mode preference from localStorage.
+   * Falls back to federated (iframe) mode if no preference is saved.
+   */
+  private getViewerModePreference(): boolean {
+    const saved = localStorage.getItem('fabui-viewer-mode');
+    if (saved !== null) {
+      return saved === 'iframe';
+    }
+    // Default to federated/iframe mode
+    return true;
+  }
+
   /**
    * Update theme settings based on current document theme
    * Note: backgroundColor is now auto-detected by fab-3d-viewer from document's data-theme

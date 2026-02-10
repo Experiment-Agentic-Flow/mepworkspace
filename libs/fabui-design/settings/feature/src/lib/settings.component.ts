@@ -356,6 +356,14 @@ export class SettingsComponent {
       this.dataAccessFacade.setMockDataMode(true);
     }
     
+    // Initialize viewer mode from localStorage
+    const savedViewerMode = localStorage.getItem('fabui-viewer-mode');
+    if (savedViewerMode !== null) {
+      this.useIframeViewer.set(savedViewerMode === 'iframe');
+    } else {
+      this.useIframeViewer.set(true); // Default to federated/iframe
+    }
+    
     // Component system is now fixed to Modus 2.0 (modusy components removed)
     this.useModus2.set(true);
   }
@@ -460,6 +468,7 @@ export class SettingsComponent {
   theme = signal<ThemePreference>('auto');
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
   useModus2 = signal<boolean>(false); // Component system toggle: false = Modusy, true = Modus 2.0
+  useIframeViewer = signal<boolean>(true); // Default to federated (iframe) viewer mode
   
   // Preferences dropdown options
   languageOptions = [
@@ -1581,73 +1590,73 @@ export class SettingsComponent {
     console.log('Settings reset to defaults');
   }
 
-  onEmailNotificationsChange(event: any): void {
-    this.emailNotifications = event.detail?.checked ?? event.detail ?? false;
+  onEmailNotificationsChange(): void {
+    this.emailNotifications = !this.emailNotifications;
     console.log('Email notifications:', this.emailNotifications);
   }
 
-  onPushNotificationsChange(event: any): void {
-    this.pushNotifications = event.detail?.checked ?? event.detail ?? false;
+  onPushNotificationsChange(): void {
+    this.pushNotifications = !this.pushNotifications;
     console.log('Push notifications:', this.pushNotifications);
   }
 
-  onWeeklyDigestChange(event: any): void {
-    this.weeklyDigest = event.detail?.checked ?? event.detail ?? false;
+  onWeeklyDigestChange(): void {
+    this.weeklyDigest = !this.weeklyDigest;
     console.log('Weekly digest:', this.weeklyDigest);
   }
 
-  onWorkflowsEnabledChange(event: any): void {
-    this.workflowsEnabled = event.detail?.checked ?? event.detail ?? false;
+  onWorkflowsEnabledChange(): void {
+    this.workflowsEnabled = !this.workflowsEnabled;
     console.log('Workflows enabled:', this.workflowsEnabled);
   }
 
-  onAutoAssignTasksChange(event: any): void {
-    this.autoAssignTasks = event.detail?.checked ?? event.detail ?? false;
+  onAutoAssignTasksChange(): void {
+    this.autoAssignTasks = !this.autoAssignTasks;
     console.log('Auto assign tasks:', this.autoAssignTasks);
   }
 
-  onRequireApprovalsChange(event: any): void {
-    this.requireApprovals = event.detail?.checked ?? event.detail ?? false;
+  onRequireApprovalsChange(): void {
+    this.requireApprovals = !this.requireApprovals;
     console.log('Require approvals:', this.requireApprovals);
   }
 
-  onAutocadEnabledChange(event: any): void {
-    this.autocadEnabled = event.detail?.checked ?? event.detail ?? false;
+  onAutocadEnabledChange(): void {
+    this.autocadEnabled = !this.autocadEnabled;
     console.log('AutoCAD enabled:', this.autocadEnabled);
   }
 
-  onRevitEnabledChange(event: any): void {
-    this.revitEnabled = event.detail?.checked ?? event.detail ?? false;
+  onRevitEnabledChange(): void {
+    this.revitEnabled = !this.revitEnabled;
     console.log('Revit enabled:', this.revitEnabled);
   }
 
-  onTeklaEnabledChange(event: any): void {
-    this.teklaEnabled = event.detail?.checked ?? event.detail ?? false;
+  onTeklaEnabledChange(): void {
+    this.teklaEnabled = !this.teklaEnabled;
     console.log('Tekla enabled:', this.teklaEnabled);
   }
 
-  onTrimbleConnectEnabledChange(event: any): void {
-    this.trimbleConnectEnabled = event.detail?.checked ?? event.detail ?? false;
+  onTrimbleConnectEnabledChange(): void {
+    this.trimbleConnectEnabled = !this.trimbleConnectEnabled;
     console.log('Trimble Connect enabled:', this.trimbleConnectEnabled);
   }
 
-  onTrimbleConnectAutoSyncChange(event: any): void {
-    this.trimbleConnectAutoSync = event.detail?.checked ?? event.detail ?? false;
+  onTrimbleConnectAutoSyncChange(): void {
+    this.trimbleConnectAutoSync = !this.trimbleConnectAutoSync;
     console.log('Trimble Connect auto sync:', this.trimbleConnectAutoSync);
   }
 
-  onProjectsightEnabledChange(event: any): void {
-    this.projectsightEnabled = event.detail?.checked ?? event.detail ?? false;
+  onProjectsightEnabledChange(): void {
+    this.projectsightEnabled = !this.projectsightEnabled;
     console.log('ProjectSight enabled:', this.projectsightEnabled);
   }
 
-  onAutoBackupEnabledChange(event: any): void {
-    this.autoBackupEnabled = event.detail?.checked ?? event.detail ?? false;
+  onAutoBackupEnabledChange(): void {
+    this.autoBackupEnabled = !this.autoBackupEnabled;
     console.log('Auto backup enabled:', this.autoBackupEnabled);
   }
 
-  onDisasterRecoveryEnabledChange(event: any): void {
-    this.disasterRecoveryEnabled = event.detail?.checked ?? event.detail ?? false;
+  onDisasterRecoveryEnabledChange(): void {
+    this.disasterRecoveryEnabled = !this.disasterRecoveryEnabled;
     console.log('Disaster recovery enabled:', this.disasterRecoveryEnabled);
   }
 
@@ -1661,8 +1670,8 @@ export class SettingsComponent {
     alert('Two-Factor Authentication setup coming soon!');
   }
 
-  onAutoSaveChange(event: any): void {
-    this.autoSave = event.detail?.checked ?? event.detail ?? false;
+  onAutoSaveChange(): void {
+    this.autoSave = !this.autoSave;
     console.log('Auto-save:', this.autoSave);
   }
 
@@ -1680,8 +1689,8 @@ export class SettingsComponent {
     console.log('Theme applied. Current theme:', this.themeService.getCurrentTheme());
   }
 
-  onMockDataToggle(event: any): void {
-    const enabled = event.detail?.checked ?? event.detail ?? false;
+  onMockDataToggle(): void {
+    const enabled = !this.useMockData();
     this.useMockData.set(enabled);
     
     // Persist to localStorage
@@ -1692,6 +1701,17 @@ export class SettingsComponent {
     
     // Force reload projects with new data source
     // The projects component will pick this up through the facade signal
+    window.location.reload();
+  }
+
+  onViewerModeToggle(): void {
+    const newValue = !this.useIframeViewer();
+    this.useIframeViewer.set(newValue);
+    
+    // Persist to localStorage
+    localStorage.setItem('fabui-viewer-mode', newValue ? 'iframe' : 'tarball');
+    
+    // Reload to reinitialize the viewer with the new mode
     window.location.reload();
   }
 
