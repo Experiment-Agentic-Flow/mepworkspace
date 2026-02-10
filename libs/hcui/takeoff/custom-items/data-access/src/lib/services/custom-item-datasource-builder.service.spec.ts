@@ -84,51 +84,67 @@ describe('CustomItemDataSourceBuilderService', () => {
     expect(() => customItemDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
   });
 
-  it('should append estimateId and itemId to request data before making update request', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('123');
+  describe('switch statement property handling', () => {
+    const testProperties = [
+      'catalogNumber',
+      'itemDescription',
+      'itemType',
+      'manufacturer',
+      'material',
+      'sizes',
+    ];
 
-    const mockItem = {
-      id: [123, 456],
-      itemName: 'widget',
-      itemId: 'item-123',
-    };
+    testProperties.forEach((propertyName) => {
+      it(`should append estimateId and itemId when updating ${propertyName} property`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimateId$ = of('123');
 
-    const getStore = (options: any) => {
-      const store = new CustomStore(options);
-      store.load = (): any => {
-        return Promise.resolve([mockItem]);
-      };
-      return store;
-    };
+        const mockItem = {
+          id: [123, 456],
+          itemName: 'widget',
+          itemId: 'item-123',
+          [propertyName]: 'initial-value',
+        };
 
-    const options: AspNetData.Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
-      loadUrl: `estimateLineItemUri`,
-      errorHandler: (error) => {},
-    };
+        const getStore = (options: any) => {
+          const store = new CustomStore(options);
+          store.load = (): any => {
+            return Promise.resolve([mockItem]);
+          };
+          return store;
+        };
 
-    const service = TestBed.inject(CustomItemDataSourceBuilderService);
+        const options: AspNetData.Options = {
+          key: 'id',
+          onBeforeSend: (method: any, options: any) => {},
+          loadUrl: `estimateLineItemUri`,
+          errorHandler: (error) => {},
+        };
 
-    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+        const service = TestBed.inject(CustomItemDataSourceBuilderService);
 
-    const dataSource = service.getDataSourceConfiguration(null);
+        const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
-    // Mock the dataSource.items() to return the mockItem
-    jest.spyOn(dataSource, 'items').mockReturnValue([mockItem]);
+        const dataSource = service.getDataSourceConfiguration(null);
 
-    const beforeSendOptions = {
-      headers: <any>{},
-      data: {
-        key: JSON.stringify([123, 456]),
-        values: {}
-      } as any
-    };
-    createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+        // Mock the dataSource.items() to return the mockItem
+        jest.spyOn(dataSource, 'items').mockReturnValue([mockItem]);
 
-    expect(beforeSendOptions.data.estimateId).toEqual('123');
-    expect(beforeSendOptions.data.itemId).toEqual('item-123');
+        const beforeSendOptions = {
+          headers: <any>{},
+          data: {
+            key: JSON.stringify([123, 456]),
+            values: JSON.stringify({ [propertyName]: 'updated-value' }),
+          } as any,
+        };
+
+        createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+        expect(beforeSendOptions.data.estimateId).toEqual('123');
+        expect(beforeSendOptions.data.itemId).toEqual('item-123');
+        expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
+      });
+    });
   });
 
   it('should append token on header before making request', () => {
