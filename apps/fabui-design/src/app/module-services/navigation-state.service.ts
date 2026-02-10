@@ -82,6 +82,14 @@ export class NavigationStateService implements StateService {
           items: [],
           dataProductId: 'viewer3d',
         },
+        {
+          id: 'civil3dViewer',
+          text: 'Civil 3D Viewer',
+          link: '/civil-3d-viewer',
+          icon: 'cube',
+          items: [],
+          dataProductId: 'civil3dViewer',
+        },
       ],
       menuBottom: [
         {

@@ -14,4 +14,5 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   corsaURI: 'https://corsaapi.trimbleplatform.net/corsaservice',
+  civil3dViewerRemoteUrl: undefined,
 };

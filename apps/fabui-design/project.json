@@ -8,12 +8,16 @@
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:application",
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "options": {
         "outputPath": "dist/apps/fabui-design",
         "index": "apps/fabui-design/src/index.html",
         "browser": "apps/fabui-design/src/main.ts",
-        "polyfills": ["zone.js"],
+        "polyfills": [
+          "zone.js"
+        ],
         "tsConfig": "apps/fabui-design/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
@@ -94,7 +98,9 @@
           "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/fabui-design/src/styles"]
+          "includePaths": [
+            "apps/fabui-design/src/styles"
+          ]
         }
       },
       "configurations": {
@@ -137,6 +143,72 @@
       },
       "defaultConfiguration": ""
     },
+    "build-mf": {
+      "executor": "@nx/angular:webpack-browser",
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "options": {
+        "outputPath": "dist/apps/fabui-design",
+        "index": "apps/fabui-design/src/index.html",
+        "main": "apps/fabui-design/src/main-mf.ts",
+        "polyfills": [
+          "zone.js"
+        ],
+        "tsConfig": "apps/fabui-design/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          { "glob": "**/*", "input": "apps/fabui-design/public" },
+          { "glob": "*.*", "input": "assets/shared/icons", "output": "/assets/shared/icons/" },
+          { "glob": "**/*", "input": "assets/shared", "output": "/assets/shared" },
+          { "glob": "**/*", "input": "apps/fabui-design/src/assets", "output": "/assets" },
+          { "glob": "**/*", "input": "assets/estimation/images/menu", "output": "/assets/images/menu" },
+          { "glob": "**/*", "input": "libs/shared/application/navigation/feature/src/lib/components", "output": "/assets/components" },
+          { "glob": "**/*.json", "input": "libs/shared/application/error/feature/src/lib/assets/i18n", "output": "/assets/i18n/sharedError" },
+          { "glob": "dx.material.blue.light.css", "input": "node_modules/devextreme/dist/css", "output": "/assets/devextreme" },
+          { "glob": "dx.material.blue.dark.css", "input": "node_modules/devextreme/dist/css", "output": "/assets/devextreme" },
+          { "glob": "**/*", "input": "node_modules/devextreme/dist/css/icons", "output": "/assets/devextreme/icons" },
+          { "glob": "**/*", "input": "node_modules/@trimble/fab-3d-viewer/web3d", "output": "/assets/web3d" },
+          { "glob": "**/*", "input": "node_modules/@trimble/fab-3d-viewer/web3d/web3d/images", "output": "/assets/web3d/images" },
+          { "glob": "TrimbimWorker.js", "input": "node_modules/@trimble/fab-3d-viewer/web3d/web3d-plugin-trimbim/dist/workers", "output": "/assets/web3d" }
+        ],
+        "styles": [
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "node_modules/@trimble-oss/moduswebcomponents/modus-wc-styles.css",
+          "node_modules/@trimble-oss/moduswebcomponents/modus-icons.css",
+          "apps/fabui-design/src/styles.scss"
+        ],
+        "scripts": [
+          "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js"
+        ],
+        "stylePreprocessorOptions": { "includePaths": [ "apps/fabui-design/src/styles" ] },
+        "customWebpackConfig": { "path": "apps/fabui-design/webpack.config.ts" }
+      },
+      "configurations": {
+        "prod": {
+          "fileReplacements": [{ "replace": "apps/fabui-design/src/environments/environment.ts", "with": "apps/fabui-design/src/environments/environment.prod.ts" }],
+          "optimization": true,
+          "outputHashing": "all",
+          "customWebpackConfig": { "path": "apps/fabui-design/webpack.prod.config.ts" }
+        },
+        "stg": {
+          "fileReplacements": [{ "replace": "apps/fabui-design/src/environments/environment.ts", "with": "apps/fabui-design/src/environments/environment.stg.ts" }],
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        },
+        "dev": {
+          "fileReplacements": [{ "replace": "apps/fabui-design/src/environments/environment.ts", "with": "apps/fabui-design/src/environments/environment.dev.ts" }],
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        },
+        "local": { "optimization": false, "sourceMap": true }
+      },
+      "defaultConfiguration": ""
+    },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "configurations": {
@@ -156,6 +228,21 @@
       "defaultConfiguration": "local",
       "continuous": true
     },
+    "serve-mf": {
+      "executor": "@nx/angular:module-federation-dev-server",
+      "configurations": {
+        "prod": { "buildTarget": "fabui-design:build-mf:prod" },
+        "stg": { "buildTarget": "fabui-design:build-mf:stg" },
+        "dev": { "buildTarget": "fabui-design:build-mf:dev" },
+        "local": { "buildTarget": "fabui-design:build-mf:local" }
+      },
+      "defaultConfiguration": "local",
+      "continuous": true,
+      "options": {
+        "buildTarget": "fabui-design:build-mf:local",
+        "publicHost": "http://localhost:4200"
+      }
+    },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
@@ -172,22 +259,36 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "polyfills": ["zone.js", "zone.js/testing"],
+        "polyfills": [
+          "zone.js",
+          "zone.js/testing"
+        ],
         "tsConfig": "apps/fabui-design/tsconfig.spec.json",
         "jestConfig": "apps/fabui-design/jest.config.ts",
-        "styles": ["apps/fabui-design/src/styles.scss"],
+        "styles": [
+          "apps/fabui-design/src/styles.scss"
+        ],
         "scripts": [],
-        "assets": ["apps/fabui-design/src/assets"],
+        "assets": [
+          "apps/fabui-design/src/assets"
+        ],
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/fabui-design/src/styles"]
+          "includePaths": [
+            "apps/fabui-design/src/styles"
+          ]
         }
       },
-      "outputs": ["{workspaceRoot}/testreports/fabui-design"]
+      "outputs": [
+        "{workspaceRoot}/testreports/fabui-design"
+      ]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["apps/fabui-design/**/*.ts", "apps/fabui-design/**/*.html"]
+        "lintFilePatterns": [
+          "apps/fabui-design/**/*.ts",
+          "apps/fabui-design/**/*.html"
+        ]
       }
     }
   }
