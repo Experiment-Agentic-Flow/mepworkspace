@@ -43,7 +43,21 @@ export class CustomItemDataSourceBuilderService {
 
         if (method === 'update' && options.data?.values) {
           options.data.estimateId = this.selectedEstimateId;
-          this.updateRequestWithComponentIdentifiers(dataSource, options);
+
+          const parsed = JSON.parse(options.data.values);
+
+          const propertyName = Object.keys(parsed)[0];
+          switch (propertyName) {
+            case 'catalogNumber':
+            case 'itemDescription':
+            case 'itemType':
+            case 'manufacturer':
+            case 'material':
+            case 'sizes':
+              this.updateRequestWithComponentIdentifiers(dataSource, options);
+              break;
+          }
+
         }
         errorHandler = (error) => this.onErrorHandler(method, error);
         return this.stateService.accessToken$
