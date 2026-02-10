@@ -41,6 +41,8 @@ export interface ViewerColorBridge {
   colorizeElements(entries: { modelId: string; entityIds: number[]; color?: string; opacity?: number }[]): void;
   resetElementColors(entries: { modelId: string; entityIds: number[] }[]): void;
   resetAllColors(): void;
+  selectElements(modelId: string, entityIds: number[]): void;
+  clearSelection(): void;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -309,165 +311,62 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Programmatically select elements in the 3D viewer
-   * This tries various viewer APIs to make elements appear selected
+   * Programmatically select elements in the 3D viewer.
+   * Works in both direct (tarball) and federated (iframe) mode.
+   *
+   * Uses the web3d viewer.selection API which matches the pattern in
+   * fab-viewer-host's selectInViewer(): selection.change(() => { clear; add })
    */
   async selectElementsInViewer(elementIds: string[]): Promise<boolean> {
+    if (elementIds.length === 0) return false;
+
+    const modelGroups = this.groupElementsByModel(elementIds);
+    if (modelGroups.size === 0) return false;
+
     const viewer = this.viewerInstance();
-    
-    if (!viewer) {
-      console.log('[ViewerIntegration] selectElementsInViewer: No viewer instance');
-      return false;
+
+    // ----- Federated (iframe) mode: use postMessage bridge -----
+    if (!viewer && this.iframeBridge) {
+      this.iframeBridge.clearSelection();
+      // Select the first model group (the iframe select clears + adds)
+      // then for subsequent groups we'd need additive select.
+      // Most assemblies are in a single model, so this covers the main case.
+      for (const [modelId, entityIds] of modelGroups) {
+        this.iframeBridge.selectElements(modelId, entityIds);
+      }
+      return true;
     }
 
-    console.log(`[ViewerIntegration] selectElementsInViewer: Selecting ${elementIds.length} elements`);
-
-    // Parse element IDs to extract model ID and entity IDs
-    const parsedElements = elementIds.map(id => this.parseElementId(id)).filter(Boolean);
-    const modelGroups = new Map<string, number[]>();
-    
-    for (const parsed of parsedElements) {
-      if (!parsed) continue;
-      const existing = modelGroups.get(parsed.modelId) || [];
-      existing.push(parsed.entityId);
-      modelGroups.set(parsed.modelId, existing);
-    }
-
-    console.log('[ViewerIntegration] Grouped by model:', Array.from(modelGroups.entries()));
-
-    let success = false;
+    // ----- Direct (tarball) mode: use viewer.selection API -----
+    if (!viewer) return false;
 
     try {
-      // Try tc-fab-viewer-3d wrapper first (it has the highest-level API)
-      const tcFabViewer = document.querySelector('tc-fab-viewer-3d') as any;
-      if (tcFabViewer) {
-        console.log('[ViewerIntegration] Found tc-fab-viewer-3d, checking selection APIs...');
-        
-        // Check for select method on tc-fab-viewer-3d
-        if (tcFabViewer.select && typeof tcFabViewer.select === 'function') {
-          try {
-            // Try with model-grouped selection
-            for (const [modelId, entityIds] of modelGroups) {
-              await tcFabViewer.select(modelId, entityIds);
-              console.log(`[ViewerIntegration] tcFabViewer.select(${modelId}, [${entityIds.length} entities]) called`);
-              success = true;
-            }
-          } catch (e) {
-            console.log('[ViewerIntegration] tcFabViewer.select failed:', e);
-          }
-        }
-        
-        // Try setSelection
-        if (!success && tcFabViewer.setSelection && typeof tcFabViewer.setSelection === 'function') {
-          try {
-            for (const [modelId, entityIds] of modelGroups) {
-              await tcFabViewer.setSelection(modelId, entityIds);
-              console.log(`[ViewerIntegration] tcFabViewer.setSelection called`);
-              success = true;
-            }
-          } catch (e) {
-            console.log('[ViewerIntegration] tcFabViewer.setSelection failed:', e);
-          }
-        }
-        
-        // Try highlight as fallback
-        if (!success && tcFabViewer.highlight && typeof tcFabViewer.highlight === 'function') {
-          try {
-            for (const [modelId, entityIds] of modelGroups) {
-              await tcFabViewer.highlight(modelId, entityIds);
-              console.log(`[ViewerIntegration] tcFabViewer.highlight called`);
-              success = true;
-            }
-          } catch (e) {
-            console.log('[ViewerIntegration] tcFabViewer.highlight failed:', e);
-          }
-        }
-      }
+      const selection = viewer.selection;
+      if (!selection) return false;
 
-      // Try viewer selection APIs
-      if (!success && viewer.select && typeof viewer.select === 'function') {
-        try {
+      // Batch selection: clear then add all model groups at once
+      if (typeof selection.change === 'function') {
+        selection.change(() => {
+          selection.clear();
           for (const [modelId, entityIds] of modelGroups) {
-            await viewer.select(modelId, entityIds);
-            console.log(`[ViewerIntegration] viewer.select(${modelId}, entities) called`);
-            success = true;
+            selection.add(modelId, entityIds);
           }
-        } catch (e) {
-          console.log('[ViewerIntegration] viewer.select failed:', e);
-        }
-      }
-      
-      if (!success && viewer.setSelection && typeof viewer.setSelection === 'function') {
-        try {
-          await viewer.setSelection(elementIds);
-          console.log('[ViewerIntegration] viewer.setSelection called');
-          success = true;
-        } catch (e) {
-          console.log('[ViewerIntegration] viewer.setSelection failed:', e);
-        }
-      }
-      
-      // Try selection object
-      if (!success && viewer.selection) {
-        const selection = viewer.selection;
-        
-        // Try selection.select with model and entity IDs
-        if (selection.select && typeof selection.select === 'function') {
-          try {
-            for (const [modelId, entityIds] of modelGroups) {
-              await selection.select(modelId, entityIds);
-              console.log(`[ViewerIntegration] selection.select(${modelId}, entities) called`);
-              success = true;
-            }
-          } catch (e) {
-            console.log('[ViewerIntegration] selection.select failed:', e);
-          }
-        }
-        
-        // Try selection.set
-        if (!success && selection.set && typeof selection.set === 'function') {
-          try {
-            for (const [modelId, entityIds] of modelGroups) {
-              await selection.set(modelId, entityIds);
-              console.log(`[ViewerIntegration] selection.set called`);
-              success = true;
-            }
-          } catch (e) {
-            console.log('[ViewerIntegration] selection.set failed:', e);
-          }
-        }
-        
-        // Try direct manipulation of selectedModels map
-        if (!success && selection.selectedModels instanceof Map) {
-          try {
-            for (const [modelId, entityIds] of modelGroups) {
-              selection.selectedModels.set(modelId, entityIds);
-              console.log(`[ViewerIntegration] Directly set selectedModels map for ${modelId}`);
-            }
-            
-            // Dispatch selection event to trigger UI update
-            if (viewer.dispatchEvent) {
-              viewer.dispatchEvent(new CustomEvent('selection', { 
-                detail: { count: elementIds.length, origin: 'api' }
-              }));
-            }
-            success = true;
-          } catch (e) {
-            console.log('[ViewerIntegration] selectedModels map manipulation failed:', e);
-          }
-        }
+        });
+        return true;
       }
 
-      // If selection didn't work, try highlighting as visual feedback
-      if (!success) {
-        console.log('[ViewerIntegration] Selection APIs failed, trying highlight...');
-        await this.highlightConnectedElements(elementIds);
-        success = true; // Consider highlight as success for user feedback
+      // Fallback: clear + add without batch wrapper
+      if (typeof selection.add === 'function') {
+        selection.clear?.();
+        for (const [modelId, entityIds] of modelGroups) {
+          selection.add(modelId, entityIds);
+        }
+        return true;
       }
 
-      return success;
+      return false;
     } catch (error) {
-      console.log('[ViewerIntegration] selectElementsInViewer error:', error);
+      console.error('[ViewerIntegration] selectElementsInViewer error:', error);
       return false;
     }
   }
@@ -2329,12 +2228,13 @@ export class ViewerIntegrationService {
   // ============================================
 
   /**
-   * Highlight a assembly's elements
+   * Select an assembly's elements in the 3D viewer.
+   * This programmatically selects the elements as if the user clicked them.
    */
   async highlightAssembly(assembly: IFabItem): Promise<void> {
     if (!assembly.itemIds || assembly.itemIds.length === 0) return;
 
-    await this.highlightElements(assembly.itemIds, assembly.assemblyColor);
+    await this.selectElementsInViewer(assembly.itemIds);
   }
 
   /**
