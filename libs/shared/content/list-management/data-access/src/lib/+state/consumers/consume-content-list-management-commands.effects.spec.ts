@@ -19,7 +19,7 @@ describe('ConsumeContentListManagementCommandsEffects', () => {
   });
 
   describe('checkListExists$', () => {
-    it('should dispatch listAdded on addList', () => {
+    it('should dispatch checkListExists on checkListExists command', () => {
       const contentList = {
         id: 'listId',
       };
@@ -27,21 +27,45 @@ describe('ConsumeContentListManagementCommandsEffects', () => {
         categories: ['category1'],
         description: 'description1',
         parentId: 'parentId1',
-        entityId: 'entityId1'
+        entityId: 'entityId1',
+        requestId: 'requestId1',
       })});
 
       const effects = TestBed.inject(ConsumeContentListManagementCommandsEffects);
 
       expect(effects.checkListExists$).toBeObservable(
         hot('a', {
-          a: ContentListActions.checkListExists({categories: ['category1'], description: 'description1', parentId: 'parentId1', entityId: 'entityId1' }),
+          a: ContentListActions.checkListExists({categories: ['category1'], description: 'description1', parentId: 'parentId1', entityId: 'entityId1', requestId: 'requestId1' }),
         })
       );
     });
   });
 
+
+   describe('loadLists$', () => {
+    it('should dispatch loadLists on loadLists command', () => {
+      const contentList = {
+        id: 'listId',
+      };
+      actions$ = hot('a', { a: ContentListManagementCommands.loadLists({
+        categories: ['category1'],
+        entityId: 'entityId1',
+      })});
+
+      const effects = TestBed.inject(ConsumeContentListManagementCommandsEffects);
+
+      expect(effects.loadLists$).toBeObservable(
+        hot('a', {
+          a: ContentListActions.loadLists({categories: ['category1'],  entityId: 'entityId1'}),
+        })
+      );
+    });
+  });
+
+
+
   describe('listAdded$', () => {
-    it('should dispatch listAddedSuccess on addList', () => {
+    it('should dispatch listAddedSuccess on listAdded command', () => {
       const contentList = {
         id: 'listId',
       };

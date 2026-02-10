@@ -3,7 +3,8 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import * as RequestLicenseActions from './request-license.actions';
 import { map, withLatestFrom } from 'rxjs';
-import { initialState, REQUEST_LICENSE_FEATURE_KEY, RequestLicenseState } from './request-license.reducer';
+import { initialState, RequestLicenseState } from './request-license.reducer';
+import { selectRequestLicenseState } from './request-license.selectors';
 import { StateRestoreService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Injectable()
@@ -21,7 +22,7 @@ export class Vendorweb3dRequestLicenseEffects {
   initEffect$ = createEffect(() =>
     this.actions$.pipe(
       ofType(RequestLicenseActions.requestedLicenseEffectsInit),
-      withLatestFrom(this.store.select(REQUEST_LICENSE_FEATURE_KEY)),
+      withLatestFrom(this.store.select(selectRequestLicenseState)),
       map(([_, currentState]) => {
         const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
 

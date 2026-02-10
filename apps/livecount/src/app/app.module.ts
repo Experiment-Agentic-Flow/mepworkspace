@@ -48,9 +48,7 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
-import {
-  SharedLayersDataAccessModule,
-} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { SharedLayersDataAccessModule } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import {
@@ -70,6 +68,7 @@ import {
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
+  provideSchedulesListDeletionHandler,
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
@@ -170,6 +169,7 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
+import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -247,7 +247,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     ConnectionInterruptedComponent,
     SharedSchedulesDataAccessModule,
     SharedMepChatBotDataAccessModule.forRoot(mepChatBotDataAccessConfig),
-    SharedMepChatBotFeatureModule
+    SharedMepChatBotFeatureModule,
   ],
   providers: [
     {
@@ -286,6 +286,9 @@ import { TranslocoHttpLoader } from './transloco.loader';
           } catch (e) {
             console.error(e);
           }
+        },
+        track: (eventName: string, properties: Record<string, any>) => {
+          LogRocket.track(eventName, properties);
         },
       }),
     },
@@ -337,11 +340,18 @@ import { TranslocoHttpLoader } from './transloco.loader';
       const featureFlagsApi = inject(FeatureFlagsApi);
       const licenseApi = inject(LicenseApi);
 
+      const forceEnableAiFeatures = computed(() => ['BS-SB-LCCP'].includes(licenseApi.productSku()));
+
       const disableAiFeatures = computed(() =>
         ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
           licenseApi.productSku()
         )
       );
+
+      const feature_ai = (flagName: string) => {
+        const ff = featureFlagsApi.getFlagStatus(flagName);
+        return computed(() => (forceEnableAiFeatures() ? true : !disableAiFeatures() && ff()));
+      };
 
       return {
         feature_addersElevation: signal(true),
@@ -349,26 +359,20 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
         feature_mergeSplit: signal(true),
         feature_multiPage: signal(true),
-        feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
-        feature_ai_takeoff_all: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffAll')()
-        ),
-        feature_ai_scales: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()
-        ),
+        feature_ai_takeoff_receptacles: (() => {
+          const ff = featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles');
+          return computed(() => forceEnableAiFeatures() || ff());
+        })(),
+        feature_ai_takeoff_all: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffAll'),
+        feature_ai_scales: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffScales'),
         feature_ai_symbol_suggestion: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
         ),
-        feature_ai_rename: computed(
-          () =>
-            !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo')()
-        ),
+        feature_ai_rename: feature_ai('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo'),
         feature_autoBranching: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoBranching')()
         ),
-        feature_ai_takeoff_schedules: computed(
-        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSchedules')()
-      ),
+        feature_ai_takeoff_schedules: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffSchedules'),
       };
     }),
     provideUserCompanySettingsConfig(() => {
@@ -376,6 +380,8 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_companyDetails: signal(false),
       };
     }),
+    provideSchedulesListDeletionHandler(),
+    { provide: CONTENT_LIST_ITEM_RESOLVER, useValue: {} },
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },

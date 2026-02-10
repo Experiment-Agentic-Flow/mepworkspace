@@ -28,32 +28,6 @@ describe('AnnotationPersistencePreparationService', () => {
     service = TestBed.inject(AnnotationPersistencePreparationService);
   });
 
-  describe('prepareAnnotationGroupsByLinkage (deprecated)', () => {
-    it('should prepare annotation groups by building linked and unlinked persistence data correctly', () => {
-      const data: AnnotationGroupPersistenceData = {
-        groupsToSave: [
-          { id: 'g1', annotations: [], estimateLineItemId: 'li1' } as any,
-          { id: 'g2', annotations: [] } as any,
-          { id: 'g3', annotations: [], estimateLineItemId: 'li2' } as any,
-          { id: 'g4', annotations: [] } as any,
-        ],
-        groupIdsToDelete: ['del1'],
-        annotationsToDeleteInfo: [
-          { measurementId: 'm-1', annotationId: 'a-1' },
-          { measurementId: 'm-2', annotationId: 'a-2' },
-        ],
-        actionType: 'bulk' as any,
-      };
-
-      const { linkedPersistenceData, unlinkedPersistenceData } = service.prepareAnnotationGroupsByLinkage(data);
-
-      expect(linkedPersistenceData.length).toBe(2);
-      expect(linkedPersistenceData.map((l) => l.annotationDetails.annotationGroup.id)).toEqual(['g1', 'g3']);
-      expect(unlinkedPersistenceData.groupsToSave.map((g) => g.id)).toEqual(['g2', 'g4']);
-      expect(unlinkedPersistenceData.groupIdsToDelete).toEqual(['del1']);
-    });
-  });
-
   describe('prepareAnnotationGroupsForPersistence', () => {
     it('should prepare all annotation groups for persistence by building UpdateTakeoffSagaRequest', () => {
       const estimateId = 'est-123';

@@ -6,7 +6,6 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 
 @Injectable()
 export class BranchSearchGridConfig {
-  private readonly translationBaseSelector = 'branchSearch.grid';
   private readonly gridStoreKey = `branch-search-grid-state-${this.authenticateApi.userId()}`;
 
   constructor(
@@ -20,7 +19,6 @@ export class BranchSearchGridConfig {
       columns: this.getGridColumns(),
       paging: { enabled: false },
       pager: { visible: false },
-      noDataText: this.translocoService.translate(`${this.translationBaseSelector}.noDataText`),
       stateStoring: {
         enabled: true,
         type: 'custom',

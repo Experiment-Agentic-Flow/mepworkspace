@@ -1,24 +1,46 @@
 import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ProtectivedeviceFacade, applyCombinationChanges } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+import { CircuitProtectionDeviceType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { of } from 'rxjs';
-import { CircuitProtectionDeviceType } from '../../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
-import { applyCombinationChanges } from '../../../../../data-access/src/lib/+state/protectivedevice.actions';
-import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { ProtectivedeviceCombinationComponent } from './protectivedevice-combination.component';
+
+jest.mock('libs/shared/platform/gainsight/model/src/lib/models/gainsight-account', () => ({
+    GainsightAccount: jest.fn().mockImplementation(() => ({}))
+}));
+
+jest.mock('libs/electricaldomain/common/data-access/src/lib/gainsight-models/gainsight-user-electrical-domain', () => ({
+    ElectricalDomainGainSightUser: jest.fn().mockImplementation(() => ({}))
+}));
+
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
+    AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+
+jest.mock('libs/shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service', () => ({
+    TokenParserService: jest.fn().mockImplementation(() => ({}))
+}));
+
+jest.mock('libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade', () => ({
+    MepAuthenticateFacade: jest.fn().mockImplementation(() => ({}))
+}));
+
 
 describe('ProtectivedeviceCombinationComponent', () => {
   let component: ProtectivedeviceCombinationComponent;
   let fixture: ComponentFixture<ProtectivedeviceCombinationComponent>;
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
-  let uiconfigService: UiConfigReaderService;
+  let uiConfigReaderService: jest.Mocked<UiConfigReaderService>;
   let store: Store;
+  let gainsightHelperService: jest.Mocked<GainsightHelperService>;
 
   // Shared test constants
   const projectId = 'projectId';
@@ -32,6 +54,15 @@ describe('ProtectivedeviceCombinationComponent', () => {
       removeDevice: jest.fn(),
       updateIsExemptFromEarthFaultSelectivityChecks: jest.fn(),
     };
+
+    gainsightHelperService = {
+      prepareGainsightWhenAccessModeExternal : jest.fn(),
+      identifyGainsightUser: jest.fn(),
+    } as unknown as jest.Mocked<GainsightHelperService>
+    uiConfigReaderService = {
+      getUiConfig : jest.fn(),
+      setClientConfiguration : jest.fn()
+    } as unknown as jest.Mocked<UiConfigReaderService>;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -60,14 +91,15 @@ describe('ProtectivedeviceCombinationComponent', () => {
             },
           },
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
+        { provide: GainsightHelperService, useValue: gainsightHelperService },
+        { provide: UiConfigReaderService, useValue: uiConfigReaderService },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProtectivedeviceCombinationComponent);
     component = fixture.componentInstance;
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
-    uiconfigService = TestBed.inject(UiConfigReaderService);
     store = TestBed.inject(Store);
 
     fixture.detectChanges();

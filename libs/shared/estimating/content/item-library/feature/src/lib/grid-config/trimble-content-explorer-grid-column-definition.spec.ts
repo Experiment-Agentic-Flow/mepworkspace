@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TrimbleContentExplorerGridColumnDefinition } from './trimble-content-explorer-grid-column-definition';
-import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
+import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 
 describe('TrimbleContentExplorerGridColumnDefinition', () => {
   let subject: TrimbleContentExplorerGridColumnDefinition;
@@ -174,13 +174,13 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       expect(column.allowEditing).toBeTruthy();
     });
 
-    it('should have mepTimeFormattedTooltip cell template', () => {
+    it('should have LaborHoursCellTemplateComponent cell template', () => {
       const column = getColumnForTest(descriptionField);
       expect(column).toEqual(
         expect.objectContaining({
           customCellTemplate: {
-            templateName: 'mepTimeFormattedTooltip',
-            component: TimeFormattedTooltipCellTemplateComponent,
+            templateName: 'mepLaborHoursCell',
+            component: LaborHoursCellTemplateComponent,
           },
         })
       );

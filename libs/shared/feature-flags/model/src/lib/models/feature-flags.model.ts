@@ -10,6 +10,7 @@ export interface IFeatureToggle {
   TruEst_AutomaticFittings: boolean;
   TruEst_HVAC: boolean;
   Twine_LaborRateTables: boolean;
+  Twine_Alternates: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   SX_DEV_CreateBOM: boolean;
@@ -24,7 +25,6 @@ export interface IFeatureToggle {
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_Calculations_State_Machine: boolean;
   TruEst_Designations: boolean;
-  TruEst_DEV_FaultToleranceUpdate: boolean;
   TruEst_DEV_FilterTopazResults: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
@@ -50,6 +50,7 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_DebugTools: boolean;
   TruEst_HVAC: boolean;
   Twine_LaborRateTables: boolean;
+  Twine_Alternates: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   SX_DEV_CreateBOM: boolean;
@@ -70,7 +71,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Typicals: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
   TruEst_Designations: boolean;
-  TruEst_DEV_FaultToleranceUpdate: boolean;
   TruEst_DEV_FilterTopazResults: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
@@ -95,6 +95,7 @@ export const initialFeatureData: FeatureToggleData = {
   LC_DebugTools: false,
   TruEst_HVAC: false,
   Twine_LaborRateTables: false,
+  Twine_Alternates: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
   SX_DEV_CreateBOM: false,
@@ -115,7 +116,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Typicals: false,
   TruEst_DEV_CreateEstimateIssue: false,
   TruEst_Designations: false,
-  TruEst_DEV_FaultToleranceUpdate: false,
   TruEst_DEV_FilterTopazResults: false,
   DEV_TruEst_Quotes: false,
   TruEst_Designations_AutoCreate: false,

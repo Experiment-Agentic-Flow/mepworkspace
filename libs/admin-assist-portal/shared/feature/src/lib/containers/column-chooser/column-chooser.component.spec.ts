@@ -2,6 +2,7 @@ import { ColumnChooserComponent } from './column-chooser.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, NO_ERRORS_SCHEMA } from '@angular/core';
 import * as cdkDragDrop from '@angular/cdk/drag-drop';
+import { SectionModel } from '../../models/section.model';
 
 jest.mock('@angular/cdk/drag-drop', () => {
   const originalModule = jest.requireActual('@angular/cdk/drag-drop');
@@ -57,6 +58,10 @@ describe('ColumnChooserComponent', () => {
   });
 
   it('should process columns and sections when openModalEvent emits', () => {
+    const section = new SectionModel();
+    section.id = 'sec-1';
+    section.title = 'Section 1';
+  
     const mockEvent = {
       columnChooserConfig: {
         mepGrid: 'test-grid',
@@ -65,9 +70,7 @@ describe('ColumnChooserComponent', () => {
           { id: '2', visible: true, visibleIndex: 1, caption: 'A', trueText: 'sec-1' },
           { id: '3', visible: false, visibleIndex: 3, caption: 'C', trueText: '0' }
         ],
-        sections: [
-          { id: 'sec-1', title: 'Section 1' }
-        ]
+        sections: [section]
       }
     } as any;
 

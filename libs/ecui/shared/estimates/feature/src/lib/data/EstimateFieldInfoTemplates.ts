@@ -180,13 +180,22 @@ export class EstimateFieldInfoTemplates {
         { fieldInfo: { fieldDisplayName: "{{name}}", fieldName: EstimateItem.nameof("wbsItemsByCode") + ".{{code}}", dataType: DataType.Object, /*wordWrap: false, */ format: "", width: DefaultWidth.name, align: "left", readOnly: false, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.WbsType, templateTestProperty: "" },
     ];
 
-    static getTemplateFieldsEstimateItems(enableLaborRateTables: boolean = false): TemplateFieldInfo[] {
-        const fieldTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-        if(enableLaborRateTables){
-          return fieldTemplates;
-        } else {
-          return EstimateFieldInfoTemplates.cloneForNoRateTables(fieldTemplates);
+    static getTemplateFieldsEstimateItems(enableLaborRateTables: boolean = false, enableAlternates: boolean = false): TemplateFieldInfo[] {
+      let fieldTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
+      
+      if (enableLaborRateTables && enableAlternates) {
+        return fieldTemplates;
+      } else {
+        if (!enableAlternates) {
+          fieldTemplates = fieldTemplates.filter(template => template.fieldInfo.fieldName != EstimateItem.nameof("isActive"));          
         }
+
+        if (!enableLaborRateTables) {
+          fieldTemplates = EstimateFieldInfoTemplates.cloneForNoRateTables(fieldTemplates);
+        }
+      }
+
+      return fieldTemplates;
     }
 
     private static cloneForNoRateTables(fieldTemplates: TemplateFieldInfo[]): TemplateFieldInfo[] {
@@ -199,19 +208,19 @@ export class EstimateFieldInfoTemplates {
         const codeFieldSuffix = CostItem.nameof("code");
 
         return fieldTemplates
-            .filter(template => !fieldSuffixesToRemove.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`)))
-            .map(template => {
-                const clonedTemplate: TemplateFieldInfo = {
-                    ...template,
-                    fieldInfo: { ...template.fieldInfo }
-                };
+                .filter(template => !fieldSuffixesToRemove.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`)))
+                .map(template => {
+                    const clonedTemplate: TemplateFieldInfo = {
+                        ...template,
+                        fieldInfo: { ...template.fieldInfo }
+                    };
 
-                if (clonedTemplate.fieldInfo.fieldName.endsWith(`.${codeFieldSuffix}`)) {
-                    clonedTemplate.fieldInfo.dataEntryMode = DataEntryMode.TextInput;
-                }
+                    if (clonedTemplate.fieldInfo.fieldName.endsWith(`.${codeFieldSuffix}`)) {
+                        clonedTemplate.fieldInfo.dataEntryMode = DataEntryMode.TextInput;
+                    }
 
-                return clonedTemplate;
-            });
+                    return clonedTemplate;
+                });
     }
 
     static translateDisplayNames(typeId: TypeId, transLocoService: TranslocoService, fieldName: string, subrecord?: object): string {

@@ -45,7 +45,6 @@ namespace liveCount_e2e.Steps.DrawingRename.DrawingsPageList
     [When(@"the estimator renames the drawing on the drawings page")]
     public void WhenTheEstimatorRenamesTheDrawingOnTheDrawingsPage()
     {
-      _waitHelper.PowerNap("medium");
       _drawingRenameHelper.RenameDrawingOnDrawingsPage(drawingRenameCommon.renamedDrawing);
     }
   }

@@ -61,8 +61,18 @@
             &.cell-value-manually-changed {
               font-weight: bold;
             }
+            .cell-value-manually-changed {
+              font-weight: bold;
+            }
 
             &.read-only-cell {
+              background-color: table.$tb_compact_row_read_only_background_color;
+              margin-top: - table.$tb_compact_row_padding_top_bottom;
+              margin-bottom: - table.$tb_compact_row_padding_top_bottom;
+              margin-left: - table.$tb_compact_row_padding_left_right;
+              margin-right: - table.$tb_compact_row_padding_left_right;
+            }
+            .read-only-cell {
               background-color: table.$tb_compact_row_read_only_background_color;
               margin-top: - table.$tb_compact_row_padding_top_bottom;
               margin-bottom: - table.$tb_compact_row_padding_top_bottom;

@@ -8,7 +8,7 @@ import { DeveloperBranchConfigComponent } from './containers/developer-branch-co
 
 export const developerBranchConfigFeatureRoutes: Routes = [
   {
-    path: '',
+    path: ':id',
     component: DeveloperBranchConfigComponent,
   }
 ];

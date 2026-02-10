@@ -30,7 +30,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
     });
 
     schedulesFacade = MockService(SchedulesFacade, {
-      aiSchedules$: of([]),
+      aiSchedulesPending$: of([]),
       aiSelectedDrawing: selectedDrawingSignal,
     });
 
@@ -177,7 +177,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       const schedulesFacade = TestBed.inject(SchedulesFacade);
 
       drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
-      schedulesFacade.aiSchedules$ = of(mockSchedules);
+      schedulesFacade.aiSchedulesPending$ = of(mockSchedules);
 
       initComponent();
 
@@ -195,7 +195,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       const schedulesFacade = TestBed.inject(SchedulesFacade);
 
       drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
-      schedulesFacade.aiSchedules$ = of(mockSchedules);
+      schedulesFacade.aiSchedulesPending$ = of(mockSchedules);
 
       initComponent();
 
@@ -212,7 +212,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       const schedulesFacade = TestBed.inject(SchedulesFacade);
 
       drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
-      schedulesFacade.aiSchedules$ = of(null);
+      schedulesFacade.aiSchedulesPending$ = of(null);
 
       initComponent();
 
@@ -233,7 +233,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       const schedulesFacade = TestBed.inject(SchedulesFacade);
 
       drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
-      schedulesFacade.aiSchedules$ = of(mockSchedules);
+      schedulesFacade.aiSchedulesPending$ = of(mockSchedules);
 
       initComponent();
 
@@ -255,7 +255,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       const schedulesFacade = TestBed.inject(SchedulesFacade);
 
       drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
-      schedulesFacade.aiSchedules$ = of(mockSchedules);
+      schedulesFacade.aiSchedulesPending$ = of(mockSchedules);
 
       initComponent();
 
@@ -279,7 +279,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
       const schedulesFacade = TestBed.inject(SchedulesFacade);
 
       drawingsFacade.currentActiveDrawings$ = drawingsSubject.asObservable();
-      schedulesFacade.aiSchedules$ = schedulesSubject.asObservable();
+      schedulesFacade.aiSchedulesPending$ = schedulesSubject.asObservable();
 
       initComponent();
       fixture.detectChanges();

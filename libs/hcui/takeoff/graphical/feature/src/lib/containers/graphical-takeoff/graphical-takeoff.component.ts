@@ -39,7 +39,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -90,7 +89,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private takeoffPanelFacade = inject(TakeoffPanelFacade);
   private toastService = inject(MepToastService);
   private takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
-  private featureFlagsApi = inject(FeatureFlagsApi);
   private drawingsApi = inject(DrawingsApi);
   public stateService = inject(StateService);
   private mepAuthenticationApi = inject(AuthenticateApi);
@@ -130,9 +128,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     map((autocountContextRequiresCanvas) => {
       return !autocountContextRequiresCanvas;
     })
-  );
-  isUpdateFaultToleranceEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
   readonly isSpinnerVisible = signal(false);
@@ -543,24 +538,12 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private saveAnnotationGroups(allData: AnnotationGroupPersistenceData) {
-    if (this.isUpdateFaultToleranceEnabled()) {
-      // Process all annotation groups (both linked and unlinked) in a single batch using AnnotationPersistencePreparationService
-      const updateTakeoffSagaRequest =
-        this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
-          allData,
-          this.estimatesApi.selectedEstimateId()
-        );
-
-      this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffSagaRequest);
-    }
-    // TODO[HON-30833]: remove when TruEst_DEV_FaultToleranceUpdate is removed.
-    else {
-      const { unlinkedPersistenceData, linkedPersistenceData } =
-        this.annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage(allData);
-
-      this.graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups(linkedPersistenceData);
-      this.annotationsApi.persistGroups(unlinkedPersistenceData);
-    }
+    const updateTakeoffSagaRequest =
+      this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
+        allData,
+        this.estimatesApi.selectedEstimateId()
+      );
+    this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffSagaRequest);
   }
 
   private deleteLinkedAnnotationGroup(estimateLineItemId: string, annotationGroupId: string) {
