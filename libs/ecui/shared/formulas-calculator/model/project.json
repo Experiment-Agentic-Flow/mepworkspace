@@ -14,13 +14,6 @@
           "libs/ecui/shared/formulas-calculator/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "libs/ecui/shared/formulas-calculator/model/jest.config.ts"
-      }
     }
   },
   "generators": {

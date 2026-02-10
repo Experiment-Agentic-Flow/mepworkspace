@@ -74,6 +74,7 @@
     "moment":                                          @@Analytics @@SysQue,
     "ng-busy":                                         @@Atom,
     "ngrx-signalr-core":                               @@Phoenix @@BlackPanthers @@Beethoven @@Quantum @@Willow @@EstimationMepGroup,
+    "ngrx/signals":                                    @@Atom,
     "ngrx-store-localstorage":                         @@CoreDependenciesGroup,
     "ngx-bootstrap":                                   @@Analytics @@Blaze,
     "ngx-color-picker":                                @@PinkPanther @@SysQue,

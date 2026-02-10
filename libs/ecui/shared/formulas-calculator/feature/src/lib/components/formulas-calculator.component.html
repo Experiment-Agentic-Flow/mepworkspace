@@ -6,13 +6,13 @@
       </div>
     </div>
     <div id="variableField" class="variables-container">
-      @for (item of variablesList; track item.id; let ix = $index) {
+      @for (item of variablesList; track item.id(); let ix = $index) {
         <div class="variable-item">
           <div class="row justify-content-between align-items-end mb-1">
             <div class="col-12">
-              @if (item.hasChoices) {
+              @if (item.hasChoices()) {
                 <auto-complete
-                  [id]="item.id"
+                  [id]="item.id()"
                   [searchProvider]="item.choicesSearchProvider"
                   [textInput]="item.textInputLogic"
                   [includeMagicLabel]="true"
@@ -21,7 +21,7 @@
                   placeHolder=""
                   width="100%"
                   menuWidth="100%"
-                  [title]="item.toolTip"
+                  [title]="item.toolTip()"
                   [isBubbleErrorToolTip]="true"
                   [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : ' '"
                   [rightTextTitle]="item.variable.unit"
@@ -34,12 +34,12 @@
               } @else {
                 <text-input
                   #variableInput
-                  [id]="item.id"
+                  [id]="item.id()"
                   [textInput]="item.textInputLogic"
                   [includeMagicLabel]="true"
                   [label]="item.variable.name"
                   [alwaysShowLabel]="true"
-                  [title]="item.toolTip"
+                  [title]="item.toolTip()"
                   [isBubbleErrorToolTip]="true"
                   [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : ' '"
                   [rightTextTitle]="item.variable.unit"
@@ -74,11 +74,11 @@
             id="calculationResultInputId"
             [textInput]="calculationResultLogic"
             [includeMagicLabel]="true"
-            [label]="calculationResultLabel"
+            [label]="calculationResultLabel()"
             [alwaysShowLabel]="true"
             [placeHolder]="resultPlaceholder()"
-            [rightPlaceholder]="resultUnit ? resultUnit : ' '"
-            [rightTextTitle]="resultUnit"
+            [rightPlaceholder]="resultUnit() ? resultUnit() : ' '"
+            [rightTextTitle]="resultUnit()"
             rightTextSize="12px"
             [isCssMedium]="true"
             [isReadOnly]="true"
