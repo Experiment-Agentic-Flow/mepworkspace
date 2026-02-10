@@ -28,12 +28,6 @@ export const environment: IEnvironment = {
   get myTrimbleURI() {
     return 'https://sit.my.trimblecloud.com';
   },
-  get myTrimbleProfileUrl() {
-    return 'https://stage.myprofile.trimblecloud.com';
-  },
-  get trimbleProfileApiUri() {
-    return 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0';
-  },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';
   },

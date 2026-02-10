@@ -29,8 +29,6 @@ export const environment: IEnvironment = {
     <Feature>{ coreFeature: 'FEA-MEP-ANYW-CORE-POOL', licenseType: LicenseType.EmsPooled },
   ],
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
-  myTrimbleProfileUrl: 'https://stage.myprofile.trimblecloud.com',
-  trimbleProfileApiUri: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0',
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   features: {
     subJobs: true,

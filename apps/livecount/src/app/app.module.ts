@@ -100,13 +100,6 @@ import { ENVIRONMENT_APPLICATION_ID, ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
-import {
-  ProfilePanelEffects,
-  PROFILE_PANEL_FEATURE_KEY,
-  reducer as profilePanelReducer,
-  PROFILE_API_URL,
-  MY_TRIMBLE_PROFILE_URL,
-} from 'profile-panel-data-access';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -190,7 +183,6 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
         },
       }
     ),
-    StoreModule.forFeature(PROFILE_PANEL_FEATURE_KEY, profilePanelReducer),
     SharedApplicationGuardDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     LivecountJobsFeatureModule,
@@ -233,7 +225,7 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
       windowTimeout: 15000,
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
-    EffectsModule.forRoot([LoginEffects, OrchestrationEffects, MepAuthenticateEffects, ProfilePanelEffects]),
+    EffectsModule.forRoot([LoginEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
@@ -291,14 +283,6 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
           LogRocket.track(eventName, properties);
         },
       }),
-    },
-    {
-      provide: PROFILE_API_URL,
-      useFactory: () => env.environment.trimbleProfileApiUri,
-    },
-    {
-      provide: MY_TRIMBLE_PROFILE_URL,
-      useFactory: () => env.environment.myTrimbleProfileUrl,
     },
     {
       provide: MepEmailConfig,

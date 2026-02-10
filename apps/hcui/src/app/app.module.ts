@@ -175,13 +175,6 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
-import {
-  ProfilePanelEffects,
-  PROFILE_PANEL_FEATURE_KEY,
-  reducer as profilePanelReducer,
-  PROFILE_API_URL,
-  MY_TRIMBLE_PROFILE_URL,
-} from 'profile-panel-data-access';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -277,14 +270,6 @@ const providers: EnvironmentProviders | Provider = [
         LogRocket.track(eventName, properties);
       },
     }),
-  },
-  {
-    provide: PROFILE_API_URL,
-    useFactory: () => env.environment.trimbleProfileApiUri,
-  },
-  {
-    provide: MY_TRIMBLE_PROFILE_URL,
-    useFactory: () => env.environment.myTrimbleProfileUrl,
   },
   { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
   { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
@@ -516,7 +501,6 @@ if (env.environment.type === 'dev') {
       },
     }),
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
-    StoreModule.forFeature(PROFILE_PANEL_FEATURE_KEY, profilePanelReducer),
     EffectsModule.forRoot([
       OrchestrationEffects,
       TakeoffWorkflowsOrchestrationEffects,
@@ -524,7 +508,6 @@ if (env.environment.type === 'dev') {
       MepAuthenticateEffects,
       ProjectsEffects,
       DrawingsEffects,
-      ProfilePanelEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
