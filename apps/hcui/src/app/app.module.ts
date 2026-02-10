@@ -273,6 +273,9 @@ const providers: EnvironmentProviders | Provider = [
           console.error(e);
         }
       },
+      track: (eventName: string, properties: Record<string, any>) => {
+        LogRocket.track(eventName, properties);
+      },
     }),
   },
   {

@@ -1,4 +1,4 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, ManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
@@ -61,7 +61,7 @@ describe('AddEndpointComponent', () => {
         { provide: AutoBranchingManager, useValue: autoBranchingManager },
         { provide: Logger, useValue: logger },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -154,6 +154,58 @@ describe('AddEndpointComponent', () => {
       expect(component.endPointForm.reset).toHaveBeenCalled();
       expect(component.endPointForm.markAsUntouched).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.setShowAddEndpointPopup).toHaveBeenCalledExactlyOnceWith(false);
+    });
+
+    it('should set pointText when it is missing', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [{ id: 'id1', endPoint: { name: 'Old Endpoint name' }, pointText: '' }],
+      } as AnnotationGroup;
+
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+
+      createComponent();
+
+      jest.spyOn(component.endPointForm, 'invalid', 'get').mockReturnValue(false);
+
+      const newEndpointName = 'New endpoint name';
+      component.endPointForm.setValue({ name: newEndpointName }, { emitEvent: false });
+
+      component.onSubmit();
+
+      const updateFn = (annotationsApi.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      updateFn(group);
+
+      const updatedAnnotation = group.annotations[0] as ManualCountTakeoffAnnotation;
+      expect(updatedAnnotation.endPoint).toEqual({ name: newEndpointName });
+      expect(updatedAnnotation.pointText).toBe(newEndpointName);
+    });
+
+    it('should not overwrite pointText when it is already set', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [{ id: 'id1', endPoint: { name: 'Old Endpoint name' }, pointText: 'Existing text' }],
+      } as AnnotationGroup;
+
+      jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsApi, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+
+      createComponent();
+
+      jest.spyOn(component.endPointForm, 'invalid', 'get').mockReturnValue(false);
+
+      const newEndpointName = 'New endpoint name';
+      component.endPointForm.setValue({ name: newEndpointName }, { emitEvent: false });
+
+      component.onSubmit();
+
+      const updateFn = (annotationsApi.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      updateFn(group);
+
+      const updatedAnnotation = group.annotations[0] as ManualCountTakeoffAnnotation;
+      expect(updatedAnnotation.endPoint).toEqual({ name: newEndpointName });
+      expect(updatedAnnotation.pointText).toBe('Existing text');
     });
 
     it('should not update if form is invalid', () => {

@@ -23,7 +23,7 @@ import { cloneDeep } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Constants from '../config/constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
 import Decoration from '../core/decoration';
@@ -168,10 +168,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
           thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
           allCounts: multiPageRunInfo.drawingCounts,
         };
-
-        const linkText = Decoration.drawLink({ position: 'left', multiDrawingLink: circle.multiDrawingLink });
-        this.decoration.attach(circle, linkText, true);
-        circle.showDecorations(true);
       }
     } else {
       const connections: ObjectConnection[] = [
@@ -195,6 +191,16 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.canvas.add(circle);
     this.canvas.add(this.lineInProgress);
+
+    // should attach link decoration to circle after the circle has been added to the canvas
+    // so that the decoration has set the canvas on the showDecorations call
+    if (continuedRun && circle.multiDrawingLink) {
+      const linkText = Decoration.drawLink({ position: 'left', multiDrawingLink: circle.multiDrawingLink });
+      this.decoration.attach(circle, linkText, true);
+      circle.showDecorations(true);
+
+      linkText.setCoords();
+    }
 
     // Call after adding circle so decorations get attached to the correct canvas
     const adder =
@@ -399,7 +405,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     if (continuedRun) {
       //update the first point with the continued run calculated length and count if this is a continued run
       firstCircle.multiDrawingLink.allCounts = drawingCounts;
-      firstCircle.supportHover = true;
     }
 
     if (args.continueRun) {
@@ -421,8 +426,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
         thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
         allCounts: drawingCounts,
       };
-
-      lastCircle.supportHover = true;
 
       const isNew = continuedRun ? multiPageRunInfo.isNew : !tool.addToGroupId;
 

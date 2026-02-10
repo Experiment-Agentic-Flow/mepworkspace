@@ -1,8 +1,9 @@
-import { SearchDistributorBranches } from '../../models/requests/search-distributor-branches.model';
-import { CompanySearchResults } from '../../models/responses/company-search-results.model';
-import { CompanySummary } from '../../models/responses/company-summary.model';
-import { DistributorSummary } from '../../models/responses/distributor-summary.model';
-import { SummaryCounters } from '../../models/responses/summary-counters.model';
+import { SearchDistributorBranches } from '../../models/admin-assist-service/requests/search-distributor-branches.model';
+import { CompanyDetail } from '../../models/admin-assist-service/responses/company-detail.model';
+import { CompanySearchResults } from '../../models/admin-assist-service/responses/company-search-results.model';
+import { CompanySummary } from '../../models/admin-assist-service/responses/company-summary.model';
+import { DistributorSummary } from '../../models/admin-assist-service/responses/distributor-summary.model';
+import { SummaryCounters } from '../../models/admin-assist-service/responses/summary-counters.model';
 import { AdminAssistState } from './admin-assist.reducer';
 import { adminAssistQuery } from './admin-assist.selector';
 
@@ -40,9 +41,22 @@ describe('AdminAssistSelectors', () => {
     textFilterReferences: [],
   } as SearchDistributorBranches;
 
+   let mockDetailCompany = {
+    companyId: '1',
+    companyBranchCode: '111',
+    companyName: 'test1',
+    tsoCompanyId: 1,
+    companyType: 'Type1',
+    cmsAccountCode: 'CMS123',
+    companyLogoUrl: 'http://logo.url',
+    companyWebsiteUrl: 'http://website.url',
+    users: []
+  } as CompanyDetail;
+
   beforeEach(() => {
     storeState = {
       adminAssist: <any>{
+        companyDetail: undefined,
         distributorSummary: undefined,
         companySearchResults: undefined,
         companySearchRequest: undefined
@@ -50,19 +64,19 @@ describe('AdminAssistSelectors', () => {
     };
   });
 
-  describe('getDistributorSummary()', () => {
-    it('should return the distributorSummary object from store', () => {
-      storeState.adminAssist.distributorSummary = mockDistributorSummary;
+  describe('getCompanyDetail()', () => {
+    it('should return the companyDetail object from store', () => {
+      storeState.adminAssist.companyDetail = mockDetailCompany;
 
-      const result = adminAssistQuery.getDistributorSummary(storeState);
-      expect(result).toEqual(mockDistributorSummary);
+      const result = adminAssistQuery.getCompanyDetail(storeState);
+      expect(result).toEqual(mockDetailCompany);
     });
 
     [undefined, null].forEach((value) => {
-      it(`should return ${value} if distributorSummary is ${value} in store`, () => {
-        storeState.adminAssist.distributorSummary = value;
+      it(`should return ${value} if getCompanyDetail is ${value} in store`, () => {
+        storeState.adminAssist.companyDetail = value;
 
-        const result = adminAssistQuery.getDistributorSummary(storeState);
+        const result = adminAssistQuery.getCompanyDetail(storeState);
         expect(result).toEqual(value);
       });
     });

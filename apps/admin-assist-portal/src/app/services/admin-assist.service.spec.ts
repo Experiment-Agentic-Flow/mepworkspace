@@ -3,16 +3,18 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { AdminAssistService } from './admin-assist.service';
 import { ADMIN_ASSIST_BASE_URI } from './token';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { UserProfile } from '../models/responses/user-profile.model';
-import { SearchDistributorBranches } from '../models/requests/search-distributor-branches.model';
-import { SortDirectionEnum } from '../models/enums/sort-direction.enum';
-import { DistributorSummary } from '../models/responses/distributor-summary.model';
-import { CompanySearchResults } from '../models/responses/company-search-results.model';
-import { CompanySummary } from '../models/responses/company-summary.model';
-import { SummaryCounters } from '../models/responses/summary-counters.model';
+import { UserProfile } from '../models/admin-assist-service/responses/user-profile.model';
+import { SearchDistributorBranches } from '../models/admin-assist-service/requests/search-distributor-branches.model';
+import { SortDirectionEnum } from '../models/admin-assist-service/enums/sort-direction.enum';
+import { DistributorSummary } from '../models/admin-assist-service/responses/distributor-summary.model';
+import { CompanySearchResults } from '../models/admin-assist-service/responses/company-search-results.model';
+import { CompanySummary } from '../models/admin-assist-service/responses/company-summary.model';
+import { SummaryCounters } from '../models/admin-assist-service/responses/summary-counters.model';
+import { CompanyDetail } from '../models/admin-assist-service/responses/company-detail.model';
 
 describe('AdminAssistService', () => {
   let mockUserProfile: UserProfile;
+  let mockDetailCompany: CompanyDetail;
   let mockDistributorSummary: DistributorSummary;
   let mockCompanySearchResults: CompanySearchResults<CompanySummary>;
 
@@ -34,17 +36,29 @@ describe('AdminAssistService', () => {
         ] as Array<SummaryCounters>,
       } as DistributorSummary;
       
-      mockCompanySearchResults = {
-        itemCount: 2,
-        pageNumber: 1,
-        pageSize: 10,
-        totalItems: 2,
-        totalPages: 1,
-        items: [
-          { companyId: '1', companyBranchCode: '111', companyName: 'test1', tsoCompanyId: 1 } as CompanySummary,
-          { companyId: '2', companyBranchCode: '222', companyName: 'test2', tsoCompanyId: 2 } as CompanySummary
-        ] as CompanySummary[]
-      } as CompanySearchResults<CompanySummary>;
+    mockCompanySearchResults = {
+      itemCount: 2,
+      pageNumber: 1,
+      pageSize: 10,
+      totalItems: 2,
+      totalPages: 1,
+      items: [
+        { companyId: '1', companyBranchCode: '111', companyName: 'test1', tsoCompanyId: 1 } as CompanySummary,
+        { companyId: '2', companyBranchCode: '222', companyName: 'test2', tsoCompanyId: 2 } as CompanySummary
+      ] as CompanySummary[]
+    } as CompanySearchResults<CompanySummary>;
+
+    mockDetailCompany = {
+      companyId: '1',
+      companyBranchCode: '111',
+      companyName: 'test1',
+      tsoCompanyId: 1,
+      companyType: 'Type1',
+      cmsAccountCode: 'CMS123',
+      companyLogoUrl: 'http://logo.url',
+      companyWebsiteUrl: 'http://website.url',
+      users: []
+    } as CompanyDetail;
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -91,6 +105,22 @@ describe('AdminAssistService', () => {
     expect(results[0]).toEqual(mockDistributorSummary);
     expect(request.request.method).toEqual('GET');
     expect(request.request.url).toEqual(`${adminAssistURI}/Distributors/Summary`);
+  });
+
+  it('should get information about company', () => {
+    const adminAssistURI = TestBed.inject(ADMIN_ASSIST_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(AdminAssistService);
+    const results = [];
+
+    subject.getCompanyDetail('1').subscribe((result) => results.push(result));
+
+    const request = httpTestingController.expectOne(`${adminAssistURI}/Companies/1`);
+    request.flush(mockDetailCompany);
+
+    expect(results[0]).toEqual(mockDetailCompany);
+    expect(request.request.method).toEqual('GET');
+    expect(request.request.url).toEqual(`${adminAssistURI}/Companies/1`);
   });
 
   it('should get the CompanySearchResults base on the search request', () => {

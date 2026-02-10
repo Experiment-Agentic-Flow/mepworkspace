@@ -1,6 +1,6 @@
-<div class="mep-grid mep-grid-list" *transloco="let t; read: 'branchSearch'">
+<div class="mep-grid mep-grid-list" *transloco="let t; read: 'branchSearch.grid'">
   <div class="toolbar-container">
-    <span class="title">{{ t('gridTitle') }}</span>
+    <span class="title">{{ t('title') }}</span>
 
     <modus-wc-tooltip [content]="t('columnChooserTooltip')" position="left">
         <img class="toolbar-icon" (click)="openColumnChooser()" [src]="'assets/icons/column-chooser-icon.svg'">
@@ -21,15 +21,22 @@
         variant="bars">
       </modus-wc-loader>
     </div>
+
+    <div class="no-data-container" *ngIf="!isLoading && gridOptions.dataSource.length === 0">
+      <div class="display-column">
+        <span class="message-title">{{ t('noResults') }}</span>
+        <span class="message-subtitle">{{ t('searchParameters') }}</span>
+      </div>
+    </div>
   </div>
 </div>
 
 <mep-grid-pagination 
-  *ngIf="totalItems > 0"
   [totalItems]="totalItems" 
   [totalPages]="totalPages" 
-  (pageChangeEvent)="onPageChange($event)" 
-  (pageSizeChangeEvent)="onPageSizeChange($event)">
+  [currentPage]="currentPage"
+  [currentPageSize]="currentPageSize"
+  (paginationChangeEvent)="onPaginationChangeEvent($event)" >
 </mep-grid-pagination>
 
 <!-- Column Chooser -->

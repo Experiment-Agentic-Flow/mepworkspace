@@ -4,7 +4,6 @@ import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   DecorationSpecialTypes,
-  FabricLengthTakeoffAnnotation,
   FabricLinkedViewAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -13,7 +12,7 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 import { CursorEventsProcessor } from './cursor-events.processor';
@@ -157,30 +156,30 @@ describe('CursorEventsProcessor', () => {
     });
     it('should display canvas tooltip if mouse is over multi-drawing link and run is not in progress', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
-      const target: FabricLengthTakeoffAnnotation = {
-        groupType: AnnotationGroupType.lengthTakeoff,
+      const target = {
+        groupType: 'group-type' as AnnotationGroupType,
         selectable: true,
         supportHover: true,
         multiDrawingLink: {
+          allCounts: [],
           linkDrawingName: 'linkDrawingName',
           linkGroupId: 'linkGroupId',
           linkPointId: 'linkPointId',
           linkRevisionId: 'linkRevisionId',
           thisDrawingName: 'thisDrawingName',
           thisRevisionId: 'thisRevisionId',
-          allCounts: [],
         },
-      } as FabricLengthTakeoffAnnotation;
+      };
       const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY);
 
       subject.onMouseOver(mouseEvent, target);
 
       expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).toHaveBeenCalledWith({
-        display: true,
-        groupType: target.groupType,
         coords,
+        display: true,
+        groupType: 'group-type',
         linkedView: undefined,
-        multiDrawingLink: 'multiDrawingLink' in target ? target.multiDrawingLink : undefined,
+        multiDrawingLink: target.multiDrawingLink,
       });
     });
 

@@ -48,6 +48,15 @@ Validate that Technical Context contains all required information and real (non-
 3. **Escalate**: Indicate that backend API documentation must be obtained before the Specs can be generated
 4. **Exit**: Return control to user with specific remediation steps
 
+**Optional User Decision Path (When orchestrator supports interaction)**:
+
+- **Pause** and ask the user whether to continue without verified backend contracts.
+- If the user **continues**, mark validation as **skipped** with explicit warnings and capture:
+  - attempted Swagger URLs
+  - failure reason (e.g., auth, DNS, 404, SSL)
+  - timestamp and owner
+- If the user **stops**, end the workflow with the remediation steps above.
+
 **On Validation Success**: Proceed to handoff to the Specs Writer
 
 ## Validation Failure Report Template

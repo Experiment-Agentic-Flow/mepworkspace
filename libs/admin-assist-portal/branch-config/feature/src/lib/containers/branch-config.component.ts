@@ -1,4 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
+import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
+import { ActivatedRoute } from '@angular/router';
+import { StateService } from '../application-services/state.service';
+import { filter, map, skip, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
+import { CompanyDetail, DistributorErpRegistration, DistributorProfile, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
 
 @Component({
   selector: 'mep-branch-config',
@@ -6,10 +13,121 @@ import { Component, OnInit } from '@angular/core';
   styleUrl: './branch-config.component.scss',
   standalone: false,
 })
-export class BranchConfigComponent implements OnInit {
-  constructor() {}
+export class BranchConfigComponent implements OnInit, OnDestroy {
+  private unsubscribe$ = new Subject<void>();
+
+  breadcrumbItems = [];
+  isCheckboxDisabled = true;
+  isLoading: boolean = false;
+  companyDetail: CompanyDetail = null;
+  distributorErpRegistration: DistributorErpRegistration = null;
+  readonly translationBaseSelector = 'branchConfig';
+
+  constructor(
+    private stateService: StateService,
+    private activatedRoute: ActivatedRoute,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit() {
-   
+    this.isLoading = true;
+    this.setupBreadcrumbs();
+
+    this.activatedRoute.params.pipe(takeUntil(this.unsubscribe$),
+      tap(() => this.stateService.showSpinner()),
+      switchMap((params) => {
+        this.stateService.getCompanyDetail(params['id']);
+        
+        return this.stateService.companyDetail$.pipe(filter(data => !!data));
+      }),
+      switchMap((companyDetail) => {
+        this.calculatePricingSource(companyDetail);
+        this.stateService.getDistributorErpRegistration(companyDetail.companyId);
+
+        return this.stateService.distributorErpRegistration$.pipe(skip(1), filter(data => !!data));
+      })).subscribe((distributorErpRegistration) => {
+        this.distributorErpRegistration = distributorErpRegistration;
+        this.isLoading = false;
+        this.stateService.hideSpinner();
+    });
+
+    this.stateService.isLoadCompanyDetailFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.handleFailureState('Failed to return company data');
+    });
+
+    this.stateService.isLoadDistributorErpRegistrationFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.handleFailureState('Failed to return ERP Registration data');
+    });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
+
+  private calculatePricingSource(companyDetail: CompanyDetail) {
+    this.companyDetail = companyDetail;
+
+    let pricingSource: string | undefined;
+    let effectiveDirectConnectFields: DistributorProfile | undefined;
+
+    const directConnectEnabled = companyDetail.distributorProfile?.directConnectEnabled;
+    const directConnectUseParentProfile = companyDetail.distributorProfile?.directConnectUseParentProfile;
+
+    switch(true) {
+      case directConnectEnabled === false:
+        effectiveDirectConnectFields = undefined;
+        break;
+
+      case directConnectEnabled === true && directConnectUseParentProfile === false:
+        effectiveDirectConnectFields = companyDetail.distributorProfile;
+        break;
+
+      case directConnectEnabled === true && directConnectUseParentProfile === true:
+        effectiveDirectConnectFields = companyDetail.associatedCompanies.find((assocCompany) => assocCompany.tsoParentCompanyId === companyDetail.tsoParentCompanyId)?.distributorProfile ?? undefined
+        break;
+    }
+
+    switch (true) {
+      case directConnectEnabled === false: 
+        pricingSource = 'Price File';
+        break;
+
+      case directConnectEnabled === true && effectiveDirectConnectFields === undefined: 
+        pricingSource = undefined;
+        break;
+
+      case directConnectEnabled === true && effectiveDirectConnectFields?.directConnectUseBoomi === false:
+        pricingSource = 'Direct Connect Legacy';
+        break;;
+
+      case directConnectEnabled === true && effectiveDirectConnectFields?.directConnectUseBoomi === true:
+        pricingSource = 'Direct Connect Boomi';
+        break;
+    }
+
+    this.companyDetail = { ...this.companyDetail, pricingSource, effectiveDirectConnectFields };
+  }
+  
+  private setupBreadcrumbs() {
+    this.breadcrumbItems = [
+      {
+        label: this.translocoService.translate(`${this.translationBaseSelector}.branchSearch`),
+        url: AdminAssistPortalRoutes.BranchSearch,
+      },
+      {
+        label: this.translocoService.translate(`${this.translationBaseSelector}.distributorBranchConfig`),
+        url: undefined,
+      }
+    ];
+  }
+
+  private handleFailureState(toastMessage: string) {
+    const companyBaseDetail = JSON.parse(localStorage.getItem(AdminAssistPortalConstants.COMPANY_BASE_DETAIL_KEY));
+    this.companyDetail = companyBaseDetail;
+      
+    this.isLoading = false;
+    this.stateService.hideSpinner();
+    this.stateService.showToastMessage(new ToastMessageConfig(toastMessage, 'error'));
   }
 }

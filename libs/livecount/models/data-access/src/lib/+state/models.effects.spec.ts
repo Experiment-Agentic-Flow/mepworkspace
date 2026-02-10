@@ -1,27 +1,28 @@
 import { TestBed } from '@angular/core/testing';
-import { AddModelDetails, Model3D, PropertyType, Template } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, Template } from '@hcworkspace/livecount/models/model';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { CustomerApi, LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
-import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { ModelsService } from '../services/models.service';
 import * as ModelsActions from './models.actions';
-import { mapSettingsGroupToTemplate, mapTemplateToSettingsGroup, ModelsEffects } from './models.effects';
+import { mapSettingsGroupToTemplate, mapTemplateToSettingsGroup, ModelsEffects, ngrxSignalr } from './models.effects';
 import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@jsverse/transloco';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
+import { signal } from '@angular/core';
+import { DeleteModelsStatus } from '../models/delete-models-status.model';
 
 describe(ModelsEffects.name, () => {
-  let actions: Observable<any>;
-  let effects: ModelsEffects;
+  let actions$: ReplaySubject<any>;
   let service: ModelsService;
   let applicationSettingsGroupService: ApplicationSettingsGroupService;
   let licenseApi: LicenseApi;
@@ -55,11 +56,12 @@ describe(ModelsEffects.name, () => {
     groupingDefinition: ['Class,Tekla Common'],
     activeProperties: [],
   };
-  let translocoService: jest.Mocked<Partial<TranslocoService>>;
   const applicationId = 'test-application-id';
   const customerId = 'customerId';
   const licenseApi$ = new BehaviorSubject(customerId);
+
   beforeEach(() => {
+    actions$ = new ReplaySubject<any>(1);
     service = MockService(ModelsService);
     applicationSettingsGroupService = MockService(ApplicationSettingsGroupService);
     licenseApi = MockService(LicenseApi, {
@@ -68,18 +70,31 @@ describe(ModelsEffects.name, () => {
       },
     });
 
+    const estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal('estimateId'),
+    });
+    const authenticateApi = MockService(AuthenticateApi, {
+      userId: signal('userId'),
+    });
+    const customerApi = MockService(CustomerApi, {
+      selectedCustomerId: signal('customerId'),
+    });
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         ModelsEffects,
-        provideMockActions(() => actions),
+        provideMockActions(() => actions$),
         { provide: ModelsService, useFactory: () => service },
         { provide: ApplicationSettingsGroupService, useFactory: () => applicationSettingsGroupService },
         { provide: LicenseApi, useValue: licenseApi },
         { provide: ENVIRONMENT_APPLICATION_ID, useValue: applicationId },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: AuthenticateApi, useFactory: () => authenticateApi },
+        { provide: CustomerApi, useFactory: () => customerApi },
+        { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'model3dQuantityTakeoffBaseURI' },
       ],
     });
-    effects = TestBed.inject(ModelsEffects);
   });
 
   describe('loadModels$', () => {
@@ -105,23 +120,31 @@ describe(ModelsEffects.name, () => {
       ];
       const serviceSpy = jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
       const includeFileDownloadURL = true;
-      actions = hot('-a-|', { a: ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL  }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.modelsLoaded({ models: modelList }),
+      actions$.next(
+        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL })
+      );
+      const expected = ModelsActions.modelsLoaded({ models: modelList });
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.loadModels$.subscribe((result) => {
+        emits.push(result);
       });
-      expect(effects.loadModels$).toBeObservable(expected);
+
+      expect(emits[0]).toEqual(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit an error action when there has been error retrieving models', () => {
       const includeFileDownloadURL = true;
-      actions = hot('a', { a: ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL }) });
+      actions$.next(
+        ModelsActions.loadModels({ estimateId: 'estimateId', includeFileDownloadURL: includeFileDownloadURL })
+      );
 
       const serviceStub = TestBed.inject(ModelsService);
       jest.spyOn(serviceStub, 'loadModels').mockReturnValue(throwError('test-error'));
 
-      const subject: ModelsEffects = TestBed.inject(ModelsEffects);
-
+      const subject = TestBed.inject(ModelsEffects);
       subject.loadModels$.subscribe((result) => expect(result.type).toEqual(ModelsActions.modelsLoadError.type));
     });
   });
@@ -134,76 +157,45 @@ describe(ModelsEffects.name, () => {
         fileDownloadUrl: 'https://example.com/model-download',
       };
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
-      actions = hot('-a-|', { a: ModelsActions.addModel({ model: addModel }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.addModelSuccess({ isSuccess: true, model: addModelResponse }),
+      actions$.next(ModelsActions.addModel({ model: addModel }));
+      const expected = ModelsActions.addModelSuccess({ isSuccess: true, model: addModelResponse });
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.add3DModelAndTakeoffItems$.subscribe((result) => {
+        emits.push(result);
       });
-      expect(effects.add3DModelAndTakeoffItems$).toBeObservable(expected);
+
+      expect(emits[0]).toEqual(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch addModelSuccess with isSuccess=false when response is null', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(null));
-      actions = hot('-a-|', { a: ModelsActions.addModel({ model: addModel }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.addModelSuccess({ isSuccess: false, model: null }),
+      actions$.next(ModelsActions.addModel({ model: addModel }));
+      const expected = ModelsActions.addModelSuccess({ isSuccess: false, model: null });
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.add3DModelAndTakeoffItems$.subscribe((result) => {
+        emits.push(result);
       });
-      expect(effects.add3DModelAndTakeoffItems$).toBeObservable(expected);
+
+      expect(emits[0]).toEqual(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit an error action when there has been error adding model', () => {
-      actions = hot('a', { a: ModelsActions.addModel({ model: addModel }) });
+      actions$.next(ModelsActions.addModel({ model: addModel }));
 
       const serviceStub = TestBed.inject(ModelsService);
       jest.spyOn(serviceStub, 'addModel').mockReturnValue(throwError('test-error'));
 
-      const subject: ModelsEffects = TestBed.inject(ModelsEffects);
+      const effects = TestBed.inject(ModelsEffects);
 
-      subject.add3DModelAndTakeoffItems$.subscribe((result) =>
+      effects.add3DModelAndTakeoffItems$.subscribe((result) =>
         expect(result.type).toEqual(ModelsActions.addModelError.type)
       );
-    });
-  });
-
-  describe('deleteModel$', () => {
-    const modelIds = ['id1', 'id2', 'id3'];
-    it('should dispatch deleteModelSuccess', () => {
-      const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(of(true));
-
-      actions = hot('-a-|', { a: ModelsActions.deleteModels({ modelIds }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.deleteModelsSuccess({ modelIds }),
-      });
-
-      expect(effects.deleteModels$).toBeObservable(expected);
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-     it('should dispatch deleteModelsFailure when delete operation fails', () => {
-      const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(of(false));
-
-      actions = hot('-a-|', { a: ModelsActions.deleteModels({ modelIds }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.deleteModelsFailure({ error: 'Delete operation failed' }),
-      });
-
-      expect(effects.deleteModels$).toBeObservable(expected);
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should emit an error action when there has been error deleting model', () => {
-      actions = hot('a', { a: ModelsActions.deleteModels({ modelIds }) });
-
-      const serviceStub = TestBed.inject(ModelsService);
-      jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(throwError('test-error'));
-
-      const subject: ModelsEffects = TestBed.inject(ModelsEffects);
-
-      subject.deleteModels$.subscribe((result) => expect(result.type).toEqual(ModelsActions.deleteModelsFailure.type));
     });
   });
 
@@ -214,12 +206,15 @@ describe(ModelsEffects.name, () => {
         .spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup')
         .mockReturnValue(of(response));
 
-      actions = hot('-a-|', { a: ModelsActions.saveTemplate({ template }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) }),
-      });
+      actions$.next(ModelsActions.saveTemplate({ template }));
+      const expected = ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) });
 
-      expect(effects.saveTemplate$).toBeObservable(expected);
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.saveTemplate$.subscribe((result) => {
+        emits.push(result);
+      });
+      expect(emits[0]).toEqual(expected);
       expect(saveSpy).toHaveBeenCalledWith(
         `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
         mapTemplateToSettingsGroup(template)
@@ -232,12 +227,15 @@ describe(ModelsEffects.name, () => {
         .spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup')
         .mockReturnValueOnce(throwError(() => {}));
 
-      actions = hot('-a-|', { a: ModelsActions.saveTemplate({ template }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.saveTemplateFailure({ template }),
-      });
+      actions$.next(ModelsActions.saveTemplate({ template }));
+      const expected = ModelsActions.saveTemplateFailure({ template });
 
-      expect(effects.saveTemplate$).toBeObservable(expected);
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.saveTemplate$.subscribe((result) => {
+        emits.push(result);
+      });
+      expect(emits[0]).toEqual(expected);
       expect(saveSpy).toHaveBeenCalledWith(
         `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
         mapTemplateToSettingsGroup(template)
@@ -254,13 +252,157 @@ describe(ModelsEffects.name, () => {
       const getAllSpy = jest
         .spyOn(applicationSettingsGroupService, 'getAllApplicationSettingsGroups')
         .mockReturnValue(of(response));
-      actions = hot('-a-|', { a: ModelsActions.getAllTemplates() });
-      const expected = hot('-a-|', {
-        a: ModelsActions.getAllTemplatesSuccess({ templates: [template] }),
+      actions$.next(ModelsActions.getAllTemplates());
+      const expected = ModelsActions.getAllTemplatesSuccess({ templates: [template] });
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.getAllTemplates$.subscribe((result) => {
+        emits.push(result);
+      });
+      expect(emits[0]).toEqual(expected);
+      expect(getAllSpy).toHaveBeenCalledWith(groupKey);
+    });
+  });
+
+  describe('deleteModels$', () => {
+    it('should emit NO_ACTION when deleteModels is called', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const modelIds = ['model1', 'model2'];
+      jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(of(undefined));
+
+      const effects = TestBed.inject(ModelsEffects);
+      const emits = [];
+      effects.deleteModels$.subscribe((result) => {
+        emits.push(result);
       });
 
-      expect(effects.getAllTemplates$).toBeObservable(expected);
-      expect(getAllSpy).toHaveBeenCalledWith(groupKey);
+      actions$.next(ModelsActions.deleteModels({ modelIds }));
+
+      expect(emits[0]).toEqual({ type: 'NO_ACTION' });
+    });
+
+     it('should emit deleteModelsFailure when deleteModels fails', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const modelIds = ['model1', 'model2'];
+      jest.spyOn(serviceStub, 'deleteModels').mockReturnValue(throwError('delete-error'));
+
+      const effects = TestBed.inject(ModelsEffects);
+      const emits = [];
+      effects.deleteModels$.subscribe((result) => {
+        emits.push(result);
+      });
+
+      actions$.next(ModelsActions.deleteModels({ modelIds }));
+
+      expect(emits[0]).toEqual(ModelsActions.deleteModelsFailure({ error: 'delete-error' }));
+    });
+  });
+
+  describe('createDeleteModelsConnection$', () => {
+    it('should dispatch createSignalRHub action when createDeleteModelsSignalRConnection action is dispatched', () => {
+      // Arrange
+      const expectedGroupId = 'customerId_userId_estimateId_DELETE_MODELS';
+      const expectedHubUrl = `model3dQuantityTakeoffBaseURI/deletemodelshub?groupId=${expectedGroupId}`;
+      const effects = TestBed.inject(ModelsEffects);
+
+      // Act
+      actions$.next(ModelsActions.createDeleteModelsSignalRConnection());
+
+      // Assert
+      effects.createDeleteModelsConnection$.subscribe((result) => {
+        expect(result.type).toContain('createSignalRHub');
+        expect(result.hubUrl).toBe(expectedHubUrl);
+        expect(result.hubName).toBe('DeleteModelsHub');
+        expect(result.automaticReconnect).toBe(true);
+      });
+    });
+  });
+
+  describe('listenToDeleteModelsEvents$', () => {
+    it('should emit deleteModelsSuccess action when DeleteModelsSuccess event is received', () => {
+      // Arrange
+      const modelIds = ['model1', 'model2'];
+      const hub = {
+        hubName: 'DeleteModelsHub',
+        url: 'test-url',
+      };
+      const signalRHub: any = {
+        on: jest.fn(),
+      };
+      signalRHub.on.mockImplementation((eventName) => {
+        if (eventName === DeleteModelsStatus.DeleteModelsSuccess) {
+          return of(modelIds);
+        }
+        return EMPTY;
+      });
+      const switchMapHubToActionSpyOn = jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
+      const effects = TestBed.inject(ModelsEffects);
+      const emits: any[] = [];
+
+      // Act
+      effects.listenToDeleteModelsEvents$.subscribe();
+      actions$.next(ngrxSignalr.signalrHubUnstarted(hub));
+      switchMapHubToActionSpyOn.mock.calls[0]
+        [0]({ hub: signalRHub } as any)
+        .subscribe((response) => emits.push(response));
+
+      // Assert
+      expect(emits[0]).toEqual(ModelsActions.deleteModelsSuccess({ modelIds }));
+    });
+
+    it('should emit deleteModelsFailure action when DeleteModelsFailure event is received', () => {
+      // Arrange
+      const error = 'Failed to delete models';
+      const hub = {
+        hubName: 'DeleteModelsHub',
+        url: 'test-url',
+      };
+      const signalRHub: any = {
+        on: jest.fn(),
+      };
+      signalRHub.on.mockImplementation((eventName) => {
+        if (eventName === DeleteModelsStatus.DeleteModelsFailure) {
+          return of(error);
+        }
+        return EMPTY;
+      });
+      const switchMapHubToActionSpyOn = jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
+      const effects = TestBed.inject(ModelsEffects);
+      const emits: any[] = [];
+
+      // Act
+      effects.listenToDeleteModelsEvents$.subscribe();
+      actions$.next(ngrxSignalr.signalrHubUnstarted(hub));
+      switchMapHubToActionSpyOn.mock.calls[0]
+        [0]({ hub: signalRHub } as any)
+        .subscribe((response) => emits.push(response));
+
+      // Assert
+      expect(emits[0]).toEqual(ModelsActions.deleteModelsFailure({ error }));
+    });
+  });
+
+  describe('disconnectDeleteModels$', () => {
+    it('should dispatch stopSignalRHub action when disconnectDeleteModelsSignalR is dispatched', () => {
+      // Arrange
+      const expectedGroupId = 'customerId_userId_estimateId_DELETE_MODELS';
+      const expectedHub = {
+        url: `model3dQuantityTakeoffBaseURI/deletemodelshub?groupId=${expectedGroupId}`,
+        hubName: 'DeleteModelsHub',
+      };
+      const expected = ngrxSignalr.stopSignalRHub(expectedHub);
+      const effects = TestBed.inject(ModelsEffects);
+      const emits: any[] = [];
+
+      // Act
+      effects.disconnectDeleteModels$.subscribe((result) => {
+        emits.push(result);
+      });
+      actions$.next(ModelsActions.disconnectDeleteModelsSignalR());
+
+      // Assert
+      expect(emits[0]).toEqual(expected);
     });
   });
 
@@ -268,32 +410,36 @@ describe(ModelsEffects.name, () => {
     it('should dispatch updateModelSuccess when updateModel endPoint returns true ', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const serviceSpy = jest.spyOn(serviceStub, 'updateModels').mockReturnValue(of(true));
-      actions = hot('-a-|', {
-        a: ModelsActions.updateModels({
+      actions$.next(
+        ModelsActions.updateModels({
           update3DModelsRequest: [{ id: '1', fieldName: 'name', updatedValue: 'updatedName' }],
-        }),
+        })
+      );
+      const expected = ModelsActions.updateModelsSuccess({
+        update3DModelsRequest: [{ id: '1', fieldName: 'name', updatedValue: 'updatedName' }],
       });
-      const expected = hot('-a-|', {
-        a: ModelsActions.updateModelsSuccess({
-          update3DModelsRequest: [{ id: '1', fieldName: 'name', updatedValue: 'updatedName' }],
-        }),
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.updateModels$.subscribe((result) => {
+        emits.push(result);
       });
-      expect(effects.updateModels$).toBeObservable(expected);
+      expect(emits[0]).toEqual(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit an error action when there has been error updating model', () => {
-      actions = hot('a', {
-        a: ModelsActions.updateModels({
+      actions$.next(
+        ModelsActions.updateModels({
           update3DModelsRequest: [{ id: '1', fieldName: 'name', updatedValue: 'updatedName' }],
-        }),
-      });
+        })
+      );
       const serviceStub = TestBed.inject(ModelsService);
       jest.spyOn(serviceStub, 'updateModels').mockReturnValue(throwError('test-error'));
 
-      const subject: ModelsEffects = TestBed.inject(ModelsEffects);
+      const effects = TestBed.inject(ModelsEffects);
 
-      subject.updateModels$.subscribe((result) => {
+      effects.updateModels$.subscribe((result) => {
         expect(result.type).toEqual(ModelsActions.updateModelsError.type);
       });
     });
@@ -306,12 +452,16 @@ describe(ModelsEffects.name, () => {
         .spyOn(applicationSettingsGroupService, 'deleteApplicationSettingById')
         .mockReturnValue(of(true));
 
-      actions = hot('-a-|', { a: ModelsActions.deleteTemplate({ template }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.deleteTemplateSuccess({ template }),
+      actions$.next(ModelsActions.deleteTemplate({ template }));
+      const expected = ModelsActions.deleteTemplateSuccess({ template });
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.deleteTemplate$.subscribe((result) => {
+        emits.push(result);
       });
 
-      expect(effects.deleteTemplate$).toBeObservable(expected);
+      expect(emits[0]).toEqual(expected);
       expect(deleteSpy).toHaveBeenCalledWith(
         `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
         template.id
@@ -324,12 +474,15 @@ describe(ModelsEffects.name, () => {
         .spyOn(applicationSettingsGroupService, 'deleteApplicationSettingById')
         .mockReturnValueOnce(throwError(() => {}));
 
-      actions = hot('-a-|', { a: ModelsActions.deleteTemplate({ template }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.deleteTemplateFailure({ template }),
-      });
+      actions$.next(ModelsActions.deleteTemplate({ template }));
+      const expected = ModelsActions.deleteTemplateFailure({ template });
 
-      expect(effects.deleteTemplate$).toBeObservable(expected);
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.deleteTemplate$.subscribe((result) => {
+        emits.push(result);
+      });
+      expect(emits[0]).toEqual(expected);
       expect(deleteSpy).toHaveBeenCalledWith(
         `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
         template.id
@@ -342,12 +495,15 @@ describe(ModelsEffects.name, () => {
         .spyOn(applicationSettingsGroupService, 'deleteApplicationSettingById')
         .mockReturnValue(of(false));
 
-      actions = hot('-a-|', { a: ModelsActions.deleteTemplate({ template }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.deleteTemplateFailure({ template }),
-      });
+      actions$.next(ModelsActions.deleteTemplate({ template }));
+      const expected = ModelsActions.deleteTemplateFailure({ template });
 
-      expect(effects.deleteTemplate$).toBeObservable(expected);
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.deleteTemplate$.subscribe((result) => {
+        emits.push(result);
+      });
+      expect(emits[0]).toEqual(expected);
       expect(deleteSpy).toHaveBeenCalledWith(
         `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
         template.id
@@ -362,14 +518,17 @@ describe(ModelsEffects.name, () => {
         .spyOn(applicationSettingsGroupService, 'updateApplicationSettingById')
         .mockReturnValue(of(response));
 
-      actions = hot('-a-|', { a: ModelsActions.updateTemplate({ template }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.updateTemplateSuccess({
-          template: mapSettingsGroupToTemplate(response),
-        }),
+      actions$.next(ModelsActions.updateTemplate({ template }));
+      const expected = ModelsActions.updateTemplateSuccess({
+        template: mapSettingsGroupToTemplate(response),
       });
 
-      expect(effects.updateTemplate$).toBeObservable(expected);
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.updateTemplate$.subscribe((result) => {
+        emits.push(result);
+      });
+      expect(emits[0]).toEqual(expected);
       expect(updateSpy).toHaveBeenCalledWith(
         `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
         template.id,
@@ -389,12 +548,15 @@ describe(ModelsEffects.name, () => {
         .spyOn(applicationSettingsGroupService, 'updateApplicationSettingById')
         .mockReturnValueOnce(throwError(() => new Error('API Error')));
 
-      actions = hot('-a-|', { a: ModelsActions.updateTemplate({ template }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.updateTemplateFailure({ template }),
-      });
+      actions$.next(ModelsActions.updateTemplate({ template }));
+      const expected = ModelsActions.updateTemplateFailure({ template });
 
-      expect(effects.updateTemplate$).toBeObservable(expected);
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.updateTemplate$.subscribe((result) => {
+        emits.push(result);
+      });
+      expect(emits[0]).toEqual(expected);
       expect(updateSpy).toHaveBeenCalledWith(
         `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
         template.id,
