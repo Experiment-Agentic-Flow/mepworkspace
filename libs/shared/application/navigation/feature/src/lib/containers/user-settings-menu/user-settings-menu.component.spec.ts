@@ -348,7 +348,7 @@ describe('UserSettingsMenuComponent', () => {
       it('should not trigger isProfilePanelOpen when togglePopover is called and panel is already open', () => {
         initComponent();
         component.isProfilePanelOpen.set(true);
-        const openProfilePanelSpy = jest.spyOn(component, 'openProfilePanel');
+        const openProfilePanelSpy = jest.spyOn(component.isProfilePanelOpen, 'set');
 
         component.togglePopover();
 
