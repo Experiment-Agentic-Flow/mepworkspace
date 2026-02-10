@@ -30,26 +30,69 @@
           <div class="flex-column">
             <span class="section-title">{{ t('details') }}</span>
 
-            <div class="info-container">
-              <span class="info-title">{{ t('erpSystem') }}</span>
-              <span class="info-value">{{ distributorErpRegistration?.pricingConfiguration.erpSystem | noData }}</span>
-            </div>
-
-            <div class="space-between-container">
+            <div class="flex-column" *ngIf="devMode">
               <div class="info-container">
-                <span class="info-title">{{ t('companyCode') }}</span>
-                <span class="info-value">{{ distributorErpRegistration?.companyCode | noData }}</span>
+                <span class="info-title">{{ t('devMode.distributorId') }}</span>
+                <span class="info-value">{{ distributorErpRegistration?.distributorId | noData }}</span>
               </div>
 
               <div class="info-container">
-                <span class="info-title">{{ t('defaultPartNumber') }}</span>
-                <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.defaultItemCode | noData }}</span>
+                <span class="info-title">{{ t('devMode.distributorUrl') }}</span>
+                <span class="info-value">{{ distributorErpRegistration?.pricingConfiguration.distributorUrl | noData }}</span>
+              </div>
+
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span class="info-title">{{ t('devMode.pricingErpCode') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.pricingConfiguration.pricingErpCode | noData }}</span>
+                </div>
+
+                <div class="info-container">
+                  <span class="info-title">{{ t('devMode.companyCode') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.companyCode | noData }}</span>
+                </div>
+              </div>
+
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span class="info-title">{{ t('devMode.procurementErpCode') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.procurementErpCode | noData }}</span>
+                </div>
+
+                <div class="info-container">
+                  <span class="info-title">{{ t('devMode.defaultItemCode') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.defaultItemCode | noData }}</span>
+                </div>
+              </div>
+
+              <div class="info-container">
+                <span class="info-title">{{ t('devMode.allowedContractorIds') }}</span>
+                <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.allowedContractorIds | commaSeparator }}</span>
               </div>
             </div>
 
-            <div class="info-container">
-              <span class="info-title">{{ t('allowedCustomerIds') }}</span>
-              <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.allowedContractorIds | commaSeparator }}</span>
+            <div class="flex-column" *ngIf="!devMode">
+              <div class="info-container">
+                <span class="info-title">{{ t('normalMode.erpSystem') }}</span>
+                <span class="info-value">{{ distributorErpRegistration?.pricingConfiguration.erpSystem | noData }}</span>
+              </div>
+
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span class="info-title">{{ t('normalMode.companyCode') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.companyCode | noData }}</span>
+                </div>
+
+                <div class="info-container">
+                  <span class="info-title">{{ t('normalMode.defaultPartNumber') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.defaultItemCode | noData }}</span>
+                </div>
+              </div>
+
+              <div class="info-container">
+                <span class="info-title">{{ t('normalMode.allowedCustomerIds') }}</span>
+                <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.allowedContractorIds | commaSeparator }}</span>
+              </div>
             </div>
 
             <modus-wc-divider color="tertiary" orientation="vertical" position="center"></modus-wc-divider>
@@ -58,32 +101,65 @@
           <div class="flex-column">
             <span class="section-title">{{ t('pricingAndProcurement') }}</span>
 
-            <div class="space-between-container">
-              <modus-wc-checkbox [value]="distributorErpRegistration?.pricingConfiguration.pricingEnabled ?? false" [disabled]="isCheckboxDisabled" label="{{ t('priceInquiry') }}" size="sm"></modus-wc-checkbox>
-              <modus-wc-checkbox [value]="distributorErpRegistration?.procurementConfiguration.procurementEnabled ?? false" [disabled]="isCheckboxDisabled" label="{{ t('procurement') }}" size="sm"></modus-wc-checkbox>
+            <div class="flex-column" *ngIf="devMode">
+              <div class="space-between-container">
+                <modus-wc-checkbox [value]="distributorErpRegistration?.pricingConfiguration.pricingEnabled ?? false" [disabled]="isCheckboxDisabled" label="{{ t('devMode.pricingEnabled') }}" size="sm"></modus-wc-checkbox>
+                <modus-wc-checkbox [value]="distributorErpRegistration?.procurementConfiguration.procurementEnabled ?? false" [disabled]="isCheckboxDisabled" label="{{ t('devMode.procurementEnabled') }}" size="sm"></modus-wc-checkbox>
+              </div>
+
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span class="info-title">{{ t('devMode.communicationMethod') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.communicationMethod | noData }}</span>
+                </div>
+
+                <div class="info-container">
+                  <span class="info-title">{{ t('devMode.trimbleApplicationId') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.trimbleApplicationId | noData }}</span>
+                </div>
+              </div>
+
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span class="info-title">{{ t('devMode.pricingSource') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.pricingConfiguration.pricingSource | noData }}</span>
+                </div>
+
+                <div class="info-container">
+                  <span class="info-title">{{ t('devMode.pollingInterval') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.pollingInterval | noData }}</span>
+                </div>
+              </div>
             </div>
 
-            <div class="space-between-container">
-              <div class="info-container">
-                <span class="info-title">{{ t('pricingSource') }}</span>
-                <span *ngIf="companyDetail.pricingSource; else pricingSourceWarning" class="info-value">{{ companyDetail.pricingSource }}</span>
+            <div class="flex-column" *ngIf="!devMode">
+              <div class="space-between-container">
+                <modus-wc-checkbox [value]="distributorErpRegistration?.pricingConfiguration.pricingEnabled ?? false" [disabled]="isCheckboxDisabled" label="{{ t('normalMode.priceInquiry') }}" size="sm"></modus-wc-checkbox>
+                <modus-wc-checkbox [value]="distributorErpRegistration?.procurementConfiguration.procurementEnabled ?? false" [disabled]="isCheckboxDisabled" label="{{ t('normalMode.procurement') }}" size="sm"></modus-wc-checkbox>
               </div>
 
-              <div class="info-container">
-                <span class="info-title">{{ t('procurementMethod') }}</span>
-                <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.communicationMethod | noData }}</span>
-              </div>
-            </div>
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span class="info-title">{{ t('normalMode.pricingSource') }}</span>
+                  <span *ngIf="companyDetail.pricingSource; else pricingSourceWarning" class="info-value">{{ companyDetail.pricingSource }}</span>
+                </div>
 
-            <div class="space-between-container">
-              <div class="info-container">
-                <span class="info-title">{{ t('procurementCode') }}</span>
-                <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.procurementErpCode | noData }}</span>
+                <div class="info-container">
+                  <span class="info-title">{{ t('normalMode.procurementMethod') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.communicationMethod | noData }}</span>
+                </div>
               </div>
 
-              <div class="info-container">
-                <span class="info-title">{{ t('pollingInterval') }}</span>
-                <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.pollingInterval | noData }}</span>
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span class="info-title">{{ t('normalMode.procurementCode') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.procurementErpCode | noData }}</span>
+                </div>
+              
+                <div class="info-container">
+                  <span class="info-title">{{ t('normalMode.pollingInterval') }}</span>
+                  <span class="info-value">{{ distributorErpRegistration?.procurementConfiguration.pollingInterval | noData }}</span>
+                </div>
               </div>
             </div>
 
@@ -100,7 +176,7 @@
               </div>
 
               <div class="info-container">
-                <span class="info-title">{{ t('directConnectPricing') }}</span>
+                <span class="info-title">{{ devMode ? t('devMode.directConnectPricing') : t('normalMode.directConnectPricing') }}</span>
                 <ng-container *ngIf="companyDetail.effectiveDirectConnectFields?.directConnectUrl; else directConnectPricingWarning">
                   <modus-wc-tooltip [content]="companyDetail.effectiveDirectConnectFields?.directConnectUrl" position="bottom">
                     <span class="info-value">{{ companyDetail.effectiveDirectConnectFields?.directConnectUrl | noData }}</span>
