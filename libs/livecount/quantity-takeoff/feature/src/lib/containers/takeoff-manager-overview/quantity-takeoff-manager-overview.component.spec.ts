@@ -149,4 +149,24 @@ describe('TakeoffManagerOverviewComponent', () => {
     component.updateInactiveColumnInfo({ inactiveColumnInfo: event });
     expect(component.inactiveColumnsInfo).toEqual(event);
   });
+
+  describe('SignalR Connection Management', () => {
+    it('should create SignalR connection on initialization', () => {
+      const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
+      const createConnectionSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'createDeleteTakeoffEntrySignalRConnection');
+
+      component.ngOnInit();
+
+      expect(createConnectionSpy).toHaveBeenCalled();
+    });
+
+    it('should disconnect SignalR connection on destroy', () => {
+      const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
+      const disconnectSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'disconnectDeleteTakeoffEntrySignalR');
+
+      component.ngOnDestroy();
+
+      expect(disconnectSpy).toHaveBeenCalled();
+    });
+  });
 });

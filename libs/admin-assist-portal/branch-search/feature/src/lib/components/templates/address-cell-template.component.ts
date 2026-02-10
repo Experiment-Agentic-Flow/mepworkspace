@@ -1,6 +1,4 @@
 import { Component } from "@angular/core";
-import { CompanySummary } from "@hcworkspace/admin-assist-portal/app";
-import { AddressFormatPipe } from "../../pipes/address-format.pipe";
 
 @Component({
   selector: 'mep-address-cell-template',
@@ -11,10 +9,14 @@ import { AddressFormatPipe } from "../../pipes/address-format.pipe";
       [attr.data-test-field]="cell.column.dataField"
       class="address-container"
     >
-      <span [ngClass]="{ 'grey-text': !cell.data.billingAddress && !cell.data.shippingAddress }" id="address">{{ displayAddress(cell.data) }}</span>
+      <span [ngClass]="{ 'grey-text': !cell.data.billingAddress && !cell.data.shippingAddress }" id="address">{{ (cell.data.billingAddress ?? cell.data.shippingAddress) | addressFormat }}</span>
     </div>
   `,
   styles: [`
+    #address {
+      font-size: 16px;
+    }
+      
     .address-container {
       display: flex;
       align-items: center;
@@ -33,17 +35,4 @@ import { AddressFormatPipe } from "../../pipes/address-format.pipe";
 })
 export class AddressCellTemplateComponent {
   constructor() {}
-
-  displayAddress(data: CompanySummary) {
-    const addressPipe = new AddressFormatPipe();
-
-    switch(true) {
-      case !!data.billingAddress:
-        return addressPipe.transform(data.billingAddress);
-      case !!data.shippingAddress:
-        return addressPipe.transform(data.shippingAddress);
-      default:
-        return 'No billing or shipping address found';
-    }
-  }
 }

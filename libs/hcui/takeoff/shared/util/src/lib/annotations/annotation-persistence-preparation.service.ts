@@ -10,53 +10,6 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 export class AnnotationPersistencePreparationService {
   private annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
 
-  /**
-   * @deprecated Used temporarily while the feature flag TruEst_DEV_FaultToleranceUpdate exists.
-   * TODO[HON-30833]: Remove when TruEst_DEV_FaultToleranceUpdate is removed. See JIRA HON-30833.
-   */
-  public prepareAnnotationGroupsByLinkage(allData: AnnotationGroupPersistenceData): {
-    unlinkedPersistenceData: AnnotationGroupPersistenceData;
-    linkedPersistenceData: {
-      annotationDetails: {
-        annotationGroup: AnnotationGroup;
-        countedCount: number;
-        countedLength: number;
-      };
-    }[];
-  } {
-    const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
-      groupsToSave: [],
-      groupIdsToDelete: allData.groupIdsToDelete,
-      annotationsToDeleteInfo: [],
-      actionType: allData.actionType,
-    };
-
-    const linkedPersistenceData: {
-      annotationDetails: {
-        annotationGroup: AnnotationGroup;
-        countedCount: number;
-        countedLength: number;
-      };
-    }[] = [];
-
-    allData.groupsToSave.forEach((groupToSave) => {
-      if (groupToSave.estimateLineItemId) {
-        const qty = this.annotationQuantityProcessor.getMeasurementQuantities(groupToSave);
-        linkedPersistenceData.push({
-          annotationDetails: {
-            annotationGroup: groupToSave,
-            countedCount: qty.countedCount,
-            countedLength: qty.countedLength,
-          },
-        });
-      } else {
-        unlinkedPersistenceData.groupsToSave.push(groupToSave);
-      }
-    });
-
-    return { unlinkedPersistenceData, linkedPersistenceData };
-  }
-
   public prepareAnnotationGroupsForPersistence(
     allData: AnnotationGroupPersistenceData,
     estimateId: string

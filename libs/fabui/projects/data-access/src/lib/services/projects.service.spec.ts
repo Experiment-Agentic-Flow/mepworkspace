@@ -33,10 +33,7 @@ describe('ProjectsService', () => {
     apiBaseUri = 'http://api.test';
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        ProjectsService,
-        { provide: API_SERVICE_BASE_URI, useValue: apiBaseUri },
-      ],
+      providers: [ProjectsService, { provide: API_SERVICE_BASE_URI, useValue: apiBaseUri }],
     });
     service = TestBed.inject(ProjectsService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -67,10 +64,8 @@ describe('ProjectsService', () => {
       const req = httpMock.expectOne(`${apiBaseUri}/project/search`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body.pagination).toEqual({
-        page: 1,
+        pageIndex: 0,
         pageSize: 100,
-        sortBy: 'name',
-        sortOrder: 'asc',
       });
       req.flush(mockResponse);
     });
@@ -91,10 +86,8 @@ describe('ProjectsService', () => {
       const req = httpMock.expectOne(`${apiBaseUri}/project/search`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body.pagination).toEqual({
-        page: 2,
+        pageIndex: 1,
         pageSize: 50,
-        sortBy: 'name',
-        sortOrder: 'asc',
       });
       req.flush(mockResponse);
     });

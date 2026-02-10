@@ -39,13 +39,13 @@ export class AutoBranchingManager {
    * @param endpointId - ID of the endpoint annotation
    * @param pointer - Optional pointer coordinates for UI auto routing branching display, if the pointer is not set then the connection is finalized immediately.
    */
-  connectPointsToEndpoint(startPointIds: string[], endpointId: string, pointer?: Point) {
+  async connectPointsToEndpoint(startPointIds: string[], endpointId: string, pointer?: Point) {
     const { startPointsCoords, endpointCoords, pathways, avoidanceAreas } = this.getGeometryDataFromAnnotations(
       endpointId,
       startPointIds
     );
 
-    const { allRoutes, smallestDistanceRoutes } = this.autoBranchingProcessor.generateRoutesPerStartPoints(
+    const { allRoutes, smallestDistanceRoutes } = await this.autoBranchingProcessor.generateRoutesPerStartPoints(
       startPointsCoords,
       endpointCoords,
       pathways,

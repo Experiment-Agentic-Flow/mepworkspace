@@ -418,6 +418,9 @@ export default class Decoration {
         });
         this.attach(obj, link, true);
         obj.showDecorations(true);
+        // on obj.showDecorations(true) the decoration is added on canvas
+        // and now we can set coords for decoration
+        link.setCoords();
       }
     } else if (obj.type === AnnotationType.line) {
       if (

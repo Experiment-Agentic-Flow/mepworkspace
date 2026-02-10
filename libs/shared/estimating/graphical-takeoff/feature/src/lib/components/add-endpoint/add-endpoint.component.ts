@@ -87,7 +87,12 @@ export class AddEndpointComponent {
     this.annotationsApi.scheduleAnnotationGroupUpdate(annotationGroup.id, (group) => {
       group.annotations.forEach((a) => {
         if (a.id === annotationId) {
-          (a as ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation).endPoint = { name };
+          const annotation = a as ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation;
+          annotation.endPoint = { name };
+
+          if (!annotation.pointText) {
+            annotation.pointText = name;
+          }
         }
       });
     });
@@ -99,10 +104,8 @@ export class AddEndpointComponent {
     const startPointIds = this.sharedGraphicalTakeoffFacade.startPointsForConnection();
 
     if (startPointIds.length > 0) {
-      this.autoBranchingManager.connectPointsToEndpoint(startPointIds, annotationId);
-
-      // reset start points after creating connections
       this.sharedGraphicalTakeoffFacade.resetStartPointsForConnection();
+      this.autoBranchingManager.connectPointsToEndpoint(startPointIds, annotationId);
     }
   }
 
