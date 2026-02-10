@@ -4,8 +4,9 @@
     "outDir": "../../dist/out-tsc",
     "types": [],
     "sourceMap": true,
+    "target": "ES2020"
   },
-  "files": ["src/main.ts"],
+  "files": ["src/main.ts", "src/main-mf.ts"],
   "include": ["src/**/*.d.ts"],
   "exclude": ["jest.config.ts", "src/**/*.test.ts", "src/**/*.spec.ts"]
 }

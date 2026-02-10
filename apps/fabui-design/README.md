@@ -25,14 +25,16 @@ FAB UI is the primary user interface for the Corsa application, providing a comp
 ### Development Server
 
 ```bash
-# Start the development server
-npx nx serve fabui
+# Start the development server (default; no Module Federation)
+npx nx serve fabui-design
 
-# Or using npm (if configured in package.json)
-npm run start:fabui
+# Start with Module Federation (for Civil 3D Viewer remote)
+npx nx run fabui-design:serve-mf
 ```
 
 Navigate to `http://localhost:4200/`. The app will automatically reload if you change any source files.
+
+**Civil 3D Viewer:** When using `serve-mf`, the Civil 3D Viewer remote is loaded from the URL in `public/module-federation.manifest.json`. See [docs/MODULE-FEDERATION-CIVIL-3D-VIEWER.md](docs/MODULE-FEDERATION-CIVIL-3D-VIEWER.md) for details and revert instructions.
 
 ### Build
 

@@ -1,4 +1,3 @@
-
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 // Import fab-3d-viewer - it auto-registers the web component on import
 import '@trimble/fab-3d-viewer';
@@ -25,7 +24,7 @@ const dxThemeLink = document.createElement('link');
 dxThemeLink.id = 'dx-theme-link';
 dxThemeLink.rel = 'stylesheet';
 dxThemeLink.type = 'text/css';
-dxThemeLink.href = isDarkMode 
+dxThemeLink.href = isDarkMode
   ? '/assets/devextreme/dx.material.blue.dark.css'
   : '/assets/devextreme/dx.material.blue.light.css';
 document.head.appendChild(dxThemeLink);
@@ -43,9 +42,6 @@ locale(navigator.language);
 // The toggle only affects individual page content components.
 // =============================================================================
 defineCustomElements();
-
-const componentSystem = localStorage.getItem('fabui-design-component-system');
-const useModus2 = componentSystem === 'modus2';
 
 platformBrowserDynamic()
   .bootstrapModule(AppModule)
