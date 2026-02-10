@@ -185,19 +185,6 @@ export class FormulasCalculatorComponent {
     });
   }
 
-  private setResultValue(): void {
-    const result = this.formulaCalculatorState.formulaResult();
-
-    const value = result?.value ?? 0;
-    this.resultUnit.set(result?.unit ?? '');
-
-    if (!isNaN(value)) {
-      this.calculationResultLogic.setValueDirect(value);
-    } else {
-      this.calculationResultLogic.setValueDirect(0);
-    }
-  }
-
   private calculate(): void {
     const formula = this.formula();
     if (!formula) {
@@ -260,7 +247,6 @@ export class FormulasCalculatorComponent {
 
           this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.None);
           this.formulaCalculatorState.setMessages(primaryErrorMessage, primaryWarningMessage);
-          
           this.formulaCalculatorState.setFormulaResult(
             new FormulaResult(
               formula.id,
@@ -269,11 +255,16 @@ export class FormulasCalculatorComponent {
               result.resultVariableValue?.unit ?? formula.unit
             )
           );
+
+          //Text input logic is not reactive to the formula signal changes
+          let resultValue = result.resultVariableValue?.value ?? 0;
+          this.calculationResultLogic.setValueDirect(resultValue);
         }),
         catchError((error) => {
           const primaryErrorMessage = this.getErrorMessage(error);
           this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.None);
           this.formulaCalculatorState.setMessages(primaryErrorMessage, '');
+          this.calculationResultLogic.setValueDirect(0);
           return EMPTY;
         }),
         takeUntilDestroyed(this.destroyRef)
