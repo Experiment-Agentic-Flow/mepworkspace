@@ -1,56 +1,57 @@
 import { Injectable } from "@angular/core";
-import { accessTokenConstant } from "./common.models";
-import { MepAuthenticateFacade } from "../../../../../shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade";
-import { Subscription } from "rxjs";
-import { WebViewService } from "./web-view-service";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { accessTokenConstant } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { MepAuthenticateFacade } from "libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade";
+import { BehaviorSubject } from "rxjs";
+import { ClientAppInfo, WebViewMessage, WebViewService } from "./web-view-service";
 
 
 @Injectable(
     { providedIn: 'root' }
 )
-
 export class ElectricalDomainAuthService {
-    private webViewSubscription: Subscription | undefined;
     private accessMode: string = accessModeAuthentication;
     private injectedAccessToken: string | null = null;
+    private readonly _clientAppInfoReceived = new BehaviorSubject<ClientAppInfo | undefined>(undefined);
 
+    public clientAppInfo = this._clientAppInfoReceived.asObservable();
+
+    constructor(private webViewService: WebViewService, private mepAuthFacade: MepAuthenticateFacade) { 
+      this.webViewService.webViewMessage
+        .pipe(takeUntilDestroyed())
+        .subscribe((message: WebViewMessage) => {
+          const type = message.type.toLowerCase();
+          if (type === 'provideaccesstoken') {
+            this.injectedAccessToken = message.data.accessToken;
+          } 
+          else if (type === 'provideclientappinfo') {
+            this._clientAppInfoReceived.next(message.data as ClientAppInfo);
+          }
+        });
+    }
 
     getAccessMode(): string {
         return this.accessMode;
     }
 
     setExternalMode() {
-        this.subscribeToInjectedAccessToken();
         this.accessMode = accessModeExternal;
         this.requestExternalAccessToken();
-    }
-
-    private subscribeToInjectedAccessToken() {
-        this.webViewSubscription?.unsubscribe();
-        this.webViewSubscription = this.webViewService.webViewMessage.subscribe((message) => {
-            if (message.type.toLowerCase() === "provideaccesstoken") {
-                this.injectedAccessToken = message.data.accessToken;
-            }
-        });
+        this.requestClientAppInfo();
     }
 
     requestExternalAccessToken() {
         this.webViewService.postMessage({ type: "getAccessToken", data: null });
     }
 
+    requestClientAppInfo() {
+        this.webViewService.postMessage({ type: "getClientAppInfo", data: null });
+    }
+
     setQueryParameterMode(accessToken: string) {
-        this.subscribeToInjectedAccessToken();
         this.accessMode = accessModeExternal;
         this.injectedAccessToken = accessToken;
     }
-
-    setAuthenticateMode() {
-        this.accessMode = accessModeAuthentication;
-        this.injectedAccessToken = null;
-        this.webViewSubscription?.unsubscribe();
-    }
-
-    constructor(private webViewService: WebViewService, private mepAuthFacade: MepAuthenticateFacade) { }
 
     getAccessToken(): string | null {
         if (this.accessMode === accessModeExternal) {

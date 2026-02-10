@@ -40,7 +40,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void LaunchSecondaryDrawingWindowByIndexFromCanvasDrawingDropdown()
     {
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
-      _waitHelper.PowerNap("medium");
       _canvasDrawingDropdownPage.ClickDrawingDropdownSecondaryDrawingWindowButton();
     }
 

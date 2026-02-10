@@ -31,7 +31,10 @@ module.exports = {
       }
     },
     moduleNameMapper: {
-      "^@/(.*)$": "<rootDir>/src/$1"
+      "^@/(.*)$": "<rootDir>/src/$1",
+      '^apps/(.*)$': '<rootDir>/../../../../apps/$1',
+      '^libs/(.*)$': '<rootDir>/../../../../libs/$1',
+      '^@hcworkspace/(.*)$': '<rootDir>/../../../../libs/$1/src/index.ts',
     },
     reporters: [
       'default',
