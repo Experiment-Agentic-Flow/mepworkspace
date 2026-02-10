@@ -265,6 +265,12 @@ describe('CloseoutFacade', () => {
     expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadBreakdown());
   });
 
+  it('loadBidBreakdowns() should dispatch LoadBidBreakdowns', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    facade.loadBidBreakdowns();
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadBidBreakdowns());
+  });
+
   it('saveBreakdown() should dispatch CreateBreakdownPayloadModel', () => {
     const mock = <any>{};
     const spy = jest.spyOn(store, 'dispatch');

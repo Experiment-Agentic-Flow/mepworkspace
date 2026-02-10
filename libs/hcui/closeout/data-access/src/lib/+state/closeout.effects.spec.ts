@@ -10,6 +10,7 @@ import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
 import {
   AllLaborPayloadModel,
+  BidBreakdownItem,
   BreakdownsPayload,
   FinalPricingAdjustmentResponse,
   FinalPricingPayloadModel,
@@ -21,6 +22,7 @@ import {
   GeneralExpensePricingModel,
   SubContractorsPricingModel
 } from '../models';
+import { BidBreakdownService } from '../services/bid-breakdown.service';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutFacade } from './closeout.facade';
@@ -31,6 +33,7 @@ describe('CloseoutEffects', () => {
   let actions: Observable<any>;
   let effects: CloseoutEffects;
   let closeoutService: CloseoutService;
+  let bidBreakdownService: BidBreakdownService;
 
   beforeEach(() => {
     const fp: FinalPricingPayloadModel = <any>{
@@ -63,6 +66,8 @@ describe('CloseoutEffects', () => {
         subLoaded: false,
         finalPricingLoaded: false,
         breakdownLoaded: false,
+        bidBreakdownsLoaded: false,
+        bidBreakdowns: [],
         rentalEquipmentAdjusted: false,
         generalExpenseAdjusted: false,
         subcontractorAdjusted: false,
@@ -73,6 +78,9 @@ describe('CloseoutEffects', () => {
 
     closeoutService = MockService(CloseoutService);
     spyOnAllFunctions(closeoutService);
+
+    bidBreakdownService = MockService(BidBreakdownService);
+    spyOnAllFunctions(bidBreakdownService);
 
     const closeoutFacadeStub: CloseoutFacade = <any>{
       closeoutState$: of(<any>{}),
@@ -103,6 +111,7 @@ describe('CloseoutEffects', () => {
       providers: [
         CloseoutEffects,
         { provide: CloseoutService, useValue: closeoutService },
+        { provide: BidBreakdownService, useValue: bidBreakdownService },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         provideMockActions(() => actions),
         provideMockStore({ initialState }),
@@ -794,6 +803,36 @@ describe('CloseoutEffects', () => {
 
       expect(effects.loadBreakdownFactoring$).toBeObservable(
         hot('-a-|', { a: new CloseoutActions.FinalPricingLoadError(error) })
+      );
+    });
+
+    it('should load bid breakdowns', () => {
+      const response: BidBreakdownItem[] = [
+        {
+          name: 'System',
+          unallocatedCost: 9999,
+          groupedBy: 'System',
+          roundTotal: '10',
+          autoAllocationMethod: 'Material',
+        },
+      ];
+      jest.spyOn(bidBreakdownService, 'getBidBreakdowns').mockReturnValue(of(response));
+
+      actions = hot('-a', { a: new CloseoutActions.LoadBidBreakdowns() });
+
+      expect(effects.loadBidBreakdowns$).toBeObservable(
+        hot('-a', { a: new CloseoutActions.BidBreakdownsLoaded(response) })
+      );
+    });
+
+    it('should handle load bid breakdowns error', () => {
+      const error = new Error('error');
+      bidBreakdownService.getBidBreakdowns = () => throwError(() => error);
+
+      actions = hot('-a-|', { a: new CloseoutActions.LoadBidBreakdowns() });
+
+      expect(effects.loadBidBreakdowns$).toBeObservable(
+        hot('-a-|', { a: new CloseoutActions.BidBreakdownsLoadError(error) })
       );
     });
 
