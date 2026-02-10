@@ -2634,4 +2634,124 @@ describe('OPFSService', () => {
       expect(result?.itemDescription).toBe('First Element');
     });
   });
+
+  describe('OPFSService - cleanupEstimateDirectory', () => {
+    let mockRoot: FileSystemDirectoryHandle;
+    let mockEstimatesDir: FileSystemDirectoryHandle;
+    let mockEstimateSubDir: FileSystemDirectoryHandle;
+
+    beforeEach(() => {
+      // Mock file system handles
+      mockEstimateSubDir = {
+        removeEntry: jest.fn(),
+      } as unknown as FileSystemDirectoryHandle;
+
+      mockEstimatesDir = {
+        getDirectoryHandle: jest.fn(),
+      } as unknown as FileSystemDirectoryHandle;
+
+      mockRoot = {
+        getDirectoryHandle: jest.fn(),
+      } as unknown as FileSystemDirectoryHandle;
+
+      // Mock navigator.storage
+      Object.defineProperty(navigator, 'storage', {
+        value: {
+          getDirectory: jest.fn().mockResolvedValue(mockRoot),
+        },
+        writable: true,
+        configurable: true,
+      });
+
+      // Setup initial mocks
+      (mockRoot.getDirectoryHandle as jest.Mock).mockResolvedValue(mockEstimatesDir);
+    });
+
+    afterEach(() => {
+      jest.clearAllMocks();
+    });
+
+    it('should successfully clean up all estimate files and directories', async () => {
+      // Arrange
+      const estimateId = 'test-estimate-123';
+      (mockEstimatesDir.getDirectoryHandle as jest.Mock).mockResolvedValue(mockEstimateSubDir);
+      (mockEstimateSubDir.removeEntry as jest.Mock).mockResolvedValue(undefined);
+
+      // Act
+      const result = await service.cleanupEstimateDirectory(estimateId);
+
+      // Assert
+      expect(result).toBe(true);
+      expect(mockEstimatesDir.getDirectoryHandle).toHaveBeenCalledWith(estimateId);
+      expect(mockEstimateSubDir.removeEntry).toHaveBeenCalledWith('items.json');
+      expect(mockEstimateSubDir.removeEntry).toHaveBeenCalledWith('metadata.json');
+      expect(mockEstimateSubDir.removeEntry).toHaveBeenCalledWith('elements', { recursive: true });
+      expect(mockEstimateSubDir.removeEntry).toHaveBeenCalledTimes(3);
+    });
+
+    it('should return true when estimate directory does not exist', async () => {
+      // Arrange
+      const estimateId = 'non-existent-estimate';
+      const notFoundError = new DOMException('Directory not found', 'NotFoundError');
+      (mockEstimatesDir.getDirectoryHandle as jest.Mock).mockRejectedValue(notFoundError);
+      const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation();
+
+      // Act
+      const result = await service.cleanupEstimateDirectory(estimateId);
+
+      // Assert
+      expect(result).toBe(true);
+      expect(consoleDebugSpy).toHaveBeenCalledWith(`No existing estimate directory to clean up for ${estimateId}`);
+      expect(mockEstimateSubDir.removeEntry).not.toHaveBeenCalled();
+
+      consoleDebugSpy.mockRestore();
+    });
+
+    it('should return false and log error if cleanup encounters unexpected error', async () => {
+      // Arrange
+      const estimateId = 'test-estimate-error';
+      const unexpectedError = new Error('Unexpected file system error');
+      (mockEstimatesDir.getDirectoryHandle as jest.Mock).mockRejectedValue(unexpectedError);
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      // Act
+      const result = await service.cleanupEstimateDirectory(estimateId);
+
+      // Assert
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to clean up estimate directory ${estimateId}:`,
+        unexpectedError
+      );
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle partial cleanup when some operations fail', async () => {
+      // Arrange
+      const estimateId = 'test-estimate-partial';
+      (mockEstimatesDir.getDirectoryHandle as jest.Mock).mockResolvedValue(mockEstimateSubDir);
+
+      const permissionError = new DOMException('Permission denied', 'NotAllowedError');
+      (mockEstimateSubDir.removeEntry as jest.Mock)
+        .mockResolvedValueOnce(undefined) // items.json succeeds
+        .mockRejectedValueOnce(permissionError) // metadata.json fails with permission error
+        .mockResolvedValueOnce(undefined); // elements dir succeeds
+
+      const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation();
+      const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
+
+      // Act
+      const result = await service.cleanupEstimateDirectory(estimateId);
+
+      // Assert
+      expect(result).toBe(true);
+      expect(consoleDebugSpy).toHaveBeenCalledWith(`Removed items.json for estimate ${estimateId}`);
+      expect(consoleDebugSpy).toHaveBeenCalledWith(`Removed elements directory for estimate ${estimateId}`);
+      expect(consoleLogSpy).toHaveBeenCalledWith(`✅ Cleaned up estimate directory for ${estimateId}`);
+
+      consoleDebugSpy.mockRestore();
+      consoleLogSpy.mockRestore();
+    });
+  });
 });
