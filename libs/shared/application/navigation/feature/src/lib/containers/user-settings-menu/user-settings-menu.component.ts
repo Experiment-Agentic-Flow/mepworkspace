@@ -89,6 +89,9 @@ export class UserSettingsMenuComponent implements OnInit {
   }
 
   openProfilePanel() {
+    if (this.isProfilePanelOpen()) {
+      return;
+    }
     this.isProfilePanelOpen.set(true);
   }
 
@@ -98,6 +101,9 @@ export class UserSettingsMenuComponent implements OnInit {
 
   onClickTrimbleAssistant() {
     this.isTrimbleAssistantPopUpVisible = !this.isTrimbleAssistantPopUpVisible;
+    if (this.isProfilePanelOpen()) {
+      this.closeProfilePanel();
+    }
   }
 
   logout() {

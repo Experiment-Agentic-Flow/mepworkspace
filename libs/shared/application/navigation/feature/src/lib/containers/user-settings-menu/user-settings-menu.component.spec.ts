@@ -247,13 +247,15 @@ describe('UserSettingsMenuComponent', () => {
     });
   });
 
-  it('should toggle the popover', () => {
+  it('should toggle the popover and close gainsight when feature flag is disabled', () => {
+    mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(false));
     initComponent();
     component.togglePopover();
     fixture.detectChanges();
 
     expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
     expect(navigationFacade.toggleUserSettingsPopover).toHaveBeenCalled();
+    expect(component.isProfilePanelOpen()).toBe(false);
   });
 
   it('should set navSettingsIcons', () => {
@@ -296,6 +298,24 @@ describe('UserSettingsMenuComponent', () => {
 
       expect(component.isTrimbleAssistantPopUpVisible).toBe(false);
     });
+
+    it('should close profile panel when it is open', () => {
+      initComponent();
+      component.isProfilePanelOpen.set(true);
+
+      component.onClickTrimbleAssistant();
+
+      expect(component.isProfilePanelOpen()).toBe(false);
+    });
+
+    it('should not affect profile panel when it is already closed', () => {
+      initComponent();
+      component.isProfilePanelOpen.set(false);
+
+      component.onClickTrimbleAssistant();
+
+      expect(component.isProfilePanelOpen()).toBe(false);
+    });
   });
   describe('closeTrimbleAssistantPopUp', () => {
     it('should set isTrimbleAssistantPopUpVisible to false when called', () => {
@@ -314,11 +334,25 @@ describe('UserSettingsMenuComponent', () => {
         mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
       });
 
-      it('should open profile panel when togglePopover is called', () => {
+      it('should open profile panel when togglePopover is called and panel is closed', () => {
         initComponent();
+        component.isProfilePanelOpen.set(false);
 
         component.togglePopover();
 
+        expect(component.isProfilePanelOpen()).toBe(true);
+        expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
+        expect(navigationFacade.toggleUserSettingsPopover).not.toHaveBeenCalled();
+      });
+
+      it('should not trigger isProfilePanelOpen when togglePopover is called and panel is already open', () => {
+        initComponent();
+        component.isProfilePanelOpen.set(true);
+        const openProfilePanelSpy = jest.spyOn(component, 'openProfilePanel');
+
+        component.togglePopover();
+
+        expect(openProfilePanelSpy).not.toHaveBeenCalled();
         expect(component.isProfilePanelOpen()).toBe(true);
         expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
         expect(navigationFacade.toggleUserSettingsPopover).not.toHaveBeenCalled();
