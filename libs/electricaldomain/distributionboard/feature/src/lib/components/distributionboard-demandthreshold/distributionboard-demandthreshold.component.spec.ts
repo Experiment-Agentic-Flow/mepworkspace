@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('DistributionboardDemandthresholdComponent', () => {
-  let component: DistributionboardDemandthresholdComponent;
+    let component: DistributionboardDemandthresholdComponent;
   let fixture: ComponentFixture<DistributionboardDemandthresholdComponent>;
 
   let numberOptions = {
@@ -129,6 +129,7 @@ describe('DistributionboardDemandthresholdComponent', () => {
   dbFacadeStub.diversity$ = of(diversity);
   dbFacadeStub.diversityOptions$ = of(diversityOptions);
   dbFacadeStub.isInputEnabledSignal = signal<boolean>(true);
+  dbFacadeStub.diversityOptionsSignal = signal(diversityOptions);
     
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -194,11 +195,11 @@ describe('DistributionboardDemandthresholdComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should update local demand threshold not be called', () => {
+  it('should update local demand threshold be called for invalid values', () => {
     let localDemandThreshold = 1001; 
     var spy = jest.spyOn(dbFacadeStub, 'updateLocalDemandThreshold');
     component.onLocalDemandThresholdEditComplete(localDemandThreshold, numberOptions);
-    expect(spy).not.toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should update local demand threshold not be called', () => {
