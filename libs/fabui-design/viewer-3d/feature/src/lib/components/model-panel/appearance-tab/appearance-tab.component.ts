@@ -234,14 +234,9 @@ export class AppearanceTabComponent {
   readonly transparencySettings = signal<TransparencySettings>({ ...DEFAULT_TRANSPARENCY_SETTINGS });
 
   constructor() {
-    // Apply color mode when the parent changes it (e.g. via tab switch)
-    effect(() => {
-      const mode = this.colorByMode();
-      if (mode !== this.lastAppliedMode) {
-        this.lastAppliedMode = mode;
-        this.applyColorMode(mode);
-      }
-    });
+    // No auto-apply effect here. The viewer-3d component is the single
+    // source of truth for applying colorization via ViewerIntegrationService.
+    // This tab only emits colorByModeChanged when the user picks a mode.
   }
 
   // ============================================
