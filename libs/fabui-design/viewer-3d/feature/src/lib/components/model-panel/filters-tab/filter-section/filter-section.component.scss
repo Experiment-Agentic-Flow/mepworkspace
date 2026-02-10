@@ -1,17 +1,13 @@
 .filter-section-content {
   padding: 0;
-  background-color: var(--modus-wc-color-base-100, #fff);
+  background-color: transparent;
 }
 
-// Style the collapse component
-::ng-deep modus-wc-collapse {
+// Style the collapse component host element (no ::ng-deep needed for host)
+modus-wc-collapse {
   width: 100%;
   display: block;
-  
-  // Ensure the collapse fills its container
-  .modus-collapse {
-    width: 100%;
-  }
+  margin-bottom: 0 !important;
 }
 
 .section-search {

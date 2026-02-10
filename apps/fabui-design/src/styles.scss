@@ -121,11 +121,11 @@ body {
    🎨 MODUS NAVBAR CUSTOMIZATIONS
    ======================================== */
 
-// Navbar customizations - white background, no shadow, hide Trimble logo
+// Navbar customizations - white background, subtle bottom shadow for separation from page, hide Trimble logo
 modus-wc-navbar .modus-wc-navbar {
   background: #ffffff !important;
   background-image: none !important;
-  box-shadow: none !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
 }
 
 // Hide the Trimble logo button
@@ -136,12 +136,12 @@ modus-wc-navbar modus-wc-button.trimble-logo {
   display: none !important;
 }
 
-// Dark mode navbar
+// Dark mode navbar (keep subtle shadow for separation from page)
 [data-theme='modus-modern-dark'] modus-wc-navbar .modus-wc-navbar,
 [data-theme='modus-classic-dark'] modus-wc-navbar .modus-wc-navbar {
   background: #252a2e !important;
   background-image: none !important;
-  box-shadow: none !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2) !important;
 }
 
 // Side navigation - force solid white background, light shadow, fixed width behavior

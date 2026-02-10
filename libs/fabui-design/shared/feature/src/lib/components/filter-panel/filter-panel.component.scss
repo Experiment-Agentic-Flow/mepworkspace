@@ -30,6 +30,7 @@
     // Reduce internal padding of modus-wc-collapse components
     modus-wc-collapse {
       --modus-wc-collapse-padding: 0.5rem;
+      margin-bottom: 0 !important;
     }
     
     .empty-state {
@@ -60,7 +61,7 @@
     display: flex;
     gap: 0.5rem;
     padding: 1rem;
-    background: var(--modus-wc-color-base-page, #f9fafb);
+    background: var(--modus-wc-color-base-100, #fff);
     border-top: 1px solid var(--modus-border-color, #e5e7eb);
     justify-content: flex-end;
     z-index: 10;

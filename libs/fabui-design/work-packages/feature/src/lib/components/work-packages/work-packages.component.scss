@@ -24,15 +24,15 @@
 .fixed-header-container {
   position: sticky;
   top: 0;
-  z-index: 5;
+  z-index: 1005; // Above toolbar panel (z-index: 1001) so header stays on top when scrolling
   background-color: var(--modus-wc-color-base-page, #f9fafb);
-  padding: 1.5rem 0.5rem 1rem 2rem;
+  padding: 1.5rem 2rem 1rem 2rem;
   margin: 0;
 }
 
 // Scrollable Content Area
 .scrollable-content {
-  padding: 0 0.5rem 3rem 2rem;
+  padding: 0 2rem 3rem 2rem;
   position: relative;
   z-index: 1;
 }

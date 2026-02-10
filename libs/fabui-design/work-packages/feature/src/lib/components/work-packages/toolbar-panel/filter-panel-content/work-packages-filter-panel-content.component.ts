@@ -139,7 +139,7 @@ export class WorkPackagesFilterPanelContentComponent {
       title: 'Project',
       options: projectOptions,
       selectedValues: state['project'] || [],
-      expanded: true,
+      expanded: false,
       showSearch: projectOptions.length > 8,
     });
     
@@ -154,7 +154,7 @@ export class WorkPackagesFilterPanelContentComponent {
       title: 'Status',
       options: statusOptions,
       selectedValues: state['status'] || [],
-      expanded: true
+      expanded: false
     });
     
     // Workshop Filter

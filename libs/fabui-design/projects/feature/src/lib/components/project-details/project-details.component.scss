@@ -111,9 +111,9 @@
 .fixed-header-container {
   position: sticky;
   top: 0;
-  z-index: 5; // Lower than side nav (10) so nav shadow shows above
+  z-index: 1005; // Above toolbar panel (z-index: 1001) so header stays on top when scrolling
   background-color: var(--modus-wc-color-base-page, #f9fafb);
-  padding: 1.5rem 1rem 1rem 2rem; // Less right padding since toolbar is on right
+  padding: 1.5rem 2rem 1rem 2rem;
   margin: 0;
 }
 
@@ -466,7 +466,7 @@
 // Scrollable Content Area
 // ============================================================
 .scrollable-content {
-  padding: 0 1rem 3rem 2rem; // Less right padding since toolbar is on right
+  padding: 0 2rem 3rem 2rem;
   
   // Ensures proper scroll behavior
   overflow-y: auto;

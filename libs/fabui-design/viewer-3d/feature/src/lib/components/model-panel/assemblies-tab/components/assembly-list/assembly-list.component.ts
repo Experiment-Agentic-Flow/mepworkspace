@@ -25,6 +25,7 @@ import { AssemblyListItemComponent } from './assembly-list-item.component';
             <modus-wc-button
               variant="outlined"
               color="secondary"
+              size="xs"
               size="sm"
               title="Show all assemblies"
               (buttonClick)="showAllRequested.emit()">

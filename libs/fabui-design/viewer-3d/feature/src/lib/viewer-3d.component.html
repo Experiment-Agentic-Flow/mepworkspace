@@ -30,30 +30,8 @@
           fit-to-view="true">
         </tc-fab-viewer-3d>
         
-        <!-- Loading state: full-screen overlay when no model visible yet -->
-        @if (isModelLoading() && !hasLoadedModel()) {
-          <div class="viewer-empty-state viewer-loading-state">
-            <div class="empty-state-content">
-              <div class="loading-spinner-container">
-                <div class="loading-spinner"></div>
-              </div>
-              <h3 class="empty-state-title">Loading Model</h3>
-              <p class="empty-state-description loading-model-name">
-                {{ loadingModelName() }}
-              </p>
-              <div class="download-progress-container">
-                <div class="download-progress-bar">
-                  <div class="download-progress-fill" [style.width.%]="downloadProgress()"></div>
-                </div>
-                <span class="download-progress-text">{{ downloadProgress() }}%</span>
-              </div>
-              <p class="loading-hint">Preparing your model...</p>
-            </div>
-          </div>
-        }
-
-        <!-- Loading state: compact toast when a model is already displayed -->
-        @if (isModelLoading() && hasLoadedModel()) {
+        <!-- Loading toast - always compact, never covers the viewer -->
+        @if (isModelLoading()) {
           <div class="viewer-loading-toast">
             <div class="loading-spinner loading-spinner--small"></div>
             <span class="loading-toast-text">{{ loadingModelName() }}</span>

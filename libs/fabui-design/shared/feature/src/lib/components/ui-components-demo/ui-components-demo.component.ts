@@ -30,11 +30,14 @@ import {
 import {
   ModusWcSidePanelComponent,
   ModusWcFloatingToolbarComponent,
+  ModusWcStaticToolbarComponent,
   ModusWcDockedPanelContainerComponent,
   SelectOption,
   FloatingToolbarItem,
   ToolbarPosition,
   ToolbarOrientation,
+  StaticToolbarDockPosition,
+  StaticToolbarAlignment,
   DockedPanelPosition,
 } from '../custom-panels';
 
@@ -98,6 +101,7 @@ import { MiniSidenavComponent, NavItem } from '../mini-sidenav/mini-sidenav.comp
     // Custom panel components
     ModusWcSidePanelComponent,
     ModusWcFloatingToolbarComponent,
+    ModusWcStaticToolbarComponent,
     ModusWcDockedPanelContainerComponent,
     // Navigation components
     ModusWcNavbar,
@@ -163,6 +167,7 @@ export class UiComponentsDemoComponent {
         { id: 'side-panel', label: 'Side Panel', icon: '' },
         { id: 'side-panel-header', label: 'Side Panel Header', icon: '' },
         { id: 'floating-toolbar', label: 'Floating Toolbar', icon: '' },
+        { id: 'static-toolbar', label: 'Static Toolbar', icon: '' },
         { id: 'docked-panel-container', label: 'Docked Panel Container', icon: '' },
         { id: 'stat-cards', label: 'Stat Cards', icon: '' },
         { id: 'mini-sidenav', label: 'Mini Sidenav', icon: '' },
@@ -210,6 +215,7 @@ export class UiComponentsDemoComponent {
     { id: 'side-panel', name: 'Side Panel', category: 'molecule' },
     { id: 'side-panel-header', name: 'Side Panel Header', category: 'molecule' },
     { id: 'floating-toolbar', name: 'Floating Toolbar', category: 'molecule' },
+    { id: 'static-toolbar', name: 'Static Toolbar', category: 'molecule' },
     { id: 'docked-panel-container', name: 'Docked Panel Container', category: 'molecule' },
     { id: 'stat-cards', name: 'Stat Cards', category: 'molecule' },
     { id: 'mini-sidenav', name: 'Mini Sidenav', category: 'molecule' },
@@ -360,12 +366,12 @@ export class UiComponentsDemoComponent {
     this.buttonClickCount.update(count => count + 1);
   }
 
-  onSwitchChange(event: CustomEvent) {
-    this.switchChecked.set(event.detail.checked);
+  onSwitchChange(_event: CustomEvent) {
+    this.switchChecked.set(!this.switchChecked());
   }
 
-  onStandaloneSwitchChange(event: CustomEvent) {
-    this.standaloneSwitch.set(event.detail.checked);
+  onStandaloneSwitchChange(_event: CustomEvent) {
+    this.standaloneSwitch.set(!this.standaloneSwitch());
   }
 
   onCheckboxChange(event: CustomEvent) {
@@ -973,6 +979,37 @@ export class UiComponentsDemoComponent {
     // Position changed via dragging
   }
 
+  // Static Toolbar Demo State
+  staticToolbarItems: FloatingToolbarItem[] = [
+    { id: 'home', icon: 'home', label: 'Home', tooltip: 'Go to home' },
+    { id: 'layers', icon: 'layers', label: 'Layers', tooltip: 'Toggle layers', active: true },
+    { id: 'filter', icon: 'filter', label: 'Filter', tooltip: 'Open filters', divider: true },
+    { id: 'visibility', icon: 'visibility', label: 'Visibility', tooltip: 'Toggle visibility' },
+    { id: 'settings', icon: 'settings', label: 'Settings', tooltip: 'Open settings' },
+  ];
+
+  staticToolbarDockPosition = signal<StaticToolbarDockPosition>('left');
+  staticToolbarAlignment = signal<StaticToolbarAlignment>('start');
+  staticToolbarCompact = signal(false);
+  staticToolbarShowLabels = signal(false);
+  staticToolbarVariant = signal<'white' | 'light-gray' | 'gray'>('light-gray');
+  staticToolbarActiveItems = signal<Set<string>>(new Set(['layers']));
+
+  onStaticToolbarItemClick(item: FloatingToolbarItem): void {
+    const activeItems = new Set(this.staticToolbarActiveItems());
+    if (activeItems.has(item.id)) {
+      activeItems.delete(item.id);
+    } else {
+      activeItems.add(item.id);
+    }
+    this.staticToolbarActiveItems.set(activeItems);
+
+    this.staticToolbarItems = this.staticToolbarItems.map(i => ({
+      ...i,
+      active: activeItems.has(i.id),
+    }));
+  }
+
   // Docked Panel Container Demo State
   dockedPanelOpen = signal(false);
   dockedPanelPosition = signal<DockedPanelPosition>('right');
@@ -1005,5 +1042,32 @@ export class UiComponentsDemoComponent {
       case 'bottom': return 'bottom-center'; // Toolbar above panel, rounded on top
       default: return 'right-center';
     }
+  }
+
+  // ── Fixed-Toolbar Docked Panel Demo State ──────────────────────────
+  fixedDockedPanelOpen = signal(false);
+  fixedDockedPanelPosition = signal<DockedPanelPosition>('left');
+  fixedDockedPanelSize = signal(300);
+
+  fixedDockedPanelToolbarItems: FloatingToolbarItem[] = [
+    { id: 'layers', icon: 'layers', label: 'Layers', tooltip: 'Toggle layers' },
+    { id: 'filter', icon: 'filter', label: 'Filter', tooltip: 'Open filters' },
+    { id: 'settings', icon: 'settings', label: 'Settings', tooltip: 'Settings' },
+  ];
+
+  toggleFixedDockedPanel(): void {
+    this.fixedDockedPanelOpen.set(!this.fixedDockedPanelOpen());
+  }
+
+  onFixedDockedPanelOpenChange(isOpen: boolean): void {
+    this.fixedDockedPanelOpen.set(isOpen);
+  }
+
+  onFixedDockedToolbarClick(item: FloatingToolbarItem): void {
+    this.fixedDockedPanelOpen.set(true);
+  }
+
+  getFixedDockedToolbarDockPosition(): StaticToolbarDockPosition {
+    return this.fixedDockedPanelPosition();
   }
 }

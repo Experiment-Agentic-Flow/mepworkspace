@@ -105,6 +105,16 @@ tc-fab-viewer-3d {
   // =============================================================================
 }
 
+// Override the viewer's internal "Loading model..." overlay to respect dark mode
+::ng-deep .fab-viewer-3d-loading {
+  background-color: var(--fab-viewer-background, #f9fafb) !important;
+  color: var(--fab-panel-text-color, #252a2e) !important;
+
+  > div {
+    color: inherit !important;
+  }
+}
+
 // Custom Toolbar - Top Left (multiple buttons)
 .custom-toolbar-left {
   position: absolute;

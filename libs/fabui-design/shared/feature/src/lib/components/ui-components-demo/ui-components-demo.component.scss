@@ -428,6 +428,53 @@
   }
 }
 
+// Static Toolbar demo container — uses flexbox to
+// lay out the toolbar beside/above/below the content.
+// Class bindings on the container drive the layout because Angular's
+// emulated view encapsulation prevents :has() from reaching into
+// child component DOM.
+.static-toolbar-demo-container {
+  position: relative;
+  display: flex;
+  flex-direction: row; // default for left/right dock
+  height: 340px;
+  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-radius: 0.5rem;
+  background: var(--modus-wc-color-base-page, #f9fafb);
+  overflow: hidden;
+
+  // Top/bottom dock → column layout
+  &.dock-horizontal {
+    flex-direction: column;
+  }
+
+  // Right or bottom dock → content appears before toolbar
+  &.dock-end > .static-toolbar-demo-content {
+    order: -1;
+  }
+}
+
+.static-toolbar-demo-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+}
+
+.static-toolbar-demo-label {
+  font-size: 1.125rem;
+  margin: 0 0 0.5rem 0;
+}
+
+.static-toolbar-demo-sublabel {
+  font-size: 0.875rem;
+  margin: 0;
+}
+
 // Dark mode support for filter panel demo
 :host-context([data-theme='modus-modern-dark']),
 :host-context([data-theme='modus-classic-dark']) {

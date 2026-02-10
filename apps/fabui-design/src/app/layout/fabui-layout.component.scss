@@ -123,16 +123,20 @@ modus-wc-side-navigation.is-mobile {
 
 // ===== Main Content =====
 // Flex layout handles push - sidenav width changes push content automatically
+// z-index: 1 creates a stacking context so all page content (including sticky headers
+// with z-index 1005) stays BELOW the top navbar (1002). Otherwise the navbar's drop
+// shadow is painted behind the page and never visible.
 .main-content {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
   background-color: var(--modus-wc-color-base-page, #f9fafb);
   position: relative;
-  
+  z-index: 1;
+
   // Reset any margin the component might try to set
   margin-left: 0 !important;
-  
+
   // Fix for scroll bounce on iOS/Mac
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;

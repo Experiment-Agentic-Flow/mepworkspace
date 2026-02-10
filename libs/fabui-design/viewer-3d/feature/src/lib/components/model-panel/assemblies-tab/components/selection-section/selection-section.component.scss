@@ -7,27 +7,12 @@
   box-sizing: border-box;
 }
 
-// Override collapse to fill container width
-::ng-deep modus-wc-collapse {
+// Style the collapse component host element (no ::ng-deep needed for host)
+modus-wc-collapse {
   width: 100%;
   display: block;
   box-sizing: border-box;
   margin: 0;
-  
-  .modus-collapse {
-    width: 100%;
-    box-sizing: border-box;
-    margin: 0;
-  }
-  
-  .modus-collapse-header-content {
-    width: 100%;
-  }
-  
-  .modus-collapse-content {
-    width: 100%;
-    box-sizing: border-box;
-  }
 }
 
 .selection-header-content {
@@ -156,14 +141,6 @@
     .list-actions {
       display: flex;
       gap: 8px;
-
-      modus-wc-button {
-        ::ng-deep button {
-          font-size: 11px !important;
-          padding: 4px 8px !important;
-          min-height: auto !important;
-        }
-      }
     }
   }
 
@@ -245,10 +222,8 @@
   align-items: center;
 
   modus-wc-button.active {
-    ::ng-deep button {
-      background: #e8f4fd !important;
-      border-color: var(--modus-primary, #0063a3) !important;
-    }
+    --modus-wc-color-base-100: #e8f4fd;
+    --modus-wc-btn-border-color: var(--modus-primary, #0063a3);
   }
 }
 
