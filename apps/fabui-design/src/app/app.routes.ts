@@ -226,24 +226,6 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'civil-3d-viewer',
-    loadComponent: () =>
-      import(
-        './civil-3d-viewer-fallback/civil-3d-viewer-fallback.component'
-      ).then((m) => m.Civil3dViewerFallbackComponent),
-    canActivate: [canActivateWithValidAuthentication],
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: false,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      },
-      isSidebarShown: true,
-      menuType: menuType.home,
-    },
-  },
-  {
     path: 'dev/viewer-3d',
     loadComponent: () =>
       import('@hcworkspace/fabui-design/viewer-3d/feature').then(

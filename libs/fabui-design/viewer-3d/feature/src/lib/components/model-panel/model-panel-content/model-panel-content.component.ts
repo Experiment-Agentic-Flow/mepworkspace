@@ -1105,14 +1105,10 @@ export class ModelPanelContentComponent {
     this.bomError.set(null);
     
     try {
-      const viewer = this.viewerIntegration.getViewerInstance();
-      if (!viewer) {
-        this.bomError.set('Viewer not available');
-        this.bomLoading.set(false);
-        return;
-      }
-      
-      const models = viewer.getModels?.() || [];
+      // Note: In iframe mode, viewerIntegration has no direct viewer instance
+      // because the web3d-viewer lives inside the iframe. The viewer check is
+      // skipped for now since we use mock BOM data. When real BOM extraction
+      // is implemented, it should query the iframe via postMessage instead.
       
       // Use mock BOM data (simplified implementation)
       const { items } = generateMockBOMData(500);

@@ -14,5 +14,5 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   corsaURI: 'https://dev-corsaapi.mepdevelopment.net/corsaservice',
-  civil3dViewerRemoteUrl: 'http://localhost:4201',
+  // fab3dViewerRemoteUrl: undefined, -- not deployed yet; set when DevOps provides a URL
 };

@@ -17,18 +17,30 @@
       <div class="viewer-main-area" 
            [class.animations-enabled]="viewerAnimationsEnabled()"
            [style.margin-right.px]="viewerRightMargin()">
-        <!-- 3D Viewer with fabrication toolbar preset -->
-        <tc-fab-viewer-3d
-          #viewer
-          web3d-path="/assets/web3d/"
-          [attr.project-unit]="currentProjectUnit()"
-          [attr.theme]="currentTheme()"
-          show-toolbar="true"
-          use-connect-toolbar="true"
-          toolbar-preset="full"
-          toolbar-position="floating"
-          fit-to-view="true">
-        </tc-fab-viewer-3d>
+        @if (useIframeMode()) {
+          <!-- Iframe mode: 3D viewer runs in fab-viewer-host on a separate port -->
+          <fabui-fab-viewer-iframe
+            [initialTheme]="currentTheme()"
+            [initialProjectUnit]="currentProjectUnit()"
+            (selectionChanged)="onIframeSelectionChanged($event)"
+            (modelLoaded)="onIframeModelLoaded($event)"
+            (modelError)="onIframeModelError($event)"
+            (loadingProgress)="onIframeLoadingProgress($event)"
+            (viewerReady)="onIframeViewerReady()" />
+        } @else {
+          <!-- Direct mode: tc-fab-viewer-3d web component rendered inline -->
+          <tc-fab-viewer-3d
+            #viewer
+            web3d-path="/assets/web3d/"
+            [attr.project-unit]="currentProjectUnit()"
+            [attr.theme]="currentTheme()"
+            show-toolbar="true"
+            use-connect-toolbar="true"
+            toolbar-preset="full"
+            toolbar-position="floating"
+            fit-to-view="true">
+          </tc-fab-viewer-3d>
+        }
         
         <!-- Loading toast - always compact, never covers the viewer -->
         @if (isModelLoading()) {
