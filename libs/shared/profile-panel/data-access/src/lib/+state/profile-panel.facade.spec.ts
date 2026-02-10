@@ -47,31 +47,31 @@ describe('ProfileFacade', () => {
 
   describe('selectors', () => {
     it('should expose profile signal', () => {
-      store.overrideSelector(ProfilePanelSelectors.selectProfile, mockUserProfile);
+      store.overrideSelector(ProfilePanelSelectors.getProfile, mockUserProfile);
       store.refreshState();
-      
+
       expect(facade.profile()).toEqual(mockUserProfile);
     });
 
     it('should expose error signal', () => {
       const errorMessage = 'Failed to load profile';
-      store.overrideSelector(ProfilePanelSelectors.selectError, errorMessage);
+      store.overrideSelector(ProfilePanelSelectors.getError, errorMessage);
       store.refreshState();
-      
+
       expect(facade.error()).toBe(errorMessage);
     });
 
     it('should update signals when state changes', () => {
       // Initial state
-      store.overrideSelector(ProfilePanelSelectors.selectProfile, null);
+      store.overrideSelector(ProfilePanelSelectors.getProfile, null);
       store.refreshState();
-      
+
       expect(facade.profile()).toBeNull();
-     
+
       // Loaded state
-      store.overrideSelector(ProfilePanelSelectors.selectProfile, mockUserProfile);
+      store.overrideSelector(ProfilePanelSelectors.getProfile, mockUserProfile);
       store.refreshState();
-      
+
       expect(facade.profile()).toEqual(mockUserProfile);
     });
   });
@@ -79,9 +79,9 @@ describe('ProfileFacade', () => {
   describe('loadUserProfile', () => {
     it('should dispatch loadUserProfile action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
-      
+
       facade.loadUserProfile();
-      
+
       expect(dispatchSpy).toHaveBeenCalledWith(ProfilePanelActions.loadUserProfile());
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
     });
