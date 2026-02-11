@@ -1,5 +1,5 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA, ElementRef } from '@angular/core';
+import { NO_ERRORS_SCHEMA, ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { HomePageComponent } from './home-page.component';
@@ -60,6 +60,7 @@ describe('HomePageComponent', () => {
         { provide: MepAuthenticateFacade, useClass: MepAuthenticateFacadeMock },
         { provide: SidebarFacade, useValue: sidebarFacade },
         { provide: ActivatedRoute, useValue: {} },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

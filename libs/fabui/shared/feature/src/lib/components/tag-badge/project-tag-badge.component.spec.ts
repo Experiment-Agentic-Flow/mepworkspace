@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectTagBadgeComponent } from './project-tag-badge.component';
 import { TagBadgeComponent } from './tag-badge.component';
 import { TagCategory, TagStandardsService, TagType } from '@hcworkspace/fabui/shared/data-access';
-import { DebugElement } from '@angular/core';
+import { DebugElement, provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 
 describe('ProjectTagBadgeComponent', () => {
@@ -19,7 +19,8 @@ describe('ProjectTagBadgeComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ProjectTagBadgeComponent, TagBadgeComponent],
       providers: [
-        { provide: TagStandardsService, useValue: tagStandardsServiceMock }
+        { provide: TagStandardsService, useValue: tagStandardsServiceMock },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

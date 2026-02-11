@@ -38,11 +38,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveAsNewStyleButton();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForVisibilityOfCanvasCreateJobStyleDialog();
-      _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField("Default");
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysCreateStyleFromCanvas("Default");
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveStyleChangesButton();
       Assert.Equal("Please enter a unique style name", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextDuplicateStyleNameWarning());
-      _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField("_CanvasStyle");
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysCreateStyleFromCanvas("_CanvasStyle");
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveStyleChangesButton();
     }
 
@@ -51,8 +50,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _actionsHelper.PressEndKey();
-      // Sleep needed to allow panel movement to be completed
-      _waitHelper.PowerNap("large");
     }
 
     public void SelectNoteFont()
@@ -78,12 +75,11 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel(string styleName)
     {
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationPropertiesStyleDropdown();
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleFilter();
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField(styleName);
       _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificRecordStyleComboBox(styleName);
-      // Sleep needed to allow for the point text to be applied and update canvas annotation
-      _waitHelper.PowerNap("large");
     }
 
     public void SetAnnotationDescription(string description)
@@ -136,12 +132,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void SetLinePattern(string linePattern)
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickLinePatternDropdown();
-      // I could not find a way to eliminate the sleep here.
-      // Based on the previously properties updated, this sleep appears needed for those to be saved and applied without losing the selected linePattern.
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificLinePatternInDropdown(linePattern);
-      // Sleep needed to allow for the Line Pattern to be applied to the annotation
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
     }
 
@@ -159,8 +150,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClearPointSizeField();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedPointSize("");
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysPointSizeField(pointSize);
-      // Sleep needed to allow for the point size to be applied and update canvas annotation
-      _waitHelper.PowerNap("xlarge");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedPointSize(pointSize);
     }
@@ -177,10 +166,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextField();
       _graphicalTakeoffAnnotationSidePanelPage.ClearPointTextField();
-      //_graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedPointText("");
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysToPointTextField(pointText);
-      // Sleep needed to allow for the point text to be applied and update canvas annotation
-      _waitHelper.PowerNap("xlarge");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedPointText(pointText);
     }
@@ -204,8 +190,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void SetPointTransparency(int transparencySliderValue)
     {
       _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(transparencySliderValue);
-      // Sleep needed to allow for the transparency to be applied and update the canvas annotation
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForExpectedTransparency("50%");
     }

@@ -2,7 +2,7 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { CompanyTagsComponent } from './company-tags.component';
 import { CompanyTagsGridConfig } from './configuration/company-tags-grid-config';
 import { MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, provideZoneChangeDetection } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsTagsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -106,6 +106,7 @@ describe('CompanyTagsComponent', () => {
         },
         { provide: MepToastService, useFactory: () => toastService },
         { provide: WbsTagsService, useFactory: () => wbsTagsServiceStub },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(CompanyTagsComponent, {

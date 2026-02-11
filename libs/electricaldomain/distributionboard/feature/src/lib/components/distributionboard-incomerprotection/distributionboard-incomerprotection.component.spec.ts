@@ -1,3 +1,4 @@
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -7,7 +8,6 @@ import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { Subscription } from 'rxjs';
 import { DistributionBoardIncomerProtectionComponent } from './distributionboard-incomerprotection.component';
-import { EventEmitter } from '@angular/core';
 
 describe('DistributionBoardIncomerProtectionComponent', () => {
   let component: DistributionBoardIncomerProtectionComponent;
@@ -22,6 +22,7 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
       applyCombinationChanges: jest.fn(),
       addDevice: jest.fn(),
       removeDevice: jest.fn(),
+      updateIsExemptFromEarthFaultSelectivityChecks: jest.fn(),
     };
     const mockService = {
       saveProtectionEvent: new EventEmitter<void>()
@@ -39,7 +40,8 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
         { provide: ProtectivedeviceFacade, useFactory: () => protectivedeviceFacadeStub },
         { provide: ProtectivedeviceSaveService, useValue: saveService },
         { provide: ProtectivedeviceSelectorNavigationService, useValue: navigationService },
-        provideMockStore()
+        provideMockStore(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 
@@ -116,6 +118,13 @@ describe('DistributionBoardIncomerProtectionComponent', () => {
     component.onRemoveDevice(deviceType);
 
     expect(protectivedeviceFacadeStub.removeDevice).toHaveBeenCalledWith(projectId, dbId, locationId, deviceType);
+  });
+
+  it('onUpdateIsExemptFromEarthFaultSelectivityChecks should call protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks with correct arguments', () => {
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    const event = { isExempt: true, deviceType: deviceType };
+    component.onUpdateIsExemptFromEarthFaultSelectivityChecks(event);
+    expect(protectivedeviceFacadeStub.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(event.isExempt, event.deviceType);
   });
 
   it('should saveDbIncomerProtection', () => {

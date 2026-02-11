@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { WbsHierarchyTableComponent, WbsMoreKeys } from './wbs-table.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
@@ -110,6 +111,7 @@ describe('WbsHierarchyTableComponent', () => {
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -204,15 +206,10 @@ describe('WbsHierarchyTableComponent', () => {
     component.allWbsHierarchies = [wh1, wh2];  
     
     const spy = jest.spyOn(component, 'changeWbsTypeOnlineStatus')
-
-    // component.invokeCommandOnRow({row: wh1, menuItem: WbsMoreKeys.statusOnline });
-    // expect(spy).toHaveBeenCalledTimes(1);
-    // component.invokeCommandOnRow({row: wh1, menuItem: WbsMoreKeys.statusOffline  });
-    // expect(spy).toHaveBeenCalledTimes(2);
-    // component.invokeCommandOnRow({row: wh1, menuItem: MoreKeys.TurnOn });
-    // expect(spy).toHaveBeenCalledTimes(3);
-    // component.invokeCommandOnRow({row: wh1, menuItem: MoreKeys.TurnOff  });
-    // expect(spy).toHaveBeenCalledTimes(4);
+    component.invokeCommandOnRow({row: wh1, menuItem: MoreKeys.TurnOn });
+    expect(spy).toHaveBeenCalledTimes(1);
+    component.invokeCommandOnRow({row: wh1, menuItem: MoreKeys.TurnOff  });
+    expect(spy).toHaveBeenCalledTimes(2);
 
     component.selectedWbsHierarchy = wh1;
     component.invokeCommandOnRow({row: wh1, menuItem: MoreKeys.Down  });
@@ -233,6 +230,15 @@ describe('WbsHierarchyTableComponent', () => {
 
     component.onNonRowClick();
     expect(component.selectedWbsHierarchy ).toBeUndefined();
+  });
+
+  describe('should wbsHierarchyGetRowToggleInfo ', () => {
+    it('should return data with correct toggleIsOn', () => {
+      let result = component.wbsHierarchyGetRowToggleInfo({ isOnline: false} as WbsHierarchy);
+      expect(result.toggleIsOn).toBeFalsy();
+      result = component.wbsHierarchyGetRowToggleInfo({ isOnline: true} as WbsHierarchy);
+      expect(result.toggleIsOn).toBeTruthy();
+    });
   });
 
 

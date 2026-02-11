@@ -7,6 +7,8 @@ import {
 	ReactiveFormsModule,
 } from '@angular/forms';
 import { Project } from '@hcworkspace/fabui/projects/models';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 type TagsFormGroup = FormGroup<{
 	tag: FormControl<string>;
@@ -15,7 +17,14 @@ type TagsFormGroup = FormGroup<{
 @Component({
 	selector: 'fabui-project-wizard-tags',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule],
+	imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 	templateUrl: './project-wizard-tags.component.html',
 	styleUrls: ['./project-wizard-tags.component.scss'],
 })

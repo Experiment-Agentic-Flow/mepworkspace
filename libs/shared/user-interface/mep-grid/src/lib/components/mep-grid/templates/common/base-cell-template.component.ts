@@ -8,7 +8,7 @@ import { MEPExtensionMethods } from '../../extensions/extension-methods';
 })
 export abstract class BaseCellTemplateComponent {
   abstract extensionMethods: MEPExtensionMethods;
-  abstract isGroupingApplied: boolean;
+  isGroupingApplied?: boolean;
 
   isCellManuallyChanged(cell: { data?: any; component?: dxDataGrid; column?: Column }) {
     return (

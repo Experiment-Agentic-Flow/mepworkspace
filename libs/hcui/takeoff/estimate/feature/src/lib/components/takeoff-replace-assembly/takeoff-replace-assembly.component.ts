@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
+import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { HcuiTakeoffEstimateAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
@@ -12,18 +13,16 @@ import {
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { HcuiTakeoffEstimateUiModule, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { DxCheckBoxModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { BehaviorSubject, EMPTY, filter, map, Observable, switchMap, take } from 'rxjs';
-import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { featureScopeName } from '../../transloco.scope';
 import { TakeoffAssemblyToReplaceGridComponent } from '../takeoff-assembly-to-replace-grid/takeoff-assembly-to-replace-grid.component';
 import { TakeoffSelectedReplacementAssemblyGridComponent } from '../takeoff-selected-replacement-assembly-grid/takeoff-selected-replacement-assembly-grid.component';
-import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 @Component({
   selector: 'mep-takeoff-replace-assembly',
@@ -51,6 +50,7 @@ import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/dat
 export class TakeoffReplaceAssemblyComponent implements OnInit {
   @Input() assemblyToReplace: EstimateLineItem;
   @Output() close = new EventEmitter<void>();
+  @Output() replacementSuccess = new EventEmitter<void>();
 
   private estimatesApi = inject(EstimatesApi);
   private authenticateApi = inject(AuthenticateApi);
@@ -64,18 +64,47 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Assemblies);
 
   readonly FAVORITES_PROVIDER_KEY = 'favorites';
-  contentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
-  selectedReplacementAssembly$ = this.estimateTakeoffFacade.selectedLineItem$;
   contentSearchOptions = new ContentSearchOptions();
   numberOfAssemblies$: Observable<number>;
   showReplaceAssemblyDialog = false;
   isReplaceAllEnabled = false;
+  showMepBusy = false;
   estimateId = '';
+  originalAssemblyLengthAndCount: { length: number; count: number } = { length: 0, count: 0 };
+
+  readonly selectedReplacementAssembly = toSignal(
+    this.estimateTakeoffFacade.selectedLineItem$.pipe(filter((value) => !!value)),
+    { initialValue: null }
+  );
+
+  readonly isTakeoffTypeMismatch = computed(() => {
+    const replacement = this.selectedReplacementAssembly();
+    const original = this.assemblyToReplace;
+
+    if (!replacement || !original) return false;
+
+    return replacement.assemblyType !== original.assemblyType;
+  });
+
+  readonly warningIconPath = computed(() =>
+    this.isTakeoffTypeMismatch()
+      ? 'assets/shared/images/warning_outline_red.svg'
+      : 'assets/shared/images/warning_outline_black.svg'
+  );
+
+  readonly canReplaceAssembly = computed(() => {
+    return !!this.selectedReplacementAssembly() && !this.isTakeoffTypeMismatch();
+  });
 
   ngOnInit(): void {
     this.showReplaceAssemblyDialog = true;
+
+    this.originalAssemblyLengthAndCount = {
+      length: this.assemblyToReplace?.assemblyLength ?? 0,
+      count: this.assemblyToReplace?.assemblyCount ?? 0,
+    };
 
     this.configureSearchProviders();
 
@@ -83,16 +112,29 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
     this.contentSearchOptions.search.rememberLastUsedProvider = true;
     this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-replace-item-${this.authenticateApi.userId()}`;
 
-    this.estimatesApi.selectedEstimateId$.pipe(take(1), takeUntilDestroyed(this.destroyRef)).subscribe((selectedEstimateId) => {
-      this.estimateId = selectedEstimateId;
+    this.estimatesApi.selectedEstimateId$
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((selectedEstimateId) => {
+        this.estimateId = selectedEstimateId;
 
-      this.numberOfAssemblies$ = this.estimateLineItemService
-        .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
-        .pipe(
-          map((numberOfAssemblies) => numberOfAssemblies - 1),
-          filter((numberOfAssemblies) => numberOfAssemblies > 0)
-        );
-    });
+        this.numberOfAssemblies$ = this.estimateLineItemService
+          .getItemsCount(this.estimateId, this.assemblyToReplace?.itemId, null)
+          .pipe(
+            map((numberOfAssemblies) => numberOfAssemblies),
+            filter((numberOfAssemblies) => numberOfAssemblies > 1)
+          );
+      });
+
+    // Subscribe to assembly replacement success
+    this.estimateTakeoffFacade.isAssemblyReplaced$
+      .pipe(
+        filter((success) => success),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        this.replacementSuccess.emit();
+        this.onClose();
+      });
   }
 
   onClose(): void {
@@ -102,16 +144,21 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   }
 
   onReplaceAssembly(): void {
-    // TODO: Implement replace assembly logic
-    this.onClose();
+    const replacement = this.selectedReplacementAssembly();
+    if (!replacement || !this.assemblyToReplace) {
+      return;
+    }
+
+    this.estimateTakeoffFacade.replaceAssembly(
+      this.estimateId,
+      this.assemblyToReplace,
+      replacement,
+      this.isReplaceAllEnabled
+    );
   }
 
   onReplaceCheckboxChange(event: any): void {
-    if (event.value) {
-      this.isReplaceAllEnabled = true;
-    } else {
-      this.isReplaceAllEnabled = false;
-    }
+    this.isReplaceAllEnabled = event.value;
   }
 
   onTakeoffToolbarItemClick(toolbarItem: ToolbarOptions) {
@@ -159,33 +206,33 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.selectedItem$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((selectedItemEvent) => {
-        if (!selectedItemEvent.data) {
-          this.estimateTakeoffFacade.setSelectedLineItem(null);
-          return;
-        }
-
-        let itemId: string;
-        let catalog: Catalog;
-        if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
-          const { source, sourceIdentifier } = selectedItemEvent.data as any;
-          itemId = sourceIdentifier;
-          catalog = source as Catalog;
-        } else {
-          itemId = selectedItemEvent.data.id;
-          catalog = selectedItemEvent.providerKey as Catalog;
-        }
-
+    options.api.events.selectedItem$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((selectedItemEvent) => {
+      if (!selectedItemEvent.data) {
         this.estimateTakeoffFacade.setSelectedLineItem(null);
-        this.contentService.prepareContentForTakeoff(itemId, catalog);
-      });
+        return;
+      }
+      this.showMepBusy = true;
+
+      let itemId: string;
+      let catalog: Catalog;
+      if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
+        const { source, sourceIdentifier } = selectedItemEvent.data as any;
+        itemId = sourceIdentifier;
+        catalog = source as Catalog;
+      } else {
+        itemId = selectedItemEvent.data.id;
+        catalog = selectedItemEvent.providerKey as Catalog;
+      }
+
+      this.estimateTakeoffFacade.setSelectedLineItem(null);
+      this.contentService.prepareContentForTakeoff(itemId, catalog);
+    });
   }
 
   onEstimateAssemblySelected(selectedItems: EstimateLineItem[]): void {
     if (!selectedItems?.length) return;
-    
+
+    this.showMepBusy = true;
     const selectedAssembly = selectedItems[0];
     this.loadAndSetSelectedAssembly(selectedAssembly);
   }
@@ -195,8 +242,12 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
       .getAssemblyContents(assembly.estimateId, assembly.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((components) => {
-        assembly.assemblyType = this.calculateAssemblyType(components);
-        this.estimateTakeoffFacade.setSelectedLineItem(assembly);
+        const updatedAssembly: EstimateLineItem = {
+          ...assembly,
+          children: components,
+          assemblyType: this.calculateAssemblyType(components),
+        };
+        this.estimateTakeoffFacade.setSelectedLineItem(updatedAssembly);
       });
   }
 

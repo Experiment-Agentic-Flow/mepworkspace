@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent, DxTemplateDirective } from 'devextreme-angular';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -24,7 +25,9 @@ describe('VersionDrawingsLinkComponent', () => {
           },
         }),
       ],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

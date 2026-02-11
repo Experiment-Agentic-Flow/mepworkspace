@@ -12,9 +12,9 @@ export class NavbarIconComponent implements AfterViewInit {
   isActive: boolean = false;
 
   constructor(
-    private router: Router,
-    private renderer: Renderer2,
-    private el: ElementRef
+    private readonly router: Router,
+    private readonly renderer: Renderer2,
+    private readonly el: ElementRef
   ) {}
 
   ngAfterViewInit() {

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SearchbarComponent } from './searchbar.component';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
@@ -19,6 +20,9 @@ describe(SearchbarComponent.name, () => {
           }
         }),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

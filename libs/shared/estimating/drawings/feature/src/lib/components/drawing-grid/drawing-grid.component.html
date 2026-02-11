@@ -149,7 +149,7 @@
   </dx-popup>
 
   @if (drawingsToDownload(); as _drawingsToDownload) {
-    <mep-download-drawings [drawings]="_drawingsToDownload" (done)="drawingsToDownload.set(undefined)" />
+    <mep-export-drawings [drawings]="_drawingsToDownload" (done)="drawingsToDownload.set(undefined)" />
   }
 
   <dx-context-menu
@@ -192,7 +192,7 @@
     </div>
   </dx-popup>
 
-  <mep-connect-drawings-sync-menu target="#connectDrawingsSyncMenuButton" />
+  <mep-connect-drawings-sync-menu target="#connectDrawingsSyncMenuButton" [selectedDrawings]="selectedDrawings" />
 
   <mep-version-drawings-progress-dialog
     [isVisible]="isProgressDialogVisible"

@@ -24,21 +24,21 @@ import {
   MiscFabricGroupType,
   MiscFabricType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import { AutoBranchingManager } from '../auto-branching/auto-branching.manager';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { SelectionRectangleService } from '../../services/selection-rectangle.service';
+import { AutoBranchingManager } from '../auto-branching/auto-branching.manager';
 import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
 import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';

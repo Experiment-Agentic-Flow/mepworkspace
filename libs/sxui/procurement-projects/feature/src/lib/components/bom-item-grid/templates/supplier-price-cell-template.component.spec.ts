@@ -1,4 +1,4 @@
-import { Component, Directive, Input } from '@angular/core';
+import { Component, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPCellNotificationOptions, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
@@ -48,6 +48,9 @@ describe('SupplierPriceCellTemplate', () => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule],
         declarations: [WrapperComponent, SupplierPriceCellTemplateComponent, MEPCellNotificationDirective],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     })
   );

@@ -8,13 +8,13 @@ import {
   ViewChild,
   ViewChildren,
 } from '@angular/core';
+import { ActivatedRoute, Params } from '@angular/router';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, map } from 'rxjs';
 import {
    Vendorweb3dSearchFacade
 } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, map } from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
 import { SearchService } from '../../services/search.service';
-import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
   DEFAULT_SEARCH_PLACEHOLDER,
   PopupType,
@@ -33,20 +33,18 @@ import {
   FILTERS_TYPES,
   FiltersState,
   SearchLoadTypes,
+  ProductsViewTypes, Filters, Schedule
 } from '@hcworkspace/vendorweb3d/search/model';
 import {
   DownloadFilesService,
   PopupControlService,
   ToastControlService,
+  QueryParamsService, SearchControlService,
+  ProductTileComponent
 } from '@hcworkspace/vendorweb3d/shared/feature';
-import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { ActivatedRoute, Params } from '@angular/router';
-import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { UserAccessLevelFacade , Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { DownloadNotificationsService } from '../../services/download-notifications.service';
 import { ProductListItemComponent } from '../../components/products-list/product-list-item.component';
-import { ProductTileComponent } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-search',
@@ -77,6 +75,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedProducts: ProductDetails[] = [];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   productsGlobalSelectionState: boolean | null;
+  hasBasicAccess: boolean;
   hasExtendedAccess: boolean;
   productDetails$: Observable<ProductDetails>;
   areProductDetailsLoading$: Observable<boolean>;
@@ -103,22 +102,21 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   productSuggestions: string[] = [];
   previousSelectedIndex: Record<number, number> = {};
 
-  private unsubscribe = new Subject<void>();
+  private readonly unsubscribe = new Subject<void>();
 
   constructor(
     public selectionService: ProductSelectionService,
-    private productFacade: Vendorweb3dProductFacade,
-    private searchFacade: Vendorweb3dSearchFacade,
-    private searchService: SearchService,
-    private searchControlService: SearchControlService,
-    private queryParamsService: QueryParamsService,
-    private route: ActivatedRoute,
-    private popupControlService: PopupControlService,
-    private licenseFacade: LicenseFacade,
-    private authenticateFacade: MepAuthenticateFacade,
-    private fileDownloadService: DownloadFilesService,
-    private downloadNotificationsService: DownloadNotificationsService,
-    private toastControlService: ToastControlService,
+    private readonly productFacade: Vendorweb3dProductFacade,
+    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly searchService: SearchService,
+    private readonly searchControlService: SearchControlService,
+    private readonly queryParamsService: QueryParamsService,
+    private readonly route: ActivatedRoute,
+    private readonly popupControlService: PopupControlService,
+    private readonly fileDownloadService: DownloadFilesService,
+    private readonly downloadNotificationsService: DownloadNotificationsService,
+    private readonly toastControlService: ToastControlService,
+    private readonly userAccessLevelFacade: UserAccessLevelFacade
   ) {}
 
   ngOnInit() {
@@ -137,7 +135,13 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToProductSelection();
     this.subscribeToRouteFolderPopup();
     this.subscribeToProductSuggestions();
-    this.checkUserAccess();
+    this.userAccessLevelFacade.authenticationState$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(state => {
+        this.hasBasicAccess = state.hasBasicAccess;
+        this.hasExtendedAccess = state.hasExtendedAccess;
+      })
+
     this.initDownloadNotifications();
     this.initProductView();
 
@@ -308,8 +312,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       selectedItemsStateOnAllPages.push(this.selectionService.getProductsPageSelectionState(this.items, +page));
     });
 
-    for (let pageState = 0; pageState < selectedItemsStateOnAllPages.length; pageState++) {
-      if (selectedItemsStateOnAllPages[pageState] === null || selectedItemsStateOnAllPages[pageState] === true) {
+    for (const pageState of selectedItemsStateOnAllPages) {
+      if (pageState === null || pageState === true) {
         return true; // there are still items selected on pages
       }
     }
@@ -557,14 +561,17 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   openDownloadList(): void {
+  if (this.hasBasicAccess || this.hasExtendedAccess) {
     this.popupControlService.switchPopup(true, PopupType.Downloads);
   }
+}
 
   openDownloadHistory(): void {
+  if (this.hasBasicAccess || this.hasExtendedAccess) {
     this.popupControlService.switchPopup(true, PopupType.Downloads);
     this.fileDownloadService.openHistoryTab.next(true);
   }
-
+}
   showToastNotificationChange(showToastNotification: boolean): void {
     this.showToastNotification = showToastNotification;
   }
@@ -574,7 +581,9 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   initDownloadNotifications(): void {
-    this.downloadNotificationsService.initDownloadNotifications(this.hasExtendedAccess);
+    this.downloadNotificationsService.initDownloadNotifications(
+    this.hasBasicAccess || this.hasExtendedAccess
+  );
     this.downloadNotificationsService.toastConfig$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((config: ToastConfig): void => {
@@ -657,14 +666,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     return `${this.selectedProducts.length} of ${this.totalResultCount} selected`;
-  }
-
-  private checkUserAccess(): void {
-    combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
-        this.hasExtendedAccess = isAuthenticated && hasLicense;
-      });
   }
 
   private resetPreviousSelectedIndex(): void {

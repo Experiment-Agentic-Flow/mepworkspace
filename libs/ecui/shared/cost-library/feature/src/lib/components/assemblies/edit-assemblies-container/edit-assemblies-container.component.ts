@@ -297,12 +297,12 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.emptyStateDataVariables = new EmptyStateData();
     this.emptyStateDataVariables.icon = "empty-variable-member.svg";
     this.emptyStateDataVariables.title = this.translation.translate("editFormula.emptyCard.noVariable1");
-    this.emptyStateDataVariables.innerHtml = this.translation.translate("editFormula.emptyCard.noVariable2");
+    this.emptyStateDataVariables.innerText = this.translation.translate("editFormula.emptyCard.noVariable2");
 
     this.emptyStateDataMembers = new EmptyStateData();
     this.emptyStateDataMembers.icon = "empty-variable-member.svg";
     this.emptyStateDataMembers.title = this.translation.translate("costLibrary.createAssembly.emptyCard.noMembers1"); 
-    this.emptyStateDataMembers.innerHtml = this.translation.translate("costLibrary.createAssembly.emptyCard.noMembers2");
+    this.emptyStateDataMembers.innerText = this.translation.translate("costLibrary.createAssembly.emptyCard.noMembers2");
   }  
 
   ngOnDestroy() {

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CommonModule } from '@angular/common';
-import { Directive, Input, signal } from '@angular/core';
+import { Directive, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -123,6 +123,7 @@ describe('AutomateSearchCategoryComponent', () => {
         { provide: SchedulesApi, useValue: schedulesApi },
         { provide: MepToastService, useValue: toastService },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

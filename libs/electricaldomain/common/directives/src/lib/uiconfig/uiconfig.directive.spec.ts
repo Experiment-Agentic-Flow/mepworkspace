@@ -1,14 +1,14 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ActivatedRouteSnapshot, RouterModule } from '@angular/router';
 import { DeviceComponent } from 'electricaldomain/common/components/device';
-import { UiconfigDirective } from './uiconfig.directive';
-import { UiConfigReaderService } from '../services/uiconfigreader.services';
-import { of } from 'rxjs';
-import { Component, TemplateRef, ViewContainerRef } from '@angular/core';
 import { supportedClientCfgs } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { ProviderUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { MockBuilder, MockRender, ngMocks } from 'ng-mocks';
+import { ProviderUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { MockBuilder, MockRender } from 'ng-mocks';
+import { of } from 'rxjs';
+import { UiConfigReaderService } from '../services/uiconfigreader.services';
+import { UiconfigDirective } from './uiconfig.directive';
 
 export const providerUiConfig: ProviderUiConfig[] = supportedClientCfgs.map<ProviderUiConfig>(s => ({
   client: s,

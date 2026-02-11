@@ -14,7 +14,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentList } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
@@ -123,6 +123,7 @@ describe('AssembliesGridComponent', () => {
           provide: UserSettingsApi,
           useValue: MockService(UserSettingsApi),
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssembliesGridComponent, {

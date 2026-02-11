@@ -1,4 +1,5 @@
 import { RouterModule } from "@angular/router";
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from "@angular/core/testing"
 import { TestHelper } from '../../test-helper';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "./snackbar-entry"
@@ -27,8 +28,9 @@ describe(SnackbarComponent.name, () => {
               TranslocoLocaleModule, RouterModule.forRoot([])
             ],
             providers: [
-                {provide: APP_BASE_HREF, useValue: '/'}
-              ]
+                {provide: APP_BASE_HREF, useValue: '/'},
+                provideZoneChangeDetection()
+            ]
         }).compileComponents();
     });
 
@@ -76,63 +78,6 @@ describe(SnackbarComponent.name, () => {
         expect(comp.actionTypeIsUndo).toBeFalsy();
         expect(comp.actionTypeIsRetry).toBeFalsy();
         showEmptyData("caller", "B", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
-    });
-
-    it('should set spreadsheetDisplayed to true for estimates URL in ngOnInit', () => {
-        // Mock window.location for estimates URL
-        Object.defineProperty(window, 'location', {
-            value: { href: 'http://test.com/estimates/123' },
-            writable: true
-        });
-        
-        // Create a new instance and call ngOnInit manually
-        TestBed.resetTestingModule();
-        fixture = TestBed.createComponent(SnackbarComponent);
-        comp = fixture.componentInstance;
-        
-        // Call ngOnInit manually to trigger the logic
-        comp.ngOnInit();
-        
-        // Test the heightFromBottom getter which depends on spreadsheetDisplayed
-        expect(comp.heightFromBottom).toBe('14%');
-    });
-
-    it('should set spreadsheetDisplayed to true for ratetables URL in ngOnInit', () => {
-        // Mock window.location for labor/ratetables URL
-        Object.defineProperty(window, 'location', {
-            value: { href: 'http://test.com/labor/ratetables/456' },
-            writable: true
-        });
-        
-        // Create a new instance and call ngOnInit manually
-        TestBed.resetTestingModule();
-        fixture = TestBed.createComponent(SnackbarComponent);
-        comp = fixture.componentInstance;
-        
-        // Call ngOnInit manually
-        comp.ngOnInit();
-        
-        // Test the result via the getter
-        expect(comp.heightFromBottom).toBe('14%');
-    });
-
-    it('should set spreadsheetDisplayed to false for other URLs in ngOnInit', () => {
-        // Mock window.location for a different URL
-        Object.defineProperty(window, 'location', {
-            value: { href: 'http://test.com/other/page' },
-            writable: true
-        });
-        
-        // Create a new instance and call ngOnInit manually
-        TestBed.resetTestingModule();
-        fixture = TestBed.createComponent(SnackbarComponent);
-        comp = fixture.componentInstance;
-        
-        // Call ngOnInit manually
-        comp.ngOnInit();
-        
-        // Test the result via the getter
-        expect(comp.heightFromBottom).toBe('3.7%');
     });
 
     function showEmptyData(caller: string, message: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType) {

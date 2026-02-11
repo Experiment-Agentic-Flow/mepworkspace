@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -72,6 +72,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         { provide: MepToastService, useValue: toastService },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: TranslocoService, useValue: translocoService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

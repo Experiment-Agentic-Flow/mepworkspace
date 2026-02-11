@@ -1,4 +1,4 @@
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -95,6 +95,7 @@ describe('ResultsPanelComponent', () => {
         { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub },
         { provide: SearchFacade, useFactory: () => searchFacadeStub },
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

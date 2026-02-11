@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, effect, inject, input, InputSignal, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 type IntegrationsPreference = 'include' | 'skip';
 type HomeFormGroup = FormGroup<{
@@ -11,9 +13,16 @@ type HomeFormGroup = FormGroup<{
 @Component({
 	selector: 'fabui-project-wizard-home',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule],
+	imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
 	templateUrl: './project-wizard-home.component.html',
 	styleUrls: ['./project-wizard-home.component.scss'],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ]
 })
 export class ProjectWizardHomeComponent {
 	readonly skipIntegrations: InputSignal<boolean> = input(false);
@@ -22,22 +31,31 @@ export class ProjectWizardHomeComponent {
 	readonly validityChange = output<boolean>();
 
 	private readonly formBuilder = inject(FormBuilder);
+	private readonly transloco = inject(TranslocoService);
 
-  readonly formLabel = 'How would you like to create your project?';
-  readonly formDescription = 'Choose whether to configure ProjectSight and Trimble Connect during this wizard or complete that setup later.';
+  readonly formLabel = this.transloco.translate('projects.wizard.steps.home.formLabel');
+  readonly formDescription = this.transloco.translate('projects.wizard.steps.home.formDescription');
 
 	readonly options: ReadonlyArray<{ value: IntegrationsPreference; label: string; description: string; features: string[] }> = [
 		{
 			value: 'include',
-			label: 'Connect to Existing Project',
-			description: 'Link to Project Sight or Trimble Connect.',
-      features: ['Link to Project Sight', 'Link to Trimble Connect', 'Sync existing data'],
+			label: this.transloco.translate('projects.wizard.steps.home.connectExistingLabel'),
+			description: this.transloco.translate('projects.wizard.steps.home.connectExistingDescription'),
+      features: [
+        this.transloco.translate('projects.wizard.steps.home.connectExistingFeature1'),
+        this.transloco.translate('projects.wizard.steps.home.connectExistingFeature2'),
+        this.transloco.translate('projects.wizard.steps.home.connectExistingFeature3')
+      ],
 		},
 		{
 			value: 'skip',
-			label: 'New project from scratch',
-			description: 'Set up a new project with all the details you need.',
-      features: ['Optional integrations', 'Define project basics', 'Set location details'],
+			label: this.transloco.translate('projects.wizard.steps.home.newProjectLabel'),
+			description: this.transloco.translate('projects.wizard.steps.home.newProjectDescription'),
+      features: [
+        this.transloco.translate('projects.wizard.steps.home.newProjectFeature1'),
+        this.transloco.translate('projects.wizard.steps.home.newProjectFeature2'),
+        this.transloco.translate('projects.wizard.steps.home.newProjectFeature3')
+      ],
 		},
 	];
 

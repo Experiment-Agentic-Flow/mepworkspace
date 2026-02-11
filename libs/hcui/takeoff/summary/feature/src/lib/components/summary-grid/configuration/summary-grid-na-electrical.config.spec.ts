@@ -6,6 +6,8 @@ import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridNaElectricalConfig } from './summary-grid-na-electrical.config';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 describe('SummaryGridNaElectricalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
@@ -22,6 +24,7 @@ describe('SummaryGridNaElectricalConfig', () => {
       estimateWbsTrees$: of(<any>[]),
       isSplitPriceLabourUnitEnabled$: of(false),
       selectedEstimateId: selectedEstimateIdSubject.asObservable(),
+      contentViewType$: of(ContentViewType.NAElectrical),
     };
 
     TestBed.configureTestingModule({
@@ -38,6 +41,12 @@ describe('SummaryGridNaElectricalConfig', () => {
       providers: [
         SummaryGridNaElectricalConfig,
         SummaryGridColumnDefinition,
+        {
+          provide: FeatureFlagsApi,
+          useValue: {
+            getFlagStatus: jest.fn().mockReturnValue(() => false),
+          },
+        },
         { provide: StateService, useFactory: () => stateServiceStub },
         provideTranslocoLocale(),
       ],
@@ -80,6 +89,7 @@ describe('SummaryGridNaElectricalConfig', () => {
       'laborQuantity',
       'priceTotal',
       'laborTotal',
+      'componentProperties.upc',
       'workBreakdown2',
       'workBreakdown3',
       'workBreakdown4',

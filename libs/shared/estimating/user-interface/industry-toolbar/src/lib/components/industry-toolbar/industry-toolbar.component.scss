@@ -2,11 +2,11 @@
 
 #industryToolbar {
   height: 40px;
-  background: $col_gray_half;
-  border: 1px solid $col_gray_2;
+  background: #f9f9fb;
+  border: 1px solid $col_neutral_gray_2;
 
   .dx-toolbar {
-    background: $col_gray_half;
+    background: #f9f9fb;
     ::ng-deep .dx-toolbar-items-container {
       height: 38px;
     }
@@ -29,7 +29,7 @@
 
   .trimble-icon-anchor {
     @include trimble-icon-wrapper;
-    background: $col_gray_half;
+    background: #f9f9fb;
   }
 
   .toolbar-icon {
@@ -42,10 +42,12 @@
     background-color: inherit;
     border-bottom: transparent 2px solid;
     border-radius: 0;
-    transition: color ease-in-out 0.3s, border-color ease-in-out 0.3s;
+    transition:
+      color ease-in-out 0.3s,
+      border-color ease-in-out 0.3s;
 
     ::ng-deep path {
-      fill: $col_gray_8 !important;
+      fill: $col_neutral_gray_8 !important;
       transition: ease-in-out 0.3s;
     }
 
@@ -61,15 +63,15 @@
 
     &:not(.active):hover {
       background-color: unset !important;
-      border-bottom-color: $col_gray_2;
-      color: $col_gray_10;
+      border-bottom-color: $col_neutral_gray_2;
+      color: #474655;
 
       .toolbar-icon {
         &::before {
           color: inherit !important;
         }
         ::ng-deep path {
-          fill: $col_gray_10 !important;
+          fill: #474655 !important;
         }
       }
     }

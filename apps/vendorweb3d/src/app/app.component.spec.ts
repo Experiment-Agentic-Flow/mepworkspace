@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { AppComponent } from './app.component';
@@ -56,6 +56,7 @@ describe('AppComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
         { provide: AptrinsicService, useValue: mockAptrinsicService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -1,19 +1,19 @@
-<form [formGroup]="form" class="wizard-step-form" novalidate>
+<form [formGroup]="form" class="wizard-step-form" novalidate *transloco="let t; read: 'projects'">
   <div class="wizard-step-form__input-row">
     <label class="wizard-step-form__field">
-      <span class="wizard-step-form__label">Add Tag</span>
+      <span class="wizard-step-form__label">{{ t('wizard.steps.tags.addTag') }}</span>
       <input
         type="text"
         formControlName="tag"
-        placeholder="Example: healthcare, prefabrication, east-region"
+        [placeholder]="t('wizard.steps.tags.addTagPlaceholder')"
         (keydown)="onTagInputKeydown($event)"
       />
     </label>
-    <button type="button" class="wizard-step-form__add" (click)="addTag()">Add</button>
+    <button type="button" class="wizard-step-form__add" (click)="addTag()">{{ t('wizard.steps.tags.add') }}</button>
   </div>
 
   @if (tags().length === 0) {
-    <p class="wizard-step-form__empty">No tags yet. Add tags to improve searchability and filtering.</p>
+    <p class="wizard-step-form__empty">{{ t('wizard.steps.tags.noTagsYet') }}</p>
   }
 
   @if (tags().length > 0) {
@@ -21,7 +21,7 @@
       @for (tag of tags(); track tag) {
         <li class="wizard-step-form__chip">
           <span>{{ tag }}</span>
-          <button type="button" aria-label="Remove tag {{ tag }}" (click)="removeTag(tag)">×</button>
+          <button type="button" [attr.aria-label]="t('wizard.steps.tags.removeTagAriaLabel', { tag: tag })" (click)="removeTag(tag)">×</button>
         </li>
       }
     </ul>

@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ManageTotalsPageItemComponent, PopupActionTypes, TotalsPageEditItem, BreadcrumbAction } from './manage-totalspageitem.component';
@@ -79,7 +80,8 @@ describe('ManageTotalsPageItemComponent', () => {
             })
           }
         },
-        { provide: ProjectService, useFactory: () => projectServiceStub }
+        { provide: ProjectService, useFactory: () => projectServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });
@@ -262,9 +264,18 @@ describe('ManageTotalsPageItemComponent', () => {
 
   it('should calculateInsertedOrder', () => {
     component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-
     expect(component.calculateInsertedOrder(1)).toBe(1.5);
     expect(component.calculateInsertedOrder(3)).toBe(4);
+
+    component.totalsPageItemList = [];
+    expect(component.calculateInsertedOrder(1)).toBe(0);
+
+    component.totalsPageItemList = [netCost];
+    expect(component.calculateInsertedOrder(0)).toBe(1);
+
+    component.totalsPageItemList = [netCost, grandTotal];
+    expect(component.calculateInsertedOrder(0)).toBe(2);
+    expect(component.calculateInsertedOrder(1)).toBe(2);
   });
 
   it('should createTotalsPageEditItem', () => {

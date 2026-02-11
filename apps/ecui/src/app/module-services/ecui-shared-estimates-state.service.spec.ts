@@ -2,8 +2,8 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -16,31 +16,31 @@ describe('EcuiSharedEstimatesStateService', () => {
   let service: EcuiSharedEstimatesStateService;
   let annotationsFacade: AnnotationsFacade;
   let estimatesFacade: EstimatesFacade;
-  let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
+  let sharedUserCompanySettingsFacade: SharedUserCompanySettingsFacade;
 
   const sharedUserSettingsFacadeStub = <any>{
     saveUserSettings(settings) {},
   };
 
-  const sharedGraphicalTakeoffSettingsStateServiceStub = <any>{
-    userSettings$: of(),
+  const sharedUserCompanySettingsStateServiceStub = <any>{
+    userCompanySettings$: of(),
   };
 
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
 
-  sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
-    get graphicalTakeoffSettings$() {
+  sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+    get userCompanySettings$() {
       return of();
     },
-    get graphicalTakeoffSettings() {
+    get userCompanySettings() {
       return signal({});
     },
   });
-  spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+  spyOnAllFunctions(sharedUserCompanySettingsApi);
 
   beforeEach(() => {
-    sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
-      graphicalTakeoffSettings$: of({} as any),
+    sharedUserCompanySettingsFacade = MockService(SharedUserCompanySettingsFacade, {
+      userCompanySettings$: of({} as any),
     });
 
     estimatesFacade = MockService(EstimatesFacade, {
@@ -60,8 +60,8 @@ describe('EcuiSharedEstimatesStateService', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SharedUserSettingsFacade, userFactory: () => sharedUserSettingsFacadeStub },
         {
-          provide: SharedGraphicalTakeoffSettingsApi,
-          useValue: sharedGraphicalTakeoffSettingsApi,
+          provide: SharedUserCompanySettingsApi,
+          useValue: sharedUserCompanySettingsApi,
         },
       ],
     });

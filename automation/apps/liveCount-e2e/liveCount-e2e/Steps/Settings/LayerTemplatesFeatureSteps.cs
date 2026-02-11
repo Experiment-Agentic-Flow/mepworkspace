@@ -163,9 +163,7 @@ namespace liveCount_e2e.Steps.Settings
     [Then(@"the estimator validates the imported layer template")]
     public void ThenTheEstimatorValidatesTheImportedLayerTemplate()
     {
-      _waitHelper.PowerNap("large");
       Assert.Equal(LayerTemplateProperties.layer1, _canvasLayerPage.ReturnTextFromLayerList(1));
-      _waitHelper.PowerNap("large");
       Assert.Equal(LayerTemplateProperties.layer2, _canvasLayerPage.ReturnTextFromLayerList(2));
     }
 
@@ -187,7 +185,6 @@ namespace liveCount_e2e.Steps.Settings
         LayerTemplateProperties.style2
         );
       _headerPage.ClickGoBackLink();
-      _waitHelper.PowerNap("large");
       _canvasLayerHelper.ImportLayerTemplate(LayerTemplateProperties.layerTemplateName);
     }
 
@@ -196,7 +193,6 @@ namespace liveCount_e2e.Steps.Settings
     private void LayerTemplatesAssertHelper(int rowIndex, string name, string industry, string description)
     {
       _layerTemplatesPage.ClickLayerTemplateListRow(rowIndex);
-      _waitHelper.PowerNap("large");
       Assert.Equal(name, _layerTemplatesPage.ReturnTextLayerTemplateListRowName(rowIndex));
       Assert.Equal(industry, _layerTemplatesPage.ReturnTextLayerTemplateListRowIndustry(rowIndex));
       Assert.Equal(description, _layerTemplatesPage.ReturnTextLayerTemplateListRowDescription(rowIndex));

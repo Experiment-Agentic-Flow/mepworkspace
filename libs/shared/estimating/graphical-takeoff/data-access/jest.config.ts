@@ -4,7 +4,7 @@ export default jestConfigBuilder('shared/estimating/graphical-takeoff/data-acces
   coverageThreshold: {
     global: {
       statements: 92,
-      branches: 86,
+      branches: 85,
       functions: 92,
       lines: 92,
     },

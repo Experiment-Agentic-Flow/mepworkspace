@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { UnauthenticatedFooterComponent } from './unauthenticated-footer.component';
 
 describe('UnauthenticatedFooterComponent', () => {
@@ -8,7 +9,10 @@ describe('UnauthenticatedFooterComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ UnauthenticatedFooterComponent ]
+      declarations: [ UnauthenticatedFooterComponent ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });

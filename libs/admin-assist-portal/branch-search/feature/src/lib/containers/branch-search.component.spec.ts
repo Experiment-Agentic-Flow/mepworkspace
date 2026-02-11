@@ -1,19 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection, signal } from '@angular/core';
 import { BranchSearchComponent } from './branch-search.component';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { StateService } from '../application-services/state.service';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { TextFilterSourceEnum } from '../enums/text-filter-source.enum';
 import { HierarchyLevelEnum } from '../enums/hierarchy-level.enum';
 import { StatusEnum } from '../enums/status.enum';
 import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
 import { SortDirectionEnum } from '@hcworkspace/admin-assist-portal/app';
 import { TypeEnum } from '../enums/type.enum';
+import { Navigation, Router } from '@angular/router';
 
 describe('BranchSearchComponent', () => {
   let failureSubject: Subject<any>;
-  let searchResultsSubject: Subject<any>;
+  let routerStub: Partial<Router>;
   let stateServiceStub: Partial<StateService>;
 
   let component: BranchSearchComponent;
@@ -23,18 +24,31 @@ describe('BranchSearchComponent', () => {
 
   beforeEach(() => {
     failureSubject = new Subject();
-    searchResultsSubject = new Subject();
 
     stateServiceStub = {
+      resetSearchRequestCache: jest.fn(),
+      resetSearchResultsCache: jest.fn(),
       searchDistributorBranches: jest.fn(),
-      isSearchDistributorBranchesFailure$: failureSubject.asObservable(),
-      companySearchResults$: searchResultsSubject.asObservable(),
+      showToastMessage: jest.fn(),
+      isSearchDistributorBranchesFailure$: failureSubject.asObservable()
     } as Partial<StateService>;
+
+    routerStub = {
+      currentNavigation: signal({
+        previousNavigation: {
+          finalUrl: '/previous-url',
+        },
+      }) as Partial<Navigation>,
+    } as Partial<Router>;
 
     TestBed.configureTestingModule({
       declarations: [BranchSearchComponent],
       imports: [ReactiveFormsModule],
-      providers: [{ provide: StateService, useValue: stateServiceStub }],
+      providers: [
+        { provide: StateService, useValue: stateServiceStub },
+        { provide: Router, useValue: routerStub },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
 
@@ -181,13 +195,50 @@ describe('BranchSearchComponent', () => {
     });
 
     it('the formGroup should be reset onResetClick', () => {
+      const stateService = TestBed.inject(StateService);
+      const spyResetSearchRequestCache = jest.spyOn(stateService, 'resetSearchRequestCache');
       const formGroupMock = { reset: jest.fn() } as any;
       component.searchFormGroup = formGroupMock;
 
       component.onResetClick();
 
       expect(formGroupMock.reset).toHaveBeenCalled();
+      expect(spyResetSearchRequestCache).toHaveBeenCalled();
     });
+  });
+
+  it('should populate the from with previous search criteria when previousUrl is undefined', () => {
+    const router = TestBed.inject(Router);
+
+  jest.spyOn(router, 'currentNavigation').mockImplementation(signal({
+      previousNavigation: {
+        finalUrl: undefined
+      }
+    } as Navigation)
+  );
+
+    const stateService = TestBed.inject(StateService);
+    stateService.companySearchRequest$ = of({
+      textFilterReferences: [
+        {
+          source: TextFilterSourceEnum.CompanyFields,
+          identifier: 'Test Distributor',
+        },
+        {
+          source: TextFilterSourceEnum.AddressFields,
+          identifier: 'Test Address',
+        }
+      ]
+    }) as any;
+
+    fixture = TestBed.createComponent(BranchSearchComponent);
+    component = fixture.componentInstance;
+
+    const spyPopulateForm = jest.spyOn(component, 'populateForm');
+    fixture.detectChanges();
+
+    expect(component.previousUrl).toBeUndefined();
+    expect(spyPopulateForm).toHaveBeenCalled();
   });
 
   describe('onSearchClick', () => {
@@ -266,11 +317,12 @@ describe('BranchSearchComponent', () => {
 
     statusControl?.setValue(StatusEnum.Active);
     branchTypeControl?.setValue(HierarchyLevelEnum.Branch);
+    component.branchSearchGrid = { isLoading: true } as any;
 
     component.onSearchClick();
 
     expect(spySearchDistributorBranches).toHaveBeenCalledWith({
-      pagination: { pageNumber: 1, pageSize: 10 },
+      pagination: { pageNumber: 1, pageSize: 25 },
       sortBy: { property: SortByPropertyEnum.CompanyName, direction: SortDirectionEnum.Asc },
       companyType: TypeEnum.Distributor,
       companyStatus: StatusEnum.Active,
@@ -279,23 +331,19 @@ describe('BranchSearchComponent', () => {
     });
   });
 
-  it('should set showToast to true when search fails', () => {
-    component.showToast = false;
-    component.onSearchClick();
+  it('should show toastMessage when search fails', () => {
+    const stateService = TestBed.inject(StateService);
+    const spyShowToastMessage = jest.spyOn(stateService, 'showToastMessage');
 
+    component.branchSearchGrid = { isLoading: true } as any;
+
+    component.onSearchClick();
     failureSubject.next(true);
 
-    expect(component.showToast).toBe(true);
-  });
-
-  it('should subscribe to companySearchResults$', () => {
-    const spy = jest.spyOn(searchResultsSubject, 'subscribe');
-    component.onSearchClick();
-
-    const mockResults = { companies: [] };
-    searchResultsSubject.next(mockResults);
-
-    expect(spy).toHaveBeenCalled();
+    expect(spyShowToastMessage).toHaveBeenCalledWith(expect.objectContaining({
+      message: 'Search failed to return results.',
+      type: 'error',
+    }));
   });
 
   //#endregion

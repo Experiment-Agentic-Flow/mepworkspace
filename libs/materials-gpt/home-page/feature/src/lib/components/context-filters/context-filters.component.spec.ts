@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ContextFiltersComponent } from './context-filters.component';
 import { By } from '@angular/platform-browser';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
@@ -10,6 +11,9 @@ describe('ContextFiltersComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ContextFiltersComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
     fixture = TestBed.createComponent(ContextFiltersComponent);
     component = fixture.componentInstance;
