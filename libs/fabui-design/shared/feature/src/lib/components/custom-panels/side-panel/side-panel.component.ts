@@ -127,6 +127,13 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
   private mouseMoveBound = this.onMouseMove.bind(this);
   private mouseUpBound = this.onMouseUp.bind(this);
 
+  /**
+   * Full-page transparent overlay used during resize/drag operations.
+   * Prevents iframes (e.g. 3D viewer) from stealing mouse events when the
+   * cursor moves over them mid-drag.
+   */
+  private dragOverlay: HTMLElement | null = null;
+
   @ViewChild('panelElement', { static: false }) panelElement?: ElementRef<HTMLElement>;
 
   // Computed properties
@@ -477,6 +484,7 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.removeDragOverlay();
     this.stopResize();
     this.stopDrag();
     this.stopSheetDrag();
@@ -487,6 +495,28 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
       this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
       this.mediaQuery = null;
       this.mediaQueryHandler = null;
+    }
+  }
+
+  // ── Iframe-safe drag overlay ───────────────────────────
+  // A transparent full-screen overlay is placed over the page while the user
+  // drags the resize handle (or drags the floating panel). Without this,
+  // iframes (e.g. the 3D viewer) capture mousemove/mouseup events because
+  // they run in a separate browsing context.
+
+  private addDragOverlay(): void {
+    if (this.dragOverlay) return; // already active
+    const overlay = document.createElement('div');
+    overlay.style.cssText =
+      'position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;cursor:inherit;';
+    document.body.appendChild(overlay);
+    this.dragOverlay = overlay;
+  }
+
+  private removeDragOverlay(): void {
+    if (this.dragOverlay) {
+      this.dragOverlay.remove();
+      this.dragOverlay = null;
     }
   }
 
@@ -503,6 +533,7 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
     this.startWidth = this.panelWidth();
     this.startHeight = this.panelHeight();
 
+    this.addDragOverlay();
     document.addEventListener('mousemove', this.mouseMoveBound);
     document.addEventListener('mouseup', this.mouseUpBound);
     document.body.style.userSelect = 'none';
@@ -570,6 +601,7 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
   private stopResize(): void {
     if (this.isResizing) {
       this.isResizing = false;
+      this.removeDragOverlay();
       document.removeEventListener('mousemove', this.mouseMoveBound);
       document.removeEventListener('mouseup', this.mouseUpBound);
       document.body.style.userSelect = '';
@@ -600,6 +632,7 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
     this.dragOffsetX = this.floatingX();
     this.dragOffsetY = this.floatingY();
 
+    this.addDragOverlay();
     document.addEventListener('mousemove', this.mouseMoveBound);
     document.addEventListener('mouseup', this.mouseUpBound);
     document.body.style.userSelect = 'none';
@@ -643,6 +676,7 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
   private stopDrag(): void {
     if (this.isDragging) {
       this.isDragging = false;
+      this.removeDragOverlay();
       document.removeEventListener('mousemove', this.mouseMoveBound);
       document.removeEventListener('mouseup', this.mouseUpBound);
       document.body.style.userSelect = '';
