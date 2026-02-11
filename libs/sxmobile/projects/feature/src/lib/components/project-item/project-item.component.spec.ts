@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectItemComponent } from './project-item.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('ProjectItemComponent', () => {
   let component: ProjectItemComponent;
@@ -20,6 +20,9 @@ describe('ProjectItemComponent', () => {
       ],
       declarations: [ProjectItemComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

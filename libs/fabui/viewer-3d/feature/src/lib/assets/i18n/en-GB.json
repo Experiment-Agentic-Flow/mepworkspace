@@ -1,0 +1,18 @@
+{
+  "title": "Bill of Materials",
+  "close": "Close",
+  "loading": "Loading BOM data...",
+  "retry": "Retry",
+  "partNumber": "PART #",
+  "name": "NAME",
+  "category": "CATEGORY",
+  "quantity": "QTY",
+  "size": "SIZE",
+  "length": "LENGTH",
+  "unitWeight": "UNIT WT",
+  "totalWeight": "TOTAL WT",
+  "status": "STATUS",
+  "columnChooser": "Column Chooser",
+  "export": "Export to CSV"
+
+}

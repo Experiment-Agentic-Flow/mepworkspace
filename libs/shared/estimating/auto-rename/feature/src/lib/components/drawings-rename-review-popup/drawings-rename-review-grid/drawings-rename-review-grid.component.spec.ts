@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -50,6 +51,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
           provide: DrawingsApi,
           useFactory: () => drawingsApi,
         },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(DrawingsRenameReviewGridComponent, {

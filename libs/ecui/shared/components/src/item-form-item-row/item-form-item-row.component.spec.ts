@@ -1,4 +1,4 @@
-import { EventEmitter, SimpleChange } from '@angular/core';
+import { EventEmitter, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
@@ -83,6 +83,7 @@ describe(ItemFormItemRowComponent.name, () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
         { provide: ItemFormItemRowComponent, useFactory: () => createComponentStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

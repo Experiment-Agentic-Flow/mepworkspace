@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombinationEntityByLocationId } from '../../../../../common/data-access/src/lib/common.models';
-import { applyCombinationChangesSuccess, changeDeviceUpdateCombinationOptions, getBulkCombinationOptionsSuccess, getCombinationOptionsForConductorSuccess, getCombinationOptionsSuccess, getCurrentlySelectedDeviceSuccess, getFilteredSuccess, updateCombinationOptionsSuccess } from './protectivedevice.actions'; // Import the necessary module or file
+import { applyCombinationChangesSuccess, changeDeviceUpdateCombinationOptions, getBulkCombinationOptionsSuccess, getCombinationOptionsForConductorSuccess, getCombinationOptionsSuccess, getCurrentlySelectedDeviceSuccess, getFilteredSuccess, setIsExemptFromEarthFaultSelectivityChecks, updateCombinationOptionsSuccess } from './protectivedevice.actions'; // Import the necessary module or file
 import {
   initialProtectivedeviceState,
   protectivedeviceReducer
@@ -21,6 +21,7 @@ describe('Protectivedevice Reducer', () => {
     },
     isAutoRating: true,
     rating: -1,
+    isExemptFromEarthFaultSelectivityChecks: true,
     manufacturer: "m1_display",
     family: "f1_display",
     type: "t1_display",
@@ -40,6 +41,7 @@ describe('Protectivedevice Reducer', () => {
     },
     isAutoRating: true,
     rating: -1,
+    isExemptFromEarthFaultSelectivityChecks: true,
     manufacturer: "m11_display",
     family: "f11_display",
     type: "t11_display",
@@ -59,6 +61,7 @@ describe('Protectivedevice Reducer', () => {
     },
     isAutoRating: true,
     rating: -1,
+    isExemptFromEarthFaultSelectivityChecks: true,
     manufacturer: "m111_display",
     family: "f111_display",
     type: "t111_display",
@@ -315,6 +318,7 @@ describe('Protectivedevice Reducer', () => {
           },
           isAutoRating: false,
           rating: 20,
+          isExemptFromEarthFaultSelectivityChecks: true,
           manufacturer: null,
           family: null,
           type: null,
@@ -372,6 +376,7 @@ describe('Protectivedevice Reducer', () => {
           },
           isAutoRating: false,
           rating: 20,
+          isExemptFromEarthFaultSelectivityChecks: true,
           manufacturer: null,
           family: null,
           type: null,
@@ -398,6 +403,125 @@ describe('Protectivedevice Reducer', () => {
       };
 
       expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('setIsExemptFromEarthFaultSelectivityChecks action', () => {
+    const baseDevice = {
+      id: 'id',
+      protectiveDeviceType: {
+        pdKey: {
+          manufacturer: 'm',
+          family: 'f',
+          type: 't',
+          protection: 'p'
+        },
+        circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+      },
+      isAutoRating: true,
+      rating: -1,
+      isExemptFromEarthFaultSelectivityChecks: false,
+      manufacturer: 'm_display',
+      family: 'f_display',
+      type: 't_display',
+      protection: 'p_display',
+    };
+
+    const initialStateWithDevices = {
+      ...initialProtectivedeviceState,
+      deviceCombinationEntity: {
+        currentState: {
+          ocpd: { ...baseDevice },
+          rcd: { ...baseDevice },
+          afdd: { ...baseDevice }
+        }
+      }
+    };
+
+    it('should set isExemptFromEarthFaultSelectivityChecks for Ocpd', () => {
+      const action = setIsExemptFromEarthFaultSelectivityChecks({
+        isExemptFromEarthFaultSelectivityChecks: true,
+        deviceType: CircuitProtectionDeviceType.Ocpd
+      });
+
+      const result = protectivedeviceReducer(initialStateWithDevices, action);
+
+      expect(result.deviceCombinationEntity?.currentState?.ocpd?.isExemptFromEarthFaultSelectivityChecks).toBe(true);
+
+      expect(result.deviceCombinationEntity?.currentState?.rcd?.isExemptFromEarthFaultSelectivityChecks).toBe(false);
+      expect(result.deviceCombinationEntity?.currentState?.afdd?.isExemptFromEarthFaultSelectivityChecks).toBe(false);
+    });
+
+    it('should set isExemptFromEarthFaultSelectivityChecks for AddOnRcd', () => {
+      const action = setIsExemptFromEarthFaultSelectivityChecks({
+        isExemptFromEarthFaultSelectivityChecks: true,
+        deviceType: CircuitProtectionDeviceType.AddOnRcd
+      });
+
+      const result = protectivedeviceReducer(initialStateWithDevices, action);
+
+      expect(result.deviceCombinationEntity?.currentState?.rcd?.isExemptFromEarthFaultSelectivityChecks).toBe(true);
+
+      expect(result.deviceCombinationEntity?.currentState?.ocpd?.isExemptFromEarthFaultSelectivityChecks).toBe(false);
+      expect(result.deviceCombinationEntity?.currentState?.afdd?.isExemptFromEarthFaultSelectivityChecks).toBe(false);
+    });
+
+    it('should set isExemptFromEarthFaultSelectivityChecks for AddOnAfdd', () => {
+      const action = setIsExemptFromEarthFaultSelectivityChecks({
+        isExemptFromEarthFaultSelectivityChecks: true,
+        deviceType: CircuitProtectionDeviceType.AddOnAfdd
+      });
+
+      const result = protectivedeviceReducer(initialStateWithDevices, action);
+
+      expect(result.deviceCombinationEntity?.currentState?.afdd?.isExemptFromEarthFaultSelectivityChecks).toBe(true);
+
+      expect(result.deviceCombinationEntity?.currentState?.ocpd?.isExemptFromEarthFaultSelectivityChecks).toBe(false);
+      expect(result.deviceCombinationEntity?.currentState?.rcd?.isExemptFromEarthFaultSelectivityChecks).toBe(false);
+    });
+
+    it('should return state unchanged if deviceCombinationEntity is missing', () => {
+      const action = setIsExemptFromEarthFaultSelectivityChecks({
+        isExemptFromEarthFaultSelectivityChecks: true,
+        deviceType: CircuitProtectionDeviceType.Ocpd
+      });
+
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+
+      expect(result).toBe(initialProtectivedeviceState);
+    });
+
+    it('should return state unchanged if currentState is missing', () => {
+      const state = {
+        ...initialProtectivedeviceState,
+        deviceCombinationEntity: { currentState: undefined, options: {} }
+      };
+      const action = setIsExemptFromEarthFaultSelectivityChecks({
+        isExemptFromEarthFaultSelectivityChecks: true,
+        deviceType: CircuitProtectionDeviceType.Ocpd
+      });
+
+      const result = protectivedeviceReducer(state, action);
+
+      expect(result).toBe(state);
+    });
+
+    it('should return state unchanged if deviceType property is missing in currentState', () => {
+      const state = {
+        ...initialProtectivedeviceState,
+        deviceCombinationEntity: {
+          currentState: { rcd: { ...baseDevice } }, // no ocpd or afdd
+          options: {}
+        }
+      };
+      const action = setIsExemptFromEarthFaultSelectivityChecks({
+        isExemptFromEarthFaultSelectivityChecks: true,
+        deviceType: CircuitProtectionDeviceType.Ocpd
+      });
+
+      const result = protectivedeviceReducer(state, action);
+
+      expect(result).toBe(state);
     });
   });
 });

@@ -1,17 +1,16 @@
-import { signal } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  CanvasManager,
   LengthTakeoffProcessor,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { OutsideClickService } from '@hcworkspace/shared/utilities/outside-click';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
 import { MockService } from 'ng-mocks';
 import { AutoBranchingRouteSelectorComponent } from './auto-branching-route-selector.component';
-import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
 
 describe('AutoBranchingRouteSelectorComponent', () => {
   let component: AutoBranchingRouteSelectorComponent;
@@ -26,7 +25,15 @@ describe('AutoBranchingRouteSelectorComponent', () => {
       id: 'pathway-1',
       drawingId: 'drawing-1',
       estimateLineItemId: 'item-1',
-      annotations: [{ groupType: AnnotationGroupType.pathway, styleId: 'style-1' }],
+      annotations: [
+        {
+          groupType: AnnotationGroupType.pathway,
+          type: AnnotationType.line,
+          styleId: 'style-1',
+          baseStroke: '#FF5733',
+          opacity: 0.8,
+        },
+      ],
       customDescription: 'Test Pathway',
     },
     { id: 'circle-1', annotations: [{ groupType: AnnotationGroupType.circle }] },
@@ -109,6 +116,7 @@ describe('AutoBranchingRouteSelectorComponent', () => {
         { provide: LengthTakeoffProcessor, useValue: lengthTakeoffProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: OutsideClickService, useValue: outsideClickService },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -156,7 +164,15 @@ describe('AutoBranchingRouteSelectorComponent', () => {
           id: 'pathway-1',
           drawingId: 'drawing-1',
           estimateLineItemId: 'item-1',
-          annotations: [{ groupType: AnnotationGroupType.pathway, styleId: 'style-1' }],
+          annotations: [
+            {
+              groupType: AnnotationGroupType.pathway,
+              styleId: 'style-1',
+              baseStroke: '#FF5733',
+              opacity: 0.8,
+              type: AnnotationType.line,
+            },
+          ],
           customDescription: 'Test Pathway',
         },
       ]);
@@ -214,6 +230,7 @@ describe('AutoBranchingRouteSelectorComponent', () => {
           description: 'Test Pathway',
           length: '100.00', // 50 * 2
           selected: true,
+          color: 'rgba(255, 87, 51, 0.8)',
         },
       ]);
     });
@@ -270,10 +287,214 @@ describe('AutoBranchingRouteSelectorComponent', () => {
 
       expect(pathwaysInfo[0].length).toBeUndefined();
     });
+
+    it('should return pathway info with undefined color when pathway has no line annotation', () => {
+      const pathwayWithoutLine = [
+        {
+          id: 'pathway-2',
+          annotations: [
+            {
+              groupType: AnnotationGroupType.pathway,
+              type: AnnotationType.circle,
+            },
+          ],
+          customDescription: 'Circle Pathway',
+        },
+      ] as AnnotationGroup[];
+      const routeInfo = {
+        ...mockAutoBranchingRoutesInfo,
+        defaultRouteType: 'orthogonal',
+        allRoutes: [
+          [
+            {
+              startPointCoords: { x: 100, y: 200 },
+              pathwayId: 'pathway-2',
+              length: 50,
+              points: [],
+            },
+          ],
+        ],
+      };
+      annotationGroupsSignal.set(pathwayWithoutLine);
+      autoBranchingRoutesInfoSignal.set(routeInfo);
+      createComponent();
+
+      const pathwaysInfo = component.pathwaysInfo();
+
+      expect(pathwaysInfo[0].color).toBeUndefined();
+    });
+
+    it('should return pathway info with undefined color when line annotation has no baseStroke', () => {
+      const pathwayWithoutStroke = [
+        {
+          id: 'pathway-3',
+          annotations: [
+            {
+              groupType: AnnotationGroupType.pathway,
+              type: AnnotationType.line,
+              opacity: 0.5,
+            },
+          ],
+          customDescription: 'No Stroke Pathway',
+        },
+      ] as AnnotationGroup[];
+      const routeInfo = {
+        ...mockAutoBranchingRoutesInfo,
+        defaultRouteType: 'orthogonal',
+        allRoutes: [
+          [
+            {
+              startPointCoords: { x: 100, y: 200 },
+              pathwayId: 'pathway-3',
+              length: 50,
+              points: [],
+            },
+          ],
+        ],
+      };
+      annotationGroupsSignal.set(pathwayWithoutStroke);
+      autoBranchingRoutesInfoSignal.set(routeInfo);
+      createComponent();
+
+      const pathwaysInfo = component.pathwaysInfo();
+
+      expect(pathwaysInfo[0].color).toBeUndefined();
+    });
+
+    it('should return pathway info with rgba color using default opacity when not specified', () => {
+      const pathwayWithDefaultOpacity = [
+        {
+          id: 'pathway-4',
+          annotations: [
+            {
+              groupType: AnnotationGroupType.pathway,
+              type: AnnotationType.line,
+              baseStroke: '#00FF00',
+            },
+          ],
+          customDescription: 'Green Pathway',
+        },
+      ] as AnnotationGroup[];
+      const routeInfo = {
+        ...mockAutoBranchingRoutesInfo,
+        defaultRouteType: 'orthogonal',
+        allRoutes: [
+          [
+            {
+              startPointCoords: { x: 100, y: 200 },
+              pathwayId: 'pathway-4',
+              length: 50,
+              points: [],
+            },
+          ],
+        ],
+      };
+      annotationGroupsSignal.set(pathwayWithDefaultOpacity);
+      autoBranchingRoutesInfoSignal.set(routeInfo);
+      createComponent();
+
+      const pathwaysInfo = component.pathwaysInfo();
+
+      expect(pathwaysInfo[0].color).toBe('rgba(0, 255, 0, 1)');
+    });
+
+    it('should return pathway info with rgba color using custom opacity', () => {
+      autoBranchingRoutesInfoSignal.set(mockAutoBranchingRoutesInfo);
+      annotationGroupsSignal.set(mockAnnotationGroups);
+      createComponent();
+
+      const pathwaysInfo = component.pathwaysInfo();
+
+      expect(pathwaysInfo[0].color).toBe('rgba(255, 87, 51, 0.8)');
+    });
+
+    it('should handle hex colors without # prefix', () => {
+      const pathwayWithoutHash = [
+        {
+          id: 'pathway-5',
+          annotations: [
+            {
+              groupType: AnnotationGroupType.pathway,
+              type: AnnotationType.line,
+              baseStroke: '0000FF',
+              opacity: 0.5,
+            },
+          ],
+          customDescription: 'Blue Pathway',
+        },
+      ] as AnnotationGroup[];
+      const routeInfo = {
+        ...mockAutoBranchingRoutesInfo,
+        defaultRouteType: 'orthogonal',
+        allRoutes: [
+          [
+            {
+              startPointCoords: { x: 100, y: 200 },
+              pathwayId: 'pathway-5',
+              length: 50,
+              points: [],
+            },
+          ],
+        ],
+      };
+      annotationGroupsSignal.set(pathwayWithoutHash);
+      autoBranchingRoutesInfoSignal.set(routeInfo);
+      createComponent();
+
+      const pathwaysInfo = component.pathwaysInfo();
+
+      expect(pathwaysInfo[0].color).toBe('rgba(0, 0, 255, 0.5)');
+    });
+
+    it('should use the first line annotation when multiple line annotations exist', () => {
+      const pathwayWithMultipleLines = [
+        {
+          id: 'pathway-6',
+          annotations: [
+            {
+              groupType: AnnotationGroupType.pathway,
+              type: AnnotationType.line,
+              baseStroke: '#FF0000',
+              opacity: 0.6,
+            },
+            {
+              groupType: AnnotationGroupType.pathway,
+              type: AnnotationType.line,
+              baseStroke: '#00FF00',
+              opacity: 0.4,
+            },
+          ],
+          customDescription: 'Multi-line Pathway',
+        },
+      ] as AnnotationGroup[];
+      const routeInfo = {
+        ...mockAutoBranchingRoutesInfo,
+        defaultRouteType: 'orthogonal',
+        allRoutes: [
+          [
+            {
+              startPointCoords: { x: 100, y: 200 },
+              pathwayId: 'pathway-6',
+              length: 50,
+              points: [],
+            },
+          ],
+        ],
+      };
+      annotationGroupsSignal.set(pathwayWithMultipleLines);
+      autoBranchingRoutesInfoSignal.set(routeInfo);
+      createComponent();
+
+      const pathwaysInfo = component.pathwaysInfo();
+
+      expect(pathwaysInfo[0].color).toBe('rgba(255, 0, 0, 0.6)');
+    });
   });
 
   describe('uom computed', () => {
     it('should return unit of measurement abbreviation', () => {
+      annotationGroupsSignal.set(mockAnnotationGroups);
+      autoBranchingRoutesInfoSignal.set(mockAutoBranchingRoutesInfo);
       createComponent();
       expect(component.uom()).toBe('ft');
     });

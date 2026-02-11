@@ -9,8 +9,8 @@ import { ConnectApplication } from '@hcworkspace/vendorweb3d/support/model';
 })
 export class ConnectApplicationService {
   constructor(
-    private httpClient: HttpClient,
-    @Inject(CONTENT_BASE_URI) private baseUri: string
+    private readonly httpClient: HttpClient,
+    @Inject(CONTENT_BASE_URI) private readonly baseUri: string
   ) {}
 
   getConnectApplications(): Observable<ConnectApplication> {

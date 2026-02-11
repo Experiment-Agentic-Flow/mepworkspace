@@ -30,7 +30,7 @@
 
 .text-area-warning {
   font-size: 14px;
-  color:#1014d4;
+  color: #1014d4;
   resize: none;
   padding-left: 6px;
   padding-right: 6px;
@@ -41,12 +41,12 @@
 .text-area-label {
   height: 16px;
   font-size: 12px;
-  color: #6A6976;
+  color: #6a6976;
   font-weight: 400;
 }
 
 textarea[disabled] {
-  background-color: $col_gray_light;
+  background-color: $col_neutral_gray_light;
 }
 
 .link-button {
@@ -60,7 +60,7 @@ textarea[disabled] {
 }
 
 .icon-button-wrapper {
-  height:30px; 
+  height: 30px;
   overflow: hidden;
 }
 
@@ -86,12 +86,12 @@ textarea[disabled] {
   display: flex;
   align-items: center;
   color: #000000;
-}  
+}
 
 #variableField {
   border-top: 1px solid #e0e1e9;
   margin-top: 15px;
-}  
+}
 
 .takeoff-calculator-container {
   padding: 0px 0px 1em 0px;
@@ -100,7 +100,7 @@ textarea[disabled] {
 
 .toggle-button {
   height: 24px; /*28x24*/
-  font-size:26px;
+  font-size: 26px;
 }
 
 .toggle-button-on {

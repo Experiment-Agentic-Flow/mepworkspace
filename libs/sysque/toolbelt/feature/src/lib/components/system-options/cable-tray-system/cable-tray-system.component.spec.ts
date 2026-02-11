@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTraySystemComponent } from './cable-tray-system.component';
 import { DxButtonComponent, DxSelectBoxComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { GlobalConstants } from '../../../constants/global-constants';
 import {
   CABLE_TRAY_SYSTEM_FACADE_TOKEN,
@@ -38,7 +38,8 @@ describe('CableTraySystemComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: CABLE_TRAY_SYSTEM_FACADE_TOKEN, useValue: facade },
-        { provide: DxSelectBoxComponent, useValue: mockDxSelectBoxComponent }
+        { provide: DxSelectBoxComponent, useValue: mockDxSelectBoxComponent },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

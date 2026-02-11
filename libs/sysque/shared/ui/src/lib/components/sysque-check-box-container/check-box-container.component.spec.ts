@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueCheckBoxContainerComponent } from './sysque-check-box-container.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { CheckBoxConfig } from '../../models/check-box-config';
 import { CommonModule } from '@angular/common';
 
@@ -17,6 +17,9 @@ describe('SysqueCheckBoxContainerComponent', () => {
       declarations: [SysqueCheckBoxContainerComponent],
       imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueCheckBoxContainerComponent);

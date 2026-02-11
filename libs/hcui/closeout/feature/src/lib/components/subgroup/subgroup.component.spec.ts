@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SubgroupComponent } from './subgroup.component';
 import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { FormsModule } from '@angular/forms';
@@ -35,6 +36,9 @@ describe('SubgroupComponent', () => {
         }),
       ],
       declarations: [SubgroupComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SubgroupComponent);

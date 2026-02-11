@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
@@ -27,7 +27,6 @@ import {
   TakeoffInProgress,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -35,7 +34,6 @@ import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/da
 import { Action } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
-import { FeatureFlags } from '../../../../../split-window-flags';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
 
@@ -54,8 +52,6 @@ describe('SplitWindowDrawingComponent', () => {
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
   let annotationPersistencePreparationService: AnnotationPersistencePreparationService;
   let estimatesApi: EstimatesApi;
-  let featureFlagsApi: FeatureFlagsApi;
-  let flagStatusMap: { [key in keyof typeof FeatureFlags]?: boolean };
 
   beforeEach(() => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade, {
@@ -147,14 +143,6 @@ describe('SplitWindowDrawingComponent', () => {
 
     estimatesApi = MockService(EstimatesApi);
 
-    flagStatusMap = {
-      [FeatureFlags.TruEst_DEV_FaultToleranceUpdate]: false,
-    };
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      featureFlagData$: EMPTY,
-      getFlagStatus: jest.fn((flag) => signal(!!flagStatusMap[flag])),
-    });
-
     TestBed.configureTestingModule({
       declarations: [
         SplitWindowDrawingComponent,
@@ -172,7 +160,7 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(SplitWindowDrawingComponent, {
@@ -1356,8 +1344,7 @@ describe('SplitWindowDrawingComponent', () => {
         expect(splitWindowDrawingFacade.commitTakeoff).not.toHaveBeenCalled();
       });
 
-      it('should call updateTakeoffWithSaga when isUpdateFaultToleranceEnabled is true', () => {
-        flagStatusMap[FeatureFlags.TruEst_DEV_FaultToleranceUpdate] = true;
+      it('should call updateTakeoffWithSaga', () => {
         initComponent();
         const annotationGroupToUpdate = {
           id: 'annotationGroupId',
@@ -1405,56 +1392,6 @@ describe('SplitWindowDrawingComponent', () => {
           'estimateId'
         );
         expect(updateTakeoffWithSagaSpy).toHaveBeenCalledWith(updateTakeoffSagaRequest);
-      });
-
-      it('should call updateLineItemsByChangingAnnotationGroups and persistGroups when isUpdateFaultToleranceEnabled is false', () => {
-        initComponent();
-        const annotationGroupToUpdate = {
-          id: 'annotationGroupId',
-          estimateId: 'estimateId',
-          estimateLineItemId: 'estimateLineItemId',
-        } as AnnotationGroup;
-
-        const actionType = ActionType.addToRun;
-        const allData: AnnotationGroupPersistenceData = {
-          groupsToSave: [annotationGroupToUpdate],
-          groupIdsToDelete: [],
-          annotationsToDeleteInfo: [],
-          actionType,
-        };
-        const linkageResult = {
-          unlinkedPersistenceData: {
-            groupsToSave: [],
-            groupIdsToDelete: [],
-            annotationsToDeleteInfo: [],
-            actionType,
-          } as AnnotationGroupPersistenceData,
-          linkedPersistenceData: [
-            {
-              itemIds: ['estimateLineItemId'],
-              annotationDetails: {
-                annotationGroup: annotationGroupToUpdate,
-                countedCount: 10,
-                countedLength: 0,
-              },
-              actionType: actionType,
-            },
-          ],
-        };
-        jest
-          .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsByLinkage')
-          .mockReturnValue(linkageResult);
-        const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
-
-        const updateLineItemsSpy = jest.spyOn(splitWindowDrawingFacade, 'updateLineItemsByChangingAnnotationGroups');
-        const persistGroupsSpy = jest.spyOn(annotationsApi, 'persistGroups');
-        estimatesApi.selectedEstimateId = signal('estimateId');
-
-        linkedAnnotationGroupsPersistenceRequiresHandling$.next(allData as AnnotationGroupPersistenceData);
-        expect(annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage).toHaveBeenCalledWith(allData);
-        expect(updateLineItemsSpy).toHaveBeenCalledWith(linkageResult.linkedPersistenceData);
-        expect(persistGroupsSpy).toHaveBeenCalledWith(linkageResult.unlinkedPersistenceData);
       });
     });
   });

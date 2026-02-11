@@ -1,9 +1,10 @@
-import { Injectable, Signal } from '@angular/core';
+import { inject, Injectable, Signal } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
+import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, Observable, of } from 'rxjs';
 import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 
@@ -17,28 +18,32 @@ export class NavigationStateService implements StateService {
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
 
-  constructor(
-    private mepAuthenticationFacade: MepAuthenticateFacade,
-    private navigationFacade: NavigationFacade,
-    private featureFlagsApi: FeatureFlagsApiService
-  ) {
+  private readonly mepAuthenticationFacade = inject(MepAuthenticateFacade);
+  private readonly navigationFacade = inject(NavigationFacade);
+  private readonly featureFlagsApi = inject(FeatureFlagsApiService);
+  private readonly translocoService = inject(TranslocoService);
+
+  constructor() {
     // Combine menuType$ with feature flags data to make menu reactive
     this.menuOptions$ = combineLatest([
       this.navigationFacade.menuType$.pipe(filter((menuType) => !!menuType)),
       this.featureFlagsApi.featureFlagData$,
+      this.translocoService.selectTranslateObject('menu'),
     ]).pipe(
       // Only rebuild menu when feature flags actually change (deep comparison)
       distinctUntilChanged((prev, curr) => {
-        return JSON.stringify(prev[1]) === JSON.stringify(curr[1]);
+        return (
+          JSON.stringify(prev[1]) === JSON.stringify(curr[1]) && JSON.stringify(prev[2]) === JSON.stringify(curr[2])
+        );
       }),
-      map(([menuType, featureFlags]) => {
-        return this.defaultMenu();
+      map(([menuType, featureFlags, menuTranslations]) => {
+        return this.defaultMenu(menuTranslations as Record<string, string>);
       })
     );
 
-    navigationFacade.setMenuType('Home');
-    navigationFacade.setIsSidebarShown(true);
-    navigationFacade.setIsSidebarExpanded(true);
+    this.navigationFacade.setMenuType('Home');
+    this.navigationFacade.setIsSidebarShown(true);
+    this.navigationFacade.setIsSidebarExpanded(true);
 
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
@@ -47,12 +52,12 @@ export class NavigationStateService implements StateService {
     this.headerText$ = of('');
   }
 
-  private defaultMenu(): MenuOptions {
+  private defaultMenu(menuTranslations: Record<string, string>): MenuOptions {
     return {
       menuTop: [
         {
           id: 'home',
-          text: 'Home',
+          text: this.getMenuLabel(menuTranslations, 'home'),
           link: '/home',
           icon: 'home.svg',
           items: [],
@@ -60,30 +65,39 @@ export class NavigationStateService implements StateService {
         },
         {
           id: 'projects',
-          text: 'Projects',
+          text: this.getMenuLabel(menuTranslations, 'projects'),
           link: '/projects',
           icon: 'icon-project.svg',
           items: [],
           dataProductId: 'projects',
+        },
+         {
+          id: '3dViewer',
+          text: this.getMenuLabel(menuTranslations, '3Dviewer'),
+          link: '/3Dviewer',
+          icon: 'cube',
+          items: [],
+          dataProductId: '3dViewer',
         },
       ],
       menuBottom: this.getFeatureFlagStatus('Corsa_Sandbox')
         ? [
             {
               id: 'sandbox',
-              text: 'Sandbox',
+              text: this.getMenuLabel(menuTranslations, 'sandbox'),
               link: '/sandbox',
               icon: 'labs.svg',
               items: [
-                {
-                  id: 'projectsDemo',
-                  text: 'Projects Demo',
-                  link: '/sandbox/projects',
-                  icon: 'icon-project.svg',
-                  items: [],
-                  dataProductId: 'projectsDemo',
-                },
-                this.settings(),
+                // {
+                //   id: 'projectsDemo',
+                //   text: this.getMenuLabel(menuTranslations, 'projectsDemo'),
+                //   link: '/sandbox/projects',
+                //   icon: 'icon-project.svg',
+                //   items: [],
+                //   dataProductId: 'projectsDemo',
+                // },
+                this.viewer3d(),
+                // this.settings(menuTranslations),
               ],
               dataProductId: 'sandbox',
             },
@@ -92,15 +106,30 @@ export class NavigationStateService implements StateService {
     };
   }
 
-  private settings(): Menu {
+  private viewer3d(): Menu {
+    return {
+      id: 'viewer3d',
+      text: '3D Viewer',
+      link: '/sandbox/viewer-3d',
+      icon: 'cube',
+      items: [],
+      dataProductId: 'viewer3d',
+    };
+  }
+
+  private settings(menuTranslations: Record<string, string>): Menu {
     return {
       id: 'settings',
-      text: 'Settings',
+      text: this.getMenuLabel(menuTranslations, 'settings'),
       link: '/sandbox/settings',
       icon: 'settings',
       items: [],
       dataProductId: 'settings',
     };
+  }
+
+  private getMenuLabel(menuTranslations: Record<string, string>, key: string): string {
+    return menuTranslations?.[key] || `menu.${key}`;
   }
 
   logout() {

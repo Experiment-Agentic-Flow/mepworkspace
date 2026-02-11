@@ -1,35 +1,32 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HomeComponent } from './home.component';
-import { TranslocoConfig, TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
-
-// Create a translation loader that returns fixed translations for testing
-const loader = {
-  getTranslation: () =>
-    of({
-      helloWorld: 'Hello World',
-    }),
-};
+import enUS from '../assets/i18n/en-US.json';
 
 describe('HomeComponent', () => {
   let component: HomeComponent;
   let fixture: ComponentFixture<HomeComponent>;
 
   beforeEach(async () => {
+
     await TestBed.configureTestingModule({
       imports: [
         HomeComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: { 'en-US': enUS },
           translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
             reRenderOnLangChange: true,
-          } as TranslocoConfig,
-          preloadLangs: true,
+          },
         }),
       ],
-      //declarations: [HomeComponent]
+      //declarations: [HomeComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomeComponent);
@@ -48,17 +45,15 @@ describe('HomeComponent', () => {
     expect(h1Element).toBeTruthy();
   });
 
-  it('should properly translate the hello world message', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    // Force language change to trigger translation
-    translocoService.setActiveLang('en');
+  it('should properly translate the hello world message', async () => {
+    await fixture.whenStable();
     fixture.detectChanges();
 
     // Get the H1 element
     const h1Element = fixture.nativeElement.querySelector('h1');
 
-    // Check the translated content
-    expect(h1Element.textContent).toEqual('home.title');
+    // In TranslocoTestingModule test environment, the pipe returns the key
+    expect(h1Element.textContent?.trim()).toEqual('home.title');
   });
 
   it('should have the correct selector', () => {

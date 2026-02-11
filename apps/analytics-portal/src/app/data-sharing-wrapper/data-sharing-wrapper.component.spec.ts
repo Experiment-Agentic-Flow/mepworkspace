@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DataSharingService } from '../services/data-sharing.service';
 import { IdentityService } from '../services/identity.service';
 import { StateService } from '../services/state.service';
@@ -22,7 +23,8 @@ describe('DataSharingWrapperComponent', () => {
         {provide: StateService, useClass: MockStateService},
         {provide: IdentityService, useClass: MockIdentityService},
         {provide: ProfilesService, useClass: MockProfilesService},
-        {provide: DataSharingService, useClass: MockDataSharingService}
+        {provide: DataSharingService, useClass: MockDataSharingService},
+        provideZoneChangeDetection()
       ],
       imports: [ RouterTestingModule ]
     })

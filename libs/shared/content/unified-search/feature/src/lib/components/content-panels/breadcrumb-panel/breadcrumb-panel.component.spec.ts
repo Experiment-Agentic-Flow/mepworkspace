@@ -1,4 +1,4 @@
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { SearchFilterFacade, SearchProviderFacade } from '@hcworkspace/shared/content/unified-search/data-access';
 import { IBreadcrumbPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
@@ -39,6 +39,7 @@ describe('BreadcrumbPanelComponent', () => {
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchproviderFacadeStub },
         { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

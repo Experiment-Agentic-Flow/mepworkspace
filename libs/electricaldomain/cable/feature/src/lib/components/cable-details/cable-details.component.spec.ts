@@ -1,4 +1,4 @@
-import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -440,7 +440,9 @@ describe('CableDetailsComponent', () => {
           defaultLang: 'en',
         }
       })],
-      providers: [{ provide: CableFacade, useValue: cableFacade} ],
+      providers: [{ provide: CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ],
       schemas:[NO_ERRORS_SCHEMA]
     }).compileComponents();
 

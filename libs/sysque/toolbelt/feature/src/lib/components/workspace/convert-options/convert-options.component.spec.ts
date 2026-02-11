@@ -5,7 +5,7 @@
 import { CONVERT_OPTIONS_FACADE_TOKEN, IConvertOptionsFacade } from '../../../../../../data-access/src/lib/domain/facades-models/convert-options-facade-interface';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConvertOptionsComponent } from './convert-options.component';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ConvertOptions } from '../../../models/convert-options-info';
 import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 import { DxButtonComponent } from 'devextreme-angular';
@@ -90,6 +90,7 @@ describe('ConvertOptionsComponent', () => {
         { provide: CONVERT_OPTIONS_FACADE_TOKEN, useValue: facade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

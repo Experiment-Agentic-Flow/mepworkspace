@@ -1,5 +1,5 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   FormBuilder,
@@ -63,6 +63,7 @@ describe('TakeoffPanelComponent', () => {
       providers: [
         { provide: TakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(TakeoffPanelComponent, {

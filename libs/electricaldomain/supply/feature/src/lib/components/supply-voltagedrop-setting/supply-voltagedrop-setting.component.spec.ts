@@ -3,7 +3,7 @@ import { SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/d
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { SupplyVoltagedropSettingComponent } from './supply-voltagedrop-setting.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 
@@ -34,7 +34,9 @@ describe('SupplyVoltagedropsettingComponent', () => {
           }
         })
       ],
-      providers:[provideMockStore({}), {provide: SupplyFacade, useValue: supplyFacade}]
+      providers:[provideMockStore({}), {provide: SupplyFacade, useValue: supplyFacade},
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyVoltagedropSettingComponent);

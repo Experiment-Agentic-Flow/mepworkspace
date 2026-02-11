@@ -125,6 +125,7 @@
     "searchForReplacementTitle": "Rechercher un remplacement",
     "assemblyToReplace": "Assemblage à remplacer",
     "selectReplacement": "Remplacement sélectionné",
+    "takeoffTypeValidationMessage": "Seuls les assemblages avec un type de décollage correspondant peuvent être sélectionnés",
     "replaceCheckboxText": "Remplacer tous les assemblages identiques {{numberOfAssemblies}} dans la piste d'audit",
     "grid": {
       "takeoffType": "Type de décollage",
@@ -134,7 +135,9 @@
       "assemblyDescription": "Description de l'assemblage",
       "totalPrice": "Prix total",
       "totalLabor": "Main d'œuvre totale (heures)"
-    }
+    },
+    "successReplace": "Remplacement réussi du ou des article(s)",
+    "failedReplace": "Erreur lors du remplacement du ou des article(s)"
   },
   "footer": {
     "nextSummary": "Suivant: Aperçu"
@@ -187,7 +190,8 @@
   },
   "typicalItemsGrid": {
     "noDataTitle": "Pas d'articles typiques",
-    "noDataDescription": "Pour ajouter des articles et des assemblages à ce typique, sélectionnez-les dans la liste d'articles et choisissez <b>Ajouter au typique existant</b>."
+    "noDataDescription": "Pour ajouter des articles et des assemblages à ce typique, sélectionnez-les dans la liste d'articles et choisissez <b>Ajouter au typique existant</b>.",
+    "contextMenuText": "Ajouter au typique"
   },
   "updateEstimateLineItemsWbs": {
     "updateSuccess": "Mise à jour de la liste d'articles réussie",

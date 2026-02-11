@@ -1,5 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
-import { ElementRef, QueryList, SimpleChange } from '@angular/core';
+import { ElementRef, QueryList, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -200,7 +200,8 @@ describe('TakeoffCalculatorComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useFactory: () => graphicalTakeoffApi },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub }
+        { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -1086,7 +1087,7 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.takeoffCalculatorState.errorMessage).toEqual('error');
 
     component.takeoffCalculatorState.setErrorMessage('');
-    component.ngOnChanges({ variablesList: new SimpleChange('', [], true) });
+    component.ngOnChanges({ variablesList: new SimpleChange(undefined, [], true) });
     expect(component.takeoffCalculatorState.errorMessage).toEqual('');
   });
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -55,7 +56,8 @@ describe(CostLibrariesComponent.name, () => {
       providers: [
         { provide: Store },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        WbsLoadSaveServiceStub.provide(),        
+        WbsLoadSaveServiceStub.provide(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

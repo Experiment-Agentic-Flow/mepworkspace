@@ -25,6 +25,7 @@ export class ProtectionComponent {
   @Input() isInputEnabledValue: boolean | undefined;
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
+  @Output() updateIsExemptFromEarthFaultSelectivityChecks = new EventEmitter<{ isExempt: boolean; deviceType: CircuitProtectionDeviceType }>();
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
   readonly lvOcpdUseCase: DeviceUseCase = {
@@ -48,5 +49,9 @@ export class ProtectionComponent {
 
   onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
     this.removeDevice.emit(deviceType);
+  }
+
+  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: { isExempt: boolean; deviceType: CircuitProtectionDeviceType }): void {
+    this.updateIsExemptFromEarthFaultSelectivityChecks.emit(event);
   }
 }

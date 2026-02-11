@@ -12,7 +12,7 @@ import {
 import { cloneDeep, last } from 'lodash';
 import Config from '../config/config';
 import Constants from '../config/constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
 import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
@@ -109,6 +109,9 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       pCoords.y
     ) as FabricManualCountTakeoffAnnotation;
 
+    this.utilities.setObjectSpecialStyle(point);
+    this.canvas.add(point);
+
     if (continuedRun && this.objectsToSave.length === 0) {
       //update the first point with the continued run info if this is a continued run
       point.multiDrawingLink = {
@@ -120,10 +123,15 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
         thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
         allCounts: multiPageRunInfo.drawingCounts,
       };
-    }
 
-    this.utilities.setObjectSpecialStyle(point);
-    this.canvas.add(point);
+      // should attach link decoration to circle after the circle has been added to the canvas
+      // so that the decoration has set the canvas on the showDecorations call
+      const linkText = Decoration.drawLink({ position: 'left', multiDrawingLink: point.multiDrawingLink });
+      this.decoration.attach(point, linkText, true);
+      point.showDecorations(true);
+
+      linkText.setCoords();
+    }
 
     // Temporarily lock created points so that they cannot be selected/moved during the run.
     point.selectable = false;
@@ -267,7 +275,6 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     if (continuedRun) {
       //update the first point with the continued run calculated length and count if this is a continued run
       this.objectsToSave[0].multiDrawingLink.allCounts = drawingCounts;
-      this.objectsToSave[0].supportHover = true;
     }
 
     if (args.continueRun) {
@@ -295,8 +302,6 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
           allCounts: drawingCounts,
         };
       }
-
-      this.objectsToSave[this.objectsToSave.length - 1].supportHover = true;
 
       const isNew = continuedRun ? multiPageRunInfo.isNew : !tool.addToGroupId;
 

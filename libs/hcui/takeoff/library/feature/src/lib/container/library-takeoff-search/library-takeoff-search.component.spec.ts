@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { LibraryTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
@@ -41,6 +42,7 @@ describe('LibraryTakeoffSearchComponent', () => {
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

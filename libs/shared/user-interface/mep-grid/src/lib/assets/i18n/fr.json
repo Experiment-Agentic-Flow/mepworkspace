@@ -8,6 +8,7 @@
     "reorderItemsDisabled": "Ordre est désactivé",
     "reorderItemsDisabledEmptyGrid": "Il n'y a pas d'articles à commander",
     "reorderItemsDisabledAddingRow": "Ajouter d'abord l'élément en cours",
+    "reorderItemsDisabledLessThan2Rows": "Il y a moins de 2 rangs à commander",
     "selectedItemsCount": "ligne(s) sélectionnée(s)",
     "totalItemsCount": "lignes",
     "clearSelection": "Désélectionner",

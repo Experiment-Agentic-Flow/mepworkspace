@@ -20,7 +20,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 
 describe('TakeoffManagerOverviewComponent', () => {
@@ -92,6 +92,7 @@ describe('TakeoffManagerOverviewComponent', () => {
         { provide: MepGridViewsApi, useFactory: () => mepGridViewsApiServiceStub },
         { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },
         { provide: Router, useValue: router },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -147,5 +148,25 @@ describe('TakeoffManagerOverviewComponent', () => {
     const event = [];
     component.updateInactiveColumnInfo({ inactiveColumnInfo: event });
     expect(component.inactiveColumnsInfo).toEqual(event);
+  });
+
+  describe('SignalR Connection Management', () => {
+    it('should create SignalR connection on initialization', () => {
+      const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
+      const createConnectionSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'createDeleteTakeoffEntrySignalRConnection');
+
+      component.ngOnInit();
+
+      expect(createConnectionSpy).toHaveBeenCalled();
+    });
+
+    it('should disconnect SignalR connection on destroy', () => {
+      const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
+      const disconnectSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'disconnectDeleteTakeoffEntrySignalR');
+
+      component.ngOnDestroy();
+
+      expect(disconnectSpy).toHaveBeenCalled();
+    });
   });
 });

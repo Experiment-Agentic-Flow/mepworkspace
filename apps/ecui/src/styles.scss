@@ -11,12 +11,13 @@
 @import '@mescius/wijmo.styles/wijmo.css';
 
 @font-face {
-	font-family: "trimble-icons";
-	src: url("../../../assets/shared/icons/trimble-icons.eot?#iefix") format("embedded-opentype"),
-       url("../../../assets/shared/icons/trimble-icons.woff") format("woff"),
-       url("../../../assets/shared/icons/trimble-icons.woff2") format("woff2"),
-       url("../../../assets/shared/icons/trimble-icons.ttf") format("truetype"),
-       url("../../../assets/shared/icons/trimble-icons.svg#trimble-icons") format("svg");
+  font-family: 'trimble-icons';
+  src:
+    url('../../../assets/shared/icons/trimble-icons.eot?#iefix') format('embedded-opentype'),
+    url('../../../assets/shared/icons/trimble-icons.woff') format('woff'),
+    url('../../../assets/shared/icons/trimble-icons.woff2') format('woff2'),
+    url('../../../assets/shared/icons/trimble-icons.ttf') format('truetype'),
+    url('../../../assets/shared/icons/trimble-icons.svg#trimble-icons') format('svg');
 }
 
 .ticksheetItemSelect.ng-dropdown-panel {
@@ -284,12 +285,12 @@ input {
   border-radius: 3px;
   overflow: auto;
   color: rgba(0, 0, 0, 0);
-  transition: color .3s ease;
+  transition: color 0.3s ease;
 }
 
 // File Uploader Styles (Made for Drawings page)
 #drawing-list {
-  background-color: colors.$col_gray_half;
+  background-color: #f9f9fb;
   padding-top: 16px;
 }
 
@@ -323,8 +324,8 @@ input {
   & .row-holder {
     padding: 10px 0;
     margin-top: 104px;
-    border-top: 1px solid colors.$col_gray_1;
-    border-bottom: 1px solid colors.$col_gray_1;
+    border-top: 1px solid colors.$col_neutral_gray_1;
+    border-bottom: 1px solid colors.$col_neutral_gray_1;
     background-color: #fffae3;
     height: 124px;
   }

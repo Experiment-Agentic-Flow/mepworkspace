@@ -7,7 +7,7 @@ import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 export class ChallengeService {
   readonly maxRetryAttempts = 3;
     
-  constructor(@Inject(CONTENT_BASE_URI) private baseUri: string) {}
+  constructor(@Inject(CONTENT_BASE_URI) private readonly baseUri: string) {}
 
   getChallengeUrl(): string {
     return this.baseUri + '/challenge';
@@ -42,11 +42,11 @@ export class ChallengeService {
             case 'unverified':
             case 'error':
               cleanup();
-              reject(eventState === 'error' ? event.detail.error : 'Altcha unverified');
+              reject(new Error(eventState === 'error' ? event.detail.error : 'Altcha unverified'));
               break;
             default:
               cleanup();
-              reject(`Altcha unexpected event: ${eventState}`);
+              reject(new Error(`Altcha unexpected event: ${eventState}`));
               break;
           }
         };
