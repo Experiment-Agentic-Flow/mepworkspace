@@ -15,6 +15,7 @@ import { UserNameFormatPipe } from './pipes/user-name-format.pipe';
 import { CompanyStatusFormatPipe } from './pipes/company-status.pipe';
 import { NoDataPipe } from './pipes/no-data.pipe';
 import { CommaSeparatorPipe } from './pipes/comma-separator.pipe';
+import { CommunicationMethodFormatPipe } from './pipes/communication-method.pipe';
 
 @NgModule({
   imports: [
@@ -35,7 +36,8 @@ import { CommaSeparatorPipe } from './pipes/comma-separator.pipe';
     CommaSeparatorPipe,
     PhoneNumberFormatPipe,
     UserNameFormatPipe,
-    CompanyStatusFormatPipe
+    CompanyStatusFormatPipe,
+    CommunicationMethodFormatPipe
   ],
   exports: [
     InfoModalComponent,
@@ -47,7 +49,8 @@ import { CommaSeparatorPipe } from './pipes/comma-separator.pipe';
     CommaSeparatorPipe,
     PhoneNumberFormatPipe,
     UserNameFormatPipe,
-    CompanyStatusFormatPipe
+    CompanyStatusFormatPipe,
+    CommunicationMethodFormatPipe
   ],
   providers: [
     {
