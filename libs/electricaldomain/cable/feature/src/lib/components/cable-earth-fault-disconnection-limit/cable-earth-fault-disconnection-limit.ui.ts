@@ -43,7 +43,7 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
       }
     });
 
-    this.cableFacade.fetchedEarthFaultDisconnectionTimeOptions$.pipe().subscribe(earthFaultDisconnectionTimeOpts => {
+    this.cableFacade.fetchedEarthFaultDisconnectionTimeOptions$.pipe(takeUntilDestroyed()).subscribe(earthFaultDisconnectionTimeOpts => {
       //console.log('%cIn fetchedEarthFaultDisconnectionTimeOptions$.pipe() in mep-cable-earth-fault-disconnection-limit-ui', 'background: black; color: LightGreen');
       if (earthFaultDisconnectionTimeOpts !== null && earthFaultDisconnectionTimeOpts !== undefined) {
         this.earthFaultDisconnectionTimeOptions = earthFaultDisconnectionTimeOpts;
