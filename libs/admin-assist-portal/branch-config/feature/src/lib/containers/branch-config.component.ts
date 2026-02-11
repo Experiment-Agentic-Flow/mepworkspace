@@ -89,7 +89,12 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
         break;
 
       case directConnectEnabled === true && directConnectUseParentProfile === true:
-        effectiveDirectConnectFields = companyDetail.associatedCompanies.find((assocCompany) => assocCompany.tsoCompanyId === companyDetail.tsoParentCompanyId)?.distributorProfile ?? undefined
+        const distributorProfile = companyDetail.associatedCompanies
+          .find((assocCompany) => assocCompany.tsoCompanyId === companyDetail.tsoParentCompanyId && 
+            assocCompany.distributorProfile.directConnectEnabled === true && 
+            assocCompany.distributorProfile.directConnectUseParentProfile === false)?.distributorProfile;
+        
+        effectiveDirectConnectFields = distributorProfile?.directConnectEnabled ? distributorProfile : undefined;
         break;
     }
 
@@ -104,7 +109,7 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
 
       case directConnectEnabled === true && effectiveDirectConnectFields?.directConnectUseBoomi === false:
         pricingSource = 'Direct Connect Legacy';
-        break;;
+        break;
 
       case directConnectEnabled === true && effectiveDirectConnectFields?.directConnectUseBoomi === true:
         pricingSource = 'Direct Connect Boomi';
