@@ -61,8 +61,8 @@ export class CloseoutFacade {
   systemBreakdownList$ = this.store.pipe(select(closeoutQuery.getSystemBreakdownList));
   drawingBreakdownList$ = this.store.pipe(select(closeoutQuery.getDrawingBreakdownList));
 
-  loadedBidBreakdowns$ = this.store.pipe(select(closeoutQuery.getLoadedBidBreakdowns));
-  bidBreakdowns$ = this.store.pipe(select(closeoutQuery.getBidBreakdowns));
+  loadedBidBreakdowns = this.store.selectSignal(closeoutQuery.getLoadedBidBreakdowns);
+  bidBreakdowns = this.store.selectSignal(closeoutQuery.getBidBreakdowns);
 
   lineItemBreakdowns$ = this.store.select(closeoutQuery.getLineItemBreakdowns);
   lineItemTotalLaborAndTotalPrice$ = this.store.select(closeoutQuery.getLineItemTotalLaborAndPrice);
@@ -70,10 +70,7 @@ export class CloseoutFacade {
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
   isBusy$ = this.store.select(closeoutQuery.getStatus);
 
-
-  constructor(
-    private store: Store<CloseoutPartialState>
-  ) {}
+  constructor(private store: Store<CloseoutPartialState>) {}
 
   private showLaborLanding: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowLaborLanding = this.showLaborLanding.asObservable();
@@ -107,7 +104,7 @@ export class CloseoutFacade {
   //BEGIN LABOR
   loadLabor() {
     this.store.dispatch(new CloseoutActions.LoadLabor());
-  } 
+  }
 
   loadTotalLabor() {
     this.store.dispatch(new CloseoutActions.LoadTotalLabor());
@@ -121,7 +118,6 @@ export class CloseoutFacade {
     this.store.dispatch(new CloseoutActions.CreateLaborPayloadModel(laborPayloadModel));
   }
   //END LABOR
-
 
   //BEGIN EQUIPMENT
   loadEquipment(estimateId: string) {

@@ -589,20 +589,16 @@ export class CloseoutEffects {
   loadBidBreakdowns$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadBidBreakdowns),
-      fetch({
-        run: (action: CloseoutActions.LoadBidBreakdowns) => {
-          return this.bidBreakdownService.getBidBreakdowns().pipe(
-            map((data) => {
-              return new CloseoutActions.BidBreakdownsLoaded(data);
-            })
-          );
-        },
-        onError: (action: CloseoutActions.LoadBidBreakdowns, error) => {
-          console.error('Error loading bid breakdowns', error);
-          this.apiErrorRaise(error, 'LoadBidBreakdowns');
-          return new CloseoutActions.BidBreakdownsLoadError(error);
-        },
-      })
+      switchMap(() =>
+        this.bidBreakdownService.getBidBreakdowns().pipe(
+          map((data) => new CloseoutActions.BidBreakdownsLoaded(data)),
+          catchError((error) => {
+            console.error('Error loading bid breakdowns', error);
+            this.apiErrorRaise(error, 'LoadBidBreakdowns');
+            return of(new CloseoutActions.BidBreakdownsLoadError(error));
+          })
+        )
+      )
     )
   );
 
