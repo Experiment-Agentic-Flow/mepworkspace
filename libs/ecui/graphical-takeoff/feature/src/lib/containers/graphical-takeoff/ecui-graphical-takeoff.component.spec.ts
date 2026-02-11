@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsSimpleModalComponent, TitleBarService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
+import { MultiWindowMessage, MultiWindowManager } from '@hcworkspace/ecui/utils-common';
 import { ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -15,7 +16,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { Message } from 'ngx-multi-window';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
@@ -32,7 +32,7 @@ export interface AnnotationSaved {
 describe('EcuiGraphicalTakeoffComponent', () => {
   let component: EcuiGraphicalTakeoffComponent;
   let fixture: ComponentFixture<EcuiGraphicalTakeoffComponent>;
-  let messageSubject: Subject<Message>;
+  let messageSubject: Subject<MultiWindowMessage>;
   let canvasManager: CanvasManager;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let titleBarService: TitleBarService;
@@ -138,7 +138,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       persistGroups: jasmine.createSpy('persistGroups'),
     });
 
-    messageSubject = new Subject<Message>();
+    messageSubject = new Subject<MultiWindowMessage>();
     const multiWindowManager = {
       multiWindowMessage$: messageSubject.asObservable(),
       sendMessageToParent: jasmine.createSpy('sendMessageToParent'),
@@ -172,6 +172,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: TitleBarService, useValue: titleBarService },
         { provide: AnnotationsApi, useValue: annotationsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -195,7 +196,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         messageSubject.next({
           event: 'selectedItem',
           data: { estimateId: '1', type: 'takeoffEstimateItem', item: estimateItem },
-        } as Message);
+        } as MultiWindowMessage);
 
         component.ngOnInit();
 
@@ -210,7 +211,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         messageSubject.next({
           event: 'selectedItem',
           data: { estimateId: '1', type: 'estimateItem', item: estimateItem },
-        } as Message);
+        } as MultiWindowMessage);
 
         component.ngOnInit();
 
@@ -223,7 +224,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         messageSubject.next({
           event: 'selectedItem',
           data: { estimateId: '1', type: 'takeoffEstimateItem', item: undefined },
-        } as Message);
+        } as MultiWindowMessage);
 
         component.ngOnInit();
 
@@ -238,7 +239,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         messageSubject.next({
           event: 'selectedItem',
           data: { estimateId: '1', type: 'unknownType', item: estimateItem },
-        } as Message);
+        } as MultiWindowMessage);
 
         component.ngOnInit();
 
@@ -256,7 +257,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
         component.ngOnInit();
 
-        messageSubject.next({ event: 'estimateItemAddedNotVisible', data: {} } as Message);
+        messageSubject.next({ event: 'estimateItemAddedNotVisible', data: {} } as MultiWindowMessage);
 
         expect(mockModal.init).toHaveBeenCalled();
         expect(mockModal.show).toHaveBeenCalled();

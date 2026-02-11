@@ -124,7 +124,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectNoteCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 200, "paste");
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.NoteAssertHelper(_defaultStyleLayer, _customNoteProperties);
     }
 
@@ -158,6 +158,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectNoteCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectNoteCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectNoteCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.NoteAssertHelper(_defaultStyleLayer, _customNoteProperties);
     }
 
@@ -179,10 +180,9 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.NoteAssertHelper(_customStyleLayer, _defaultNotePropertiesCustomText);
     }
 
@@ -192,6 +192,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _noteHelper.DrawNote("custom");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.NoteAssertHelper(_customStyleLayer, _defaultStyleCustomTransparency);
     }
 
@@ -199,6 +200,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
     public void WhenTheEstimatorUpdatesTheNoteText()
     {
       _noteHelper.UpdateExistingNoteTextSidePanel();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.NoteAssertHelper(_customStyleLayer, _defaultNotePropertiesCustomText);
     }
 
@@ -248,7 +250,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectNoteCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectNoteCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectNoteCoords);
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
       _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectNoteCoords);

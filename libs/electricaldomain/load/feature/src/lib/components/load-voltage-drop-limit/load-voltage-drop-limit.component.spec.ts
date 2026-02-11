@@ -1,4 +1,4 @@
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { FormControl, FormsModule, NgModel } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, EMPTY } from 'rxjs';
@@ -36,7 +36,9 @@ describe('LoadVoltageDropLimitComponent_Without_VoltageDrop_Data', () => {
           }
         })
       ],
-      providers: [{ provide: LoadFacade, useValue: loadFacadeStub }, provideMockStore()]
+      providers: [{ provide: LoadFacade, useValue: loadFacadeStub }, provideMockStore(),
+        provideZoneChangeDetection()
+      ]
 
     }).compileComponents();
   });

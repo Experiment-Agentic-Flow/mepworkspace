@@ -1,4 +1,4 @@
-import { Component, Input, signal } from '@angular/core';
+import { Component, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, ParamMap, Router, UrlSegment } from '@angular/router';
@@ -99,6 +99,7 @@ describe('EstimatesComponent', () => {
         { provide: Router, useClass: MockRouter },
         { provide: ProjectsApi, useFactory: () => projectsApiStub },
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

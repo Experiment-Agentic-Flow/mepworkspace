@@ -2,12 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SupportComponent } from './support.component';
 import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { BehaviorSubject, of } from 'rxjs';
 import { 
-  Vendorweb3dSearchFacade, 
-  SearchSuggestionService 
+  Vendorweb3dSearchFacade
 } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
 
@@ -23,10 +22,6 @@ describe('SupportComponent', () => {
     loadProductSuggestions: jest.fn(),
     setFiltersState: jest.fn(),
   });
-
-  const searchSuggestionService = {
-    handleSuggestionSelected: jest.fn(),
-  } as any;
   
   const routerStub = { 
     navigateByUrl: jest.fn(),
@@ -47,8 +42,8 @@ describe('SupportComponent', () => {
       providers: [
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceStub },
-        { provide: SearchSuggestionService, useValue: searchSuggestionService },
         { provide: Router, useValue: routerStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

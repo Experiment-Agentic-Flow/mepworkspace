@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SchedulesDrawingThumbnailsListComponent } from './schedules-drawing-thumbnails-list.component';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -58,6 +58,7 @@ describe('SchedulesDrawingThumbnailsListComponent', () => {
         { provide: DrawingsFacade, useValue: drawingsFacadeMock },
         { provide: SchedulesFacade, useValue: schedulesFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
@@ -88,13 +88,13 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   selectedTabIndex: number = DownloadsPopupContentType.DownloadList;
 
   constructor(
-    private popupControlService: PopupControlService,
-    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    private fittingIssuesFacade: Vendorweb3dFittingIssuesFacade,
-    private searchFacade: Vendorweb3dSearchFacade,
-    private fileDownloadService: DownloadFilesService,
-    private toastControlService: ToastControlService,
-    private store: Store
+    private readonly popupControlService: PopupControlService,
+    private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
+    private readonly fittingIssuesFacade: Vendorweb3dFittingIssuesFacade,
+    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly fileDownloadService: DownloadFilesService,
+    private readonly toastControlService: ToastControlService,
+    private readonly store: Store
   ) {}
 
   ngOnInit(): void {

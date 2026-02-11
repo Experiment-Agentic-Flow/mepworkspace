@@ -23,7 +23,7 @@ export class DisclaimerPopupComponent implements OnInit {
     },
   };
 
-  constructor(private popupControlService: PopupControlService) {}
+  constructor(private readonly popupControlService: PopupControlService) {}
 
   ngOnInit() {
     this.initPopup();

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { IntervalUtils } from './interval-utils';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 

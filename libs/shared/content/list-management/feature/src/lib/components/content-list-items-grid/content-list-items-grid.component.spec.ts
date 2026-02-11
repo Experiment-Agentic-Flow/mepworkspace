@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -124,6 +124,7 @@ describe('ContentListItemsGridComponent', () => {
           provide: ContextFacade,
           useFactory: () => contextFacade,
         },
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(ContentListItemsGridComponent, {
@@ -1301,6 +1302,10 @@ describe('ContentListItemsGridComponent', () => {
   });
 
   describe('Highlight sanitized data', () => {
+    beforeEach(() => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+    });
     it('should show an amber notification with tooltip when sanitized data exists for the current field', () => {
       initializeComponent();
       var cellInfo = { data: { sanitizedProps: { propA: 'santized' } }, column: { dataField: 'propA' } };

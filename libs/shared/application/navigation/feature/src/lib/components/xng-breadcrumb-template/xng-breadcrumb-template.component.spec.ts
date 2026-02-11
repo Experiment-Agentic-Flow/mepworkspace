@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { XngBreadcrumbTemplateComponent } from './xng-breadcrumb-template.component';
@@ -13,7 +14,9 @@ describe('XngBreadcrumbTemplateComponent', () => {
       navigate: jest.fn(),
     });
     TestBed.configureTestingModule({
-      providers: [{ provide: Router, useValue: router }],
+      providers: [{ provide: Router, useValue: router },
+        provideZoneChangeDetection()
+      ],
       declarations: [XngBreadcrumbTemplateComponent],
     }).compileComponents();
   });

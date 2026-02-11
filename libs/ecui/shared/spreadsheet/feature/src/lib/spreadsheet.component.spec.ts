@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StoreModule, Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -108,6 +109,7 @@ describe(SpreadsheetComponent.name, () => {
       providers: [
         { provide: Store },
         { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

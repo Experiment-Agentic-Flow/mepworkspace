@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTreeViewComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { FittingTreeViewComponent } from './fitting-tree-view.component';
 import { initialState } from '../../../+state/tool-belt.reducer';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -55,6 +55,7 @@ describe('FittingTreeViewComponent', () => {
         provideMockStore({ initialState }),
         { provide: FITTING_TREE_VIEW_FACADE_TOKEN, useClass: MockFittingTreeViewFacade },
         { provide: DxTreeViewComponent, useClass: MockDxTreeViewComponent },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

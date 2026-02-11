@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { EstimateWbsItemRowComponent } from './estimate-wbs-item-row.component';
 import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
@@ -10,7 +11,10 @@ describe('EstimateWbsItemRowComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [EstimateWbsItemRowComponent]
+      declarations: [EstimateWbsItemRowComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

@@ -35,6 +35,9 @@ export {
   createCustomLoad,
   createLocalStorageSave,
   createLocalStorageLoad,
+} from './lib/utils/state-storing-helpers';
+export type {
   GridStateStoringOptions,
   GridLocalStorageOptions,
 } from './lib/utils/state-storing-helpers';
+export * from './lib/components/mep-grid/templates/mep-grid-cell.component';

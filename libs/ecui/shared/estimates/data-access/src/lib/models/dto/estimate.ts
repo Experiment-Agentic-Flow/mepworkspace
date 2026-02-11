@@ -1,3 +1,4 @@
+import { cloneDeep } from 'lodash';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 // Shared estimate model
 import { EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
@@ -93,7 +94,7 @@ export class MEPEstimate {
 
   constructor(mepEstimateDto?: MEPEstimateDto) {
     if (mepEstimateDto) {
-      this.mepEstimateDto = mepEstimateDto;
+      this.mepEstimateDto = cloneDeep(mepEstimateDto);
     } else {
       this.mepEstimateDto = new MEPEstimateDto();
     }

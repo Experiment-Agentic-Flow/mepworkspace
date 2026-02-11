@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SupplierNamePopupComponent } from './supplier-name-popup.component';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule } from 'devextreme-angular';
 import { CommonModule } from '@angular/common';
 
@@ -26,7 +26,9 @@ describe('SupplierNamePopupComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [SupplierNamePopupComponent, CommonModule, DxPopupModule, DxSelectBoxModule, DxButtonModule],
-      providers: [{ provide: MaterialsGptUploadsFacade, useValue: uploadsFacade }],
+      providers: [{ provide: MaterialsGptUploadsFacade, useValue: uploadsFacade },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

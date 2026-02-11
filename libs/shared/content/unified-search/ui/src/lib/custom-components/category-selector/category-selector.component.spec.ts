@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
@@ -12,6 +13,9 @@ describe('CategorySelectorComponent', () => {
     jest.clearAllMocks();
     TestBed.configureTestingModule({
       declarations: [CategorySelectorComponent, MockComponent(DxScrollViewComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

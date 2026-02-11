@@ -1,4 +1,4 @@
-import { QueryList, signal } from '@angular/core';
+import { QueryList, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router, UrlTree } from '@angular/router';
@@ -37,7 +37,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -82,7 +81,6 @@ describe('GraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let takeoffPanelFacade: TakeoffPanelFacade;
-  let featureFlagsApi: FeatureFlagsApi;
   let drawingsApi: DrawingsApi;
   let mepAuthenticationApi: AuthenticateApi;
   let gridRefreshService: GridRefreshService;
@@ -240,10 +238,6 @@ describe('GraphicalTakeoffComponent', () => {
       }),
     });
 
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
-    });
-
     drawingsApi = MockService(DrawingsApi, {
       isChangeScaleInProgress: signal(false),
       showSpinnerDuringScaleChange: true,
@@ -298,11 +292,11 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffAutomaticFittingService, useValue: takeoffAutomaticFittingService },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AuthenticateApi, useValue: mepAuthenticationApi },
         { provide: GridRefreshService, useValue: gridRefreshService },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -1750,155 +1744,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       describe('when there is more than 1 group to create/to update that should not be committed', () => {
-        it('should update line items for linked annotations groups and persist any unlinked annotations when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
-          const linkedAnnotationGroupToCreate: AnnotationGroup = {
-            id: 'linkedCreateId',
-            estimateId: 'estimate1Id',
-            estimateLineItemId: 'estimateLineItemId',
-          } as AnnotationGroup;
-          const linkedAnnotationGroupToUpdate: AnnotationGroup = {
-            id: 'linkedUpdateId',
-            estimateId: 'estimate1Id',
-            estimateLineItemId: 'estimateLineItemId',
-          } as AnnotationGroup;
-          const unlinkedAnnotationGroupToCreate: AnnotationGroup = {
-            id: 'unlinkedCreateId',
-            estimateId: 'estimate1Id',
-          } as AnnotationGroup;
-          const unlinkedAnnotationGroupToUpdate: AnnotationGroup = {
-            id: 'unlinkedUpdateId',
-            estimateId: 'estimate1Id',
-          } as AnnotationGroup;
-
-          const sourcePersistenceData: AnnotationGroupPersistenceData = {
-            groupsToSave: [
-              linkedAnnotationGroupToCreate,
-              linkedAnnotationGroupToUpdate,
-              unlinkedAnnotationGroupToCreate,
-              unlinkedAnnotationGroupToUpdate,
-            ],
-            groupIdsToDelete: [],
-            annotationsToDeleteInfo: [],
-            actionType: ActionType.createGroup,
-          };
-
-          const linkedPersistenceData = [
-            {
-              itemIds: [],
-              annotationDetails: {
-                annotationGroup: linkedAnnotationGroupToCreate,
-                countedCount: 1,
-                countedLength: 2,
-              },
-            },
-            {
-              itemIds: [],
-              annotationDetails: {
-                annotationGroup: linkedAnnotationGroupToUpdate,
-                countedCount: 3,
-                countedLength: 4,
-              },
-            },
-          ];
-          const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
-            groupsToSave: [unlinkedAnnotationGroupToCreate, unlinkedAnnotationGroupToUpdate],
-            groupIdsToDelete: [],
-            annotationsToDeleteInfo: [],
-            actionType: ActionType.createGroup,
-          };
-
-          jest
-            .spyOn(featureFlagsApi, 'getFlagStatus')
-            .mockImplementation((flag) =>
-              flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate ? signal(false) : signal(true)
-            );
-          jest
-            .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsByLinkage')
-            .mockReturnValue({ linkedPersistenceData, unlinkedPersistenceData });
-          jest.spyOn(graphicalTakeoffFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
-          jest.spyOn(annotationsApi, 'persistGroups').mockImplementation();
-
-          const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-            annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
-
-          createComponent();
-          linkedAnnotationGroupsPersistenceRequiresHandling$.next(sourcePersistenceData);
-
-          expect(annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage).toHaveBeenCalledWith(
-            sourcePersistenceData
-          );
-          expect(graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledTimes(1);
-          expect(graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledWith(
-            linkedPersistenceData
-          );
-          expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
-          expect(annotationsApi.persistGroups).toHaveBeenCalledWith(unlinkedPersistenceData);
-        });
-
-        it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
-          const createGroups: AnnotationGroup[] = [
-            { id: 'create2', estimateId: 'estimate1Id', estimateLineItemId: 'estimateLineItemId' } as AnnotationGroup,
-            { id: 'create3', estimateId: 'estimate1Id', estimateLineItemId: 'estimateLineItemId' } as AnnotationGroup,
-          ];
-          const updateGroups: AnnotationGroup[] = [
-            { id: 'update1', estimateId: 'estimate1Id', estimateLineItemId: 'estimateLineItemId' } as AnnotationGroup,
-          ];
-          const sourcePersistenceData: AnnotationGroupPersistenceData = {
-            groupsToSave: [...createGroups, ...updateGroups],
-            groupIdsToDelete: [],
-            annotationsToDeleteInfo: [],
-            actionType: ActionType.createGroup,
-          };
-
-          const linkedPersistenceData = [
-            {
-              itemIds: [],
-              annotationDetails: { annotationGroup: createGroups[0], countedCount: 1, countedLength: 2 },
-            },
-            {
-              itemIds: [],
-              annotationDetails: { annotationGroup: createGroups[1], countedCount: 5, countedLength: 6 },
-            },
-            {
-              itemIds: [],
-              annotationDetails: { annotationGroup: updateGroups[0], countedCount: 3, countedLength: 4 },
-            },
-          ];
-          const unlinkedPersistenceData: AnnotationGroupPersistenceData = {
-            groupsToSave: [],
-            groupIdsToDelete: [],
-            annotationsToDeleteInfo: [],
-            actionType: ActionType.createGroup,
-          };
-          jest
-            .spyOn(featureFlagsApi, 'getFlagStatus')
-            .mockImplementation((flag) =>
-              flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate ? signal(false) : signal(true)
-            );
-          jest
-            .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsByLinkage')
-            .mockReturnValue({ linkedPersistenceData, unlinkedPersistenceData });
-          jest.spyOn(graphicalTakeoffFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
-          jest.spyOn(annotationsApi, 'persistGroups').mockImplementation();
-
-          const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-            annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
-
-          createComponent();
-          linkedAnnotationGroupsPersistenceRequiresHandling$.next(sourcePersistenceData);
-
-          expect(annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage).toHaveBeenCalledWith(
-            sourcePersistenceData
-          );
-          expect(graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledTimes(1);
-          expect(graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledWith(
-            linkedPersistenceData
-          );
-          expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
-          expect(annotationsApi.persistGroups).toHaveBeenCalledWith(unlinkedPersistenceData);
-        });
-
-        it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined when TruEst_DEV_FaultToleranceUpdate feature flag is enabled', () => {
+        it('should update line items for linked annotations groups of an AddToRun + MultiPageRun operations combined', () => {
           const linkedAnnotationGroupsToUpdate = [
             {
               id: 'annotationGroup1Id',
@@ -1950,12 +1796,6 @@ describe('GraphicalTakeoffComponent', () => {
             .mockReturnValue(updateTakeoffInformation);
 
           jest.spyOn(graphicalTakeoffFacade, 'updateTakeoff').mockImplementation();
-          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-            if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
-              return signal(true);
-            }
-            return signal(false);
-          });
 
           createComponent();
 

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UploadCsvFileComponent } from './upload-csv-file.component';
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { QuickAddsAssistantUploadsFacade } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
 import { MockService } from 'ng-mocks';
 
@@ -17,7 +17,9 @@ describe('UploadCsvFileComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [UploadCsvFileComponent],
-      providers: [{ provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacadeMock }],
+      providers: [{ provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacadeMock },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

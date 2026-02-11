@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { BaseCellTemplateComponent } from './base-cell-template.component';
@@ -16,7 +16,9 @@ describe('MEPGridComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [MockCellTemplate],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   }));
 
@@ -63,6 +65,18 @@ describe('MEPGridComponent', () => {
       const fixture = TestBed.createComponent(MockCellTemplate);
       const component = fixture.componentInstance;
       expect(component.loadCellLookupData(<any>{})).toBeUndefined();
+    });
+
+    it('should call loadCellLookupData when extension method exists', () => {
+      const expectedLookupResult = { id: 1 } as any
+
+      const fixture = TestBed.createComponent(MockCellTemplate);
+      const component = fixture.componentInstance;
+      component.extensionMethods = {
+        loadCellLookupData: () => expectedLookupResult,
+      };
+      var result = component.loadCellLookupData(<any>{});
+      expect(result).toEqual(expectedLookupResult);
     });
   });
 });

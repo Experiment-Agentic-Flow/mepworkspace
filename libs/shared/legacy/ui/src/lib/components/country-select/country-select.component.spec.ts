@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -39,7 +40,9 @@ describe('CountrySelectComponent', () => {
         TranslocoTestingModule,
       ],
       declarations: [CountrySelectComponent],
-      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }],
+      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   }));
 

@@ -25,7 +25,7 @@
 
                     <div *ngIf="isConcealedInWall(compRules.opts)">
                         <modus-checkbox id="cb202203" #cb202203
-                            [label]="t('cable.details.complies2Reg', {reg1:'526.6.202', reg2:'522.6.203'})" size='small'
+                            [label]="t('cable.details.complies2Reg', {reg1:'522.6.202', reg2:'522.6.203'})" size='small'
                             [ngModel]="compRules.setting.concealedInWallsOrPartitionsComplianceRule.compliesTo5226202Or5226203"
                             [checked]="compRules.setting.concealedInWallsOrPartitionsComplianceRule.compliesTo5226202Or5226203"
                             (checkboxClick)="onCheckBox202_203(cb202203.checked,compRules.setting, compRules.opts)"

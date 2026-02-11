@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -20,6 +20,9 @@ describe('MEPGridOptionsDirective', () => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       declarations: [WrapperComponent, MEPGridOptionsDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

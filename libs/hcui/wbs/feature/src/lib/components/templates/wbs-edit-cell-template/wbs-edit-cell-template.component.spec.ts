@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MockModule } from 'ng-mocks';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -43,7 +44,9 @@ describe('WbsEditCellTemplateComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: HcuiEstimatesApi, useValue: mockEstimatesApi }],
+      providers: [{ provide: HcuiEstimatesApi, useValue: mockEstimatesApi },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     translocoService = TestBed.inject(TranslocoService);

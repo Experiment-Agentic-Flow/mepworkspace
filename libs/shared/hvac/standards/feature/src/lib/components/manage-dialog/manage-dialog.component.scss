@@ -18,7 +18,7 @@
       letter-spacing: 0.0015em;
       text-transform: capitalize;
 
-      color: $col_trimble_gray;
+      color: $col_trimble_brand_neutral_gray;
     }
   }
 
@@ -27,12 +27,12 @@
     padding-left: $spacing-03; // 16px
 
     & .dx-closebutton.dx-button-normal.dx-state-hover {
-      background-color: $col_white;
+      background-color: $col_neutral_white;
     }
   }
 
   & .dialog-label {
-    color: #6A6976;
+    color: #6a6976;
     margin-bottom: 3px;
     height: 16px;
 
@@ -83,18 +83,19 @@
     font-size: 0.625rem;
   }
 
-  #dialogInput, .form-group > div:has(ng-select) { // Apply max width if the select dropdown is hidden
+  #dialogInput,
+  .form-group > div:has(ng-select) {
+    // Apply max width if the select dropdown is hidden
     max-width: 275px;
 
     &.input-container.error {
       border-bottom-color: $col_red;
     }
   }
-
 }
 
 // Needed because appendTo="body" is used
-// See https://github.com/ng-select/ng-select/issues/589 
+// See https://github.com/ng-select/ng-select/issues/589
 // See https://stackoverflow.com/questions/61011313/ng-select-dropdown-is-hidden-by-the-dialog
 // Value 1501 was picked to match the value for dx-popup
 ::ng-deep ng-dropdown-panel.ng-dropdown-panel {

@@ -375,6 +375,28 @@ describe('EstimateItemPassModifier', () => {
       expect(result.failureReason).toBe('CONVERSION_ERROR');
     });
 
+    it('should succeed when a 0 update is passed in, with the unitConversion converting 0 to 0', () => {
+      const estimateItem = createEstimateItem({ takeoffUnit: 'ft', takeoffQuantity: 6 });
+
+      const unitRepository = createUnitRepository((input) => input);
+
+      const result = modifier.updateItemTakeoffQty(
+        estimateItem,
+        0,
+        'm',
+        [] as PassValue[],
+        'update-remark',
+        'formula-1',
+        ChangeMethod.UpdateQuantity,
+        unitRepository,
+        defaultViewState,
+        { components: [] }
+      );
+
+      expect(result.failureReason).toBeFalsy();
+      expect(estimateItem.takeoffQuantity).toBe(0);
+    });
+
     it('should return CONVERSION_ERROR when conversion fails inside getTotal after initial conversion', () => {
       const estimateItem = createEstimateItem({ takeoffUnit: 'm', takeoffQuantity: 0 });
 

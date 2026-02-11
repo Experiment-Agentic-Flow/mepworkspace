@@ -1,4 +1,4 @@
-import { Component, Input, signal } from '@angular/core';
+import { Component, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -111,6 +111,7 @@ describe('EditAssemblyPanelComponent', () => {
         { provide: TakeoffWbsBuilderService, useValue: takeoffWbsService },
         { provide: HcuiWbsApi, useValue: hcuiWbsApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });

@@ -1,4 +1,5 @@
 import { HttpClientModule } from "@angular/common/http";
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
 import { RouterTestingModule } from "@angular/router/testing";
@@ -12,6 +13,9 @@ describe(WaitingTextComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [WaitingTextComponent, RouterTestingModule, FormsModule, HttpClientModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

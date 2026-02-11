@@ -1,0 +1,109 @@
+{
+  "app": "livecount",
+  "totalServices": 1,
+  "services": [
+    {
+      "name": "Estimate Data Service",
+      "app": "livecount",
+      "propertyName": "estimateDataURI",
+      "devUrl": "https://dev-services.trimbleplatform.ninja/estimatedata",
+      "discoveredFrom": "tokens.ts",
+      "filePath": "libs/shared/estimating/estimates/tokens.ts",
+      "swagger": {
+        "success": true,
+        "baseUrl": "https://dev-services.trimbleplatform.ninja/estimatedata",
+        "swaggerUrl": "https://dev-services.trimbleplatform.ninja/estimatedata/swagger/v1/swagger.json",
+        "swaggerPath": "/swagger/v1/swagger.json",
+        "version": "1.0",
+        "info": {
+          "title": "Estimate Data Service",
+          "version": "1.0",
+          "description": "Estimate Data Service Migration - Manage estimates and estimate data for MEP takeoff and estimating"
+        },
+        "endpoints": [
+          {
+            "path": "/Estimate",
+            "method": "POST",
+            "summary": "Create new estimate",
+            "description": "Creates a new estimate in the database"
+          },
+          {
+            "path": "/Estimate/list",
+            "method": "GET",
+            "summary": "List all estimates",
+            "description": "Retrieves a list of all estimates"
+          },
+          {
+            "path": "/Estimate/{id}",
+            "method": "GET",
+            "summary": "Get estimate by ID",
+            "description": "Retrieves a specific estimate by its ID"
+          },
+          {
+            "path": "/Estimate/{id}",
+            "method": "PUT",
+            "summary": "Update estimate",
+            "description": "Updates an existing estimate"
+          },
+          {
+            "path": "/Estimate/{id}",
+            "method": "DELETE",
+            "summary": "Delete estimate",
+            "description": "Deletes an estimate by its ID"
+          },
+          {
+            "path": "/Estimate/copy",
+            "method": "POST",
+            "summary": "Copy an estimate",
+            "description": "Creates a copy of an existing estimate"
+          },
+          {
+            "path": "/Estimate/project/{projectId}",
+            "method": "GET",
+            "summary": "Get estimates by project",
+            "description": "Retrieves all estimates for a specific project"
+          },
+          {
+            "path": "/EstimateInfo/allEstimates",
+            "method": "GET",
+            "summary": "Get all estimate info",
+            "description": "Retrieves estimate information for all accessible estimates"
+          }
+        ],
+        "schemas": {
+          "EstimateView": {
+            "type": "object",
+            "properties": {
+              "id": "string",
+              "name": "string",
+              "projectId": "string",
+              "projectName": "string",
+              "status": "string",
+              "createdDate": "date-time",
+              "estimatorName": "string",
+              "region": "string",
+              "industry": "string"
+            }
+          },
+          "CopyEstimateRequest": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": "string",
+              "name": "string (optional)"
+            }
+          },
+          "ProblemDetails": {
+            "type": "object",
+            "properties": {
+              "type": "string",
+              "title": "string",
+              "status": "integer",
+              "detail": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

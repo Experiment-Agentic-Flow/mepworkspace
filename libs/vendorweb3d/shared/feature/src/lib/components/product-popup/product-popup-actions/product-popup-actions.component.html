@@ -1,13 +1,14 @@
 <div class="actions">
-  <dx-button
-    *ngIf="!isDownloading && !hasExtendedAccess"
-    icon="/assets/images/icons/icon-need-sing-in.svg"
-    class="btn sign-out-button"
-    text="Add to Download List"
-    stylingMode="outlined"
-    type="default"
-    (onClick)="addToDownloadList(null)"
-  ></dx-button>
+  @if (!isDownloading && !hasBasicAccess && !hasExtendedAccess) {
+    <dx-button
+      icon="/assets/images/icons/icon-need-sing-in.svg"
+      class="btn sign-out-button"
+      text="Add to Download List"
+      stylingMode="outlined"
+      type="default"
+      (onClick)="addToDownloadList(null)"
+    ></dx-button>
+  }
 
   <!--
   use the following property on the dx-drop-down-box to position the dropdown to the top right
@@ -21,14 +22,14 @@
     },
   }" -->
 
-  <dx-drop-down-box
-    *ngIf="!isDownloading && hasExtendedAccess"
-    fieldTemplate="field"
-    labelMode="floating"
-    class="add-downloads-dropdown-box"
-    [ngClass]="{ active: isAddDownloadsExpanded }"
-    [(opened)]="isAddDownloadsExpanded"
-  >
+  @if (!isDownloading && (hasBasicAccess || hasExtendedAccess)) {
+    <dx-drop-down-box
+      fieldTemplate="field"
+      labelMode="floating"
+      class="add-downloads-dropdown-box"
+      [ngClass]="{ active: isAddDownloadsExpanded }"
+      [(opened)]="isAddDownloadsExpanded"
+    >
     <div *dxTemplate="let data of 'field'">
       <div class="drop-down-custom-field">
         <img [src]="'/assets/images/icons/list-alt-add-24.svg'" alt="List icon" />
@@ -53,17 +54,18 @@
         alt="Expand icon"
       />
     </div>
-  </dx-drop-down-box>
+    </dx-drop-down-box>
+  }
 
   <div class="download-action">
-    <dx-drop-down-box
-      *ngIf="!isDownloading"
-      fieldTemplate="field"
-      labelMode="floating"
-      class="download-dropdown-box"
-      [ngClass]="{ active: isDownloadExpanded }"
-      [(opened)]="isDownloadExpanded"
-    >
+    @if (!isDownloading) {
+      <dx-drop-down-box
+        fieldTemplate="field"
+        labelMode="floating"
+        class="download-dropdown-box"
+        [ngClass]="{ active: isDownloadExpanded }"
+        [(opened)]="isDownloadExpanded"
+      >
       <div *dxTemplate="let data of 'field'">
         <div class="drop-down-custom-field">
           <img [src]="'/assets/images/icons/download-white.svg'" alt="Download icon" />
@@ -92,13 +94,16 @@
           alt="Expand icon"
         />
       </div>
-    </dx-drop-down-box>
+      </dx-drop-down-box>
+    }
 
-    <div class="downloading-container" *ngIf="isDownloading">
-      <dx-load-indicator id="small-indicator" height="20" width="20"></dx-load-indicator>
-      <div class="downloading">
-        {{ downloadStatusMessage }}
+    @if (isDownloading) {
+      <div class="downloading-container">
+        <dx-load-indicator id="small-indicator" height="20" width="20"></dx-load-indicator>
+        <div class="downloading">
+          {{ downloadStatusMessage }}
+        </div>
       </div>
-    </div>
+    }
   </div>
 </div>
