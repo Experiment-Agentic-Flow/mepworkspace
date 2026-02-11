@@ -5,6 +5,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { CableEuroClassUi } from './cable-euro-class.ui';
+import { EVENT_ED_EURO_CLASS_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableEuroClassUi', () => {
   let component: CableEuroClassUi;
@@ -102,7 +103,7 @@ describe('CableEuroClassUi', () => {
       // Act
       component.onUpdateEuroClass(event, euroClass, euroClassOpts);
       // Assert
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Euro Class Selected', {
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_EURO_CLASS_SELECTED, {
         projectId: 'proj1',
         cableId: 'cable1',
         newEuroClassType: 'B1ca',

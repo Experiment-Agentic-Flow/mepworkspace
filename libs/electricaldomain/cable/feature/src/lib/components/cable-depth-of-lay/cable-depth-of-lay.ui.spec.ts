@@ -8,6 +8,7 @@ import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/
 import { of } from 'rxjs';
 import { defNumberOptions } from '../../../test-setup';
 import { CableDepthOfLayUi } from './cable-depth-of-lay.ui';
+import { EVENT_ED_SET_SHOULD_OVERRIDE_CD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableDepthOfLayUi', () => {
   let component: CableDepthOfLayUi;
@@ -150,7 +151,7 @@ describe('CableDepthOfLayUi', () => {
     
       component.onUpdateShouldOverrideCd(true);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Set should override CD', { 
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CD, { 
         projectId: 'test-project-id', 
         cableId: 'test-cable-id',
         shouldOverrideCd: true });
@@ -160,7 +161,7 @@ describe('CableDepthOfLayUi', () => {
     it('should send Gainsight event and update details validation errors when onUpdateShouldOverrideCd is called with false parameter', () => {
       component.onUpdateShouldOverrideCd(false);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Set should override CD', { 
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CD, { 
         projectId: 'test-project-id', 
         cableId: 'test-cable-id',
         shouldOverrideCd: false });

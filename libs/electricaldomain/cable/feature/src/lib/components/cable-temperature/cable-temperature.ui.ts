@@ -13,7 +13,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
-import { EVENT_SET_SHOULD_OVERRIDE_CA } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_SET_SHOULD_OVERRIDE_CA } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 defineCustomElements();
 
@@ -41,8 +41,6 @@ export class CableTemperatureUi implements OnInit {
   private isTempValid: boolean;
   private isOverrideCaValid: boolean;
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
-  private readonly projectId: string;
-  private readonly cableId: string;
 
   constructor(private cableFacade: CableFacade, private applyService: ApplyStateService) {
     this.cableThermalSettings$ = cableFacade.thermalSettings$;
@@ -51,9 +49,6 @@ export class CableTemperatureUi implements OnInit {
     this.isTempValid = true;
     this.isOverrideCaValid = true; 
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-    this.projectId = cableFacade.projectIdSignal();
-    this.cableId = cableFacade.cableIdSignal();
-
     cableFacade.thermalSettings$.pipe(takeUntilDestroyed()).subscribe(ctp => this.overrideCa = ctp?.overrideCa ?? null);
 
     cableFacade.fetchedDefaultTemperature$.pipe(
@@ -160,9 +155,9 @@ export class CableTemperatureUi implements OnInit {
     if (!shouldOverrideCa) {
       this.cableFacade.updateDetailsValidationErrors(true, CableTemperatureUi.validationGroup, this.caInputName);
     }
-    this.aptrinsicService.aptrinsicTrack(EVENT_SET_SHOULD_OVERRIDE_CA, { 
-      projectId: this.projectId, 
-      cableId: this.cableId,
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_SET_SHOULD_OVERRIDE_CA, { 
+      projectId: this.cableFacade.projectIdSignal(), 
+      cableId: this.cableFacade.cableIdSignal(),
       shouldOverrideCa: shouldOverrideCa });
   }
 }

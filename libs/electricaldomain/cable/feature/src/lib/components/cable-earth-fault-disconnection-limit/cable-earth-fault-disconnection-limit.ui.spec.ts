@@ -7,6 +7,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { EarthFaultDisconnectionTimeOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { CableEarthFaultDisconnectionLimitUiComponent } from './cable-earth-fault-disconnection-limit.ui';
+import { EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableEarthFaultDisconnectionLimitUiComponent', () => {
   let component: CableEarthFaultDisconnectionLimitUiComponent;
@@ -80,7 +81,7 @@ describe('CableEarthFaultDisconnectionLimitUiComponent', () => {
     
       component.updateMaxDisconnectionTimeMode();
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Earth Fault Disconnection Limit Mode Toggled', { 
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED, { 
         projectId: 'test-project-id', 
         cableId: 'test-cable-id',
         maxDisconnectionTimeMode: 'Auto' });

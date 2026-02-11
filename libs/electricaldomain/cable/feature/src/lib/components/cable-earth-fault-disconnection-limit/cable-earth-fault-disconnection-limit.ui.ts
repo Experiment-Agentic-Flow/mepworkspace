@@ -7,7 +7,7 @@ import { CableEntity } from 'libs/electricaldomain/cable/data-access/src/lib/+st
 import { EarthFaultDisconnectionLimitComponent } from 'libs/electricaldomain/common/components/earth-fault-disconnection-limit/src/lib/earth-fault-disconnection-limit/earth-fault-disconnection-limit.component';
 import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { setDisconnectionTime } from '../../../../../../cable/data-access/src/lib/+state/cable.actions';
-import { EVENT_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Component({
     selector: 'mep-cable-earth-fault-disconnection-limit-ui',
@@ -26,13 +26,9 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
   isInputEnabledSignal: Signal<boolean>;
 
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
-  private readonly projectId: string;
-  private readonly cableId: string;
 
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-    this.projectId = cableFacade.projectIdSignal();
-    this.cableId = cableFacade.cableIdSignal();
     this.initialize();
   }
 
@@ -61,9 +57,9 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
     const modeValue = this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode;
     const modeName = MaxDisconnectionTimeMode[modeValue];
     this.cableFacade.updateEarthFaultDisconnectionLimit(this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode);
-    this.aptrinsicService.aptrinsicTrack(EVENT_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED, { 
-      projectId: this.projectId, 
-      cableId: this.cableId,
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED, { 
+      projectId: this.cableFacade.projectIdSignal(), 
+      cableId: this.cableFacade.cableIdSignal(),
       maxDisconnectionTimeMode: modeName });
   }
 

@@ -10,7 +10,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 import { NumberWithUnitsPipe } from '../../../../../../common/pipes/numberWithUnits.pipe';
 import { SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { EVENT_NEUTRAL_CONDUCTOR_SIZE_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Component({
     selector: 'mep-cable-neutral-conductor-sizing-ui',
@@ -26,8 +26,6 @@ export class CableNeutralConductorSizingUi {
   currentStateNeutralSizeSignal = signal<number | undefined>(undefined);
 
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
-  private readonly projectId: string;
-  private readonly cableId: string;
   private lastOptionKey: string | null = null;
   private reducedNeutralSizeOptionMap: Map<number, SelectionOption<number>> = new Map();
 
@@ -36,8 +34,6 @@ export class CableNeutralConductorSizingUi {
     this.neutralSizeConductor$ = cableFacade.neutralSizeSetting$;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
     this.currentStateNeutralSizeSignal.set(cableFacade.neutralCableSizeIdSignal());
-    this.projectId = cableFacade.projectIdSignal();
-    this.cableId = cableFacade.cableIdSignal();
   }
 
   onUpdateReducedNeutral(event: MatSelectChange) {
@@ -63,9 +59,9 @@ export class CableNeutralConductorSizingUi {
         : undefined;
 
       if (userSelectedOption && currentStateOption && event.value !== currentStateNeutralSizeId) {
-        this.aptrinsicService.aptrinsicTrack(EVENT_NEUTRAL_CONDUCTOR_SIZE_SELECTED, {
-          projectId: this.projectId,
-          cableId: this.cableId,
+        this.aptrinsicService.aptrinsicTrack(EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED, {
+          projectId: this.cableFacade.projectIdSignal(),
+          cableId: this.cableFacade.cableIdSignal(),
           newSize: userSelectedOption.displayValue,
           oldSize: currentStateOption.displayValue
         });

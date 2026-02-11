@@ -7,7 +7,7 @@ import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { EVENT_CABLE_SIZE_AND_RATING_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Component({
     selector: 'mep-cable-size-rating-ui',
@@ -30,7 +30,7 @@ export class CableSizeRatingUi {
 
   onUpdateAuto(isAuto: boolean): void {
     this.cableFacade.updateSizeIsAuto(!isAuto);
-    this.aptrinsicService.aptrinsicTrack(EVENT_CABLE_SIZE_AND_RATING_TOGGLED, { isAuto: isAuto });
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED, { isAuto: isAuto });
   }
 
   onUpdateSizeId(event: MatSelectChange) {

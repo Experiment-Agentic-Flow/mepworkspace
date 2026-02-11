@@ -7,7 +7,7 @@ import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcw
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { EVENT_SET_SHOULD_OVERRIDE_CS } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_SET_SHOULD_OVERRIDE_CS } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
@@ -30,8 +30,6 @@ export class CableSoilThermalResistivityUi implements OnInit {
   private isSoilThermalResistivityValid: boolean;
   private isOverrideCsValid: boolean;
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
-  private readonly projectId: string;
-  private readonly cableId: string;
 
   constructor(private cableFacade: CableFacade) {
     this.inGroudProperties$ = cableFacade.inGroudProperties$;
@@ -40,8 +38,6 @@ export class CableSoilThermalResistivityUi implements OnInit {
     this.isSoilThermalResistivityValid = true;
     this.isOverrideCsValid = true;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-    this.projectId = cableFacade.projectIdSignal();
-    this.cableId = cableFacade.cableIdSignal();
 
     cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCs = igp?.overrideCs ?? null);
   }
@@ -145,9 +141,9 @@ export class CableSoilThermalResistivityUi implements OnInit {
         CableSoilThermalResistivityUi.validationGroup, 
         this.csInputName);
     }
-    this.aptrinsicService.aptrinsicTrack(EVENT_SET_SHOULD_OVERRIDE_CS, { 
-      projectId: this.projectId, 
-      cableId: this.cableId,
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_SET_SHOULD_OVERRIDE_CS, { 
+      projectId: this.cableFacade.projectIdSignal(), 
+      cableId: this.cableFacade.cableIdSignal(),
       shouldOverrideCs: shouldOverrideCs });
   }
 

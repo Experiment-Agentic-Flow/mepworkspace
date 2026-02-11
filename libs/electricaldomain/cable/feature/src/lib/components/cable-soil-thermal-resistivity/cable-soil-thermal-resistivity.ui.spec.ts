@@ -7,6 +7,7 @@ import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldo
 import { of } from 'rxjs';
 import { defNumberOptions } from '../../../test-setup';
 import { CableSoilThermalResistivityUi } from './cable-soil-thermal-resistivity.ui';
+import { EVENT_ED_SET_SHOULD_OVERRIDE_CS } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableSoilThermalResistivityUi', () => {
   let component: CableSoilThermalResistivityUi;
@@ -139,7 +140,7 @@ describe('CableSoilThermalResistivityUi', () => {
     
       component.onUpdateShouldOverrideCs(true);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Set should override CS', { 
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CS, { 
         projectId: 'test-project-id', 
         cableId: 'test-cable-id',
         shouldOverrideCs: true });
@@ -149,7 +150,7 @@ describe('CableSoilThermalResistivityUi', () => {
     it('should send Gainsight event and update details validation errors when onUpdateShouldOverrideCs is called with false parameter', () => {
       component.onUpdateShouldOverrideCs(false);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Set should override CS', { 
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CS, { 
         projectId: 'test-project-id', 
         cableId: 'test-cable-id',
         shouldOverrideCs: false });

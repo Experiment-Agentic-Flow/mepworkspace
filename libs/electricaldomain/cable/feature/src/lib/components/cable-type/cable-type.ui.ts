@@ -9,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HighlightPipe } from '../../../../../../common/pipes/highlight.pipe';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { EVENT_CABLE_TYPE_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_CABLE_TYPE_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 defineCustomElements();
 @Component({
@@ -30,16 +30,12 @@ export class CableTypeUi {
 
   private cableTypeOptionMap: Map<number, CableTypeSelectionOption> = new Map();
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
-  private readonly projectId: string;
-  private readonly cableId: string;
 
   constructor(private cableFacade: CableFacade) {
     this.cableTypeId$ = cableFacade.cableTypeId$;
     this.cableTypeIdOpts$ = cableFacade.fetchedCableTypeOptions$;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
     this.currentStateCableTypeIdSignal.set(cableFacade.cableTypeIdSignal());
-    this.projectId = cableFacade.projectIdSignal();
-    this.cableId = cableFacade.cableIdSignal();
   }
 
   getCableTypeIdText(cableTypeId: number, opts: CableTypeOptions) : string {
@@ -116,9 +112,9 @@ export class CableTypeUi {
       : undefined;
 
     if (userSelectedOption && currentStateOption && event.value !== currentStateCableTypeId) {
-      this.aptrinsicService.aptrinsicTrack(EVENT_CABLE_TYPE_SELECTED, {
-        projectId: this.projectId,
-        cableId: this.cableId,
+      this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_TYPE_SELECTED, {
+        projectId: this.cableFacade.projectIdSignal(),
+        cableId: this.cableFacade.cableIdSignal(),
         newTypeDescription: userSelectedOption.description,
         oldTypeDescription: currentStateOption.description
       });
