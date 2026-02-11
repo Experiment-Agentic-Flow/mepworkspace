@@ -58,8 +58,6 @@ import {
   unlinkTakeoffsSuccess,
   updateAnnotationBaseFilters,
   updateAnnotationFilterCategories,
-  updateAnnotationGroups,
-  updateAnnotationGroupsSuccess,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   updateAnnotationScale,
   updateAnnotationScaleFailure,
@@ -504,10 +502,6 @@ export function annotationsReducer(
       };
       break;
     }
-    case updateAnnotationGroupsSuccess.type: {
-      state = { ...onSave(state, action.payload), isAnnotationGroupsUpdated: true };
-      break;
-    }
     case updateLinkedViewAnnotationSuccess.type: {
       const linkedViewgroups = action.payload;
       const updatedList = [...state.annotationGroups];
@@ -522,14 +516,6 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: [...updatedList],
-      };
-      break;
-    }
-    case updateAnnotationGroups.type: {
-      state = {
-        ...state,
-        isAnnotationGroupError: false,
-        isAnnotationGroupsUpdated: false,
       };
       break;
     }
