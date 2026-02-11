@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { HcuiTypicalsDataAccessModule } from '@hcworkspace/hcui/takeoff/typicals/data-access';
+import { HcuiTypicalsDataAccessModule } from './hcui-typicals-data-access.module';
 
 describe('HcuiTypicalsDataAccessModule', () => {
   beforeEach(waitForAsync(() => {

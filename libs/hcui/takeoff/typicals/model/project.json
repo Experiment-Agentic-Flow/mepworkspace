@@ -4,7 +4,7 @@
   "sourceRoot": "libs/hcui/takeoff/typicals/model/src",
   "prefix": "mep",
   "projectType": "library",
-  "tags": ["scope:takeoff", "type:model"],
+  "tags": ["scope:hcui", "type:model"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",

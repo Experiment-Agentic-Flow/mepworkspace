@@ -3,6 +3,6 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/hcui/takeoff/typicals/api/src",
   "prefix": "mep",
-  "tags": ["scope:takeoff", "type:api"],
+  "tags": ["scope:hcui", "type:api"],
   "projectType": "library"
 }

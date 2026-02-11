@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { TypicalsApiService } from './typicals-api.service';
-import { TypicalsFacade } from '@hcworkspace/hcui/takeoff/typicals/data-access';
+import { TypicalsFacade } from '../+state/typicals.facade';
 import { of } from 'rxjs';
-import { TypicalsService } from '@hcworkspace/hcui/takeoff/typicals/data-access';
+import { TypicalsService } from '../services/typicals.service';
 
 describe('TypicalsApiService', () => {
   let typicalsFacade: TypicalsFacade;
