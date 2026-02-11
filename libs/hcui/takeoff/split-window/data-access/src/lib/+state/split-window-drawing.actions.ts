@@ -50,15 +50,6 @@ export const commitTakeoff = createAction(
 
 export const cancelTakeoff = createAction('[Split Window Drawing] Cancel Takeoff');
 
-export const updateLineItemsByChangingAnnotationGroups = createAction(
-  '[Split Window Drawing] Update Line Items By Changing Annotation Groups',
-  (payload: {
-    batchToSend: {
-      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-    }[];
-  }) => ({ payload })
-);
-
 export const updateTakeoffWithSaga = createAction(
   '[Split Window Drawing] Update Takeoff With Saga',
   props<{
@@ -108,7 +99,6 @@ export const SplitWindowActions = {
   setTakeoffInProgressQty,
   commitTakeoff,
   cancelTakeoff,
-  updateLineItemsByChangingAnnotationGroups,
   cancelLinkAnnotation,
   toggleTakeoffOnDrawingCompare,
   setIsWindowDrawingLoaded,
