@@ -7,7 +7,7 @@ import {
   DEFAULT_POINT_TEXT_COLOR,
   LATEST_ANNOTATION_VERSION,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
+import { getStyleOpacity, LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
   FabricAvoidanceAreaAnnotation,
@@ -79,7 +79,7 @@ export class ObjectFactory {
       linePattern,
       locked: false,
       multiPageId: null,
-      opacity: style.opacity,
+      opacity: getStyleOpacity(style),
       ordinal: 0,
       pointText: null,
       pointTextBackground: DEFAULT_POINT_TEXT_BACKGROUND,
