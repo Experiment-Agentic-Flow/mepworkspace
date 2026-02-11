@@ -18,7 +18,29 @@
     }
   }
 
+  .dx-popup-wrapper {
+    .dx-popup-title {
+      border-bottom: 2px solid $gray_1;
+      padding-bottom: 2px;
+      padding-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .dx-popup-title-close, .dx-closebutton {
+      margin-right: 4px;
+      right: 0;
+      justify-content: center;
+      color: $gray_6;
+      &:hover {
+        background-color: $gray_light;
+      }
+
+    }
+  }
   .dx-datagrid {
+    .dx-toolbar-after{
+      left: 0;
+    }
     .dx-column-indicators {
       height: 100%;
       display: flex;
