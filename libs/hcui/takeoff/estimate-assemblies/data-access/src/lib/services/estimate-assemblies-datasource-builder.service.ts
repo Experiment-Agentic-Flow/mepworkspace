@@ -47,7 +47,7 @@ export class EstimateAssembliesDataSourceBuilderService {
         };
         if (method === 'update') {
           if (options.data?.values) {
-            this.updateRequestBodyWithData(options);
+            this.updateRequestBodyWithData(this.dataSource, options);
           }
         }
       },
@@ -80,20 +80,32 @@ export class EstimateAssembliesDataSourceBuilderService {
     return dataSource;
   }
 
-  private updateRequestBodyWithData(options: any) {
+  private updateRequestBodyWithData(dataSource: any, options: any) {
     // Override HTTP method to POST to match backend endpoint
     options.method = 'POST';
+    // Find the item in the current data source that matches the composite key sent in the update request125
+    let updateItem;
+    const itemsStack = [...dataSource.items()];
+    while (itemsStack.length > 0) {
+      const item = itemsStack.pop();
+      const rowKey = item.id;
+      const updateKey = this.parseKeyValues(options.data.key);
+      if (
+          updateKey.length === rowKey.length &&
+          updateKey.every((updateKeyEntry, index) => updateKeyEntry === rowKey[index])
+        ) {
+        updateItem = item;
+        break;
+      }
+    }
     // Parse values - handle both string and object formats
     const parsedValue = typeof options.data.values === 'string' ? JSON.parse(options.data.values) : options.data.values;
     const propertyName = Object.keys(parsedValue)[0];
 
-    if (propertyName == 'itemDescription') {
-      // Parse key - handle both JSON string array and plain string
-      const itemId = this.parseKeyValues(options.data.key);
-
+    if (propertyName == 'itemDescription' && updateItem) {
       // Create the request body object for the PATCH endpoint
       const requestBody = {
-        itemId: itemId,
+        itemId: updateItem.itemId,
         itemDescription: parsedValue.itemDescription,
         estimateId: this.selectedEstimateId,
       };
@@ -102,14 +114,14 @@ export class EstimateAssembliesDataSourceBuilderService {
     }
   }
 
-  private parseKeyValues(key: any): string {
+  private parseKeyValues(key: any): string[] {
     try {
       // the key might be a JSON string representing an array
       const keyArray = JSON.parse(key);
-      return Array.isArray(keyArray) && keyArray.length > 0 ? keyArray[0] : key;
+      return Array.isArray(keyArray) ? keyArray : [key];
     } catch {
       // If parsing fails, it's already a plain string (the ID)
-      return key;
+      return [key];
     }
   }
 
