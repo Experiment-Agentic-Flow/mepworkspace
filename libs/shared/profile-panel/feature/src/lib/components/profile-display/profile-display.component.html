@@ -1,0 +1,25 @@
+@if (profile(); as prof) {
+  <div class="profile-content">
+    <mep-profile-avatar [imageUrl]="prof.profilePictureUrl" [userNames]="getNames()"> </mep-profile-avatar>
+
+    <div class="profile-info">
+      @if (prof.accountName) {
+        <div class="account-name">{{ prof.accountName }}</div>
+      }
+
+      <div class="full-name">{{ getFullName() }}</div>
+
+      <div class="email">{{ prof.email }}</div>
+
+      <a
+        href="#"
+        (click)="handleManageTidClick(); $event.preventDefault()"
+        class="manage-tid-link"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {{ 'profilePanel.profile.manageTrimbleId' | transloco }}
+      </a>
+    </div>
+  </div>
+}

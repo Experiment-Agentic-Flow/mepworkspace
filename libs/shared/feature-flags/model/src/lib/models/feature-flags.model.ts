@@ -34,6 +34,7 @@ export interface IFeatureToggle {
   Corsa_Sandbox: boolean;
   TruEst_SupplierPricing_CustomItems: boolean;
   TruEst_CostAllocation: boolean;
+  TruEst_LC_ProfilePanelUpdate: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -79,6 +80,7 @@ export class FeatureToggleData implements IFeatureToggle {
   Corsa_Sandbox: boolean;
   TruEst_SupplierPricing_CustomItems: boolean;
   TruEst_CostAllocation: boolean;
+  TruEst_LC_ProfilePanelUpdate: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -123,4 +125,5 @@ export const initialFeatureData: FeatureToggleData = {
   Corsa_Sandbox: false,
   TruEst_SupplierPricing_CustomItems: false,
   TruEst_CostAllocation: false,
+  TruEst_LC_ProfilePanelUpdate: false,
 };
