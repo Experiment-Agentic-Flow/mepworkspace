@@ -1,13 +1,14 @@
 import { inject, Injectable } from '@angular/core';
+import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
   createGridOptions,
   MEPGridOptions
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import DataSource from 'devextreme/data/data_source';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
+import DataSource from 'devextreme/data/data_source';
 import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
-import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/data-access';
+
 
 @Injectable()
 export class BidBreakdownGridConfig {
@@ -37,8 +38,7 @@ export class BidBreakdownGridConfig {
       },
       currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(
         this.applicationSettingsApi.region()
-      ),
-      showBorders: false,
+      )
     });
 
     return options;

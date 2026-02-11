@@ -1,14 +1,13 @@
+import { Injectable, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection, signal } from '@angular/core';
+import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BidBreakdownGridComponent } from './bid-breakdown-grid.component';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/data-access';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Injectable } from '@angular/core';
 
 @Injectable()
 class MockBidBreakdownGridConfig {

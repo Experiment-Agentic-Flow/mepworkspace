@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
-import { BidBreakdownItem, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { BidBreakdownGridComponent } from '../../components/bid-breakdowns/bid-breakdowns-grid/bid-breakdown-grid.component';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
 import { Observable } from 'rxjs';
+import { BidBreakdownGridComponent } from '../../components/bid-breakdowns/bid-breakdowns-grid/bid-breakdown-grid.component';
 
 @Component({
   selector: 'hcui-bid-breakdowns',

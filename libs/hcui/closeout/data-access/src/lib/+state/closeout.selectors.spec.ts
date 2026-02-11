@@ -1,6 +1,6 @@
-import { closeoutQuery } from './closeout.selectors';
-import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, BreakdownPayloadModel, Breakdown, BidBreakdownItem } from '../models';
 import { SortingService } from '@hcworkspace/shared/utilities/sorting';
+import { Breakdown, BreakdownPayloadModel, ContractPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel } from '../models';
+import { closeoutQuery } from './closeout.selectors';
 
 describe('Closeout Selectors', () => {
   const ERROR_MSG = 'No Error Available';

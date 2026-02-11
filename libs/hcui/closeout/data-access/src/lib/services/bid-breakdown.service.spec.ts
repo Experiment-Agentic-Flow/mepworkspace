@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
 import { BidBreakdownService } from './bid-breakdown.service';
-import { BidBreakdownItem } from '../models/bid-breakdown';
 
 describe('BidBreakdownService', () => {
   let service: BidBreakdownService;
