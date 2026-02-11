@@ -4,28 +4,33 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulasCalculatorStatus } from '@hcworkspace/ecui/shared/formulas-calculator/model';
 import { ErrorMessageUtils } from '@hcworkspace/ecui/utils-common';
+import { FormulasCalculatorVariable } from '@hcworkspace/ecui/shared/formulas-calculator/feature';
 
 type FormulasCalculatorInternalState = {
   formulaResult: FormulaResult;
   variablesList: Variable[];
+  formulasCalculatorVariablesList: FormulasCalculatorVariable[];
   valuesList: VariableValue[];
   status: FormulasCalculatorStatus;
   primaryErrorMessage: string;
   primaryWarningMessage: string;
+  currentFormulaDefinition: string;
 };
 
 const initialState: FormulasCalculatorInternalState = {
   formulaResult: new FormulaResult(),
   variablesList: [],
+  formulasCalculatorVariablesList: [],
   valuesList: [],
   status: FormulasCalculatorStatus.None,
   primaryErrorMessage: '',
   primaryWarningMessage: '',
+  currentFormulaDefinition: '',
 };
 
 export const FormulasCalculatorState = signalStore(
   withState(initialState),
-  withComputed(({ primaryWarningMessage, primaryErrorMessage }) => ({
+  withComputed(({ primaryWarningMessage, primaryErrorMessage, formulasCalculatorVariablesList }) => ({
     warningMessage: computed(() => {
       let warningMessage = '';
       const warning = primaryWarningMessage();
@@ -36,6 +41,20 @@ export const FormulasCalculatorState = signalStore(
       return warningMessage.trim();
     }),
     errorMessage: computed(() => primaryErrorMessage() ?? ''),
+    hasOtherFieldsError: computed(() => {
+      const variables = formulasCalculatorVariablesList();
+      for (const v of variables) {
+        const code = v.textInputLogic.errorCode;
+        if (
+          code !== '' &&
+          code !== FormulasCalculatorVariable.valueBelowMinWarnCode &&
+          code !== FormulasCalculatorVariable.valueAboveMaxWarnCode
+        ) {
+          return true;
+        }
+      }
+      return false;
+    }),
   })),
   withMethods((store) => ({
     formulaLoaded(formula: Formula): void {
@@ -45,30 +64,34 @@ export const FormulasCalculatorState = signalStore(
       }
 
       const valuesList = variables.map((variable) => Variable.toVariableValue(variable));
+      const formulasCalculatorVariablesList = variables.map((variable) => new FormulasCalculatorVariable(variable));
 
       patchState(store, {
         formulaResult: new FormulaResult(formula.id, formula.name, 0, formula.unit),
         variablesList: variables,
+        formulasCalculatorVariablesList,
         valuesList,
         status: FormulasCalculatorStatus.None,
         primaryErrorMessage: '',
         primaryWarningMessage: '',
+        currentFormulaDefinition: formula.formulaDefinition,
       });
+    },
+    validateVariable(variable: FormulasCalculatorVariable): boolean {
+      variable.validateValue();
+      const errorCode = variable.textInputLogic.errorCode;
+      return (
+        errorCode !== '' &&
+        errorCode !== FormulasCalculatorVariable.valueBelowMinWarnCode &&
+        errorCode !== FormulasCalculatorVariable.valueAboveMaxWarnCode
+      );
     },
     updateValueChange(name: string, value: number, valueName: string): boolean {
       const values = store.valuesList();
       const index = values.findIndex((v) => v.name === name);
-      if (index < 0) {
-        return false;
-      }
-
-      const existing = values[index];
-      if (existing.value === value) {
-        return false;
-      }
-
-      const nextValues = [...values];
-      nextValues[index] = new VariableValue(
+      const existing = values[values.findIndex((v) => v.name === name)];
+      const newValues = [...values];
+      newValues[index] = new VariableValue(
         existing.name,
         value,
         existing.unit,
@@ -76,7 +99,7 @@ export const FormulasCalculatorState = signalStore(
         existing.drawingId,
         existing.annotationId
       );
-      patchState(store, { valuesList: nextValues });
+      patchState(store, { valuesList: newValues });
       return true;
     },
     setStatus(status: FormulasCalculatorStatus): void {
