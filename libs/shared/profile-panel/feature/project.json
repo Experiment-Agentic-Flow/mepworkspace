@@ -1,0 +1,23 @@
+{
+  "name": "profile-panel-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/profile-panel/feature/src",
+  "prefix": "mep",
+  "tags": ["domain:shared type:feature scope:shared"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/profile-panel/feature/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/profile-panel-feature"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/profile-panel/feature/**/*.ts"]
+      }
+    }
+  }
+}

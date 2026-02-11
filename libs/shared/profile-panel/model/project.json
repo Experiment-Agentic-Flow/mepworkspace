@@ -1,0 +1,9 @@
+{
+  "name": "profile-panel-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/profile-panel/model/src",
+  "prefix": "mep",
+  "tags": ["domain:shared type:model scope:shared"],
+  "projectType": "library",
+  "targets": {}
+}

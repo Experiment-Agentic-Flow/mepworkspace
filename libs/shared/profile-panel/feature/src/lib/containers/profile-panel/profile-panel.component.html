@@ -1,0 +1,11 @@
+<!-- Preload translation scope -->
+<ng-container *transloco="let t; read: 'profilePanel'"></ng-container>
+
+@if (!error() && isOpen()) {
+  <div class="profile-panel-overlay">
+    <mep-profile-display
+      [profile]="profile()"
+      (manageTidClick)="handleManageTidClick()">
+    </mep-profile-display>
+  </div>
+}
