@@ -132,8 +132,7 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('getAiDesignationsNoResultsFound', () => {
-    it(`should remove the returned schedule from the schedules list, set current schedule to null and hide the preview panel
-      and remove the drawingId from the list of drawings in progress`, () => {
+    it(`should remove the returned schedule from the schedules list, set current schedule to null and close the preview panel`, () => {
       initialState.aiSchedulesPending = [
         <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
@@ -141,28 +140,23 @@ describe('Assemblies Reducer', () => {
       ];
       initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };
       initialState.showAISchedulesPreviewPanel = true;
-      initialState.aiSchedulesInProgress = [
-        {drawingId: 'drawing-456', listCategories: []}, 
-        {drawingId: 'drawing-789', listCategories: []}, 
-      ];
+      
 
       const action = SchedulesActions.getAiDesignationsNoResultsFound({
         aiSchedule: <any>{ id: '2', name: '', drawingId: 'drawing-456' },
       });
       const result: SchedulesState = reducer(initialState, action);
 
-       expect(result.aiSchedulesPending.length).toBe(2);
+      expect(result.aiSchedulesPending.length).toBe(2);
       expect(result.aiSchedulesPending[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
       expect(result.aiSchedulesPending[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
       expect(result.currentSchedule).toBeNull();
       expect(result.showAISchedulesPreviewPanel).toBe(false);
-      expect(result.aiSchedulesInProgress).toEqual([{drawingId: 'drawing-789', listCategories: []}]);
     });
   });
 
   describe('getAiDesignationsFailed', () => {
-    it(`should remove the returned schedule from the schedules list, set current schedule to null and hide the preview panel
-       and remove the drawingId from the list of drawings in progress`, () => {
+    it(`should remove the returned schedule from the schedules list, set current schedule to null and close the preview panel`, () => {
        initialState.aiSchedulesPending = [
         <any>{ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' },
         <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' },
@@ -170,22 +164,17 @@ describe('Assemblies Reducer', () => {
       ];
       initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };
       initialState.showAISchedulesPreviewPanel = true;
-      initialState.aiSchedulesInProgress = [
-        {drawingId: 'drawing-456', listCategories: []}, 
-        {drawingId: 'drawing-789', listCategories: []}, 
-      ];
 
       const action = SchedulesActions.getAiDesignationsFailed({
-        aiSchedule: <any>{ id: '', name: '', drawingId: 'drawing-456' },
+        aiSchedule: <any>{ id: '2', name: '', drawingId: 'drawing-456' },
       });
       const result: SchedulesState = reducer(initialState, action);
 
-       expect(result.aiSchedulesPending.length).toBe(2);
+      expect(result.aiSchedulesPending.length).toBe(2);
       expect(result.aiSchedulesPending[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
       expect(result.aiSchedulesPending[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
       expect(result.currentSchedule).toBeNull();
       expect(result.showAISchedulesPreviewPanel).toBe(false);
-      expect(result.aiSchedulesInProgress).toEqual([{drawingId: 'drawing-789', listCategories: []}]);
     });
   });
 
