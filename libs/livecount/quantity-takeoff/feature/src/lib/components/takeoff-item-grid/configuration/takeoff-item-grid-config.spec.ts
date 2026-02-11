@@ -26,7 +26,6 @@ import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 describe('TakeoffItemGridConfig', () => {
   let mockModelsApi: ModelsApi;
@@ -50,7 +49,6 @@ describe('TakeoffItemGridConfig', () => {
   const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
     getPropertyCellDataToReset$: of(undefined),
     show3DView$: new Subject<boolean>(),
-    deleteQuantityTakeoffItem: jest.fn(),
     getFieldsToProject$: of([]),
     isPropertyChangesetRemoved$: new Subject<boolean>(),
     selectedRowItem$: new Subject<QuantityTakeoffItem>(),
@@ -89,7 +87,6 @@ describe('TakeoffItemGridConfig', () => {
   estimatesApi = MockService(EstimatesApi, {
     selectedEstimateMeasurementSystem$: new Subject<MeasurementSystem>(),
     selectedEstimate$: new Subject<Estimate>(),
-    selectedEstimateIndustry: signal(Industry.GeneralConstruction),
   });
 
   mockModelsApi = MockService(ModelsApi, {
