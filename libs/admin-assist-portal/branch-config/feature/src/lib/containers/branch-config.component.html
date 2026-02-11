@@ -89,7 +89,7 @@
                 </div>
               </div>
 
-              <div class="info-container">
+              <div *ngIf="distributorErpRegistration?.procurementConfiguration.allowedContractorIds?.length > 0" class="info-container">
                 <span id="allowedCustomerIdsLabel" class="info-title">{{ t('normalMode.allowedCustomerIds') }}</span>
                 <span id="allowedCustomerIdsValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.allowedContractorIds | commaSeparator }}</span>
               </div>
@@ -172,7 +172,7 @@
 
                 <div class="info-container">
                   <span id="procurementMethodLabel" class="info-title">{{ t('normalMode.procurementMethod') }}</span>
-                  <span id="procurementMethodValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.communicationMethod | noData }}</span>
+                  <span id="procurementMethodValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration | communicationMethod }}</span>
                 </div>
               </div>
 
@@ -182,7 +182,7 @@
                   <span id="procurementCodeValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.procurementErpCode | noData }}</span>
                 </div>
               
-                <div class="info-container">
+                <div *ngIf="isCommunicationMethodPolling"class="info-container">
                   <span id="pollingIntervalLabel" class="info-title">{{ t('normalMode.pollingInterval') }}</span>
                   <span id="pollingIntervalValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.pollingInterval | noData }}</span>
                 </div>
