@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { Store } from '@ngrx/store';
 import { CableFacade } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.facade';
 import { CableEntity } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.models';
 import { EarthFaultDisconnectionLimitComponent } from 'libs/electricaldomain/common/components/earth-fault-disconnection-limit/src/lib/earth-fault-disconnection-limit/earth-fault-disconnection-limit.component';
+import { EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { setDisconnectionTime } from '../../../../../../cable/data-access/src/lib/+state/cable.actions';
-import { EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Component({
     selector: 'mep-cable-earth-fault-disconnection-limit-ui',
@@ -35,7 +36,7 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
   initialize(): void {
     //console.log('initialize in mep-cable-earth-fault-disconnection-limit-ui');
 
-    this.cableFacade.fetchedCable$.pipe().subscribe(cable => {
+    this.cableFacade.fetchedCable$.pipe(takeUntilDestroyed()).subscribe(cable => {
       //console.log('%cIn fetchedCable$.pipe() in mep-cable-earth-fault-disconnection-limit-ui', 'background: black; color: LightGreen');
       if (cable !== null && cable !== undefined) {
         this.earthFaultDisconnectionTime = cable.earthFaultDisconnectionTime;
