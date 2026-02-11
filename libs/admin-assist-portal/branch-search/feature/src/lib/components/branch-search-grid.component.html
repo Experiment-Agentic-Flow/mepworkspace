@@ -1,9 +1,9 @@
 <div class="mep-grid mep-grid-list" *transloco="let t; read: 'branchSearch.grid'">
   <div class="toolbar-container">
-    <span class="title">{{ t('title') }}</span>
+    <span id="title" class="title">{{ t('title') }}</span>
 
     <modus-wc-tooltip [content]="t('columnChooserTooltip')" position="left">
-        <img class="toolbar-icon" (click)="openColumnChooser()" [src]="'assets/icons/column-chooser-icon.svg'">
+        <img id="columnChooserBtn" class="toolbar-icon" (click)="openColumnChooser()" [src]="'assets/icons/column-chooser-icon.svg'">
     </modus-wc-tooltip>
   </div>
         
@@ -24,8 +24,8 @@
 
     <div class="no-data-container" *ngIf="!isLoading && gridOptions.dataSource.length === 0">
       <div class="display-column">
-        <span class="message-title">{{ t('noResults') }}</span>
-        <span class="message-subtitle">{{ t('searchParameters') }}</span>
+        <span id="noResultsTitle" class="message-title">{{ t('noResults') }}</span>
+        <span id="noResultsSubtitle" class="message-subtitle">{{ t('searchParameters') }}</span>
       </div>
     </div>
   </div>
