@@ -149,10 +149,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     spyOnAllFunctions(takeoffOrchestratorFacade);
 
     const annotationsApiStub = MockService(AnnotationsApi, {
-      get isAnnotationGroupsUpdated$() {
-        return of(false);
-      },
-
       get isAnnotationGroupDeleted$() {
         return EMPTY;
       },
@@ -544,42 +540,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       // Assert
       expect(component.refreshGridWithoutDataReload).toHaveBeenCalled();
-    });
-
-    [
-      { isAnnotationGroupsUpdated: false, isAnnotationGroupDeleted: true },
-      { isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: true },
-      { isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: false },
-    ].forEach((testCase) => {
-      it(`should refresh grid when  ${testCase.isAnnotationGroupsUpdated} or ${testCase.isAnnotationGroupDeleted}`, () => {
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const annotationsApi = TestBed.inject(AnnotationsApi);
-        jest
-          .spyOn(annotationsApi, 'isAnnotationGroupsUpdated$', 'get')
-          .mockReturnValue(of(testCase.isAnnotationGroupsUpdated));
-        jest
-          .spyOn(annotationsApi, 'isAnnotationGroupDeleted$', 'get')
-          .mockReturnValue(of(testCase.isAnnotationGroupDeleted));
-        const component = fixture.componentInstance;
-        component.refreshGrid = jest.fn();
-
-        fixture.detectChanges();
-
-        expect(component.refreshGrid).toHaveBeenCalledTimes(1);
-      });
-    });
-
-    it(`should NOT refresh grid when annotation group was not updated`, () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const annotationsApi = TestBed.inject(AnnotationsApi);
-      jest.spyOn(annotationsApi, 'isAnnotationGroupsUpdated$', 'get').mockReturnValue(of(false));
-
-      const component = fixture.componentInstance;
-      component.refreshGrid = jest.fn();
-
-      fixture.detectChanges();
-
-      expect(component.refreshGrid).not.toHaveBeenCalled();
     });
 
     it('should not refresh grid when annotations were not deleted successfully', () => {

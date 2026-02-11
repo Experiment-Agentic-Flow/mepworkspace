@@ -44,16 +44,17 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   MEPGridComponent,
   MEPGridOptions,
   MepGridApi,
   MepGridContextMenuComponent,
+  createCustomLoad,
+  createCustomSave,
   createExtensionMethods,
   createSelectionOptions,
-  createCustomSave,
-  createCustomLoad,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
@@ -65,7 +66,7 @@ import {
   getToolbarSeparator,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, OriginTranslated, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -85,7 +86,6 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
-import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 
 export const auditTrailGrid_settingsKey = 'auditTrailGrid';
 
@@ -595,10 +595,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       });
 
     this.takeoffOrchestratorApi.updateTakeoffSuccess$
-      .pipe(
-        withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
-        takeUntil(this.unsubscribe$)
-      )
+      .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
       .subscribe(([result, auditTrailExpandedRowDetails]) => {
         auditTrailExpandedRowDetails.forEach((item) => {
           if (
@@ -632,18 +629,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.takeoffOrchestratorApi.unlinkErrorInformation$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.onToggleSpinner(false);
     });
-
-    combineLatest([this.annotationsApi.isAnnotationGroupsUpdated$, this.annotationsApi.isAnnotationGroupDeleted$])
-      .pipe(
-        filter(
-          ([isAnnotationGroupsUpdated, isAnnotationGroupDeleted]) =>
-            isAnnotationGroupsUpdated || isAnnotationGroupDeleted
-        ),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.refreshGrid();
-      });
 
     this.takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$
       .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
