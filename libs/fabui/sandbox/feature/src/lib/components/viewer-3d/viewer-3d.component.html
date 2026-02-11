@@ -1,0 +1,31 @@
+<div class="viewer-page-container">
+  <!-- Main viewer area (resizes with BOM panel) -->
+  <div class="viewer-main-area">
+    <!-- 3D Viewer with fabrication toolbar preset -->
+    <tc-fab-viewer-3d
+      #viewer
+      web3d-path="/assets/web3d/"
+      [attr.project-unit]="currentProjectUnit()"
+      [attr.theme]="currentTheme()"
+      show-toolbar="true"
+      use-connect-toolbar="true"
+      toolbar-preset="full"
+      toolbar-position="floating"
+      fit-to-view="true">
+    </tc-fab-viewer-3d>
+
+    <!-- Custom Toolbar - Top Left -->
+    <div class="custom-toolbar-layers">
+      <button 
+        class="custom-tool-button" 
+        [class.active]="modelPanel?.isOpen() ?? false"
+        title="Project Data"
+        (click)="onLayersButtonClick()">
+        <i class="modus-icons">master_data</i>
+      </button>
+    </div>
+
+    <!-- Floating Model Panel (includes Models, Assemblies, and Work Packages tabs) -->
+    <fabui-model-panel (modelVisibilityChanged)="onModelVisibilityChanged($event)" />
+  </div>
+</div>
