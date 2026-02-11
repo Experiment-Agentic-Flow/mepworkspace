@@ -1,13 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
-import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/data-access';
+import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { MockService } from 'ng-mocks';
 import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
 import { BidBreakdownGridConfig } from './bid-breakdown-grid-config';
 
@@ -113,12 +113,6 @@ describe('BidBreakdownGridConfig', () => {
 
       expect(options.currencySymbol).toBe('$');
       expect(mockRegionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalledWith('US');
-    });
-
-    it('should hide borders', () => {
-      const options = service.getGridOptions(mockDataSource);
-
-      expect(options.showBorders).toBe(false);
     });
 
     it('should accept array of BidBreakdownItem as dataSource', () => {

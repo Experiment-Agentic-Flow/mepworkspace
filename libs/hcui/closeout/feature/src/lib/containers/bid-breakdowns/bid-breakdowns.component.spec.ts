@@ -1,6 +1,7 @@
 import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BidBreakdownItem, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';

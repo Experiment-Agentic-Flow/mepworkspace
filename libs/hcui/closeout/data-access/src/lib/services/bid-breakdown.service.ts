@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
+import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
 import { Observable, of } from 'rxjs';
-import { BidBreakdownItem } from '../models/bid-breakdown';
 
 @Injectable({
   providedIn: 'root',
