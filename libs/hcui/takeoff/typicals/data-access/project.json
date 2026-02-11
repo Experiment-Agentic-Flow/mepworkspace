@@ -1,0 +1,26 @@
+{
+  "name": "hcui-takeoff-typicals-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hcui/takeoff/typicals/data-access/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["scope:takeoff", "type:data-access"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-typicals-data-access"],
+      "options": {
+        "jestConfig": "libs/hcui/takeoff/typicals/data-access/jest.config.ts"
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

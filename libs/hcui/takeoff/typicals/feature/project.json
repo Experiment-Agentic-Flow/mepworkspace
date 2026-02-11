@@ -1,0 +1,32 @@
+{
+  "name": "hcui-takeoff-typicals-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/typicals/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:takeoff", "type:feature"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/takeoff/typicals/feature/**/*.ts", "libs/hcui/takeoff/typicals/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/hcui/takeoff/typicals/feature/jest.config.ts",
+        "styles": ["apps/hcui/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles"]
+        }
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-typicals-feature"]
+    }
+  }
+}

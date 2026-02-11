@@ -1,0 +1,8 @@
+{
+  "name": "hcui-takeoff-typicals-api",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hcui/takeoff/typicals/api/src",
+  "prefix": "mep",
+  "tags": ["scope:takeoff", "type:api"],
+  "projectType": "library"
+}
