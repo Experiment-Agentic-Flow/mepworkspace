@@ -31,7 +31,7 @@ import {
   HcuiTakeoffSplitWindowFeatureModule,
 } from '@hcworkspace/hcui/takeoff/split-window/feature';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
+import { ManageTypicalsComponent } from '@hcworkspace/hcui/takeoff/typicals/feature';
 import { HcuiWbsOrchestrationDataAccessModule } from '@hcworkspace/hcui/wbs/orchestration/data-access';
 import {
   HttpInterceptService,

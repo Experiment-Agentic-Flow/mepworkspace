@@ -9,7 +9,7 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';

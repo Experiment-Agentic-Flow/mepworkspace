@@ -1,0 +1,19 @@
+{
+  "name": "hcui-takeoff-typicals-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hcui/takeoff/typicals/model/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:takeoff", "type:model"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/takeoff/typicals/model/**/*.ts",
+          "libs/hcui/takeoff/typicals/model/**/*.html"
+        ]
+      }
+    }
+  }
+}

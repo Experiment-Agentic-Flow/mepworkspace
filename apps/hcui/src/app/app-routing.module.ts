@@ -19,7 +19,7 @@ import {
   MainPageBreadcrumbResolver,
   QuotationBreadcrumbResolver,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
-import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
+import { ManageTypicalsComponent } from '@hcworkspace/hcui/takeoff/typicals/feature';
 import {
   LoginComponent,
   LogoutComponent,

@@ -18,7 +18,7 @@ class MockTypicalContextMenuComponent {}
 })
 class MockTypicalDropdownComponent {}
 
-jest.mock('@hcworkspace/hcui/typicals/feature', () => {
+jest.mock('@hcworkspace/hcui/takeoff/typicals/feature', () => {
   return {
     TypicalContextMenuComponent: MockTypicalContextMenuComponent,
     TypicalDropdownComponent: MockTypicalDropdownComponent,

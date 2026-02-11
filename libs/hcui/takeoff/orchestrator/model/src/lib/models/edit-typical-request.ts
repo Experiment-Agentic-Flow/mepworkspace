@@ -1,4 +1,4 @@
-import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
+import { TypicalDefinition } from '@hcworkspace/hcui/takeoff/typicals/model';
 
 /**
  * Interface for the 'EditTypicalRequest' data
