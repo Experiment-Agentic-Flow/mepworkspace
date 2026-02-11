@@ -53,14 +53,20 @@ describe('CostAllocationWbsTabsComponent', () => {
 
     mockWbsApi = {
       wbsNodesList: signal(mockWbsNodes),
-      wbsNodesList$: of(mockWbsNodes)
+      wbsNodesList$: of(mockWbsNodes),
+      customerForestId: jest.fn().mockReturnValue('forest1'),
+      loadNodes: jest.fn(),
+      nodesLoaded$: of(true)
     } as any;
 
+    const mockDataSource = {
+      load: jest.fn().mockResolvedValue(mockLineItems),
+      items: jest.fn().mockReturnValue(mockLineItems)
+    };
+
     const mockEstimateLineItemService = {
-      auditTrailDataSource: {
-        items: jest.fn().mockReturnValue(mockLineItems)
-      },
-      getDataSourceConfiguration: jest.fn()
+      auditTrailDataSource: mockDataSource,
+      getDataSourceConfiguration: jest.fn().mockReturnValue(mockDataSource)
     } as any;
 
     const mockLocalStorageService = {
