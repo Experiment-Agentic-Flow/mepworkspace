@@ -79,7 +79,7 @@ export class TakeoffItemGridConfig {
     };
 
     this.estimatesApi.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => {
-      const hasExtendedItemTypesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP');
+      const hasExtendedItemTypesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
 
       // Initialize item types with translated display names for dropdown
       this.itemTypes = getItemTypesByIndustry(hasExtendedItemTypesEnabled ? estimate.industry : undefined, true).map(
