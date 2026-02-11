@@ -1,8 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, Signal } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
-import { Observable } from 'rxjs';
 import { BidBreakdownGridComponent } from '../../components/bid-breakdowns/bid-breakdowns-grid/bid-breakdown-grid.component';
 
 @Component({
@@ -15,7 +14,7 @@ import { BidBreakdownGridComponent } from '../../components/bid-breakdowns/bid-b
 export class BidBreakdownsComponent implements OnInit {
   private readonly closeoutFacade = inject(CloseoutFacade);
 
-  bidBreakdownData$: Observable<BidBreakdownItem[]> = this.closeoutFacade.bidBreakdowns$;
+  bidBreakdownData: Signal<BidBreakdownItem[] | undefined> = this.closeoutFacade.bidBreakdowns;
 
   ngOnInit(): void {
     this.closeoutFacade.loadBidBreakdowns();

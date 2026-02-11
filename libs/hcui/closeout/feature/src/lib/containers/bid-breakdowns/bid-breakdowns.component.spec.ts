@@ -1,10 +1,9 @@
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 import { BidBreakdownsComponent } from './bid-breakdowns.component';
 
   jest.mock('../../components/bid-breakdowns/bid-breakdowns-grid/bid-breakdown-grid.component', () => {
@@ -46,7 +45,7 @@ describe('BidBreakdownsComponent', () => {
 
   beforeEach(async () => {
     closeoutFacade = MockService(CloseoutFacade, {
-      bidBreakdowns$: of(mockBidBreakdownData),
+      bidBreakdowns: signal(mockBidBreakdownData),
       loadBidBreakdowns: jest.fn(),
     });
     spyOnAllFunctions(closeoutFacade);
@@ -72,22 +71,21 @@ describe('BidBreakdownsComponent', () => {
     });
   });
 
-  describe('bidBreakdownData$', () => {
-    it('should emit bid breakdown data from facade with correct structure', (done) => {
-      component.bidBreakdownData$.subscribe((data) => {
-        expect(data).toBeDefined();
-        expect(Array.isArray(data)).toBe(true);
-        expect(data).toEqual(mockBidBreakdownData);
-        expect(data.length).toBe(2);
+  describe('bidBreakdownData', () => {
+    it('should return bid breakdown data from facade with correct structure', () => {
+      const data = component.bidBreakdownData();
+      
+      expect(data).toBeDefined();
+      expect(Array.isArray(data)).toBe(true);
+      expect(data).toEqual(mockBidBreakdownData);
+      expect(data!.length).toBe(2);
 
-        const firstItem = data[0];
-        expect(firstItem.name).toBeDefined();
-        expect(firstItem.unallocatedCost).toBeDefined();
-        expect(firstItem.groupedBy).toBeDefined();
-        expect(firstItem.roundTotal).toBeDefined();
-        expect(firstItem.autoAllocationMethod).toBeDefined();
-        done();
-      });
+      const firstItem = data![0];
+      expect(firstItem.name).toBeDefined();
+      expect(firstItem.unallocatedCost).toBeDefined();
+      expect(firstItem.groupedBy).toBeDefined();
+      expect(firstItem.roundTotal).toBeDefined();
+      expect(firstItem.autoAllocationMethod).toBeDefined();
     });
   });
 });

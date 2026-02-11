@@ -19,12 +19,22 @@ describe('BidBreakdownService', () => {
 
   describe('getBidBreakdowns()', () => {
     it('should return an observable of bid breakdown items', (done) => {
-      service.getBidBreakdowns().subscribe((items: BidBreakdownItem[]) => {
+      service.getBidBreakdowns().subscribe((items) => {
         expect(items).toBeDefined();
         expect(Array.isArray(items)).toBe(true);
         expect(items.length).toBe(3);
         done();
       });
+    });
+  });
+
+  describe('bidBreakdowns', () => {
+    it('should expose bid breakdown data as a readonly signal', () => {
+      const items = service.bidBreakdowns();
+      
+      expect(items).toBeDefined();
+      expect(Array.isArray(items)).toBe(true);
+      expect(items.length).toBe(3);
     });
   });
 });
