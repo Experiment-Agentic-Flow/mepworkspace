@@ -102,7 +102,7 @@ libs/hcui/takeoff/orchestrator/                     @@Quantum
 libs/hcui/takeoff/split-window/                     @@Beethoven
 libs/hcui/shared/reports                            @@Beethoven
 libs/hcui/shared/                                   @@Quantum @@Willow @@Beethoven @@Phoenix
-libs/hcui/typicals/                                 @@Quantum
+libs/hcui/takeoff/typicals/                                 @@Quantum
 libs/hcui/wbs/                                      @@Quantum
 
 libs/livecount/                                     @@PinkPanther @@BlackPanthers @@Phoenix
