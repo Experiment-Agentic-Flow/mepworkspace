@@ -1,4 +1,4 @@
-import { WbsTagForTypical } from '@hcworkspace/hcui/takeoff/typicals/model';
+import { WbsTagForTypical } from './wbs-tag-for-typical';
 
 export interface CreateTypicalRequest {
   estimateId: string;

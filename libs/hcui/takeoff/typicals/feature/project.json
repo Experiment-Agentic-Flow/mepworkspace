@@ -4,7 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/typicals/feature/src",
   "prefix": "mep",
-  "tags": ["scope:takeoff", "type:feature"],
+  "tags": ["scope:hcui", "type:feature"],
   "generators": {
     "@nx/angular:component": {
       "styleext": "scss"

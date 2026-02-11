@@ -1,8 +1,8 @@
-import { TypicalsFacade } from '@hcworkspace/hcui/takeoff/typicals/data-access';
+import { TypicalsFacade } from './../+state/typicals.facade';
 import { Injectable } from '@angular/core';
 import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { Observable } from 'rxjs';
-import { TypicalsService } from '@hcworkspace/hcui/takeoff/typicals/data-access';
+import { TypicalsService } from '../services/typicals.service';
 
 /**
  * `TypicalsApiService`

@@ -7,7 +7,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
-import { TypicalsService } from '@hcworkspace/hcui/takeoff/typicals/data-access';
+import { TypicalsService } from '../services/typicals.service';
 import * as TypicalsActions from './typicals.actions';
 
 @Injectable()

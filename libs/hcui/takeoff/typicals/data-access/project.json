@@ -4,7 +4,7 @@
   "sourceRoot": "libs/hcui/takeoff/typicals/data-access/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": ["scope:takeoff", "type:data-access"],
+  "tags": ["scope:hcui", "type:data-access"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
