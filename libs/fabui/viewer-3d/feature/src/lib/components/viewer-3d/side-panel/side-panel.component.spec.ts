@@ -1,8 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { SidePanelComponent } from './side-panel.component';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
+
+// Mock modules at the top level
+jest.mock('devextreme/excel_exporter', () => ({
+  exportDataGrid: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock('file-saver', () => ({
+  default: jest.fn(),
+}));
+
+jest.mock('exceljs', () => ({
+  Workbook: jest.fn(),
+}));
 
 describe('SidePanelComponent', () => {
   let component: SidePanelComponent;
@@ -168,16 +181,73 @@ describe('SidePanelComponent', () => {
     });
   });
 
-  describe('loadBOM()', () => {
-    it('should clear error state', () => {
-      component.error = 'Some error message';
-      component.loadBOM();
-      expect(component.error).toBeNull();
+  describe('ngOnInit()', () => {
+    it('should clamp panel width to max 1200px', () => {
+      localStorage.setItem('bom-panel-width', '1500');
+      const newComponent = new SidePanelComponent();
+      newComponent.ngOnInit();
+      expect(newComponent.panelWidth()).toBe(1200);
     });
 
-    it('should not throw when error is already null', () => {
-      component.error = null;
-      expect(() => component.loadBOM()).not.toThrow();
+    it('should keep panel width if within bounds', () => {
+      localStorage.setItem('bom-panel-width', '800');
+      const newComponent = new SidePanelComponent();
+      newComponent.ngOnInit();
+      expect(newComponent.panelWidth()).toBe(800);
+    });
+
+    it('should save clamped width to localStorage', () => {
+      localStorage.setItem('bom-panel-width', '1500');
+      const newComponent = new SidePanelComponent();
+      newComponent.ngOnInit();
+      expect(localStorage.getItem('bom-panel-width')).toBe('1200');
+    });
+  });
+
+  describe('onPanelResize()', () => {
+    it('should update panel width', () => {
+      component.panelWidth.set(500);
+      component.onPanelResize({ width: 700 });
+      expect(component.panelWidth()).toBe(700);
+    });
+
+    it('should clamp width to max 1200px', () => {
+      component.onPanelResize({ width: 1500 });
+      expect(component.panelWidth()).toBe(1200);
+    });
+
+    it('should save width to localStorage', () => {
+      component.onPanelResize({ width: 800 });
+      expect(localStorage.getItem('bom-panel-width')).toBe('800');
+    });
+
+    it('should not update if width is undefined', () => {
+      component.panelWidth.set(600);
+      component.onPanelResize({});
+      expect(component.panelWidth()).toBe(600);
+    });
+
+    it('should not update if width is zero (falsy)', () => {
+      const initialWidth = component.panelWidth();
+      component.onPanelResize({ width: 0 });
+      expect(component.panelWidth()).toBe(initialWidth);
+      expect(localStorage.getItem('bom-panel-width')).not.toBe('0');
+    });
+  });
+
+  describe('loadBOM()', () => {
+    it('should emit retry event', (done) => {
+      component.retry.subscribe(() => {
+        done();
+      });
+
+      component.loadBOM();
+    });
+
+    it('should not mutate error input', () => {
+      component.error = 'Some error message';
+      component.loadBOM();
+      expect(component.error).toBe('Some error message');
     });
   });
 
@@ -282,6 +352,145 @@ describe('SidePanelComponent', () => {
       });
       component.isOpen.emit(true);
     });
+
+    it('should emit retry event', (done) => {
+      component.retry.subscribe(() => {
+        done();
+      });
+      component.retry.emit();
+    });
+  });
+
+  describe('onExportGrid()', () => {
+    let mockWorkbook: any;
+
+    beforeEach(() => {
+      // Reset all mocks
+      jest.clearAllMocks();
+
+      // Setup mock workbook
+      mockWorkbook = {
+        addWorksheet: jest.fn().mockReturnValue({}),
+        csv: {
+          writeBuffer: jest.fn().mockResolvedValue(new ArrayBuffer(8)),
+        },
+      };
+
+      // Mock the Workbook constructor
+      const { Workbook } = require('exceljs');
+      (Workbook as jest.Mock).mockImplementation(() => mockWorkbook);
+
+      // Mock exportDataGrid
+      const { exportDataGrid } = require('devextreme/excel_exporter');
+      (exportDataGrid as jest.Mock).mockResolvedValue(undefined);
+
+      // Mock saveAs
+      const saveAs = require('file-saver').default;
+      (saveAs as jest.Mock).mockImplementation(() => {});
+    });
+
+    it('should create a new workbook and worksheet', async () => {
+      await component.onExportGrid();
+
+      expect(mockWorkbook.addWorksheet).toHaveBeenCalled();
+    });
+
+    it('should call exportDataGrid with correct parameters', async () => {
+      const { exportDataGrid } = require('devextreme/excel_exporter');
+
+      await component.onExportGrid();
+
+      expect(exportDataGrid).toHaveBeenCalled();
+      const callArgs = (exportDataGrid as jest.Mock).mock.calls[0][0];
+      expect(callArgs).toHaveProperty('component');
+      expect(callArgs).toHaveProperty('worksheet');
+      expect(callArgs.autoFilterEnabled).toBe(true);
+    });
+
+    it('should write workbook as CSV buffer', async () => {
+      await component.onExportGrid();
+
+      expect(mockWorkbook.csv.writeBuffer).toHaveBeenCalled();
+    });
+
+    it('should save file with correct filename format', async () => {
+      const saveAs = require('file-saver').default;
+
+      // Mock current date
+      const mockDate = new Date('2024-03-15T10:30:00Z');
+      jest.useFakeTimers();
+      jest.setSystemTime(mockDate);
+
+      await component.onExportGrid();
+
+      expect(saveAs).toHaveBeenCalled();
+      const callArgs = (saveAs as jest.Mock).mock.calls[0];
+      const blob = callArgs[0];
+      const filename = callArgs[1];
+
+      expect(blob instanceof Blob).toBe(true);
+      expect(blob.type).toBe('application/octet-stream');
+      expect(filename).toBe('bom-export-2024-03-15.csv');
+
+      jest.useRealTimers();
+    });
+
+    it('should save file with current date in filename', async () => {
+      const saveAs = require('file-saver').default;
+
+      // Mock a different date
+      const mockDate = new Date('2025-12-25T15:45:00Z');
+      jest.useFakeTimers();
+      jest.setSystemTime(mockDate);
+
+      await component.onExportGrid();
+
+      const filename = (saveAs as jest.Mock).mock.calls[0][1];
+      expect(filename).toBe('bom-export-2025-12-25.csv');
+
+      jest.useRealTimers();
+    });
+
+    it('should create blob with correct buffer content', async () => {
+      const saveAs = require('file-saver').default;
+      const mockBuffer = new ArrayBuffer(16);
+      mockWorkbook.csv.writeBuffer.mockResolvedValue(mockBuffer);
+
+      await component.onExportGrid();
+
+      const blob = (saveAs as jest.Mock).mock.calls[0][0];
+      expect(blob instanceof Blob).toBe(true);
+      expect(blob.size).toBeGreaterThan(0);
+    });
+
+    it('should handle export process in correct sequence', async () => {
+      const callOrder: string[] = [];
+      const { exportDataGrid } = require('devextreme/excel_exporter');
+      const saveAs = require('file-saver').default;
+
+      mockWorkbook.addWorksheet.mockImplementation(() => {
+        callOrder.push('addWorksheet');
+        return {};
+      });
+
+      (exportDataGrid as jest.Mock).mockImplementation(() => {
+        callOrder.push('exportDataGrid');
+        return Promise.resolve();
+      });
+
+      mockWorkbook.csv.writeBuffer.mockImplementation(() => {
+        callOrder.push('writeBuffer');
+        return Promise.resolve(new ArrayBuffer(8));
+      });
+
+      (saveAs as jest.Mock).mockImplementation(() => {
+        callOrder.push('saveAs');
+      });
+
+      await component.onExportGrid();
+
+      expect(callOrder).toEqual(['addWorksheet', 'exportDataGrid', 'writeBuffer', 'saveAs']);
+    });
   });
 
   describe('Integration Tests', () => {
@@ -313,7 +522,7 @@ describe('SidePanelComponent', () => {
       expect(component.error).toBe('Network error');
 
       component.loadBOM();
-      expect(component.error).toBeNull();
+      expect(component.error).toBe('Network error');
     });
   });
 });

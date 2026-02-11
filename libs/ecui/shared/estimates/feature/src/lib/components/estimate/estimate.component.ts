@@ -1417,7 +1417,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private scheduleLoadHistoryFromService(estimateItemIds: string[]) {    
-    const ids = [...estimateItemIds, this.estimate.id]; // add in the estimate id for estimate tab on tyhge history panel
+    const ids = [...estimateItemIds];
+    if (!this.changeHelper.containsChangesForId(this.estimate.id))  
+      ids.push(this.estimate.id); // add in the estimate id for estimate tab on the history panel
+    
     this.changeHelper.isLoading = true;
     this.loadHistorySubject.next(ids);
   }
@@ -3120,7 +3123,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.multiWindowManager.sendMessageToChild('renameEstimate', { estimate: this.estimate.mepEstimate.mepEstimateDto });
 
       this.sharedEstimateService.updateEstimateName(this.estimate.id, this.estimate.name);
-      this.estimateDataAccess.updateEstimate();
+
+      let estimateFieldName = data.fieldName;
+      let newValue = FieldPath.getValueFromPropertyPath(this.estimate, estimateFieldName);
+      let trackableChangeUpdate = new TrackableChangeUpdate(
+        this.estimate.id,
+        this.estimate.id,
+        TypeId.Estimate,
+        estimateFieldName,
+        data.oldValue,
+        newValue
+      );
+  
+      trackableChangeUpdate.baseItemId = this.estimate.id;
+      trackableChangeUpdate.changeMethod = ChangeMethod.Edit;
+  
+      this.estimateDataAccess.updateItem(TypeId.Estimate, this.estimate, estimateFieldName, trackableChangeUpdate, ChangeMethod.Edit);
+  
+      const cm = this.changeHelper.toChangeModel(localStorage.getItem("userId"), localStorage.getItem("userName"), trackableChangeUpdate);
+      this.changeHelper.receiveChange(cm);    
+
       this.estimatesFacade.updateEstimate(cloneDeep(this.estimate.mepEstimate.mepEstimateDto));
     }
   }
@@ -3740,9 +3762,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   } 
 
   navigateToDrawingsPage() {
-    const estimateHasChildWindow = this.multiWindowManager.hasRegisteredChild();
+    const isAnyChildRegistered = this.multiWindowManager.isAnyChildRegistered();
 
-    if (!estimateHasChildWindow) {
+    if (!isAnyChildRegistered) {
       this.estimatesFacade.openingCanvasTab(true);
 
       this.multiWindowManager.promoteToParent();
@@ -3751,6 +3773,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.router.createUrlTree(["/drawings"], { queryParams: { estimateId: this.estimate.id } })
       );
       window.open(url, "_blank");
+    } else {
+      this.showSnackbar(this.translation.translate("app.drawingsAlreadyOpened"), SnackbarEntryMessageType.Warning);
     }
   }
 

@@ -1087,7 +1087,7 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.takeoffCalculatorState.errorMessage).toEqual('error');
 
     component.takeoffCalculatorState.setErrorMessage('');
-    component.ngOnChanges({ variablesList: new SimpleChange('', [], true) });
+    component.ngOnChanges({ variablesList: new SimpleChange(undefined, [], true) });
     expect(component.takeoffCalculatorState.errorMessage).toEqual('');
   });
 

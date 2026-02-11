@@ -51,6 +51,10 @@ namespace MEP.automation.settings.Pages
 
     public bool IsSelectedPolarModeCountCheckbox() => ActionsHelper.ReturnIsElementSelected(_byPolarModeCountCheckbox);
 
+    public bool IsAddersRadioButtonSelected() => ActionsHelper.ReturnIsElementSelected(_byAddersRadioButton);
+
+    public bool IsElevationRadioButtonSelected() => ActionsHelper.ReturnIsElementSelected(_byElevationRadioButton);
+
     #endregion Methods
   }
 }

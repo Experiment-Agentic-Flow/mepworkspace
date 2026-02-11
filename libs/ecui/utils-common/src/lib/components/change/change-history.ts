@@ -102,19 +102,19 @@ export class ChangeHelper {
   }
 
   languageChanged() {
-      if (this.translation)
-        this.waitingTextLogic.setBaseMessage(this.translation.translate("loadingProgressText"));
+    if (this.translation)
+      this.waitingTextLogic.setBaseMessage(this.translation.translate("loadingProgressText"));
   }
 
   set isLoading(value: boolean) {
     if (value)
-        this.waitingTextLogic.start();
+      this.waitingTextLogic.start();
     else
-        this.waitingTextLogic.stop();
+      this.waitingTextLogic.stop();
   }
 
   get isLoading():  boolean {
-      return this.waitingTextLogic.waiting;
+    return this.waitingTextLogic.waiting;
   }
 
   selectItems(items: {id: string, label: string}[], typeId: string) {
@@ -126,7 +126,7 @@ export class ChangeHelper {
   refreshChanges(groupId: string) {
     const group = this.groups.find(g => g.id === groupId);
     if (group) {
-        this.updateChangesForGroup(group);
+      this.updateChangesForGroup(group);
     }
   }
 
@@ -140,27 +140,31 @@ export class ChangeHelper {
     let changes: ChangeModel[] = [];
     let multiSelection = false;
     
-    if (this.selectedItems && this.selectedItems.length) {
-        changes = this.changes.filter(cm => cm.objectTypeId === group.objectTypeId);
-        // Filter by item if applicable
-        if (this.selectedTypeId === group.objectTypeId && group.canFilterByItem) {
-          if (this.selectedItems.length === 1)  
-            changes = changes.filter(cm => cm.objectId === this.selectedItems[0].id);
-          else {
-            multiSelection = true;
-            changes = changes.filter(cm => this.selectedItems.some(item => cm.objectId === item.id));
-          }
+    if (!group.canFilterByItem) {
+      changes = this.changes.filter(cm => cm.objectTypeId === group.objectTypeId);
+    } else if (this.selectedItems && this.selectedItems.length) {
+      changes = this.changes.filter(cm => cm.objectTypeId === group.objectTypeId);
+      // Filter by item if applicable
+      if (this.selectedTypeId === group.objectTypeId && group.canFilterByItem) {
+        if (this.selectedItems.length === 1)  
+          changes = changes.filter(cm => cm.objectId === this.selectedItems[0].id);
+        else {
+          multiSelection = true;
+          changes = changes.filter(cm => this.selectedItems.some(item => cm.objectId === item.id));
         }
-        // Then filter by field
-        if (group.selectedFilter) {
-            changes = changes.filter(filter => filter.values && filter.values.some(v => v.fieldName === group.selectedFilter));
-        }
-        changes = changes.sort((a, b) => {
-            const t1 = a.dateOfChange.getTime();
-            const t2 = b.dateOfChange.getTime();
-            return group.ascending? (t1 - t2) : (t2 - t1);
-        });
+      }
     }
+    
+    // Then filter by field
+    if (group.selectedFilter) {
+      changes = changes.filter(filter => filter.values && filter.values.some(v => v.fieldName === group.selectedFilter));
+    }
+    
+    changes = changes.sort((a, b) => {
+      const t1 = a.dateOfChange.getTime();
+      const t2 = b.dateOfChange.getTime();
+      return group.ascending? (t1 - t2) : (t2 - t1);
+    });
 
     const changeHistoryRows = [];
     changes.forEach(cm => {
@@ -197,6 +201,7 @@ export class ChangeHelper {
     if (cm.changeType !== ChangeType.Update) {
       changeHistoryRow.changeTypeText = cm.changeTypeText;
     }
+    
     changeHistoryRow.changeMethodText = cm.changeMethodText;
     //changeHistoryRow.changedEntityDescripOrName = cm.changedEntityDescripOrName;
 

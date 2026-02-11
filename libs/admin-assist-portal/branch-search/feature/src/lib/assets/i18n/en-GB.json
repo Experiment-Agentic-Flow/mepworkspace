@@ -17,6 +17,7 @@
     "searchButton": "Search",
     "inputErrorMessage": "The maximum length allowed is 100",
     "grid": {
+        "title": "Branch Search Results",
         "branchName": "Branch Name",
         "branchId": "Branch ID",
         "parentId": "Parent ID",
@@ -27,8 +28,8 @@
         "branchType": "Branch Type",
         "status": "Status",
         "actions": "Actions",
-        "noDataText": "No data available"
-    },
-    "gridTitle": "Branch Search Results",
-    "columnChooserTooltip": "Column Chooser"
+        "noResults": "No Results Found",
+        "searchParameters": "Please change Search parameters",
+        "columnChooserTooltip": "Column Chooser"
+    }
 }
