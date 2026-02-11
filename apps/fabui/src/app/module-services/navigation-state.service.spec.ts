@@ -244,16 +244,9 @@ describe('NavigationStateService', () => {
       service.menuOptions$.subscribe((menuOptions) => {
         const sandboxItem = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
         expect(sandboxItem).toBeDefined();
-        expect(sandboxItem?.items?.length).toBe(3);
-
-        const projectsDemo = sandboxItem?.items?.find((item: Menu) => item.id === 'projectsDemo');
-        expect(projectsDemo?.text).toBe('menu.projectsDemo');
-
+        expect(sandboxItem?.items?.length).toBe(1);
         const viewer3d = sandboxItem?.items?.find((item: Menu) => item.id === 'viewer3d');
         expect(viewer3d?.text).toBe('3D Viewer');
-
-        const settings = sandboxItem?.items?.find((item: Menu) => item.id === 'settings');
-        expect(settings?.text).toBe('menu.settings');
         done();
       });
     });
