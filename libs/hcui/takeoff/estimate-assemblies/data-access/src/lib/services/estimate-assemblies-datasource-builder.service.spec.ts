@@ -235,6 +235,16 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
 
       service = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
       service.getDataSourceConfiguration(null);
+      
+      // Mock the dataSource items for update operations
+      // Note: id is now an array since rowKey expects an array
+      service.dataSource.items = jest.fn().mockReturnValue([
+        { id: ['test-id-123'], itemId: 'test-id-123', itemDescription: 'Original Description' },
+        { id: ['b03ebd33-6c1e-4e9a-9c3a-1234567890ab'], itemId: 'b03ebd33-6c1e-4e9a-9c3a-1234567890ab', itemDescription: 'Assembly Description' },
+        { id: ['"single-id-string"'], itemId: '"single-id-string"', itemDescription: 'Single ID Description' },
+        { id: ['mixed-format-id'], itemId: 'mixed-format-id', itemDescription: 'Mixed Format' },
+        { id: ['plain-string-id'], itemId: 'plain-string-id', itemDescription: 'Plain String' },
+      ]);
     });
 
     it('should set POST method, Content-Type header and preserve estimateId from service context for update operations', async () => {
@@ -255,6 +265,8 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       expect(options.method).toBe('POST');
       expect(options.headers['Content-Type']).toBe('application/json');
       expect(requestBody.estimateId).toBeDefined(); // Verify estimateId is set from service
+      expect(requestBody.itemId).toBe('test-id-123');
+      expect(requestBody.itemDescription).toBe('Updated Description');
     });
 
     it('should handle update with JSON string array key and JSON string values', async () => {
