@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { provideMockStore } from '@ngrx/store/testing';
 import { CircuitProtectionDeviceType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -35,7 +36,8 @@ describe('SupplyProtectionComponent', () => {
       ],
       providers: [
         { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
-        provideMockStore()
+        provideMockStore(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

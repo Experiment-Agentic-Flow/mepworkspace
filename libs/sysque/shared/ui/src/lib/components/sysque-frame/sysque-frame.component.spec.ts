@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysQuePopupComponent } from './sysque-frame.component';
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysQuePopupComponent', () => {
   let component: SysQuePopupComponent;
@@ -15,7 +15,10 @@ describe('SysQuePopupComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysQuePopupComponent],
       imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

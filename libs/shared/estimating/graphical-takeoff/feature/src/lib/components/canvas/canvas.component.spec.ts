@@ -1,15 +1,15 @@
-import { Component, Input, signal } from '@angular/core';
+import { Component, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   CanvasSettings,
   PointTexts,
   PolarSettings,
   SegmentLengths,
   VerticalLengths,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
@@ -33,7 +33,7 @@ describe('CanvasComponent', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
-  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
   let calcCanvasSizeSpy: any;
   let setCanvasViewPortSpy: any;
   const polarSettings: PolarSettings = {
@@ -60,7 +60,7 @@ describe('CanvasComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
       get canvasSettings$() {
         return of({
           maxZoomLevel: 5,
@@ -72,7 +72,7 @@ describe('CanvasComponent', () => {
         return signal({} as CanvasSettings);
       },
     });
-    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+    spyOnAllFunctions(sharedUserCompanySettingsApi);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       calculateCanvasViewPort$: EMPTY,
@@ -120,8 +120,9 @@ describe('CanvasComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: IntervalUtils, useValue: intervalUtils },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
         { provide: StateService, useValue: stateService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -205,7 +206,7 @@ describe('CanvasComponent', () => {
     }));
 
     it('should init with showHorizontalLengths "whenSelected" from user settings', fakeAsync(() => {
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
+      jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
         signal({
           showSegmentLength: SegmentLengths.showWhenSelected,
         } as CanvasSettings)
@@ -222,7 +223,7 @@ describe('CanvasComponent', () => {
     }));
 
     it('should init with showHorizontalLengths "never" from user settings', fakeAsync(() => {
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
+      jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
         signal({
           showSegmentLength: SegmentLengths.showNever,
         } as CanvasSettings)
@@ -239,7 +240,7 @@ describe('CanvasComponent', () => {
     }));
 
     it('should init with showVerticalLengths "always" from user settings', fakeAsync(() => {
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
+      jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
         signal({
           showVerticalLength: VerticalLengths.showAlways,
         } as CanvasSettings)
@@ -256,7 +257,7 @@ describe('CanvasComponent', () => {
     }));
 
     it('should init with showVerticalLengths "whenSelected" from user settings', fakeAsync(() => {
-      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
+      jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
         signal({
           showVerticalLength: VerticalLengths.showWhenSelected,
         } as CanvasSettings)
@@ -414,7 +415,7 @@ describe('CanvasComponent', () => {
   describe('crosshairMode', () => {
     [false, true].forEach((status) =>
       it(`should set crossModeEnabled ${status}`, () => {
-        jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
+        jest.spyOn(sharedUserCompanySettingsApi, 'canvasSettings').mockImplementation(
           signal({
             crossHairEnabled: status,
           } as CanvasSettings)

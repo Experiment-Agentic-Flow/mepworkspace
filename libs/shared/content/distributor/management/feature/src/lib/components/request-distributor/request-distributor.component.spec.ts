@@ -1,4 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -62,6 +63,7 @@ describe('RequestDistributorComponent', () => {
         { provide: StateService, useFactory: () => mockStateService },
         { provide: SharedMepEmailService, useFactory: () => mockMepEmailService },
         { provide: ToastService, useFactory: () => mockToastService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

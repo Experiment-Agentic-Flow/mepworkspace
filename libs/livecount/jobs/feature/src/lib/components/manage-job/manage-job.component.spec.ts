@@ -1,4 +1,4 @@
-import { forwardRef, signal } from '@angular/core';
+import { forwardRef, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
@@ -115,6 +115,7 @@ describe('ManageJobComponent', () => {
           provide: 'EstimationStatusTypes',
           useValue: EstimationStatusTypes,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

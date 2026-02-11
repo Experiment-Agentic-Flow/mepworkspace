@@ -7,6 +7,7 @@ import { UploadsPartialState } from './uploads.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as UploadsActions from './uploads.actions';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
+import { DocumentTypeHeaderFilter } from '@hcworkspace/materials-gpt/feedme/model';
 
 describe('MaterialsGptUploadsFacade', () => {
   let actions$: ReplaySubject<any>;

@@ -6,7 +6,7 @@
 
 :host ::ng-deep #mepGrid .dx-datagrid-group-text-content {
   margin-right: 8px;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
   padding-right: 0;
 }
 
@@ -14,7 +14,7 @@
   padding-right: 16px;
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
   margin-top: 9px;
 }
 
@@ -23,7 +23,7 @@
   top: calc(50% - 10px);
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
   padding-left: 8px;
 }
 
@@ -78,5 +78,5 @@
   font-family: $sans-serif;
   font-weight: $font-weight-regular;
   font-size: $font-size-small;
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
 }

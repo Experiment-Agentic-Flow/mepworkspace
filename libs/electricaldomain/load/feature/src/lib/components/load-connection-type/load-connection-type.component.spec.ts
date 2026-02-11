@@ -4,7 +4,7 @@ import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facad
 import { ElectricalConnectionType, SelectionOptions } from '../../../../../../common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('LoadConnectionTypeComponent', () => { 
   let component: LoadConnectionTypeComponent;
@@ -32,7 +32,9 @@ describe('LoadConnectionTypeComponent', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         }),],
-      providers: [{ provide: LoadFacade, useValue: loadFacade }]
+      providers: [{ provide: LoadFacade, useValue: loadFacade },
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(LoadConnectionTypeComponent);

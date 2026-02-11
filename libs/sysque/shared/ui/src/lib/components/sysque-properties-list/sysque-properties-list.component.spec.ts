@@ -8,7 +8,7 @@ import { PropertiesListItemsVM } from '../../models/sysque-properties-list-vm';
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 import { DxTextBoxComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysquePropertiesListComponent', () => {
   let component: SysquePropertiesListComponent;
@@ -18,7 +18,10 @@ describe('SysquePropertiesListComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysquePropertiesListComponent, MockComponent(DxTextBoxComponent)],
       imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

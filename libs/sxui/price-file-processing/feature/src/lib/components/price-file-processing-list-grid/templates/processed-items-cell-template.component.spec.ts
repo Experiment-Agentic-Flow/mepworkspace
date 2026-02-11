@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProcessedItemsTemplateComponent } from './processed-items-cell-template.component';
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 
 describe('PriceRequestListGridComponent', () => {
   let component: ProcessedItemsTemplateComponent;
@@ -17,6 +17,9 @@ describe('PriceRequestListGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ProcessedItemsTemplateComponent, DxTemplateStubDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProcessedItemsTemplateComponent);

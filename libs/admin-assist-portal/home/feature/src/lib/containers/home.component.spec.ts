@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomeComponent } from './home.component';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { StateService } from '../application-services/state.service';
 import { CounterTypeEnum, DistributorSummary, SummaryCounters } from '@hcworkspace/admin-assist-portal/app';
@@ -44,6 +44,7 @@ describe('HomeComponent', () => {
       distributorSummary$: distributorSummarySubject.asObservable(),
       isLoadDistributorSummaryFailure$: failureSubject.asObservable(),
       getDistributorSummary: jest.fn(),
+      showToastMessage: jest.fn(),
       sourcingReportsUrl: 'http://sourcing.url',
     } as Partial<StateService>;
 
@@ -55,6 +56,7 @@ describe('HomeComponent', () => {
       providers: [
         { provide: StateService, useValue: stateServiceMock },
         { provide: Router, useValue: routerMock },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -105,12 +107,18 @@ describe('HomeComponent', () => {
     expect(component.pieSections[0].value).toBe(6);
   });
 
-  it('should set showToast true on failure', () => {
+  it('should show toastMessage when GET operation failed', () => {
+    const stateService = TestBed.inject(StateService);
+    const showToastSpy = jest.spyOn(stateService, 'showToastMessage');
+
     component.ngOnInit();
 
     failureSubject.next();
-    expect(component.showToast).toBe(true);
     expect(component.showSkeleton).toBe(false);
+    expect(showToastSpy).toHaveBeenCalledWith(expect.objectContaining({
+      message: 'Failed to load the page data!',
+      type: 'error',
+    }));
   });
 
   it('should navigate on onSearchClick', () => {

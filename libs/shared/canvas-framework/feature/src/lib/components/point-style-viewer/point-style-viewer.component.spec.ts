@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { PointStyleRenderer, SvgRenderer } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
@@ -30,6 +31,7 @@ describe('PointStyleViewerComponent', () => {
       providers: [
         { provide: PointStyleRenderer, useValue: pointStyleRenderer },
         { provide: SvgRenderer, useValue: svgRenderer },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

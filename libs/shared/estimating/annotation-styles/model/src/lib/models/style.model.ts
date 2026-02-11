@@ -1,6 +1,9 @@
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LinePatternType } from './linePattern-type';
 
+/**
+ * Server-side model: https://bitbucket.trimble.tools/projects/MP/repos/annotationservice/browse/src/AnnotationService/Models/Styles/StyleView.cs
+ */
 export interface Style {
   id: string;
   jobId?: string;
@@ -17,7 +20,6 @@ export interface Style {
   transparency: number;
   pointColor: string;
   fillColor: string;
-  opacity?: number;
   symbolPointId?: string;
   industries?: Industry[];
   sourceId?: string;

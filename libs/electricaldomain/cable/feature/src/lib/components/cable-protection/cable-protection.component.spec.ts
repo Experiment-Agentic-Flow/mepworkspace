@@ -1,3 +1,4 @@
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -34,6 +35,7 @@ describe('CableProtectionComponent', () => {
       getCombinationOptionsForConductor: jest.fn(),
       addDevice: jest.fn(),
       removeDevice: jest.fn(),
+      updateIsExemptFromEarthFaultSelectivityChecks: jest.fn(),
       applyCombinationChanges: jest.fn(),
       deviceCombinationEntity$: deviceCombinationEntitySubject.asObservable(),
     };
@@ -48,7 +50,8 @@ describe('CableProtectionComponent', () => {
       ],
       providers: [
         { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
-        provideMockStore()
+        provideMockStore(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 
@@ -184,6 +187,13 @@ describe('CableProtectionComponent', () => {
     component.onRemoveDevice(deviceType);
 
     expect(protectivedeviceFacadeStub.removeDevice).toHaveBeenCalledWith(projectId, ownerId, locationId, deviceType);
+  });
+
+  it('onUpdateIsExemptFromEarthFaultSelectivityChecks should call protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks with correct arguments', () => {
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    const event = { isExempt: true, deviceType: deviceType };
+    component.onUpdateIsExemptFromEarthFaultSelectivityChecks(event);
+    expect(protectivedeviceFacadeStub.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(event.isExempt, event.deviceType);
   });
 
   it('should saveCableProtection', () => {

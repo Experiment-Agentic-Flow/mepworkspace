@@ -5,7 +5,6 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
 import { TransitionComponent } from './containers/transition.component';
-import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 
 export const transitionFeatureRoutes: Routes = [
   {
@@ -23,7 +22,6 @@ export const transitionFeatureRoutes: Routes = [
     CommonModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    ModusAngularComponentsModule,
     RouterModule.forChild(transitionFeatureRoutes)
   ],
   declarations: [TransitionComponent],

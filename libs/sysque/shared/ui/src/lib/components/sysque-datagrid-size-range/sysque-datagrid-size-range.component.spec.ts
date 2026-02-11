@@ -8,7 +8,7 @@ import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 import { DxDataGridComponent, DxSortableComponent } from 'devextreme-angular';
 import { SysqueSelectBoxComponent } from '../sysque-select-box';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueDatagridSizeRangeComponent', () => {
   let component: SysqueDatagridSizeRangeComponent;
@@ -20,7 +20,10 @@ describe('SysqueDatagridSizeRangeComponent', () => {
       imports: [ 
         CommonModule
       ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueDatagridSizeRangeComponent);

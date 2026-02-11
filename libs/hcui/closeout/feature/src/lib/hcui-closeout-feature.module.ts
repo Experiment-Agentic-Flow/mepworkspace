@@ -9,6 +9,7 @@ import { canActivateWithFeatureFlag, SharedLegacyUtilsCommonModule } from '@hcwo
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { BidBreakdownsComponent } from '@hcworkspace/hcui/closeout/feature';
 import {
   DxButtonModule,
   DxDataGridModule,
@@ -66,13 +67,14 @@ import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resol
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateCloseoutQuotesComponent } from './components/estimate-closeout/estimate-closeout-quotes/estimate-closeout-quotes.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MepNoDataPlaceholderComponent} from '@hcworkspace/shared/user-interface/mep-no-data-placeholder'
+import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
 import { EquipmentResolverService } from './services/equipment-resolver.service';
 import { SubContractorsResolverService } from './services/sub-contractors-resolver.service';
 import { GeneralExpensesResolverService } from './services/general-expenses-resolver.service';
 import { LaborResolverService } from './services/labor-resolver.service';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { FinalquotesComponent } from './components/finalquotes/finalquotes.component';
+import { HeaderButtonsComponent } from './components/header-buttons/header-buttons.component';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -99,7 +101,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         },
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
-          LaborResolverService
+          LaborResolverService,
         },
         // Resolvers will always run when a route is activated or deactivated.
         // Need here to call CloseoutBreadcrumbResolver for the Labor subsections (Direct Labor, Indirect Labor)
@@ -128,7 +130,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         },
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
-          EquipmentResolverService
+          EquipmentResolverService,
         },
       },
       {
@@ -152,7 +154,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         },
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
-          GeneralExpensesResolverService
+          GeneralExpensesResolverService,
         },
       },
       {
@@ -176,14 +178,12 @@ export const estimateCloseoutRoutes = (menuType) => [
         },
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
-          SubContractorsResolverService
+          SubContractorsResolverService,
         },
       },
       {
         path: 'quotes',
-        canActivate: [
-          canActivateWithFeatureFlag,
-        ],
+        canActivate: [canActivateWithFeatureFlag],
         children: [
           {
             path: '',
@@ -207,7 +207,7 @@ export const estimateCloseoutRoutes = (menuType) => [
           },
         },
         resolve: {
-          breadcrumbData: CloseoutBreadcrumbResolver
+          breadcrumbData: CloseoutBreadcrumbResolver,
         },
       },
       {
@@ -231,14 +231,13 @@ export const estimateCloseoutRoutes = (menuType) => [
         },
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
-          LaborResolverService
+          LaborResolverService,
         },
       },
+
       {
         path: 'cost-allocation',
-        canActivate: [
-          canActivateWithFeatureFlag,
-        ],
+        canActivate: [canActivateWithFeatureFlag],
         children: [
           {
             path: '',
@@ -255,14 +254,47 @@ export const estimateCloseoutRoutes = (menuType) => [
           estimatesGuard: { redirectTo: '' },
           menuType: menuType.estimates,
           menuItemIds: ['menuCostAllocation', 'menuCloseout'],
-           featureFlagGuard: {
+          featureFlagGuard: {
             name: 'TruEst_CostAllocation',
             redirectTo: '',
             useDefaultRedirect: false,
           },
         },
         resolve: {
-          breadcrumbData: CloseoutBreadcrumbResolver
+          breadcrumbData: CloseoutBreadcrumbResolver,
+        },
+      },
+
+       {
+        path: 'bid-breakdowns',
+         children: [
+          {
+            path: '',
+            component: BidBreakdownsComponent,
+          },
+        ],
+        canActivate: [
+          canActivateWithFeatureFlag,
+        ],
+        data: {
+          breadcrumb: {
+            label: (_breadcrumb, activatedRouteSnapshot) => {
+              return activatedRouteSnapshot.data.breadcrumbData;
+            },
+          },
+          routeTranslationKey: 'bidBreakdowns',
+          breadcrumbScopeName: 'leftNavigation',
+          estimatesGuard: { redirectTo:'' },
+          menuType: menuType.estimates,
+          menuItemIds: ['menuBidBreakdown', 'menuCloseout'],
+          featureFlagGuard: {
+            name: 'TruEst_BidBreakdown',
+            redirectTo: '',
+            useDefaultRedirect: false,
+          },
+        },
+        resolve: {
+          breadcrumbData: CloseoutBreadcrumbResolver,
         },
       },
     ],
@@ -295,7 +327,8 @@ export const estimateCloseoutRoutes = (menuType) => [
     SharedUserInterfaceAutoSelectModule,
     SharedUserInterfaceMepGridModule,
     MepNoDataPlaceholderComponent,
-    SharedContactsFeatureModule
+    SharedContactsFeatureModule,
+    HeaderButtonsComponent,
   ],
   declarations: [
     LaborComponent,
@@ -341,12 +374,12 @@ export const estimateCloseoutRoutes = (menuType) => [
     EstimateCloseoutFinalPricingComponent,
     WorkBreakdownCategoryColorDirective,
   ],
-  providers:[
+  providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
-  ]
+    },
+  ],
 })
 export class HcuiCloseoutFeatureModule {}

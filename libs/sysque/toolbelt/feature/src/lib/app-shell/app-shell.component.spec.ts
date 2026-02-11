@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, ViewContainerRef } from '@angular/core';
+import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, ViewContainerRef, provideZoneChangeDetection } from '@angular/core';
 import { AppShellComponent } from './app-shell.component';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
@@ -301,7 +301,8 @@ describe('AppShellComponent', () => {
         { provide: ProcessingService, useValue: mockProcessingService },
         { provide: DockableMessagesService, useValue: mockDockableMessagesService },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        { provide: ChangeDetectorRef, useValue: cd }
+        { provide: ChangeDetectorRef, useValue: cd },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -35,13 +35,13 @@ export class FiltersComponent implements OnInit, OnDestroy {
     pressureClass: [],
   };
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
-  private unsubscribe = new Subject<void>();
+  private readonly unsubscribe = new Subject<void>();
 
   constructor(
-    private searchFacade: Vendorweb3dSearchFacade,
-    private queryParamsService: QueryParamsService,
-    private searchControlService: SearchControlService,
-    private activatedRoute: ActivatedRoute
+    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly queryParamsService: QueryParamsService,
+    private readonly searchControlService: SearchControlService,
+    private readonly activatedRoute: ActivatedRoute
   ) {}
 
   ngOnInit() {

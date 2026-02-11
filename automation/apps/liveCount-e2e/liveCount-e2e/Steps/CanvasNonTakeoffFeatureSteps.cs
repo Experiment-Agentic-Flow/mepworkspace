@@ -93,7 +93,6 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
       PointCoords[] selectCoords = { new(300, 300) };
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       _canvasLeftHandNavigationToolbarPage.ClickRotateButton90DegreeRight();
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectCoords);
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare("baselineRotatedDrawing.webp", "actualRotatedDrawing.webp", "croppedRotatedDrawing.webp"));
     }
@@ -157,7 +156,6 @@ namespace liveCount_e2e.Steps.CanvasNonTakeoff
       _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
       _drawingsPage.UploadImage(new[] { ("pinkpanther", FileExtension.Png) });
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
-      _waitHelper.PowerNap("large");
     }
 
     [Then(@"the estimator verifies the pasted image on the drawing")]

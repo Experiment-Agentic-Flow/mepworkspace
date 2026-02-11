@@ -17,6 +17,7 @@ import { OriginType, PsetDefinition } from '@hcworkspace/livecount/quantity-take
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
+import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, PRIMITIVE_FIELDS } from '../constants/connect-file.constants';
 
 @Injectable({
@@ -150,8 +151,17 @@ export class ConnectFileProcessor {
     groups: Map<string, ConnectFileItem[]>
   ): Map<string, ConnectFileItem[]> {
     // Create composite key from all groupBy fields
-    const compositeKey = groupBy.map((field) => (item[field] ? item[field].value : '')).join(' - ');
-
+    const compositeKey = groupBy
+    .map((field) => {
+      const fieldValue = item[field]?.value;
+      
+      if (fieldValue === undefined || fieldValue === '') {
+        return invisibleUnicodeText;
+      }
+      
+      return fieldValue;
+    })
+    .join(' - ');
     // Set the group in the map
     if (!groups.has(compositeKey)) {
       groups.set(compositeKey, []);

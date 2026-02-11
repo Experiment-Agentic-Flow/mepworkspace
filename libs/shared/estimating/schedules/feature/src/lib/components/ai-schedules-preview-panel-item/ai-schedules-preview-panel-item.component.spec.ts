@@ -3,7 +3,7 @@ import { AiSchedulesPreviewPanelItemComponent } from './ai-schedules-preview-pan
 import { TranslocoService } from '@jsverse/transloco';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { of } from 'rxjs';
-import { Component, Input, signal } from '@angular/core';
+import { Component, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
@@ -102,7 +102,8 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       providers: [
         { provide: TranslocoService, useValue: translocoServiceMock },
         { provide: SchedulesFacade, useValue: mockSchedulesFacade },
-        { provide: EstimatesApi, useValue: estimateApi }
+        { provide: EstimatesApi, useValue: estimateApi },
+        provideZoneChangeDetection()
       ]
     })
     .overrideComponent(AiSchedulesPreviewPanelItemComponent, {

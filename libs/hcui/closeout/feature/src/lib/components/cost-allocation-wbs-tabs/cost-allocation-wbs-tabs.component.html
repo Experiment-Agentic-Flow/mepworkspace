@@ -1,0 +1,28 @@
+<div class="wbs-tabs-container" *transloco="let t">
+  <dx-toolbar class="wbs-dx-toolbar">
+    @for (tab of tabs(); track tab.id) {
+      <dxi-item [template]="tab.id + 'Template'" location="before"></dxi-item>
+      <div *dxTemplate="let data of tab.id + 'Template'">
+        <a
+          [id]="tab.id"
+          class="btn btn-light trimble-icon-anchor toolbar-button"
+          [class.active]="activeTabId() === tab.id"
+          (click)="onTabClick(tab.id)"
+        >
+          <span class="toolbar-tab-text">{{ t(tab.labelKey) }}</span>
+        </a>
+      </div>
+    }
+  </dx-toolbar>
+
+  <div class="tab-content">
+    <div class="tab-panel">
+      <mep-grid
+        id="wbsCostAllocationGrid"
+        [gridOptions]="gridOptions"
+        (onSelectionChanged)="onSelectionChanged($event)"
+      >
+      </mep-grid>
+    </div>
+  </div>
+</div>

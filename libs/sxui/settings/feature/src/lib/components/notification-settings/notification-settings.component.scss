@@ -1,15 +1,15 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 :host ::ng-deep #notificationSettingsOuterWrapper {
-  background-color: white; 
+  background-color: white;
 
   .header-title {
     font-size: $font-size-18;
     font-weight: $font-weight-semi-bold;
-    color: $col_gray_13;
+    color: $col_trimble_brand_neutral_gray;
     font-family: $sans-serif;
     padding: 16px 24px;
-    border-bottom: 1px solid $col_gray_11;
+    border-bottom: 1px solid $col_neutral_gray_1;
   }
 }
 
@@ -19,7 +19,7 @@
   .global-setting {
     font-size: $font-size-16;
     font-weight: $font-weight-semi-bold;
-    color: $col_gray_13;
+    color: $col_trimble_brand_neutral_gray;
     font-family: $sans-serif;
   }
 
@@ -40,7 +40,7 @@
 
   .options-select {
     padding: 30px 0px;
-    border-bottom: 1px solid $col_gray_11;
+    border-bottom: 1px solid $col_neutral_gray_1;
 
     .processing-select-box {
       width: 250px;
@@ -56,7 +56,7 @@
     padding: 20px 0px;
     font-size: $font-size-16;
     font-weight: $font-weight-semi-bold;
-    color: $col_gray_13;
+    color: $col_trimble_brand_neutral_gray;
     font-family: $sans-serif;
   }
 }
@@ -152,9 +152,8 @@
   @include fx-flex-width(20%);
 }
 
-::ng-deep .processing-option-value-options{
-    .dx-popup-content{ 
-      padding: 0px !important;
-  } 
+::ng-deep .processing-option-value-options {
+  .dx-popup-content {
+    padding: 0px !important;
+  }
 }
-

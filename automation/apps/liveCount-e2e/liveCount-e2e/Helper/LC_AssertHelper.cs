@@ -125,6 +125,7 @@ namespace liveCount_e2e.Helper
 
     public void CanvasAnnotationLinkStateHelper(CommonAnnotationData commonAnnotationData)
     {
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilLinkStateIsVisible();
       Assert.Equal(commonAnnotationData.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
     }
 
@@ -164,7 +165,6 @@ namespace liveCount_e2e.Helper
 
     public void CircleAssertHelper(CircleData circleData)
     {
-      _waitHelper.PowerNap("large");
       Assert.Equal(circleData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(circleData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
@@ -318,6 +318,7 @@ namespace liveCount_e2e.Helper
 
     public void WaitLayerTextVisibleAndPresent(string layerText)
     {
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _graphicalTakeoffAnnotationSidePanelPage.WaitUntilElementLayerDropdownIsVisible();
       _graphicalTakeoffAnnotationSidePanelPage.WaitElementLayerDropdownIsPresent(layerText);
     }

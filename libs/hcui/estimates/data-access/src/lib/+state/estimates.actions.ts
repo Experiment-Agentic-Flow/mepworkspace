@@ -1,6 +1,7 @@
 import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
+import { DuplicateOptions } from 'libs/hcui/estimates/model/src/lib/models/duplicate-options';
 
 export const startCreateEstimate = createAction(
   '[Estimates] Start Create Estimate',
@@ -69,7 +70,7 @@ export const setIsOnManageEstimate = createAction(
 
 export const setIsOnCopyEstimateWithTakeoff = createAction(
   '[Estimates] Set isOnCopyEstimateWithTakeoff',
-  props<{ isOnCopyEstimateWithTakeoff: boolean, estimateName: string }>()
+  props<{ isOnCopyEstimateWithTakeoff: boolean; estimateName: string; duplicateOptions: DuplicateOptions }>()
 );
 
 export const setIsInvalidMcaaToken = createAction(
@@ -81,11 +82,6 @@ export const createEstimateByOrchestrator = createAction('[Estimates] Create Est
 
 export const copyEstimateWithTakeoff = createAction('[Estimates] Copy Estimate With Takeoff');
 
-export const validateMCAAToken = createAction(
-  '[Estimates] Validate MCAA Token ',
-);
+export const validateMCAAToken = createAction('[Estimates] Validate MCAA Token ');
 
-export const validateMCAATokenSuccess = createAction(
-  '[Estimates] Validate MCAA Token Success',
-);
-
+export const validateMCAATokenSuccess = createAction('[Estimates] Validate MCAA Token Success');

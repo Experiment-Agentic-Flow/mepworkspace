@@ -17,6 +17,7 @@
 */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import { CustomScrollDirective } from '../../../../src/app/directives/custom-scroll.directive';
@@ -52,7 +53,8 @@ describe('TermsOfServiceComponent', () => {
         CustomScrollDirective
       ],
       providers: [
-        { provide: UserService, useClass: MockUserService}
+        { provide: UserService, useClass: MockUserService},
+        provideZoneChangeDetection()
       ]
     })
       .compileComponents();

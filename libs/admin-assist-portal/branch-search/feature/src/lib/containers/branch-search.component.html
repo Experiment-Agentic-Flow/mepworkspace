@@ -1,8 +1,8 @@
 <div class="page-container" *transloco="let t; read: 'branchSearch'">
   <div class="search-container">
     <div class="flex-column">
-      <span class="title">{{ t('title') }}</span>
-      <span class="normal-text">{{ t('subtitle') }}</span>
+      <span id="title" class="title">{{ t('title') }}</span>
+      <span id="subtitle" class="normal-text">{{ t('subtitle') }}</span>
     </div>
 
     <modus-wc-card layout="vertical" padding="normal">
@@ -59,6 +59,7 @@
               <label class="dropdown-label">{{ t('branchLabel') }}</label>
 
               <dx-select-box
+                id="branchType"
                 [dataSource]="branchTypes"
                 formControlName="branchType"
                 [placeholder]="t('branchPlaceholder')"
@@ -70,6 +71,7 @@
               <label class="dropdown-label">{{ t('statusLabel') }}</label>
 
               <dx-select-box
+                id="status"
                 [dataSource]="statuses"
                 formControlName="status"
                 [placeholder]="t('statusPlaceholder')"
@@ -120,19 +122,17 @@
 
       <div slot="actions">
         <div class="buttons-container">
-          <modus-wc-button color="tertiary" shape="rectangle" size="md" type="button" variant="outlined" (click)="onResetClick()">
+          <modus-wc-button id="resetBtn" color="tertiary" shape="rectangle" size="md" type="button" variant="outlined" (click)="onResetClick()">
             {{ t('resetButton') }}
           </modus-wc-button>
 
-          <modus-wc-button color="primary" shape="rectangle" size="md" type="button" variant="filled" (click)="onSearchClick()">
+          <modus-wc-button id="searchBtn" color="primary" shape="rectangle" size="md" type="button" variant="filled" (click)="onSearchClick()">
             {{ t('searchButton') }}
           </modus-wc-button>
         </div>
       </div>
     </modus-wc-card>
   </div>
-</div>
 
-<modus-wc-toast *ngIf="showToast" delay="2000" position="bottom-center">
-  <modus-wc-alert [alertTitle]="'Search failed to return results.'" variant="error"></modus-wc-alert>
-</modus-wc-toast>
+  <mep-branch-search-grid #branchSearchGrid></mep-branch-search-grid>
+</div>

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { BsComponentModalComponent } from './bs-component-modal.component';
 
 const jestMockModal = jest.fn();
@@ -23,7 +24,10 @@ describe('BsComponentModalComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [BsComponentModalComponent]
+      imports: [BsComponentModalComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

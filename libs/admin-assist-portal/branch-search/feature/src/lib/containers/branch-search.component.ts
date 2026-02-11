@@ -1,19 +1,20 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { 
-  CompanySearchResults, 
-  CompanySummary, 
+import {
   SearchDistributorBranches, 
   SortDirectionEnum, 
-  TextFilterReferences 
+  TextFilterReferences, 
+  ToastMessageConfig
 } from '@hcworkspace/admin-assist-portal/app';
 import { TextFilterSourceEnum } from '../enums/text-filter-source.enum';
 import { SortByPropertyEnum } from '../enums/sort-by-property.enum';
 import { StateService } from '../application-services/state.service';
-import { filter } from 'rxjs';
 import { TypeEnum } from '../enums/type.enum';
 import { HierarchyLevelEnum } from '../enums/hierarchy-level.enum';
 import { StatusEnum } from '../enums/status.enum';
+import { BranchSearchGridComponent } from '../components/branch-search-grid.component';
+import { Router } from '@angular/router';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'mep-branch-search',
@@ -22,8 +23,10 @@ import { StatusEnum } from '../enums/status.enum';
   standalone: false
 })
 export class BranchSearchComponent implements OnInit {
+  @ViewChild('branchSearchGrid') branchSearchGrid: BranchSearchGridComponent;
+  
+  previousUrl: string | undefined;
   searchFormGroup: FormGroup;
-  showToast: boolean = false;
   branchTypes = Object.values(HierarchyLevelEnum);
   statuses = Object.values(StatusEnum);
 
@@ -55,10 +58,19 @@ export class BranchSearchComponent implements OnInit {
     return this.searchFormGroup?.get("email");
   }
 
-  constructor(private formBuilder: FormBuilder, private stateService: StateService) {}
+  constructor(private formBuilder: FormBuilder, private stateService: StateService, private router: Router) {
+    this.previousUrl = this.router.currentNavigation()?.previousNavigation?.finalUrl?.toString();
+  }
 
   ngOnInit() { 
     this.setupForm();
+
+    if(this.previousUrl) {
+      this.stateService.resetSearchRequestCache();
+      this.stateService.resetSearchResultsCache();
+    } else {  
+      this.populateForm();
+    }
   }
 
   setupForm() {
@@ -73,17 +85,34 @@ export class BranchSearchComponent implements OnInit {
     });
   }
 
+  populateForm() {
+    this.stateService.companySearchRequest$.pipe(take(1)).subscribe((request) => {
+      if(request) {
+        this.setControlValue('distributor', TextFilterSourceEnum.CompanyFields, request.textFilterReferences);
+        this.setControlValue('address', TextFilterSourceEnum.AddressFields, request.textFilterReferences);
+        this.setControlValue('phone', TextFilterSourceEnum.PhoneFields, request.textFilterReferences);
+        this.setControlValue('userName', TextFilterSourceEnum.UserNameFields, request.textFilterReferences);
+        this.setControlValue('email', TextFilterSourceEnum.UserEmailAddress, request.textFilterReferences);
+        
+        this.branchTypeControl?.setValue(request.companyHierarchyLevel);
+        this.statusControl?.setValue(request.companyStatus);
+      }
+    });
+  }
+
   onSearchClick() {
     if(this.searchFormGroup.valid) {
+      this.branchSearchGrid.isLoading = true;
+      
       let request = {
         pagination: { 
           pageNumber: 1, 
-          pageSize: 10 
-        }, //set a default pagination because the grid doesn`t exist
+          pageSize: 25 
+        },
         sortBy: { 
           property: SortByPropertyEnum.CompanyName, 
           direction: SortDirectionEnum.Asc 
-        }, //set a default sorting because the grid doesn`t exist
+        },
         companyType: TypeEnum.Distributor,
         companyStatus: this.statusControl?.value,
         companyHierarchyLevel:this.branchTypeControl?.value,
@@ -93,19 +122,17 @@ export class BranchSearchComponent implements OnInit {
       this.stateService.searchDistributorBranches(request);
 
       this.stateService.isSearchDistributorBranchesFailure$.subscribe((_) => {
-        this.showToast = true;
+        this.branchSearchGrid.isLoading = false;
+        this.stateService.showToastMessage(new ToastMessageConfig('Search failed to return results.', 'error'));
       });
-
-      this.stateService.companySearchResults$.pipe(
-        filter((searchResults): searchResults is CompanySearchResults<CompanySummary> => !!searchResults)
-      ).subscribe((searchResults) => {});
     }
   }
 
   onResetClick() {
     this.searchFormGroup.reset();
+    this.stateService.resetSearchRequestCache();
   }
-
+  
   private setTextFilterReferences() {
     let textFilterReferences = new Array<TextFilterReferences>();
 
@@ -126,5 +153,15 @@ export class BranchSearchComponent implements OnInit {
     });
 
     return textFilterReferences;
+  }
+
+  private setControlValue(controlName: string, source: string, textFilterReferences: Array<TextFilterReferences>) {
+    const control = this.searchFormGroup.get(controlName);
+    
+    textFilterReferences.forEach(reference => {
+      if(reference.source === source) {
+        control?.setValue(reference.identifier);
+      }
+    });
   }
 }

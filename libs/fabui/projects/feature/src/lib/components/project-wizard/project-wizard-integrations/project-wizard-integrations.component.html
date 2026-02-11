@@ -1,13 +1,13 @@
-<form [formGroup]="form" class="wizard-step-form" novalidate>
+<form [formGroup]="form" class="wizard-step-form" novalidate *transloco="let t; read: 'projects.wizard.steps.integrations'">
   <fieldset class="wizard-step-form__fieldset">
-    <legend class="wizard-step-form__legend">Trimble Connect</legend>
+    <legend class="wizard-step-form__legend">{{ t('trimbleConnect') }}</legend>
     <div class="wizard-step-form__grid">
       <div class="wizard-step-form__field">
-        <span class="wizard-step-form__label">Mode</span>
+        <span class="wizard-step-form__label">{{ t('mode') }}</span>
         <div
           class="wizard-step-form__radio-group"
           role="radiogroup"
-          aria-label="Trimble Connect mode"
+          [attr.aria-label]="t('trimbleConnectModeAriaLabel')"
         >
           @for (mode of trimbleConnectModes; track mode) {
             <modus-wc-radio
@@ -24,7 +24,7 @@
         <div class="wizard-step-form__field">
           <modus-wc-select
             [name]="'trimbleConnectLinkedWorkspaceId'"
-            label="Workspace to link"
+            [label]="t('workspaceToLink')"
             [required]="true"
             [options]="trimbleConnectSelectOptions"
             [value]="form.controls.trimbleConnectLinkedWorkspaceId.value ?? ''"
@@ -46,14 +46,14 @@
   </fieldset>
 
   <fieldset class="wizard-step-form__fieldset">
-    <legend class="wizard-step-form__legend">ProjectSight</legend>
+    <legend class="wizard-step-form__legend">{{ t('projectSight') }}</legend>
     <div class="wizard-step-form__grid">
       <div class="wizard-step-form__field">
-        <span class="wizard-step-form__label">Mode</span>
+        <span class="wizard-step-form__label">{{ t('mode') }}</span>
         <div
           class="wizard-step-form__radio-group"
           role="radiogroup"
-          aria-label="ProjectSight mode"
+          [attr.aria-label]="t('projectSightModeAriaLabel')"
         >
           @for (mode of projectSightModes; track mode) {
             <modus-wc-radio
@@ -83,7 +83,7 @@
         <div class="wizard-step-form__field">
           <modus-wc-select
             [name]="'projectSightLinkedProjectId'"
-            label="Project to link"
+            [label]="t('projectToLink')"
             [required]="true"
             [options]="projectSightSelectOptions"
             [value]="form.controls.projectSightLinkedProjectId.value ?? ''"
