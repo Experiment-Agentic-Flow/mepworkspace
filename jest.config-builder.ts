@@ -34,7 +34,11 @@ export default (projectPath: string, override = {}) => {
     ...baseConfig,
     displayName,
     setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-    moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `${dirPrefix}` }),
+    moduleNameMapper: {
+      '^@hcworkspace/shared/estimating/graphical-takeoff/wasm$': `${dirPrefix}libs/shared/estimating/graphical-takeoff/wasm/mocks/sgto`,
+      '(.+)\\worker.util$': '$1worker.util.mock.ts',
+      ...pathsToModuleNameMapper(compilerOptions.paths, { prefix: `${dirPrefix}` }),
+    } as Record<string, string>,
     coverageDirectory: `${outputDir}/coverage`,
     reporters: [
       'default',
