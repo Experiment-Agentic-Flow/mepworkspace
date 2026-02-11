@@ -1,17 +1,21 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AnnotationCommands,
   AnnotationGroupPersistenceData,
   AnnotationsApi,
 } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup, DescriptionByTakeoffIds, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  DescriptionByTakeoffIds,
+  OrderDirection,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 /**
  * `AnnotationsApiService`
@@ -52,8 +56,6 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly selectedAnnotationIds = this.annotationsFacade.selectedAnnotationIds;
 
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-
-  readonly isAnnotationGroupsUpdated$ = this.annotationsFacade.isAnnotationGroupsUpdated$;
 
   readonly isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
 

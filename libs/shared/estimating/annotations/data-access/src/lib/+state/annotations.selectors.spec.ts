@@ -38,7 +38,6 @@ describe('AnnotationsSelectors', () => {
         annotationGroupsBeingSaved: [],
         currentAnnotation: null,
         isAnnotationGroupError: true,
-        isAnnotationGroupsUpdated: true,
         isAnnotationGroupDeleted: true,
         isAnnotationScaleUpdated: false,
         selectedAnnotationIds: [],
@@ -104,13 +103,6 @@ describe('AnnotationsSelectors', () => {
 
       const result = annotationsSelectors.getAnnotationsDeleted(state);
       expect(result).toBe(annotationsDeleted);
-    });
-  });
-
-  describe('getIsAnnotationGroupsUpdated', () => {
-    it('should return isAnnotationGroupsUpdated value', () => {
-      const result = annotationsSelectors.getIsAnnotationGroupsUpdated(state);
-      expect(result).toBe(true);
     });
   });
 
