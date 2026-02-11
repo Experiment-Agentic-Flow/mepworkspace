@@ -8,7 +8,7 @@ import { CableEuroClassification, CableEuroClassificationOptions, CableFacade, E
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { EVENT_EURO_CLASS_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_EURO_CLASS_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
 
@@ -29,8 +29,6 @@ export class CableEuroClassUi {
   currentStateEuroClassSignal = signal<number | undefined>(undefined);
 
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
-  private readonly projectId: string;
-  private readonly cableId: string;
   private euroClassOptionMap: Map<number, SelectionOption<EuroClass>> = new Map();
 
   constructor(private cableFacade: CableFacade) {
@@ -38,8 +36,6 @@ export class CableEuroClassUi {
     this.euroClass$ = this.cableFacade.cableEuroClass$;
     this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
     this.currentStateEuroClassSignal.set(this.cableFacade.euroClassificationSignal());
-    this.projectId = cableFacade.projectIdSignal();
-    this.cableId = cableFacade.cableIdSignal();
   }
 
   get euroClassTooltipText(): string {
@@ -70,9 +66,9 @@ export class CableEuroClassUi {
       : undefined;
 
     if (userSelectedOption && currentStateOption && event.value !== this.currentStateEuroClassSignal()) {
-      this.aptrinsicService.aptrinsicTrack(EVENT_EURO_CLASS_SELECTED, {
-         projectId: this.projectId,
-         cableId: this.cableId,
+      this.aptrinsicService.aptrinsicTrack(EVENT_ED_EURO_CLASS_SELECTED, {
+         projectId: this.cableFacade.projectIdSignal(),
+         cableId: this.cableFacade.cableIdSignal(),
          newEuroClassType: userSelectedOption.displayValue,
          oldEuroClassType: currentStateOption.displayValue
        });

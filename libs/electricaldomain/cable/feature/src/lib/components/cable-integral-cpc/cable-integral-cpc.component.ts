@@ -5,7 +5,7 @@ import { CableFacade, GenericCpcConductor, IntegralCpcConductorOptions } from '@
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { EVENT_INTEGRAL_CIRCUIT_PROTECTIVE_CONDUCTOR_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_INTEGRAL_CPC_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { Observable } from 'rxjs';
 
 defineCustomElements();
@@ -23,23 +23,19 @@ export class CableIntegralCpcComponent {
   isInputEnabledSignal: Signal<boolean>;
 
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
-  private readonly projectId: string;
-  private readonly cableId: string;
 
   constructor(private cableFacade: CableFacade) {
     this.integralCpc$ = cableFacade.integralCpc$;
     this.integralCpcOpts$ = cableFacade.integralCpcOpts$;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-    this.projectId = cableFacade.projectIdSignal();
-    this.cableId = cableFacade.cableIdSignal();
   }
 
   updateIntegralCpc(integralCpc: GenericCpcConductor, isChecked: boolean) : void {
     integralCpc.isUsed = isChecked;
     this.cableFacade.updateIntegralCpc(integralCpc);
-    this.aptrinsicService.aptrinsicTrack(EVENT_INTEGRAL_CIRCUIT_PROTECTIVE_CONDUCTOR_TOGGLED, { 
-      projectId: this.projectId, 
-      cableId: this.cableId,
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_INTEGRAL_CPC_TOGGLED, { 
+      projectId: this.cableFacade.projectIdSignal(), 
+      cableId: this.cableFacade.cableIdSignal(),
       isChecked: isChecked });
   }
 }

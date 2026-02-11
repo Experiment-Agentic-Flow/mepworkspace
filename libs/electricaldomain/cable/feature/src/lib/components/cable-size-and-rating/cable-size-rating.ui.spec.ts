@@ -5,6 +5,7 @@ import { CableFacade, CableSize, CableSizeOptions, CableSizeSelectionOptions } f
 import { of } from 'rxjs';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { AptrinsicService } from 'libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
+import { EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableSizeRatingUi', () => {
   let component: CableSizeRatingUi;
@@ -143,7 +144,7 @@ describe('CableSizeRatingUi', () => {
     
     component.onUpdateAuto(true);
 
-    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Cable Size and Rating Toggled', { isAuto: true });
+    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED, { isAuto: true });
     expect(updateSizeIsAutoSpy).toHaveBeenCalledWith(false);
   });
 });

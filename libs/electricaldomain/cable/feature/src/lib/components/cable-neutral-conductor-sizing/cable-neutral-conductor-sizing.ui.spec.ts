@@ -5,6 +5,7 @@ import { CableFacade, CableNeutral, NeutralSizeConductorOptions, ReducedNeutral 
 import { of } from 'rxjs';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { AptrinsicService } from 'libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
+import { EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableNeutralConductorSizingUi', () => {
   let component: CableNeutralConductorSizingUi;
@@ -31,8 +32,8 @@ describe('CableNeutralConductorSizingUi', () => {
     fetchedCableNeutralSettingOptions$: of(neutralSizingOpts),
     inputEnabledSignal: signal(true),
     neutralCableSizeIdSignal: signal<number | undefined>(undefined),
-    projectIdSignal: signal<string | undefined>(undefined),
-    cableIdSignal: signal<string | undefined>(undefined),
+    projectIdSignal: signal<string | undefined>('proj1'),
+    cableIdSignal: signal<string | undefined>('cable1'),
     reducedNeutralSizeUpdated: jest.fn(),
   }
   let aptrinsicService : jest.Mocked<AptrinsicService>;
@@ -181,7 +182,7 @@ describe('CableNeutralConductorSizingUi', () => {
     component.onUpdateReducedNeutralSize(event, setting, opts);
 
     // Assert
-    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Neutral Conductor Size Selected', {
+    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED, {
       projectId: 'proj1',
       cableId: 'cable1',
       newSize: '70 mm²',

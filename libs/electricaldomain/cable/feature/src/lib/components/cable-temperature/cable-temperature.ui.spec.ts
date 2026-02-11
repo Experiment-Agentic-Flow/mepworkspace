@@ -7,6 +7,7 @@ import { ElectableNumberWithOptions, NumberOptions, NumberWithOptions } from 'li
 import { of } from 'rxjs';
 import { defNumberOptions } from '../../../test-setup';
 import { CableTemperatureUi } from './cable-temperature.ui';
+import { EVENT_ED_SET_SHOULD_OVERRIDE_CA } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableTemperatureUi', () => {
   let component: CableTemperatureUi;
@@ -103,7 +104,7 @@ describe('CableTemperatureUi', () => {
     
       component.onUpdateShouldOverrideCa(true);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Set should override CA', { 
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CA, { 
         projectId: 'test-project-id', 
         cableId: 'test-cable-id',
         shouldOverrideCa: true });
@@ -113,7 +114,7 @@ describe('CableTemperatureUi', () => {
     it('should send Gainsight event and update details validation errors when onUpdateShouldOverrideCa is called with false parameter', () => {
       component.onUpdateShouldOverrideCa(false);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('Set should override CA', { 
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CA, { 
         projectId: 'test-project-id', 
         cableId: 'test-cable-id',
         shouldOverrideCa: false });
