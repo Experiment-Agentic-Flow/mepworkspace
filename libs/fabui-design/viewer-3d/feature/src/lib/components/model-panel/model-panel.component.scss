@@ -91,6 +91,26 @@ modus-wc-select.project-select {
   display: block;
 }
 
+// Loading indicator overlays the select input while projects load
+.loading-indicator {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0.75rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+  border-radius: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  pointer-events: none;
+  z-index: 1;
+}
+
 .project-selector-dropdown {
   display: flex;
   align-items: center;

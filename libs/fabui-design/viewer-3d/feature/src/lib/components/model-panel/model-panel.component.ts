@@ -107,10 +107,9 @@ import { ColorByMode } from './appearance-tab/appearance.models';
 
         <!-- Panel slider — animates width to reveal/hide panel -->
         <div class="panel-slider"
-             [class.animations-enabled]="(animationsEnabled() || isClosing()) && !isResizing()"
+             [class.animations-enabled]="animationsEnabled() || isClosing()"
              [class.closing]="isClosing()"
              [class.fully-open]="panelFullyOpen()"
-             [class.resizing]="isResizing()"
              [ngStyle]="panelSliderStyle()">
           <div class="panel-area" [style.width.px]="panelWidth()">
             @if (shouldShowPanel()) {
@@ -261,16 +260,11 @@ import { ColorByMode } from './appearance-tab/appearance.models';
       transition: width 0.3s ease-in;
     }
 
-    /* After open animation completes, allow overflow so resize handle is accessible */
+    /* After open animation completes, allow overflow so resize handle is accessible
+       and disable transitions so resize width changes apply instantly */
     .panel-slider.fully-open {
       overflow: visible;
-    }
-
-    /* During active resize drag, disable transitions and allow overflow
-       so the slider width stays in perfect sync with the side-panel */
-    .panel-slider.resizing {
       transition: none !important;
-      overflow: visible;
     }
 
     .panel-area {
@@ -371,8 +365,6 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   
   // Tracks when the open animation has completed so overflow can be set to visible
   panelFullyOpen = signal<boolean>(false);
-  isResizing = signal<boolean>(false);
-  private resizeEndTimer: ReturnType<typeof setTimeout> | null = null;
   private openAnimationTimer: ReturnType<typeof setTimeout> | null = null;
   
   // Window resize listener for responsive max width
@@ -703,16 +695,6 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     if (event.width) {
       this.panelWidth.set(event.width);
     }
-
-    // Mark as resizing and debounce the end so the slider width stays
-    // in lock-step with the side-panel (no CSS transition lag).
-    this.isResizing.set(true);
-    if (this.resizeEndTimer) { clearTimeout(this.resizeEndTimer); }
-    this.resizeEndTimer = setTimeout(() => {
-      this.isResizing.set(false);
-      this.resizeEndTimer = null;
-    }, 150);
-
     this.resizeChanged.emit(event);
   }
 
