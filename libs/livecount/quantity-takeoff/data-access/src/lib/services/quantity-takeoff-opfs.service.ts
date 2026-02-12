@@ -37,6 +37,8 @@ import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ProcessingMetadata } from '../models/processing-metadata.interface';
+import { generateChecksum, generateModelChecksums, areChecksumsEqual } from '../utils/checksum.util';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -240,7 +242,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       console.error('ParentId is required for loadEstimateElementsByParentId');
       return of([]);
     }
-    
+
     return from(this.opfsService.loadEstimateElementsForParent(this.estimateId, parentId)).pipe(
       switchMap((elements) => {
         // If no projection needed or no elements to process, return as-is
@@ -435,33 +437,34 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Promise<boolean> indicating whether the OPFS operations were successful
    * @remarks This method only handles OPFS operations. API calls are handled by the effects layer.
    */
-  async performTakeoffDeletion(
-    id: string,
-    parentToUpdate?: ConnectFileItem
-  ): Promise<boolean> {
+  async performTakeoffDeletion(id: string, parentToUpdate?: ConnectFileItem): Promise<boolean> {
     const parentId = parentToUpdate?.id;
-    
+
     if (parentId) {
       // Element deletion: delete element and replace parent in OPFS
       const elementDeleted = await this.deleteEstimateElement(id, parentId);
       const parentReplaced = parentToUpdate ? await this.replaceEstimateItem(parentToUpdate) : true;
-      
+
       if (!elementDeleted || !parentReplaced) {
-        console.error(`Failed to delete element ${id} from OPFS (elementDeleted: ${elementDeleted}, parentReplaced: ${parentReplaced})`);
+        console.error(
+          `Failed to delete element ${id} from OPFS (elementDeleted: ${elementDeleted}, parentReplaced: ${parentReplaced})`
+        );
         return false;
       }
-      
+
       return true;
     } else {
       // Item deletion: delete item and all its elements
       const itemDeleted = await this.deleteEstimateItem(id);
       const elementsDeleted = await this.deleteElementsByParentId(id);
-      
+
       if (!itemDeleted || !elementsDeleted) {
-        console.error(`Failed to delete item ${id} from OPFS (itemDeleted: ${itemDeleted}, elementsDeleted: ${elementsDeleted})`);
+        console.error(
+          `Failed to delete item ${id} from OPFS (itemDeleted: ${itemDeleted}, elementsDeleted: ${elementsDeleted})`
+        );
         return false;
       }
-      
+
       return true;
     }
   }
@@ -561,7 +564,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         if (exists) {
           return of(true);
         }
-        
+
         // Download only if file doesn't exist
         return from(this.downloadAndSaveConnectFile(connectFileId, fileDownloadUrl));
       })
@@ -613,7 +616,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     // STEP 1: Load existing metadata to check if we can skip processing
     return from(this.opfsService.loadProcessingMetadata(this.estimateId)).pipe(
       switchMap((existingMetadata) => {
-
         // STEP 2: Fetch fresh data from server (always required to detect changes)
         return forkJoin({
           psetDefinitions: hasModels
@@ -631,35 +633,23 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
               )
             : of([]),
           manualTakeoffData: this.quantityTakeoffService.getManualTakeoffEntries(this.estimateId).pipe(
-        ? this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
             catchError((error) => {
               return of([]);
             })
-          )
-        : of([]),
-      changeSetDetails: hasModels
-        ? this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(
-            catchError((error) => {
-              console.error('Error loading change sets:', error);
-              return of([]);
-            })
-          )
-        : of([]),
-      manualTakeoffData: this.quantityTakeoffService.getManualTakeoffEntries(this.estimateId).pipe(
-        catchError((error) => {
-          console.error('Error loading manual takeoff data:', error);
-          return of([]);
-        })
-      ),
-    }).pipe(
-      // Step 2: Save fetched data to OPFS
-      switchMap((data) => this.saveDataToOPFS(data)),
+          ),
+        }).pipe(
+          switchMap((freshData) => {
+            // STEP 3: Calculate checksums for change detection (async operation)
+            return from(this.calculateDataChecksums(freshData, jobModelsList, connectFileIds)).pipe(
+              switchMap((currentChecksums) => {
+                // STEP 4: Compare checksums to determine if processing is needed
+                const needsReprocessing = this.shouldReprocess(existingMetadata, currentChecksums);
 
                 if (!needsReprocessing) {
                   // FAST PATH: Data unchanged - skip processing
                   return of(true);
                 }
-                
+
                 // STEP 5: Clean up old processed data before saving new data
                 return from(this.opfsService.cleanupEstimateDirectory(this.estimateId)).pipe(
                   switchMap((cleanupSuccess) => {
@@ -736,7 +726,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     // Generate checksums in parallel for better performance
     const [changeSetChecksum, manualTakeoffChecksum] = await Promise.all([
       generateChecksum(freshData.changeSetDetails),
-      generateChecksum(freshData.manualTakeoffData)
+      generateChecksum(freshData.manualTakeoffData),
     ]);
 
     // Checksums for each model's configuration (grouping, selected types, etc.)
@@ -945,9 +935,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   getModel3DIndicesAssociatedWithTakeoffItem$(parentId: string): Observable<number[]> {
     return this.loadEstimateElementsByParentId(parentId).pipe(
-      map((elements) =>
-        elements.map((el) => el.model3DItemIdIndex?.idx)
-      )
+      map((elements) => elements.map((el) => el.model3DItemIdIndex?.idx))
     );
   }
 
