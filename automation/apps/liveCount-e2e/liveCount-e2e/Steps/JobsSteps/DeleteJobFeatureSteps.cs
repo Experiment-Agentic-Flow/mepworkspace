@@ -64,6 +64,7 @@ namespace liveCount_e2e.Steps.JobsSteps
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
       _drawingsPage.WaitForVisibilityOfAddDrawingsButton();
       _jobsPage.ClickAllJobsButton();
+      _jobsPage.WaitIsFirstJobDisplayed();
 
       if (_jobsPage.IsFirstJobDisplayed())
       {

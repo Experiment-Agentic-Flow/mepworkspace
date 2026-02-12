@@ -466,6 +466,27 @@ namespace MEP.automation.core.Helpers
       return result;
     }
 
+    public int ReturnCountOfClickableElements(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      try
+      {
+        IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+        int count = 0;
+        foreach (var ele in elements)
+        {
+          if (ExpectedConditions.ElementToBeClickable(ele)(_webDriverManager.WebDriver) != null)
+          {
+            count++;
+          }
+        }
+        return count;
+      }
+      catch (Exception)
+      {
+        return 0;
+      }
+    }
+
     public int ReturnCount(By locator, double maxWaitMs = Times.MINUTE)
     {
       try
