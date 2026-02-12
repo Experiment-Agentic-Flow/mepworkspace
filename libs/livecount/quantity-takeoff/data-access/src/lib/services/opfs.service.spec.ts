@@ -2,6 +2,7 @@ import { OPFSService } from './opfs.service';
 import { ConnectFileItem } from '../models/connect-file-data.interface'; // Ensure this path is correct
 import { OriginType, QuantityTakeoffItemType, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { ProcessingMetadata } from '../models/processing-metadata.interface';
 
 // Mock web streams API
 // These mocks need to be added before the test runs
@@ -2709,7 +2710,7 @@ describe('OPFSService', () => {
 
     it('should return false and log error if cleanup encounters unexpected error', async () => {
       // Arrange
-      const estimateId = 'test-estimate-error';
+      const estimateId = 'test-estimate';
       const unexpectedError = new Error('Unexpected file system error');
       (mockEstimatesDir.getDirectoryHandle as jest.Mock).mockRejectedValue(unexpectedError);
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
@@ -2754,4 +2755,354 @@ describe('OPFSService', () => {
       consoleLogSpy.mockRestore();
     });
   });
+
+  describe('saveProcessingMetadata', () => {
+    const mockEstimateId = 'test-estimate-id';
+    const mockMetadata: ProcessingMetadata = {
+      lastProcessedTimestamp: Date.now(),
+      changeSetChecksum: 'changeset-checksum-123',
+      manualTakeoffChecksum: 'manual-checksum-456',
+      modelChecksums: {
+        model1: 'checksum1',
+        model2: 'checksum2',
+      },
+      psetDefinitionChecksums: {
+        model1: 'pset-checksum1',
+        model2: 'pset-checksum2',
+      },
+    };
+
+    const mockEstimateSubDirHandle = {
+      getFileHandle: jest.fn(),
+      entries: jest.fn(),
+      removeEntry: jest.fn(),
+    } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+    beforeEach(() => {
+      estimatesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockEstimateSubDirHandle);
+      mockEstimateSubDirHandle.getFileHandle.mockResolvedValue(fileHandle);
+    });
+
+    it('should save processing metadata successfully', async () => {
+      const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(true);
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId, { create: true });
+      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('metadata.json', { create: true });
+      expect(writeJsonSpy).toHaveBeenCalledWith(fileHandle, mockMetadata, `metadata for estimate ${mockEstimateId}`);
+    });
+
+    it('should create estimate directory if it does not exist', async () => {
+      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(true);
+      expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId, { create: true });
+    });
+
+    it('should create metadata.json file if it does not exist', async () => {
+      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(true);
+      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('metadata.json', { create: true });
+    });
+
+    it('should return false when writeJsonToFile fails', async () => {
+      const writeJsonSpy = jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValueOnce(false);
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(false);
+      expect(writeJsonSpy).toHaveBeenCalled();
+    });
+
+    it('should return false and log error when getting estimates directory fails', async () => {
+      estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory access failed'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to save processing metadata for estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should return false and log error when getting file handle fails', async () => {
+      mockEstimateSubDirHandle.getFileHandle.mockRejectedValueOnce(new Error('File handle error'));
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to save processing metadata for estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle metadata with empty checksum objects', async () => {
+      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      const emptyMetadata: ProcessingMetadata = {
+        lastProcessedTimestamp: Date.now(),
+        changeSetChecksum: '',
+        manualTakeoffChecksum: '',
+        modelChecksums: {},
+        psetDefinitionChecksums: {},
+      };
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, emptyMetadata);
+
+      expect(result).toBe(true);
+      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalled();
+    });
+
+    it('should handle metadata with large checksum objects', async () => {
+      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+      const largeMetadata: ProcessingMetadata = {
+        lastProcessedTimestamp: Date.now(),
+        changeSetChecksum: 'large-changeset-checksum',
+        manualTakeoffChecksum: 'large-manual-checksum',
+        modelChecksums: Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`model${i}`, `checksum${i}`])),
+        psetDefinitionChecksums: Object.fromEntries(
+          Array.from({ length: 100 }, (_, i) => [`model${i}`, `pset-checksum${i}`])
+        ),
+      };
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, largeMetadata);
+
+      expect(result).toBe(true);
+      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalled();
+    });
+
+    it('should overwrite existing metadata file', async () => {
+      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+
+      await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      const updatedMetadata: ProcessingMetadata = {
+        ...mockMetadata,
+        lastProcessedTimestamp: Date.now() + 1000,
+        changeSetChecksum: 'updated-changeset-checksum',
+      };
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, updatedMetadata);
+
+      expect(result).toBe(true);
+      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledTimes(2);
+    });
+
+    it('should handle error when writeJsonToFile throws an exception', async () => {
+      jest.spyOn(service as any, 'writeJsonToFile').mockImplementationOnce(() => {
+        throw new Error('Write exception');
+      });
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to save processing metadata for estimate ${mockEstimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('loadProcessingMetadata', () => {
+  const mockEstimateId = 'test-estimate-id';
+  const mockMetadata: ProcessingMetadata = {
+    lastProcessedTimestamp: Date.now(),
+    changeSetChecksum: 'changeset-checksum-123',
+    manualTakeoffChecksum: 'manual-checksum-456',
+    modelChecksums: {
+      'model1': 'checksum1',
+      'model2': 'checksum2'
+    },
+    psetDefinitionChecksums: {
+      'model1': 'pset-checksum1',
+      'model2': 'pset-checksum2'
+    }
+  };
+
+  const mockEstimateSubDirHandle = {
+    getFileHandle: jest.fn(),
+    entries: jest.fn(),
+    removeEntry: jest.fn(),
+  } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+  beforeEach(() => {
+    estimatesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockEstimateSubDirHandle);
+    mockEstimateSubDirHandle.getFileHandle.mockResolvedValue(fileHandle);
+  });
+
+  it('should load processing metadata successfully', async () => {
+    const readJsonSpy = jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(mockMetadata);
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toEqual(mockMetadata);
+    expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId);
+    expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('metadata.json');
+    expect(readJsonSpy).toHaveBeenCalledWith(
+      fileHandle,
+      `processing metadata for estimate ${mockEstimateId}`,
+      null
+    );
+  });
+
+  it('should return null when metadata file does not exist (NotFoundError)', async () => {
+    const notFoundError = new DOMException('File not found', 'NotFoundError');
+    mockEstimateSubDirHandle.getFileHandle.mockRejectedValueOnce(notFoundError);
+    const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toBeNull();
+    expect(consoleDebugSpy).toHaveBeenCalledWith(
+      `No processing metadata found for estimate ${mockEstimateId} - first time processing`
+    );
+    consoleDebugSpy.mockRestore();
+  });
+
+  it('should return null when estimate directory does not exist (NotFoundError)', async () => {
+    const notFoundError = new DOMException('Directory not found', 'NotFoundError');
+    estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(notFoundError);
+    const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toBeNull();
+    expect(consoleDebugSpy).toHaveBeenCalledWith(
+      `No processing metadata found for estimate ${mockEstimateId} - first time processing`
+    );
+    consoleDebugSpy.mockRestore();
+  });
+
+  it('should return null and log warning for non-NotFoundError exceptions', async () => {
+    const genericError = new Error('Disk read error');
+    mockEstimateSubDirHandle.getFileHandle.mockRejectedValueOnce(genericError);
+    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toBeNull();
+    expect(consoleWarnSpy).toHaveBeenCalledWith(
+      `Failed to load processing metadata for estimate ${mockEstimateId}:`,
+      genericError
+    );
+    consoleWarnSpy.mockRestore();
+  });
+
+  it('should handle compressed metadata files', async () => {
+    const compressedMetadata = { ...mockMetadata };
+    jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(compressedMetadata);
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toEqual(compressedMetadata);
+    expect(result?.lastProcessedTimestamp).toBe(mockMetadata.lastProcessedTimestamp);
+  });
+
+  it('should handle metadata with empty checksum objects', async () => {
+    const emptyMetadata: ProcessingMetadata = {
+      lastProcessedTimestamp: Date.now(),
+      changeSetChecksum: '',
+      manualTakeoffChecksum: '',
+      modelChecksums: {},
+      psetDefinitionChecksums: {}
+    };
+    jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(emptyMetadata);
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toEqual(emptyMetadata);
+    expect(result?.modelChecksums).toEqual({});
+    expect(result?.psetDefinitionChecksums).toEqual({});
+  });
+
+  it('should handle metadata with large checksum objects', async () => {
+    const largeMetadata: ProcessingMetadata = {
+      lastProcessedTimestamp: Date.now(),
+      changeSetChecksum: 'large-changeset-checksum',
+      manualTakeoffChecksum: 'large-manual-checksum',
+      modelChecksums: Object.fromEntries(
+        Array.from({ length: 100 }, (_, i) => [`model${i}`, `checksum${i}`])
+      ),
+      psetDefinitionChecksums: Object.fromEntries(
+        Array.from({ length: 100 }, (_, i) => [`model${i}`, `pset-checksum${i}`])
+      )
+    };
+    jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(largeMetadata);
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toEqual(largeMetadata);
+    expect(Object.keys(result?.modelChecksums || {})).toHaveLength(100);
+    expect(Object.keys(result?.psetDefinitionChecksums || {})).toHaveLength(100);
+  });
+
+  it('should return null when readJsonFromFile returns null', async () => {
+    jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue(null);
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toBeNull();
+  });
+
+  it('should handle corrupted metadata gracefully', async () => {
+    const readError = new Error('JSON parse error');
+    jest.spyOn(service as any, 'readJsonFromFile').mockRejectedValueOnce(readError);
+    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toBeNull();
+    expect(consoleWarnSpy).toHaveBeenCalledWith(
+      `Failed to load processing metadata for estimate ${mockEstimateId}:`,
+      readError
+    );
+    consoleWarnSpy.mockRestore();
+  });
+
+  it('should differentiate between NotFoundError and other DOMExceptions', async () => {
+    const securityError = new DOMException('Access denied', 'SecurityError');
+    mockEstimateSubDirHandle.getFileHandle.mockRejectedValueOnce(securityError);
+    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const result = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result).toBeNull();
+    expect(consoleWarnSpy).toHaveBeenCalledWith(
+      `Failed to load processing metadata for estimate ${mockEstimateId}:`,
+      securityError
+    );
+    consoleWarnSpy.mockRestore();
+  });
+
+  it('should handle multiple consecutive calls correctly', async () => {
+    const firstMetadata = { ...mockMetadata, lastProcessedTimestamp: 1000 };
+    const secondMetadata = { ...mockMetadata, lastProcessedTimestamp: 2000 };
+
+    jest.spyOn(service as any, 'readJsonFromFile')
+      .mockResolvedValueOnce(firstMetadata)
+      .mockResolvedValueOnce(secondMetadata);
+
+    const result1 = await service.loadProcessingMetadata(mockEstimateId);
+    const result2 = await service.loadProcessingMetadata(mockEstimateId);
+
+    expect(result1?.lastProcessedTimestamp).toBe(1000);
+    expect(result2?.lastProcessedTimestamp).toBe(2000);
+    expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledTimes(2);
+  });
+});
+
 });

@@ -25,11 +25,4 @@ export interface ProcessingMetadata {
    * Changes when a model's Selected Item Types or Grouping Definitions are modified
    */
   modelChecksums: Record<string, string>;
-
-  /**
-   * Checksums for each model's PSet definitions
-   * Key: connectFileId, Value: checksum of PSet definitions
-   * Changes when property definitions are added/modified
-   */
-  psetDefinitionChecksums: Record<string, string>;
 }

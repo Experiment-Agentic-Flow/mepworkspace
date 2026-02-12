@@ -174,8 +174,13 @@ export class OPFSService {
       try {
         estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
       } catch (err) {
-        console.debug(`No existing estimate directory to clean up for ${estimateId}`);
-        return true; // Nothing to clean = success
+        // If directory doesn't exist, nothing to clean up - that's success
+        if (err instanceof DOMException && err.name === 'NotFoundError') {
+          console.debug(`No existing estimate directory to clean up for ${estimateId}`);
+          return true; // Nothing to clean = success
+        }
+        // For other errors (permission denied, disk failure, etc.), cleanup failed
+        throw err; // Re-throw to be caught by outer catch block
       }
 
       // Remove items.json if it exists

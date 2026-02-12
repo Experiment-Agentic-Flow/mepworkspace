@@ -550,12 +550,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     return from(this.opfsService.connectFileExists(connectFileId)).pipe(
       switchMap((exists) => {
         if (exists) {
-          console.log(`Model ${connectFileId} already exists, skipping download`);
           return of(true);
         }
         
         // Download only if file doesn't exist
-        console.log(`Downloading new model ${connectFileId}`);
         return from(this.downloadAndSaveConnectFile(connectFileId, fileDownloadUrl));
       })
     );
@@ -581,8 +579,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       const modelData = await response.json();
 
       // Save the model data directly to OPFS
-      await this.opfsService.saveConnectFileData(connectFileId, modelData);
-      return true;
+      return await this.opfsService.saveConnectFileData(connectFileId, modelData);
     } catch (error) {
       console.error(`Failed to download or save model ${connectFileId}:`, error);
       return false;
@@ -617,19 +614,15 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
     const connectFileIds = hasModels ? jobModelsList.map((model) => model.connectFileId) : [];
 
-    console.log(`Starting data processing for estimate ${this.estimateId} with ${jobModelsList.length} models`);
-
     // STEP 1: Load existing metadata to check if we can skip processing
     return from(this.opfsService.loadProcessingMetadata(this.estimateId)).pipe(
       switchMap((existingMetadata) => {
-        console.log('Existing metadata:', existingMetadata ? 'Found' : 'Not found');
 
         // STEP 2: Fetch fresh data from server (always required to detect changes)
         return forkJoin({
           psetDefinitions: hasModels
             ? this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
                 catchError((error) => {
-                  console.error('Error loading PSet definitions:', error);
                   return of([]);
                 })
               )
@@ -637,14 +630,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
           changeSetDetails: hasModels
             ? this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(
                 catchError((error) => {
-                  console.error('Error loading change sets:', error);
                   return of([]);
                 })
               )
             : of([]),
           manualTakeoffData: this.quantityTakeoffService.getManualTakeoffEntries(this.estimateId).pipe(
             catchError((error) => {
-              console.error('Error loading manual takeoff data:', error);
               return of([]);
             })
           ),
@@ -662,56 +653,48 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
                 if (!needsReprocessing) {
                   // FAST PATH: Data unchanged - skip processing
-                  console.log('Data unchanged - skipping processing (using cached results)');
                   return of(true);
                 }
-
-                // SLOW PATH: Data changed - full reprocessing required
-                console.log('Data changed - reprocessing required');
-                if (existingMetadata) {
-                  this.logChanges(existingMetadata, currentChecksums);
-                }
-
+                
                 // STEP 5: Clean up old processed data before saving new data
                 return from(this.opfsService.cleanupEstimateDirectory(this.estimateId)).pipe(
                   switchMap((cleanupSuccess) => {
                     if (!cleanupSuccess) {
-                      console.warn('Cleanup failed, but continuing with processing...');
+                      return of(false);
                     }
 
                     // STEP 6: Save data to OPFS and process
                     return this.saveDataToOPFS(freshData).pipe(
                       switchMap((dataSaved) => {
                         if (!dataSaved) {
-                          console.error('Cannot process data: prerequisite data save failed');
                           return of(false);
                         }
 
                         // Process with worker
                         return this.processDataWithWorker(connectFileIds, jobModelsList, isMetricJob).pipe(
-                          switchMap((success) => {
-                            if (success) {
+                          switchMap((processingSucceeded) => {
+                            if (processingSucceeded) {
                               // STEP 7: Save new metadata after successful processing
                               const newMetadata: ProcessingMetadata = {
                                 lastProcessedTimestamp: Date.now(),
                                 changeSetChecksum: currentChecksums.changeSetChecksum,
                                 manualTakeoffChecksum: currentChecksums.manualTakeoffChecksum,
                                 modelChecksums: currentChecksums.modelChecksums,
-                                psetDefinitionChecksums: currentChecksums.psetDefinitionChecksums,
                               };
 
                               return from(this.opfsService.saveProcessingMetadata(this.estimateId, newMetadata)).pipe(
                                 map((metadataSaved) => {
-                                  if (metadataSaved) {
-                                    console.log('Processing metadata saved successfully');
-                                  } else {
-                                    console.warn('Failed to save processing metadata (processing succeeded but cache will not work)');
+                                  if (!metadataSaved) {
+                                    console.warn(
+                                      `⚠️ Failed to save processing metadata for estimate ${this.estimateId}. ` +
+                                        `Processing succeeded but cache optimization will not work on next run.`
+                                    );
                                   }
-                                  return success;
+                                  return processingSucceeded;
                                 })
                               );
                             }
-                            return of(success);
+                            return of(processingSucceeded);
                           })
                         );
                       })
@@ -724,7 +707,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         );
       }),
       catchError((error) => {
-        console.error(' Error in processConnectFilesData:', error);
         return of(false);
       })
     );
@@ -746,7 +728,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     changeSetChecksum: string;
     manualTakeoffChecksum: string;
     modelChecksums: Record<string, string>;
-    psetDefinitionChecksums: Record<string, string>;
   }> {
     // Generate checksums in parallel for better performance
     const [changeSetChecksum, manualTakeoffChecksum] = await Promise.all([
@@ -767,19 +748,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     }
     const modelChecksums = await generateModelChecksums(modelConfigMap);
 
-    // Checksums for PSet definitions per connect file
-    const psetDefinitionMap: Record<string, unknown> = {};
-    for (const connectFileId of connectFileIds) {
-      const psetForFile = freshData.psetDefinitions.find((def) => def.connectFileId === connectFileId);
-      psetDefinitionMap[connectFileId] = psetForFile?.pSetDefinitions || [];
-    }
-    const psetDefinitionChecksums = await generateModelChecksums(psetDefinitionMap);
-
     return {
       changeSetChecksum,
       manualTakeoffChecksum,
       modelChecksums,
-      psetDefinitionChecksums,
     };
   }
 
@@ -792,76 +764,30 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       changeSetChecksum: string;
       manualTakeoffChecksum: string;
       modelChecksums: Record<string, string>;
-      psetDefinitionChecksums: Record<string, string>;
     }
   ): boolean {
     // No metadata = first time processing
     if (!existingMetadata) {
-      console.log('Reason: First time processing (no metadata found)');
       return true;
     }
 
     // Changeset modified
     if (existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum) {
-      console.log('Reason: Changesets modified');
       return true;
     }
 
     // Manual entries modified
     if (existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum) {
-      console.log('Reason: Manual takeoff entries modified');
       return true;
     }
 
     // Model configurations changed
     if (!areChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)) {
-      console.log('Reason: Model configurations changed');
-      return true;
-    }
-
-    // PSet definitions changed
-    if (!areChecksumsEqual(existingMetadata.psetDefinitionChecksums || {}, currentChecksums.psetDefinitionChecksums)) {
-      console.log('Reason: PSet definitions changed');
       return true;
     }
 
     // All checksums match - no reprocessing needed!
     return false;
-  }
-
-  /**
-   * Log what specifically changed for debugging
-   */
-  private logChanges(
-    existingMetadata: ProcessingMetadata,
-    currentChecksums: {
-      changeSetChecksum: string;
-      manualTakeoffChecksum: string;
-      modelChecksums: Record<string, string>;
-      psetDefinitionChecksums: Record<string, string>;
-    }
-  ): void {
-    const changes: string[] = [];
-
-    if (existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum) {
-      changes.push('  • Changesets');
-    }
-
-    if (existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum) {
-      changes.push('  • Manual entries');
-    }
-
-    if (!areChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)) {
-      changes.push('  • Model configurations');
-    }
-
-    if (!areChecksumsEqual(existingMetadata.psetDefinitionChecksums || {}, currentChecksums.psetDefinitionChecksums)) {
-      changes.push('  • PSet definitions');
-    }
-
-    if (changes.length > 0) {
-      console.log('🔍 Detected changes in:\n' + changes.join('\n'));
-    }
   }
 
   /**
@@ -885,7 +811,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
           ]);
           return true;
         } catch (error) {
-          console.error('Failed to save prerequisite data to OPFS:', error);
           return false;
         }
       })()
@@ -919,11 +844,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     ).pipe(
       map((response) => {
         const success = !!response?.success;
-
-        if (!success) {
-          console.error('Worker processing failed:', response?.errorMessage || 'Unknown error');
-        }
-
         return success;
       }),
       catchError((error) => {
