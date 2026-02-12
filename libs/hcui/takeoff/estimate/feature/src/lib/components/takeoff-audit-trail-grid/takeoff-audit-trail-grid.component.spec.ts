@@ -1,4 +1,4 @@
-import { Directive, Input, signal, WritableSignal, provideZoneChangeDetection } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -540,6 +540,34 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       // Assert
       expect(component.refreshGridWithoutDataReload).toHaveBeenCalled();
+    });
+
+    it(`should refresh grid when  isAnnotationGroupDeleted$ observable emits true`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+
+      jest.spyOn(annotationsApi, 'isAnnotationGroupDeleted$', 'get').mockReturnValue(of(true));
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jest.fn();
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
+
+    it(`should not refresh grid when  isAnnotationGroupDeleted$ observable emits false`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+
+      jest.spyOn(annotationsApi, 'isAnnotationGroupDeleted$', 'get').mockReturnValue(of(false));
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jest.fn();
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).not.toHaveBeenCalled();
     });
 
     it('should not refresh grid when annotations were not deleted successfully', () => {
