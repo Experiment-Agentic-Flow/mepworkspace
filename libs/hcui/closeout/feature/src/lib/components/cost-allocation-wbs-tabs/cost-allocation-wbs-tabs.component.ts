@@ -143,7 +143,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
       this.currencySymbol,
       () => this.calculateToBeDistributed()
     );
-    this.gridOptions.stateStoring.storageKey = `cost-allocation-wbs-grid-user-state-${this.authenticateApi.userId()}`;
   }
 
   private calculateToBeDistributed(): number {

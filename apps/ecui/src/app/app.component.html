@@ -137,7 +137,7 @@
     </div>
       <!-- general.css controls overflow -->
       <!-- Snackbar requires relative position -->
-      <div *ngIf="!isSignOut" id="content" class="col">
+      <div id="content" class="col">
         <twineworkspace-banner></twineworkspace-banner>
         <router-outlet></router-outlet>
         <snackbar></snackbar>
@@ -150,8 +150,7 @@
   [loading]="
     !isCustomersPage && (
       (importInProgress$ | async) ||
-      (!isSignOut &&
-      ((customerLoaded$ | async) === false) &&
+      (((customerLoaded$ | async) === false) &&
       ((authSessionAcquired$ | async) === false))
     )
   "

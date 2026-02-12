@@ -1,5 +1,4 @@
 import { inject, Injectable } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { getBrowserCultureLang } from "@jsverse/transloco";
 import { accessModeExternal, ElectricalDomainAuthService } from "../auth.services";
 import { environment } from 'apps/electricaldomain/src/environments/environment';
@@ -81,8 +80,6 @@ export class GainsightHelperService {
         userFields.isElectricalUser = true;
         userFields.isMechanicalUser = false;
         userFields.BrowserLanguage = getBrowserCultureLang();
-        userFields.clientAppVersion = this.clientAppInfo?.AppVersion || "unknown";
-        userFields.clientAppName = this.clientAppInfo?.AppName || "unknown";
         let accountDetails = new GainsightAccount();
         const nameParts = [userDetails.given_name, userDetails.family_name].filter(
             part => !!part
