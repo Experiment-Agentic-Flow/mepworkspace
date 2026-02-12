@@ -99,23 +99,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  updateAnnotationGroups$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.updateAnnotationGroups),
-      concatMap((action) => {
-        return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
-          map((_) => {
-            this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.updateAnnotationGroupsSuccess(action.payload);
-          }),
-          catchError((_) => {
-            return of(AnnotationActions.annotationsError());
-          })
-        );
-      })
-    )
-  );
-
   updateLinkedViewAnnotation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.updateLinkedViewAnnotation),

@@ -145,28 +145,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('updateAnnotationsGroups', () => {
-    it('should dispatch an action to update annotation groups with correct structure', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      const annotationGroupSaveObjects = [
-        {
-          annotationGroup: { id: '12345' } as any,
-          crudOperation: CrudOperation.save,
-          actionType: ActionType.updateWorkspaceScale,
-        },
-      ];
-
-      subject.updateAnnotationsGroups(annotationGroupSaveObjects);
-
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(
-        annotationsActions.updateAnnotationGroups(annotationGroupSaveObjects)
-      );
-    });
-  });
-
   describe('loadAnnotationsForDrawing', () => {
     it('should dispatch an action to load the annotations for a drawing', () => {
       const storeStub = TestBed.inject(Store);
