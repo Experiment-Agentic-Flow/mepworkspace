@@ -1,0 +1,16 @@
+{
+  "name": "hcui-bid-breakdown-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hcui/bid-breakdown/model/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:hcui", "type:model"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/bid-breakdown/model/**/*.ts", "libs/hcui/bid-breakdown/model/**/*.html"]
+      }
+    }
+  }
+}

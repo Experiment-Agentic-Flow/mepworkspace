@@ -1,0 +1,30 @@
+{
+  "name": "hcui-bid-breakdown-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/bid-breakdown/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:hcui", "type:data-access"],
+  "generators": {},
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/bid-breakdown/data-access/**/*.ts",
+          "libs/hcui/bid-breakdown/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/hcui/bid-breakdown/data-access/jest.config.ts",
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles", "trimbleThemes"]
+        }
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-bid-breakdown-data-access"]
+    }
+  }
+}
