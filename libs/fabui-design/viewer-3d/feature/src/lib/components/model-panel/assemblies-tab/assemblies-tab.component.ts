@@ -53,8 +53,19 @@ import { AssemblyListComponent } from './components/assembly-list/assembly-list.
           </modus-wc-button>
         </div>
 
+        <!-- Validation error alert -->
+        @if (creationError()) {
+          <div class="inline-alert">
+            <modus-wc-alert
+              variant="error"
+              [alertTitle]="creationError()!"
+              icon="warning">
+            </modus-wc-alert>
+          </div>
+        }
+
         <!-- Inline instruction alert -->
-        @if (selectedElementIds().length === 0) {
+        @if (selectedElementIds().length === 0 && !creationError()) {
           <div class="inline-alert">
             <modus-wc-alert
               variant="info"
@@ -153,6 +164,8 @@ export class AssembliesTabComponent implements OnInit {
   readonly batchModeEnabled = signal(false);
   /** Tracks the assembly being edited (null = create mode) */
   readonly editingAssembly = signal<IFabItem | null>(null);
+  /** Validation/creation error message to display to the user */
+  readonly creationError = signal<string | null>(null);
   
   // Track if UI state has been initialized from inputs
   private uiStateInitialized = false;
@@ -184,6 +197,9 @@ export class AssembliesTabComponent implements OnInit {
     this.assemblyFacade.createAssemblySuccess$
       .pipe(takeUntilDestroyed())
       .subscribe(({ result }) => {
+        // Clear any previous error on success
+        this.creationError.set(null);
+
         if (result.success && result.assembly) {
           // Hide the newly created assembly's elements so they can't be re-selected
           if (result.assembly.itemIds?.length) {
@@ -196,6 +212,13 @@ export class AssembliesTabComponent implements OnInit {
 
           // Stay in creation mode — inline alert will reappear since selection is cleared
         }
+      });
+
+    // Subscribe to creation failure — show error to user
+    this.assemblyFacade.createAssemblyFailure$
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ error }) => {
+        this.creationError.set(error);
       });
   }
   
@@ -235,6 +258,7 @@ export class AssembliesTabComponent implements OnInit {
 
   onClearSelection(): void {
     this.assemblyFacade.clearSelectedElements();
+    this.creationError.set(null); // Clear error when selection changes
     // Stay in creation mode — user can re-select different parts
   }
 
@@ -274,6 +298,7 @@ export class AssembliesTabComponent implements OnInit {
 
   onCancelCreate(): void {
     this.editingAssembly.set(null);
+    this.creationError.set(null); // Clear error when leaving creation mode
     this.setShowCreateForm(false);
     this.cancelRequested.emit();
 

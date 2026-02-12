@@ -259,6 +259,29 @@ export class AssemblyCreationService {
       );
     }
 
+    // Check cross-work-package constraint:
+    // Assembly creation must be restricted to components within a single Work Package boundary
+    const workPackageIds = this.findWorkPackagesForElements(
+      request.elementIds,
+      existingAssemblies
+    );
+    if (workPackageIds.size > 1) {
+      errors.push(
+        'Selected elements belong to different Work Packages. Assembly creation must be restricted to a single Work Package boundary.'
+      );
+    }
+
+    // If the form specifies a work package, check it doesn't conflict with
+    // the work package that selected elements already belong to
+    if (request.workPackageId && workPackageIds.size === 1) {
+      const existingWpId = [...workPackageIds][0];
+      if (existingWpId !== request.workPackageId) {
+        errors.push(
+          'The selected Work Package conflicts with the Work Package that some selected elements already belong to.'
+        );
+      }
+    }
+
     // Check domain consistency
     const domains = new Set(elements.map((e) => e.domain));
     if (domains.size > 1) {
@@ -306,6 +329,31 @@ export class AssemblyCreationService {
     return result;
   }
 
+  /**
+   * Find distinct work package IDs for the given elements by checking
+   * which assemblies they belong to and collecting the non-null workPackageIds.
+   * Returns only distinct, non-null work package IDs.
+   */
+  private findWorkPackagesForElements(
+    elementIds: string[],
+    existingAssemblies: IFabItem[]
+  ): Set<string> {
+    const wpIds = new Set<string>();
+    const elementIdSet = new Set(elementIds);
+
+    for (const assembly of existingAssemblies) {
+      if (!assembly.workPackageId || !assembly.itemIds) continue;
+
+      // Check if any of the selected elements belong to this assembly
+      const hasOverlap = assembly.itemIds.some((id) => elementIdSet.has(id));
+      if (hasOverlap) {
+        wpIds.add(assembly.workPackageId);
+      }
+    }
+
+    return wpIds;
+  }
+
   // ============================================
   // NAMING
   // ============================================
@@ -351,11 +399,11 @@ export class AssemblyCreationService {
   private getDomainPrefix(domain: DomainType): string {
     switch (domain) {
       case DomainType.Pipe:
-        return 'PIPE';
+        return 'HW';
       case DomainType.Duct:
-        return 'DUCT';
+        return 'SA';
       case DomainType.Electrical:
-        return 'ELEC';
+        return 'PW';
       default:
         return 'ASSEMBLY';
     }

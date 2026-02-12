@@ -37,7 +37,7 @@ export interface AssemblyFormData {
                 type="text"
                 class="name-input"
                 [value]="prefix()"
-                placeholder="e.g. CW"
+                placeholder="e.g. L7A2HW"
                 autocomplete="off"
                 [disabled]="!canCreate()"
                 (input)="onPrefixChange($event)"

@@ -40,6 +40,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Feature flag for 3D viewer
   show3DViewer!: Signal<boolean>;
   @ViewChild('viewer', { read: ElementRef }) viewerElement?: ElementRef;
+  @ViewChild('viewerMainArea', { read: ElementRef }) viewerMainAreaRef?: ElementRef<HTMLElement>;
   @ViewChild(ModelPanelComponent) modelPanel?: ModelPanelComponent;
   @ViewChild(FabViewerIframeComponent) fabViewerIframe?: FabViewerIframeComponent;
   
@@ -118,6 +119,23 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       margin += this.modelPanelWidth();
     }
     return margin;
+  });
+
+  // Actual pixel width of the viewer-main-area container, kept up-to-date
+  // by a ResizeObserver. This is the single source of truth for whether the
+  // color-by overlay fits next to the floating toolbar.
+  private viewerAreaWidth = signal<number>(window.innerWidth);
+  private viewerAreaResizeObserver?: ResizeObserver;
+
+  // Whether the color-by overlay should use compact/mobile positioning.
+  // The viewer's floating toolbar is ~550px wide and the overlay button is
+  // ~130px wide. We need at least ~700px of actual viewer container width
+  // for them to sit side-by-side. A ResizeObserver tracks the real
+  // container width, so this reacts instantly to panel open/close, panel
+  // resize (drag), and window resize — no formula needed.
+  isOverlayCompact = computed(() => {
+    if (this.isMobileViewport()) return true;
+    return this.viewerAreaWidth() < 750;
   });
   
   // Track current theme for passing to tc-fab-viewer-3d
@@ -328,8 +346,30 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Disconnect iframe color bridge
     this.viewerIntegration.setIframeBridge(null);
+
+    // Clean up viewer area resize observer
+    this.viewerAreaResizeObserver?.disconnect();
   }
   
+  /**
+   * Observe the viewer-main-area element and update `viewerAreaWidth` whenever
+   * it resizes.  This fires for panel open/close, panel drag-resize, and
+   * window resize — all in real-time with no formula or threshold guessing.
+   */
+  private initViewerAreaResizeObserver(): void {
+    const el = this.viewerMainAreaRef?.nativeElement;
+    if (!el) return;
+
+    this.viewerAreaWidth.set(el.clientWidth);
+
+    this.viewerAreaResizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        this.viewerAreaWidth.set(entry.contentRect.width);
+      }
+    });
+    this.viewerAreaResizeObserver.observe(el);
+  }
+
   private initMobileDetection(): void {
     // Check initial state
     this.isMobileViewport.set(window.innerWidth <= MOBILE_BREAKPOINT);
@@ -358,7 +398,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     requestAnimationFrame(() => {
       this.viewerAnimationsEnabled.set(true);
     });
-    
+
+    // Observe the viewer-main-area so isOverlayCompact reacts to real width
+    this.initViewerAreaResizeObserver();
+
     // Set initial background color based on current theme
     this.updateBackgroundColorFromTheme();
     
