@@ -98,7 +98,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     this.tabs.set(this.tabs().map(tab => ({ ...tab, active: tab.id === tabId })));
     this.activeTabId.set(tabId);
     this.loadBreakdownItems();
-    this.refreshGrid();
   }
 
   ngOnInit(): void {
@@ -139,25 +138,26 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   }
 
   private initializeDataSource(): void {
-    this.estimatesFacade.selectedEstimate$.pipe(take(1)).subscribe(selectedEstimate => {
-      if (!selectedEstimate?.id) {
-        return;
-      }
+    this.estimatesFacade.selectedEstimate$
+      .pipe(
+        filter(estimate => !!estimate?.id),
+        take(1)
+      )
+      .subscribe(selectedEstimate => {
+        const dataSource = this.estimateLineItemService.getDataSourceConfiguration(
+          null as any,
+          {
+            filterOptions: {
+              estimateId: selectedEstimate.id
+            },
+            distinctBy: undefined
+          }
+        );
 
-      const dataSource = this.estimateLineItemService.getDataSourceConfiguration(
-        null as any,
-        {
-          filterOptions: {
-            estimateId: selectedEstimate.id
-          },
-          distinctBy: undefined
-        }
-      );
-
-      dataSource.load().then(() => {
-        this.loadBreakdownItems();
+        dataSource.load().then(() => {
+          this.loadBreakdownItems();
+        });
       });
-    });
   }
 
   private initializeGridOptions(): void {
@@ -220,15 +220,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     this.tabs.set(this.tabs().map(tab => ({ ...tab, active: tab.id === event.detail })));
     this.activeTabId.set(event.detail);
     this.loadBreakdownItems();
-    this.refreshGrid();
-  }
-
-  private refreshGrid(): void {
-    setTimeout(() => {
-      if (this.mepGrid?.dxGrid?.instance) {
-        this.mepGrid.dxGrid.instance.repaint();
-      }
-    }, 0);
   }
 
   private loadBreakdownItems(): void {
@@ -248,7 +239,8 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     }
 
     const allNodes = this.wbsApi.wbsNodesList();
-    const auditTrailItems = this.estimateLineItemService.auditTrailDataSource?.items() || [];
+
+    const auditTrailItems = this.estimateLineItemService.auditTrailDataSource?.items?.() || [];
 
     const items: BreakdownItem[] = allNodes
       .filter(node => node.treeId === activeTree.id)
