@@ -15,7 +15,8 @@
         (colorByModeChanged)="onColorByModeChanged($event)" />
       
       <!-- Main viewer area (resizes with panels) -->
-      <div class="viewer-main-area" 
+      <div class="viewer-main-area"
+           #viewerMainArea
            [class.animations-enabled]="viewerAnimationsEnabled()"
            [style.margin-right.px]="viewerRightMargin()">
         @if (useIframeMode()) {
@@ -47,6 +48,7 @@
         @if (hasLoadedModel() && !isModelLoading()) {
           <fabui-color-by-overlay
             [colorByMode]="modelPanel.colorByMode()"
+            [isMobile]="isOverlayCompact()"
             (colorByModeChanged)="onColorByModeChanged($event)" />
         }
         

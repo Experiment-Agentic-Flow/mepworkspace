@@ -1,19 +1,22 @@
 // ============================================
 // Color-By Overlay — floating button + dropdown/drop-up
-// Desktop (>1024px): top-right with dropdown menu
-// Compact (<=1024px): bottom-left with drop-up menu, larger button
+// Desktop: top-left with dropdown menu
+// Compact: bottom-left with drop-up menu, larger button
+//
+// Positioning is entirely driven by the `[class.mobile]` host binding
+// on the component, which is set by the parent's `isOverlayCompact`
+// computed signal. This signal considers panel open/close state and
+// effective viewer width, so pure CSS media queries would be wrong
+// (they can't know about the panel).
 // ============================================
-
-// Breakpoint matching Viewer3dComponent.COMPACT_BREAKPOINT
-$compact-breakpoint: 1024px;
 
 :host {
   display: block;
   position: absolute;
   top: 16px;
-  right: 16px;
+  left: 16px;
   bottom: auto;
-  left: auto;
+  right: auto;
   z-index: 100; // Same layer as the custom toolbar
 }
 
@@ -25,32 +28,14 @@ $compact-breakpoint: 1024px;
   left: 16px;
 }
 
-// CSS media query fallback — ensures positioning even if JS hasn't fired yet
-@media (max-width: $compact-breakpoint) {
-  :host {
-    top: auto;
-    right: auto;
-    bottom: 16px;
-    left: 16px;
-  }
-}
-
 .color-by-overlay {
   position: relative;
   display: inline-flex;
   flex-direction: column;
-  align-items: flex-end; // Align to right on desktop
+  align-items: flex-start; // Align to left
 }
 
-:host(.mobile) .color-by-overlay {
-  align-items: flex-start; // Align to left on compact
-}
-
-@media (max-width: $compact-breakpoint) {
-  .color-by-overlay {
-    align-items: flex-start;
-  }
-}
+// Both desktop and compact align left — no override needed for .mobile
 
 // ── Trigger button tweaks ─────────────────────────────────────────
 
@@ -83,27 +68,15 @@ modus-wc-button {
   }
 }
 
-@media (max-width: $compact-breakpoint) {
-  .btn-icon {
-    font-size: 16px;
-    margin-right: 4px;
-  }
-
-  .caret-icon {
-    font-size: 14px;
-    margin-left: 4px;
-  }
-}
-
 // ── Dropdown / Drop-up menu ───────────────────────────────────────
 
-// Desktop: dropdown opens below, aligned to the right
+// Desktop: dropdown opens below, aligned to the left
 .dropup-menu {
   position: absolute;
   top: calc(100% + 6px);
   bottom: auto;
-  left: auto;
-  right: 0;
+  right: auto;
+  left: 0;
   min-width: 140px;
   padding: 4px 0;
   background-color: var(--modus-wc-color-base-100, #fff);
@@ -125,18 +98,6 @@ modus-wc-button {
   left: 0;
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
   animation: dropup-enter 0.12s ease-out;
-}
-
-// CSS media query fallback for menu direction
-@media (max-width: $compact-breakpoint) {
-  .dropup-menu {
-    top: auto;
-    bottom: calc(100% + 6px);
-    right: auto;
-    left: 0;
-    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
-    animation: dropup-enter 0.12s ease-out;
-  }
 }
 
 @keyframes dropdown-enter {
@@ -230,15 +191,6 @@ modus-wc-button {
       &:hover {
         background-color: var(--modus-wc-color-primary-dark-hover, #1f5a85);
       }
-    }
-  }
-}
-
-// Dark mode + compact media query fallback
-@media (max-width: $compact-breakpoint) {
-  :host-context([data-theme='modus-modern-dark']) {
-    .dropup-menu {
-      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.35);
     }
   }
 }

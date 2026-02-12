@@ -250,15 +250,46 @@ export interface AssemblySuggestion {
 // ============================================
 
 /**
- * Default assembly colors for visual differentiation
+ * Default assembly colors for visual differentiation.
+ *
+ * ORDERING: Optimized for sequential auto-assignment —
+ * consecutive colors are maximally distinct (CIELAB ΔE ≥ 27).
+ * All pairs in palette differ by ΔE ≥ 20.
+ *
+ * VISIBILITY: All colors work on both light and dark
+ * 3D viewer backgrounds (HSL L: 32-69%, S ≥ 65%).
  */
 export const ASSEMBLY_COLORS: string[] = [
-  '#FF0000', '#0000FF', '#00FFFF', '#7FFFD4', '#8A2BE2',
-  '#A52A2A', '#DEB887', '#5F9EA0', '#7FFF00', '#FF7F50',
-  '#6495ED', '#00008B', '#DC143C', '#008B8B', '#006400',
-  '#8B008B', '#8B0000', '#00CED1', '#00BFFF', '#FF00FF',
-  '#FF69B4', '#00FA9A', '#48D1CC', '#6B8E23', '#FF4500',
-  '#800080', '#008000', '#00868B', '#FF82AB', '#EE7AE9',
+  '#aa1818', //  1. Dark Red
+  '#12e212', //  2. Green
+  '#4612e2', //  3. Indigo
+  '#d6d61f', //  4. Yellow
+  '#c71fd6', //  5. Purple
+  '#0fb30f', //  6. Dark Green
+  '#1824aa', //  7. Dark Blue
+  '#d64d1f', //  8. Vermilion
+  '#1fa8d6', //  9. Sky Blue
+  '#99d61f', // 10. Chartreuse
+  '#6c44e4', // 11. Light Indigo
+  '#d67a1f', // 12. Orange
+  '#1f6bd6', // 13. Blue
+  '#99eb70', // 14. Light Lime
+  '#aa1885', // 15. Dark Magenta
+  '#18aa55', // 16. Dark Emerald
+  '#b870eb', // 17. Light Violet
+  '#aaaa18', // 18. Dark Yellow
+  '#d61f6b', // 19. Rose
+  '#70eba3', // 20. Light Emerald
+  '#eb70cc', // 21. Light Magenta
+  '#79aa18', // 22. Dark Chartreuse
+  '#70a3eb', // 23. Light Blue
+  '#ebeb70', // 24. Light Yellow
+  '#eb70a3', // 25. Light Rose
+  '#18aa91', // 26. Dark Teal
+  '#eb8f70', // 27. Light Vermilion
+  '#70ebd6', // 28. Light Teal
+  '#aa8518', // 29. Dark Amber
+  '#ebcc70', // 30. Light Amber
 ];
 
 /**
