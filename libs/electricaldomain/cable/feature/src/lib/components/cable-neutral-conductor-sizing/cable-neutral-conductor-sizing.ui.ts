@@ -42,7 +42,7 @@ export class CableNeutralConductorSizingUi {
     this.cableFacade.reducedNeutralMethodUpdated(event.value);
   }
 
-  onUpdateReducedNeutralSize(event: MatSelectChange, setting: CableNeutral | undefined, opts: NeutralSizeConductorOptions | undefined) {
+  onUpdateReducedNeutralSize(event: MatSelectChange<number>, setting: CableNeutral | undefined, opts: NeutralSizeConductorOptions | undefined) {
 
     if (!setting || !opts) {
       return;
