@@ -7,7 +7,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
-import { TypicalsService } from '@hcworkspace/hcui/takeoff/typicals/data-access';
+import { TypicalsService } from '../services/typicals.service';
 import * as TypicalsActions from './typicals.actions';
 import { TypicalsEffects } from './typicals.effects';
 
