@@ -1,18 +1,18 @@
 import { createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import {
-  LaborPayloadModel,
-  EquipmentPayloadModel,
-  GeneralExpensePayloadModel,
+  BreakdownPayloadModel,
   ContractPayloadModel,
+  EquipmentPayloadModel,
   FinalPricingPayloadModel,
-  MaterialPricingModel,
+  GeneralExpensePayloadModel,
+  LaborHoursBreakdown,
+  LaborPayloadModel,
   LaborPricingModel,
+  MaterialPricingModel,
+  QuotesPricingModel,
   RentalEquipmentPricingModel,
   SubContractorsPricingModel,
-  BreakdownPayloadModel,
-  LaborHoursBreakdown,
-  QuotesPricingModel,
 } from '../models';
 import * as CloseoutActions from './closeout.actions';
 

@@ -74,6 +74,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { WbsNodesLazyResolver } from './services/wbs-nodes-lazy-resolver';
+import { BidBreakdownBreadcrumbResolver, BidBreakdownsComponent } from '@hcworkspace/hcui/bid-breakdown/feature';
 
 export const appRoutes: Routes = [
   {
@@ -771,6 +772,36 @@ export const appRoutes: Routes = [
     },
     resolve: { breadcrumbData: QuotationBreadcrumbResolver },
   },
+  {
+    path: 'bid-breakdowns',
+    component: BidBreakdownsComponent,
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithSelectedEstimate,
+      canActivateWithFeatureFlag,
+    ],
+    data: {
+      breadcrumb: {
+        label: (_breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      routeTranslationKey: 'bidBreakdown',
+      breadcrumbScopeName: 'leftNavigation',
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
+      menuType: menuType.estimates,
+      menuItemIds: ['menuBidBreakdown', 'menuCloseout'],
+      featureFlagGuard: {
+        name: 'TruEst_BidBreakdown',
+        redirectTo: '',
+        useDefaultRedirect: false,
+      },
+    },
+    resolve: {
+      breadcrumbData: BidBreakdownBreadcrumbResolver,
+    },
+  }
 ];
 
 @NgModule({

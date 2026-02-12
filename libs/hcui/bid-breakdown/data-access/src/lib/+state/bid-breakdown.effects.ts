@@ -1,0 +1,31 @@
+import { Injectable } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { of } from 'rxjs';
+import * as BidBreakdownActions from './bid-breakdown.actions';
+import { BidBreakdownService } from '../services/bid-breakdown.service';
+
+@Injectable()
+export class BidBreakdownEffects {
+  loadBidBreakdowns$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BidBreakdownActions.loadBidBreakdowns),
+      switchMap(() =>
+        this.bidBreakdownService.getBidBreakdowns().pipe(
+          map((bidBreakdowns) => 
+            BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns })
+          ),
+          catchError((error) => {
+            console.error('Error loading bid breakdowns', error);
+            return of(BidBreakdownActions.bidBreakdownsLoadError({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  constructor(
+    private actions$: Actions,
+    private bidBreakdownService: BidBreakdownService
+  ) {}
+}
