@@ -91,13 +91,15 @@ modus-wc-select.project-select {
   display: block;
 }
 
-// Loading indicator overlays the select input while projects load
+// Loading indicator overlays the select at the same height so there's
+// no double-row visual.  pointer-events: none lets clicks pass through
+// to the dropdown underneath so the user can still pick the demo project.
 .loading-indicator {
   position: absolute;
   left: 1rem;
   right: 1rem;
   bottom: 0.75rem;
-  height: 2rem;
+  height: 2.5rem; // match modus-wc-select md size (40px)
   display: flex;
   align-items: center;
   gap: 0.5rem;

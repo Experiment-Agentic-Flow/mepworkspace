@@ -33,6 +33,52 @@
     // Enable transitions only after initial render
     transition: margin-right 0.3s ease-out;
   }
+  
+  // Hover preview mode cursor style
+  &.hover-preview-mode {
+    cursor: crosshair;
+  }
+}
+
+// Click-to-preview mode indicator
+.hover-preview-indicator {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 2px solid #ffa500;
+  color: #333;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  
+  i.modus-icons {
+    font-size: 18px;
+    color: #ffa500;
+  }
+  
+  .hint {
+    font-size: 11px;
+    font-weight: 400;
+    color: #666;
+    margin-left: 4px;
+  }
+  
+  &.has-preview {
+    border-color: #28a745;
+    
+    i.modus-icons {
+      color: #28a745;
+    }
+  }
 }
 
 // Override SidePanel to use flexbox layout instead of absolute positioning
@@ -536,6 +582,18 @@ fabui-fab-viewer-iframe {
 
     .loading-toast-text {
       color: var(--modus-wc-color-base-content, #e8e8e8);
+    }
+  }
+  
+  // Hover preview indicator dark mode
+  .hover-preview-indicator {
+    background-color: var(--modus-wc-color-base-100, #1e1e1e);
+    border-color: #ffa500; // Keep amber border
+    color: var(--modus-wc-color-base-content, #e8e8e8);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    
+    .hint {
+      color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
     }
   }
 }

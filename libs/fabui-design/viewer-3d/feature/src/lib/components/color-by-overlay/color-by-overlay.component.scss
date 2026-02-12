@@ -1,20 +1,55 @@
 // ============================================
-// Color-By Overlay — floating button + drop-up
+// Color-By Overlay — floating button + dropdown/drop-up
+// Desktop (>1024px): top-right with dropdown menu
+// Compact (<=1024px): bottom-left with drop-up menu, larger button
 // ============================================
+
+// Breakpoint matching Viewer3dComponent.COMPACT_BREAKPOINT
+$compact-breakpoint: 1024px;
 
 :host {
   display: block;
   position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: auto;
+  left: auto;
+  z-index: 100; // Same layer as the custom toolbar
+}
+
+// Compact/mobile: reposition to bottom-left (host class from JS)
+:host(.mobile) {
+  top: auto;
+  right: auto;
   bottom: 16px;
   left: 16px;
-  z-index: 100; // Same layer as the custom toolbar
+}
+
+// CSS media query fallback — ensures positioning even if JS hasn't fired yet
+@media (max-width: $compact-breakpoint) {
+  :host {
+    top: auto;
+    right: auto;
+    bottom: 16px;
+    left: 16px;
+  }
 }
 
 .color-by-overlay {
   position: relative;
   display: inline-flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end; // Align to right on desktop
+}
+
+:host(.mobile) .color-by-overlay {
+  align-items: flex-start; // Align to left on compact
+}
+
+@media (max-width: $compact-breakpoint) {
+  .color-by-overlay {
+    align-items: flex-start;
+  }
 }
 
 // ── Trigger button tweaks ─────────────────────────────────────────
@@ -35,23 +70,84 @@ modus-wc-button {
   line-height: 1;
 }
 
-// ── Drop-up menu ──────────────────────────────────────────────────
+// Compact: slightly larger icons to match larger button
+:host(.mobile) {
+  .btn-icon {
+    font-size: 16px;
+    margin-right: 4px;
+  }
 
+  .caret-icon {
+    font-size: 14px;
+    margin-left: 4px;
+  }
+}
+
+@media (max-width: $compact-breakpoint) {
+  .btn-icon {
+    font-size: 16px;
+    margin-right: 4px;
+  }
+
+  .caret-icon {
+    font-size: 14px;
+    margin-left: 4px;
+  }
+}
+
+// ── Dropdown / Drop-up menu ───────────────────────────────────────
+
+// Desktop: dropdown opens below, aligned to the right
 .dropup-menu {
   position: absolute;
-  bottom: calc(100% + 6px); // Sits above the button with a small gap
-  left: 0;
+  top: calc(100% + 6px);
+  bottom: auto;
+  left: auto;
+  right: 0;
   min-width: 140px;
   padding: 4px 0;
   background-color: var(--modus-wc-color-base-100, #fff);
   border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   border-radius: 4px;
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   pointer-events: auto;
   z-index: 110;
 
   // Subtle entrance
+  animation: dropdown-enter 0.12s ease-out;
+}
+
+// Compact (host class): drop-up opens above, aligned to the left
+:host(.mobile) .dropup-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+  right: auto;
+  left: 0;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
   animation: dropup-enter 0.12s ease-out;
+}
+
+// CSS media query fallback for menu direction
+@media (max-width: $compact-breakpoint) {
+  .dropup-menu {
+    top: auto;
+    bottom: calc(100% + 6px);
+    right: auto;
+    left: 0;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+    animation: dropup-enter 0.12s ease-out;
+  }
+}
+
+@keyframes dropdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes dropup-enter {
@@ -112,6 +208,11 @@ modus-wc-button {
   .dropup-menu {
     background-color: var(--modus-wc-color-base-100, #1e1e1e);
     border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  // Compact dark mode: shadow goes upward
+  &.mobile .dropup-menu {
     box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.35);
   }
 
@@ -129,6 +230,15 @@ modus-wc-button {
       &:hover {
         background-color: var(--modus-wc-color-primary-dark-hover, #1f5a85);
       }
+    }
+  }
+}
+
+// Dark mode + compact media query fallback
+@media (max-width: $compact-breakpoint) {
+  :host-context([data-theme='modus-modern-dark']) {
+    .dropup-menu {
+      box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.35);
     }
   }
 }

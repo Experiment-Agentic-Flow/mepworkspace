@@ -17,6 +17,7 @@ import { ProjectsFacade, ProjectsActions } from '@hcworkspace/shared/platform/pr
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
 import { Store } from '@ngrx/store';
+import { Actions, ofType } from '@ngrx/effects';
 import { HttpClient } from '@angular/common/http';
 import { Inject } from '@angular/core';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
@@ -180,6 +181,8 @@ export class ModelPanelContentComponent {
   bomLoading = signal(false);
   bomError = signal<string | null>(null);
   
+  private actions$ = inject(Actions);
+
   constructor(
     private elementRef: ElementRef,
     private projectsFacade: ProjectsFacade,
@@ -301,8 +304,12 @@ export class ModelPanelContentComponent {
         this.tcProjects.set([DEMO_PROJECT, ...projects]);
         this.loadingProjects.set(false);
         
+        // Don't override a demo project selection with a store-based project.
+        // The demo project is local-only and never stored in NgRx.
+        const currentIsDemoProject = isDemoProject(this.selectedProject()?.id ?? '');
+
         // If the store has a selected project, use it
-        if (storedProject && storedProject.id) {
+        if (storedProject && storedProject.id && !currentIsDemoProject) {
           // Find the full project object from the projects list
           const fullProject = projects.find(p => p.id === storedProject.id) || storedProject;
           
@@ -315,17 +322,34 @@ export class ModelPanelContentComponent {
             }
           }
         } 
-        // Only auto-select first project if:
-        // 1. No stored selection in NgRx
-        // 2. No local selection
-        // 3. Projects are available
-        else if (!this.selectedProject() && projects.length > 0) {
-          this.selectedProject.set(projects[0]);
-          this.projectSelected.emit(projects[0]);
-          this.loadProjectFiles(projects[0].id);
+        // Auto-select first TC project if available, otherwise fall back to the demo project.
+        // This ensures there's always an active project (and its files are loaded).
+        else if (!this.selectedProject() && !currentIsDemoProject) {
+          if (projects.length > 0) {
+            this.selectedProject.set(projects[0]);
+            this.projectSelected.emit(projects[0]);
+            this.loadProjectFiles(projects[0].id);
+          } else {
+            // No TC projects (API failed or none exist) — auto-select the demo project
+            this.selectedProject.set(DEMO_PROJECT);
+            this.loadProjectFiles(DEMO_PROJECT.id);
+          }
         }
       });
     
+    // If the project load fails (e.g. 502/CORS), reset loading state
+    // and auto-select the demo project if nothing is selected yet.
+    this.actions$
+      .pipe(ofType(ProjectsActions.loadProjectsFailure), takeUntilDestroyed())
+      .subscribe(() => {
+        this.loadingProjects.set(false);
+        // If no project was selected yet, fall back to the demo project
+        if (!this.selectedProject()) {
+          this.selectedProject.set(DEMO_PROJECT);
+          this.loadProjectFiles(DEMO_PROJECT.id);
+        }
+      });
+
     // Load projects on component creation if not already loaded.
     // Check against the raw TC project count (exclude the demo project).
     setTimeout(() => {
@@ -336,10 +360,16 @@ export class ModelPanelContentComponent {
       }
     }, 0);
     
-    // Subscribe to Trimble Connect files/folders from NgRx store
+    // Subscribe to Trimble Connect files/folders from NgRx store.
+    // Skip emissions when the demo project is active — its files are set
+    // locally by loadProjectFiles() and must not be overwritten by the store.
     this.projectsFacade.filesAndFolders$
       .pipe(takeUntilDestroyed())
       .subscribe(async (files) => {
+        if (isDemoProject(this.selectedProject()?.id ?? '')) {
+          return; // Demo files are managed locally, not via the store
+        }
+
         this.tcFiles.set(files || []);
         this.loadingTCFiles.set(false);
         
