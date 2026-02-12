@@ -1,0 +1,27 @@
+{
+  "name": "hcui-bid-breakdown-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/bid-breakdown/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:hcui", "type:feature"],
+  "generators": {},
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/bid-breakdown/feature/**/*.ts", "libs/hcui/bid-breakdown/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/hcui/bid-breakdown/feature/jest.config.ts",
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles", "trimbleThemes"]
+        }
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-bid-breakdown-feature"]
+    }
+  }
+}
