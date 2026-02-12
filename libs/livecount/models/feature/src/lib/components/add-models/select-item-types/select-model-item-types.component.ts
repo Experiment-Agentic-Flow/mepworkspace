@@ -1,4 +1,4 @@
-import { Component, effect, EventEmitter, Output, signal, WritableSignal } from '@angular/core';
+import { Component, effect, EventEmitter, OnInit, Output, signal, WritableSignal } from '@angular/core';
 import {
   getItemTypesByIndustry,
   getItemTypesOrGroupsByIndustry,
@@ -14,7 +14,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   styleUrls: ['./select-model-item-types.component.scss'],
   standalone: false,
 })
-export class SelectModelItemTypesComponent {
+export class SelectModelItemTypesComponent implements OnInit {
   @Output() itemTypeSelectionChanged = new EventEmitter<ItemType[]>();
 
   selectedItemTypes: WritableSignal<ItemType[]> = signal([]);
@@ -26,17 +26,19 @@ export class SelectModelItemTypesComponent {
     private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly estimatesApi: EstimatesApi
   ) {
-    const hasMEPItemTypesFlag = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
-    const industry = hasMEPItemTypesFlag ? this.estimatesApi.selectedEstimateIndustry() : undefined;
-    this.allApplicableItemTypes = getItemTypesByIndustry(industry, true);
-    this.allItemTypeGroups = getItemTypesOrGroupsByIndustry(industry);
-    this.selectedItemTypes.set(this.allApplicableItemTypes.map((typeId) => ({ id: typeId, name: typeId })));
-
     effect(() => {
       const selectedTypes = this.selectedItemTypes();
       this.allItemTypesSelected = selectedTypes.length === this.allApplicableItemTypes.length;
       this.itemTypeSelectionChanged.emit(selectedTypes);
     });
+  }
+
+  ngOnInit(): void {
+    const hasMEPItemTypesFlag = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
+    const industry = hasMEPItemTypesFlag ? this.estimatesApi.selectedEstimateIndustry() : undefined;
+    this.allApplicableItemTypes = getItemTypesByIndustry(industry, true);
+    this.allItemTypeGroups = getItemTypesOrGroupsByIndustry(industry);
+    this.selectedItemTypes.set(this.allApplicableItemTypes.map((typeId) => ({ id: typeId, name: typeId })));
   }
 
   isItemTypeSelected(itemType: ItemType): boolean {
