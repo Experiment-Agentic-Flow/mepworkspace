@@ -79,7 +79,7 @@ export class CostAllocationWbsGridColumnDefinition {
       allowEditing: true,
       allowFiltering: false,
       allowSorting: false,
-      visible: false
+      visible: true
     });
   }
 
