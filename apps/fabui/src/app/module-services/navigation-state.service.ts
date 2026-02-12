@@ -32,7 +32,9 @@ export class NavigationStateService implements StateService {
     ]).pipe(
       // Only rebuild menu when feature flags actually change (deep comparison)
       distinctUntilChanged((prev, curr) => {
-        return JSON.stringify(prev[1]) === JSON.stringify(curr[1]) && JSON.stringify(prev[2]) === JSON.stringify(curr[2]);
+        return (
+          JSON.stringify(prev[1]) === JSON.stringify(curr[1]) && JSON.stringify(prev[2]) === JSON.stringify(curr[2])
+        );
       }),
       map(([menuType, featureFlags, menuTranslations]) => {
         return this.defaultMenu(menuTranslations as Record<string, string>);
@@ -86,20 +88,32 @@ export class NavigationStateService implements StateService {
               link: '/sandbox',
               icon: 'labs.svg',
               items: [
-                {
-                  id: 'projectsDemo',
-                  text: this.getMenuLabel(menuTranslations, 'projectsDemo'),
-                  link: '/sandbox/projects',
-                  icon: 'icon-project.svg',
-                  items: [],
-                  dataProductId: 'projectsDemo',
-                },
-                this.settings(menuTranslations),
+                // {
+                //   id: 'projectsDemo',
+                //   text: this.getMenuLabel(menuTranslations, 'projectsDemo'),
+                //   link: '/sandbox/projects',
+                //   icon: 'icon-project.svg',
+                //   items: [],
+                //   dataProductId: 'projectsDemo',
+                // },
+                this.viewer3d(),
+                // this.settings(menuTranslations),
               ],
               dataProductId: 'sandbox',
             },
           ]
         : [],
+    };
+  }
+
+  private viewer3d(): Menu {
+    return {
+      id: 'viewer3d',
+      text: '3D Viewer',
+      link: '/sandbox/viewer-3d',
+      icon: 'cube',
+      items: [],
+      dataProductId: 'viewer3d',
     };
   }
 

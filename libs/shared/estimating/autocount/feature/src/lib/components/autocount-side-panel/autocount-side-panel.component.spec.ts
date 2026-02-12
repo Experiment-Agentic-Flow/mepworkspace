@@ -1236,5 +1236,179 @@ describe('AutocountSidePanelComponent', () => {
 
       expect(results[2].category).toBe('SomeUnknownCategory' as AutocountAICategory);
     });
+
+    it('should sort searches alphabetically by name within each category', () => {
+      const search_Zebra = {
+        searchId: '1',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Zebra Search',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      const search_Alpha = {
+        searchId: '2',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Alpha Search',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      const search_Beta = {
+        searchId: '3',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Beta Search',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      const search_Null = {
+        searchId: '4',
+        userId: '_userId_',
+        url: '_url_',
+        name: null,
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      autocountFacade.activeDrawingSearches = signal([
+        search_Zebra,
+        search_Alpha,
+        search_Null,
+        search_Beta,
+      ]);
+
+      createComponent();
+
+      const results = component.automatedSearchResults();
+
+      expect(results.length).toBe(1);
+      expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      expect(results[0].searches).toEqual([
+        search_Null,    // null/undefined names should sort first
+        search_Alpha,
+        search_Beta,
+        search_Zebra,
+      ]);
+    });
+
+    it('should sort searches alphabetically case-insensitively within each category', () => {
+      const search_lowercase = {
+        searchId: '1',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'zebra',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.FireAlarm,
+      } as SearchResult;
+
+      const search_uppercase = {
+        searchId: '2',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'ALPHA',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.FireAlarm,
+      } as SearchResult;
+
+      const search_mixed = {
+        searchId: '3',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Beta',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.FireAlarm,
+      } as SearchResult;
+
+      autocountFacade.activeDrawingSearches = signal([
+        search_lowercase,
+        search_uppercase,
+        search_mixed,
+      ]);
+
+      createComponent();
+
+      const results = component.automatedSearchResults();
+
+      expect(results.length).toBe(1);
+      expect(results[0].searches).toEqual([
+        search_uppercase,  // ALPHA
+        search_mixed,      // Beta
+        search_lowercase,  // zebra
+      ]);
+    });
+
+    it('should sort searches alphabetically within each category independently', () => {
+      const outlets_Zebra = {
+        searchId: '1',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Zebra',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      const outlets_Alpha = {
+        searchId: '2',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Alpha',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      const fireAlarm_Yellow = {
+        searchId: '3',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Yellow',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.FireAlarm,
+      } as SearchResult;
+
+      const fireAlarm_Green = {
+        searchId: '4',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Green',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.FireAlarm,
+      } as SearchResult;
+
+      autocountFacade.activeDrawingSearches = signal([
+        outlets_Zebra,
+        fireAlarm_Yellow,
+        outlets_Alpha,
+        fireAlarm_Green,
+      ]);
+
+      createComponent();
+
+      const results = component.automatedSearchResults();
+
+      expect(results.length).toBe(2);
+      
+      // OutletsAndReceptacles should be first (based on category order)
+      expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      expect(results[0].searches).toEqual([outlets_Alpha, outlets_Zebra]);
+
+      // FireAlarm should be second
+      expect(results[1].category).toBe(AutocountAICategory.FireAlarm);
+      expect(results[1].searches).toEqual([fireAlarm_Green, fireAlarm_Yellow]);
+    });
   });
 });

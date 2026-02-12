@@ -7,6 +7,7 @@ import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridNaElectricalConfig } from './summary-grid-na-electrical.config';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 describe('SummaryGridNaElectricalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
@@ -23,7 +24,7 @@ describe('SummaryGridNaElectricalConfig', () => {
       estimateWbsTrees$: of(<any>[]),
       isSplitPriceLabourUnitEnabled$: of(false),
       selectedEstimateId: selectedEstimateIdSubject.asObservable(),
-      contentViewType$: of('default'),
+      contentViewType$: of(ContentViewType.NAElectrical),
     };
 
     TestBed.configureTestingModule({
@@ -88,7 +89,7 @@ describe('SummaryGridNaElectricalConfig', () => {
       'laborQuantity',
       'priceTotal',
       'laborTotal',
-      'componentProperties.priceCode',
+      'componentProperties.upc',
       'workBreakdown2',
       'workBreakdown3',
       'workBreakdown4',
