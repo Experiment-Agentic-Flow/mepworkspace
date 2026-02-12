@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
@@ -9,11 +9,9 @@ import { SplitWindowActions } from '../../split-window-drawing.actions';
 
 @Injectable()
 export class SplitWindowDrawingDeleteOrchestratorEffects {
-  constructor(
-    private actions$: Actions,
-    private translocoService: TranslocoService,
-    private toastService: MepToastService
-  ) {}
+  private readonly actions$ = inject(Actions);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly toastService = inject(MepToastService);
 
   broadcastDeleteTakeoffSuccess$ = createEffect(() =>
     this.actions$.pipe(
