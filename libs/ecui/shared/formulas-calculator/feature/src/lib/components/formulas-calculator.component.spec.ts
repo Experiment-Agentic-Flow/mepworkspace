@@ -268,8 +268,8 @@ describe('FormulasCalculatorComponent', () => {
       expect(evaluateSpy).not.toHaveBeenCalled();
     }));
 
-    it('should validate the variable through state', fakeAsync(() => {
-      const validateSpy = jest.spyOn(component.formulaCalculatorState, 'validateVariable');
+    it('should validate the variable', fakeAsync(() => {
+      const validateSpy = jest.spyOn(component, 'validateVariable');
       formulaCalcVariable.textInputLogic.setValueDirect(20);
 
       component.onChangeVariableValue(formulaCalcVariable);
@@ -279,7 +279,7 @@ describe('FormulasCalculatorComponent', () => {
     }));
 
     it('should return early when validateVariable reports blocking error', fakeAsync(() => {
-      const validateSpy = jest.spyOn(component.formulaCalculatorState, 'validateVariable').mockReturnValue(true);
+      const validateSpy = jest.spyOn(component, 'validateVariable').mockReturnValue(true);
       const updateSpy = jest.spyOn(component.formulaCalculatorState, 'updateValueChange');
       const evaluateSpy = formulaEngineManagerStub.evaluateFormula as jest.Mock;
 
@@ -317,19 +317,6 @@ describe('FormulasCalculatorComponent', () => {
       component.onChangeVariableValue(formulaCalcVariable);
       tick();
 
-      expect(evaluateSpy).not.toHaveBeenCalled();
-    }));
-
-    it('should return early when updateValueChange reports no change', fakeAsync(() => {
-      const updateSpy = jest.spyOn(component.formulaCalculatorState, 'updateValueChange').mockReturnValue(false);
-      const evaluateSpy = formulaEngineManagerStub.evaluateFormula as jest.Mock;
-      evaluateSpy.mockClear();
-
-      formulaCalcVariable.textInputLogic.setValueDirect(20);
-      component.onChangeVariableValue(formulaCalcVariable);
-      tick();
-
-      expect(updateSpy).toHaveBeenCalled();
       expect(evaluateSpy).not.toHaveBeenCalled();
     }));
 

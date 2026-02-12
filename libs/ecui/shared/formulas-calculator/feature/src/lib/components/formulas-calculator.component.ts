@@ -31,18 +31,14 @@ export class FormulasCalculatorComponent {
   private readonly translation = inject(TranslocoService);
 
   public calculationResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, 'V6:Z-');
-
-  public resultUnit = computed(() => this.formulaCalculatorState.formulaResult().unit);
-  
-  private statusTextLoading = '';
-  private statusTextCalculating = '';
-
-  public calculationResultLabel = signal('');
   public formulasCalculatorVariablesList: FormulasCalculatorVariable[] = [];
 
-  public readonly isLoading = computed(() => {
-    return this.formulaCalculatorState.status() === FormulasCalculatorStatus.Loading;
-  });
+  public readonly resultUnit = computed(() => this.formulaCalculatorState.formulaResult().unit);
+  public readonly isLoading = computed(() => this.formulaCalculatorState.status() === FormulasCalculatorStatus.Loading);
+
+  private statusTextLoading = '';
+  private statusTextCalculating = '';
+  public calculationResultLabel = signal('');
 
   public readonly resultPlaceholder = computed(() => {
     if (this.formulaCalculatorState.status() === FormulasCalculatorStatus.Calculating) {
@@ -87,7 +83,7 @@ export class FormulasCalculatorComponent {
       return;
     }
 
-    const isBlockingError = this.formulaCalculatorState.validateVariable(variable);
+    const isBlockingError = this.validateVariable(variable);
 
     if (isBlockingError) {
       return;
@@ -102,10 +98,7 @@ export class FormulasCalculatorComponent {
       }
     }
 
-    const changed = this.formulaCalculatorState.updateValueChange(variable.variable.name, value, choiceName);
-    if (!changed) {
-      return;
-    }
+    this.formulaCalculatorState.updateValueChange(variable.variable.name, value, choiceName);
 
     if (!this.hasOtherFieldsError()) {
       this.formulaCalculatorState.setFormulaResultValue(0);
@@ -137,6 +130,16 @@ export class FormulasCalculatorComponent {
   }
 
   // Private Methods
+  private validateVariable(variable: FormulasCalculatorVariable): boolean {
+    variable.validateValue();
+    const errorCode = variable.textInputLogic.errorCode;
+    return (
+      errorCode !== '' &&
+      errorCode !== FormulasCalculatorVariable.valueBelowMinWarnCode &&
+      errorCode !== FormulasCalculatorVariable.valueAboveMaxWarnCode
+    );
+  }
+
   private setFormula(formula: Formula) {
     this.formulaCalculatorState.formulaLoaded(formula);
     this.formulasCalculatorVariablesList = this.formulaCalculatorState.variablesList().map((variable) => new FormulasCalculatorVariable(variable));

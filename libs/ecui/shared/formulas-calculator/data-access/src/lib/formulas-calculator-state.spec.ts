@@ -14,17 +14,6 @@ describe('FormulasCalculatorState', () => {
     return TestBed.inject(FormulasCalculatorState);
   };
   
-  it('clearErrorMessage clears error state', () => {
-    const state = createState();
-
-    state.setMessages('error', 'warning');
-    expect(state.errorMessage()).toBe('error');
-
-    state.clearErrorMessage();
-    expect(state.errorMessage()).toBe('');
-    expect(state.warningMessage()).toBe('warning');
-  });
-
   describe('computed messages', () => {
     it('should return empty warning message when not set', () => {
       const state = createState();
@@ -205,14 +194,182 @@ describe('FormulasCalculatorState', () => {
 
       expect(state.formulaResult().value).toBe(0);
     });
+  });
 
-    it('should handle result with negative value', () => {
+  describe('setFormulaResultValueChanged', () => {
+    it('should update formulaResultValue state', () => {
       const state = createState();
 
-      const newResult = { id: 'neg-id', name: 'Negative', value: -15, unit: 'FT' };
-      state.setFormulaResult(newResult as any);
+      const resultValue = { id: 'new-id', name: 'New Name', value: 42, unit: 'IN' };
+      state.setFormulaResult(resultValue);
 
-      expect(state.formulaResult().value).toBe(-15);
+      state.setFormulaResultValue(100);
+
+      const result = state.formulaResult();
+      expect(result.id).toBe('new-id');
+      expect(result.name).toBe('New Name');
+      expect(result.value).toBe(100);
+      expect(result.unit).toBe('IN');
+    });
+  });
+
+  describe('updateValueChange', () => {
+    it('should update value and valueName for the specified variable', () => {
+      const state = createState();
+
+      const formula = new Formula();
+      formula.id = 'test-formula';
+      formula.name = 'Test Formula';
+      formula.unit = 'FT';
+      const variableA = { name: 'A', order: 1, unit: 'IN', drawingId: 'drawing1', annotationId: 'annotation1' } as any;
+      formula.variables = [variableA];
+      formula.formulaMetaData = undefined as any;
+
+      state.formulaLoaded(formula);
+
+      state.updateValueChange('A', 50, 'Updated Value Name');
+
+      const values = state.valuesList();
+      expect(values.length).toBe(1);
+      expect(values[0].name).toBe('A');
+      expect(values[0].value).toBe(50);
+      expect(values[0].valueName).toBe('Updated Value Name');
+    });
+
+    it('should preserve unit from original value', () => {
+      const state = createState();
+
+      const formula = new Formula();
+      formula.id = 'test-formula';
+      formula.name = 'Test Formula';
+      formula.unit = 'FT';
+      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
+      formula.variables = [variableA];
+      formula.formulaMetaData = undefined as any;
+
+      state.formulaLoaded(formula);
+
+      state.updateValueChange('A', 75, 'New Name');
+
+      const values = state.valuesList();
+      expect(values[0].unit).toBe('IN');
+    });
+
+    it('should not modify other values in the list', () => {
+      const state = createState();
+
+      const formula = new Formula();
+      formula.id = 'test-formula';
+      formula.name = 'Test Formula';
+      formula.unit = 'FT';
+      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
+      const variableB = { name: 'B', order: 2, unit: 'FT' } as any;
+      const variableC = { name: 'C', order: 3, unit: 'M' } as any;
+      formula.variables = [variableA, variableB, variableC];
+      formula.formulaMetaData = undefined as any;
+
+      state.formulaLoaded(formula);
+
+      const valuesBefore = state.valuesList();
+      const valueBBefore = valuesBefore[1];
+      const valueCBefore = valuesBefore[2];
+
+      state.updateValueChange('A', 100, 'Changed A');
+
+      const valuesAfter = state.valuesList();
+      expect(valuesAfter.length).toBe(3);
+      expect(valuesAfter[1].name).toBe(valueBBefore.name);
+      expect(valuesAfter[1].value).toBe(valueBBefore.value);
+      expect(valuesAfter[1].valueName).toBe(valueBBefore.valueName);
+      expect(valuesAfter[2].name).toBe(valueCBefore.name);
+      expect(valuesAfter[2].value).toBe(valueCBefore.value);
+      expect(valuesAfter[2].valueName).toBe(valueCBefore.valueName);
+    });
+
+    it('should update the middle value in a list', () => {
+      const state = createState();
+
+      const formula = new Formula();
+      formula.id = 'test-formula';
+      formula.name = 'Test Formula';
+      formula.unit = 'FT';
+      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
+      const variableB = { name: 'B', order: 2, unit: 'FT' } as any;
+      const variableC = { name: 'C', order: 3, unit: 'M' } as any;
+      formula.variables = [variableA, variableB, variableC];
+      formula.formulaMetaData = undefined as any;
+
+      state.formulaLoaded(formula);
+
+      state.updateValueChange('B', 200, 'Middle Value');
+
+      const values = state.valuesList();
+      expect(values[1].name).toBe('B');
+      expect(values[1].value).toBe(200);
+      expect(values[1].valueName).toBe('Middle Value');
+    });
+
+    it('should update the last value in a list', () => {
+      const state = createState();
+
+      const formula = new Formula();
+      formula.id = 'test-formula';
+      formula.name = 'Test Formula';
+      formula.unit = 'FT';
+      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
+      const variableB = { name: 'B', order: 2, unit: 'FT' } as any;
+      const variableC = { name: 'C', order: 3, unit: 'M' } as any;
+      formula.variables = [variableA, variableB, variableC];
+      formula.formulaMetaData = undefined as any;
+
+      state.formulaLoaded(formula);
+
+      state.updateValueChange('C', 300, 'Last Value');
+
+      const values = state.valuesList();
+      expect(values[2].name).toBe('C');
+      expect(values[2].value).toBe(300);
+      expect(values[2].valueName).toBe('Last Value');
+    });
+
+    it('should handle updating with zero value', () => {
+      const state = createState();
+
+      const formula = new Formula();
+      formula.id = 'test-formula';
+      formula.name = 'Test Formula';
+      formula.unit = 'FT';
+      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
+      formula.variables = [variableA];
+      formula.formulaMetaData = undefined as any;
+
+      state.formulaLoaded(formula);
+
+      state.updateValueChange('A', 0, 'Zero Value');
+
+      const values = state.valuesList();
+      expect(values[0].value).toBe(0);
+      expect(values[0].valueName).toBe('Zero Value');
+    });
+
+    it('should handle updating with negative value', () => {
+      const state = createState();
+
+      const formula = new Formula();
+      formula.id = 'test-formula';
+      formula.name = 'Test Formula';
+      formula.unit = 'FT';
+      const variableA = { name: 'A', order: 1, unit: 'IN' } as any;
+      formula.variables = [variableA];
+      formula.formulaMetaData = undefined as any;
+
+      state.formulaLoaded(formula);
+
+      state.updateValueChange('A', -50, 'Negative Value');
+
+      const values = state.valuesList();
+      expect(values[0].value).toBe(-50);
+      expect(values[0].valueName).toBe('Negative Value');
     });
   });
 });
