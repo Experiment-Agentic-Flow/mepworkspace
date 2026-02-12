@@ -17,6 +17,4 @@ export * from './lib/+state/closeout-quotes/closeout-quotes.effects';
 export * from './lib/+state/closeout-quotes/closeout-quotes.facade';
 export * from './lib/services/closeout-quotes.service';
 
-export * from './lib/services/bid-breakdown.service';
-
 export * from './lib/utils/signed-decimal.pipe';

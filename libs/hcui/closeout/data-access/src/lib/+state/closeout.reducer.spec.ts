@@ -419,43 +419,6 @@ describe('Closeout Reducer', () => {
       expect(result.breakdownLoaded).toEqual(false);
     });
 
-    // Bid Breakdowns
-    it('LoadBidBreakdowns should set bidBreakdownsLoaded to false', () => {
-      const action = new CloseoutActions.LoadBidBreakdowns();
-      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
-      expect(result.bidBreakdownsLoaded).toEqual(false);
-    });
-
-    it('BidBreakdownsLoaded should set bidBreakdowns and bidBreakdownsLoaded true', () => {
-      const bidBreakdowns = [
-        {
-          name: 'System',
-          unallocatedCost: 9999,
-          groupedBy: 'System',
-          roundTotal: '10',
-          autoAllocationMethod: 'Material',
-        },
-        {
-          name: 'Unit',
-          unallocatedCost: 56757,
-          groupedBy: 'Unit',
-          roundTotal: '1000',
-          autoAllocationMethod: 'Labour',
-        },
-      ];
-      const action = new CloseoutActions.BidBreakdownsLoaded(bidBreakdowns);
-      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
-      expect(result.bidBreakdownsLoaded).toEqual(true);
-      expect(result.bidBreakdowns).toEqual(bidBreakdowns);
-      expect(result.bidBreakdowns.length).toEqual(2);
-    });
-
-    it('BidBreakdownsLoadError should set bidBreakdownsLoaded to false', () => {
-      const action = new CloseoutActions.BidBreakdownsLoadError('error');
-      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
-      expect(result.bidBreakdownsLoaded).toEqual(false);
-    });
-
     // Updates
     it('UpdateRentalEquipmentPricingModel should set rentalEquipmentAdjusted to false and isBusy true', () => {
       const action = new CloseoutActions.UpdateRentalEquipmentPricingModel(<any>{});

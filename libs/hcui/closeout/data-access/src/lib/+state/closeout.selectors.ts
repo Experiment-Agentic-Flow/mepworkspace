@@ -202,21 +202,6 @@ const getLineItemTotalLaborAndPrice = createSelector(
 
 const getStatus = createSelector(getCloseoutState, (state) => state.isBusy);
 
-//begin bid breakdowns
-const getLoadedBidBreakdowns = createSelector(
-  getCloseoutState,
-  (state: CloseoutState) => state.bidBreakdownsLoaded
-);
-
-const getBidBreakdowns = createSelector(
-  getCloseoutState,
-  getLoadedBidBreakdowns,
-  (state: CloseoutState, isLoaded) => {
-    return isLoaded ? state.bidBreakdowns : [];
-  }
-);
-//end bid breakdowns
-
 export const closeoutQuery = {
   getLoadedLabor,
   getCrewRateList,
@@ -249,6 +234,4 @@ export const closeoutQuery = {
   getStatus,
   getLineItemBreakdowns,
   getLineItemTotalLaborAndPrice,
-  getLoadedBidBreakdowns,
-  getBidBreakdowns
 };
