@@ -1,0 +1,16 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.bid-breakdowns-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  #bidBreakdownsGrid {
+    width: 100%;
+    overflow: auto;
+
+    ::ng-deep .dx-scrollable-content {
+      padding-bottom: 0 !important;
+    }
+  }
+}

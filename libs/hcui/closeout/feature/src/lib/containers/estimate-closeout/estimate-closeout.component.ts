@@ -64,7 +64,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         startWith(this.router)
       )
       .subscribe((navEvent: NavigationEnd) => {
-        this.hideFooter = navEvent.url.includes('quotes') || navEvent.url.includes('cost-allocation');
+        this.hideFooter = navEvent.url.includes('quotes') || navEvent.url.includes('cost-allocation') || navEvent.url.includes('bid-breakdowns');
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
 

@@ -265,7 +265,7 @@ export class MenuDefinition {
     return {
       id: 'menuBidBreakdown',
       text: this.translocoService.translate('leftNavigation.bidBreakdowns'),
-      link: '/estimate-closeout/bid-breakdowns',
+      link: '/bid-breakdowns',
       icon: 'icon-submenu.svg',
       items: [],
       dataProductId: 'bidBreakdownTab',
