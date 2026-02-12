@@ -9,7 +9,7 @@ import { canActivateWithFeatureFlag, SharedLegacyUtilsCommonModule } from '@hcwo
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { BidBreakdownsComponent } from '@hcworkspace/hcui/closeout/feature';
+import { BidBreakdownsComponent } from '@hcworkspace/hcui/bid-breakdown/feature';
 import {
   DxButtonModule,
   DxDataGridModule,
