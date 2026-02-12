@@ -26,9 +26,12 @@ const COLOR_BY_OPTIONS: ColorByMode[] = ['default', 'assemblies', 'workPackages'
   selector: 'fabui-color-by-overlay',
   standalone: true,
   imports: [CommonModule, ModusWcButton],
+  host: {
+    '[class.mobile]': 'isMobile()',
+  },
   template: `
     <div class="color-by-overlay">
-      <!-- Drop-up menu (opens above the button) -->
+      <!-- Menu (drop-down on desktop, drop-up on mobile) -->
       @if (menuOpen()) {
         <div class="dropup-menu" role="listbox" aria-label="Color by options">
           @for (option of options; track option) {
@@ -45,10 +48,10 @@ const COLOR_BY_OPTIONS: ColorByMode[] = ['default', 'assemblies', 'workPackages'
         </div>
       }
 
-      <!-- Trigger button -->
+      <!-- Trigger button (larger on mobile) -->
       <modus-wc-button
         variant="outlined"
-        size="xs"
+        [size]="isMobile() ? 'sm' : 'xs'"
         color="primary"
         [attr.aria-expanded]="menuOpen()"
         aria-haspopup="listbox"
@@ -57,7 +60,7 @@ const COLOR_BY_OPTIONS: ColorByMode[] = ['default', 'assemblies', 'workPackages'
         <i class="modus-icons btn-icon" aria-hidden="true">palette</i>
         {{ activeLabel() }}
         <i class="modus-icons caret-icon" aria-hidden="true">
-          {{ menuOpen() ? 'caret_down' : 'caret_up' }}
+          {{ menuOpen() ? (isMobile() ? 'caret_up' : 'caret_down') : (isMobile() ? 'caret_down' : 'caret_up') }}
         </i>
       </modus-wc-button>
     </div>
@@ -67,6 +70,7 @@ const COLOR_BY_OPTIONS: ColorByMode[] = ['default', 'assemblies', 'workPackages'
 export class ColorByOverlayComponent {
   // ── Inputs / Outputs ──────────────────────────────────────────────
   colorByMode = input<ColorByMode>('default');
+  isMobile = input<boolean>(false);
   colorByModeChanged = output<ColorByMode>();
 
   // ── Internal state ────────────────────────────────────────────────
