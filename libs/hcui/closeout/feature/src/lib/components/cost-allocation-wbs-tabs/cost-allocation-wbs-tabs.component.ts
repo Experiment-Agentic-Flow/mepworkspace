@@ -81,7 +81,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     });
 
     effect(() => {
-      const shouldShowAmountColumn = this.selectedCostsCount() === 1;
+      const shouldShowAmountColumn = this.selectedCostsCount() <= 1;
 
       setTimeout(() => {
         if (this.mepGrid?.dxGrid?.instance) {
