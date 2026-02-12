@@ -284,6 +284,9 @@ export class ConnectedElementSelectionService {
   private connectorTypeCache = new Map<number, string[]>(); // entityId -> connector types (e.g., ["S+S", "TDF"])
   private groupNumberCache = new Map<number, string>(); // entityId -> Group Number (e.g., "050-D3-SAN") - C2F work package
   private groupNumberToEntities = new Map<string, Set<number>>(); // Group Number -> Set of entityIds
+  // Spool Tag caches: for detecting pre-existing spools/assemblies from SysQue or C2F models
+  private spoolTagCache = new Map<number, string>(); // entityId -> Spool Tag
+  private spoolTagToEntities = new Map<string, Set<number>>(); // Spool Tag -> Set of entityIds
   // Track which bounding boxes are computed (vs from API) - computed boxes have fake X/Y positions
   private computedBoundingBoxes = new Set<number>(); // entityIds with computed (unreliable) bounding boxes
   // eM_Origin coordinates (REAL X/Y/Z position from fabrication data)
@@ -2086,6 +2089,8 @@ export class ConnectedElementSelectionService {
     this.connectorTypeCache.clear();
     this.groupNumberCache.clear();
     this.groupNumberToEntities.clear();
+    this.spoolTagCache.clear();
+    this.spoolTagToEntities.clear();
     this.computedBoundingBoxes.clear();
     this.emOriginCache.clear();
     this.fittingCache.clear();
@@ -2434,6 +2439,16 @@ export class ConnectedElementSelectionService {
             }
             this.groupNumberToEntities.get(groupNumber)!.add(entityId);
           }
+
+          // Extract and cache Spool Tag (for pre-existing spools from SysQue/C2F)
+          const spoolTag = this.extractSpoolTag(props);
+          if (spoolTag) {
+            this.spoolTagCache.set(entityId, spoolTag);
+            if (!this.spoolTagToEntities.has(spoolTag)) {
+              this.spoolTagToEntities.set(spoolTag, new Set());
+            }
+            this.spoolTagToEntities.get(spoolTag)!.add(entityId);
+          }
           
           // Extract and cache elevation data (for IFC/Revit models)
           const elevationData = this.extractElevationData(props);
@@ -2618,6 +2633,8 @@ export class ConnectedElementSelectionService {
     const sizeCount = this.sizeCache.size;
     const groupNumberCount = this.groupNumberCache.size;
     const uniqueGroupNumberCount = this.groupNumberToEntities.size;
+    const spoolTagCount = this.spoolTagCache.size;
+    const uniqueSpoolTagCount = this.spoolTagToEntities.size;
     const elevationCount = this.elevationCache.size;
     
     // Count elements identified as fittings
@@ -2690,6 +2707,11 @@ export class ConnectedElementSelectionService {
     // Log elevation data availability
     if (this.hasElevationData) {
       console.log(`[ConnectedSelection] ✓ Elevation data available - will use elevation-based adjacency matching`);
+    }
+    
+    // Log Spool Tag detection results (for auto-populating assembly panel)
+    if (uniqueSpoolTagCount > 0) {
+      console.log(`[ConnectedSelection] ✓ Spool Tag data detected: ${spoolTagCount} elements across ${uniqueSpoolTagCount} unique spools - pre-existing assemblies will be auto-populated`);
     }
     
     // Log fitting detection results (critical for proper size filtering)
@@ -6222,8 +6244,10 @@ export class ConnectedElementSelectionService {
    * Group Number are typically part of the same fabrication work package
    * Example: "050-D3-SAN" indicates floor 050, area D3, Sanitary system
    * 
-   * NOTE: We do NOT use Spool Tag or Assembly Name here because those are
-   * OUTPUT of the assembly process - models that need this selector don't have them yet.
+   * NOTE: We do NOT use Spool Tag or Assembly Name here for CONNECTED SELECTION
+   * because those are OUTPUT of the assembly process - models that need this selector
+   * don't have them yet. However, Spool Tag IS extracted separately (see extractSpoolTag)
+   * for auto-populating the assembly panel with pre-existing spools.
    */
   private extractGroupNumber(propertySets: any[]): string | null {
     for (const pset of propertySets) {
@@ -6235,6 +6259,127 @@ export class ConnectedElementSelectionService {
       }
     }
     return null;
+  }
+
+  /**
+   * Extract Spool Tag from element properties.
+   * SysQue/legacy models store this as "Spool Tag" in "Identity Data".
+   * C2F PSet models may store it as "SpoolTag" in "C2F_Data" or similar.
+   * 
+   * Unlike Group Number (which is used for connected selection), Spool Tag
+   * represents a COMPLETED spool assignment and is used to auto-populate
+   * the assembly panel with pre-existing spools from the model.
+   */
+  private extractSpoolTag(propertySets: any[]): string | null {
+    for (const pset of propertySets) {
+      if (Array.isArray(pset.properties)) {
+        // SysQue/legacy: "Spool Tag" in "Identity Data"
+        if (pset.name === 'Identity Data') {
+          const spoolTagProp = pset.properties.find(
+            (p: any) => p.name === 'Spool Tag'
+          );
+          if (spoolTagProp?.value && typeof spoolTagProp.value === 'string' && spoolTagProp.value.trim()) {
+            return spoolTagProp.value.trim();
+          }
+        }
+        // C2F PSet models: "SpoolTag" in C2F_Data or similar
+        const psetName = (pset.name || '').toLowerCase();
+        if (psetName.includes('c2f') || psetName.includes('fab')) {
+          const spoolTagProp = pset.properties.find(
+            (p: any) => p.name === 'SpoolTag' || p.name === 'Spool Tag'
+          );
+          if (spoolTagProp?.value && typeof spoolTagProp.value === 'string' && spoolTagProp.value.trim()) {
+            return spoolTagProp.value.trim();
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Get detected spools from the built index.
+   * Returns a map of spool tag -> array of entity IDs for elements in that spool.
+   * Returns empty map if index hasn't been built or no spools were found.
+   */
+  getDetectedSpools(): Map<string, number[]> {
+    const result = new Map<string, number[]>();
+    for (const [tag, entityIds] of this.spoolTagToEntities) {
+      result.set(tag, Array.from(entityIds));
+    }
+    return result;
+  }
+
+  /**
+   * Get the domain for a specific entity from the cached index.
+   * Used by external callers to infer domain for detected spools.
+   */
+  getCachedDomain(entityId: number): DomainType | undefined {
+    return this.domainCache.get(entityId);
+  }
+
+  /**
+   * Check if spool tag data has been detected (from either full index build or raw data).
+   */
+  hasDetectedSpools(): boolean {
+    return this.spoolTagToEntities.size > 0;
+  }
+
+  /**
+   * Build a lightweight spool index from raw entity data received from the iframe.
+   *
+   * In iframe mode the Angular host cannot directly access the viewer API, so the
+   * iframe scans all entities and sends back raw properties + bounding boxes via
+   * `fab3d:connectivityIndexResult`. This method processes that data to extract
+   * spool tags and domains, which is everything needed to auto-populate the
+   * assembly panel with pre-existing spools.
+   *
+   * This does NOT set `indexBuilt = true` because it only populates spool-related
+   * and domain caches — the full connectivity index (needed for R/T selection)
+   * requires additional processing that still goes through `buildIndex()`.
+   *
+   * @param modelId  The model identifier (used for cache keys).
+   * @param entities Raw entity data from the iframe's connectivity index scan.
+   */
+  buildSpoolIndexFromRawData(
+    modelId: string,
+    entities: { entityId: number; properties: any[]; bounds: { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } } | null }[]
+  ): void {
+    const startTime = Date.now();
+
+    // Clear spool-related caches (but leave the full connectivity index untouched)
+    this.spoolTagCache.clear();
+    this.spoolTagToEntities.clear();
+
+    let domainsCached = 0;
+    let spoolsCached = 0;
+
+    for (const entity of entities) {
+      if (!entity.properties || entity.properties.length === 0) continue;
+
+      // Cache domain (needed for spool domain inference)
+      const domain = this.extractDomain(entity.properties);
+      if (domain !== DomainType.None) {
+        this.domainCache.set(entity.entityId, domain);
+        domainsCached++;
+      }
+
+      // Extract and cache Spool Tag
+      const spoolTag = this.extractSpoolTag(entity.properties);
+      if (spoolTag) {
+        this.spoolTagCache.set(entity.entityId, spoolTag);
+        if (!this.spoolTagToEntities.has(spoolTag)) {
+          this.spoolTagToEntities.set(spoolTag, new Set());
+        }
+        this.spoolTagToEntities.get(spoolTag)!.add(entity.entityId);
+        spoolsCached++;
+      }
+    }
+
+    const elapsed = Date.now() - startTime;
+    console.log(
+      `[ConnectedSelection] Spool index from raw data: ${spoolsCached} elements across ${this.spoolTagToEntities.size} unique spools, ${domainsCached} domains cached (${entities.length} entities processed in ${elapsed}ms)`
+    );
   }
 
   /**

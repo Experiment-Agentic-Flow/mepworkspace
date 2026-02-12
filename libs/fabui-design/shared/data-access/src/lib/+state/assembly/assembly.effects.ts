@@ -14,7 +14,8 @@ import { map, catchError, switchMap, tap } from 'rxjs/operators';
 import { AssemblyCreationService } from '../../services/assembly/assembly-creation.service';
 import { RunBuilderService } from '../../services/assembly/run-builder.service';
 import { ViewerIntegrationService } from '../../services/assembly/viewer-integration.service';
-import { IFabItem } from '../../models/assembly.model';
+import { ConnectedElementSelectionService } from '../../services/assembly/connected-element-selection.service';
+import { IFabItem, DomainType, getNextAssemblyColor } from '../../models/assembly.model';
 import * as AssemblyActions from './assembly.actions';
 
 @Injectable()
@@ -23,6 +24,7 @@ export class AssemblyEffects {
   private assemblyCreationService = inject(AssemblyCreationService);
   private runBuilderService = inject(RunBuilderService);
   private viewerIntegration = inject(ViewerIntegrationService);
+  private connectedElementSelection = inject(ConnectedElementSelectionService);
 
   // ============================================
   // LOAD ASSEMBLY DATA
@@ -86,10 +88,119 @@ export class AssemblyEffects {
   );
 
   /**
-   * Load assemblies from the model (property sets or viewer API)
+   * Load assemblies from the model.
+   * 
+   * Primary approach: Check if pre-existing spools were detected from element-level
+   * "Spool Tag" properties. In iframe mode, the viewer-3d component requests the
+   * connectivity index from the iframe and feeds the raw entity data to
+   * ConnectedElementSelectionService.buildSpoolIndexFromRawData() BEFORE dispatching
+   * this action. So by the time we get here, the spool caches are already populated.
+   * 
+   * In non-iframe mode (direct viewer access), we try building the full connectivity
+   * index on-demand via buildIndexForCurrentModel().
+   * 
+   * Fallback: Try model-level property sets (FAB_Assembly, FAB_Spool, etc.)
+   * via the original ViewerIntegrationService approach.
    */
   private async loadAssembliesFromModel(modelId: string): Promise<IFabItem[]> {
+    // Check if spool data was already detected (pre-populated by iframe path or prior index build)
+    if (this.connectedElementSelection.hasDetectedSpools()) {
+      return this.buildAssembliesFromDetectedSpools(modelId);
+    }
+
+    // Non-iframe path: try building the connectivity index directly via viewer API
+    try {
+      const indexBuilt = await this.connectedElementSelection.buildIndexForCurrentModel();
+      if (indexBuilt && this.connectedElementSelection.hasDetectedSpools()) {
+        return this.buildAssembliesFromDetectedSpools(modelId);
+      }
+    } catch (error) {
+      console.warn('[AssemblyEffects] Direct index build failed (expected in iframe mode):', error);
+    }
+    
+    // Fallback: Try model-level property sets (original approach)
     return this.viewerIntegration.loadAssembliesFromModel(modelId);
+  }
+
+  /**
+   * Convert detected spool data from ConnectedElementSelectionService into IFabItem assemblies.
+   */
+  private buildAssembliesFromDetectedSpools(modelId: string): IFabItem[] {
+    const detectedSpools = this.connectedElementSelection.getDetectedSpools();
+    console.log(`[AssemblyEffects] Detected ${detectedSpools.size} pre-existing spool(s) from model element properties`);
+
+    const assemblies: IFabItem[] = [];
+    const usedColors: string[] = [];
+
+    // The viewer stores models with a .trb suffix (e.g. "abc123.trb") and the
+    // iframe selection events report elements as "abc123.trb-entityId".
+    // The modelId from fab3d:modelLoaded is the ORIGINAL id without .trb.
+    // We must use the .trb-suffixed form so that itemIds match the format
+    // produced by the iframe selection, enabling selection round-tripping.
+    const viewerModelId = modelId.endsWith('.trb') ? modelId : modelId + '.trb';
+
+    for (const [spoolTag, entityIds] of detectedSpools) {
+      // Build element IDs matching the iframe selection format: viewerModelId-entityId
+      const itemIds = entityIds.map(eid => `${viewerModelId}-${eid}`);
+
+      // Infer domain from majority vote of element domains
+      const domain = this.inferDomainFromEntities(entityIds);
+
+      // Assign a color from the palette
+      const color = getNextAssemblyColor(usedColors);
+      usedColors.push(color);
+
+      const assembly: IFabItem = {
+        fabItemType: 'assembly',
+        id: `drawing-spool:${spoolTag}`,
+        name: spoolTag,
+        domain,
+        itemIds,
+        assemblyColor: color,
+        fabDataAssembly: {
+          ready: false,
+          assemblyStatus: undefined,
+        },
+        modelInfo: {
+          modelId,
+          versionId: '',
+          name: modelId,
+          isLoaded: true,
+        },
+      };
+
+      assemblies.push(assembly);
+    }
+
+    console.log(`[AssemblyEffects] Created ${assemblies.length} assemblies from model spool data`);
+    return assemblies;
+  }
+
+  /**
+   * Infer domain (Pipe/Duct/Electrical) from a set of entity IDs using majority vote.
+   * Uses the domain cache built during connectivity index creation.
+   */
+  private inferDomainFromEntities(entityIds: number[]): DomainType {
+    const domainCounts = new Map<DomainType, number>();
+    
+    for (const entityId of entityIds) {
+      const domain = this.connectedElementSelection.getCachedDomain(entityId);
+      if (domain && domain !== DomainType.None) {
+        domainCounts.set(domain, (domainCounts.get(domain) || 0) + 1);
+      }
+    }
+    
+    let bestDomain = DomainType.Pipe; // Default to Pipe for sanitary piping models
+    let bestCount = 0;
+    
+    for (const [domain, count] of domainCounts) {
+      if (count > bestCount) {
+        bestCount = count;
+        bestDomain = domain;
+      }
+    }
+    
+    return bestDomain;
   }
 
   /**

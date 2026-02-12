@@ -20,6 +20,22 @@ import { environment } from 'apps/fabui-design/src/environments/environment';
 // PostMessage protocol types (mirror of fab-viewer-host's protocol)
 // ---------------------------------------------------------------------------
 
+/** Entity data from connectivity index scan (iframe -> parent). */
+export interface ConnectivityEntityData {
+  entityId: number;
+  properties: any[];
+  bounds: { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } } | null;
+}
+
+/** Result of a connectivity index build request. */
+export interface ConnectivityIndexResult {
+  requestId: string;
+  modelId: string;
+  entities: ConnectivityEntityData[];
+  totalScanned: number;
+  buildTimeMs: number;
+}
+
 /** Inbound = iframe -> parent (what Corsa receives). */
 interface Fab3dInboundMessage {
   type:
@@ -27,11 +43,17 @@ interface Fab3dInboundMessage {
     | 'fab3d:modelLoaded'
     | 'fab3d:modelError'
     | 'fab3d:loadingProgress'
-    | 'fab3d:selection';
+    | 'fab3d:selection'
+    | 'fab3d:connectivityIndexResult';
   modelId?: string;
   error?: string;
   progress?: number;
   elements?: string[];
+  // Connectivity index result fields
+  requestId?: string;
+  entities?: ConnectivityEntityData[];
+  totalScanned?: number;
+  buildTimeMs?: number;
 }
 
 /**
@@ -135,6 +157,11 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
   /** Queue messages that arrive before the iframe signals ready. */
   private pendingMessages: object[] = [];
   private messageHandler = this.handleMessage.bind(this);
+  /** Pending connectivity index request resolvers, keyed by requestId. */
+  private pendingConnectivityRequests = new Map<
+    string,
+    { resolve: (result: ConnectivityIndexResult) => void; reject: (err: Error) => void }
+  >();
 
   async ngOnInit(): Promise<void> {
     // Subscribe to token stream so we can forward to the iframe
@@ -206,6 +233,11 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
     this.sendToIframe({ type: 'fab3d:fitToView', modelId });
   }
 
+  /** Fit the camera to the current selection. */
+  fitToSelection(): void {
+    this.sendToIframe({ type: 'fab3d:fitToView', fitToSelection: true } as any);
+  }
+
   /** Apply model-level visual overrides (opacity, selectability). */
   applyModelConfig(modelId: string, config: { opacity?: number; selectable?: boolean }): void {
     this.sendToIframe({
@@ -251,6 +283,45 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
    */
   resetAllColors(): void {
     this.sendToIframe({ type: 'fab3d:resetAllColors' });
+  }
+
+  /**
+   * Request the iframe to scan all model entities and return raw property data.
+   * The iframe iterates all entity IDs, reads their properties and bounding boxes,
+   * and sends them back via `fab3d:connectivityIndexResult`.
+   *
+   * This is the primary mechanism for the Angular host to access model entity data
+   * when the viewer is embedded in an iframe (since the host cannot directly call
+   * viewer APIs).
+   *
+   * @param timeoutMs Maximum time to wait for the result (default: 120s for large models).
+   * @returns Promise resolving to the raw entity data from the iframe.
+   */
+  requestConnectivityIndex(timeoutMs = 120000): Promise<ConnectivityIndexResult> {
+    const requestId = `ci-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+    return new Promise<ConnectivityIndexResult>((resolve, reject) => {
+      // Set up timeout
+      const timer = setTimeout(() => {
+        this.pendingConnectivityRequests.delete(requestId);
+        reject(new Error(`Connectivity index request timed out after ${timeoutMs}ms`));
+      }, timeoutMs);
+
+      // Store resolver (clear timeout on resolve/reject)
+      this.pendingConnectivityRequests.set(requestId, {
+        resolve: (result) => {
+          clearTimeout(timer);
+          resolve(result);
+        },
+        reject: (err) => {
+          clearTimeout(timer);
+          reject(err);
+        },
+      });
+
+      // Send the request to the iframe
+      this.sendToIframe({ type: 'fab3d:buildConnectivityIndex', requestId });
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -315,6 +386,22 @@ export class FabViewerIframeComponent implements OnInit, OnDestroy {
 
       case 'fab3d:selection':
         this.selectionChanged.emit(data.elements ?? []);
+        break;
+
+      case 'fab3d:connectivityIndexResult':
+        if (data.requestId) {
+          const pending = this.pendingConnectivityRequests.get(data.requestId);
+          if (pending) {
+            this.pendingConnectivityRequests.delete(data.requestId);
+            pending.resolve({
+              requestId: data.requestId,
+              modelId: data.modelId ?? '',
+              entities: data.entities ?? [],
+              totalScanned: data.totalScanned ?? 0,
+              buildTimeMs: data.buildTimeMs ?? 0,
+            });
+          }
+        }
         break;
     }
   }

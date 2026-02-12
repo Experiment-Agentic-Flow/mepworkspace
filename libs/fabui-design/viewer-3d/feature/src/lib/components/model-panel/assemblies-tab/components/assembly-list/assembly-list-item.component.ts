@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcModalComponent } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/data-access';
@@ -11,6 +11,7 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
     <div 
       class="assembly-item"
       [class.active]="isActive()"
+      [class.model-sourced]="isModelSourced()"
       [class.colorized]="assembly().isColorized === true"
       [class.disabled]="disabled()"
       (click)="onItemClick()">
@@ -29,6 +30,9 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
             <modus-wc-icon name="layer" decorative size="sm"></modus-wc-icon>
             {{ assembly().itemIds?.length || 0 }} parts
           </span>
+          @if (isModelSourced()) {
+            <span class="source-badge">Revit</span>
+          }
           <modus-wc-badge 
             [color]="getStatusBadgeColor()" 
             size="sm">
@@ -37,8 +41,8 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
         </div>
       </div>
 
-      <!-- Quick actions (hidden when disabled) -->
-      @if (!disabled()) {
+      <!-- Quick actions (hidden when disabled or model-sourced) -->
+      @if (!disabled() && !isModelSourced()) {
         <div class="assembly-actions">
           <modus-wc-button
             variant="borderless"
@@ -62,32 +66,34 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
       }
     </div>
 
-    <!-- Delete confirmation modal -->
-    <modus-wc-modal
-      [attr.modal-id]="'delete-assembly-' + assembly().id"
-      (close)="onDeleteModalClose()">
-      <span slot="header">Delete Assembly</span>
-      <div slot="content">
-        <p>Are you sure you want to delete <strong>{{ assembly().name }}</strong>?</p>
-        <p class="delete-warning">This action cannot be undone. All {{ assembly().itemIds?.length || 0 }} parts will be unassigned.</p>
-      </div>
-      <div slot="footer" class="modal-footer">
-        <modus-wc-button 
-          color="secondary" 
-          variant="outlined" 
-          size="md" 
-          (buttonClick)="onDeleteCancel()">
-          Cancel
-        </modus-wc-button>
-        <modus-wc-button 
-          color="danger" 
-          variant="fill" 
-          size="md" 
-          (buttonClick)="onDeleteConfirm()">
-          Delete
-        </modus-wc-button>
-      </div>
-    </modus-wc-modal>
+    <!-- Delete confirmation modal (only for non-model-sourced assemblies) -->
+    @if (!isModelSourced()) {
+      <modus-wc-modal
+        [attr.modal-id]="'delete-assembly-' + assembly().id"
+        (close)="onDeleteModalClose()">
+        <span slot="header">Delete Assembly</span>
+        <div slot="content">
+          <p>Are you sure you want to delete <strong>{{ assembly().name }}</strong>?</p>
+          <p class="delete-warning">This action cannot be undone. All {{ assembly().itemIds?.length || 0 }} parts will be unassigned.</p>
+        </div>
+        <div slot="footer" class="modal-footer">
+          <modus-wc-button 
+            color="secondary" 
+            variant="outlined" 
+            size="md" 
+            (buttonClick)="onDeleteCancel()">
+            Cancel
+          </modus-wc-button>
+          <modus-wc-button 
+            color="danger" 
+            variant="fill" 
+            size="md" 
+            (buttonClick)="onDeleteConfirm()">
+            Delete
+          </modus-wc-button>
+        </div>
+      </modus-wc-modal>
+    }
   `,
   styleUrl: './assembly-list-item.component.scss'
 })
@@ -96,6 +102,9 @@ export class AssemblyListItemComponent {
   readonly assembly = input.required<IFabItem>();
   readonly isActive = input<boolean>(false);
   readonly disabled = input<boolean>(false);
+
+  /** True when the assembly was detected from model data (e.g. SysQue / Revit spool tags). */
+  readonly isModelSourced = computed(() => this.assembly().id.startsWith('drawing-spool:'));
 
   // Outputs
   readonly itemClicked = output<IFabItem>();

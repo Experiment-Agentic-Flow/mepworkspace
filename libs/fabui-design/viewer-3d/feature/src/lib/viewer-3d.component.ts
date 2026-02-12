@@ -13,6 +13,7 @@ import {
   AssemblyFacade, 
   AssemblyCreateRequest,
   ViewerIntegrationService,
+  ConnectedElementSelectionService,
   IFabItem,
   ModelCacheService
 } from '@hcworkspace/fabui-design/shared/data-access';
@@ -36,6 +37,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerIntegration = inject(ViewerIntegrationService);
   private destroyRef = inject(DestroyRef);
   private toastService = inject(MepToastService);
+  private connectedElementSelection = inject(ConnectedElementSelectionService);
   
   // Feature flag for 3D viewer
   show3DViewer!: Signal<boolean>;
@@ -1246,6 +1248,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Handle selection changes forwarded from the iframe. */
   onIframeSelectionChanged(elements: string[]): void {
+    // Skip if a programmatic selection (e.g. assembly highlight) is in progress.
+    // Without this guard, the flow creates a re-entrancy loop:
+    //   highlightAssembly → selectElementsInViewer → iframe fires selection event →
+    //   onIframeSelectionChanged → filterSelectionForCreationMode → selectElementsInViewer (again)
+    if (this.viewerIntegration.isProgrammaticSelection()) return;
+
     // During assembly creation mode, filter out already-assigned element IDs
     const filtered = this.viewerIntegration.filterSelectionForCreationMode(elements);
 
@@ -1281,8 +1289,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       this.modelPanel.setModelLoading(modelId, false);
     }
 
-    // Load assembly data for this model
-    this.assemblyFacade.loadAssemblyData(modelId);
+    // Request connectivity index from the iframe to detect pre-existing spools.
+    // The iframe scans all model entities and sends raw property data back, which
+    // we feed to ConnectedElementSelectionService for spool tag extraction.
+    // Assembly loading is dispatched after the index is built (or on timeout/error).
+    this.requestSpoolIndexAndLoadAssemblies(modelId);
 
     // Apply demo-model overrides (opacity, selectability) if configured.
     const demoConfig = getDemoModelConfig(modelId);
@@ -1292,6 +1303,33 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         selectable: demoConfig.selectable,
       });
     }
+  }
+
+  /**
+   * Request entity data from the iframe, build spool index, then load assemblies.
+   * Runs asynchronously so it doesn't block the model-loaded handler.
+   */
+  private async requestSpoolIndexAndLoadAssemblies(modelId: string): Promise<void> {
+    try {
+      if (this.fabViewerIframe) {
+        console.info('[Viewer3d] Requesting connectivity index from iframe for spool detection...');
+        const result = await this.fabViewerIframe.requestConnectivityIndex();
+
+        if (result.entities.length > 0) {
+          console.info(
+            `[Viewer3d] Received ${result.entities.length} entities from iframe (scanned ${result.totalScanned} in ${result.buildTimeMs}ms). Building spool index...`
+          );
+          this.connectedElementSelection.buildSpoolIndexFromRawData(modelId, result.entities);
+        } else {
+          console.info('[Viewer3d] No entities returned from iframe connectivity index.');
+        }
+      }
+    } catch (err) {
+      console.warn('[Viewer3d] Failed to get connectivity index from iframe, proceeding without spool data:', err);
+    }
+
+    // Always dispatch assembly loading (effects will check for detected spools)
+    this.assemblyFacade.loadAssemblyData(modelId);
   }
 
   /** Handle a model-error event from the iframe. */
