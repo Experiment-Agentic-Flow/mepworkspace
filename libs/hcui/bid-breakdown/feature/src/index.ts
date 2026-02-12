@@ -1,1 +1,2 @@
-export * from './lib/bid-breakdown-feature/bid-breakdown-feature.component';
+export * from './lib/containers/bid-breakdowns/bid-breakdowns.component';
+export * from './lib/components/bid-breakdowns/bid-breakdowns-grid/bid-breakdown-grid.component';
