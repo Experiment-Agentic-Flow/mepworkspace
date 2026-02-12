@@ -760,7 +760,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     }
   } 
 
-  onEnteringVariabl1e(event: KeyboardEvent, variable: TakeoffVariable) {
+  onEnteringVariable(event: KeyboardEvent, variable: TakeoffVariable) {
     if (this.autoLinkEnabled) {
       variable.isCurrentAutoLink = false;
       variable.resetAutoLinkProgress();

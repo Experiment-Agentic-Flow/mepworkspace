@@ -4,7 +4,6 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulasCalculatorStatus } from '@hcworkspace/ecui/shared/formulas-calculator/model';
 import { ErrorMessageUtils } from '@hcworkspace/ecui/utils-common';
-import { FormulasCalculatorVariable } from '@hcworkspace/ecui/shared/formulas-calculator/feature';
 
 type FormulasCalculatorInternalState = {
   formulaResult: FormulaResult;
@@ -60,32 +59,20 @@ export const FormulasCalculatorState = signalStore(
         formulaDefinition: formula.formulaDefinition,
       });
     },
-    //To be moved in feature
-    validateVariable(variable: FormulasCalculatorVariable): boolean {
-      variable.validateValue();
-      const errorCode = variable.textInputLogic.errorCode;
-      return (
-        errorCode !== '' &&
-        errorCode !== FormulasCalculatorVariable.valueBelowMinWarnCode &&
-        errorCode !== FormulasCalculatorVariable.valueAboveMaxWarnCode
-      );
-    },
-    //the variable always exists
-    updateValueChange(name: string, value: number, valueName: string): boolean {
+    updateValueChange(name: string, value: number, valueName: string): void {
       const values = store.valuesList();
       const index = values.findIndex((v) => v.name === name);
-      const existing = values[values.findIndex((v) => v.name === name)];
+      const modifiedValue = values[index];
       const newValues = [...values];
       newValues[index] = new VariableValue(
-        existing.name,
+        modifiedValue.name,
         value,
-        existing.unit,
+        modifiedValue.unit,
         valueName,
-        existing.drawingId,
-        existing.annotationId
+        modifiedValue.drawingId,
+        modifiedValue.annotationId
       );
       patchState(store, { valuesList: newValues });
-      return true;
     },
     setStatus(status: FormulasCalculatorStatus): void {
       patchState(store, { status });
