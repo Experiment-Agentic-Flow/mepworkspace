@@ -238,23 +238,25 @@
       </modus-wc-card>
 
       <modus-wc-card layout="vertical">
-        <span id=basicInformationSection class="section-title">{{ t('basicInformation') }}</span>
+        <div class="flex-column">
+          <span id="basicInformationSection" class="card-title">{{ t('basicInformation') }}</span>
 
-        <div class="space-between-container">
-          <div class="info-container">
-            <span id="branchIdLabel" class="info-title">{{ t('branchId') }}</span>
-            <span id="branchIdValue" class="info-value">{{ companyDetail.tsoCompanyId | noData }}</span>
+          <div class="space-between-container">
+            <div class="info-container">
+              <span id="branchIdLabel" class="info-title">{{ t('branchId') }}</span>
+              <span id="branchIdValue" class="info-value">{{ companyDetail.tsoCompanyId | noData }}</span>
+            </div>
+          
+            <div class="info-container">
+              <span id="parentIdLabel" class="info-title">{{ t('parentId') }}</span>
+              <span id="parentIdValue" class="info-value">{{ companyDetail.tsoParentCompanyId | noData }}</span>
+            </div>
           </div>
-
+        
           <div class="info-container">
-            <span id="parentIdLabel" class="info-title">{{ t('parentId') }}</span>
-            <span id="parentIdValue" class="info-value">{{ companyDetail.tsoParentCompanyId | noData }}</span>
+            <span id="branchTypeLabel" class="info-title">{{ t('branchType') }}</span>
+            <span id="branchTypeValue" class="info-value">{{ companyDetail.companyHierarchyLevel | noData }}</span>
           </div>
-        </div>
-
-        <div class="info-container">
-          <span id="branchTypeLabel" class="info-title">{{ t('branchType') }}</span>
-          <span id="branchTypeValue" class="info-value">{{ companyDetail.companyHierarchyLevel | noData }}</span>
         </div>
       </modus-wc-card>
     </div>
