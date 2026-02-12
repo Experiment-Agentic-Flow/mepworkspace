@@ -95,9 +95,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _waitHelper.PowerNap("medium");
       _canvasKeyboardShortcutsHelper.ToggleVerticalTakeoffShortcut();
-      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
       _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();

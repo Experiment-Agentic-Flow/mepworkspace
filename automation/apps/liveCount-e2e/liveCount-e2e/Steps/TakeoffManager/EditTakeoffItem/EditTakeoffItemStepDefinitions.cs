@@ -77,7 +77,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
     {
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.ClickViewMenuDropDown();
       Assert.Equal(_takeoffItemDataProvided.Description.Trim(), _takeoffManagerTablePage.ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode().Trim());
     }
@@ -85,7 +85,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
     [When(@"presses the tab key")]
     public void WhenPressesTheTabKey()
     {
-      _waitHelper.PowerNap("large");
+      //_waitHelper.PowerNap("large");
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
     }
 
@@ -107,11 +107,11 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
     [When(@"the estimator modifies the description for the first takeoff item")]
     public void WhenTheEstimatorModifiesTheDescriptionForTheFirstTakeoffItem()
     {
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _takeoffItemDataProvided.Description = TakeoffItemDescription;
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.EditTakeoffItemDescription(_takeoffItemDataProvided.Description, 0);
     }
 
@@ -123,7 +123,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
       _takeoffItemDataProvided.Description = TakeoffItemDescription;
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.EditTakeoffItemDescription(_takeoffItemDataProvided.Description, 0);
     }
 

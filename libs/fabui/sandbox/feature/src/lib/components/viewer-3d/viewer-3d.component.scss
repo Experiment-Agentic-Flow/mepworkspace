@@ -1,0 +1,111 @@
+.viewer-page-container {
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row; // Default: Side-by-side layout
+  position: relative;
+  overflow: hidden;
+  transition: flex-direction 0.3s ease;
+}
+
+.viewer-main-area {
+  flex: 1; // Takes remaining space
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: visible; // Allow gizmo to be visible
+  min-width: 0; // Allow flexbox to shrink below content size
+  min-height: 0; // Allow flexbox to shrink below content size (for bottom panel)
+  transition: flex 0.3s ease; // Smooth resize animation
+}
+
+tc-fab-viewer-3d {
+  flex: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden; // IMPORTANT: Must be hidden for proper canvas coordinate calculation
+  position: relative;
+  
+  // Note: Dark mode theming is now handled by the [attr.theme] attribute on tc-fab-viewer-3d
+  // The web component handles its own theming internally based on the theme prop
+}
+
+// Custom Toolbar - Top Left (multiple buttons)
+.custom-toolbar-left {
+  position: absolute;
+  top: calc(1rem - 6px); // 6px higher to align with main toolbar
+  left: 1rem;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: var(--modus-wc-color-base-100, #fff);
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+// Legacy class for backwards compatibility
+.custom-toolbar-layers {
+  position: absolute;
+  top: calc(1rem - 6px);
+  left: 1rem;
+  z-index: 100;
+  display: flex;
+  gap: 0.5rem;
+  background: var(--modus-wc-color-base-100, #fff);
+  padding: 0.25rem;
+  border-radius: 0.25rem;
+  box-shadow: 0 0 0.375rem rgba(0, 0, 0, 0.15);
+}
+
+.custom-tool-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0.25rem;
+  background-color: var(--modus-wc-color-base-200, #f5f5f5);
+  color: var(--modus-wc-color-base-content, #474655);
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--modus-wc-color-base-300, #e8e8e8);
+  }
+
+  &:active,
+  &.active {
+    background-color: var(--modus-wc-color-gray-2, #d9d9d9);
+  }
+
+  // Icon styling - using Connect icon font
+  i {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+}
+
+// Feature disabled message
+.feature-disabled-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  
+  p {
+    font-size: 1.125rem;
+    color: var(--modus-wc-color-gray-6, #6a6e79);
+    text-align: center;
+  }
+}

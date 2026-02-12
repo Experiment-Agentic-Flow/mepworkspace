@@ -123,7 +123,7 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPenAnnotationCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
-      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.PenToolAssertHelper(_updatedStyleData, _annotationTypeData, "50%");
     }
 
@@ -161,10 +161,9 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.PenToolAssertHelper(_customStyleData, _annotationTypeData, "0%");
     }
 
@@ -179,11 +178,10 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
       PointCoords[] deselectPenAnnotationCoords = { new(500, 500) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPenAnnotationCoords);
-      _waitHelper.PowerNap("large");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPenAnnotationCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPenAnnotationCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       Assert.Equal(_customStyleData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(_customStyleData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
@@ -204,6 +202,7 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPenAnnotationMovedCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       Assert.Equal(_customStyleData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(_customStyleData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());

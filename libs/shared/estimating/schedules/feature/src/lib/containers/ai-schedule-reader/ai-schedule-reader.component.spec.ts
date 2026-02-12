@@ -62,6 +62,7 @@ describe('AiScheduleReaderComponent ', () => {
       showAISchedulesPreviewPanel: signal(false),
       aiSelectedDrawing: signal(null),
       aiSchedules: signal([]),
+      aiSchedulesPending: signal([]),
       createAiDesignationsSuccess$: EMPTY,
     });
 
@@ -271,7 +272,7 @@ describe('AiScheduleReaderComponent ', () => {
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
 
-      jest.spyOn(schedulesFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(schedulesFacade, 'aiSchedulesPending').mockReturnValue(aiSchedules);
       jest.spyOn(schedulesFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
 
       fixture.detectChanges();
@@ -290,7 +291,7 @@ describe('AiScheduleReaderComponent ', () => {
 
       const aiSchedules: AISchedule[] = [{ id: 'test', drawingId: 'drawing1', designations: [], name: 'Schedule 1' }];
 
-      jest.spyOn(schedulesFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(schedulesFacade, 'aiSchedulesPending').mockReturnValue(aiSchedules);
       jest.spyOn(schedulesFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
 
       fixture.detectChanges();
@@ -311,7 +312,7 @@ describe('AiScheduleReaderComponent ', () => {
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
 
-      jest.spyOn(schedulesFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(schedulesFacade, 'aiSchedulesPending').mockReturnValue(aiSchedules);
       jest.spyOn(schedulesFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
 
       fixture.detectChanges();
@@ -331,7 +332,7 @@ describe('AiScheduleReaderComponent ', () => {
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
 
-      jest.spyOn(schedulesFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(schedulesFacade, 'aiSchedulesPending').mockReturnValue(aiSchedules);
       jest.spyOn(schedulesFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
 
       fixture.detectChanges();
@@ -351,7 +352,7 @@ describe('AiScheduleReaderComponent ', () => {
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.processSchedulesButtonDisabled).toBe(true);
 
-      jest.spyOn(schedulesFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(schedulesFacade, 'aiSchedulesPending').mockReturnValue(aiSchedules);
       jest.spyOn(schedulesFacade, 'aiSelectedDrawing').mockReturnValue(null);
 
       fixture.detectChanges();
@@ -373,7 +374,7 @@ describe('AiScheduleReaderComponent ', () => {
         { id: 'schedule4', drawingId: 'drawing1', designations: [<any>{ id: '456' }], name: 'Schedule 4' },
       ];
 
-      jest.spyOn(schedulesFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(schedulesFacade, 'aiSchedulesPending').mockReturnValue(aiSchedules);
       jest.spyOn(schedulesFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
 
       fixture.detectChanges();
@@ -398,7 +399,7 @@ describe('AiScheduleReaderComponent ', () => {
         { id: 'schedule4', drawingId: 'drawing1', designations: [<any>{ id: '789' }], name: 'Schedule 4' },
       ];
 
-      jest.spyOn(schedulesFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+      jest.spyOn(schedulesFacade, 'aiSchedulesPending').mockReturnValue(aiSchedules);
       jest.spyOn(schedulesFacade, 'aiSelectedDrawing').mockReturnValue({ id: 'drawing1' } as Drawing);
 
       fixture.detectChanges();
@@ -553,14 +554,12 @@ describe('AiScheduleReaderComponent ', () => {
     it('should reset the reader state', () => {
       jest.spyOn(schedulesFacade, 'scheduleDrawingSelected');
       jest.spyOn(sharedGraphicalTakeoffApi, 'cancelAllSelectionRectangles');
-      jest.spyOn(schedulesFacade, 'deleteAllSchedules');
       initComponent();  
 
       component.resetReader();
 
       expect(schedulesFacade.scheduleDrawingSelected).toHaveBeenCalledWith(null);
       expect(sharedGraphicalTakeoffApi.cancelAllSelectionRectangles).toHaveBeenCalled();
-      expect(schedulesFacade.deleteAllSchedules).toHaveBeenCalled();
     });
   });
 
@@ -582,7 +581,7 @@ describe('AiScheduleReaderComponent ', () => {
   });
 
   describe('onProcessSchedulesButtonClicked', () => {
-    it('should emit processButtonClicked with the aiSchedules', () => {
+    it('should emit processButtonClicked with the aiSchedulesPending', () => {
       const mockSchedules = [
         {
           id: 'schedule-1',
@@ -598,8 +597,8 @@ describe('AiScheduleReaderComponent ', () => {
         }
       ] as AISchedule[];
       
-      schedulesFacade.aiSchedules = signal(mockSchedules);
-      jest.spyOn(schedulesFacade, 'aiSchedules').mockReturnValue(mockSchedules);
+      schedulesFacade.aiSchedulesPending = signal(mockSchedules);
+      jest.spyOn(schedulesFacade, 'aiSchedulesPending').mockReturnValue(mockSchedules);
       
       initComponent();
       
@@ -673,7 +672,7 @@ describe('AiScheduleReaderComponent ', () => {
   });
 
   describe('onSelectionRectangleSubmit', () => {
-    it('should call schedulesFacade.getAiDesignations with a the drawing id, estimateId and snapshot url', () => {
+    it('should call schedulesFacade.getAiDesignations with a the drawing id, estimateId listCategories and snapshot url', () => {
       schedulesFacade.aiSelectedDrawing = signal({
         id: '123',
         name: 'Test Drawing',
@@ -687,7 +686,7 @@ describe('AiScheduleReaderComponent ', () => {
       jest.spyOn(schedulesFacade, 'getAiDesignations');
       component.getAiSchedulesSuccess = true;
       component.noResultsFound = true;
-      component.forceUniqueScheduleNames = true;
+      component.listCategories = ['Category1', 'Category2'];
 
       // Call the method with a mock event
       component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-drawing-snapshot-url' });
@@ -697,7 +696,8 @@ describe('AiScheduleReaderComponent ', () => {
         drawingId: '123',
         snapshotImageUrl: 'mock-drawing-snapshot-url',
         estimateId: '456',
-      }, true);
+        listCategories: ['Category1', 'Category2'],
+      });
       expect(component.getAiSchedulesSuccess).toBe(false);
       expect(component.noResultsFound).toBe(false);
     });

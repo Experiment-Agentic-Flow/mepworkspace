@@ -16,7 +16,7 @@ import { UserAccessLevelFacade  } from '@hcworkspace/vendorweb3d/shared/data-acc
   standalone: false,
 })
 export class UserSettingsComponent implements OnInit, OnDestroy {
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
   isVisible = false;
   userDetails: AuthorizationClaims;
   hasExtendedAccess$: Observable<boolean>;

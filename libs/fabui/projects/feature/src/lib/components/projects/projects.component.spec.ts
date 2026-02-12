@@ -1147,14 +1147,14 @@ describe('ProjectsComponent', () => {
         // Update a field to trigger re-validation
         component.updateProjectField('name', '');
 
-        // Should have all validation errors (keys are returned from translocoService.translate in tests)
+        // Should have all validation errors (translated values from translocoService.translate in tests)
         const errors = component.validationErrors();
-        expect(errors['name']).toBe('validation.projectNameRequired');
-        expect(errors['projectType']).toBe('validation.projectTypeRequired');
-        expect(errors['startDate']).toBe('validation.startDateRequired');
-        expect(errors['estimatedCompletion']).toBe('validation.endDateRequired');
-        expect(errors['locationRegion']).toBe('validation.regionLocationRequired');
-        expect(errors['sequence']).toBe('validation.sequenceRequired');
+        expect(errors['name']).toBe('Project name is required');
+        expect(errors['projectType']).toBe('Project type is required');
+        expect(errors['startDate']).toBe('Start date is required');
+        expect(errors['estimatedCompletion']).toBe('End date is required');
+        expect(errors['locationRegion']).toBe('Region/Location is required');
+        expect(errors['sequence']).toBe('Sequence is required');
       });
     });
 

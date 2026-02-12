@@ -235,13 +235,6 @@ describe('AutocountSidePanelComponent', () => {
         autoDetectionCategory: AutocountAICategory.SwitchesAndSensors,
       };
 
-      const automatedSearchResultUndefined = {
-        ...automatedSearchResultA,
-        searchId: '_automated_searchId_D',
-        name: 'undefined category',
-        autoDetectionCategory: AutocountAICategory.Undefined,
-      };
-
       const automatedSearch_Communications_Category = {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_E',
@@ -284,7 +277,6 @@ describe('AutocountSidePanelComponent', () => {
         automatedSearchResultB,
         automatedSearchResultNoName,
         automatedSearchResultA,
-        automatedSearchResultUndefined,
         automatedSearch_Communications_Category,
         automatedSearch_FireAlarm_Category,
         automatedSearch_LightingFixtures_Category,
@@ -295,11 +287,6 @@ describe('AutocountSidePanelComponent', () => {
       createComponent();
 
       expect(component.automatedSearchResults()).toEqual([
-        {
-          category: AutocountAICategory.Undefined,
-          categoryLabel: ``,
-          searches: [automatedSearchResultUndefined],
-        },
         {
           category: AutocountAICategory.OutletsAndReceptacles,
           categoryLabel: `${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`,
@@ -345,7 +332,7 @@ describe('AutocountSidePanelComponent', () => {
           categoryLabel: `${featureScopeName}.panel.AISymbolRecognition`,
           searches: [automatedSearchResultA],
         },
-      ]); // should be sorted alphabetically per ACs of HON-28064
+      ]);
       expect(component.customSearchResults()).toEqual([
         {
           category: AutocountAICategory.Undefined,
@@ -1027,7 +1014,7 @@ describe('AutocountSidePanelComponent', () => {
   });
 
   describe('automatedSearchResults with Schedule Categories', () => {
-    it('should sort schedule categories alphabetically after autocount categories and handle mixed autocount and schedule categories correctly', () => {
+    it('should sort schedule categories according to given order after autocount categories and handle mixed autocount and schedule categories correctly', () => {
       const automatedSearch_Autocount = {
         searchId: '_automated_searchId_A',
         userId: '_userId_',
@@ -1049,24 +1036,24 @@ describe('AutocountSidePanelComponent', () => {
       } as SearchResult;
 
 
-      const automatedSearch_Schedule_Pumps = {
+      const automatedSearch_Schedule_LightingFixtures = {
         searchId: '_automated_searchId_C',
         userId: '_userId_',
         url: '_url_',
-        name: 'Schedule Pumps',
-        isAutomated: true,
-        isDone: true,
-        autoDetectionCategory: ScheduleCategory.Pumps,
-      } as SearchResult;
-
-      const automatedSearch_Schedule_LightingFixtures = {
-        searchId: '_automated_searchId_D',
-        userId: '_userId_',
-        url: '_url_',
-        name: 'Schedule Pumps',
+        name: 'Schedule Lighting Fixtures',
         isAutomated: true,
         isDone: true,
         autoDetectionCategory: ScheduleCategory.ScheduleLightingFixtures,
+      } as SearchResult;
+
+      const automatedSearch_Schedule_Security = {
+        searchId: '_automated_searchId_D',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Schedule Security',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: ScheduleCategory.Security,
       } as SearchResult;
 
       const automatedSearch_Schedule_Dampers = {
@@ -1080,29 +1067,32 @@ describe('AutocountSidePanelComponent', () => {
       } as SearchResult;
 
       autocountFacade.activeDrawingSearches = signal([
-        automatedSearch_Schedule_Pumps,
         automatedSearch_Autocount,
         automatedSearch_Schedule_Dampers,
         automatedSearch_Autocount_LightingFixtures,
         automatedSearch_Schedule_LightingFixtures,
+        automatedSearch_Schedule_Security
       ]);
 
       createComponent();
 
       const results = component.automatedSearchResults();   
 
-      // Autocount category should come first
+      // Schedule categories should be sorted according to defined order
       expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
       expect(results[0].categoryLabel).toEqual('autoCount.aiSymbolRequest.OutletsAndReceptacles');
-
-      expect(results[1].category).toBe(AutocountAICategory.LightingFixtures);
-      expect(results[1].categoryLabel).toEqual('autoCount.aiSymbolRequest.LightingFixtures');
       
-      // Schedule categories should be sorted alphabetically
-      expect(results[2].category).toBe(ScheduleCategory.Dampers);
-      expect(results[2].categoryLabel).toEqual('autoCount.scheduleCategories.Dampers');
-      expect(results[3].category).toBe(ScheduleCategory.Pumps);
-      expect(results[3].categoryLabel).toEqual('autoCount.scheduleCategories.Pumps');
+      expect(results[1].category).toBe(ScheduleCategory.ScheduleLightingFixtures);
+      expect(results[1].categoryLabel).toEqual('autoCount.scheduleCategories.ScheduleLightingFixtures');
+
+      expect(results[2].category).toBe(AutocountAICategory.LightingFixtures);
+      expect(results[2].categoryLabel).toEqual('autoCount.aiSymbolRequest.LightingFixtures');
+
+      expect(results[3].category).toBe(ScheduleCategory.Security);
+      expect(results[3].categoryLabel).toEqual('autoCount.scheduleCategories.Security');
+
+      expect(results[4].category).toBe(ScheduleCategory.Dampers);
+      expect(results[4].categoryLabel).toEqual('autoCount.scheduleCategories.Dampers');
     });
 
      it('should sort only autocount in specified order', () => {
@@ -1138,6 +1128,287 @@ describe('AutocountSidePanelComponent', () => {
       // Autocount category should come first
       expect(results[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
       expect(results[0].categoryLabel).toEqual('autoCount.aiSymbolRequest.SwitchesAndSensors');     
+    });
+
+    it('should combine autocount and schedule switches and outlets into one category', () => {
+      const switches_Autocount = {
+        searchId: '1',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'SwitchesAndSensors',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.SwitchesAndSensors,
+      } as SearchResult;
+
+      const switches_Schedule = {
+        searchId: '2',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'SwitchesAndSensorsSchedule',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: ScheduleCategory.SwitchesAndSensors,
+      } as SearchResult;
+
+      const outlets_Autocount = {
+        searchId: '1',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'SwitchesAndSensors',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      const outlets_Schedule = {
+        searchId: '2',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'SwitchesAndSensorsSchedule',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: ScheduleCategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      autocountFacade.activeDrawingSearches = signal([
+        switches_Autocount,
+        switches_Schedule,
+        outlets_Autocount,
+        outlets_Schedule,
+      ]);
+
+      createComponent();
+
+      const results = component.automatedSearchResults();
+
+      expect(results.length).toBe(2);
+
+      expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      expect(results[0].searches).toEqual([outlets_Autocount, outlets_Schedule]);
+
+      expect(results[1].category).toBe(AutocountAICategory.SwitchesAndSensors);
+      expect(results[1].searches).toEqual([switches_Autocount, switches_Schedule]);
+    });
+
+    it('should default unknown categories to last in the list', () => {
+      const unknownCategory = {
+        searchId: '_automated_searchId_A',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Autocount Search',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: 'SomeUnknownCategory' as AutocountAICategory,
+      } as SearchResult;
+
+      const switches_Schedule = {
+        searchId: '2',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'SwitchesAndSensorsSchedule',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: ScheduleCategory.SwitchesAndSensors,
+      } as SearchResult;
+
+      const outlets_Autocount = {
+        searchId: '1',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'SwitchesAndSensors',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      autocountFacade.activeDrawingSearches = signal([
+        switches_Schedule,
+        unknownCategory,
+        outlets_Autocount
+      ]);
+
+      createComponent();
+
+      const results = component.automatedSearchResults();
+
+      expect(results.length).toBe(3);
+
+      expect(results[2].category).toBe('SomeUnknownCategory' as AutocountAICategory);
+    });
+
+    it('should sort searches alphabetically by name within each category', () => {
+      const search_Zebra = {
+        searchId: '1',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Zebra Search',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      const search_Alpha = {
+        searchId: '2',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Alpha Search',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      const search_Beta = {
+        searchId: '3',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Beta Search',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      const search_Null = {
+        searchId: '4',
+        userId: '_userId_',
+        url: '_url_',
+        name: null,
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      autocountFacade.activeDrawingSearches = signal([
+        search_Zebra,
+        search_Alpha,
+        search_Null,
+        search_Beta,
+      ]);
+
+      createComponent();
+
+      const results = component.automatedSearchResults();
+
+      expect(results.length).toBe(1);
+      expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      expect(results[0].searches).toEqual([
+        search_Null,    // null/undefined names should sort first
+        search_Alpha,
+        search_Beta,
+        search_Zebra,
+      ]);
+    });
+
+    it('should sort searches alphabetically case-insensitively within each category', () => {
+      const search_lowercase = {
+        searchId: '1',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'zebra',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.FireAlarm,
+      } as SearchResult;
+
+      const search_uppercase = {
+        searchId: '2',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'ALPHA',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.FireAlarm,
+      } as SearchResult;
+
+      const search_mixed = {
+        searchId: '3',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Beta',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.FireAlarm,
+      } as SearchResult;
+
+      autocountFacade.activeDrawingSearches = signal([
+        search_lowercase,
+        search_uppercase,
+        search_mixed,
+      ]);
+
+      createComponent();
+
+      const results = component.automatedSearchResults();
+
+      expect(results.length).toBe(1);
+      expect(results[0].searches).toEqual([
+        search_uppercase,  // ALPHA
+        search_mixed,      // Beta
+        search_lowercase,  // zebra
+      ]);
+    });
+
+    it('should sort searches alphabetically within each category independently', () => {
+      const outlets_Zebra = {
+        searchId: '1',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Zebra',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      const outlets_Alpha = {
+        searchId: '2',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Alpha',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
+      } as SearchResult;
+
+      const fireAlarm_Yellow = {
+        searchId: '3',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Yellow',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.FireAlarm,
+      } as SearchResult;
+
+      const fireAlarm_Green = {
+        searchId: '4',
+        userId: '_userId_',
+        url: '_url_',
+        name: 'Green',
+        isAutomated: true,
+        isDone: true,
+        autoDetectionCategory: AutocountAICategory.FireAlarm,
+      } as SearchResult;
+
+      autocountFacade.activeDrawingSearches = signal([
+        outlets_Zebra,
+        fireAlarm_Yellow,
+        outlets_Alpha,
+        fireAlarm_Green,
+      ]);
+
+      createComponent();
+
+      const results = component.automatedSearchResults();
+
+      expect(results.length).toBe(2);
+      
+      // OutletsAndReceptacles should be first (based on category order)
+      expect(results[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      expect(results[0].searches).toEqual([outlets_Alpha, outlets_Zebra]);
+
+      // FireAlarm should be second
+      expect(results[1].category).toBe(AutocountAICategory.FireAlarm);
+      expect(results[1].searches).toEqual([fireAlarm_Green, fireAlarm_Yellow]);
     });
   });
 });

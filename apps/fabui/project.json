@@ -11,26 +11,15 @@
       "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/fabui",
-        "index": "apps/fabui/src/index/index.default.html",
+        "index": "apps/fabui/src/index.html",
         "browser": "apps/fabui/src/main.ts",
         "polyfills": ["zone.js"],
         "tsConfig": "apps/fabui/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
-          "apps/fabui/src/index",
           {
             "glob": "**/*",
             "input": "apps/fabui/public"
-          },
-          {
-            "glob": "*.*",
-            "input": "assets/shared/icons",
-            "output": "/assets/shared/icons/"
-          },
-          {
-            "glob": "**/*",
-            "input": "assets/shared",
-            "output": "/assets/shared"
           },
           {
             "glob": "**/*",
@@ -39,33 +28,41 @@
           },
           {
             "glob": "**/*",
-            "input": "assets/estimation/images/menu",
-            "output": "/assets/images/menu"
+            "input": "apps/fabui/public/assets/web3d",
+            "output": "/assets/web3d"
           },
           {
             "glob": "**/*",
-            "input": "libs/shared/application/navigation/feature/src/lib/components",
-            "output": "/assets/components"
+            "input": "apps/fabui/public/assets/web3d/web3d/images",
+            "output": "/assets/web3d/images"
           },
           {
-            "glob": "**/*.json",
-            "input": "libs/shared/application/error/feature/src/lib/assets/i18n",
-            "output": "/assets/i18n/sharedError"
+            "glob": "TrimbimWorker.js",
+            "input": "apps/fabui/public/assets/web3d/web3d-plugin-trimbim/dist/workers",
+            "output": "/assets/web3d"
+          },
+          {
+            "glob": "web3dTrimbimWorker.js",
+            "input": "apps/fabui/public/assets",
+            "output": "/assets"
+          },
+          {
+            "glob": "*.entry*.js",
+            "input": "node_modules/@trimble/fab-3d-viewer",
+            "output": "/assets/fab-3d-viewer"
+          },
+          {
+            "glob": "*.entry*.cjs",
+            "input": "node_modules/@trimble/fab-3d-viewer",
+            "output": "/assets/fab-3d-viewer"
           }
         ],
         "styles": [
-          "node_modules/bootstrap/dist/css/bootstrap.min.css",
           "node_modules/devextreme/dist/css/dx.common.css",
           "node_modules/devextreme/dist/css/dx.light.css",
-          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
-          "node_modules/@ng-select/ng-select/themes/default.theme.css",
           "apps/fabui/src/styles.scss"
         ],
-        "scripts": [
-          "node_modules/jquery/dist/jquery.min.js",
-          "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
-          "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
-        ],
+        "scripts": [],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/fabui/src/styles"]
         }
@@ -78,10 +75,9 @@
               "with": "apps/fabui/src/environments/environment.prod.ts"
             }
           ],
-          "index": {
-            "input": "apps/fabui/src/index/prod/index.prod.html",
-            "output": "index.html"
-          },
+          "scripts": [
+            "apps/fabui/src/assets/scripts/new-relic.prod.js"
+          ],
           "optimization": true,
           "outputHashing": "all"
         },
@@ -92,10 +88,9 @@
               "with": "apps/fabui/src/environments/environment.stg.ts"
             }
           ],
-          "index": {
-            "input": "apps/fabui/src/index/stg/index.stg.html",
-            "output": "index.html"
-          },
+          "scripts": [
+            "apps/fabui/src/assets/scripts/new-relic.stg.js"
+          ],
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
@@ -107,17 +102,20 @@
               "with": "apps/fabui/src/environments/environment.dev.ts"
             }
           ],
-          "index": {
-            "input": "apps/fabui/src/index/dev/index.dev.html",
-            "output": "index.html"
-          },
+          "scripts": [
+            "apps/fabui/src/assets/scripts/new-relic.dev.js"
+          ],
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
         },
         "local": {
+          "scripts": [
+            "apps/fabui/src/assets/scripts/new-relic.dev.js"
+          ],
           "optimization": false,
           "sourceMap": true
+
         }
       },
       "defaultConfiguration": ""

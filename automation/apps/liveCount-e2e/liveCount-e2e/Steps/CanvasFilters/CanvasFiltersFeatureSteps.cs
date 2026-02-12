@@ -200,8 +200,6 @@ namespace liveCount_e2e.Steps.CanvasFilters
       _canvasLayerHelper.SelectLayerByNameFromDropdown("Default");
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(threepointDrawCoords);
 
-      _waitHelper.PowerNap("large");
-
       // Draw a dimension annotation on default layer / style
       _dimensionHelper.DrawBasicDimension();
 

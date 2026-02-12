@@ -1,19 +1,22 @@
 import { inject, Injectable } from "@angular/core";
 import { getBrowserCultureLang } from "@jsverse/transloco";
+import { accessModeExternal, ElectricalDomainAuthService } from "../auth.services";
 import { environment } from 'apps/electricaldomain/src/environments/environment';
+import { ElectricalDomainGainSightUser } from "libs/electricaldomain/common/data-access/src/lib/gainsight-models/gainsight-user-electrical-domain";
 import { GainsightAccount } from "libs/shared/platform/gainsight/model/src/lib/models/gainsight-account";
-import { GainsightUser } from "libs/shared/platform/gainsight/model/src/lib/models/gainsight-user";
-import { AptrinsicService } from "libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service";
+import { AptrinsicService } from "@hcworkspace/shared/platform/gainsight/util";
 import { AuthorizationClaims } from "libs/shared/platform/mep-authenticate/data-access/src/lib/models/authorization-claims.model";
 import { SessionToken } from "libs/shared/platform/mep-authenticate/data-access/src/lib/models/session-token.model";
 import { TokenParserService } from 'libs/shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service';
-import { accessModeExternal, ElectricalDomainAuthService } from "../auth.services";
+import { filter, take } from "rxjs";
+import { ClientAppInfo } from "../web-view-service";
 
 @Injectable({ providedIn: 'root' })
 export class GainsightHelperService {
     private readonly aptrinsicService = inject(AptrinsicService);
     private readonly electricalDomainAuthService = inject(ElectricalDomainAuthService);
     private readonly tokenParserService = inject(TokenParserService);
+    private clientAppInfo?: ClientAppInfo;
 
     prepareGainsightWhenAccessModeExternal() {
         if (this.electricalDomainAuthService.getAccessMode() !== accessModeExternal) {
@@ -32,17 +35,27 @@ export class GainsightHelperService {
             return;
         }
 
+        this.electricalDomainAuthService.clientAppInfo
+        .pipe(
+          filter((info) : info is ClientAppInfo => !!info),
+          take(1))
+        .subscribe((clientAppInfo) => {
+          this.clientAppInfo = clientAppInfo;
+        });
+        
         // Step 1: Initialize Gainsight
         this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
 
         // Step 2: Identify User and Account
-        let userFields = new GainsightUser();
+        let userFields = new ElectricalDomainGainSightUser();
         userFields.id = userDetails.sub || "";
         userFields.email = "unknown";
         userFields.lastName = "unknown";
         userFields.firstName = "unknown";
         userFields.isElectricalUser = true;
         userFields.isMechanicalUser = false;
+        userFields.clientAppVersion = this.clientAppInfo?.AppVersion || "unknown";
+        userFields.clientAppName = this.clientAppInfo?.AppName || "unknown";
         userFields.BrowserLanguage = getBrowserCultureLang();
 
         let accountDetails = new GainsightAccount();
@@ -59,7 +72,7 @@ export class GainsightHelperService {
             return;
         }
 
-        let userFields = new GainsightUser();
+        let userFields = new ElectricalDomainGainSightUser();
         userFields.id = sessionToken.uuid;
         userFields.email = sessionToken.email;
         userFields.lastName = userDetails.family_name || "unknown";
@@ -67,7 +80,6 @@ export class GainsightHelperService {
         userFields.isElectricalUser = true;
         userFields.isMechanicalUser = false;
         userFields.BrowserLanguage = getBrowserCultureLang();
-
         let accountDetails = new GainsightAccount();
         const nameParts = [userDetails.given_name, userDetails.family_name].filter(
             part => !!part

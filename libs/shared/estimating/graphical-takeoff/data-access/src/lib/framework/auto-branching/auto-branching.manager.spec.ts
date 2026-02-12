@@ -51,7 +51,7 @@ describe('AutoBranchingManager', () => {
       [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff, AnnotationGroupType.lengthTakeoff],
       [AnnotationGroupType.autoCountTakeoff, AnnotationGroupType.lengthTakeoff, AnnotationGroupType.manualCountTakeoff],
     ].forEach((countGroupTypes) => {
-      it('should create length takeoffs for the smallest distance routes from start points to endpoint', () => {
+      it('should create length takeoffs for the smallest distance routes from start points to endpoint', async () => {
         const counts = [
           {
             annotations: [
@@ -91,22 +91,43 @@ describe('AutoBranchingManager', () => {
               {
                 groupType: AnnotationGroupType.pathway,
                 type: AnnotationType.circle,
+                id: 'pathway-1-circle-1',
                 left: -99.0313391007885,
                 top: 134.1610041491411,
+                connectionIds: [{ attach: 'start', lineId: 'pathway-1-line-1' }],
               },
-              { groupType: AnnotationGroupType.pathway, type: AnnotationType.line, left: 250, top: 350 },
+              {
+                groupType: AnnotationGroupType.pathway,
+                type: AnnotationType.line,
+                id: 'pathway-1-line-1',
+                left: 250,
+                top: 350,
+              },
               {
                 groupType: AnnotationGroupType.pathway,
                 type: AnnotationType.circle,
+                id: 'pathway-1-circle-2',
                 left: -99.03133910078847,
                 top: 553.5133636084427,
+                connectionIds: [
+                  { attach: 'end', lineId: 'pathway-1-line-1' },
+                  { attach: 'start', lineId: 'pathway-1-line-2' },
+                ],
               },
-              { groupType: AnnotationGroupType.pathway, type: AnnotationType.line, left: 250, top: 350 },
+              {
+                groupType: AnnotationGroupType.pathway,
+                type: AnnotationType.line,
+                id: 'pathway-1-line-2',
+                left: 250,
+                top: 350,
+              },
               {
                 groupType: AnnotationGroupType.pathway,
                 type: AnnotationType.circle,
+                id: 'pathway-1-circle-3',
                 left: 369.46375408586607,
                 top: 553.5133636084427,
+                connectionIds: [{ attach: 'end', lineId: 'pathway-1-line-2' }],
               },
             ],
           },
@@ -116,22 +137,43 @@ describe('AutoBranchingManager', () => {
               {
                 groupType: AnnotationGroupType.pathway,
                 type: AnnotationType.circle,
+                id: 'pathway-2-circle-1',
                 left: 9.327775572801329,
                 top: 890.1125007276626,
+                connectionIds: [{ attach: 'start', lineId: 'pathway-2-line-1' }],
               },
-              { groupType: AnnotationGroupType.pathway, type: AnnotationType.line, left: 250, top: 350 },
+              {
+                groupType: AnnotationGroupType.pathway,
+                type: AnnotationType.line,
+                id: 'pathway-2-line-1',
+                left: 250,
+                top: 350,
+              },
               {
                 groupType: AnnotationGroupType.pathway,
                 type: AnnotationType.circle,
+                id: 'pathway-2-circle-2',
                 left: -36.12676988174417,
                 top: 1376.4761370912988,
+                connectionIds: [
+                  { attach: 'end', lineId: 'pathway-2-line-1' },
+                  { attach: 'start', lineId: 'pathway-2-line-2' },
+                ],
               },
-              { groupType: AnnotationGroupType.pathway, type: AnnotationType.line, left: 250, top: 350 },
+              {
+                groupType: AnnotationGroupType.pathway,
+                type: AnnotationType.line,
+                id: 'pathway-2-line-2',
+                left: 250,
+                top: 350,
+              },
               {
                 groupType: AnnotationGroupType.pathway,
                 type: AnnotationType.circle,
+                id: 'pathway-2-circle-3',
                 left: 822.9641392091648,
                 top: 999.2034098185716,
+                connectionIds: [{ attach: 'end', lineId: 'pathway-2-line-2' }],
               },
             ],
           },
@@ -165,7 +207,7 @@ describe('AutoBranchingManager', () => {
         jest
           .spyOn(annotationsApi, 'annotationGroups')
           .mockImplementation(signal([...counts, ...pathways, ...avoidanceAreas] as AnnotationGroup[]));
-        jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue({
+        jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockResolvedValue({
           allRoutes: [
             [
               {
@@ -312,7 +354,7 @@ describe('AutoBranchingManager', () => {
           ],
         });
 
-        TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(
+        await TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(
           ['startPointId-1', 'startPointId-2'],
           'endpointId',
           { x: 0, y: 0 }
@@ -329,18 +371,28 @@ describe('AutoBranchingManager', () => {
           [
             {
               id: 'pathwayGroupId-1',
-              points: [
-                { x: -99.0313391007885, y: 134.1610041491411 },
-                { x: -99.03133910078847, y: 553.5133636084427 },
-                { x: 369.46375408586607, y: 553.5133636084427 },
+              segments: [
+                {
+                  start: { x: -99.0313391007885, y: 134.1610041491411 },
+                  end: { x: -99.03133910078847, y: 553.5133636084427 },
+                },
+                {
+                  start: { x: -99.03133910078847, y: 553.5133636084427 },
+                  end: { x: 369.46375408586607, y: 553.5133636084427 },
+                },
               ],
             },
             {
               id: 'pathwayGroupId-2',
-              points: [
-                { x: 9.327775572801329, y: 890.1125007276626 },
-                { x: -36.12676988174417, y: 1376.4761370912988 },
-                { x: 822.9641392091648, y: 999.2034098185716 },
+              segments: [
+                {
+                  start: { x: 9.327775572801329, y: 890.1125007276626 },
+                  end: { x: -36.12676988174417, y: 1376.4761370912988 },
+                },
+                {
+                  start: { x: -36.12676988174417, y: 1376.4761370912988 },
+                  end: { x: 822.9641392091648, y: 999.2034098185716 },
+                },
               ],
             },
           ],
@@ -395,7 +447,7 @@ describe('AutoBranchingManager', () => {
       });
     });
 
-    it('should prefer pathway route when pathway is closer to start than endpoint', () => {
+    it('should prefer pathway route when pathway is closer to start than endpoint', async () => {
       const counts = [
         { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'endpoint', left: 100, top: 100 }] },
         { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'start', left: 0, top: 0 }] },
@@ -412,7 +464,7 @@ describe('AutoBranchingManager', () => {
       ];
 
       jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
-      jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue({
+      jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockResolvedValue({
         allRoutes: [
           [
             {
@@ -444,13 +496,13 @@ describe('AutoBranchingManager', () => {
         ],
       });
 
-      TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
+      await TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([pathwayPoints], 'pending');
     });
 
-    it('should prefer orthogonal route when endpoint is closer to start than pathway', () => {
+    it('should prefer orthogonal route when endpoint is closer to start than pathway', async () => {
       const counts = [
         { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'endpoint', left: 10, top: 10 }] },
         { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'start', left: 0, top: 0 }] },
@@ -467,7 +519,7 @@ describe('AutoBranchingManager', () => {
       ];
 
       jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
-      jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue({
+      jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockResolvedValue({
         allRoutes: [
           [
             {
@@ -499,14 +551,14 @@ describe('AutoBranchingManager', () => {
         ],
       });
 
-      TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
+      await TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([orthogonalPoints], 'pending');
     });
 
     describe('when pointer is not provided', () => {
-      it('should save pending groups immediately', () => {
+      it('should save pending groups immediately', async () => {
         const counts = [
           { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'endpoint', left: 100, top: 100 }] },
           { annotations: [{ groupType: AnnotationGroupType.lengthTakeoff, id: 'start', left: 0, top: 0 }] },
@@ -517,7 +569,7 @@ describe('AutoBranchingManager', () => {
           { x: 100, y: 100 },
         ];
         jest.spyOn(annotationsApi, 'annotationGroups').mockImplementation(signal(counts));
-        jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockReturnValue({
+        jest.spyOn(autoBranchingProcessor, 'generateRoutesPerStartPoints').mockResolvedValue({
           allRoutes: [
             [
               {
@@ -540,7 +592,7 @@ describe('AutoBranchingManager', () => {
           ],
         });
 
-        TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint');
+        await TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint');
 
         expect(lengthTakeoffProcessor.saveAnyPendingGroups).toHaveBeenCalled();
         expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).not.toHaveBeenCalled();

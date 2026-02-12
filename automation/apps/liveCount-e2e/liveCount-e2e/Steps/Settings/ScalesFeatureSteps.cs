@@ -61,14 +61,9 @@ namespace liveCount_e2e.Steps.Settings
     {
       _headerPage.ClickGoBackLink();
       _canvasSetupHelper.SetScale("AutoScale", "canvas");
-      // sleep to allow selected scale to be applied and for canvas refresh
-      _waitHelper.PowerNap("large");
       Assert.Equal("AutoScale", _canvasScaleDropdownPage.ReturnCanvasScaleDropdownText());
-
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
-      // sleep to allow drawings page to load as waiting for the URL alone is not sufficient
-      _waitHelper.PowerNap("large");
       Assert.Equal("AutoScale", _drawingsPage.ReturnTextAssignedDrawingScale());
     }
 
