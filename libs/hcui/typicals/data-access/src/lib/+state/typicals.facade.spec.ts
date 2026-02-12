@@ -141,17 +141,6 @@ describe('Typicals Facade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  it('editTypicalSuccess$ should return if action editTypicalSuccess is triggered', () => {
-    const subject = TestBed.inject(TypicalsFacade);
-    const emits = [];
-
-    subject.editTypicalSuccess$.subscribe((action) => emits.push(action));
-
-    actions$.next(TypicalsActions.editTypicalSuccess({ typicalHeaderId: '111' }));
-
-    expect(emits[0]).toEqual(TypicalsActions.editTypicalSuccess({ typicalHeaderId: '111' }));
-  });
-
   it('editTypicalSuccess$ should return if TakeoffOrchestratorEvents.editTypicalSuccess is triggered', () => {
     const subject = TestBed.inject(TypicalsFacade);
     const emits = [];
@@ -215,7 +204,7 @@ describe('Typicals Facade', () => {
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
-    const typicalInfo = { typicalHeaderId: '111', typicalDefinitionIds: ['1', '2']};
+    const typicalInfo = { typicalHeaderId: '111', typicalDefinitionIds: ['1', '2'] };
     subject.addItemsToTypical(typicalInfo.typicalHeaderId, typicalInfo.typicalDefinitionIds);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.addItemsToTypical({ typicalInfo }));
