@@ -9,28 +9,26 @@ import { FormulasCalculatorVariable } from '@hcworkspace/ecui/shared/formulas-ca
 type FormulasCalculatorInternalState = {
   formulaResult: FormulaResult;
   variablesList: Variable[];
-  formulasCalculatorVariablesList: FormulasCalculatorVariable[];
   valuesList: VariableValue[];
   status: FormulasCalculatorStatus;
   primaryErrorMessage: string;
   primaryWarningMessage: string;
-  currentFormulaDefinition: string;
+  formulaDefinition: string;
 };
 
 const initialState: FormulasCalculatorInternalState = {
   formulaResult: new FormulaResult(),
   variablesList: [],
-  formulasCalculatorVariablesList: [],
   valuesList: [],
   status: FormulasCalculatorStatus.None,
   primaryErrorMessage: '',
   primaryWarningMessage: '',
-  currentFormulaDefinition: '',
+  formulaDefinition: '',
 };
 
 export const FormulasCalculatorState = signalStore(
   withState(initialState),
-  withComputed(({ primaryWarningMessage, primaryErrorMessage, formulasCalculatorVariablesList }) => ({
+  withComputed(({ primaryWarningMessage, primaryErrorMessage }) => ({
     warningMessage: computed(() => {
       let warningMessage = '';
       const warning = primaryWarningMessage();
@@ -41,42 +39,28 @@ export const FormulasCalculatorState = signalStore(
       return warningMessage.trim();
     }),
     errorMessage: computed(() => primaryErrorMessage() ?? ''),
-    hasOtherFieldsError: computed(() => {
-      const variables = formulasCalculatorVariablesList();
-      for (const v of variables) {
-        const code = v.textInputLogic.errorCode;
-        if (
-          code !== '' &&
-          code !== FormulasCalculatorVariable.valueBelowMinWarnCode &&
-          code !== FormulasCalculatorVariable.valueAboveMaxWarnCode
-        ) {
-          return true;
-        }
-      }
-      return false;
-    }),
   })),
   withMethods((store) => ({
     formulaLoaded(formula: Formula): void {
-      let variables = [...formula.variables.sort((v1, v2) => v1.order - v2.order)];
+      let variables = [...formula.variables];
+      variables.sort((v1, v2) => v1.order - v2.order);
       if (formula.formulaMetaData?.variablesUsed) {
         variables = variables.filter((v) => formula.formulaMetaData?.variablesUsed?.indexOf(v.name) >= 0);
       }
 
       const valuesList = variables.map((variable) => Variable.toVariableValue(variable));
-      const formulasCalculatorVariablesList = variables.map((variable) => new FormulasCalculatorVariable(variable));
-
+      
       patchState(store, {
         formulaResult: new FormulaResult(formula.id, formula.name, 0, formula.unit),
         variablesList: variables,
-        formulasCalculatorVariablesList,
         valuesList,
         status: FormulasCalculatorStatus.None,
         primaryErrorMessage: '',
         primaryWarningMessage: '',
-        currentFormulaDefinition: formula.formulaDefinition,
+        formulaDefinition: formula.formulaDefinition,
       });
     },
+    //To be moved in feature
     validateVariable(variable: FormulasCalculatorVariable): boolean {
       variable.validateValue();
       const errorCode = variable.textInputLogic.errorCode;
@@ -86,6 +70,7 @@ export const FormulasCalculatorState = signalStore(
         errorCode !== FormulasCalculatorVariable.valueAboveMaxWarnCode
       );
     },
+    //the variable always exists
     updateValueChange(name: string, value: number, valueName: string): boolean {
       const values = store.valuesList();
       const index = values.findIndex((v) => v.name === name);
@@ -108,11 +93,12 @@ export const FormulasCalculatorState = signalStore(
     setFormulaResult(formulaResult: FormulaResult): void {
       patchState(store, { formulaResult });
     },
+    setFormulaResultValue(formulaResultValue: number): void {
+      const formulaResult = store.formulaResult();
+      patchState(store, { formulaResult: new FormulaResult(formulaResult.id, formulaResult.name, formulaResultValue, formulaResult.unit) });
+    },
     setMessages(primaryErrorMessage: string, primaryWarningMessage: string): void {
       patchState(store, { primaryErrorMessage, primaryWarningMessage });
-    },
-    clearErrorMessage(): void {
-      patchState(store, { primaryErrorMessage: '' });
     },
   }))
 );
