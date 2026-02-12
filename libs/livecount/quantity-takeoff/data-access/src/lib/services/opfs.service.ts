@@ -8,6 +8,7 @@ import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { ConnectFilePsetDefinition, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
+import { ProcessingMetadata } from '../models/processing-metadata.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -945,6 +946,57 @@ export class OPFSService {
 
       console.error(`Error deleting elements file for parent ${parentId} in estimate ${estimateId}:`, err);
       return false;
+    }
+  }
+
+    /**
+   * Save processing metadata to track when data was last processed
+   * Stored in: estimates/{estimateId}/metadata.json
+   * 
+   * @param estimateId The ID of the estimate
+   * @param metadata Processing metadata containing checksums and timestamps
+   * @returns Promise<boolean> indicating whether the save was successful
+   */
+  async saveProcessingMetadata(estimateId: string, metadata: ProcessingMetadata): Promise<boolean> {
+    try {
+      const estimatesDirHandle = await this.getEstimatesDirectory();
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
+      const fileHandle = await estimateSubDirHandle.getFileHandle('metadata.json', { create: true });
+      
+      return this.writeJsonToFile(fileHandle, metadata, `metadata for estimate ${estimateId}`);
+    } catch (err) {
+      console.error(`Failed to save processing metadata for estimate ${estimateId}:`, err);
+      return false;
+    }
+  }
+
+  /**
+   * Load processing metadata to check if reprocessing is needed
+   * Stored in: estimates/{estimateId}/metadata.json
+   * 
+   * @param estimateId The ID of the estimate
+   * @returns Promise<ProcessingMetadata | null> The metadata if it exists, null otherwise
+   */
+  async loadProcessingMetadata(estimateId: string): Promise<ProcessingMetadata | null> {
+    try {
+      const estimatesDirHandle = await this.getEstimatesDirectory();
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
+      const fileHandle = await estimateSubDirHandle.getFileHandle('metadata.json');
+      
+      // Use the common file reading helper to handle compressed/uncompressed data
+      return await this.readJsonFromFile<ProcessingMetadata>(
+        fileHandle,
+        `processing metadata for estimate ${estimateId}`,
+        null
+      );
+    } catch (err) {
+      // Metadata not found is expected for first-time processing
+      if (err instanceof DOMException && err.name === 'NotFoundError') {
+        console.debug(`No processing metadata found for estimate ${estimateId} - first time processing`);
+      } else {
+        console.warn(`Failed to load processing metadata for estimate ${estimateId}:`, err);
+      }
+      return null;
     }
   }
 }
