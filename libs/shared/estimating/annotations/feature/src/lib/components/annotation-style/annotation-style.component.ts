@@ -6,7 +6,7 @@ import {
   AnnotationPropertiesToUpdate,
   CircleStyle,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
+import { getStyleOpacity, LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 
 @Component({
@@ -54,12 +54,12 @@ export class AnnotationStyleComponent {
           props.baseVertexStroke = style.pointColor;
           props.baseStrokeDashArray = LinePatternProvider.getStrokeDashArrayFromLinePatternType(style.linePattern);
           props.strokeWidth = style.strokeWidth;
-          props.opacity = style.opacity;
+          props.opacity = getStyleOpacity(style);
           props.customDescription = style.annotationDescription ? style.annotationDescription : group.customDescription;
         } else if (groupType === AnnotationGroupType.circle) {
           props.baseFill = style.fillColor;
           props.baseVertexStroke = style.pointColor;
-          props.opacity = style.opacity;
+          props.opacity = getStyleOpacity(style);
           props.strokeWidth = style.strokeWidth;
         } else if (groupType === AnnotationGroupType.note) {
           props.baseFill = style.fillColor;
@@ -70,7 +70,7 @@ export class AnnotationStyleComponent {
           props.baseVertexStroke = style.pointColor;
           props.circleStyle = style.pointStyle as CircleStyle;
           props.customDescription = style.annotationDescription;
-          props.opacity = style.opacity;
+          props.opacity = getStyleOpacity(style);
           props.pointText = style.pointText;
           props.radius = style.pointSize;
           props.strokeWidth = style.strokeWidth;
