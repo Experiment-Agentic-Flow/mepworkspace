@@ -8,11 +8,19 @@ import {
   effect,
   DestroyRef,
   Signal,
+  signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { ProfileFacade, MY_TRIMBLE_PROFILE_URL } from 'profile-panel-data-access';
+import {
+  ProfileFacade,
+  MY_TRIMBLE_PROFILE_URL,
+  TRIMBLE_PRIVACY_NOTICE_URL,
+  TRIMBLE_TERMS_OF_USE_URL,
+  TRIMBLE_CA_NOTICE_URL,
+  TRIMBLE_PRIVACY_CHOICES_URL,
+} from 'profile-panel-data-access';
 import { ProfileDisplayComponent } from '../../components/profile-display/profile-display.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -46,6 +54,10 @@ export class ProfilePanelComponent implements OnInit {
   private readonly myTrimbleProfileUrl = inject(MY_TRIMBLE_PROFILE_URL);
   private readonly mepDialogService = inject(MepDialogService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly privacyNoticeUrl = inject(TRIMBLE_PRIVACY_NOTICE_URL);
+  private readonly termsOfUseUrl = inject(TRIMBLE_TERMS_OF_USE_URL);
+  private readonly caNoticeUrl = inject(TRIMBLE_CA_NOTICE_URL);
+  private readonly privacyChoicesUrl = inject(TRIMBLE_PRIVACY_CHOICES_URL);
 
   readonly isOpen = input.required<boolean>();
   readonly closeOnError = output<void>();
@@ -54,6 +66,26 @@ export class ProfilePanelComponent implements OnInit {
   readonly error = this.profileFacade.error;
   readonly canSignOut: Signal<boolean> = this.authenticationApi.hasIdToken;
   readonly currentYear = new Date().getFullYear();
+  readonly isLegalExpanded = signal(false);
+
+  readonly legalLinks = [
+    {
+      labelKey: 'legal.privacyNotice',
+      url: this.privacyNoticeUrl,
+    },
+    {
+      labelKey: 'legal.termsOfUse',
+      url: this.termsOfUseUrl,
+    },
+    {
+      labelKey: 'legal.caNotice',
+      url: this.caNoticeUrl,
+    },
+    {
+      labelKey: 'legal.privacyChoices',
+      url: this.privacyChoicesUrl,
+    },
+  ];
 
   constructor() {
     effect(() => {
@@ -73,6 +105,14 @@ export class ProfilePanelComponent implements OnInit {
 
   handleManageTidClick(): void {
     window.open(this.myTrimbleProfileUrl, '_blank');
+  }
+
+  toggleLegal(): void {
+    this.isLegalExpanded.update((value) => !value);
+  }
+
+  openLegalLink(url: string): void {
+    window.open(url, '_blank');
   }
 
   logout() {
