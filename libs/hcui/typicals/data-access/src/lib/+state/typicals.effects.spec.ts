@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
-import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TakeoffOrchestratorCommands } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -186,37 +185,6 @@ describe('TypicalsEffects', () => {
           },
         })
       );
-    });
-  });
-
-  describe('deleteTypicalLinkedAnnotationSuccess$', () => {
-    it('should dispatch editTypicalSuccess when receiving deleteAnnotationGroupsByItemIdsFromTypicalSuccess', () => {
-      const typicalHeaderId = 'typicalHeaderId';
-      actions$ = hot('-a-', {
-        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['1', '2', '3'], typicalHeaderId),
-      });
-
-      const expected = cold('-b-', {
-        b: TypicalsActions.editTypicalSuccess({ typicalHeaderId: typicalHeaderId }),
-      });
-
-      effects = TestBed.inject(TypicalsEffects);
-      expect(effects.deleteTypicalLinkedAnnotationSuccess$).toBeObservable(expected);
-    });
-  });
-
-  describe('deleteTypicalLinkedAnnotationError$', () => {
-    it('should dispatch typicalError when receiving deleteAnnotationGroupsByItemIdsFromTypicalError', () => {
-      actions$ = hot('-a-', {
-        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError(),
-      });
-
-      const expected = cold('-b-', {
-        b: TypicalsActions.typicalError(),
-      });
-
-      effects = TestBed.inject(TypicalsEffects);
-      expect(effects.deleteTypicalLinkedAnnotationError$).toBeObservable(expected);
     });
   });
 
