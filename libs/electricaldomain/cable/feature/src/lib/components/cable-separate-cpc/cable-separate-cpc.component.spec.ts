@@ -101,9 +101,9 @@ describe('CableSeparateCpcComponent', () => {
       component.onUpdateIsChecked(sepCpc, true);
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SEPARATE_CPC_TOGGLED, { 
-        projectId: 'test-project-id', 
-        cableId: 'test-cable-id',
-        isChecked: true });
+        ProjectId: 'test-project-id', 
+        CableId: 'test-cable-id',
+        IsChecked: true });
       expect(cableFacade.updateSeparateCpc).toHaveBeenCalledWith(sepCpc);
     });
   });
@@ -115,9 +115,9 @@ describe('CableSeparateCpcComponent', () => {
       component.onUpdateIsAuto(sepCpc, true);
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SEPARATE_CPC_MODE_TOGGLED, { 
-        projectId: 'test-project-id', 
-        cableId: 'test-cable-id',
-        isAuto: true });
+        ProjectId: 'test-project-id', 
+        CableId: 'test-cable-id',
+        IsAuto: true });
       expect(cableFacade.updateSeparateCpc).toHaveBeenCalledWith(sepCpc);
     });
   });

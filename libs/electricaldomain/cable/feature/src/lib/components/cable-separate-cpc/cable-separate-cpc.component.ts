@@ -27,29 +27,30 @@ export class CableSeparateCpcComponent {
   isInputEnabledSignal: Signal<boolean>;
   
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
 
-  constructor(private cableFacade: CableFacade) {
-    this.separateCpc$ = cableFacade.separateCpc$;
-    this.separateCpcOpts$ = cableFacade.separateCpcOpts$;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+  constructor() {
+    this.separateCpc$ = this.cableFacade.separateCpc$;
+    this.separateCpcOpts$ = this.cableFacade.separateCpcOpts$;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
   }
 
   onUpdateIsChecked(cpc: SeparateCpcConductor, checked: boolean){
     cpc.isUsed = checked;
     this.cableFacade.updateSeparateCpc(cpc);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_SEPARATE_CPC_TOGGLED, { 
-      projectId: this.cableFacade.projectIdSignal(), 
-      cableId: this.cableFacade.cableIdSignal(),
-      isChecked: checked });
+      ProjectId: this.cableFacade.projectIdSignal(), 
+      CableId: this.cableFacade.cableIdSignal(),
+      IsChecked: checked });
   }
 
   onUpdateIsAuto(cpc: SeparateCpcConductor, isAuto: boolean){
     cpc.isAuto = !isAuto;
     this.cableFacade.updateSeparateCpc(cpc);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_SEPARATE_CPC_MODE_TOGGLED, { 
-      projectId: this.cableFacade.projectIdSignal(), 
-      cableId: this.cableFacade.cableIdSignal(),
-      isAuto: isAuto });
+      ProjectId: this.cableFacade.projectIdSignal(), 
+      CableId: this.cableFacade.cableIdSignal(),
+      IsAuto: isAuto });
   }
 
   onUpdateSizeId(cpc: SeparateCpcConductor, event: MatSelectChange){

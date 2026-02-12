@@ -39,13 +39,15 @@ export class CableLengthUi implements OnInit {
 
   private calcDesignAllowance: number;
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
+  private readonly uiconfigReaderService: UiConfigReaderService = inject(UiConfigReaderService);
 
-  constructor(private cableFacade: CableFacade, private uiconfigReaderService: UiConfigReaderService) {
-    this.length$ = cableFacade.length$;
-    this.lengthOptions$ = cableFacade.fetchedLengthOptions$;
+  constructor() {
+    this.length$ = this.cableFacade.length$;
+    this.lengthOptions$ = this.cableFacade.fetchedLengthOptions$;
     this.calcDesignAllowance = 0;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-    this.previousDesignAllowanceSignal.set(cableFacade.overriddenDesignAllowanceSignal());
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
+    this.previousDesignAllowanceSignal.set(this.cableFacade.overriddenDesignAllowanceSignal());
   }
   
   ngOnInit() {
@@ -129,12 +131,12 @@ export class CableLengthUi implements OnInit {
     }
     const previousDesignAllowanceValue = this.previousDesignAllowanceSignal();
     if (previousDesignAllowanceValue !== undefined && previousDesignAllowanceValue !== cableLength.overrideDesignAllowance) {
-      this.aptrinsicService.aptrinsicTrack(EVENT_ED_DESIGN_ALLOWANCE_WAS_CHANGED, 
+      this.aptrinsicService.aptrinsicTrack(EVENT_ED_DESIGN_ALLOWANCE_WAS_CHANGED,
         {
-          projectId: this.cableFacade.projectIdSignal(),
-          cableId: this.cableFacade.cableIdSignal(),
-          previousValue: previousDesignAllowanceValue,
-          currentValue: cableLength.overrideDesignAllowance,
+          ProjectId: this.cableFacade.projectIdSignal(),
+          CableId: this.cableFacade.cableIdSignal(),
+          PreviousValue: previousDesignAllowanceValue,
+          CurrentValue: cableLength.overrideDesignAllowance,
         });
       this.previousDesignAllowanceSignal.set(cableLength.overrideDesignAllowance);
     }
@@ -148,19 +150,19 @@ export class CableLengthUi implements OnInit {
 
     this.calculateLengths(cableLength);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_OVERRIDE_TOGGLED, 
-      { projectId: this.cableFacade.projectIdSignal(), 
-        cableId: this.cableFacade.cableIdSignal(), 
-        shouldOverride: overrideVal 
+      { ProjectId: this.cableFacade.projectIdSignal(), 
+        CableId: this.cableFacade.cableIdSignal(), 
+        ShouldOverride: overrideVal 
       });
   }
 
   updateOverrideDesignAllowanceType(allowanceType: AllowanceType, cableLength: CableLength): void {
     this.cableFacade.updateOverrideDesignAllowanceType(allowanceType);
     this.calculateLengths(cableLength);
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_TYPE_CHANGED, 
-      { projectId: this.cableFacade.projectIdSignal(), 
-        cableId: this.cableFacade.cableIdSignal(), 
-        allowanceType: AllowanceType[allowanceType] 
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_TYPE_CHANGED,
+      { ProjectId: this.cableFacade.projectIdSignal(), 
+        CableId: this.cableFacade.cableIdSignal(), 
+        AllowanceType: AllowanceType[allowanceType] 
       });
   }
 
@@ -199,4 +201,3 @@ export class CableLengthUi implements OnInit {
   }
 
 }
-

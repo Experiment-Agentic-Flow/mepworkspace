@@ -28,10 +28,11 @@ export class CableEuroClassUi {
   isInputEnabledSignal: Signal<boolean>;
   currentStateEuroClassSignal = signal<number | undefined>(undefined);
 
-  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
   private euroClassOptionMap: Map<number, SelectionOption<EuroClass>> = new Map();
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
 
-  constructor(private cableFacade: CableFacade) {
+  constructor() {
     this.euroClassOpts$ = this.cableFacade.fetchedEuroClassificationOptions$;
     this.euroClass$ = this.cableFacade.cableEuroClass$;
     this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
@@ -67,10 +68,10 @@ export class CableEuroClassUi {
 
     if (userSelectedOption && currentStateOption && event.value !== this.currentStateEuroClassSignal()) {
       this.aptrinsicService.aptrinsicTrack(EVENT_ED_EURO_CLASS_SELECTED, {
-         projectId: this.cableFacade.projectIdSignal(),
-         cableId: this.cableFacade.cableIdSignal(),
-         newEuroClassType: userSelectedOption.displayValue,
-         oldEuroClassType: currentStateOption.displayValue
+         ProjectId: this.cableFacade.projectIdSignal(),
+         CableId: this.cableFacade.cableIdSignal(),
+         NewEuroClassType: userSelectedOption.displayValue,
+         OldEuroClassType: currentStateOption.displayValue
        });
        this.cableFacade.euroClassChanged(varEuroClass, true);
        this.currentStateEuroClassSignal.set(event.value);

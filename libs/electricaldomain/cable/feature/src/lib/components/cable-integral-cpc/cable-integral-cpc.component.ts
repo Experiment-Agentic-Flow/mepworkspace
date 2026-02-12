@@ -23,19 +23,20 @@ export class CableIntegralCpcComponent {
   isInputEnabledSignal: Signal<boolean>;
 
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
 
-  constructor(private cableFacade: CableFacade) {
-    this.integralCpc$ = cableFacade.integralCpc$;
-    this.integralCpcOpts$ = cableFacade.integralCpcOpts$;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+  constructor() {
+    this.integralCpc$ = this.cableFacade.integralCpc$;
+    this.integralCpcOpts$ = this.cableFacade.integralCpcOpts$;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
   }
 
   updateIntegralCpc(integralCpc: GenericCpcConductor, isChecked: boolean) : void {
     integralCpc.isUsed = isChecked;
     this.cableFacade.updateIntegralCpc(integralCpc);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_INTEGRAL_CPC_TOGGLED, { 
-      projectId: this.cableFacade.projectIdSignal(), 
-      cableId: this.cableFacade.cableIdSignal(),
-      isChecked: isChecked });
+      ProjectId: this.cableFacade.projectIdSignal(), 
+      CableId: this.cableFacade.cableIdSignal(),
+      IsChecked: isChecked });
   }
 }

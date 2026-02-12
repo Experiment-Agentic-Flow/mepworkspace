@@ -57,9 +57,9 @@ describe('CableArmouredCpcComponent', () => {
       component.updateArmouredCpc(armCpc, true);
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_ARMOURED_CPC_TOGGLED, { 
-        projectId: 'test-project-id', 
-        cableId: 'test-cable-id',
-        isChecked: true });
+        ProjectId: 'test-project-id', 
+        CableId: 'test-cable-id',
+        IsChecked: true });
       expect(cableFacade.updateArmouredCpc).toHaveBeenCalledWith(armCpc);
     });
   });

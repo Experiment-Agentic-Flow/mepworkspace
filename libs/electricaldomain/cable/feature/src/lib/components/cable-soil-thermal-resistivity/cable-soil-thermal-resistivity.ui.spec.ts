@@ -141,9 +141,9 @@ describe('CableSoilThermalResistivityUi', () => {
       component.onUpdateShouldOverrideCs(true);
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CS, { 
-        projectId: 'test-project-id', 
-        cableId: 'test-cable-id',
-        shouldOverrideCs: true });
+        ProjectId: 'test-project-id', 
+        CableId: 'test-cable-id',
+        ShouldOverrideCs: true });
       expect(cableFacade.updateShouldOverrideCs).toHaveBeenCalledWith(true);
     });
 
@@ -151,9 +151,9 @@ describe('CableSoilThermalResistivityUi', () => {
       component.onUpdateShouldOverrideCs(false);
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CS, { 
-        projectId: 'test-project-id', 
-        cableId: 'test-cable-id',
-        shouldOverrideCs: false });
+        ProjectId: 'test-project-id', 
+        CableId: 'test-cable-id',
+        ShouldOverrideCs: false });
       expect(cableFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(true, validationGroup, csInputName);
       expect(cableFacade.updateShouldOverrideCs).toHaveBeenCalledWith(false);
     });
