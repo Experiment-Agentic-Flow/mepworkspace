@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
@@ -24,6 +24,15 @@ describe('ConsumeTakeoffOrchestratorCommandsEffects', () => {
 
   describe('updateTakeoff$', () => {
     it('should map updateTakeoff command to updateTakeoff action', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'annotationGroup1Id',
+        estimateId: 'estimate1Id',
+        estimateLineItemId: 'estimateLineItemId',
+        annotations: [],
+        drawingId: 'drawingId',
+        order: 1,
+      } as AnnotationGroup;
+
       const updateTakeoffInformation = {
         estimateId: 'estimateId',
         estimateLineItemQuantityUpdates: [
@@ -35,10 +44,9 @@ describe('ConsumeTakeoffOrchestratorCommandsEffects', () => {
         ],
         annotationGroups: [
           {
-            id: 'annotationGroup1Id',
-            estimateId: 'estimate1Id',
-            estimateLineItemId: 'estimateLineItemId',
-          } as AnnotationGroup,
+            annotationGroup: annotationGroup,
+            crudOperation: CrudOperation.save,
+          },
         ],
       };
 
