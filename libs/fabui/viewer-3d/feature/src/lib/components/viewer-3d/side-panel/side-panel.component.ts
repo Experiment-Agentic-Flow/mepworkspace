@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output, signal, ViewChild } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, signal, ViewChild, inject } from '@angular/core';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
@@ -8,6 +8,10 @@ import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
+import DevExpress from "devextreme";
+
+import StateStoring = DevExpress.common.grids.StateStoring;
+
 
 @Component({
   selector: 'fabui-side-panel',
@@ -20,26 +24,34 @@ export class SidePanelComponent implements OnInit {
   private readonly panelCollapsedKey = 'bom-panel-collapsed';
   private readonly panelWidthKey = 'bom-panel-width';
   private readonly maxPanelWidth = 1200;
+  private readonly destroyRef: DestroyRef;
 
-  // Inputs
   @Input() items: BOMItem[] = [];
   @Input() loading = false;
   @Input() error: string | null = null;
 
-  // Outputs
-  @Output() isOpen = new EventEmitter<boolean>();
-  @Output() retry = new EventEmitter<void>();
+  @Output() readonly isOpen = new EventEmitter<boolean>();
+  @Output() readonly retry = new EventEmitter<void>();
 
-  // Child elements
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid!: DxDataGridComponent;
 
-  // State - Load collapsed state from localStorage on initialization
   readonly toolbarCollapsed = signal<boolean>(localStorage.getItem(this.panelCollapsedKey) === 'true');
-
-  // Panel width - Load from localStorage or use default
   readonly panelWidth = signal<number>(parseInt(localStorage.getItem(this.panelWidthKey) || '600', 10));
 
+  readonly stateStoring: StateStoring = {
+    type: 'localStorage',
+    enabled: true,
+    storageKey: 'dataGridStorage'
+  };
+
+
+  constructor() {
+    // Dependency injection - belongs in constructor
+    this.destroyRef = inject(DestroyRef);
+  }
+
   ngOnInit(): void {
+    // Panel width initialization - involves localStorage and DOM-related logic
     const clampedWidth = Math.min(this.panelWidth(), this.maxPanelWidth);
     this.panelWidth.set(clampedWidth);
     localStorage.setItem(this.panelWidthKey, String(clampedWidth));
@@ -49,6 +61,7 @@ export class SidePanelComponent implements OnInit {
     this.toolbarCollapsed.set(true);
     localStorage.setItem(this.panelCollapsedKey, 'true');
     this.isOpen.emit(false);
+    this.dataGrid?.instance.hideColumnChooser();
   }
 
   toggleToolbar(): void {
@@ -58,6 +71,9 @@ export class SidePanelComponent implements OnInit {
     localStorage.setItem(this.panelCollapsedKey, String(newState));
     // Emit open state (inverted because collapsed=true means closed)
     this.isOpen.emit(!newState);
+    if( newState ) {
+      this.dataGrid?.instance.hideColumnChooser();
+    }
   }
 
   loadBOM(): void {
@@ -100,4 +116,39 @@ export class SidePanelComponent implements OnInit {
       });
     });
   }
+
+  toggleColumnChooser(): void {
+    if (!this.dataGrid?.instance) return;
+
+    this.dataGrid.instance.showColumnChooser();
+
+    this.ensureColumnChooserCloseButton();
+  }
+
+  private ensureColumnChooserCloseButton(): void {
+    const timeoutId = setTimeout(() => {
+      const popup = document.querySelector('.dx-popup-wrapper .dx-overlay-content') as HTMLElement | null;
+      if (!popup) return;
+
+      const closeButton = popup.querySelector('.dx-popup-title-close, .dx-closebutton') as HTMLElement | null;
+      if (!closeButton || closeButton.dataset['wired'] === 'true') return;
+
+      closeButton.textContent = 'X';
+      closeButton.setAttribute('aria-label', 'Close column chooser');
+
+      const clickHandler = () => this.dataGrid?.instance.hideColumnChooser();
+      closeButton.addEventListener('click', clickHandler);
+
+      // Register cleanup when component is destroyed
+      this.destroyRef.onDestroy(() => {
+        closeButton.removeEventListener('click', clickHandler);
+      });
+
+      closeButton.dataset['wired'] = 'true';
+    }, 100);
+
+    // Cleanup timeout on destroy
+    this.destroyRef.onDestroy(() => clearTimeout(timeoutId));
+  }
+
 }

@@ -4,18 +4,20 @@
   gap: 15px;
 }
 
-.page-content {
+.cards-container {
   display: flex;
   gap: 20px;
   flex-direction: row;
   align-items: flex-start;
+  height: calc(100vh - 225px);
+  overflow-y: auto;
 }
 
-.page-content > modus-wc-card:first-child {
+.cards-container > modus-wc-card:first-child {
   flex: 75;
 }
 
-.page-content > modus-wc-card:last-child {
+.cards-container > modus-wc-card:last-child {
   flex: 25;
 }
 
