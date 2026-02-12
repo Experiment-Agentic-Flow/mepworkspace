@@ -28,8 +28,9 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
 
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
   private readonly cableFacade: CableFacade = inject(CableFacade);
+  private readonly store: Store<CableEntity> = inject(Store);
 
-  constructor(private readonly store: Store<CableEntity>) {
+  constructor() {
     this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
     this.initialize();
   }
