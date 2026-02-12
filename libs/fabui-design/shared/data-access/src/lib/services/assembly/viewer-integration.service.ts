@@ -43,6 +43,7 @@ export interface ViewerColorBridge {
   resetAllColors(): void;
   selectElements(modelId: string, entityIds: number[]): void;
   clearSelection(): void;
+  fitToSelection?(): void;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -54,6 +55,14 @@ export class ViewerIntegrationService {
 
   // Iframe color bridge (federated mode)
   private iframeBridge: ViewerColorBridge | null = null;
+
+  /**
+   * True while a programmatic selection (e.g. assembly highlight) is in progress.
+   * External consumers (viewer-3d.component) should ignore iframe selection events
+   * while this flag is set to avoid a re-entrancy loop where the selection event
+   * triggers another selection call.
+   */
+  readonly isProgrammaticSelection = signal(false);
 
   // Current model ID
   private currentModelId = signal<string>('');
@@ -2373,7 +2382,24 @@ export class ViewerIntegrationService {
   async highlightAssembly(assembly: IFabItem): Promise<void> {
     if (!assembly.itemIds || assembly.itemIds.length === 0) return;
 
-    await this.selectElementsInViewer(assembly.itemIds);
+    // Set the programmatic selection flag so iframe selection events are suppressed.
+    // Without this, the selection event from the iframe triggers onIframeSelectionChanged
+    // which may filter/re-select, creating a loop that clears the selection.
+    this.isProgrammaticSelection.set(true);
+    try {
+      await this.selectElementsInViewer(assembly.itemIds);
+
+      // Zoom the camera to fit the selected assembly elements
+      if (this.iframeBridge?.fitToSelection) {
+        this.iframeBridge.fitToSelection();
+      }
+
+      // Allow a small delay for the iframe to process the selection before
+      // re-enabling event handling (the iframe fires events asynchronously).
+      await new Promise(resolve => setTimeout(resolve, 500));
+    } finally {
+      this.isProgrammaticSelection.set(false);
+    }
   }
 
   /**
@@ -2782,8 +2808,16 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Load assemblies from the model using C2F-style property set querying
-   * This queries the viewer for property sets containing assembly information
+   * Load assemblies from the model using C2F-style model-level property set querying.
+   * This queries the viewer for property sets containing assembly information.
+   * 
+   * NOTE: This is a FALLBACK approach that looks for model-level property sets
+   * (FAB_Assembly, FAB_Spool, etc.). The primary approach for detecting pre-existing
+   * spools is element-level Spool Tag detection, which is done in AssemblyEffects
+   * via ConnectedElementSelectionService.getDetectedSpools().
+   * 
+   * For SysQue models, spool data lives on individual elements as "Spool Tag" in
+   * "Identity Data" property sets, which the element-level approach handles.
    */
   async loadAssembliesFromModel(modelId: string): Promise<IFabItem[]> {
     const viewer = this.viewerInstance();
