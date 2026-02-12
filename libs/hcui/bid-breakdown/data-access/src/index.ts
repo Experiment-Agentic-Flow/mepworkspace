@@ -4,3 +4,4 @@ export * from './lib/+state/bid-breakdown.selectors';
 export * from './lib/+state/bid-breakdown.effects';
 export * from './lib/+state/bid-breakdown.facade';
 export * from './lib/services/bid-breakdown.service';
+export * from './lib/hcui-bid-breakdown-data-access.module';
