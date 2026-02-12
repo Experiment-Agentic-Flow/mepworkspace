@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { EMPTY, catchError, take } from 'rxjs';
+import { take } from 'rxjs';
 
 import { Formula, FormulaResult, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -183,12 +183,12 @@ export class FormulasCalculatorComponent {
 
     this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Calculating);
 
-    //Research best rxjs operator for this operation
     const unitRepository = this.unitByCodeRepository();
     this.formulaEngineManager
       .evaluateFormula(formula, this.formulaCalculatorState.valuesList(), (unit: string) => unitRepository.getByKey(unit) as UnitWithCode)
       .pipe(take(1))
-      .subscribe((result) => {
+      .subscribe({
+        next: (result) => {
           if (!result) {
             return;
           }
@@ -220,14 +220,14 @@ export class FormulasCalculatorComponent {
           this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.None);
           this.formulaCalculatorState.setMessages(primaryErrorMessage, primaryWarningMessage);
           this.formulaCalculatorState.setFormulaResultValue(result.resultVariableValue.value);
-      }),
-      catchError((error) => {
-        const primaryErrorMessage = this.getErrorMessage(error);
-        this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.None);
-        this.formulaCalculatorState.setMessages(primaryErrorMessage, '');
-        this.formulaCalculatorState.setFormulaResultValue(0);
-        return EMPTY;
-      })
+        },
+        error: (error) => {
+          const primaryErrorMessage = this.getErrorMessage(error);
+          this.formulaCalculatorState.setStatus(FormulasCalculatorStatus.None);
+          this.formulaCalculatorState.setMessages(primaryErrorMessage, '');
+          this.formulaCalculatorState.setFormulaResultValue(0);
+        }
+      });
   }
 
   private languageChanged(): void {
