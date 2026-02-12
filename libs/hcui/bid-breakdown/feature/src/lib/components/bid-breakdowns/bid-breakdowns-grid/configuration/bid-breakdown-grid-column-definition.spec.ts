@@ -94,11 +94,11 @@ describe('BidBreakdownGridColumnDefinition', () => {
     it('should translate column captions', () => {
       service.getColumns();
 
-      expect(translocoService.translate).toHaveBeenCalledWith('closeoutFeature.bidBreakdownsGrid.columns.name');
-      expect(translocoService.translate).toHaveBeenCalledWith('closeoutFeature.bidBreakdownsGrid.columns.unallocatedCost');
-      expect(translocoService.translate).toHaveBeenCalledWith('closeoutFeature.bidBreakdownsGrid.columns.groupedBy');
-      expect(translocoService.translate).toHaveBeenCalledWith('closeoutFeature.bidBreakdownsGrid.columns.roundTotal');
-      expect(translocoService.translate).toHaveBeenCalledWith('closeoutFeature.bidBreakdownsGrid.columns.autoAllocationMethod');
+      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.columns.name');
+      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.columns.unallocatedCost');
+      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.columns.groupedBy');
+      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.columns.roundTotal');
+      expect(translocoService.translate).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownsGrid.columns.autoAllocationMethod');
     });
   });
 });

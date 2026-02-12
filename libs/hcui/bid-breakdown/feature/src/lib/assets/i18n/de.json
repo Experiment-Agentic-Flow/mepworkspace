@@ -1,0 +1,12 @@
+{
+  "bidBreakdowns": "Angebotsaufschlüsselung",
+  "bidBreakdownsGrid": {
+    "columns": {
+      "name": "Name",
+      "unallocatedCost": "Nicht zugeordnete Kosten",
+      "groupedBy": "Gruppiert nach",
+      "roundTotal": "Gesamtsumme runden",
+      "autoAllocationMethod": "Automatische Zuordnungsmethode"
+    }
+  }
+}

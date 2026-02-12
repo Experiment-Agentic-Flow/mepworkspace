@@ -6,9 +6,11 @@ import {
   MEPGridOptions,
   SharedUserInterfaceMepGridModule
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@jsverse/transloco';
 import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
+import { featureScopeFactory } from '../../../transloco.scope';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 @Component({
   selector: 'mep-bid-breakdown-grid',
@@ -18,11 +20,18 @@ import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-confi
   imports: [
     CommonModule,
     TranslocoModule,
+    TranslocoDirective,
+    TranslocoLocaleModule,
     SharedUserInterfaceMepGridModule
   ],
   providers: [
     BidBreakdownGridConfig,
-    BidBreakdownGridColumnDefinition
+    BidBreakdownGridColumnDefinition,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
   ]
 })
 export class BidBreakdownGridComponent implements OnInit {

@@ -9,7 +9,6 @@
   "breakdownFactoring": "Facteurs de groupe",
   "indirectLabor": "Main d'œuvre indirecte",
   "costAllocation": "Allocation des coûts",
-  "bidBreakdowns": "Répartition des offres",
   "quotesGrid": {
     "columns": {
       "description": "Description",
@@ -83,15 +82,6 @@
     "wbsCostAllocation": {
       "noCostSelectedPlaceholderTitle": "Sélectionné sans frais",
       "noCostSelectedPlaceholderMessage": "Sélectionnez une ou plusieurs lignes pour répartir les coûts entre les subdivisions."
-    }
-  },
-  "bidBreakdownsGrid": {
-    "columns": {
-      "name": "Nom",
-      "unallocatedCost": "Coût non attribué",
-      "groupedBy": "Regroupé par",
-      "roundTotal": "Total arrondi",
-      "autoAllocationMethod": "Méthode d'attribution automatique"
     }
   }
 }
