@@ -30,6 +30,7 @@ export class EstimateCloseoutCostAllocationComponent {
 
   gridItemCount = signal<number>(0);
   selectedItems = signal<number>(0);
+  filterCount = signal<number>(0);
   showBottomPanel = computed(() => this.gridItemCount() > 0);
   hasSelection = computed(() => this.selectedItems() > 0);
 
