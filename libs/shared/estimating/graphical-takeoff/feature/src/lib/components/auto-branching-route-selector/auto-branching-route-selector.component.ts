@@ -157,18 +157,14 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
     const pointsArr = this.allRoutes().map((routesPerStartPoint) => {
       return routesPerStartPoint.find((route) => route.pathwayId === pathwayId).points;
     });
-    this.lengthTakeoffProcessor.createGroup(pointsArr, 'commit');
-
-    this.hide();
+    this.lengthTakeoffProcessor.createGroup(pointsArr, 'pending');
   }
 
   drawOrthogonalRoute() {
     const pointsArr = this.allRoutes().map((routesPerStartPoint) => {
       return routesPerStartPoint.find((route) => !route.pathwayId).points;
     });
-    this.lengthTakeoffProcessor.createGroup(pointsArr, 'commit');
-
-    this.hide();
+    this.lengthTakeoffProcessor.createGroup(pointsArr, 'pending');
   }
 
   drawDirectRoute() {
@@ -176,9 +172,7 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
       routesPerStartPoint[0].startPointCoords,
       this.autoBranchingRoutesInfo().endpointCoords,
     ]);
-    this.lengthTakeoffProcessor.createGroup(pointsArr, 'commit');
-
-    this.hide();
+    this.lengthTakeoffProcessor.createGroup(pointsArr, 'pending');
   }
 
   ngOnDestroy() {
