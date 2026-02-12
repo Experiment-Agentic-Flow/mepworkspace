@@ -9,8 +9,8 @@ export class CheckTruncationDirective implements AfterViewInit, OnDestroy {
 
   private observer: MutationObserver;
   constructor(
-    private el: ElementRef,
-    private ngZone: NgZone
+    private readonly el: ElementRef,
+    private readonly ngZone: NgZone
   ) {}
 
   ngAfterViewInit(): void {

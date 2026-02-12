@@ -4,7 +4,7 @@ import {
   AnnotationGroupPersistenceData,
   AnnotationsApi,
 } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, DescriptionByTakeoffIds, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -169,5 +169,9 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   linkAnnotationGroup(groupId: string, takeoffId: string): void {
     this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
+  }
+
+  updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds: DescriptionByTakeoffIds[]): void {
+    this.annotationsFacade.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds);
   }
 }

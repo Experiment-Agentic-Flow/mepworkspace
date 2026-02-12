@@ -17,7 +17,7 @@ import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import { DataAccessFacade, ICard } from '@hcworkspace/fabui/shared/data-access';
 import { CardComponent } from '@hcworkspace/fabui/shared/feature';
-import { ModusWcDateFormatPipe, getProjectAddress } from '@hcworkspace/fabui/shared/util';
+import { ModusWcDateFormatPipe, getDateFormatFromLocale, getProjectAddress } from '@hcworkspace/fabui/shared/util';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 import { DxDataGridModule } from 'devextreme-angular';
@@ -119,7 +119,9 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   showCreateModal = signal(false);
 
   //--- handle this in settings/preferences later...
-  datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>('dd/mm/yyyy');
+  datePickerFormat = signal<'mm-dd-yyyy' | 'mm/dd/yyyy' | 'dd-mm-yyyy' | 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>(
+    getDateFormatFromLocale()
+  );
   datePickerWeekStartDay = signal<'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'>(
     'monday'
   );
@@ -207,27 +209,27 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
           { value: '', label: this.translocoService.translate('projects.picklists.selectPlaceholder') },
           ...locationRegionPicklist.map((item) => ({
             value: item.key,
-            label: this.translocoService.translate(`projects.picklists.locationRegion.${item.key}`)
+            label: this.translocoService.translate(`projects.picklists.locationRegion.${item.key}`),
           })),
         ];
         this.projectTypeSelectOptions = [
           { value: '', label: this.translocoService.translate('projects.picklists.selectPlaceholder') },
           ...projectTypePicklist.map((item) => ({
             value: item.key,
-            label: this.translocoService.translate(`projects.picklists.projectType.${item.key}`)
+            label: this.translocoService.translate(`projects.picklists.projectType.${item.key}`),
           })),
         ];
         this.sortOptions = [
           ...projectSortPicklist.map((item) => ({
             value: item.key,
-            label: this.translocoService.translate(`projects.picklists.sortOptions.${item.key}`)
-          }))
+            label: this.translocoService.translate(`projects.picklists.sortOptions.${item.key}`),
+          })),
         ];
         this.buildingTypeOptions = [
           { value: '', label: this.translocoService.translate('projects.picklists.selectTypePlaceholder') },
           ...buildingTypePicklist.map((item) => ({
             value: item.key,
-            label: this.translocoService.translate(`projects.picklists.buildingType.${item.key}`)
+            label: this.translocoService.translate(`projects.picklists.buildingType.${item.key}`),
           })),
         ];
       });
@@ -696,28 +698,28 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
       // Re-validate all required fields
       if (!project.name || (typeof project.name === 'string' && project.name.trim().length === 0)) {
-        errors['name'] = this.translocoService.translate('validation.projectNameRequired');
+        errors['name'] = this.translocoService.translate('projects.validation.projectNameRequired');
       }
       if (!project.sequence || (typeof project.sequence === 'string' && project.sequence.trim().length === 0)) {
-        errors['sequence'] = this.translocoService.translate('validation.sequenceRequired');
+        errors['sequence'] = this.translocoService.translate('projects.validation.sequenceRequired');
       }
       if (!project.startDate) {
-        errors['startDate'] = this.translocoService.translate('validation.startDateRequired');
+        errors['startDate'] = this.translocoService.translate('projects.validation.startDateRequired');
       }
       if (!project.estimatedCompletion) {
-        errors['estimatedCompletion'] = this.translocoService.translate('validation.endDateRequired');
+        errors['estimatedCompletion'] = this.translocoService.translate('projects.validation.endDateRequired');
       }
       if (
         !project.projectType ||
         (typeof project.projectType === 'string' && project.projectType.trim().length === 0)
       ) {
-        errors['projectType'] = this.translocoService.translate('validation.projectTypeRequired');
+        errors['projectType'] = this.translocoService.translate('projects.validation.projectTypeRequired');
       }
       if (
         !project.locationRegion ||
         (typeof project.locationRegion === 'string' && project.locationRegion.trim().length === 0)
       ) {
-        errors['locationRegion'] = this.translocoService.translate('validation.regionLocationRequired');
+        errors['locationRegion'] = this.translocoService.translate('projects.validation.regionLocationRequired');
       }
       this.validationErrors.set(errors);
     }
@@ -804,32 +806,32 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Required: Project Name
     if (!project.name || project.name.trim().length === 0) {
-      errors['name'] = this.translocoService.translate('validation.projectNameRequired');
+      errors['name'] = this.translocoService.translate('projects.validation.projectNameRequired');
     }
 
     // Required: Project Type
     if (!project.projectType || project.projectType.trim().length === 0) {
-      errors['projectType'] = this.translocoService.translate('validation.projectTypeRequired');
+      errors['projectType'] = this.translocoService.translate('projects.validation.projectTypeRequired');
     }
 
     // Required: Start Date
     if (!project.startDate) {
-      errors['startDate'] = this.translocoService.translate('validation.startDateRequired');
+      errors['startDate'] = this.translocoService.translate('projects.validation.startDateRequired');
     }
 
     // Required: End Date
     if (!project.estimatedCompletion) {
-      errors['estimatedCompletion'] = this.translocoService.translate('validation.endDateRequired');
+      errors['estimatedCompletion'] = this.translocoService.translate('projects.validation.endDateRequired');
     }
 
     // Required: Region/Location
     if (!project.locationRegion || project.locationRegion.trim().length === 0) {
-      errors['locationRegion'] = this.translocoService.translate('validation.regionLocationRequired');
+      errors['locationRegion'] = this.translocoService.translate('projects.validation.regionLocationRequired');
     }
 
     // Required: Sequence (for project number generation)
     if (!project.sequence || project.sequence.trim().length === 0) {
-      errors['sequence'] = this.translocoService.translate('validation.sequenceRequired');
+      errors['sequence'] = this.translocoService.translate('projects.validation.sequenceRequired');
     }
 
     this.validationErrors.set(errors);
@@ -854,13 +856,9 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.projectsFacade.createProject(project);
   }
 
-
   openWizardPage(): void {
     this.router.navigate(['/projects/edit/wizard']);
   }
-
-
-
 
   // Legacy method - keeping for compatibility
   isFormValid(): boolean {

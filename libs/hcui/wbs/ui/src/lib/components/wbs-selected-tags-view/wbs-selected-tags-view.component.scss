@@ -1,18 +1,18 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-  :host ::ng-deep #wbsContainer {
-    margin: 10px 0px 0px 10px;
-  }
+:host ::ng-deep #wbsContainer {
+  margin: 10px 0px 0px 10px;
+}
 
-  .tree-name {
-    padding-bottom: 5px;
-    font-size: 10px;
-    font-family: $primary-font;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 15px;
-    align-items: center;
-    letter-spacing: 0.005em;
-    text-transform: capitalize;
-    color: $col_gray_8;
-  }
+.tree-name {
+  padding-bottom: 5px;
+  font-size: 10px;
+  font-family: $primary-font;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 15px;
+  align-items: center;
+  letter-spacing: 0.005em;
+  text-transform: capitalize;
+  color: $col_neutral_gray_8;
+}

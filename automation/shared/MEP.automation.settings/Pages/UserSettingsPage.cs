@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using Newtonsoft.Json.Bson;
 using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
@@ -20,8 +21,11 @@ namespace MEP.automation.settings.Pages
     private By _byAddersRadioButton = By.CssSelector("[value='Adder']");
     private By _byElevationRadioButton = By.CssSelector("[value='Elevation']");
     private By _byPolarAngleRadioButton = By.CssSelector("[class=\"angle-interval ng-untouched ng-pristine ng-valid\"]");
+    private By _by90DegreePolarAngle = By.XPath("(//input[@formcontrolname='angleInterval'])[6]");
+    private By _by45DegreePolarAngle = By.XPath("(//input[@formcontrolname='angleInterval'])[5]");
     private By _byPolarModeCountCheckbox = By.CssSelector("[formcontrolname=\"polarCountEnabled\"]");
     private By _byUserSettingsStyleTab = By.CssSelector("[class=\"navigation-link-selected\"]");
+    private By _byUserSettingsPageSavedToaster = By.CssSelector("[class=\"dx-overlay-content dx-toast-success dx-toast-content\"]");
 
     #endregion By Locators
 
@@ -35,34 +39,21 @@ namespace MEP.automation.settings.Pages
 
     public void ClickUserSettingsTab() => ActionsHelper.Click(_byUserSettingsStyleTab);
 
-    public void SelectDeselectPolarModeCountCheckbox(string actionCheckbox)
-    {
-      bool statusCheckbox = ActionsHelper.ReturnIsElementSelected(_byPolarModeCountCheckbox);
+    public bool Is90DegreePolarAngleSelected() => ActionsHelper.ReturnIsElementSelected(_by90DegreePolarAngle);
 
-      switch (actionCheckbox)
-      {
-        case "SelectCheckbox":
-          if (statusCheckbox == false)
-          {
-            ActionsHelper.Click(_byPolarModeCountCheckbox);
-          }
-          break;
+    public bool Is45DegreePolarAngleSelected() => ActionsHelper.ReturnIsElementSelected(_by45DegreePolarAngle);
 
-        case "DeselectCheckbox":
-          if (statusCheckbox == true)
-          {
-            ActionsHelper.Click(_byPolarModeCountCheckbox);
-          }
-          else if (statusCheckbox == false)
-          {
-          }
-          break;
+    public bool IsUserSettingsPageSavedToasterVisible() => ActionsHelper.IsElementVisible(_byUserSettingsPageSavedToaster);
 
-        default:
-          Console.WriteLine("Checkbox status is invalid !!!" + actionCheckbox);
-          break;
-      }
-    }
+    public bool IsUserSettingsPageSavedToasterInvisible() => ActionsHelper.IsElementInvisible(_byUserSettingsPageSavedToaster);
+
+    public void ClickPolarModeCountCheckbox() => ActionsHelper.Click(_byPolarModeCountCheckbox);
+
+    public bool IsSelectedPolarModeCountCheckbox() => ActionsHelper.ReturnIsElementSelected(_byPolarModeCountCheckbox);
+
+    public bool IsAddersRadioButtonSelected() => ActionsHelper.ReturnIsElementSelected(_byAddersRadioButton);
+
+    public bool IsElevationRadioButtonSelected() => ActionsHelper.ReturnIsElementSelected(_byElevationRadioButton);
 
     #endregion Methods
   }

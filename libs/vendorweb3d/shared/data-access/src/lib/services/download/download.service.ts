@@ -9,8 +9,8 @@ import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 })
 export class DownloadService {
   constructor(
-    private httpClient: HttpClient,
-    @Inject(CONTENT_BASE_URI) private baseUri: string
+    private readonly httpClient: HttpClient,
+    @Inject(CONTENT_BASE_URI) private readonly baseUri: string
   ) {}
 
   getDownloadHistory(pageSize: number, pageNumber: number): Observable<Paginated<DownloadHistory>> {

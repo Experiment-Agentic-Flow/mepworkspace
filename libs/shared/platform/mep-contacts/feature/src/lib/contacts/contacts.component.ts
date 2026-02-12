@@ -17,6 +17,7 @@ import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import { ContactsConfig } from './configuration/contacts-config';
+import { ContactsPanelComponent } from '../contacts-panel/contacts-panel.component';
 
 @Component({
   selector: 'mep-contacts',
@@ -28,7 +29,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
   private readonly unsubscribe$ = new Subject<void>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  @ViewChild('contactsPanel') contactsPanel;
+  @ViewChild('contactsPanel', { static: false }) contactsPanel: ContactsPanelComponent;
 
   isPanelOpen$: Observable<boolean>;
   isSpinnerVisible$: Observable<boolean>;
@@ -67,7 +68,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
     this.contactsFacade.alterActionContactStatus$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((submitContactStatus) => {
-        if (submitContactStatus) {
+        if (submitContactStatus && this.contactsPanel) {
           this.contactsPanel.reset();
         }
       });

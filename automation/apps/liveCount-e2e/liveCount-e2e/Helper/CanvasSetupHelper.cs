@@ -98,7 +98,6 @@ namespace liveCount_e2e.Helper
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
       _canvasLayerHelper.SelectLayerByNameFromDropdown("LCN Auto Layer");
-      _waitHelper.PowerNap();
     }
 
     public void CreateIsometricJobUploadDrawing(string drawingName)
@@ -176,7 +175,7 @@ namespace liveCount_e2e.Helper
     {
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _waitHelper.PowerNap("large");
+      _leftHandNavigationPanelPage.IsTakeoffLinkVisible();
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
     }
@@ -191,14 +190,12 @@ namespace liveCount_e2e.Helper
     {
       if (scaleLocation == "drawingsPage")
       {
-        _waitHelper.PowerNap("large");
         _drawingsHelper.ClickScaleDropdownSelectScale(0, scale);
       }
       else if (scaleLocation == "canvas")
       {
         _canvasScaleDropdownPage.ClickCanvasScaleDropdown();
         _canvasScaleDropdownPage.ClickSpecificScaleInCanvasDropdown(scale);
-        _waitHelper.PowerNap("medium");
       }
     }
 

@@ -5,6 +5,7 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   CalibrationKnownLength,
+  CircleStyle,
   CountTakeoffAnnotation,
   DrawingCompareConfig,
   ImageName,
@@ -14,7 +15,7 @@ import {
   UngroupedAnnotation,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, getStyleOpacity } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   Count,
   MatchExtended,
@@ -24,11 +25,11 @@ import {
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   CanvasToolSource,
   DrawingViewport,
   FabricAnnotation,
+  FabricAutoCountTakeoffAnnotation,
   FabricNoteAnnotation,
   FabricReviewCircle,
   MODES,
@@ -37,6 +38,7 @@ import {
   patternSearchToolName,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@jsverse/transloco';
@@ -49,7 +51,7 @@ import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
-import AnnotationSaveProcessor from './core/annotation-save-processor';
+import { AnnotationSaveProcessor } from './core/annotation-save-processor';
 import Calculate from './core/calculate';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
@@ -71,7 +73,6 @@ import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolsHandler } from './tools/tools.handler';
-import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
@@ -109,7 +110,6 @@ export class CanvasManager {
     private annotationsApi: AnnotationsApi,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
-    private canvasStyleMapper: CanvasStyleMapper,
     private canvasToolHandlersProvider: CanvasToolHandlersProvider,
     private canvasToolsHandler: CanvasToolsHandler,
     private connection: Connection,
@@ -128,7 +128,7 @@ export class CanvasManager {
     private patternUtils: PatternUtils,
     private requestUtils: RequestUtils,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
@@ -160,7 +160,7 @@ export class CanvasManager {
     });
 
     effect(() => {
-      PolarUtils.polarMode = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().polarModeEnabled;
+      PolarUtils.polarMode = this.sharedUserCompanySettingsApi.canvasSettings().polarModeEnabled;
     });
 
     effect(() => {
@@ -976,14 +976,25 @@ export class CanvasManager {
   drawSearchResults(results: ResultsToDraw) {
     const matches = results.matches;
 
-    const options: any = this.canvasStyleMapper.mapToCanvasProperties(results.style);
-    options.searchId = results.searchId;
-    options.groupId = ObjectUtils.generateGuid();
-    options.groupType = 'searchResults';
-    options.ordinal = 0;
-    options.version = LATEST_ANNOTATION_VERSION;
-    options.layerId = results.layerId;
-    options.customDescription = results.annotationDescription;
+    const style = results.style;
+    const options: Partial<FabricAutoCountTakeoffAnnotation> = {
+      baseFill: style.fillColor,
+      baseStroke: style.lineColor,
+      strokeWidth: style.strokeWidth,
+      baseVertexStroke: style.pointColor,
+      styleId: style.id,
+      circleStyle: style.pointStyle as CircleStyle,
+      radius: style.pointSize,
+      pointText: style.pointText,
+      opacity: getStyleOpacity(style),
+      symbolPointId: style.symbolPointId,
+      groupId: ObjectUtils.generateGuid(),
+      groupType: AnnotationGroupType.autoCountTakeoff,
+      ordinal: 0,
+      version: LATEST_ANNOTATION_VERSION,
+      layerId: results.layerId,
+      customDescription: results.annotationDescription,
+    };
 
     if (this.sharedGraphicalTakeoffFacade.takeoffInProgress()) {
       options.takeoffId = this.sharedGraphicalTakeoffFacade.takeoffInProgress().takeoffId;

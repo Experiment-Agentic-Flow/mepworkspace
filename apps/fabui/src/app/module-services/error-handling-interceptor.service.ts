@@ -6,7 +6,7 @@ import {
   HttpRequest,
   HttpSentEvent,
 } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { ApiErrors, DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
@@ -17,11 +17,11 @@ import { catchError } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class ErrorHandlingInterceptorService implements HttpInterceptor {
-  constructor(
-    private sharedDataAccessFacade: DataAccessFacade,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService
-  ) {}
+  private readonly sharedDataAccessFacade = inject(DataAccessFacade);
+  private readonly toastService = inject(MepToastService);
+  private readonly translocoService = inject(TranslocoService);
+
+  constructor() {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<HttpSentEvent>> {
     return next.handle(request).pipe(

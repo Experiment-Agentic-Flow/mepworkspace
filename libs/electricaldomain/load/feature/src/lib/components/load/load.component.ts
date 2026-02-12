@@ -19,6 +19,7 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
 import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { Observable, Subscription, of } from 'rxjs';
@@ -38,7 +39,7 @@ defineCustomElements();
         TranslocoDirective,
     ],
     templateUrl: './load.component.html',
-    styleUrls: ['./load.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    styleUrls: ['../../../../../../common/styles/common.styles.scss', './load.component.scss'],
     providers: [
         provideTranslocoScope({
             scope: 'load',
@@ -64,7 +65,7 @@ export class LoadComponent {
   load: ViewLoad;
   loadEntity: LoadEntity;
   loaded: boolean;
-  
+
   hasDetailsValidationErrorsSignal: Signal<boolean>;
   hasConnectionValidationErrorsSignal: Signal<boolean>;
   hasVoltageDropValidationErrorsSignal: Signal<boolean>;
@@ -79,20 +80,21 @@ export class LoadComponent {
     route: ActivatedRoute,
     translocoService: TranslocoService,
     private applyService: ApplyStateService,
-    private uiConfigReaderService : UiConfigReaderService) {
+    private uiConfigReaderService : UiConfigReaderService,
+    private gainsightHelperService : GainsightHelperService) {
     this.loadId = route.snapshot.paramMap.get('loadId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.isLoaded$ = of(false);
     this.loaded = false;
     this.load = {} as ViewLoad;
     this.loadEntity = {} as LoadEntity;
-    
+
     this.hasDetailsValidationErrorsSignal = loadFacade.hasDetailsValidationErrorsSignal;
     this.hasConnectionValidationErrorsSignal = loadFacade.hasConnectionValidationErrorsSignal;
     this.hasVoltageDropValidationErrorsSignal = loadFacade.hasVoltageDropValidationErrorsSignal;
 
     this.isApplyEnabledSignal = loadFacade.applyEnabledSignal;
-    this.isApplying$ = loadFacade.applying$; 
+    this.isApplying$ = loadFacade.applying$;
 
     let lang = route.snapshot.queryParamMap.get('lang') ?? "";
     setupTransloco(translocoService, lang);
@@ -103,7 +105,7 @@ export class LoadComponent {
     let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
     if (configKey.length > 0) {
       this.uiConfigReaderService.setClientConfiguration(configKey);
-    } 
+    }
   }
 
   private routeChangesHandler(routeParams: Params): void {
@@ -115,11 +117,14 @@ export class LoadComponent {
   }
 
   initializeLoad(prjId: string, ldId: string): void {
-    this.store.dispatch(getLoadOptions({ projectId: prjId, loadId: ldId }));
     this.loadFacade.fetchedLoad$.subscribe((load) => {
       console.log('%cIn onFetchedLoad$', 'background: black; color: LightGreen');
       if (load !== null && load !== undefined) {
         this.load = load;
+      }
+      else { 
+        this.store.dispatch(getLoadOptions({ projectId: prjId, loadId: ldId }));
+        this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
       }
     });
   }
@@ -128,7 +133,7 @@ export class LoadComponent {
     this.store.dispatch(applyLoadChanges({ projectId: projectId, loadId: loadId, load: load }));
     console.log(load);
   }
-  
+
   onMouseOverApply() {
     this.applyService.mouseOverApplyState = true;
   }

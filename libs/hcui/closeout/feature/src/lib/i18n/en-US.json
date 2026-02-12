@@ -9,6 +9,7 @@
   "breakdownFactoring": "Breakdown Factoring",
   "indirectLabor": "Indirect Labor",
   "costAllocation": "Cost Allocation",
+  "bidBreakdowns": "Bid Breakdowns",
   "quotesGrid": {
     "columns": {
       "description": "Description",

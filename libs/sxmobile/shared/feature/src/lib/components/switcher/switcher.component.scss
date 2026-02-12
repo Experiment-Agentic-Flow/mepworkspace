@@ -27,7 +27,7 @@
   }
 
   .toggle-dropdown {
-    background-color: $col_trimble_blue;
+    background-color: $col_blue;
 
     &-text {
       color: $col_neutral_white;
@@ -49,7 +49,8 @@
     background-color: $col_neutral_white;
   }
 
-  .switcher-icon, .chevron-icon {
+  .switcher-icon,
+  .chevron-icon {
     width: 24px;
     height: 24px;
     background-repeat: no-repeat;
@@ -73,4 +74,3 @@
 #switcherSecondBtn .button-content {
   font-weight: $font-weight-regular;
 }
-
