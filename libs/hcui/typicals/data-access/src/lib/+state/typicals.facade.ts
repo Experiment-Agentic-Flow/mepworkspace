@@ -17,9 +17,7 @@ export class TypicalsFacade {
   isExistingTypical$ = this.store.select(typicalsQuery.getIsExistingTypical);
   typicalDefinition$ = this.store.select(typicalsQuery.getTypicalDefinition);
   isErrorOnTypical$ = this.store.select(typicalsQuery.getIsErrorOnTypical);
-  editTypicalSuccess$ = this.actions$.pipe(
-    ofType(TypicalsActions.editTypicalSuccess, TakeoffOrchestratorEvents.editTypicalSuccess)
-  );
+  editTypicalSuccess$ = this.actions$.pipe(ofType(TakeoffOrchestratorEvents.editTypicalSuccess));
   addItemsToTypicalSuccess$ = this.actions$.pipe(ofType(TypicalsActions.addItemsToTypicalSuccess));
 
   constructor(

@@ -42,7 +42,6 @@ export class TypicalsEffects {
       this.actions$.pipe(
         ofType(
           TypicalsActions.createTypicalSuccess,
-          TypicalsActions.editTypicalSuccess,
           TypicalsActions.addItemsToTypicalSuccess,
           TakeoffOrchestratorEvents.editTypicalSuccess
         ),

@@ -48,32 +48,22 @@ describe('Typicals Reducer', () => {
     });
   });
 
-  describe('TypicalsActions.editTypicalSuccess', () => {
-    it('should set isTypicalSuccessfullyUpdated to true', () => {
-      const action = TypicalsActions.editTypicalSuccess({ typicalHeaderId: '123456' });
-      const state = typicalsReducer(initialState, action);
-
-      expect(state.isTypicalSuccessfullyUpdated).toBe(true);
-    });
-
-    it('should set isExistingTypical to undefined', () => {
-      const action = TypicalsActions.editTypicalSuccess({ typicalHeaderId: '123456' });
-      const state = typicalsReducer(initialState, action);
-
-      expect(state.isExistingTypical).toBe(undefined);
-    });
-  });
-
   describe('TakeoffOrchestratorEvents.editTypicalSuccess', () => {
     it('should set isTypicalSuccessfullyUpdated to true', () => {
-      const action = TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId: '123456' });
+      const action = TakeoffOrchestratorEvents.editTypicalSuccess({
+        typicalHeaderId: '123456',
+        deletedAnnotationGroupIds: [],
+      });
       const state = typicalsReducer(initialState, action);
 
       expect(state.isTypicalSuccessfullyUpdated).toBe(true);
     });
 
     it('should set isExistingTypical to undefined', () => {
-      const action = TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId: '123456' });
+      const action = TakeoffOrchestratorEvents.editTypicalSuccess({
+        typicalHeaderId: '123456',
+        deletedAnnotationGroupIds: [],
+      });
       const state = typicalsReducer(initialState, action);
 
       expect(state.isExistingTypical).toBe(undefined);
@@ -136,7 +126,7 @@ describe('Typicals Reducer', () => {
 
   describe('TakeoffOrchestratorEvents.editTypicalFailed', () => {
     it('should set isErrorOnTypical to true and isExistingTypical to undefined', () => {
-      const action = TakeoffOrchestratorEvents.editTypicalFailed();
+      const action = TakeoffOrchestratorEvents.editTypicalFailed({ errorMessage: '' });
       const state = typicalsReducer(initialState, action);
 
       expect(state.isErrorOnTypical).toBe(true);
