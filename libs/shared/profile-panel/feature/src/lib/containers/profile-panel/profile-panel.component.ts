@@ -1,10 +1,23 @@
-import { Component, ChangeDetectionStrategy, inject, OnInit, input, output, effect } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  OnInit,
+  input,
+  output,
+  effect,
+  DestroyRef,
+  Signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { ProfileFacade, MY_TRIMBLE_PROFILE_URL } from 'profile-panel-data-access';
 import { ProfileDisplayComponent } from '../../components/profile-display/profile-display.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { featureScopeFactory } from '../../transloco.scope';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 /**
  * Container component for the profile panel
@@ -29,13 +42,18 @@ export class ProfilePanelComponent implements OnInit {
   private readonly profileFacade = inject(ProfileFacade);
   private readonly toastService = inject(MepToastService);
   private readonly translocoService = inject(TranslocoService);
+  private readonly authenticationApi = inject(AuthenticateApi);
   private readonly myTrimbleProfileUrl = inject(MY_TRIMBLE_PROFILE_URL);
+  private readonly mepDialogService = inject(MepDialogService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly isOpen = input.required<boolean>();
   readonly closeOnError = output<void>();
 
   readonly profile = this.profileFacade.profile;
   readonly error = this.profileFacade.error;
+  readonly canSignOut: Signal<boolean> = this.authenticationApi.hasIdToken;
+  readonly currentYear = new Date().getFullYear();
 
   constructor() {
     effect(() => {
@@ -55,5 +73,23 @@ export class ProfilePanelComponent implements OnInit {
 
   handleManageTidClick(): void {
     window.open(this.myTrimbleProfileUrl, '_blank');
+  }
+
+  logout() {
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate('profilePanel.signOut.signOut'),
+      message: this.translocoService.translate('profilePanel.signOut.confirm'),
+      primaryButtonText: this.translocoService.translate('profilePanel.signOut.signOut'),
+      secondaryButtonText: this.translocoService.translate('cancel'),
+    });
+
+    this.mepDialogService
+      .customDialog(dialogOptions)
+      .afterClosed$.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.authenticationApi.logout();
+        }
+      });
   }
 }

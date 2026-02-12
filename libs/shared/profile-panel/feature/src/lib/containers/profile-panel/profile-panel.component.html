@@ -1,11 +1,24 @@
 <!-- Preload translation scope -->
-<ng-container *transloco="let t; read: 'profilePanel'"></ng-container>
+<ng-container *transloco="let t; read: 'profilePanel'">
 
-@if (!error() && isOpen()) {
-  <div class="profile-panel-overlay">
-    <mep-profile-display
-      [profile]="profile()"
-      (manageTidClick)="handleManageTidClick()">
-    </mep-profile-display>
-  </div>
-}
+  @if (!error() && isOpen()) {
+    <div class="profile-panel-overlay">
+      <mep-profile-display [profile]="profile()" (manageTidClick)="handleManageTidClick()"> </mep-profile-display>
+
+      @if (canSignOut()) {
+        <div class="separator"></div>
+        <div class="settings-logout">
+          <button id="signOut" class="profile-menu-item-button" data-test="sign-out-button" (click)="logout()">
+            <i class="modus-icons" aria-hidden="true">sign_out</i>
+            {{ t('signOut.signOut') }}
+          </button>
+        </div>
+      }
+
+      <div class="copyright-footer">
+        <span>&copy;{{ currentYear }}, Trimble Inc.</span>
+      </div>
+    </div>
+  }
+
+</ng-container>

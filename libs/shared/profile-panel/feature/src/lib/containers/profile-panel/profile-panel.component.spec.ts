@@ -2,9 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProfilePanelComponent } from './profile-panel.component';
 import { ProfileFacade, MY_TRIMBLE_PROFILE_URL } from 'profile-panel-data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal, WritableSignal } from '@angular/core';
 import { UserProfile } from 'profile-panel-model';
+import { of } from 'rxjs';
 
 describe('ProfilePanelComponent', () => {
   let component: ProfilePanelComponent;
@@ -15,6 +18,8 @@ describe('ProfilePanelComponent', () => {
     loadUserProfile: jest.Mock;
   };
   let mockToastService: jest.Mocked<MepToastService>;
+  let mockAuthenticateApi: jest.Mocked<AuthenticateApi>;
+  let mockDialogService: jest.Mocked<MepDialogService>;
   let consoleErrorSpy: jest.SpyInstance;
 
   const mockProfile: UserProfile = {
@@ -38,6 +43,17 @@ describe('ProfilePanelComponent', () => {
       error: jest.fn(),
     } as unknown as jest.Mocked<MepToastService>;
 
+    mockAuthenticateApi = {
+      hasIdToken: jest.fn().mockReturnValue(true),
+      logout: jest.fn(),
+    } as unknown as jest.Mocked<AuthenticateApi>;
+
+    mockDialogService = {
+      customDialog: jest.fn().mockReturnValue({
+        afterClosed$: of(false),
+      }),
+    } as unknown as jest.Mocked<MepDialogService>;
+
     await TestBed.configureTestingModule({
       imports: [
         ProfilePanelComponent,
@@ -49,6 +65,7 @@ describe('ProfilePanelComponent', () => {
                   error: 'An error occurred loading profile',
                   manageTrimbleId: 'Manage Trimble ID',
                 },
+                signOut: 'Sign Out',
               },
             },
           },
@@ -62,6 +79,8 @@ describe('ProfilePanelComponent', () => {
       providers: [
         { provide: ProfileFacade, useValue: mockProfileFacade },
         { provide: MepToastService, useValue: mockToastService },
+        { provide: AuthenticateApi, useValue: mockAuthenticateApi },
+        { provide: MepDialogService, useValue: mockDialogService },
         { provide: MY_TRIMBLE_PROFILE_URL, useValue: 'https://test.myprofile.trimble.com' },
       ],
     }).compileComponents();
