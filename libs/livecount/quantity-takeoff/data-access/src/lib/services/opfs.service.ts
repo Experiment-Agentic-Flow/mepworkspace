@@ -157,6 +157,64 @@ export class OPFSService {
   }
 
   /**
+   * Clean up estimate directory by removing old processed data (items.json, elements/, metadata.json)
+   * This is called before reprocessing to ensure a fresh start
+   * Preserves any other files that might exist in the estimate directory
+   * 
+   * @param estimateId The ID of the estimate to clean up
+   * @returns Promise<boolean> indicating whether the cleanup was successful
+   */
+  async cleanupEstimateDirectory(estimateId: string): Promise<boolean> {
+    try {
+      const estimatesDirHandle = await this.getEstimatesDirectory();
+      
+      // Try to get the estimate directory - if it doesn't exist, nothing to clean
+      let estimateSubDirHandle: FileSystemDirectoryHandle;
+      try {
+        estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
+      } catch (err) {
+        // If directory doesn't exist, nothing to clean up - that's success
+        if (err instanceof DOMException && err.name === 'NotFoundError') {
+          console.debug(`No existing estimate directory to clean up for ${estimateId}`);
+          return true; // Nothing to clean = success
+        }
+        // For other errors (permission denied, disk failure, etc.), cleanup failed
+        throw err; // Re-throw to be caught by outer catch block
+      }
+
+      // Remove items.json if it exists
+      try {
+        await estimateSubDirHandle.removeEntry('items.json');
+        console.debug(`Removed items.json for estimate ${estimateId}`);
+      } catch (err) {
+        // File doesn't exist - that's fine
+      }
+
+      // Remove metadata.json if it exists (will be regenerated after processing)
+      try {
+        await estimateSubDirHandle.removeEntry('metadata.json');
+        console.debug(`Removed metadata.json for estimate ${estimateId}`);
+      } catch (err) {
+        // File doesn't exist - that's fine
+      }
+
+      // Remove elements directory if it exists
+      try {
+        await estimateSubDirHandle.removeEntry(this.elementsDir, { recursive: true });
+        console.debug(`Removed elements directory for estimate ${estimateId}`);
+      } catch (err) {
+        // Directory doesn't exist - that's fine
+      }
+
+      console.log(`✅ Cleaned up estimate directory for ${estimateId}`);
+      return true;
+    } catch (err) {
+      console.error(`Failed to clean up estimate directory ${estimateId}:`, err);
+      return false;
+    }
+  }
+
+  /**
    * Delete a quantity takeoff item by ID
    * This method deletes the item from the estimate's items.json file
    * @param estimateId The ID of the estimate
