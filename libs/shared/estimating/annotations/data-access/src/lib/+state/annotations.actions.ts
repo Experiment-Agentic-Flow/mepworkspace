@@ -99,16 +99,6 @@ export const deleteAnnotationGroupByIdError = createAction(
   (groupId: string) => ({ groupId })
 );
 
-export const updateAnnotationGroups = createAction(
-  '[Annotations] Update AnnotationGroups',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
-);
-
-export const updateAnnotationGroupsSuccess = createAction(
-  '[Annotations] Update Annotation Groups Success',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
-);
-
 export const updateAnnotationScale = createAction(
   '[Annotations] Update Annotations Scale',
   (drawingId: string, scaleMultiplierRatio: number) => ({ drawingId, scaleMultiplierRatio })
@@ -417,8 +407,6 @@ const allAnnotationActions = union({
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdSuccess,
   deleteAnnotationGroupByIdError,
-  updateAnnotationGroups,
-  updateAnnotationGroupsSuccess,
   updateAnnotationScale,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
