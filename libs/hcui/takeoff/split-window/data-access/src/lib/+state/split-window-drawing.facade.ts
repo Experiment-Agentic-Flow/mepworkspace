@@ -118,14 +118,6 @@ export class SplitWindowDrawingFacade {
     );
   }
 
-  updateLineItemsByChangingAnnotationGroups(
-    batchToSend: {
-      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-    }[]
-  ) {
-    this.store.dispatch(SplitWindowActions.updateLineItemsByChangingAnnotationGroups({ batchToSend }));
-  }
-
   updateTakeoffWithSaga(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
     this.store.dispatch(SplitWindowActions.updateTakeoffWithSaga({ updateTakeoffInformation }));
   }
