@@ -8,6 +8,7 @@
     "reorderItemsDisabled": "Ordering is disabled",
     "reorderItemsDisabledEmptyGrid": "There are no items to order",
     "reorderItemsDisabledAddingRow": "Add in-progress item first",
+    "reorderItemsDisabledLessThan2Rows": "There are less than 2 rows to order",
     "selectedItemsCount": "selected",
     "totalItemsCount": "rows",
     "clearSelection": "Deselect",

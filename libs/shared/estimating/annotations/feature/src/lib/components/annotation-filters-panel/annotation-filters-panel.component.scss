@@ -1,7 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .filters-panel {
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
 
   #estimating-filters-enabled-warning {
     margin: 25px 10px;
@@ -10,7 +10,7 @@
   }
 
   .disabled-text {
-    color: $col_gray_5;
+    color: $col_neutral_gray_5;
   }
 }
 
@@ -32,10 +32,10 @@
 .filter-item {
   padding-left: 8px;
   :focus {
-    outline: $col_blue_pale_2;
+    outline: $col_blue_pale;
   }
   & input[type='checkbox'] {
-    accent-color: $col_trimble_blue_mid;
+    accent-color: $col_blue;
     vertical-align: middle;
   }
   & label {

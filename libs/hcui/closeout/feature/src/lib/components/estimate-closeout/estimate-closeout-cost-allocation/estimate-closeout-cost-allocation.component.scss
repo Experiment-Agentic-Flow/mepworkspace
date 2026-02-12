@@ -1,23 +1,76 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+@mixin flex-column-fill {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+:host {
+  @include flex-column-fill;
+  width: 100%;
+}
+
+/*
+   NOTE: Uses :has() selector to ONLY apply when cost allocation component is present.
+   This prevents affecting other closeout routes (sub-contractors, final pricing, etc.)
+*/
+::ng-deep {
+  // Only apply to .closeout-container when it contains this specific component
+  .closeout-container:has(mep-estimate-closeout-cost-allocation) {
+    @include flex-column-fill;
+    overflow: hidden !important;
+
+    > .col {
+      @include flex-column-fill;
+      flex-direction: column !important;
+    }
+  }
+
+  .closeout-wrapper:has(mep-estimate-closeout-cost-allocation) > .container-fluid > .row {
+    flex-direction: row !important;
+  }
+
+  // Split Component Overrides - scoped to this component only
+  .cost-allocation-container as-split {
+    @include flex-column-fill;
+    width: 100% !important;
+
+    > .as-split-area {
+      @include flex-column-fill;
+      background-color: $col_neutral_white;
+
+      &:first-child {
+        background-color: $col_neutral_white;
+        padding-bottom: $spacing-03;
+      }
+    }
+  }
+}
+
 .cost-allocation-container {
-  height: 100%;
+  @include flex-column-fill;
+  width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+  background-color: $col_neutral_gray_light;
 }
 
 mep-cost-allocation-grid {
-  display: flex;
-  height: 100%;
-  padding: $spacing-03;
+  @include flex-column-fill;
+  width: 100%;
 }
 
 .bottom-panel {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+  @include flex-column-fill;
+  width: 100%;
 
   mep-cost-allocation-wbs-tabs {
-    flex: 1;
-    padding: $spacing-03;
+    @include flex-column-fill;
+    overflow: auto; // Allow scroll for tabs content specifically
+    padding: 0 0 8px;
   }
 
   .nodatatext-content {
@@ -25,12 +78,14 @@ mep-cost-allocation-grid {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
+    margin: auto;
     max-width: 440px;
     min-height: 133px;
-    background-color: $col_gray_light;
-    border-radius: 25px;
     padding: $spacing-04;
-    margin: auto;
+
+    background-color: $col_neutral_gray_light;
+    border-radius: 25px;
 
     .wbs-cost-allocation-title {
       font-size: $font-size-18;

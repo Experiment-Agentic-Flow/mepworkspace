@@ -47,13 +47,13 @@
   opacity: 0.5;
 
   & > i:before {
-    color: $col_gray_8;
+    color: $col_neutral_gray_8;
     border-color: none;
   }
 
   .svg-icon-toolbar ::ng-deep svg {
     path {
-      fill: $col_gray_8;
+      fill: $col_neutral_gray_8;
     }
   }
 }

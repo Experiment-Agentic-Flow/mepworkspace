@@ -8,7 +8,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   providedIn: 'root',
 })
 export class ErrorHandlingInterceptorService implements HttpInterceptor {
-  constructor(private toastService: MepToastService) {}
+  constructor(private readonly toastService: MepToastService) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<HttpSentEvent>> {
     return next.handle(request).pipe(

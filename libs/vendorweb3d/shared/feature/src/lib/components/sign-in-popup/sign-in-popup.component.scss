@@ -29,7 +29,8 @@
   }
 
   ::ng-deep .arrow-btn {
-    &.dx-button-mode-text.dx-state-hover, &.dx-button-mode-text.dx-state-active {
+    &.dx-button-mode-text.dx-state-hover,
+    &.dx-button-mode-text.dx-state-active {
       background-color: $buildable-content-primary;
     }
     img {
@@ -57,7 +58,7 @@
 
 .option-card {
   width: 570px;
-  background-color: $col-white;
+  background-color: $col_neutral_white;
   border-radius: 8px;
   padding: 16px;
   margin-bottom: 15px;

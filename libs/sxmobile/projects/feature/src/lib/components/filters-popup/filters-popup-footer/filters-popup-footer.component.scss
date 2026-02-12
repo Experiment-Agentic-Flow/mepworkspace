@@ -19,7 +19,6 @@
     flex-direction: row;
   }
 
-
   .clear-all-container {
     width: 100%;
     .clear-all-filters-btn {
@@ -33,7 +32,7 @@
   }
 
   .show-results-btn {
-    background-color: $col_trimble_blue;
+    background-color: $col_blue;
     color: $col_neutral_white !important;
     border: none !important;
     width: 100%;

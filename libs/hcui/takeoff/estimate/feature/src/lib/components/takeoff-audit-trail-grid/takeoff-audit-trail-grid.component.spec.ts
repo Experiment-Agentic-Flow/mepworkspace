@@ -343,7 +343,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
             updateUserSettings: jest.fn(),
           },
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -398,6 +398,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.ngOnDestroy();
 
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([]);
+    });
+
+    it('should destroy context menu component ref if it exists', () => {
+      initComponent();
+
+      const mockContextMenuRef = {
+        destroy: jest.fn(),
+      } as any;
+      component['contextMenuComponentRef'] = mockContextMenuRef;
+
+      component.ngOnDestroy();
+
+      expect(mockContextMenuRef.destroy).toHaveBeenCalled();
+    });
+
+    it('should not throw error when context menu component ref does not exist', () => {
+      initComponent();
+
+      component['contextMenuComponentRef'] = undefined;
+
+      expect(() => component.ngOnDestroy()).not.toThrow();
     });
   });
 
@@ -3850,15 +3871,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('updateTakeoffSuccess', () => {
-    it('should call reloadGrid and auditTrailRowUpdated when updateTakeoffSuccess$ emits with matching lineItemId or lineItems.id and FF isUpdateFaultToleranceEnabled is true', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
-          return signal(true);
-        }
-        return signal(false);
-      });
-
+    it('should call reloadGrid and auditTrailRowUpdated when updateTakeoffSuccess$ emits with matching lineItemId or lineItems.id', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       const updateResult = {
         estimateLineItemIds: ['line-1', 'line-3', 'item-2'],
@@ -3895,44 +3908,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledTimes(2);
     });
 
-    it('should not call reloadGrid when updateTakeoffSuccess$ emits with matching lineItemId or lineItems.id and FF isUpdateFaultToleranceEnabled is false', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
-          return signal(false);
-        }
-        return signal(true);
-      });
-
-      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-      const updateResult = {
-        estimateLineItemIds: ['line-1', 'item-1'],
-      };
-      takeoffOrchestratorApi.updateTakeoffSuccess$ = new BehaviorSubject(updateResult);
-
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of([]);
-      estimateTakeoffFacade.auditTrailRowUpdated = jest.fn();
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.reloadGrid = jest.fn();
-
-      fixture.detectChanges();
-
-      expect(component.reloadGrid).not.toHaveBeenCalled();
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
-    });
-
     it('should not call auditTrailRowUpdated for rows without matching lineItemId or lineItems.id in estimateLineItemIds', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
-          return signal(true);
-        }
-        return signal(false);
-      });
-
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       const updateResult = {
         estimateLineItemIds: ['line-3', 'line-5', 'item-4'],

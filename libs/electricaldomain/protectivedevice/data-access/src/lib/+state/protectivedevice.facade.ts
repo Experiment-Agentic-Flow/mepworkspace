@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { GetDeviceRequest, GetFilteredRequest } from './protectivedevice.models';
 import * as ProtectivedeviceSelectors from './protectivedevice.selectors';
@@ -86,4 +86,8 @@ export class ProtectivedeviceFacade {
         break;
     }
   }
+
+  updateIsExemptFromEarthFaultSelectivityChecks(isExemptFromEarthFaultSelectivityChecks: boolean, deviceType: CircuitProtectionDeviceType): void {
+    this.store.dispatch(ProtectivedeviceActions.setIsExemptFromEarthFaultSelectivityChecks({ isExemptFromEarthFaultSelectivityChecks, deviceType }));
+  };
 }

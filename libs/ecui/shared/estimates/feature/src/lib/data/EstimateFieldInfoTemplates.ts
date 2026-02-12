@@ -15,7 +15,7 @@ import { TotalsPageRowItem } from './totalspagerowitem';
 import { TotalsPageItem, TotalsPageItemCalculatedValue } from './totalspageitem';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { Estimate, EstimateInfo, EstimateInfoSections } from "./Estimate";
-import { EstimateInfoSectionJobEstimate } from "@hcworkspace/ecui/shared/estimates/data-access";
+import { EstimateInfoSectionClient, EstimateInfoSectionJobEstimate } from "@hcworkspace/ecui/shared/estimates/data-access";
 
 export enum DefaultFormat {
 
@@ -72,7 +72,8 @@ enum DefaultWidth {
 
 
 export class EstimateFieldInfoTemplates {
-    static estimateInfoEstimateSectionPath = Estimate.nameof("estimateInfo") + "." + EstimateInfo.nameof("sections") + "." + FieldPath.nameof<EstimateInfoSections>("jobEstimate");
+  static estimateInfoEstimateSectionPath = Estimate.nameof("estimateInfo") + "." + EstimateInfo.nameof("sections") + "." + FieldPath.nameof<EstimateInfoSections>("jobEstimate");
+  static estimateInfoClientEstimateSectionPath = Estimate.nameof("estimateInfo") + "." + EstimateInfo.nameof("sections") + "." + FieldPath.nameof<EstimateInfoSections>("client");
 
     // NOTE: if you want to include ids for debugging in your grid, go to
     // EstimateItem.categorizeEstimateItemFields() and then comment out the line that removes id fields.
@@ -179,13 +180,22 @@ export class EstimateFieldInfoTemplates {
         { fieldInfo: { fieldDisplayName: "{{name}}", fieldName: EstimateItem.nameof("wbsItemsByCode") + ".{{code}}", dataType: DataType.Object, /*wordWrap: false, */ format: "", width: DefaultWidth.name, align: "left", readOnly: false, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, displayAsIcon: false, valueToTextMap: undefined }, templateTableTypeId: TypeId.WbsType, templateTestProperty: "" },
     ];
 
-    static getTemplateFieldsEstimateItems(enableLaborRateTables: boolean = false): TemplateFieldInfo[] {
-        const fieldTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-        if(enableLaborRateTables){
-          return fieldTemplates;
-        } else {
-          return EstimateFieldInfoTemplates.cloneForNoRateTables(fieldTemplates);
+    static getTemplateFieldsEstimateItems(enableLaborRateTables: boolean = false, enableAlternates: boolean = false): TemplateFieldInfo[] {
+      let fieldTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
+      
+      if (enableLaborRateTables && enableAlternates) {
+        return fieldTemplates;
+      } else {
+        if (!enableAlternates) {
+          fieldTemplates = fieldTemplates.filter(template => template.fieldInfo.fieldName != EstimateItem.nameof("isActive"));          
         }
+
+        if (!enableLaborRateTables) {
+          fieldTemplates = EstimateFieldInfoTemplates.cloneForNoRateTables(fieldTemplates);
+        }
+      }
+
+      return fieldTemplates;
     }
 
     private static cloneForNoRateTables(fieldTemplates: TemplateFieldInfo[]): TemplateFieldInfo[] {
@@ -198,19 +208,19 @@ export class EstimateFieldInfoTemplates {
         const codeFieldSuffix = CostItem.nameof("code");
 
         return fieldTemplates
-            .filter(template => !fieldSuffixesToRemove.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`)))
-            .map(template => {
-                const clonedTemplate: TemplateFieldInfo = {
-                    ...template,
-                    fieldInfo: { ...template.fieldInfo }
-                };
+                .filter(template => !fieldSuffixesToRemove.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`)))
+                .map(template => {
+                    const clonedTemplate: TemplateFieldInfo = {
+                        ...template,
+                        fieldInfo: { ...template.fieldInfo }
+                    };
 
-                if (clonedTemplate.fieldInfo.fieldName.endsWith(`.${codeFieldSuffix}`)) {
-                    clonedTemplate.fieldInfo.dataEntryMode = DataEntryMode.TextInput;
-                }
+                    if (clonedTemplate.fieldInfo.fieldName.endsWith(`.${codeFieldSuffix}`)) {
+                        clonedTemplate.fieldInfo.dataEntryMode = DataEntryMode.TextInput;
+                    }
 
-                return clonedTemplate;
-            });
+                    return clonedTemplate;
+                });
     }
 
     static translateDisplayNames(typeId: TypeId, transLocoService: TranslocoService, fieldName: string, subrecord?: object): string {
@@ -251,8 +261,6 @@ export class EstimateFieldInfoTemplates {
             prefix += "wbsItem.";
         } else if (typeId === TypeId.Estimate) {
             prefix += "estimate.";
-        } else if (typeId === TypeId.EstimateInfo) {
-            prefix += "estimateInfo.";
         }
 
         let fieldDisplayName = fieldName;
@@ -385,7 +393,28 @@ export class EstimateFieldInfoTemplates {
 
     static templateFieldsEstimate: TemplateFieldInfo[] = [
       { fieldInfo: { fieldDisplayName: "Estimate Name", fieldName: Estimate.nameof("name"), dataType: DataType.String, /*wordWrap: false, */ format: "N0", width: DefaultWidth.name, align: "right", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined }, templateTableTypeId: "", templateTestProperty: "" },
-      { fieldInfo: { fieldDisplayName: "Project Size", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobSize"), dataType: DataType.Number, /*wordWrap: false, */ format: "", width: DefaultWidth.number, align: "right", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined  }, templateTableTypeId: "", templateTestProperty: "" },
-      { fieldInfo: { fieldDisplayName: "Project Unit", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobUnit"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.unit, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: EstimateItemDto.constraints.takeoffUnit.minLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Job Size", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobSize"), dataType: DataType.Number, /*wordWrap: false, */ format: "", width: DefaultWidth.number, align: "right", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: undefined  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Job Unit", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobUnit"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.unit, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateItemDto.constraints.takeoffUnit.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Job Code", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobCode"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.unit, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.small.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Duration", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobDuration"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.small.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Estimator Name", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("estimatorName"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.medium.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Estimate Type", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("estimateType"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.ComboBox, minLengthOrValue: undefined, maxLengthOrValue: undefined  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Estimate Status", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("estimateStatus"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.ComboBox, minLengthOrValue: undefined, maxLengthOrValue: undefined  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Bid Status", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("bidStatus"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.ComboBox, minLengthOrValue: undefined, maxLengthOrValue: undefined  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Start Date", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("startDate"), dataType: DataType.Date, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.DateTimePicker, minLengthOrValue: undefined, maxLengthOrValue: undefined  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Bid Due Date", fieldName: EstimateFieldInfoTemplates.estimateInfoEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("bidDueDate"), dataType: DataType.Date, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.DateTimePicker, minLengthOrValue: undefined, maxLengthOrValue: undefined  }, templateTableTypeId: "", templateTestProperty: "" },
+
+      { fieldInfo: { fieldDisplayName: "Client Name", fieldName: EstimateFieldInfoTemplates.estimateInfoClientEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionClient>("name"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.large.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Client Contact", fieldName: EstimateFieldInfoTemplates.estimateInfoClientEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionClient>("contact"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.large.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Client Address 1", fieldName: EstimateFieldInfoTemplates.estimateInfoClientEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionClient>("address1"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.large.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Client Address 2", fieldName: EstimateFieldInfoTemplates.estimateInfoClientEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionClient>("address2"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.large.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Client City", fieldName: EstimateFieldInfoTemplates.estimateInfoClientEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionClient>("city"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.medium.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Client State Or Province", fieldName: EstimateFieldInfoTemplates.estimateInfoClientEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionClient>("stateOrProvince"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.medium.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Client Postal Code", fieldName: EstimateFieldInfoTemplates.estimateInfoClientEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionClient>("postalCode"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.small.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Client Country", fieldName: EstimateFieldInfoTemplates.estimateInfoClientEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionClient>("country"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.medium.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Client Phone Number", fieldName: EstimateFieldInfoTemplates.estimateInfoClientEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionClient>("phoneNumber"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.small.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Client Fax Number", fieldName: EstimateFieldInfoTemplates.estimateInfoClientEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionClient>("faxNumber"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.small.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Client EMail Address", fieldName: EstimateFieldInfoTemplates.estimateInfoClientEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionClient>("emailAddress"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.medium.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
+      { fieldInfo: { fieldDisplayName: "Client Web Site", fieldName: EstimateFieldInfoTemplates.estimateInfoClientEstimateSectionPath + "." + FieldPath.nameof<EstimateInfoSectionClient>("websiteAddress"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.default, align: "left", readOnly: false, nonEditable: false, displayAsIcon: false, valueToTextMap: undefined, dataEntryMode: DataEntryMode.TextInput, minLengthOrValue: undefined, maxLengthOrValue: EstimateInfo.constraints.medium.maxLength  }, templateTableTypeId: "", templateTestProperty: "" },
     ];
   }

@@ -67,6 +67,10 @@ export class SupplyProtectionComponent implements OnInit, OnDestroy {
   onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
     this.protectivedeviceFacade.removeDevice(this.projectId, this.supplyId, this.locationId, deviceType);
   }
+  
+  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: { isExempt: boolean; deviceType: CircuitProtectionDeviceType }): void {
+    this.protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks(event.isExempt, event.deviceType);
+  } 
 
   saveSupplyProtection(): void {
     this.protectivedeviceFacade.applyCombinationChanges(this.projectId, this.supplyId, this.locationId);

@@ -1,3 +1,282 @@
-<div class="page-container" *transloco="let t; read: 'branchConfig'">
-    <span class="page-title">{{ t('pageTitle') }}</span>
+<div *transloco="let t; read: translationBaseSelector">
+  <div *ngIf="!isLoading" class="page-container">
+    <modus-wc-breadcrumbs id="breadcrumb" size="md" [items]="breadcrumbItems"></modus-wc-breadcrumbs>
+
+    <div class="title-container">
+      <div class="flex-row">
+        <modus-wc-tooltip [content]="companyDetail.companyName" position="bottom">
+          <span id="companyName" class="title">{{ companyDetail.companyName }}</span>
+        </modus-wc-tooltip>
+        <modus-wc-badge id="statusBadge" [color]="companyDetail.companyStatus | companyStatusBadge" size="lg" variant="outlined">{{ companyDetail.companyStatus }}</modus-wc-badge>
+      </div>
+
+      <span id="address">{{ (companyDetail.billingAddress ?? companyDetail.shippingAddress) | addressFormat }}</span>
+    </div>
+
+    <div class="cards-container">
+      <modus-wc-card layout="vertical">
+        <div class="flex-column">
+          <div class="toolbar-container">
+            <span id="branchConfiguration" class="card-title">{{ t('branchConfiguration') }}</span>
+
+            <div class="flex-row">
+              <modus-wc-tooltip [content]="t('noChanges')" position="bottom">
+                <modus-wc-button id="viewHistoryBtn" size="sm" disabled="true" custom-class="custom-button"><modus-wc-icon name="history" size="xs"></modus-wc-icon>{{ t('viewHistory') }}</modus-wc-button>
+              </modus-wc-tooltip>
+              <modus-wc-button id="editBtn" size="sm" disabled="true"><modus-wc-icon name="pencil" size="xs"></modus-wc-icon>{{ t('edit') }}</modus-wc-button>
+            </div>
+          </div>
+
+          <div class="flex-column">
+            <span id="detailSection" class="section-title">{{ t('details') }}</span>
+
+            <div class="flex-column" *ngIf="devMode">
+              <div class="info-container">
+                <span id="distributorIdLabel" class="info-title">{{ t('devMode.distributorId') }}</span>
+                <span id="distributorIdValue" class="info-value">{{ distributorErpRegistration?.distributorId | noData }}</span>
+              </div>
+
+              <div class="info-container">
+                <span id="distributorUrlLabel" class="info-title">{{ t('devMode.distributorUrl') }}</span>
+                <span id="distributorUrlValue" class="info-value">{{ distributorErpRegistration?.pricingConfiguration.distributorUrl | noData }}</span>
+              </div>
+
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span id="pricingErpCodeLabel" class="info-title">{{ t('devMode.pricingErpCode') }}</span>
+                  <span id="pricingErpCodeValue" class="info-value">{{ distributorErpRegistration?.pricingConfiguration.pricingErpCode | noData }}</span>
+                </div>
+
+                <div class="info-container">
+                  <span id="companyCodeLabel" class="info-title">{{ t('devMode.companyCode') }}</span>
+                  <span id="companyCodeValue" class="info-value">{{ distributorErpRegistration?.companyCode | noData }}</span>
+                </div>
+              </div>
+
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span id="procurementErpCodeLabel" class="info-title">{{ t('devMode.procurementErpCode') }}</span>
+                  <span id="procurementErpCodeValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.procurementErpCode | noData }}</span>
+                </div>
+
+                <div class="info-container">
+                  <span id="defaultItemCodeLabel" class="info-title">{{ t('devMode.defaultItemCode') }}</span>
+                  <span id="defaultItemCodeValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.defaultItemCode | noData }}</span>
+                </div>
+              </div>
+
+              <div class="info-container">
+                <span id="allowedContractorIdsLabel" class="info-title">{{ t('devMode.allowedContractorIds') }}</span>
+                <span id="allowedContractorIdsValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.allowedContractorIds | commaSeparator }}</span>
+              </div>
+            </div>
+
+            <div class="flex-column" *ngIf="!devMode">
+              <div class="info-container">
+                <span id="erpSystemLabel" class="info-title">{{ t('normalMode.erpSystem') }}</span>
+                <span id="erpSystemValue" class="info-value">{{ distributorErpRegistration?.pricingConfiguration.erpSystem | noData }}</span>
+              </div>
+
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span id="companyCodeLabel" class="info-title">{{ t('normalMode.companyCode') }}</span>
+                  <span id="companyCodeValue" class="info-value">{{ distributorErpRegistration?.companyCode | noData }}</span>
+                </div>
+
+                <div class="info-container">
+                  <span id="defaultPartNumberLabel" class="info-title">{{ t('normalMode.defaultPartNumber') }}</span>
+                  <span id="defaultPartNumberValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.defaultItemCode | noData }}</span>
+                </div>
+              </div>
+
+              <div *ngIf="distributorErpRegistration?.procurementConfiguration.allowedContractorIds?.length > 0" class="info-container">
+                <span id="allowedCustomerIdsLabel" class="info-title">{{ t('normalMode.allowedCustomerIds') }}</span>
+                <span id="allowedCustomerIdsValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.allowedContractorIds | commaSeparator }}</span>
+              </div>
+            </div>
+
+            <modus-wc-divider color="tertiary" orientation="vertical" position="center"></modus-wc-divider>
+          </div>
+
+          <div class="flex-column">
+            <span id="pricingAndProcurementSection" class="section-title">{{ t('pricingAndProcurement') }}</span>
+
+            <div class="flex-column" *ngIf="devMode">
+              <div class="space-between-container">
+                <modus-wc-checkbox 
+                  id="priceInquiryCheckbox" 
+                  [value]="distributorErpRegistration?.pricingConfiguration.pricingEnabled ?? false" 
+                  [disabled]="isCheckboxDisabled" 
+                  label="{{ t('devMode.pricingEnabled') }}" 
+                  size="sm">
+                </modus-wc-checkbox>
+
+                <modus-wc-checkbox
+                  id="procurementCheckbox" 
+                  [value]="distributorErpRegistration?.procurementConfiguration.procurementEnabled ?? false" 
+                  [disabled]="isCheckboxDisabled" 
+                  label="{{ t('devMode.procurementEnabled') }}" 
+                  size="sm">
+                </modus-wc-checkbox>
+              </div>
+
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span id="communicationMethodLabel" class="info-title">{{ t('devMode.communicationMethod') }}</span>
+                  <span id="communicationMethodValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.communicationMethod | noData }}</span>
+                </div>
+
+                <div class="info-container">
+                  <span id="trimbleApplicationIdLabel" class="info-title">{{ t('devMode.trimbleApplicationId') }}</span>
+                  <span id="trimbleApplicationIdValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.trimbleApplicationId | noData }}</span>
+                </div>
+              </div>
+
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span id="pricingSourceLabel" class="info-title">{{ t('devMode.pricingSource') }}</span>
+                  <span id="pricingSourceValue" class="info-value">{{ distributorErpRegistration?.pricingConfiguration.pricingSource | noData }}</span>
+                </div>
+
+                <div class="info-container">
+                  <span id="pollingIntervalLabel" class="info-title">{{ t('devMode.pollingInterval') }}</span>
+                  <span id="pollingIntervalValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.pollingInterval | noData }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex-column" *ngIf="!devMode">
+              <div class="space-between-container">
+                <modus-wc-checkbox 
+                  id="priceInquiryCheckbox" 
+                  [value]="distributorErpRegistration?.pricingConfiguration.pricingEnabled ?? false" 
+                  [disabled]="isCheckboxDisabled" 
+                  label="{{ t('normalMode.priceInquiry') }}" 
+                  size="sm">
+                </modus-wc-checkbox>
+
+                <modus-wc-checkbox 
+                  id="procurementCheckbox" 
+                  [value]="distributorErpRegistration?.procurementConfiguration.procurementEnabled ?? false" 
+                  [disabled]="isCheckboxDisabled" 
+                  label="{{ t('normalMode.procurement') }}" 
+                  size="sm">
+                </modus-wc-checkbox>
+              </div>
+
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span id="pricingSourceLabel" class="info-title">{{ t('normalMode.pricingSource') }}</span>
+                  <span id="pricingSourceValue" *ngIf="companyDetail.pricingSource; else pricingSourceWarning" class="info-value">{{ companyDetail.pricingSource }}</span>
+                </div>
+
+                <div class="info-container">
+                  <span id="procurementMethodLabel" class="info-title">{{ t('normalMode.procurementMethod') }}</span>
+                  <span id="procurementMethodValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration | communicationMethod }}</span>
+                </div>
+              </div>
+
+              <div class="space-between-container">
+                <div class="info-container">
+                  <span id="procurementCodeLabel" class="info-title">{{ t('normalMode.procurementCode') }}</span>
+                  <span id="procurementCodeValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.procurementErpCode | noData }}</span>
+                </div>
+              
+                <div *ngIf="isCommunicationMethodPolling"class="info-container">
+                  <span id="pollingIntervalLabel" class="info-title">{{ t('normalMode.pollingInterval') }}</span>
+                  <span id="pollingIntervalValue" class="info-value">{{ distributorErpRegistration?.procurementConfiguration.pollingInterval | noData }}</span>
+                </div>
+              </div>
+            </div>
+
+            <modus-wc-divider color="tertiary" orientation="vertical" position="center"></modus-wc-divider>
+          </div>
+
+          <div class="flex-column">
+            <span id="integrationTypeSection" class="section-title">{{ t('integrationType') }}</span>
+
+            <div class="space-between-container">
+              <div class="flex-column">
+                <modus-wc-checkbox 
+                  id="directConnectCheckbox" 
+                  [disabled]="isCheckboxDisabled" 
+                  [value]="companyDetail.distributorProfile?.directConnectEnabled ?? false" 
+                  label="{{ t('directConnect') }}" 
+                  size="sm">
+                </modus-wc-checkbox>
+
+                <modus-wc-checkbox 
+                  id="boomiCheckbox" 
+                  [disabled]="isCheckboxDisabled" 
+                  [value]="companyDetail.effectiveDirectConnectFields?.directConnectUseBoomi ?? false" 
+                  label="{{ t('boomi') }}" 
+                  size="sm">
+                </modus-wc-checkbox>
+              </div>
+
+              <div class="info-container">
+                <span id="directConnectPricingLabel" class="info-title">{{ devMode ? t('devMode.directConnectPricing') : t('normalMode.directConnectPricing') }}</span>
+                <ng-container *ngIf="companyDetail.effectiveDirectConnectFields; else directConnectPricingWarning">
+                  <modus-wc-tooltip [content]="companyDetail.effectiveDirectConnectFields.directConnectUrl | noData" position="bottom">
+                    <span id="directConnectPricingValue"   class="info-value">{{ companyDetail.effectiveDirectConnectFields.directConnectUrl | noData }}</span>
+                  </modus-wc-tooltip>
+                </ng-container>
+              </div>
+            </div>
+
+            <span>{{ t('or') }}</span>
+
+            <modus-wc-checkbox 
+              id="defaultParentProfileCheckbox"
+              [disabled]="isCheckboxDisabled" 
+              [value]="companyDetail.distributorProfile?.directConnectUseParentProfile ?? false" 
+              label="{{ t('defaultParentProfile') }}" 
+              size="sm">
+            </modus-wc-checkbox>
+          </div>
+        </div>
+      </modus-wc-card>
+
+      <modus-wc-card layout="vertical">
+        <span id=basicInformationSection class="section-title">{{ t('basicInformation') }}</span>
+
+        <div class="space-between-container">
+          <div class="info-container">
+            <span id="branchIdLabel" class="info-title">{{ t('branchId') }}</span>
+            <span id="branchIdValue" class="info-value">{{ companyDetail.tsoCompanyId | noData }}</span>
+          </div>
+
+          <div class="info-container">
+            <span id="parentIdLabel" class="info-title">{{ t('parentId') }}</span>
+            <span id="parentIdValue" class="info-value">{{ companyDetail.tsoParentCompanyId | noData }}</span>
+          </div>
+        </div>
+
+        <div class="info-container">
+          <span id="branchTypeLabel" class="info-title">{{ t('branchType') }}</span>
+          <span id="branchTypeValue" class="info-value">{{ companyDetail.companyHierarchyLevel | noData }}</span>
+        </div>
+      </modus-wc-card>
+    </div>
+  </div>
+
+  <ng-template #pricingSourceWarning>
+    <div class="warning-section">
+      <span id="warningTitle" class="warning-title">{{ t('calculated') }}</span>
+      <span id="warningMessage" class="warning-message">{{ t('parentProfile') }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template #directConnectPricingWarning>
+    <ng-container *ngIf="companyDetail.distributorProfile?.directConnectEnabled; else noDataTemplate">
+      <div class="warning-section">
+        <span id="notFoundTitle" class="warning-title">{{ t('notFound') }}</span>
+        <span id="notFoundMessage" class="warning-message">{{ t('parentProfile') }}</span>
+      </div>
+    </ng-container>
+
+    <ng-template #noDataTemplate>
+      <span id="noDataMessage">{{ t('noData') }}</span>
+    </ng-template>
+  </ng-template>
 </div>

@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CircuitProtectionDeviceType } from '../../../../../data-access/src/lib/common.models';
 import { ProtectionComponent } from './protection.component';
@@ -42,5 +42,13 @@ describe('ProtectionComponent', () => {
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.onRemoveDevice(deviceType);
     expect(removeDevice).toHaveBeenCalledWith(deviceType);
+  });
+
+  it('onUpdateIsExemptFromEarthFaultSelectivityChecks should emit updateIsExemptFromEarthFaultSelectivityChecks with correct payload', () => {
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    const emitSpy = jest.spyOn(component.updateIsExemptFromEarthFaultSelectivityChecks, 'emit');
+    const event = { isExempt: true, deviceType: deviceType };
+    component.onUpdateIsExemptFromEarthFaultSelectivityChecks(event);
+    expect(emitSpy).toHaveBeenCalledWith(event);
   });
 });

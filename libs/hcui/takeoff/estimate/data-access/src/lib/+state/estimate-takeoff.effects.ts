@@ -1,18 +1,20 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
+import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of, zip } from 'rxjs';
+import { EMPTY, of, zip } from 'rxjs';
 import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
-import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';
-import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -25,7 +27,8 @@ export class EstimateTakeoffEffects {
     private selectedItemsSignalService: SelectedItemsSignalService,
     private router: Router,
     private typicalsApi: TypicalsApi,
-    private estimateLineItemMapper: EstimateLineItemMapper
+    private estimateLineItemMapper: EstimateLineItemMapper,
+    private annotationsApi: AnnotationsApi
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -186,9 +189,9 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.replaceEstimateLineItem),
       concatMap((action) => {
-        //set the id of the selectedLineItem with null because because its not used for replacement on server
-        const selectedItemUpdate = { ...action.selectedLineItem };
-        selectedItemUpdate.id = null;
+        const selectedItemUpdate = this.estimateLineItemMapper.mapEstimateLineItemToComponentDefinition({
+          ...action.selectedLineItem,
+        });
 
         const requestData = {
           estimateId: action.estimateId,
@@ -239,17 +242,20 @@ export class EstimateTakeoffEffects {
 
           catalog: selectedAssemblyUpdate.catalog, //from the replacing assembly
 
-          replaceAll: action.isReplaceAllEnabled, 
+          replaceAll: action.isReplaceAllEnabled,
 
           components: replaceAssemblyComponents, // create a new model that is the same with AssemblyReplaceComponent from the ELI Service
         };
 
         return this.estimateItemService.replaceAssembly(replaceAssemblyRequest).pipe(
-          map(() => {
+          map((response: any) => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.replaceAssembly.successReplace')
             );
-            return EstimateTakeoffActions.replaceAssemblySuccess();
+            return EstimateTakeoffActions.replaceAssemblySuccess({
+              takeoffIds: response.message.assemblyHeaderIds,
+              newDescription: selectedAssemblyUpdate.itemDescription,
+            });
           }),
           catchError(() => {
             this.toastService.error(
@@ -260,6 +266,24 @@ export class EstimateTakeoffEffects {
         );
       })
     )
+  );
+
+  replaceAssemblySuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.replaceAssemblySuccess),
+        map((action) => {
+          const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
+            {
+              takeoffIds: action.takeoffIds,
+              description: action.newDescription,
+            },
+          ];
+          this.annotationsApi.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds);
+          return EMPTY;
+        })
+      ),
+    { dispatch: false }
   );
 
   getItemsByAnnotationGroupIds$ = createEffect(() =>
