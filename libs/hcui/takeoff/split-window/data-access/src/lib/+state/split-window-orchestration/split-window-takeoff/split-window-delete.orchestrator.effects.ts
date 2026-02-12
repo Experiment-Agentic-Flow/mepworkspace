@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
@@ -8,8 +9,6 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
-import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 @Injectable()
 export class SplitWindowDeleteOrchestratorEffects {
@@ -88,21 +87,6 @@ export class SplitWindowDeleteOrchestratorEffects {
     { dispatch: false }
   );
 
-  deleteAnnotationGroupsByItemIdsFromTypicalSuccess$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess),
-        map((action) => {
-          this.broadcastService.publish(
-            SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(
-              action.deletedLineItemIdsWithLinkedAnnotations
-            )
-          );
-        })
-      ),
-    { dispatch: false }
-  );
-
   editTypicalTakeoffSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -110,9 +94,7 @@ export class SplitWindowDeleteOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(
           ([action, isWindowDrawingDetached]) =>
-            action.deletedAnnotationGroupIds &&
-            action.deletedAnnotationGroupIds.length > 0 &&
-            isWindowDrawingDetached
+            action.deletedAnnotationGroupIds && action.deletedAnnotationGroupIds.length > 0 && isWindowDrawingDetached
         ),
         map(([action, _]) => {
           this.broadcastService.publish(
