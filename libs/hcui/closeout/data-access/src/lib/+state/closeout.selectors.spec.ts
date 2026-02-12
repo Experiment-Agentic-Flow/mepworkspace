@@ -79,24 +79,7 @@ describe('Closeout Selectors', () => {
         subLoaded: true,
         finalPricingLoaded: true,
         breakdownLoaded: true,
-        breakdown: createBreakdown('EEE'),
-        bidBreakdownsLoaded: true,
-        bidBreakdowns: [
-          {
-            name: 'System',
-            unallocatedCost: 9999,
-            groupedBy: 'System',
-            roundTotal: '10',
-            autoAllocationMethod: 'Material',
-          },
-          {
-            name: 'Unit',
-            unallocatedCost: 56757,
-            groupedBy: 'Unit',
-            roundTotal: '1000',
-            autoAllocationMethod: 'Labour',
-          },
-        ]
+        breakdown: createBreakdown('EEE')
       }
     };
   });
@@ -410,40 +393,6 @@ describe('Closeout Selectors', () => {
       storeState.closeout.breakdownLoaded = false;
       const result = closeoutQuery.getBreakdown(storeState);
       expect(result).toBeNull();
-    });
-  });
-
-  // Bid Breakdowns
-  it("getLoadedBidBreakdowns() should return the current 'loaded' status", () => {
-    const result = closeoutQuery.getLoadedBidBreakdowns(storeState);
-    expect(result).toEqual(true);
-  });
-
-  describe('getBidBreakdowns()', () => {
-    it('should return bid breakdowns', () => {
-      const result = closeoutQuery.getBidBreakdowns(storeState);
-      expect(result).toEqual([
-        {
-          name: 'System',
-          unallocatedCost: 9999,
-          groupedBy: 'System',
-          roundTotal: '10',
-          autoAllocationMethod: 'Material',
-        },
-        {
-          name: 'Unit',
-          unallocatedCost: 56757,
-          groupedBy: 'Unit',
-          roundTotal: '1000',
-          autoAllocationMethod: 'Labour',
-        },
-      ]);
-    });
-
-    it('should return empty array when bidBreakdownsLoaded is false', () => {
-      storeState.closeout.bidBreakdownsLoaded = false;
-      const result = closeoutQuery.getBidBreakdowns(storeState);
-      expect(result).toEqual([]);
     });
   });
 

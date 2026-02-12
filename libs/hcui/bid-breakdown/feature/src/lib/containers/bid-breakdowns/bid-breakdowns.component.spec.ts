@@ -1,7 +1,7 @@
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
+import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdown/data-access';
+import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdown/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownsComponent } from './bid-breakdowns.component';
@@ -24,7 +24,7 @@ import { BidBreakdownsComponent } from './bid-breakdowns.component';
 describe('BidBreakdownsComponent', () => {
   let component: BidBreakdownsComponent;
   let fixture: ComponentFixture<BidBreakdownsComponent>;
-  let closeoutFacade: CloseoutFacade;
+  let bidBreakdownFacade: BidBreakdownFacade;
 
   const mockBidBreakdownData: BidBreakdownItem[] = [
     {
@@ -44,15 +44,15 @@ describe('BidBreakdownsComponent', () => {
   ];
 
   beforeEach(async () => {
-    closeoutFacade = MockService(CloseoutFacade, {
+    bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdowns: signal(mockBidBreakdownData),
       loadBidBreakdowns: jest.fn(),
     });
-    spyOnAllFunctions(closeoutFacade);
+    spyOnAllFunctions(bidBreakdownFacade);
 
     await TestBed.configureTestingModule({
       imports: [BidBreakdownsComponent],
-      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }, provideZoneChangeDetection()],
+      providers: [{ provide: BidBreakdownFacade, useValue: bidBreakdownFacade }, provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BidBreakdownsComponent);
@@ -67,7 +67,7 @@ describe('BidBreakdownsComponent', () => {
     it('should call loadBidBreakdowns from facade', () => {
       fixture.detectChanges();
 
-      expect(closeoutFacade.loadBidBreakdowns).toHaveBeenCalledTimes(1);
+      expect(bidBreakdownFacade.loadBidBreakdowns).toHaveBeenCalledTimes(1);
     });
   });
 

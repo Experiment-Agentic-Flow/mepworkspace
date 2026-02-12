@@ -1,6 +1,6 @@
 import { Injectable, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
+import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdown/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';

@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, input } from '@angular/core';
-import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
+import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdown/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
   MEPGridOptions,

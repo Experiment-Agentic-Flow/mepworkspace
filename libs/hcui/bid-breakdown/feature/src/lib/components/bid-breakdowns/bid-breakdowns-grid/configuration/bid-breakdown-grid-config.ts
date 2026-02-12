@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
+import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdown/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
   createGridOptions,

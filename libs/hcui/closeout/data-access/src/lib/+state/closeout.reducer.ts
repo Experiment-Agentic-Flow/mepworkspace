@@ -1,4 +1,3 @@
-import { BidBreakdownItem } from '@hcworkspace/hcui/closeout/model';
 import { createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import {
@@ -35,7 +34,6 @@ export interface CloseoutState {
   subContractorPricing: SubContractorsPricingModel;
   quotesPricing: QuotesPricingModel;
   breakdown: BreakdownPayloadModel;
-  bidBreakdowns: BidBreakdownItem[];
   selectedLaborTotalId?: string | number;
   laborLoaded: boolean;
   equipmentLoaded: boolean;
@@ -44,7 +42,6 @@ export interface CloseoutState {
   subLoaded: boolean;
   finalPricingLoaded: boolean;
   breakdownLoaded: boolean;
-  bidBreakdownsLoaded: boolean;
   rentalEquipmentAdjusted: boolean;
   generalExpenseAdjusted: boolean;
   subcontractorAdjusted: boolean;
@@ -94,8 +91,6 @@ export const initialCloseoutState: CloseoutState = {
   subLoaded: false,
   finalPricingLoaded: false,
   breakdownLoaded: false,
-  bidBreakdownsLoaded: false,
-  bidBreakdowns: [],
   rentalEquipmentAdjusted: false,
   generalExpenseAdjusted: false,
   subcontractorAdjusted: false,
@@ -874,29 +869,6 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         breakdownLoaded: false,
-      };
-      break;
-    }
-
-    case CloseoutActions.CloseoutActionTypes.LoadBidBreakdowns: {
-      state = {
-        ...state,
-        bidBreakdownsLoaded: false,
-      };
-      break;
-    }
-    case CloseoutActions.CloseoutActionTypes.BidBreakdownsLoaded: {
-      state = {
-        ...state,
-        bidBreakdowns: action.payload,
-        bidBreakdownsLoaded: true,
-      };
-      break;
-    }
-    case CloseoutActions.CloseoutActionTypes.BidBreakdownsLoadError: {
-      state = {
-        ...state,
-        bidBreakdownsLoaded: false,
       };
       break;
     }
