@@ -26,14 +26,15 @@ export class CableNeutralConductorSizingUi {
   currentStateNeutralSizeSignal = signal<number | undefined>(undefined);
 
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
   private lastOptionKey: string | null = null;
   private reducedNeutralSizeOptionMap: Map<number, SelectionOption<number>> = new Map();
 
-  constructor(private cableFacade: CableFacade) {
-    this.neutralSizeConductorOpts$ = cableFacade.fetchedCableNeutralSettingOptions$
-    this.neutralSizeConductor$ = cableFacade.neutralSizeSetting$;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-    this.currentStateNeutralSizeSignal.set(cableFacade.neutralCableSizeIdSignal());
+  constructor() {
+    this.neutralSizeConductorOpts$ = this.cableFacade.fetchedCableNeutralSettingOptions$
+    this.neutralSizeConductor$ = this.cableFacade.neutralSizeSetting$;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
+    this.currentStateNeutralSizeSignal.set(this.cableFacade.neutralCableSizeIdSignal());
   }
 
   onUpdateReducedNeutral(event: MatSelectChange) {
@@ -60,10 +61,11 @@ export class CableNeutralConductorSizingUi {
 
       if (userSelectedOption && currentStateOption && event.value !== currentStateNeutralSizeId) {
         this.aptrinsicService.aptrinsicTrack(EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED, {
-          projectId: this.cableFacade.projectIdSignal(),
-          cableId: this.cableFacade.cableIdSignal(),
-          newSize: userSelectedOption.displayValue,
-          oldSize: currentStateOption.displayValue
+          ProjectId: this.cableFacade.projectIdSignal(),
+          CableId: this.cableFacade.cableIdSignal(),
+          NewSize: userSelectedOption.displayValue,
+          OldSize: currentStateOption.displayValue,
+          Mode: 'Manual'
         });
         this.cableFacade.reducedNeutralSizeUpdated(event.value);
         this.currentStateNeutralSizeSignal.set(event.value);

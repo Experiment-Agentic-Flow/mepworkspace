@@ -30,12 +30,13 @@ export class CableTypeUi {
 
   private cableTypeOptionMap: Map<number, CableTypeSelectionOption> = new Map();
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
 
-  constructor(private cableFacade: CableFacade) {
-    this.cableTypeId$ = cableFacade.cableTypeId$;
-    this.cableTypeIdOpts$ = cableFacade.fetchedCableTypeOptions$;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-    this.currentStateCableTypeIdSignal.set(cableFacade.cableTypeIdSignal());
+  constructor() {
+    this.cableTypeId$ = this.cableFacade.cableTypeId$;
+    this.cableTypeIdOpts$ = this.cableFacade.fetchedCableTypeOptions$;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
+    this.currentStateCableTypeIdSignal.set(this.cableFacade.cableTypeIdSignal());
   }
 
   getCableTypeIdText(cableTypeId: number, opts: CableTypeOptions) : string {
@@ -113,10 +114,12 @@ export class CableTypeUi {
 
     if (userSelectedOption && currentStateOption && event.value !== currentStateCableTypeId) {
       this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_TYPE_SELECTED, {
-        projectId: this.cableFacade.projectIdSignal(),
-        cableId: this.cableFacade.cableIdSignal(),
-        newTypeDescription: userSelectedOption.description,
-        oldTypeDescription: currentStateOption.description
+        ProjectId: this.cableFacade.projectIdSignal(),
+        CableId: this.cableFacade.cableIdSignal(),
+        NewTypeId: userSelectedOption.value,
+        OldTypeId: currentStateOption.value,
+        NewTypeDescription: userSelectedOption.description + ' ' + this.addAndFormatCodesText(userSelectedOption.codes ?? []),
+        OldTypeDescription: currentStateOption.description + ' ' + this.addAndFormatCodesText(currentStateOption.codes ?? []),
       });
       this.cableFacade.typeIdChanged(event.value);
       this.currentStateCableTypeIdSignal.set(event.value);

@@ -183,10 +183,11 @@ describe('CableNeutralConductorSizingUi', () => {
 
     // Assert
     expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED, {
-      projectId: 'proj1',
-      cableId: 'cable1',
-      newSize: '70 mm²',
-      oldSize: '50 mm²'
+      ProjectId: 'proj1',
+      CableId: 'cable1',
+      NewSize: '70 mm²',
+      OldSize: '50 mm²',
+      Mode: 'Manual'
     });
     expect(spyReducedNeutralSizeUpdated).toHaveBeenCalledWith(10);
   });

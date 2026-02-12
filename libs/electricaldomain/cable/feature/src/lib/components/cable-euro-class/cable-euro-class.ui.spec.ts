@@ -104,10 +104,10 @@ describe('CableEuroClassUi', () => {
       component.onUpdateEuroClass(event, euroClass, euroClassOpts);
       // Assert
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_EURO_CLASS_SELECTED, {
-        projectId: 'proj1',
-        cableId: 'cable1',
-        newEuroClassType: 'B1ca',
-        oldEuroClassType: 'Aca'
+        ProjectId: 'proj1',
+        CableId: 'cable1',
+        NewEuroClassType: 'B1ca',
+        OldEuroClassType: 'Aca'
       });
       expect(cableFacade.euroClassChanged).toHaveBeenCalledWith(expect.objectContaining({ euroClass: 2 }), true);
       expect(component.currentStateEuroClassSignal()).toBe(2);

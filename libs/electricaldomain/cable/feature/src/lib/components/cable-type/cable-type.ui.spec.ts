@@ -190,10 +190,12 @@ describe('CableTypeUi', () => {
 
       // Assert
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_TYPE_SELECTED, {
-        projectId: 'proj1',
-        cableId: 'cable1',
-        newTypeDescription: 'Type B',
-        oldTypeDescription: 'Type A'
+        ProjectId: 'proj1',
+        CableId: 'cable1',
+        NewTypeId: 456,
+        OldTypeId: 123,
+        NewTypeDescription: 'Type B' + ' ' + '(DT3) (DT5)',
+        OldTypeDescription: 'Type A' + ' ' + '(DT1) (DT2)',
       });
       expect(cableFacade.typeIdChanged).toHaveBeenCalledWith(456);
       expect(component.currentStateCableTypeIdSignal()).toBe(456);

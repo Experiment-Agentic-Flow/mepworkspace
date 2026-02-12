@@ -30,16 +30,17 @@ export class CableSoilThermalResistivityUi implements OnInit {
   private isSoilThermalResistivityValid: boolean;
   private isOverrideCsValid: boolean;
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
 
-  constructor(private cableFacade: CableFacade) {
-    this.inGroudProperties$ = cableFacade.inGroudProperties$;
-    this.inGroudPropertiesOptions$ = cableFacade.fetchedInGroundPropertiesOptions$;
-    this.calculatedCs$ = cableFacade.fetchedCalculatedCs$;
+  constructor() {
+    this.inGroudProperties$ = this.cableFacade.inGroudProperties$;
+    this.inGroudPropertiesOptions$ = this.cableFacade.fetchedInGroundPropertiesOptions$;
+    this.calculatedCs$ = this.cableFacade.fetchedCalculatedCs$;
     this.isSoilThermalResistivityValid = true;
     this.isOverrideCsValid = true;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
 
-    cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCs = igp?.overrideCs ?? null);
+    this.cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCs = igp?.overrideCs ?? null);
   }
 
   static validationGroup = 'SoilThermalResistivity';
@@ -142,9 +143,9 @@ export class CableSoilThermalResistivityUi implements OnInit {
         this.csInputName);
     }
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_SET_SHOULD_OVERRIDE_CS, { 
-      projectId: this.cableFacade.projectIdSignal(), 
-      cableId: this.cableFacade.cableIdSignal(),
-      shouldOverrideCs: shouldOverrideCs });
+      ProjectId: this.cableFacade.projectIdSignal(), 
+      CableId: this.cableFacade.cableIdSignal(),
+      ShouldOverrideCs: shouldOverrideCs });
   }
 
   onUpdateStr(event: MatSelectChange) : void {

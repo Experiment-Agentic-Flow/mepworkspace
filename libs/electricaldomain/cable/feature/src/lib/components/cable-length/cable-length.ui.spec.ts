@@ -66,8 +66,8 @@ describe('CableLengthUi', () => {
     updateShouldOverrideDesignAllowance: jest.fn(),
     updateOverrideDesignAllowanceType: jest.fn(),
     overriddenDesignAllowanceSignal: signal<number | undefined>(undefined),
-    projectIdSignal: signal<string | undefined>(undefined),
-    cableIdSignal: signal<string | undefined>(undefined),
+    projectIdSignal: signal<string | undefined>('test-project-id'),
+    cableIdSignal: signal<string | undefined>('test-cable-id'),
 
   }
   let aptrinsicService : jest.Mocked<AptrinsicService>;
@@ -183,7 +183,7 @@ describe('CableLengthUi', () => {
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
         EVENT_ED_DESIGN_ALLOWANCE_WAS_CHANGED,
-        { previousValue: 10, currentValue: 20 }
+        { ProjectId: 'test-project-id', CableId: 'test-cable-id', PreviousValue: 10, CurrentValue: 20 }
       );
       expect(component.previousDesignAllowanceSignal()).toBe(20);
     });
@@ -235,7 +235,7 @@ describe('CableLengthUi', () => {
       
       // Verify calculateLengths is always called
       expect(spyCalculateLengths).toHaveBeenCalledWith(cableLength);
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_OVERRIDE_TOGGLED, { shouldOverride: overrideVal });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_OVERRIDE_TOGGLED, { ProjectId: 'test-project-id', CableId: 'test-cable-id', ShouldOverride: overrideVal });
       
     });
   });
@@ -258,7 +258,7 @@ describe('CableLengthUi', () => {
       
       // Verify calculateLengths is called to recalculate based on new type
       expect(spyCalculateLengths).toHaveBeenCalledWith(cableLength);
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_TYPE_CHANGED, { allowanceType: AllowanceType[allowanceType] });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_TYPE_CHANGED, { ProjectId: 'test-project-id', CableId: 'test-cable-id', AllowanceType: AllowanceType[allowanceType] });
     });
   });
 });

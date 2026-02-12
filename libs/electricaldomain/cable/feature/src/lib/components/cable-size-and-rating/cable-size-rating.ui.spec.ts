@@ -34,6 +34,8 @@ describe('CableSizeRatingUi', () => {
     fetchedSizeOptions$: of(sizeOpts),
     inputEnabledSignal: signal(true),
     updateSizeIsAuto: jest.fn(),
+    projectIdSignal: signal<string | undefined>('test-project-id'),
+    cableIdSignal: signal<string | undefined>('test-cable-id'),
   }
   let aptrinsicService : jest.Mocked<AptrinsicService>;
 
@@ -144,7 +146,7 @@ describe('CableSizeRatingUi', () => {
     
     component.onUpdateAuto(true);
 
-    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED, { isAuto: true });
+    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED, { ProjectId: 'test-project-id', CableId: 'test-cable-id', IsAuto: true });
     expect(updateSizeIsAutoSpy).toHaveBeenCalledWith(false);
   });
 });

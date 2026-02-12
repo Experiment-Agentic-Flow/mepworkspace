@@ -27,9 +27,10 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
   isInputEnabledSignal: Signal<boolean>;
 
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
 
-  constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+  constructor(private readonly store: Store<CableEntity>) {
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
     this.initialize();
   }
 
@@ -59,9 +60,9 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
     const modeName = MaxDisconnectionTimeMode[modeValue];
     this.cableFacade.updateEarthFaultDisconnectionLimit(this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED, { 
-      projectId: this.cableFacade.projectIdSignal(), 
-      cableId: this.cableFacade.cableIdSignal(),
-      maxDisconnectionTimeMode: modeName });
+      ProjectId: this.cableFacade.projectIdSignal(), 
+      CableId: this.cableFacade.cableIdSignal(),
+      MaxDisconnectionTimeMode: modeName });
   }
 
   updateDisconnectionTime(): void {

@@ -21,16 +21,21 @@ export class CableSizeRatingUi {
   sizeOptions$: Observable<CableSizeOptions | undefined>;
   isInputEnabledSignal: Signal<boolean>;
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
 
-  constructor(private cableFacade: CableFacade) {
-    this.size$ = cableFacade.size$;
-    this.sizeOptions$ = cableFacade.fetchedSizeOptions$;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+  constructor() {
+    this.size$ = this.cableFacade.size$;
+    this.sizeOptions$ = this.cableFacade.fetchedSizeOptions$;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
   }
 
   onUpdateAuto(isAuto: boolean): void {
     this.cableFacade.updateSizeIsAuto(!isAuto);
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED, { isAuto: isAuto });
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED, {
+      ProjectId: this.cableFacade.projectIdSignal(), 
+      CableId: this.cableFacade.cableIdSignal(), 
+      IsAuto: isAuto
+    });
   }
 
   onUpdateSizeId(event: MatSelectChange) {

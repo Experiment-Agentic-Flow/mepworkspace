@@ -23,19 +23,20 @@ export class CableArmouredCpcComponent {
   isInputEnabledSignal: Signal<boolean>;
 
   private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
 
-  constructor(private cableFacade: CableFacade) {
-    this.armouredCpc$ = cableFacade.armouredCpc$;
-    this.armouredCpcOpts$ = cableFacade.armouredCpcOpts$;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+  constructor() {
+    this.armouredCpc$ = this.cableFacade.armouredCpc$;
+    this.armouredCpcOpts$ = this.cableFacade.armouredCpcOpts$;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
   }
 
   updateArmouredCpc(armouredCpc: GenericCpcConductor, isChecked: boolean) : void {
     armouredCpc.isUsed = isChecked;
     this.cableFacade.updateArmouredCpc(armouredCpc);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_ARMOURED_CPC_TOGGLED, { 
-      projectId: this.cableFacade.projectIdSignal(),
-      cableId: this.cableFacade.cableIdSignal(),
-      isChecked: isChecked });
+      ProjectId: this.cableFacade.projectIdSignal(),
+      CableId: this.cableFacade.cableIdSignal(),
+      IsChecked: isChecked });
   }
 }

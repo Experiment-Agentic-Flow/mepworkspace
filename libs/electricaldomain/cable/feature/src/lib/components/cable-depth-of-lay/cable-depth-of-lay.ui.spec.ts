@@ -152,9 +152,9 @@ describe('CableDepthOfLayUi', () => {
       component.onUpdateShouldOverrideCd(true);
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CD, { 
-        projectId: 'test-project-id', 
-        cableId: 'test-cable-id',
-        shouldOverrideCd: true });
+        ProjectId: 'test-project-id', 
+        CableId: 'test-cable-id',
+        ShouldOverrideCd: true });
       expect(cableFacade.updateShouldOverrideCd).toHaveBeenCalledWith(true);
     });
 
@@ -162,9 +162,9 @@ describe('CableDepthOfLayUi', () => {
       component.onUpdateShouldOverrideCd(false);
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CD, { 
-        projectId: 'test-project-id', 
-        cableId: 'test-cable-id',
-        shouldOverrideCd: false });
+        ProjectId: 'test-project-id', 
+        CableId: 'test-cable-id',
+        ShouldOverrideCd: false });
       expect(cableFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(true, validationGroup, cdInputName);
       expect(cableFacade.updateShouldOverrideCd).toHaveBeenCalledWith(false);
     });
