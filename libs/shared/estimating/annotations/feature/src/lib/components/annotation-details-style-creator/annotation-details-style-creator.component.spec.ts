@@ -50,7 +50,7 @@ describe('AnnotationDetailsStyleCreator', () => {
       providers: [
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -119,7 +119,6 @@ describe('AnnotationDetailsStyleCreator', () => {
           transparency: 100,
           pointColor: '#a52a2a',
           fillColor: '#a52a2a',
-          opacity: 1,
           symbolPointId: 'selected-style-symbol-point-id',
         },
         {
@@ -135,7 +134,6 @@ describe('AnnotationDetailsStyleCreator', () => {
           transparency: 10,
           pointColor: '#00ff00',
           fillColor: '#00ff00',
-          opacity: 0.9,
           symbolPointId: 'other-style-symbol-point-id',
         },
       ] as Style[]);
@@ -158,7 +156,6 @@ describe('AnnotationDetailsStyleCreator', () => {
         transparency: 21,
         pointColor: '#ffff00',
         fillColor: '#0000ff',
-        opacity: 0.79,
         symbolPointId: 'selected-annotation-symbol-point-id',
         pointText: 'selected-annotation-point-text',
       } as Style);
@@ -462,7 +459,6 @@ describe('AnnotationDetailsStyleCreator', () => {
         name: 'new-style-created-name',
         strokeWidth: 4,
         transparency: 21,
-        opacity: 0.79,
         fillColor: '#0000ff',
       } as Style);
     });
@@ -530,7 +526,6 @@ describe('AnnotationDetailsStyleCreator', () => {
         name: 'new-style-created-name',
         strokeWidth: 4,
         transparency: 70,
-        opacity: 0.3,
         fillColor: '#964B00',
       } as Style);
     });

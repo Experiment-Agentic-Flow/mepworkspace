@@ -127,7 +127,7 @@ describe('BranchSearchGridComponent', () => {
   });
 
   describe('onOptionChanged', () => {
-    it('should trigger search when sorting changes', () => {
+    it('should trigger search when sorting changes if grid has items', () => {
       fixture.detectChanges();
       
       const mockEvent = {
@@ -139,6 +139,7 @@ describe('BranchSearchGridComponent', () => {
         }
       };
 
+      component.totalItems = 1;
       component.onOptionChanged(mockEvent);
 
       expect(mockStateService.searchDistributorBranches).toHaveBeenCalledWith(
@@ -146,6 +147,24 @@ describe('BranchSearchGridComponent', () => {
           sortBy: { property: SortByPropertyEnum.CompanyName, direction: SortDirectionEnum.Asc }
         })
       );
+    });
+
+    it('should not trigger search when sorting changes if grid is empty', () => {
+      fixture.detectChanges();
+      
+      const mockEvent = {
+        name: 'sortOrder',
+        component: {
+          getVisibleColumns: () => [
+            { dataField: 'companyName', sortOrder: 'asc' }
+          ]
+        }
+      };
+
+      component.totalItems = 0;
+      component.onOptionChanged(mockEvent);
+
+      expect(mockStateService.searchDistributorBranches).not.toHaveBeenCalled();
     });
 
     it('should setup grid options and assign onOptionChanged callback', () => {
@@ -226,6 +245,7 @@ describe('BranchSearchGridComponent', () => {
       const searchSpy = jest.spyOn(mockStateService, 'searchDistributorBranches');
       const setupDataSourceSpy = jest.spyOn(component as any, 'setupDataSource');
     
+      component.totalItems = 1;
       component.onOptionChanged(mockEvent);
 
       expect(searchSpy).toHaveBeenCalledWith({
@@ -306,6 +326,7 @@ describe('BranchSearchGridComponent', () => {
           }
         };
 
+        component.totalItems = 1;
         component.onOptionChanged(mockEvent);
 
         expect(searchSpy).toHaveBeenCalledWith(

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import {
   FilterOptions,
   QuantityTakeoffManagerFacade,
@@ -14,7 +14,7 @@ import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
   styleUrls: ['./quantity-takeoff-manager-overview.component.scss'],
   standalone: false,
 })
-export class TakeoffManagerOverviewComponent implements OnInit {
+export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
   @Input() resizedGridHeight: number;
   filter: FilterOptions;
@@ -35,6 +35,11 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   ngOnInit(): void {
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
+    this.quantityTakeoffManagerFacade.createDeleteTakeoffEntrySignalRConnection();
+  }
+
+  ngOnDestroy(): void {
+    this.quantityTakeoffManagerFacade.disconnectDeleteTakeoffEntrySignalR();
   }
 
   ngOnChanges(changes: SimpleChanges) {

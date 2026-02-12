@@ -421,10 +421,24 @@ export class TakeoffItemDataSourceConfig {
    */
   private async handleGridDelete(key: string): Promise<void> {
     try {
-      // Use selectedRowItem to determine if this is an element and get its parentId
+      // Check if the key matches the selected row item ID
       const isSelectedItem = this.selectedRowItem?.id === key;
-      const parentId = isSelectedItem ? this.selectedRowItem?.parentId : undefined;
       
+      // If isSelectedItem is false, the component passed a parent ID (only remaining element case)
+      if (!isSelectedItem) {
+        const parentItem = await this.quantityTakeoffOPFSService.getEstimateItemById(key);
+        if (parentItem) {
+          // Delete the parent - this implicitly deletes the child element
+          // No updatedParent needed since we're deleting the parent itself
+          this.quantityTakeoffManagerFacade.deleteTakeoffEntry(parentItem, undefined);
+        } else {
+          throw new Error('Parent item not found for deletion');
+        }
+        return;
+      }
+      
+      // Normal deletion flow: key matches selected row item
+      const parentId = this.selectedRowItem?.parentId;
       let updatedParent: ConnectFileItem | undefined;
       
       // For element deletions (both manual and 3D), compute updated parent BEFORE deletion
@@ -433,14 +447,9 @@ export class TakeoffItemDataSourceConfig {
       }
       
       // Dispatch deletion to API - effect will handle OPFS cleanup on success
-      if (this.selectedRowItem?.origin === OriginType.manual) {
-        this.quantityTakeoffManagerFacade.deleteManualTakeoff(key, updatedParent);
-      } else if (this.selectedRowItem?.origin === OriginType.model3D) {
-        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(key, updatedParent);
-      }
+      this.quantityTakeoffManagerFacade.deleteTakeoffEntry(this.selectedRowItem, updatedParent);
     } catch (error) {
-      console.error('Error during grid item deletion:', error);
-      throw error;
+      throw new Error('Failed to delete takeoff entry');
     }
   }
 
