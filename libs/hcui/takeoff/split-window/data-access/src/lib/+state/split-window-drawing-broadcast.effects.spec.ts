@@ -19,7 +19,7 @@ import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { firstValueFrom, Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingBroadcastEffects } from './split-window-drawing-broadcast.effects';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
@@ -164,60 +164,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     });
   });
 
-  describe('broadcastUpdateLineItemsByChangingAnnotationGroups$', () => {
-    it('should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups action when SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups action has been dispatched', () => {
-      const annotationGroup1 = {
-        estimateId: 'test-estimate-id-1',
-        estimateLineItemId: 'test-line-item-id-1',
-        id: 'test-annotation-id-1',
-        annotations: [],
-        drawingId: 'test-drawing-id-1',
-      } as AnnotationGroup;
-
-      const annotationGroup2 = {
-        estimateId: 'test-estimate-id-1',
-        estimateLineItemId: 'test-line-item-id-2',
-        id: 'test-annotation-id-2',
-        annotations: [],
-        drawingId: 'test-drawing-id-1',
-      } as AnnotationGroup;
-
-      const batchToSend = [
-        {
-          itemIds: null,
-          annotationDetails: {
-            annotationGroup: annotationGroup1,
-            countedCount: 5,
-            countedLength: 10,
-          },
-        },
-        {
-          itemIds: null,
-          annotationDetails: {
-            annotationGroup: annotationGroup2,
-            countedCount: 8,
-            countedLength: 15,
-          },
-        },
-      ];
-
-      const action = SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
-        batchToSend: batchToSend,
-      });
-
-      actions$ = hot('-a', { a: action });
-
-      effects.broadcastUpdateLineItemsByChangingAnnotationGroups$.subscribe();
-      expect(actions$).toSatisfyOnFlush(() => {
-        expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
-            batchToSend: batchToSend,
-          })
-        );
-      });
-    });
-  });
-
   describe('broadcastUpdateTakeoffWithSaga$', () => {
     it('should publish broadcastUpdateTakeoffWithSaga when updateTakeoffWithSaga action is dispatched', () => {
       const updateTakeoffInformation = {
@@ -241,47 +187,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
           })
         );
       });
-    });
-  });
-
-  describe('broadcastUpdateAnnotationGroupsSuccess$', () => {
-    it(`should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess action
-      and call  syncSavedAnnotationGroups from AnnotationCommands`, () => {
-      const message = 'Update successful';
-      const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
-      const translateSpy = jest
-        .spyOn(translocoService, 'translate')
-        .mockImplementation((args) => {})
-        .mockReturnValue(message);
-
-      const annotationGroup1 = {
-        id: '1234',
-        annotations: [],
-        drawingId: 'test-drawing-id',
-      } as AnnotationGroup;
-
-      const annotationGroup2 = {
-        id: '5678',
-        annotations: [],
-        drawingId: 'test-drawing-id',
-      } as AnnotationGroup;
-
-      const annotationGroups = [annotationGroup1, annotationGroup2];
-
-      actions$ = hot('-a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess({ annotationGroups }),
-      });
-
-      const expected = hot('-a', {
-        a: AnnotationCommands.syncSavedAnnotationGroups(annotationGroups),
-      });
-
-      expect(effects.broadcastUpdateAnnotationGroupsSuccess$).toSatisfyOnFlush(() => {
-        expect(mepToastService.success).toHaveBeenCalledWith(message);
-        expect(translateSpy).toHaveBeenCalledWith(args);
-      });
-
-      expect(effects.broadcastUpdateAnnotationGroupsSuccess$).toBeObservable(expected);
     });
   });
 
@@ -327,25 +232,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       });
 
       expect(effects.broadcastUpdateTakeoffSuccess$).toBeObservable(expected);
-    });
-  });
-
-  describe('broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$', () => {
-    it('should show failure toast message and call reloadAnnotationGroups', async () => {
-      const message = 'Failed to update the Audit Trail';
-      const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure';
-      const translateSpy = jest
-        .spyOn(translocoService, 'translate')
-        .mockImplementation((args) => {})
-        .mockReturnValue(message);
-
-      actions$ = of(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure());
-
-      const result = await firstValueFrom(effects.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$);
-
-      expect(mepToastService.error).toHaveBeenCalledWith(message);
-      expect(translateSpy).toHaveBeenCalledWith(args);
-      expect(result.type).toEqual(AnnotationCommands.reloadAnnotationGroups.type);
     });
   });
 

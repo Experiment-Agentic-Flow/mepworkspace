@@ -1,23 +1,22 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupSaveObjectRequest,
+  CrudOperation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
-import { MockService } from 'ng-mocks';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingUpdateOrchestratorEffects } from './split-window-drawing-update.orchestrator.effects';
 
 describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
   let actions$;
   let effects: SplitWindowDrawingUpdateOrchestratorEffects;
-  
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [
-        SplitWindowDrawingUpdateOrchestratorEffects,
-        provideMockActions(() => actions$),
-      ],
+      providers: [SplitWindowDrawingUpdateOrchestratorEffects, provideMockActions(() => actions$)],
     });
 
     effects = TestBed.inject(SplitWindowDrawingUpdateOrchestratorEffects);
@@ -27,48 +26,33 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('broadcastUpdateLineItemsByChangingAnnotationGroups$', () => {
-    it('should dispatch updateLineItemsByChangingAnnotationGroups with correct batch', () => {
-      const batchToSend = [
-        {
-          itemIds: ['1'],
-          annotationDetails: {
-            annotationGroup: { id: 'group1' } as AnnotationGroup,
-            countedCount: 10,
-            countedLength: 0,
-          },
-        },
-      ];
-      const actionType = ActionType.addToRun;
-      const action = SplitWindowBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
-        batchToSend,
-        actionType: actionType,
-      });
-      actions$ = hot('-a', { a: action });
-      const expected = hot('-b', {
-        b: GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
-          updateLineItemsBatch: batchToSend,
-        }),
-      });
-      expect(effects.broadcastUpdateLineItemsByChangingAnnotationGroups$).toBeObservable(expected);
-    });
-  });
-
   describe('broadcastUpdateTakeoffWithSaga$', () => {
     it('should dispatch updateTakeoff with correct payload', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'test-group-id',
+        annotations: [],
+        drawingId: 'test-drawing-id',
+        estimateId: 'estId1',
+        estimateLineItemId: 'test-line-item-id',
+        order: 1,
+      } as AnnotationGroup;
+
       const updateTakeoffInformation = {
         estimateId: 'estId1',
-        annotationGroups: [] as AnnotationGroup[],
-        userId: 'userId1',
-        additionalData: {},
+        annotationGroups: [
+          {
+            annotationGroup: annotationGroup,
+            crudOperation: CrudOperation.save,
+          } as AnnotationGroupSaveObjectRequest,
+        ],
       };
       const action = SplitWindowBroadcastActions.broadcastUpdateTakeoffWithSaga({
-        updateTakeoffInformation
+        updateTakeoffInformation,
       });
       actions$ = hot('-a', { a: action });
       const expected = hot('-b', {
         b: GraphicalTakeoffActions.updateTakeoff({
-          updateTakeoffInformation
+          updateTakeoffInformation,
         }),
       });
       expect(effects.broadcastUpdateTakeoffWithSaga$).toBeObservable(expected);
