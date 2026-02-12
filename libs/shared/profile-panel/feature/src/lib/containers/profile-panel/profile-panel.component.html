@@ -5,8 +5,24 @@
     <div class="profile-panel-overlay">
       <mep-profile-display [profile]="profile()" (manageTidClick)="handleManageTidClick()"> </mep-profile-display>
 
+      <div class="separator"></div>
+      <div class="legal-section">
+        <button class="profile-menu-item-button legal-toggle" data-test="legal-toggle" (click)="toggleLegal()">
+          <i class="modus-icons" aria-hidden="true">{{ isLegalExpanded() ? 'expand_less' : 'expand_more' }}</i>
+          {{ t('legal.title') }}
+        </button>
+        @if (isLegalExpanded()) {
+          <div class="legal-links">
+            @for (link of legalLinks; track link.url) {
+              <button class="profile-menu-item-button" (click)="openLegalLink(link.url)" data-test="legal-link">
+                {{ t(link.labelKey) }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+
       @if (canSignOut()) {
-        <div class="separator"></div>
         <div class="settings-logout">
           <button id="signOut" class="profile-menu-item-button" data-test="sign-out-button" (click)="logout()">
             <i class="modus-icons" aria-hidden="true">sign_out</i>

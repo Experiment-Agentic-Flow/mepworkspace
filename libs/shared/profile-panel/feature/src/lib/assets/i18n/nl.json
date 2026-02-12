@@ -6,5 +6,12 @@
   "signOut": {
     "signOut": "Uitloggen",
     "confirm": "Weet u zeker dat u wilt uitloggen?"
+  },
+  "legal": {
+    "title": "Juridisch",
+    "privacyNotice": "Privacyverklaring",
+    "termsOfUse": "Gebruiksvoorwaarden",
+    "caNotice": "CA-kennisgeving bij inbeslagname",
+    "privacyChoices": "Uw privacyvoorkeuren (VS)"
   }
 }

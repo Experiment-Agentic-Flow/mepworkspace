@@ -31,10 +31,12 @@
   background: transparent;
   padding: 0;
 
-  font-size: $tb_button_font_size;
+  font-size: $font-size-14;
   font-weight: $font-weight-regular;
   line-height: $tb_button_small_height;
+  color: $col_neutral_gray_10;
   border: none;
+  cursor: pointer;
 
   i {
     font-size: $font-size-16;
@@ -51,4 +53,22 @@
   font-weight: $font-weight-regular;
   color: $col_neutral_gray_6;
   text-align: center;
+}
+
+.legal-section {
+  display: flex;
+  flex-direction: column;
+
+  .legal-toggle {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .legal-links {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-02;
+    padding-left: 14px;
+    margin-top: $spacing-02;
+  }
 }

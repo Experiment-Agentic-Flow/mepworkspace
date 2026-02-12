@@ -6,5 +6,12 @@
   "signOut": {
     "signOut": "Se déconnecter",
     "confirm": "Voulez-vous vraiment vous déconnecter?"
+  },
+  "legal": {
+    "title": "Légal",
+    "privacyNotice": "Avis de confidentialité",
+    "termsOfUse": "Conditions d'utilisation",
+    "caNotice": "Avis de collecte de la Californie",
+    "privacyChoices": "Vos choix en matière de confidentialité (États-Unis)"
   }
 }
