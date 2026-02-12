@@ -94,7 +94,7 @@ export class CableTypeUi {
   }
 
 
-  onUpdateCableType(event: MatSelectChange, options: CableTypeOptions | undefined): void {
+  onUpdateCableType(event: MatSelectChange<number>, options: CableTypeOptions | undefined): void {
     console.log("Entered the \"onUpdateCableType\" function");
     console.log(event);
 

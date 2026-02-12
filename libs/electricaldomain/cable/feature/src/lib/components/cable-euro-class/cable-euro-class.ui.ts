@@ -47,7 +47,7 @@ export class CableEuroClassUi {
     + "\n\nClass Fca = Has not been included in " + "electricaldomain" + " as it is not a valid cable option under " + "electricaldomain";
   }
 
-  onUpdateEuroClass(event: MatSelectChange, euroClass: CableEuroClassification, options: CableEuroClassificationOptions | undefined): void {
+  onUpdateEuroClass(event: MatSelectChange<EuroClass>, euroClass: CableEuroClassification, options: CableEuroClassificationOptions | undefined): void {
     console.log(event);
     let varEuroClass = euroClass;
     varEuroClass.euroClass = event.value;

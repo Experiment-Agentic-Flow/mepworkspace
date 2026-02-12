@@ -38,7 +38,7 @@ export class CableSizeRatingUi {
     });
   }
 
-  onUpdateSizeId(event: MatSelectChange) {
+  onUpdateSizeId(event: MatSelectChange<number>) {
     this.cableFacade.updateSizeId(event.value);
   }
   
