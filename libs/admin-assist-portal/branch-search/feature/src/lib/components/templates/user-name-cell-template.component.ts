@@ -59,7 +59,6 @@ import { Component } from "@angular/core";
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 16px;
     }
 
     .label-container {
