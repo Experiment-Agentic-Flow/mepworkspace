@@ -1,3 +1,7 @@
+label, span {
+  font-family: "Open Sans", sans-serif;
+}
+
 .page-container {
   display: flex;
   flex-direction: column;
@@ -6,11 +10,9 @@
 
 .cards-container {
   display: flex;
-  gap: 20px;
+  gap: 16px;
   flex-direction: row;
   align-items: flex-start;
-  height: calc(100vh - 225px);
-  overflow-y: auto;
 }
 
 .cards-container > modus-wc-card:first-child {
