@@ -36,15 +36,4 @@ export class SplitWindowDrawingDeleteOrchestratorEffects {
       map((action) => AnnotationCommands.syncDeletedAnnotationGroups(action.annotationGroupIdList))
     )
   );
-
-  broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess),
-      map((action) => {
-        return AnnotationCommands.syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(
-          action.deletedLineItemIdsWithLinkedAnnotations
-        );
-      })
-    )
-  );
 }

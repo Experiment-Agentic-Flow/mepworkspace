@@ -59,23 +59,6 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
     });
   });
 
-  describe('broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess$', () => {
-    it('should call syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess from AnnotationCommands', () => {
-      const itemIds = ['itemId1', 'itemId2'];
-      actions$ = hot('a', {
-        a: SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(itemIds),
-      });
-
-      const expected = hot('a', {
-        a: AnnotationCommands.syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(itemIds),
-      });
-
-      expect(effects.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess$).toSatisfyOnFlush(() => {
-        expect(effects.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess$).toBeObservable(expected);
-      });
-    });
-  });
-
   describe('broadcastEditTypicalSuccess$', () => {
     it('should dispatch syncDeletedAnnotationGroups from AnnotationCommands with annotation group IDs', () => {
       const annotationGroupIds = ['group1', 'group2', 'group3'];
