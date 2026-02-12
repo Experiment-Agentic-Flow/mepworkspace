@@ -14,6 +14,10 @@
     line-height: 16px;
     letter-spacing: 0.15%;
     color: #464b52;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    flex: 1;
+    min-width: 0;
   }
 
   input[type='checkbox'] {
@@ -21,6 +25,7 @@
     width: 12px;
     height: 12px;
     position: relative;
+    flex-shrink: 0;
   }
 }
 
@@ -105,12 +110,14 @@
           align-items: center;
           gap: 8px;
           flex: 1;
+          min-width: 0;
 
           .group-checkbox {
             accent-color: #217cbb;
             width: 12px;
             height: 12px;
             cursor: pointer;
+            flex-shrink: 0;
           }
 
           .group-label {
@@ -120,6 +127,9 @@
             line-height: 16px;
             color: #464b52;
             cursor: pointer;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            min-width: 0;
           }
         }
 
