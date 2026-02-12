@@ -87,7 +87,6 @@ export interface AnnotationsState {
   annotationGroupsBeingSaved: AnnotationGroup[];
   currentAnnotation: AnnotationGroup;
   promptDeleteLinkedGroupId: string;
-  isAnnotationGroupsUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
   isAnnotationScaleUpdated: boolean;
@@ -128,7 +127,6 @@ export const initialState: AnnotationsState = {
   annotationGroupsBeingSaved: [],
   currentAnnotation: null,
   promptDeleteLinkedGroupId: null,
-  isAnnotationGroupsUpdated: false,
   isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
   isAnnotationScaleUpdated: false,
