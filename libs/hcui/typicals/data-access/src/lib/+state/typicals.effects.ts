@@ -1,6 +1,5 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoService } from '@jsverse/transloco';
@@ -12,12 +11,10 @@ import * as TypicalsActions from './typicals.actions';
 
 @Injectable()
 export class TypicalsEffects {
-  constructor(
-    private actions$: Actions<TypicalsActions.TypicalsActionsUnion>,
-    private typicalsService: TypicalsService,
-    private translocoService: TranslocoService,
-    private toastService: MepToastService
-  ) {}
+  private readonly actions$ = inject(Actions);
+  private readonly typicalsService = inject(TypicalsService);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly toastService = inject(MepToastService);
 
   createTypical$ = createEffect(() =>
     this.actions$.pipe(
@@ -78,24 +75,6 @@ export class TypicalsEffects {
             editTypicalRequest: editTypicalRequest,
           })
         );
-      })
-    )
-  );
-
-  deleteTypicalLinkedAnnotationSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess),
-      map((action) => {
-        return TypicalsActions.editTypicalSuccess({ typicalHeaderId: action.typicalHeaderId });
-      })
-    )
-  );
-
-  deleteTypicalLinkedAnnotationError$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError),
-      map(() => {
-        return TypicalsActions.typicalError();
       })
     )
   );

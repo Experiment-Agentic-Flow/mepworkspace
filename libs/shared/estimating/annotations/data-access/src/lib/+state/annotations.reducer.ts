@@ -31,9 +31,6 @@ import {
   deleteAnnotationGroupByIdSuccess,
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsError,
-  deleteAnnotationGroupsByItemIdsFromTypical,
-  deleteAnnotationGroupsByItemIdsFromTypicalError,
-  deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteLinkedViewAnnotationsSuccess,
   discardPendingAnnotationGroup,
@@ -364,7 +361,6 @@ export function annotationsReducer(
       break;
     }
 
-    case deleteAnnotationGroupsByItemIdsFromTypical.type:
     case deleteAnnotationGroupsByItemIds.type: {
       state = {
         ...state,
@@ -447,7 +443,6 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteAnnotationGroupsByItemIdsFromTypicalError.type:
     case deleteAnnotationGroupsByItemIdsError.type: {
       state = {
         ...state,
@@ -848,7 +843,6 @@ export function annotationsReducer(
       break;
     }
     case deleteAnnotationGroupsByItemIdsSuccess.type:
-    case deleteAnnotationGroupsByItemIdsFromTypicalSuccess.type:
     case AnnotationCommands.syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess.type: {
       let drawingId: string;
 

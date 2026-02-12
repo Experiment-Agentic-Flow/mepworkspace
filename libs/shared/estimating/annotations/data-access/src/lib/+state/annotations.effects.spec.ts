@@ -2368,49 +2368,6 @@ describe('AnnotationsEffects', () => {
       expect(serviceSpy).toHaveBeenCalledExactlyOnceWith(['lineItemId']);
     });
   });
-  describe('deleteAnnotationGroupsByItemIdsFromTypical$', () => {
-    it('should call deleteAnnotationGroupsByItemIds and dispatch both success action and event when service call succeeds', async () => {
-      const lineItemId = 'lineItemId';
-      const typicalHeaderId = 'typicalHeaderId';
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical([lineItemId], typicalHeaderId));
-
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = jest
-        .spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds')
-        .mockReturnValue(of(undefined));
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const results = await firstValueFrom(
-        annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$.pipe(toArray())
-      );
-      expect(results).toEqual([
-        AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess([lineItemId], typicalHeaderId),
-        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess([lineItemId], typicalHeaderId),
-      ]);
-      expect(serviceSpy).toHaveBeenCalledWith(['lineItemId']);
-    });
-
-    it('should call deleteAnnotationGroupsByItemIds and dispatch both error action and event when service call fails', async () => {
-      const lineItemId = 'lineItemId';
-      const typicalHeaderId = 'typicalHeaderId';
-      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical([lineItemId], typicalHeaderId));
-
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = jest
-        .spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds')
-        .mockReturnValue(throwError(() => 'Delete annotations error'));
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const results = await firstValueFrom(
-        annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$.pipe(toArray())
-      );
-      expect(results).toEqual([
-        AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
-        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError(),
-      ]);
-      expect(serviceSpy).toHaveBeenCalledWith([lineItemId]);
-    });
-  });
 
   describe('setOrderAndSaveAnnotationGroups$', () => {
     it(`should return empty observable when annotation groups is empty list`, () => {
