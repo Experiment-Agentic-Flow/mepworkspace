@@ -1,0 +1,241 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  display: block;
+  height: 100%;
+  width: 100%;
+  max-width: 800px;
+}
+
+.wbs-tabs-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .toolbar-button {
+    margin-right: 8px;
+    background-color: transparent;
+
+    &.active {
+      color: $col_blue;
+      border-bottom: 3px solid $col_blue;
+    }
+
+    &:hover:not(.active) {
+      border-bottom: 3px solid $col_neutral_gray_2;
+      cursor: pointer;
+    }
+  }
+
+  .tab-content {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 0 16px;
+  }
+
+  .tab-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    mep-grid {
+      min-height: 0;
+      overflow: hidden;
+    }
+  }
+}
+
+::ng-deep #wbsCostAllocationGrid {
+  .dx-datagrid-headers {
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+  }
+
+  .dx-command-select {
+    width: 50px;
+    min-width: 50px;
+    max-width: 50px;
+  }
+
+  .dx-data-row td:first-child {
+    padding-right: 0;
+  }
+
+  .dx-scrollable-scrollbars-alwaysvisible > .dx-scrollable-wrapper > .dx-scrollable-container > .dx-scrollable-content {
+    padding-bottom: 0;
+  }
+
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+    height: 32px;
+    line-height: 32px;
+    vertical-align: middle;
+
+    .dx-template-wrapper,
+    .text-truncate {
+      display: block;
+      height: 32px;
+      line-height: 32px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+  }
+
+  .dx-datagrid-headers .dx-header-row td,
+  .dx-datagrid-content .dx-data-row td.read-only-cell:not(:first-child),
+  .dx-datagrid-content .dx-data-row td.dx-editor-cell:not(:first-child) {
+    height: 32px;
+    line-height: 32px;
+    padding-top: 0;
+    padding-bottom: 0;
+    vertical-align: middle;
+
+    *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container):not(.dx-template-wrapper):not(
+        .text-truncate
+      ) {
+      height: 32px;
+      line-height: 32px;
+    }
+  }
+
+  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.read-only-cell:not(:first-child),
+  .dx-datagrid-content .dx-data-row:not(.dx-selection):not(.dx-state-hover) td.dx-editor-cell:not(:first-child) {
+    background-color: $col_neutral_gray_light;
+
+    *:not(.dx-checkbox):not(.dx-checkbox-icon):not(.dx-checkbox-container) {
+      background-color: $col_neutral_gray_light;
+    }
+  }
+
+  .dx-editor-cell {
+    .dx-texteditor,
+    .dx-texteditor-container,
+    .dx-texteditor-input-container,
+    .dx-texteditor-input,
+    input {
+      height: 32px;
+      line-height: 32px;
+    }
+  }
+
+  .dx-datagrid-headers .dx-header-row td {
+    .dx-datagrid-text-content {
+      line-height: 32px;
+      height: 32px;
+    }
+  }
+
+  .dx-checkbox {
+    height: auto;
+
+    .dx-checkbox-icon {
+      width: 16px;
+      height: 16px;
+      min-height: 16px;
+      max-height: 16px;
+    }
+  }
+
+  .dx-data-row td[aria-label*='Contains Takeoffs'],
+  .dx-data-row td.contains-takeoffs-column {
+    height: 32px;
+    line-height: 32px;
+    color: $col_green_dark;
+    font-size: 1.4rem;
+    font-weight: bold;
+
+    .dx-checkbox {
+      pointer-events: none;
+    }
+  }
+
+  .dx-checkbox-checked .dx-checkbox-icon {
+    background-color: $col_green_dark;
+    border-color: $col_green_dark;
+  }
+
+  .dx-checkbox-checked:hover .dx-checkbox-icon {
+    background-color: $col_green_dark;
+    border-color: $col_green_dark;
+  }
+
+  .dx-datagrid-total-footer > .dx-datagrid-content {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .dx-datagrid-total-footer {
+    height: 32px;
+    max-height: 32px;
+    min-height: 32px;
+
+    table,
+    tbody,
+    tr,
+    td {
+      height: 32px;
+      max-height: 32px;
+      min-height: 32px;
+    }
+
+    .dx-row {
+      height: 32px;
+      max-height: 32px;
+      min-height: 32px;
+    }
+
+    .dx-row > td {
+      border-right: none;
+      overflow: visible;
+      height: 32px;
+      max-height: 32px;
+      min-height: 32px;
+      line-height: 32px;
+      padding-top: 0;
+      padding-bottom: 0;
+      vertical-align: middle;
+
+      * {
+        height: 32px;
+        max-height: 32px;
+        min-height: 32px;
+        line-height: 32px;
+        padding-top: 0;
+        padding-bottom: 0;
+      }
+
+      div,
+      span {
+        height: 32px;
+        max-height: 32px;
+        line-height: 32px;
+      }
+    }
+
+    .dx-row > td:first-child {
+      border-left: none;
+    }
+
+    .dx-datagrid-summary-item {
+      line-height: 32px;
+      height: 32px;
+      max-height: 32px;
+      padding-top: 0;
+      padding-bottom: 0;
+
+      &.overall-total {
+        padding-right: 0;
+        margin-top: 0;
+      }
+    }
+
+    .allocation-summary-text {
+      font-weight: 600;
+      right: 16px;
+      line-height: 32px;
+      height: 32px;
+    }
+  }
+}

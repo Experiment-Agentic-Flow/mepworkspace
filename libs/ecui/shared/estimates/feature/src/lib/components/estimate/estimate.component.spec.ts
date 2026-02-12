@@ -46,7 +46,7 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { MultiWindowManager, RepositoryById, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { MultiWindowMessage, MultiWindowManager, RepositoryById, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, ChangeType, DataType, ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
@@ -127,12 +127,10 @@ import { DatabaseServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databa
 import { LabEqTradeServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { CrewServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { RateTableServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
-import { Pass, PassValue } from '../../data/pass';
+import { Pass } from '../../data/pass';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimateItemCommandNames, SpreadsheetComponent, SpreadsheetRowCellCommandNames, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
-import { Message } from 'ngx-multi-window';
-import { EstimateItemWithOutOfSyncMeasurements } from './services/update-from-linked-measurements/update-from-out-of-sync-measurements-result.model';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 
@@ -173,7 +171,7 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
   'Number'
 );
 
-let messageSubject : Subject<Message>;
+let messageSubject : Subject<MultiWindowMessage>;
 
 export async function estCompBeforeEachAsync() {
   const featureFlagsApiStub = {
@@ -291,12 +289,12 @@ export async function estCompBeforeEachAsync() {
     }
   }
 
-  messageSubject = new Subject<Message>();
+  messageSubject = new Subject<MultiWindowMessage>();
 
   const multiWindowManager = {
     multiWindowMessage$: messageSubject.asObservable(),
     registerAsListener: jasmine.createSpy('registerAsListener'),
-    hasRegisteredChild: jasmine.createSpy('hasRegisteredChild'),
+    isAnyChildRegistered: jasmine.createSpy('isAnyChildRegistered'),
     sendMessageToChild: jasmine.createSpy('sendMessageToChild'),
     promoteToParent: jasmine.createSpy('promoteToParent'),
     unregister: jasmine.createSpy('unregister')
@@ -495,7 +493,7 @@ describe('EstimateComponent', () => {
             costCenterId: 'center1', 
             costLibraryId: 'library1' 
           }
-        } as Message;
+        } as MultiWindowMessage;
 
         messageSubject.next(message);
 
@@ -512,7 +510,7 @@ describe('EstimateComponent', () => {
 
         const message = {
           event: 'graphicalTakeoffInitialized',
-        } as Message;        
+        } as MultiWindowMessage;        
         messageSubject.next(message);
                 
         // Mock the active row
@@ -542,7 +540,7 @@ describe('EstimateComponent', () => {
             lengthValueAndUnit: new ValueAndUnit(0, 'ft'),
             areaValueAndUnit: new ValueAndUnit(0, 'sqft')
           }
-        } as Message;        
+        } as MultiWindowMessage;        
 
         messageSubject.next(message);
                 
@@ -584,7 +582,7 @@ describe('EstimateComponent', () => {
         const message = {
           event: 'showLinkedItems',
           data: { annotationId: 'annotation123' }
-        } as Message;
+        } as MultiWindowMessage;
         messageSubject.next(message);
         
         // Act
@@ -622,7 +620,7 @@ describe('EstimateComponent', () => {
         const message = {
           event: 'showLinkedItems',
           data: { annotationId: 'annotation123' }
-        } as Message;
+        } as MultiWindowMessage;
         messageSubject.next(message);
         
         // Act
@@ -651,7 +649,7 @@ describe('EstimateComponent', () => {
         const message = {
           event: 'showLinkedItems',
           data: { annotationId: 'annotation123' }
-        } as Message;
+        } as MultiWindowMessage;
         messageSubject.next(message);
         
         // Act
@@ -686,7 +684,7 @@ describe('EstimateComponent', () => {
         const message = {
           event: 'showLinkedItems',
           data: { annotationId: 'annotation123' }
-        } as Message;
+        } as MultiWindowMessage;
         messageSubject.next(message);
         
         // Act
@@ -724,7 +722,7 @@ describe('EstimateComponent', () => {
         const message = {
           event: 'showLinkedItems',
           data: { annotationId: 'annotation123' }
-        } as Message;
+        } as MultiWindowMessage;
         messageSubject.next(message);
         
         // Act
@@ -969,8 +967,7 @@ describe('EstimateComponent', () => {
   });
 
   it('should showTrackableChangeUpdateErrorMessage for EstInfo', () => {
-    const estimateInfo = new EstimateInfo(component.estimate);
-    const trackableChangeUpdateEstInfo = new TrackableChangeUpdate (estimateInfo.id, estimateInfo.id, estimateInfo.typeId, "id");
+    const trackableChangeUpdateEstInfo = new TrackableChangeUpdate (component.estimate.id, component.estimate.id, component.estimate.typeId, "id");
     const error = {} as HttpErrorResponse;
     const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdateEstInfo], error: error};
     const spySnack = spyOn(component, "showSnackbar");
@@ -1798,7 +1795,7 @@ describe('EstimateComponent', () => {
     const estimateFacade = TestBed.inject(EstimatesFacade);
     const openingCanvasTabSpy = spyOn(estimateFacade, 'openingCanvasTab');
 
-    multiWindowManager.hasRegisteredChild = jasmine.createSpy('hasRegisteredChild').and.returnValue(false);
+    multiWindowManager.isAnyChildRegistered = jasmine.createSpy('isAnyChildRegistered').and.returnValue(false);
 
     const router = TestBed.inject(Router);
     const serializeUrlSpy = spyOn(router, 'serializeUrl');
@@ -1810,7 +1807,7 @@ describe('EstimateComponent', () => {
 
     expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
     expect(openingCanvasTabSpy).toHaveBeenCalled();
-    expect(multiWindowManager.hasRegisteredChild).toHaveBeenCalled();
+    expect(multiWindowManager.isAnyChildRegistered).toHaveBeenCalled();
     expect(multiWindowManager.promoteToParent).toHaveBeenCalled();
   });
 
@@ -2263,18 +2260,24 @@ describe('EstimateComponent', () => {
     expect(WbsType.defaultFieldDisplayName(wbsHierachyName, fieldName)).toBe(expectedFieldDisplayName);
   })
 
-  it('should send message to windows and update estimates store when Est info name changes', () => {
+  it('should send message to windows and update estimates store and generate history when Estimate name changes', () => {
     const multiWindowManager = TestBed.inject(MultiWindowManager);
 
     const mockData = { fieldName: 'name', oldValue: 'Est 1' };
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
+    const updateItemSpy = spyOn(component.estimateDataAccess, 'updateItem');
+    const receiveChangeSpy = spyOn(component.changeHelper, 'receiveChange');
+
     const mockEstimateDto = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
     const mockEstimate = new MEPEstimate(mockEstimateDto);
 
     component.estimate.mepEstimate = mockEstimate;
     component.updateEstimate(mockData);
 
+    expect(updateItemSpy).toHaveBeenCalled();
+    expect(receiveChangeSpy).toHaveBeenCalled();
+    
     expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('renameEstimate', { estimate: mockEstimate.mepEstimateDto });
     expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate.mepEstimateDto);
   });
@@ -2428,7 +2431,7 @@ describe('EstimateComponent', () => {
       it('should call getItemsHistory when change history panel is open and selection changes', fakeAsync(() => {        
         const estimateItems = setupRows(2, component);
 
-        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.returnValue(false);
+        spyOn(component.changeHelper, 'containsChangesForId').and.returnValue(false);
 
         const mockDto = new TrackableChangeDto();
         mockDto.id = 'change1';
@@ -2465,7 +2468,7 @@ describe('EstimateComponent', () => {
       it('should should skip loading if all items already have changes', fakeAsync(() => {        
         setupRows(2, component);
 
-        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.returnValue(true);        
+        spyOn(component.changeHelper, 'containsChangesForId').and.returnValue(true);        
 
         const mockDto = new TrackableChangeDto();
         const serviceSpy = spyOn(estimateItemHistoryService, 'getItemsHistory').and.returnValue(of([mockDto]));
@@ -2483,7 +2486,7 @@ describe('EstimateComponent', () => {
        const estimateItems = setupRows(3, component);
        component.viewState.setSelectionToRowsByIndexes([0, 1, 2]);
 
-        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.callFake((id: string) => {
+        spyOn(component.changeHelper, 'containsChangesForId').and.callFake((id: string) => {
           return id === estimateItems[0].id; // item1 already has changes
         });
         
@@ -2524,7 +2527,7 @@ describe('EstimateComponent', () => {
         component.spreadSheetSelectionChanged();
         tick(500);
 
-        expect(estimateItemHistoryService.getItemsHistory).toHaveBeenCalledWith(['ei2', 'ei3']);
+        expect(estimateItemHistoryService.getItemsHistory).toHaveBeenCalledWith(['ei2', 'ei3', component.estimate.id]);
         expect(receiveSpy).toHaveBeenCalledWith(component.estimate, mockDtos);
         expect(component.changeHelper.isLoading).toBe(false);
       }));
@@ -2533,7 +2536,7 @@ describe('EstimateComponent', () => {
       it('should handle service error gracefully', fakeAsync(() => {
         setupRows(2, component)
 
-        spyOn(component.changeHelper, 'containsChangesForEstimateItem').and.returnValue(false);
+        spyOn(component.changeHelper, 'containsChangesForId').and.returnValue(false);
         spyOn(estimateItemHistoryService, 'getItemsHistory').and.returnValue(throwError(() => new Error('Service error')));
 
         const snackbarService = TestBed.inject(SnackbarService);

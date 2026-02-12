@@ -6,7 +6,8 @@ import { of } from 'rxjs';
 import { ManufacturersService } from '../services/manufacturers.service';
 import * as ManufacturersActions from './manufacturers.actions';
 import { Action, Store } from '@ngrx/store';
-import { initialState, MANUFACTURERS_FEATURE_KEY, ManufacturersState } from './manufacturers.reducer';
+import { initialState, ManufacturersState } from './manufacturers.reducer';
+import { selectManufacturersState } from './manufacturers.selectors';
 import { StateRestoreService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Injectable()
@@ -26,7 +27,7 @@ export class Vendorweb3dManufacturersEffects {
   initEffect$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ManufacturersActions.manufecturersEffectsInit),
-      withLatestFrom(this.store.select(MANUFACTURERS_FEATURE_KEY)),
+      withLatestFrom(this.store.select(selectManufacturersState)),
       map(([_, currentState]) => {
         const restoredState = this.stateRestoreService.restoreState(currentState, initialState);
 

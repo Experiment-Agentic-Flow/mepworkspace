@@ -422,7 +422,7 @@
       "backToLabor": "Back To Labor"
     },
     "subcontractorsTab": {
-      "addSubcontractorGroup": "Add Sub-contractor Group",
+      "addSubcontractorGroup": "Add Sub-contractors Group",
       "addGroup": "Add Group",
       "addQuote": "Add Quote",
       "lumpSum": "Lump Sum",
@@ -1238,7 +1238,8 @@
     "allEstimates": "All Estimates",
     "companyWBS": "Work Breakdown",
     "estimateWBS": "Work Breakdowns",
-    "costAllocation": "Cost Allocation"
+    "costAllocation": "Cost Allocation",
+    "bidBreakdowns": "Bid Breakdowns"
   },
   "invalidLicense": {
     "title": "Uh-oh. No license was found.",

@@ -113,10 +113,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
-      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPastedWSCoords);
-      // small wait added for troubleshooting : Giving a slight wait before selecting the pasted annotation
-      _waitHelper.PowerNap();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_type);
@@ -147,7 +144,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _polygonWorkspaceHelper.DrawPolygonWorkspaceOnLayerStyle(drawWSCoords, "default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
-      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_type);
       _assertHelper.WorkspaceAssertHelper("Polygon Workspace 1", "1/8\" = 1'");
@@ -165,6 +162,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolWSCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolWSCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolWSCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_type);
       _assertHelper.WorkspaceAssertHelper("Polygon Workspace 1", "1/8\" = 1'");
@@ -183,12 +181,10 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       _assertHelper.AnnotationTypeAssertHelper(_type);
       // Commented Out until HON-32692 is resolved
@@ -221,7 +217,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _polygonWorkspaceHelper.DrawPolygonWorkspaceOnLayerStyle(drawWSCoords, "Custom", "Custom Polygon WS", "1 : 2500");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
-      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_type);
       _assertHelper.WorkspaceAssertHelper("Custom Polygon WS", "1 : 2500");
@@ -239,6 +235,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectWSCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
 
@@ -252,8 +249,6 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 375, "delete");
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
-      // wait was added as test was flaky. Without the wait, the annotation quantities may not be updated in time for the assertion
-      _waitHelper.PowerNap("large");
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("8.00 ft");
       ValidateDimensionAnnotationForPolygonWorkspace("5.33 ft");
       ValidateCircleAnnotationForPolygonWorkspace("22.34 ft", "16.76 ft");
@@ -300,8 +295,6 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       PointCoords[] calibrationCoords = { new(450, 50), new(625, 50) };
 
       _polygonWorkspaceHelper.CalibrateExistingPolygonWorkspace(selectWSCoords, calibrationCoords, "25");
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("10.08 m");
       ValidateDimensionAnnotationForPolygonWorkspace("6.72 m");
       ValidateCircleAnnotationForPolygonWorkspace("35.49 m", "21.12 m");
@@ -318,7 +311,6 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateWorkspaceScaleAnnotationSidePanel("metric");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
 
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("1.27 m");
@@ -392,6 +384,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     {
       PointCoords[] selectAreaCoords = { new(850, 400) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
@@ -400,6 +393,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     {
       PointCoords[] selectCircleCoords = { new(500, 400) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
@@ -407,8 +401,8 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     private void ValidateDimensionAnnotationForPolygonWorkspace(string expectedDimLength)
     {
       PointCoords[] selectDimCoords = { new(250, 250) };
-      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal(expectedDimLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
     }
 
@@ -416,6 +410,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     {
       PointCoords[] selectPolygonCoords = { new(700, 200) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
@@ -424,6 +419,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     {
       PointCoords[] selectRectangleCoords = { new(200, 550) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectangleCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
@@ -432,6 +428,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     {
       PointCoords[] selectlengthCoords = { new(150, 150) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectlengthCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal(expectedLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 

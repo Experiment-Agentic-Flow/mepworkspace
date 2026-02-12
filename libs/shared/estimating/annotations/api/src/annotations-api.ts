@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { ActionType, AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, DescriptionByTakeoffIds, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { AnnotationToDeleteInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -197,4 +197,5 @@ export abstract class AnnotationsApi {
   abstract discardPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
 
   abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
+  abstract updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds: DescriptionByTakeoffIds[]): void;
 }

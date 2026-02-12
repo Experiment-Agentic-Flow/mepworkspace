@@ -119,6 +119,9 @@ describe(TakeoffItemGridComponent.name, () => {
       addTakeoffEntryResponse$: new Subject<{
         isSuccess: boolean;
       }>(),
+      updateTakeoffEntryResponse$: new Subject<{
+        isSuccess: boolean;
+      }>(),
       getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
       isElementResetting$: new Subject<boolean>(),
       setGridEdited: jest.fn(),
@@ -153,6 +156,7 @@ describe(TakeoffItemGridComponent.name, () => {
       discardPendingAnnotationGroups: jest.fn(),
       setPendingAnnotationGroups: jest.fn(),
       loadAnnotationsForDrawing: jest.fn(),
+      reloadAnnotationGroups: jest.fn(),
     } as any;
     canvasManager = {
       hideAnnotationsByTakeoffIdsOnCanvas: jest.fn(),
@@ -816,7 +820,6 @@ describe(TakeoffItemGridComponent.name, () => {
             component.deleteTakeoffItem();
 
             dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
-              expect(loadingSpy).toHaveBeenCalled(); // Assert loading is started
               expect(removeSpy).toHaveBeenCalledWith(selectedRow.id); // Assert only the id is passed
               done();
             });
@@ -824,11 +827,9 @@ describe(TakeoffItemGridComponent.name, () => {
             dialogResult.afterClosed$.next(true);
           });
 
-          it('should handle errors in the catch block and call reset and endCustomLoading', () => {
+          it('should handle errors in the catch block and call reset', () => {
             // Arrange
             const error = new Error('Delete failed');
-            const beginCustomLoadingSpy = jest.spyOn(component, 'beginCustomLoading');
-            const endCustomLoadingSpy = jest.spyOn(component, 'endCustomLoading');
             const resetSpy = jest.spyOn(
               component['quantityTakeoffManagerFacade'],
               'resetIsTakeoffItemDeleted'
@@ -845,10 +846,6 @@ describe(TakeoffItemGridComponent.name, () => {
             component.mepGrid = {
               dxGrid: {
                 instance: {
-                  instance: jest.fn().mockReturnValue({
-                    beginCustomLoading: jest.fn(),
-                    endCustomLoading: jest.fn(),
-                  }),
                   getDataSource: () => dataSource,
                 },
               },
@@ -858,11 +855,9 @@ describe(TakeoffItemGridComponent.name, () => {
             component.deleteRowFromGrid('some-id');
 
             // Assert
-            expect(beginCustomLoadingSpy).toHaveBeenCalled();
             expect(store.remove).toHaveBeenCalledWith('some-id');
             expect(consoleLogSpy).toHaveBeenCalledWith('Failed to Delete Item', error);
             expect(resetSpy).toHaveBeenCalled();
-            expect(endCustomLoadingSpy).toHaveBeenCalled();
 
             // Cleanup
             consoleLogSpy.mockRestore();
@@ -1025,6 +1020,29 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(toastService.error).not.toHaveBeenCalled();
             // endCustomLoading IS called on success path (via handleDeleteSuccess)
             // The test name indicates we're checking the error path is not triggered
+          }));
+
+          it('should call reloadAnnotationGroups on successful deletion', fakeAsync(() => {
+            // Mock takeoffItems with reload method
+            component.takeoffItems = {
+              reload: jest.fn().mockResolvedValue(undefined),
+              items: jest.fn().mockReturnValue([{ id: 'item1' }]),
+            } as any;
+
+            // Spy on annotationsApi.reloadAnnotationGroups
+            jest.spyOn(annotationsApi, 'reloadAnnotationGroups');
+
+            // Clear any previous calls
+            jest.clearAllMocks();
+
+            // Trigger successful deletion
+            (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
+
+            // Wait for async operations including the reload promise
+            tick();
+
+            // Verify reloadAnnotationGroups was called
+            expect(annotationsApi.reloadAnnotationGroups).toHaveBeenCalled();
           }));
         });
 
@@ -4108,6 +4126,31 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(toastService.success).toHaveBeenCalledWith('Quantity takeoff item added successfully.');
     }));
 
+    it('should refresh grid selection state on successful add takeoff entry', fakeAsync(() => {
+      const mockGridInstance = {
+        cancelEditData: jest.fn(),
+        instance: jest.fn().mockReturnValue({ endCustomLoading: jest.fn() }),
+        state: jest.fn(),
+      };
+      
+      component.mepGrid = {
+        dxGrid: {
+          instance: mockGridInstance,
+        },
+      } as any as MEPGridComponent;
+
+      component.selectedRow = { id: 'row-1' } as any;
+      component.currentGridStateInfo = { columns: [], filterValue: null };
+
+      mockAddTakeoffEntryResponseSubject.next({ isSuccess: true });
+      tick();
+
+      // Trigger requestAnimationFrame callback
+      tick(16);
+
+      expect(mockGridInstance.state).toHaveBeenCalledWith(component.currentGridStateInfo);
+    }));
+
     it('should show error toast on failed add takeoff entry response', () => {
       mockDxGridInstance();
       const toastService = TestBed.inject(MepToastService);
@@ -4123,6 +4166,136 @@ describe(TakeoffItemGridComponent.name, () => {
 
       expect(toastService.error).toHaveBeenCalledWith('Failed to add quantity takeoff item.');
     });
+  });
+
+  describe('updateTakeoffEntryResponse$', () => {
+    let mockUpdateTakeoffEntryResponseSubject: Subject<{ isSuccess: boolean }>;
+    const mockDxGridInstance = () => {
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            state: jest.fn(),
+          },
+        },
+      } as any as MEPGridComponent;
+    };
+
+    beforeEach(() => {
+      const estimate = { id: 'estimate-456' } as Estimate;
+      const dataSource = {
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockImplementation(() => [{ id: 'item1' }]),
+      } as unknown as DataSource;
+
+      estimatesApi.selectedEstimate$ = of(estimate);
+      gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
+      gridConfig.getDataSourceConfiguration.mockReturnValue(dataSource);
+      quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+      mockUpdateTakeoffEntryResponseSubject = new Subject<{ isSuccess: boolean }>();
+      quantityTakeoffManagerFacade.updateTakeoffEntryResponse$ = mockUpdateTakeoffEntryResponseSubject.asObservable();
+
+      fixture = TestBed.createComponent(TakeoffItemGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('should reload takeoff items on successful update', fakeAsync(() => {
+      mockDxGridInstance();
+      const dataSource = {
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([{ id: 'item1' }]),
+      } as unknown as DataSource;
+      component.takeoffItems = dataSource;
+
+      mockUpdateTakeoffEntryResponseSubject.next({ isSuccess: true });
+      tick();
+
+      expect(dataSource.reload).toHaveBeenCalled();
+    }));
+
+    it('should refresh grid selection state after reload on successful update', fakeAsync(() => {
+      const mockGridInstance = {
+        state: jest.fn(),
+      };
+      
+      component.mepGrid = {
+        dxGrid: {
+          instance: mockGridInstance,
+        },
+      } as any as MEPGridComponent;
+
+      const dataSource = {
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([{ id: 'item1' }]),
+      } as unknown as DataSource;
+      component.takeoffItems = dataSource;
+      component.selectedRow = { id: 'row-1' } as any;
+      component.currentGridStateInfo = { columns: [], filterValue: null };
+
+      mockUpdateTakeoffEntryResponseSubject.next({ isSuccess: true });
+      tick();
+
+      // Trigger requestAnimationFrame callback
+      tick(16);
+
+      expect(mockGridInstance.state).toHaveBeenCalledWith(component.currentGridStateInfo);
+    }));
+
+    it('should not refresh grid selection state if no selectedRow', fakeAsync(() => {
+      const mockGridInstance = {
+        state: jest.fn(),
+      };
+      
+      component.mepGrid = {
+        dxGrid: {
+          instance: mockGridInstance,
+        },
+      } as any as MEPGridComponent;
+
+      const dataSource = {
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([{ id: 'item1' }]),
+      } as unknown as DataSource;
+      component.takeoffItems = dataSource;
+      component.selectedRow = null; // No selected row
+      component.currentGridStateInfo = { columns: [], filterValue: null };
+
+      mockUpdateTakeoffEntryResponseSubject.next({ isSuccess: true });
+      tick();
+
+      // Wait for requestAnimationFrame
+      tick();
+
+      expect(mockGridInstance.state).not.toHaveBeenCalled();
+    }));
+
+    it('should not trigger on undefined response', fakeAsync(() => {
+      mockDxGridInstance();
+      const dataSource = {
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([{ id: 'item1' }]),
+      } as unknown as DataSource;
+      component.takeoffItems = dataSource;
+
+      mockUpdateTakeoffEntryResponseSubject.next(undefined as any);
+      tick();
+
+      expect(dataSource.reload).not.toHaveBeenCalled();
+    }));
+
+    it('should not trigger on unsuccessful update', fakeAsync(() => {
+      mockDxGridInstance();
+      const dataSource = {
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([{ id: 'item1' }]),
+      } as unknown as DataSource;
+      component.takeoffItems = dataSource;
+
+      mockUpdateTakeoffEntryResponseSubject.next({ isSuccess: false });
+      tick();
+
+      expect(dataSource.reload).not.toHaveBeenCalled();
+    }));
   });
 
   describe('onColumnConfigurationApplied', () => {

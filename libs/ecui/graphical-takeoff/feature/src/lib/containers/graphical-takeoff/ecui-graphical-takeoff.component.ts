@@ -8,13 +8,12 @@ import {
   UserAppSettingManager,
 } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsGraphicalTakeoff, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
-import { FieldPath, MultiWindowManager, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, MultiWindowManager, MultiWindowMessage, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
-import { Message } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -173,14 +172,14 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.customPanelTitle.set(this.translation.translate('canvasSidePanel.itemCalculator'));
 
-    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
+    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: MultiWindowMessage) => {
       this.multiWindowMessageHandler(value);
     });
 
     this.multiWindowManager.sendMessageToParent('graphicalTakeoffInitialized', {});
   }
 
-  private multiWindowMessageHandler(value: Message) {
+  private multiWindowMessageHandler(value: MultiWindowMessage) {
     if (value.event === 'selectedItem') {
       const selectedItemData: { estimateId: string; type: string; item: object } = value.data;
       if (!selectedItemData.item) {

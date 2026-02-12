@@ -7,7 +7,7 @@ import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
-import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
+import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
@@ -119,8 +119,8 @@ describe('ColumnFactory', () => {
       expect.arrayContaining([
         expect.objectContaining({
           customCellTemplate: {
-            templateName: 'mepTimeFormattedTooltip',
-            component: TimeFormattedTooltipCellTemplateComponent
+            templateName: 'mepLaborHoursCell',
+            component: LaborHoursCellTemplateComponent
           },
         })
       ])

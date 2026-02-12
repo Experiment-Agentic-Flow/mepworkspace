@@ -1,174 +1,152 @@
 ---
-agent: 'agent'
-tools: ['execute', 'read/readFile', 'search', 'azure-mcp/search', 'nx-mcp-server/*', 'bitbucket/search', 'mcp-atlassian/jira_add_comment', 'mcp-atlassian/jira_get_issue', 'mcp-atlassian/jira_update_issue', 'agent']
-description: 'AI-powered workflow for generating implementation-ready Specs using a multi-agent approach'
+agent: 'Specs Workflow Orchestrator'
+tools: ['agent', 'read/readFile', 'edit/createFile', 'mcp-atlassian/jira_get_issue', 'mcp-atlassian/jira_add_comment', 'nx-mcp-server/*']
+description: 'Generate implementation-ready Specs from Jira tickets using the multi-agent orchestrator'
 ---
 
-# AI-Powered Specs Generation (Multi-Agent)
+# Create Specs
 
-This workflow orchestrates a team of specialized AI agents to generate a Specification (Spec) from a Jira ticket.
-
-## Required Output File Policy
-
-For all issue types (Epic, Spike, Story, Task), only one file MUST be created in the root of the repository. No other files or folders are to be created by this workflow. All outputs must be consolidated into this single file.
-
-## Non-Negotiable Epic/Spike Split
-
-The split between Epic/Spike and other tasks is **Required** and **NOT negotiable**. This agent must strictly follow the routing and output conventions for Epics and Spikes as defined in the Specs workflow and related instructions. Any deviation is a validation failure.
-
-## Overview
-
-### Specs Creation Workflow Automation Summary
-
-| Step | Description | Automation | User Confirmation Required? |
-|------|-------------|------------|----------------------------|
-| 1    | Requirement Analysis (Jira Analyst) | Fully automated | No |
-| 2    | Technical Research (Tech Researcher) | Fully automated | No |
-| 3    | Spec Generation (Specs Writer) | Fully automated | No |
-| 4    | Git Operations (Git Operator) | External tool | Yes, if required by repo policy |
-| 5    | Jira Update | External tool | Yes, if required by Jira policy |
-| 6    | Validation (Angular Reviewer) | Fully automated | No |
-
-> **Note:** Document generation steps (1–3, 6) are always non-interactive. Only external tool steps (4, 5) may require confirmation.
-
-1.  **Jira Analyst** (`@jira-analyst`): Analyzes requirements from Jira ticket.
-2.  **Route by Issue Type**: After Step 1, inspect `issueType` (from `issuetype.name`) and route accordingly:
-    - `Epic` → Use specialized Epic agents: `tech-researcher-epic` → `specs-writer-epic`
-    - `Spike` → Use specialized Spike agents: `tech-researcher-spike` → `specs-writer-spike`
-    - All other types (`Story`, `Task`, etc.) → Use default agents: `tech-researcher` → `specs-writer`
-3.  **Tech Researcher** (variant selected by routing): Plans technical implementation and produces Technical Context.
-4.  **Specs Writer** (variant selected by routing): Synthesizes final Spec document.
-
-### Workflow Flags & Options
-
-Flags accepted by Git Operator / CLI invocation:
-
-- `--push`: Skip confirmation and automatically push the created branch to remote. By default, user confirmation is required before pushing for all issue types.
-- `--create-children`: For Epics only — opt-in to *prepare* a machine-readable list of suggested child issues in the Spec output. This workflow will NOT automatically create Jira issues. Creating child issues requires a separate, explicit Jira operation performed by a human or a dedicated `jira-operator` with appropriate permissions.
-- `--dry-run`: Do not perform git or Jira writes; only generate Spec files locally and show planned actions.
-
-Note: Specialized Epic/Spike agents produce different Spec templates and filename patterns (e.g., SPEC-{KEY}-Epic.md for Epics, SPEC-{KEY}-Spike.md for Spikes). The Git Operator uses `confirm` pushPolicy by default for all issue types:
-- **All Issue Types (Epic/Spike/Story/Task)**: Default `confirm` — branch and commit are created locally, then user is prompted to confirm before pushing to remote. Use `--push` flag to skip confirmation and push automatically.
-
-Important: The workflow MUST produce exactly one Spec file placed in the repository root (see "REQUIRED Output File Policy" above). The filename and Spec template are chosen based on `issueType` as described in the routing table above.
+Generate a comprehensive Specification (Spec) document from a Jira ticket using the multi-agent Specs Workflow Orchestrator.
 
 ## Command Usage
 
 ```
-/create-specs <JIRA_TICKET_KEY>
+/create-specs <JIRA_TICKET_KEY> [flags]
 ```
 
-**Example**:
+**Examples**:
 
-```
+```bash
+# Standard usage - creates spec, prompts before push
 /create-specs HON-123
+
+# Auto-push without confirmation
+/create-specs HON-123 --push
+
+# Epic with suggested child tickets
+/create-specs HON-456 --create-children
+
+# Dry run - generate locally, no git/Jira operations
+/create-specs HON-789 --dry-run
 ```
 
-## Workflow Steps
+## Workflow Overview
 
-### Step 1: Requirement Analysis (Jira Analyst)
+The orchestrator coordinates a team of specialized agents to transform a Jira ticket into a committed Spec file:
 
-**Agent**: [Jira Analyst](../agents/jira-analyst.agent.md)
+```
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│    Jira     │───▶│   Route &   │───▶│    Tech     │───▶│   Specs     │───▶│   Angular   │───▶│     Git     │
+│   Analyst   │    │   Validate  │    │  Researcher │    │   Writer    │    │  Reviewer   │    │  Operator   │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
+       │                  │                  │                  │                  │                  │
+       ▼                  ▼                  ▼                  ▼                  ▼                  ▼
+  Requirement        Issue Type         Technical            Spec File         Quality           Branch +
+    Brief              Routing           Context                               Score              Commit
+```
 
-**Action**:
+See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) for detailed workflow implementation.
 
-1.  Adopt the persona and constraints defined in `jira-analyst.agent.md`.
-2.  Fetch the Jira ticket details for the provided `<JIRA_TICKET_KEY>` using Jira REST API.
-3.  Generate a **Requirement Brief**.
+## Flags & Options
 
-**Output**: `Requirement Brief` (Markdown)
+| Flag | Description | Default |
+|------|-------------|---------|
+| `--push` | Skip push confirmation, auto-push to remote | `false` (confirm) |
+| `--create-children` | (Epics only) Include machine-readable child ticket suggestions | `false` |
+| `--dry-run` | Generate spec locally, skip git and Jira operations | `false` |
 
-### Step 2: Technical Research (Tech Researcher)
+## Output Files
 
-**Agent**: [Tech Researcher](../agents/tech-researcher.agent.md) (variant based on routing)
+The workflow produces exactly **one Spec file** in the repository root:
 
-**Action**:
+| Issue Type | Spec Filename | Template |
+|------------|---------------|----------|
+| Epic | `SPEC-{KEY}-Epic.md` | Epic roadmap with milestones |
+| Spike | `SPEC-{KEY}-Spike.md` | Research document with experiments |
+| Story/Task/Bug | `SPEC-{KEY}-Plan.md` | Implementation specification |
 
-1.  Adopt the persona and constraints defined in `tech-researcher.agent.md`.
-2.  Use the **Requirement Brief** from Step 1 as input.
-3.  **REQUIRED**: Use `nx_mcp` tools to analyze the monorepo structure and dependencies.
-4.  Explore the codebase to identify impacted components, necessary changes, and risks.
-5.  Invoke the workspace "Plan Agent" to produce a structured implementation plan and task breakdown.
-6.  Generate a **Technical Context** that includes the Plan Agent output.
+## Routing
 
-**Output**: `Technical Context` (Markdown)
+Issue type determines which agent variants are used:
 
-### Step 3: Spec Generation (Specs Writer)
+| Issue Type | Tech Researcher | Specs Writer |
+|------------|-----------------|--------------|
+| `Epic` | `tech-researcher-epic` | `specs-writer-epic` |
+| `Spike` | `tech-researcher-spike` | `specs-writer-spike` |
+| `Story` | `tech-researcher` | `specs-writer` |
+| `Task` | `tech-researcher` | `specs-writer` |
+| `Bug` | `tech-researcher` | `specs-writer` |
 
-**Agent**: [Specs Writer](../agents/specs-writer.agent.md) (variant based on routing)
+## Quality Gates
 
-**Action**:
+### Validation Checkpoints
 
-1.  Adopt the persona and constraints defined in `specs-writer.agent.md`.
-2.  Use both the **Requirement Brief** and **Technical Context** from Steps 1 & 2.
-3.  Synthesize a comprehensive Specification (Spec).
-4.  Apply Angular 20+ patterns and Nx layering conventions from workspace guidelines.
-5.  Validate Spec structure, completeness, and alignment with standards.
+1. **Issue Type Validation** (Step 1.5): `issueType` must be extracted and valid
+2. **Backend Service Validation** (Step 2): If backend services required, Swagger documentation must be present
+3. **Spec Quality Validation** (Step 5): Quality score determines workflow outcome
 
-**Output**: `SPEC-{JIRA_KEY}-{Type}.md` (where Type = Plan, Epic, or Spike based on routing)
+**User Interaction**: If backend validation fails, the workflow pauses and asks whether to continue without verified backend contracts or stop and apply remediation.
 
-### Step 4: Git Operations (Git Operator)
+### Quality Score Buckets
 
-**Agent**: [Git Operator](../agents/git-operator.agent.md)
+| Score | Bucket | Action |
+|-------|--------|--------|
+| ≥ 80 | ✅ Proceed | High quality, ready for review |
+| 60-79 | ⚠️ Iterate | Apply improvements (max 2 cycles) |
+| < 60 | ❌ Abort | Requires human review |
 
-**Action**:
+## Expected Output
 
-1.  Create a feature branch from `develop` using naming convention:
-    - Feature: `feature/{JIRA_KEY}`
-    - Bugfix: `bugfix/{JIRA_KEY}`
-2.  Commit the Spec file locally with conventional commit message.
-3.  **Default behavior**: Prompt user to confirm before pushing to remote.
-4.  **With `--push` flag**: Skip confirmation and push automatically.
-5.  Return branch URL and commit hash.
+On successful completion:
 
-**Output**: Local branch + remote branch (if pushed)
+```markdown
+✅ Specs Generation Complete
 
-### Step 5: Jira Update (External Tool)
+**Ticket**: HON-123
+**Issue Type**: Story
+**Branch**: feature/HON-123
+**Spec File**: SPEC-HON-123-Plan.md
+**Quality Score**: 85/100
+**Complexity**: Medium
+**Risk**: Low
 
-**Agent**: [Jira Operator](../agents/jira-analyst.agent.md) (optional, if Jira permissions available)
+**View Branch**: https://bitbucket.example.com/projects/MP/repos/mepworkspace/browse?at=refs/heads/feature/HON-123
 
-**Action**:
+### Next Steps
+1. Review the Specs in the branch
+2. Discuss in grooming/planning session
+3. Begin implementation once approved
+```
 
-1.  Attach the Spec file to the Jira ticket.
-2.  Add a comment with quality metrics, branch link, and complexity estimate.
-3.  Transition ticket to "In Design" or similar workflow status (configurable).
+## Error Handling
 
-**Output**: Jira comment + attachment
+The orchestrator handles errors at each step:
 
-### Step 6: Validation (Angular Reviewer)
+- **Jira errors**: Verify ticket key and MCP server configuration
+- **Routing errors**: Ensure Jira ticket has valid issue type
+- **Backend validation errors**: Verify dev environment services are accessible
+- **Backend validation override**: If you choose to continue, the spec is generated with a clear “backend validation skipped” warning and manual API review required
+- **File creation errors**: Check write permissions
+- **Git errors**: Resolve conflicts or stash unrelated changes
 
-**Agent**: [Angular Reviewer](../agents/angular-reviewer.agent.md)
-
-**Action**:
-
-1.  Scan generated Spec for architectural violations (Nx layering, boundary rules).
-2.  Check implementation steps align with Angular 20+ best practices.
-3.  Validate security recommendations (XSS prevention, auth patterns, token handling).
-4.  Assess testing strategy completeness.
-5.  Compute overall quality score.
-
-**Output**: Validation report (embedded in Spec or returned as separate summary)
-
-## Notes on Routing
-
-**Epic routing** (`issueType: Epic`):
-- Uses `tech-researcher-epic` to identify child stories and epics
-- Uses `specs-writer-epic` to generate Epic roadmap with milestones
-- Filename: `SPEC-{JIRA_KEY}-Epic.md`
-- Optional `--create-children` flag to include machine-readable child ticket list
-
-**Spike routing** (`issueType: Spike`):
-- Uses `tech-researcher-spike` to plan investigation approach
-- Uses `specs-writer-spike` to generate spike research document
-- Filename: `SPEC-{JIRA_KEY}-Spike.md`
-
-**Story/Task routing** (all other types):
-- Uses `tech-researcher` for standard technical planning
-- Uses `specs-writer` for standard Spec template
-- Filename: `SPEC-{JIRA_KEY}-Plan.md`
+See [error-handling-guidelines.md](../agents/_shared/error-handling-guidelines.md) for detailed error patterns.
 
 ## Workspace Policy References
 
-- See `.github/instructions/nx.instructions.md` for Nx layering and naming conventions
-- See `.github/instructions/security.instructions.md` for security checklist
-- See `.github/agents/` for individual agent definitions
+- [nx.instructions.md](../instructions/nx.instructions.md) — Nx layering and naming conventions
+- [security.instructions.md](../instructions/security.instructions.md) — Security checklist
+- [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) — Orchestrator implementation, state schema, and agent contracts
+
+## Agent References
+
+| Agent | Purpose |
+|-------|---------|
+| [jira-analyst](../agents/jira-analyst.agent.md) | Extract requirements from Jira |
+| [tech-researcher](../agents/tech-researcher.agent.md) | Technical planning (Story/Task/Bug) |
+| [tech-researcher-epic](../agents/tech-researcher-epic.agent.md) | Epic-level planning |
+| [tech-researcher-spike](../agents/tech-researcher-spike.agent.md) | Spike research planning |
+| [specs-writer](../agents/specs-writer.agent.md) | Generate Spec (Story/Task/Bug) |
+| [specs-writer-epic](../agents/specs-writer-epic.agent.md) | Generate Epic Spec |
+| [specs-writer-spike](../agents/specs-writer-spike.agent.md) | Generate Spike Spec |
+| [git-operator](../agents/git-operator.agent.md) | Branch and commit operations |
+| [angular-reviewer](../agents/angular-reviewer.agent.md) | Quality validation |

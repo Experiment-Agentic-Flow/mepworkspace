@@ -9,6 +9,7 @@ import {
   AnnotationGroupType,
   AnnotationType,
   CalibrationKnownLength,
+  CircleStyle,
   ImageName,
   OriginalImageConfig,
   RevisedImageConfig,
@@ -57,7 +58,7 @@ import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
-import AnnotationSaveProcessor from './core/annotation-save-processor';
+import { AnnotationSaveProcessor } from './core/annotation-save-processor';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
@@ -80,7 +81,6 @@ import { FabricExtensionsService } from './extensions/fabric.extensions.service'
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolHandler } from './tools/tool.handler';
 import { CanvasToolsHandler } from './tools/tools.handler';
-import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
 describe('CanvasManager', () => {
@@ -92,7 +92,6 @@ describe('CanvasManager', () => {
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
-  let canvasStyleMapper: CanvasStyleMapper;
   let canvasToolHandlersProvider: CanvasToolHandlersProvider;
   let canvasToolsHandler: CanvasToolsHandler;
   let connection: Connection;
@@ -139,8 +138,6 @@ describe('CanvasManager', () => {
 
     canvasBackgroundManager = MockService(CanvasBackgroundManager);
     spyOnAllFunctions(canvasBackgroundManager);
-
-    canvasStyleMapper = MockService(CanvasStyleMapper);
 
     canvasToolHandlersProvider = MockService(CanvasToolHandlersProvider);
     spyOnAllFunctions(canvasToolHandlersProvider);
@@ -335,7 +332,6 @@ describe('CanvasManager', () => {
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: Calculate, useValue: calculate },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
-        { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: CanvasToolHandlersProvider, useValue: canvasToolHandlersProvider },
         { provide: CanvasToolsHandler, useValue: canvasToolsHandler },
         { provide: Connection, useValue: connection },
@@ -1816,7 +1812,7 @@ describe('CanvasManager', () => {
         style: {
           id: '1',
           name: 'style1',
-          pointStyle: 'arrow',
+          pointStyle: CircleStyle.cross,
           strokeWidth: 1,
           highlighterWidth: 2,
           linePattern: LinePatternType.DashDot,
@@ -1824,10 +1820,9 @@ describe('CanvasManager', () => {
           lineColor: 'blue',
           highlighterColor: 'yellow',
           pointText: 'text1',
-          transparency: 0.5,
+          transparency: 0,
           pointColor: 'green',
           fillColor: 'red',
-          opacity: 1,
           symbolPointId: 'id1',
         },
         layerId: 'layerId',
@@ -1841,23 +1836,6 @@ describe('CanvasManager', () => {
         fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
         (objectFactory.buildCircle as jest.Mock).mockReturnValue(fabricCircle);
 
-        jest.spyOn(canvasStyleMapper, 'mapToCanvasProperties').mockReturnValue({
-          baseFill: 'red',
-          baseStroke: 'blue',
-          strokeWidth: 1,
-          baseVertexStroke: 'green',
-          highlighterColor: 'yellow',
-          highlighterWidth: 2,
-          linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-          styleId: '1',
-          circleStyle: 'arrow',
-          radius: 3,
-          transparency: 0.5,
-          pointText: 'text1',
-          opacity: 1,
-          symbolPointId: 'id1',
-        });
-
         jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({ workspaceId: '' });
       });
 
@@ -1867,25 +1845,18 @@ describe('CanvasManager', () => {
 
         const options = { actionType: ActionType.createGroup };
 
-        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
-
         resultsToDraw.matches.forEach((result) => {
-          const options = {
+          const options: Partial<FabricAutoCountTakeoffAnnotation> = {
             baseFill: 'red',
             baseStroke: 'blue',
             strokeWidth: 1,
             baseVertexStroke: 'green',
-            highlighterColor: 'yellow',
-            highlighterWidth: 2,
-            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
             styleId: '1',
-            circleStyle: 'arrow',
+            circleStyle: CircleStyle.cross,
             radius: 3,
-            transparency: 0.5,
             pointText: 'text1',
             opacity: 1,
             symbolPointId: 'id1',
-            searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationGroupType.autoCountTakeoff,
             ordinal: 4,
@@ -1908,25 +1879,18 @@ describe('CanvasManager', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         canvasManager.drawSearchResults(resultsToDraw);
 
-        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
-
         resultsToDraw.matches.forEach((result) => {
-          const options = {
+          const options: Partial<FabricAutoCountTakeoffAnnotation> = {
             baseFill: 'red',
             baseStroke: 'blue',
             strokeWidth: 1,
             baseVertexStroke: 'green',
-            highlighterColor: 'yellow',
-            highlighterWidth: 2,
-            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
             styleId: '1',
-            circleStyle: 'arrow',
+            circleStyle: CircleStyle.cross,
             radius: 3,
-            transparency: 0.5,
             pointText: 'text1',
             opacity: 1,
             symbolPointId: 'id1',
-            searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationGroupType.autoCountTakeoff,
             ordinal: 4,
@@ -1953,25 +1917,18 @@ describe('CanvasManager', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         canvasManager.drawSearchResults(resultsToDraw);
 
-        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
-
         resultsToDraw.matches.forEach(() => {
-          const options = {
+          const options: Partial<FabricAutoCountTakeoffAnnotation> = {
             baseFill: 'red',
             baseStroke: 'blue',
             strokeWidth: 1,
             baseVertexStroke: 'green',
-            highlighterColor: 'yellow',
-            highlighterWidth: 2,
-            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
             styleId: '1',
-            circleStyle: 'arrow',
+            circleStyle: CircleStyle.cross,
             radius: 3,
-            transparency: 0.5,
             pointText: 'text1',
             opacity: 1,
             symbolPointId: 'id1',
-            searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationGroupType.autoCountTakeoff,
             ordinal: 4,
@@ -1998,26 +1955,19 @@ describe('CanvasManager', () => {
 
         canvasManager.drawSearchResults(resultsToDraw);
 
-        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
-
         resultsToDraw.matches.forEach((result) => {
-          const options = {
+          const options: Partial<FabricAutoCountTakeoffAnnotation> = {
             baseFill: 'red',
             baseStroke: 'blue',
-            strokeWidth: 1,
             baseVertexStroke: 'green',
-            highlighterColor: 'yellow',
-            highlighterWidth: 2,
-            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+            strokeWidth: 1,
             styleId: '1',
             takeoffId: 'takeoffId',
-            circleStyle: 'arrow',
+            circleStyle: CircleStyle.cross,
             radius: 3,
-            transparency: 0.5,
             pointText: 'text1',
             opacity: 1,
             symbolPointId: 'id1',
-            searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
             groupType: AnnotationGroupType.autoCountTakeoff,
             ordinal: 4,
