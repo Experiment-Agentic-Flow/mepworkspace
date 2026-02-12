@@ -47,7 +47,7 @@ class MockTranslocoService implements Partial<TranslocoService> {
 @Injectable()
 class MockRouter implements Partial<Router> {
   navigate = jest.fn();
-  getCurrentNavigation = jest.fn().mockReturnValue(null);
+  currentNavigation = signal(null);
 }
 
 @Injectable()
@@ -750,9 +750,9 @@ describe('CostAllocationGridComponent', () => {
           },
         },
       };
-
+      
       component.mepGrid = mockMepGrid;
-      mockRouter.getCurrentNavigation.mockClear();
+      mockRouter.currentNavigation.set(null);
     });
 
     it('should apply filter when filterByCostCategory is present in navigation state', (done) => {
@@ -763,8 +763,8 @@ describe('CostAllocationGridComponent', () => {
           },
         },
       };
-      mockRouter.getCurrentNavigation.mockReturnValue(mockNavigation);
-
+      mockRouter.currentNavigation.set(mockNavigation);
+      
       (component as any).applyNavigationFilter();
 
       setTimeout(() => {
@@ -775,7 +775,7 @@ describe('CostAllocationGridComponent', () => {
     });
 
     it('should apply filter when filterByCostCategory is in history.state', (done) => {
-      mockRouter.getCurrentNavigation.mockReturnValue(null);
+      mockRouter.currentNavigation.set(null);
 
       // Mock history.state
       const originalHistoryState = history.state;
@@ -800,7 +800,7 @@ describe('CostAllocationGridComponent', () => {
     });
 
     it('should clear filter when filterByCostCategory is not present', () => {
-      mockRouter.getCurrentNavigation.mockReturnValue(null);
+      mockRouter.currentNavigation.set(null);
 
       const originalHistoryState = history.state;
       Object.defineProperty(history, 'state', {
@@ -822,7 +822,7 @@ describe('CostAllocationGridComponent', () => {
 
     it('should not throw error when mepGrid is undefined', () => {
       component.mepGrid = undefined as any;
-      mockRouter.getCurrentNavigation.mockReturnValue({
+      mockRouter.currentNavigation.set({
         extras: { state: { filterByCostCategory: 'Quotes' } },
       });
 
@@ -830,7 +830,7 @@ describe('CostAllocationGridComponent', () => {
     });
 
     it('should handle empty navigation state gracefully', () => {
-      mockRouter.getCurrentNavigation.mockReturnValue({ extras: {} });
+      mockRouter.currentNavigation.set({ extras: {} });
 
       expect(() => (component as any).applyNavigationFilter()).not.toThrow();
       expect(mockMepGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
