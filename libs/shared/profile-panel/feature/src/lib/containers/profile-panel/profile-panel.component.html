@@ -6,6 +6,7 @@
       <mep-profile-display [profile]="profile()" (manageTidClick)="handleManageTidClick()"> </mep-profile-display>
 
       <div class="separator"></div>
+
       <div class="legal-section">
         <button class="profile-menu-item-button legal-toggle" data-test="legal-toggle" (click)="toggleLegal()">
           <i class="modus-icons" aria-hidden="true">{{ isLegalExpanded() ? 'expand_less' : 'expand_more' }}</i>
