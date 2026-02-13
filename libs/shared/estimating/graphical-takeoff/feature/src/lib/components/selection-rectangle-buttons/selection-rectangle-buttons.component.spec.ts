@@ -29,7 +29,7 @@ describe('SelectionRectangleButtonsComponent', () => {
   const mockProps = {
     selectionRectangle: mockSelectionRectangle,
     aiScheduleSuccess: false,
-    noResultsFound: false,
+    noResultsFoundCounter: 0,
     aiScheduleTitle: 'Test AI Schedule',
     drawingPngPath: 'path/to/drawing.png',
     rectangleId: 'test-id'
@@ -67,7 +67,7 @@ describe('SelectionRectangleButtonsComponent', () => {
     component = fixture.componentInstance;
     fixture.componentRef.setInput('selectionRectangle', props.selectionRectangle);
     fixture.componentRef.setInput('aiScheduleSuccess', props.aiScheduleSuccess);
-    fixture.componentRef.setInput('noResultsFound', props.noResultsFound);
+    fixture.componentRef.setInput('noResultsFoundCounter', props.noResultsFoundCounter);
     fixture.componentRef.setInput('aiScheduleTitle', props.aiScheduleTitle);
     fixture.componentRef.setInput('drawingPngPath', props.drawingPngPath);
     fixture.componentRef.setInput('rectangleId', props.rectangleId);
@@ -125,18 +125,19 @@ describe('SelectionRectangleButtonsComponent', () => {
       }));
     });
 
-    describe('noResultsFound', () => {
-      it('should set isDesignationCreated to false and reset the selection rectangle color if is loading is true and no results found is true', fakeAsync(() => {
+    describe('noResultsFoundCounter', () => {
+      it('should set isDesignationCreated to false and reset the selection rectangle color if is loading is true and counter is greater than 0', fakeAsync(() => {
         selectionRectangleService.updateSelectionRectangleStyle = jest.fn();
         
         initComponent({
           ...mockProps,
           aiScheduleSuccess: false,
+          noResultsFoundCounter: 0,
         }); 
         component.resetSelectionRectangleColor = jest.fn();
         component.isLoading = true;
         component.isDesignationCreated = true;
-        fixture.componentRef.setInput('noResultsFound', true);
+        fixture.componentRef.setInput('noResultsFoundCounter', 1);
 
         fixture.detectChanges();
         flush();
@@ -144,6 +145,36 @@ describe('SelectionRectangleButtonsComponent', () => {
         expect(component.isDesignationCreated).toBe(false);
         expect(component.isLoading).toBe(false);
         expect(component.resetSelectionRectangleColor).toHaveBeenCalled();
+      }));
+
+      it('should trigger effect again when counter increments from 1 to 2', fakeAsync(() => {
+        selectionRectangleService.updateSelectionRectangleStyle = jest.fn();
+        
+        initComponent({
+          ...mockProps,
+          aiScheduleSuccess: false,
+          noResultsFoundCounter: 1,
+        }); 
+        component.resetSelectionRectangleColor = jest.fn();
+        component.isLoading = true;
+        component.isDesignationCreated = true;
+        
+        // First call with counter = 1
+        fixture.detectChanges();
+        flush();
+        expect(component.resetSelectionRectangleColor).toHaveBeenCalledTimes(1);
+        
+        // Reset state and increment counter
+        component.isLoading = true;
+        component.isDesignationCreated = true;
+        fixture.componentRef.setInput('noResultsFoundCounter', 2);
+        
+        fixture.detectChanges();
+        flush();
+
+        expect(component.isDesignationCreated).toBe(false);
+        expect(component.isLoading).toBe(false);
+        expect(component.resetSelectionRectangleColor).toHaveBeenCalledTimes(2);
       }));
     });
   });
