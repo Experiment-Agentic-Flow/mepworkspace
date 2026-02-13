@@ -8,7 +8,6 @@ import {
   Breakdown,
   BreakdownPayloadModel,
   BreakdownsPayload,
-  CloseoutQuote,
   ContractPayloadModel,
   EquipmentPayloadModel,
   FinalPricingPayloadModel,
@@ -67,10 +66,9 @@ export class CloseoutFacade {
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
   isBusy$ = this.store.select(closeoutQuery.getStatus);
 
+  costAllocations = this.store.selectSignal(closeoutQuery.getCostAllocation);
 
-  constructor(
-    private store: Store<CloseoutPartialState>
-  ) {}
+  constructor(private store: Store<CloseoutPartialState>) {}
 
   private showLaborLanding: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowLaborLanding = this.showLaborLanding.asObservable();
@@ -104,7 +102,7 @@ export class CloseoutFacade {
   //BEGIN LABOR
   loadLabor() {
     this.store.dispatch(new CloseoutActions.LoadLabor());
-  } 
+  }
 
   loadTotalLabor() {
     this.store.dispatch(new CloseoutActions.LoadTotalLabor());
@@ -118,7 +116,6 @@ export class CloseoutFacade {
     this.store.dispatch(new CloseoutActions.CreateLaborPayloadModel(laborPayloadModel));
   }
   //END LABOR
-
 
   //BEGIN EQUIPMENT
   loadEquipment(estimateId: string) {
@@ -347,5 +344,9 @@ export class CloseoutFacade {
     estimateId: string
   ) {
     this.store.dispatch(CloseoutActions.updateSubPayloadState({ contractPayload, subContractorGroup, estimateId }));
+  }
+
+  loadCostAllocation(estimateId: string) {
+    this.store.dispatch(CloseoutActions.loadCostAllocation({ estimateId }));
   }
 }

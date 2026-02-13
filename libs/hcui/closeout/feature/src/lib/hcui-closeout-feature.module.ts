@@ -75,6 +75,7 @@ import { LaborResolverService } from './services/labor-resolver.service';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { FinalquotesComponent } from './components/finalquotes/finalquotes.component';
 import { HeaderButtonsComponent } from './components/header-buttons/header-buttons.component';
+import { CostAllocationResolverService } from './services/cost-allocation-resolver.service';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -262,6 +263,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         },
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
+          CostAllocationResolverService,
         },
       },
 

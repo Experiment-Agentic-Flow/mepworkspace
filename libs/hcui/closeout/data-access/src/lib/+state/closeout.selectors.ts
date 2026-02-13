@@ -200,6 +200,11 @@ const getLineItemTotalLaborAndPrice = createSelector(
 );
 //end line item data
 
+const getCostAllocations = createSelector(
+  getCloseoutState,
+  (state: CloseoutState) => state.costAllocations
+);
+
 const getStatus = createSelector(getCloseoutState, (state) => state.isBusy);
 
 export const closeoutQuery = {
@@ -233,5 +238,6 @@ export const closeoutQuery = {
   getCloseoutState,
   getStatus,
   getLineItemBreakdowns,
-  getLineItemTotalLaborAndPrice
+  getLineItemTotalLaborAndPrice,
+  getCostAllocation: getCostAllocations
 };
