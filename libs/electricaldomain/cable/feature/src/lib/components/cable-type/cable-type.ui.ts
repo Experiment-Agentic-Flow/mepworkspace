@@ -114,8 +114,7 @@ export class CableTypeUi {
 
     if (userSelectedOption && currentStateOption && event.value !== currentStateCableTypeId) {
       this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_TYPE_SELECTED, {
-        ProjectId: this.cableFacade.projectIdSignal(),
-        CableId: this.cableFacade.cableIdSignal(),
+        ComponentId: this.cableFacade.cableIdSignal(),
         NewTypeId: userSelectedOption.value,
         OldTypeId: currentStateOption.value,
         NewTypeDescription: userSelectedOption.description + ' ' + this.addAndFormatCodesText(userSelectedOption.codes ?? []),

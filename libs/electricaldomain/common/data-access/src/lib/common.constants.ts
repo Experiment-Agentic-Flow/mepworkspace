@@ -65,6 +65,7 @@ export const EVENT_ED_DESIGN_ALLOWANCE_WAS_CHANGED = 'ED_DesignAllowanceWasChang
 export const EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_TYPE_CHANGED = 'ED_CableLengthDesignAllowanceTypeChanged';
 export const EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_OVERRIDE_TOGGLED = 'ED_CableLengthDesignAllowanceOverrideToggled';
 export const EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED = 'ED_NeutralConductorSizeSelected';
+export const EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_METHOD_SELECTED = 'ED_NeutralConductorSizeMethodSelected';
 export const EVENT_ED_SEPARATE_CPC_TOGGLED = 'ED_SeparateCPCToggled';
 export const EVENT_ED_SEPARATE_CPC_MODE_TOGGLED = 'ED_SeparateCPCModeToggled';
 export const EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED = 'ED_CableSizeAndRatingToggled';

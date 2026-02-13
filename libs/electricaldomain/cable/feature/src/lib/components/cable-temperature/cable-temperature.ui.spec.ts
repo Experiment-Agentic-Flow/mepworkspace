@@ -79,7 +79,7 @@ describe('CableTemperatureUi', () => {
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
       providers: [
-        {provide: CableFacade, useValue: cableFacade},
+        { provide: CableFacade, useValue: cableFacade},
         { provide: AptrinsicService, useValue: aptrinsicService },
         provideZoneChangeDetection()
       ]
@@ -105,9 +105,8 @@ describe('CableTemperatureUi', () => {
       component.onUpdateShouldOverrideCa(true);
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CA, { 
-        ProjectId: 'test-project-id', 
-        CableId: 'test-cable-id',
-        ShouldOverrideCa: true });
+        ComponentId: 'test-cable-id',
+        IsAmbientTemperatureManual: true });
       expect(cableFacade.updateShouldOverrideCa).toHaveBeenCalledWith(true);
     });
 
@@ -115,9 +114,8 @@ describe('CableTemperatureUi', () => {
       component.onUpdateShouldOverrideCa(false);
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CA, { 
-        ProjectId: 'test-project-id', 
-        CableId: 'test-cable-id',
-        ShouldOverrideCa: false });
+        ComponentId: 'test-cable-id',
+        IsAmbientTemperatureManual: false });
       expect(cableFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(true, temperatureInputName, caInputName);
       expect(cableFacade.updateShouldOverrideCa).toHaveBeenCalledWith(false);
     });

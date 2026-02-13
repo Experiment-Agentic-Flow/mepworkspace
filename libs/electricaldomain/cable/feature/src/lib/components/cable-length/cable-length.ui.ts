@@ -150,8 +150,7 @@ export class CableLengthUi implements OnInit {
 
     this.calculateLengths(cableLength);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_OVERRIDE_TOGGLED, 
-      { ProjectId: this.cableFacade.projectIdSignal(), 
-        CableId: this.cableFacade.cableIdSignal(), 
+      { ComponentId: this.cableFacade.cableIdSignal(), 
         ShouldOverride: overrideVal 
       });
   }
@@ -160,8 +159,7 @@ export class CableLengthUi implements OnInit {
     this.cableFacade.updateOverrideDesignAllowanceType(allowanceType);
     this.calculateLengths(cableLength);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_TYPE_CHANGED,
-      { ProjectId: this.cableFacade.projectIdSignal(), 
-        CableId: this.cableFacade.cableIdSignal(), 
+      { ComponentId: this.cableFacade.cableIdSignal(), 
         AllowanceType: AllowanceType[allowanceType] 
       });
   }

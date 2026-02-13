@@ -39,8 +39,7 @@ export class CableSeparateCpcComponent {
     cpc.isUsed = checked;
     this.cableFacade.updateSeparateCpc(cpc);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_SEPARATE_CPC_TOGGLED, { 
-      ProjectId: this.cableFacade.projectIdSignal(), 
-      CableId: this.cableFacade.cableIdSignal(),
+      ComponentId: this.cableFacade.cableIdSignal(),
       IsChecked: checked });
   }
 
@@ -48,8 +47,7 @@ export class CableSeparateCpcComponent {
     cpc.isAuto = !isAuto;
     this.cableFacade.updateSeparateCpc(cpc);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_SEPARATE_CPC_MODE_TOGGLED, { 
-      ProjectId: this.cableFacade.projectIdSignal(), 
-      CableId: this.cableFacade.cableIdSignal(),
+      ComponentId: this.cableFacade.cableIdSignal(),
       IsAuto: isAuto });
   }
 

@@ -146,7 +146,7 @@ describe('CableSizeRatingUi', () => {
     
     component.onUpdateAuto(true);
 
-    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED, { ProjectId: 'test-project-id', CableId: 'test-cable-id', IsAuto: true });
+    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED, { ComponentId: 'test-cable-id', IsSizingManual: true });
     expect(updateSizeIsAutoSpy).toHaveBeenCalledWith(false);
   });
 });

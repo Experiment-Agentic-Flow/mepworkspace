@@ -158,8 +158,7 @@ export class CableTemperatureUi implements OnInit {
       this.cableFacade.updateDetailsValidationErrors(true, CableTemperatureUi.validationGroup, this.caInputName);
     }
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_SET_SHOULD_OVERRIDE_CA, { 
-      ProjectId: this.cableFacade.projectIdSignal(), 
-      CableId: this.cableFacade.cableIdSignal(),
-      ShouldOverrideCa: shouldOverrideCa });
+      ComponentId: this.cableFacade.cableIdSignal(),
+      IsAmbientTemperatureManual: shouldOverrideCa });
   }
 }

@@ -235,7 +235,7 @@ describe('CableLengthUi', () => {
       
       // Verify calculateLengths is always called
       expect(spyCalculateLengths).toHaveBeenCalledWith(cableLength);
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_OVERRIDE_TOGGLED, { ProjectId: 'test-project-id', CableId: 'test-cable-id', ShouldOverride: overrideVal });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_OVERRIDE_TOGGLED, { ComponentId: 'test-cable-id', ShouldOverride: overrideVal });
       
     });
   });
@@ -258,7 +258,7 @@ describe('CableLengthUi', () => {
       
       // Verify calculateLengths is called to recalculate based on new type
       expect(spyCalculateLengths).toHaveBeenCalledWith(cableLength);
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_TYPE_CHANGED, { ProjectId: 'test-project-id', CableId: 'test-cable-id', AllowanceType: AllowanceType[allowanceType] });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_TYPE_CHANGED, { ComponentId: 'test-cable-id', AllowanceType: AllowanceType[allowanceType] });
     });
   });
 });

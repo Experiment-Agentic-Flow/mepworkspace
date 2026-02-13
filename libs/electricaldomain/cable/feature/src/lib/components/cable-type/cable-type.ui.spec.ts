@@ -190,8 +190,7 @@ describe('CableTypeUi', () => {
 
       // Assert
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_TYPE_SELECTED, {
-        ProjectId: 'proj1',
-        CableId: 'cable1',
+        ComponentId: 'cable1',
         NewTypeId: 456,
         OldTypeId: 123,
         NewTypeDescription: 'Type B' + ' ' + '(DT3) (DT5)',
