@@ -2,7 +2,7 @@ import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/mode
 import { FormulasCalculatorVariable } from './formulas-calculator-variable';
 
 describe('FormulasCalculatorVariable', () => {
-  it('id and toolTip getters are stable', () => {
+  it('id and toolTip computed signals are stable', () => {
     const v = new Variable('v1', 'A', 'EA');
     v.note = 'hello';
     const calcVar = new FormulasCalculatorVariable(v);
@@ -10,19 +10,19 @@ describe('FormulasCalculatorVariable', () => {
     expect(calcVar.toolTip()).toBe('hello');
   });
 
-  it('id getter returns empty string when id is undefined', () => {
+  it('id computed signal returns empty string when id is undefined', () => {
     const v = new Variable('', 'A', 'EA');
     const calcVar = new FormulasCalculatorVariable(v);
     expect(calcVar.id()).toBe('');
   });
 
-  it('toolTip getter returns empty string when note is undefined', () => {
+  it('toolTip computed signal returns empty string when note is undefined', () => {
     const v = new Variable('v1', 'A', 'EA');
     const calcVar = new FormulasCalculatorVariable(v);
     expect(calcVar.toolTip()).toBe('');
   });
 
-  it('hasChoices returns true when variable has choices', () => {
+  it('hasChoices computed signal returns true when variable has choices', () => {
     const v = new Variable('v1', 'A', 'EA');
     const choice1 = new VariableChoice();
     choice1.code = 1;
@@ -37,7 +37,7 @@ describe('FormulasCalculatorVariable', () => {
     expect(calcVar.hasChoices()).toBe(true);
   });
 
-  it('hasChoices returns false when variable has no choices', () => {
+  it('hasChoices computed signal returns false when variable has no choices', () => {
     const v = new Variable('v1', 'A', 'EA');
     const calcVar = new FormulasCalculatorVariable(v);
     expect(calcVar.hasChoices()).toBe(false);

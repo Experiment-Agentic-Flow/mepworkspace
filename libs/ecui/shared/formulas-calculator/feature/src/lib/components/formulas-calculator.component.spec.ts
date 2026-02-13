@@ -140,7 +140,7 @@ describe('FormulasCalculatorComponent', () => {
     });
   });
 
-  describe('isLoading getter', () => {
+  describe('isLoading computed signal', () => {
     it('should return true when status is Loading', () => {
       component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Loading);
       expect(component.isLoading()).toBe(true);
@@ -157,7 +157,7 @@ describe('FormulasCalculatorComponent', () => {
     });
   });
 
-  describe('resultPlaceholder getter', () => {
+  describe('resultPlaceholder computed signal', () => {
     it('should return calculating text when status is Calculating', () => {
       component.formulaCalculatorState.setStatus(FormulasCalculatorStatus.Calculating);
       expect(component.resultPlaceholder()).toBe('takeoffCalculator.calculating');
