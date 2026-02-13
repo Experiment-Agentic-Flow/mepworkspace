@@ -140,18 +140,20 @@ describe('Assemblies Reducer', () => {
       ];
       initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };
       initialState.showAISchedulesPreviewPanel = true;
-      
+      initialState.aiSchedulesInProgress = [{ drawingId: 'drawing-456', listCategories: [] }];
 
       const action = SchedulesActions.getAiDesignationsNoResultsFound({
         aiSchedule: <any>{ id: '2', name: '', drawingId: 'drawing-456' },
       });
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedulesPending.length).toBe(2);
-      expect(result.aiSchedulesPending[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
-      expect(result.aiSchedulesPending[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.aiSchedulesInProgress).toEqual([]);
       expect(result.currentSchedule).toBeNull();
       expect(result.showAISchedulesPreviewPanel).toBe(false);
+      expect(result.aiSchedulesPending.length).toBe(3);
+      expect(result.aiSchedulesPending[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedulesPending[1]).toEqual({ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' });
+      expect(result.aiSchedulesPending[2]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
     });
   });
 
@@ -164,17 +166,20 @@ describe('Assemblies Reducer', () => {
       ];
       initialState.currentSchedule = <any>{ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' };
       initialState.showAISchedulesPreviewPanel = true;
+      initialState.aiSchedulesInProgress = [{ drawingId: 'drawing-456', listCategories: [] }];
 
       const action = SchedulesActions.getAiDesignationsFailed({
         aiSchedule: <any>{ id: '2', name: '', drawingId: 'drawing-456' },
       });
       const result: SchedulesState = reducer(initialState, action);
 
-      expect(result.aiSchedulesPending.length).toBe(2);
-      expect(result.aiSchedulesPending[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
-      expect(result.aiSchedulesPending[1]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
+      expect(result.aiSchedulesInProgress).toEqual([]);
       expect(result.currentSchedule).toBeNull();
       expect(result.showAISchedulesPreviewPanel).toBe(false);
+      expect(result.aiSchedulesPending.length).toBe(3);
+      expect(result.aiSchedulesPending[0]).toEqual({ id: '1', name: 'Schedule 1', drawingId: 'drawing-123' });
+      expect(result.aiSchedulesPending[1]).toEqual({ id: '2', name: 'Schedule 2', drawingId: 'drawing-456' });
+      expect(result.aiSchedulesPending[2]).toEqual({ id: '3', name: 'Schedule 3', drawingId: 'drawing-789' });
     });
   });
 
