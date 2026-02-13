@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -26,7 +25,7 @@ import { TypicalSelectionBaseComponent } from '../typical-selection-base/typical
   styleUrls: ['./typical-context-menu.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TypicalSelectionBaseComponent],
+  imports: [TypicalSelectionBaseComponent],
 })
 export class TypicalContextMenuComponent implements OnInit, AfterViewInit {
   private cdr = inject(ChangeDetectorRef);

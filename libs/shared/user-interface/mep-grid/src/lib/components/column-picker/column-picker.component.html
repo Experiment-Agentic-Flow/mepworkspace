@@ -19,17 +19,18 @@
         data-test="itemText"
         >{{ item.text }}</label
       >
-      <dx-tooltip
-        *ngIf="item.disabled"
-        target="[data-item-id='{{ item.key }}']"
-        position="bottom"
-        showEvent="mouseenter"
-        hideEvent="mouseleave"
-      >
-        <div *dxTemplate="let data of 'content'">
-          <p>{{ t('itemRequired') }}</p>
-        </div>
-      </dx-tooltip>
+      @if (item.disabled) {
+        <dx-tooltip
+          target="[data-item-id='{{ item.key }}']"
+          position="bottom"
+          showEvent="mouseenter"
+          hideEvent="mouseleave"
+        >
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('itemRequired') }}</p>
+          </div>
+        </dx-tooltip>
+      }
     </div>
   </dx-tree-view>
 </div>

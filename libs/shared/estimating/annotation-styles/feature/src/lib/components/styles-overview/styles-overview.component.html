@@ -7,13 +7,13 @@
   <div class="styles-container">
     <div class="style-tabs">
       <div class="nav nav-tabs">
-        <ng-container *ngFor="let tab of tabs">
+        @for (tab of tabs; track tab) {
           <div class="nav-item">
             <div class="nav-link" [class.active]="tab.id === activeTab || tabs.length === 1" (click)="onTabChange(tab)">
               {{ tab.label }}
             </div>
           </div>
-        </ng-container>
+        }
       </div>
       <div class="style-content">
         <div [ngClass]="activeTab === StyleLevel.Company ? 'company-style-container' : 'job-style-container'">
@@ -28,37 +28,39 @@
   </div>
 
   <div *transloco="let t; read: 'stylesFeature'">
-    <dx-popup
-      *ngIf="(activePopupType$ | async) === PopupType.CreateStyleDialog"
-      [width]="450"
-      [height]="'auto'"
-      [showTitle]="true"
-      title="{{ styleTitle }}"
-      [dragEnabled]="false"
-      [hideOnOutsideClick]="false"
-      [showCloseButton]="true"
-      (onHiding)="onCreateStyleCanceled()"
-      [visible]="(activePopupType$ | async) === PopupType.CreateStyleDialog"
-      [mepSpinner]="isStyleSaving$ | async"
-      mepSpinnerSize="large"
-      [wrapperAttr]="{ class: 'style-dialog' }"
-    >
-      <mep-new-style [style]="style" [styleLevel]="activeTab" [isDuplicateStyle]="isDuplicateStyle"></mep-new-style>
-    </dx-popup>
+    @if ((activePopupType$ | async) === PopupType.CreateStyleDialog) {
+      <dx-popup
+        [width]="450"
+        [height]="'auto'"
+        [showTitle]="true"
+        title="{{ styleTitle }}"
+        [dragEnabled]="false"
+        [hideOnOutsideClick]="false"
+        [showCloseButton]="true"
+        (onHiding)="onCreateStyleCanceled()"
+        [visible]="(activePopupType$ | async) === PopupType.CreateStyleDialog"
+        [mepSpinner]="isStyleSaving$ | async"
+        mepSpinnerSize="large"
+        [wrapperAttr]="{ class: 'style-dialog' }"
+      >
+        <mep-new-style [style]="style" [styleLevel]="activeTab" [isDuplicateStyle]="isDuplicateStyle"></mep-new-style>
+      </dx-popup>
+    }
 
-    <dx-popup
-      *ngIf="(activePopupType$ | async) === PopupType.AddStyleDialog"
-      [width]="450"
-      [height]="'auto'"
-      [showTitle]="true"
-      title="{{ t('style.addCompanyStyles') }}"
-      [dragEnabled]="false"
-      [hideOnOutsideClick]="false"
-      [showCloseButton]="true"
-      (onHiding)="onAddCompanyStylesCanceled()"
-      [visible]="(activePopupType$ | async) === PopupType.AddStyleDialog"
-    >
-      <mep-add-company-styles></mep-add-company-styles>
-    </dx-popup>
+    @if ((activePopupType$ | async) === PopupType.AddStyleDialog) {
+      <dx-popup
+        [width]="450"
+        [height]="'auto'"
+        [showTitle]="true"
+        title="{{ t('style.addCompanyStyles') }}"
+        [dragEnabled]="false"
+        [hideOnOutsideClick]="false"
+        [showCloseButton]="true"
+        (onHiding)="onAddCompanyStylesCanceled()"
+        [visible]="(activePopupType$ | async) === PopupType.AddStyleDialog"
+      >
+        <mep-add-company-styles></mep-add-company-styles>
+      </dx-popup>
+    }
   </div>
 </div>

@@ -18,22 +18,23 @@ import { StateService } from '../../../application-services/state.service';
       </a>
 
       <div>
-        <dx-tooltip
-          *ngIf="cell.data.bomName"
-          [target]="bomNameElement"
-          position="bottom"
-          animation="{show: {delay:300}}"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-        >
-          <div class="multiline">{{ cell.data.bomName }}</div>
-        </dx-tooltip>
+        @if (cell.data.bomName) {
+          <dx-tooltip
+            [target]="bomNameElement"
+            position="bottom"
+            animation="{show: {delay:300}}"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
+            <div class="multiline">{{ cell.data.bomName }}</div>
+          </dx-tooltip>
+        }
       </div>
     </div>
   `,
   styles: [
     `
-       .text-wrap {
+      .text-wrap {
         white-space: nowrap !important;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -47,10 +48,13 @@ import { StateService } from '../../../application-services/state.service';
       }
     `,
   ],
-  standalone: false
+  standalone: false,
 })
 export class BomCellTemplateComponent {
-  constructor(private stateService: StateService, private router: Router) {}
+  constructor(
+    private stateService: StateService,
+    private router: Router
+  ) {}
 
   public getProjectInfo(orderSummary: OrderSummaryResponse) {
     let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();

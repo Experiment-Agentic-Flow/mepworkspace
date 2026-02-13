@@ -12,12 +12,16 @@
           [sourceListToCompare]="layerTemplates$"
           trim="blur"
         />
-        <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
-          {{ t('nameRequired') }}
-        </label>
-        <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.duplicateName">
-          {{ t('duplicateName') }}
-        </label>
+        @if (this.submitted && this.formControls.name.errors?.required) {
+          <label class="theme-input-error-message">
+            {{ t('nameRequired') }}
+          </label>
+        }
+        @if (this.submitted && this.formControls.name.errors?.duplicateName) {
+          <label class="theme-input-error-message">
+            {{ t('duplicateName') }}
+          </label>
+        }
       </div>
 
       <div class="industry-input-container">
@@ -32,12 +36,11 @@
           valueExpr="key"
         >
         </dx-tag-box>
-        <label
-          class="theme-input-error-message"
-          *ngIf="this.submitted && this.formControls.industries.errors?.required"
-        >
-          {{ t('industryRequired') }}
-        </label>
+        @if (this.submitted && this.formControls.industries.errors?.required) {
+          <label class="theme-input-error-message">
+            {{ t('industryRequired') }}
+          </label>
+        }
       </div>
 
       <div class="description-input-container">
@@ -64,46 +67,47 @@
           <div class="remove-layer-table-column"></div>
         </div>
         <div #layersTableBody class="add-layers-table-body">
-          <div class="add-layers-table-row" *ngFor="let layer of layers.controls; let i = index" [formGroupName]="i">
-            <div class="layer-name-table-column">
-              <input
-                type="text"
-                class="theme-input"
-                [placeholder]="t('layer') + ' ' + (i + 1)"
-                formControlName="layerName"
-                trim="blur"
-              />
-              <label
-                class="theme-input-error-message"
-                *ngIf="this.submitted && layers.errors?.hasDuplicateLayerNames?.duplicateIndexes.includes(i)"
+          @for (layer of layers.controls; track layer; let i = $index) {
+            <div class="add-layers-table-row" [formGroupName]="i">
+              <div class="layer-name-table-column">
+                <input
+                  type="text"
+                  class="theme-input"
+                  [placeholder]="t('layer') + ' ' + (i + 1)"
+                  formControlName="layerName"
+                  trim="blur"
+                />
+                @if (this.submitted && layers.errors?.hasDuplicateLayerNames?.duplicateIndexes.includes(i)) {
+                  <label class="theme-input-error-message">
+                    {{ t('duplicateLayerName') }}
+                  </label>
+                }
+              </div>
+              <div class="layer-style-table-column">
+                <dx-select-box
+                  [dataSource]="companyStyles$ | async"
+                  formControlName="layerStyle"
+                  placeholder="{{ t('selectStyle') }}"
+                  displayExpr="name"
+                  valueExpr="id"
+                  [dropDownOptions]="{ maxHeight: 200 }"
+                  [elementAttr]="{ class: 'layer-style-selector' }"
+                >
+                </dx-select-box>
+              </div>
+              <div
+                class="remove-layer-table-column"
+                [ngClass]="{ 'remove-layer-table-column-scrollbar': isDisplayedScrollbarToLayersTableBody }"
               >
-                {{ t('duplicateLayerName') }}
-              </label>
+                <button
+                  class="remove-layer-button ticons ticons-trash_outline"
+                  [disabled]="layers.controls.length < 2"
+                  (click)="removeLayerControl(i)"
+                  [title]="layers.controls.length < 2 ? t('unableToDeleteLayer') : t('removeLayer')"
+                ></button>
+              </div>
             </div>
-            <div class="layer-style-table-column">
-              <dx-select-box
-                [dataSource]="companyStyles$ | async"
-                formControlName="layerStyle"
-                placeholder="{{ t('selectStyle') }}"
-                displayExpr="name"
-                valueExpr="id"
-                [dropDownOptions]="{ maxHeight: 200 }"
-                [elementAttr]="{ class: 'layer-style-selector' }"
-              >
-              </dx-select-box>
-            </div>
-            <div
-              class="remove-layer-table-column"
-              [ngClass]="{ 'remove-layer-table-column-scrollbar': isDisplayedScrollbarToLayersTableBody }"
-            >
-              <button
-                class="remove-layer-button ticons ticons-trash_outline"
-                [disabled]="layers.controls.length < 2"
-                (click)="removeLayerControl(i)"
-                [title]="layers.controls.length < 2 ? t('unableToDeleteLayer') : t('removeLayer')"
-              ></button>
-            </div>
-          </div>
+          }
         </div>
       </div>
     </div>

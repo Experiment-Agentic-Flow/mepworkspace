@@ -6,7 +6,9 @@
     [type]="isPrimary ? 'default' : 'normal'"
     (onClick)="onButtonClick()"
   >
-    <img *ngIf="hasImage" class="button-image" [src]="imageSrc" alt="logo" />
+    @if (hasImage) {
+      <img class="button-image" [src]="imageSrc" alt="logo" />
+    }
     {{ name }}
   </dx-button>
 </div>
