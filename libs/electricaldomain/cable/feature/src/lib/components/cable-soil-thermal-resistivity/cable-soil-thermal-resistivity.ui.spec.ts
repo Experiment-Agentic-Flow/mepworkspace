@@ -141,19 +141,17 @@ describe('CableSoilThermalResistivityUi', () => {
       component.onUpdateShouldOverrideCs(true);
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CS, { 
-        ProjectId: 'test-project-id', 
-        CableId: 'test-cable-id',
-        ShouldOverrideCs: true });
+        ComponentId: 'test-cable-id',
+        IsSoilThermalResistivityManual: true });
       expect(cableFacade.updateShouldOverrideCs).toHaveBeenCalledWith(true);
     });
 
     it('should send Gainsight event and update details validation errors when onUpdateShouldOverrideCs is called with false parameter', () => {
       component.onUpdateShouldOverrideCs(false);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CS, { 
-        ProjectId: 'test-project-id', 
-        CableId: 'test-cable-id',
-        ShouldOverrideCs: false });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CS, {
+        ComponentId: 'test-cable-id',
+        IsSoilThermalResistivityManual: false });
       expect(cableFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(true, validationGroup, csInputName);
       expect(cableFacade.updateShouldOverrideCs).toHaveBeenCalledWith(false);
     });

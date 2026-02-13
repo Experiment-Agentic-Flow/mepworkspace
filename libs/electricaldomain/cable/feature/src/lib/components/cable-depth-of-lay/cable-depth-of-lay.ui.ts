@@ -143,9 +143,8 @@ export class CableDepthOfLayUi implements OnInit {
     if (!shouldOverrideCd) {
       this.cableFacade.updateDetailsValidationErrors(true, CableDepthOfLayUi.validationGroup, this.cdInputName);
     }
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_SET_SHOULD_OVERRIDE_CD, { 
-      ProjectId: this.cableFacade.projectIdSignal(), 
-      CableId: this.cableFacade.cableIdSignal(),
-      ShouldOverrideCd: shouldOverrideCd });
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_SET_SHOULD_OVERRIDE_CD, {
+      ComponentId: this.cableFacade.cableIdSignal(),
+      IsDepthOfLayManual: shouldOverrideCd });
   }
 }

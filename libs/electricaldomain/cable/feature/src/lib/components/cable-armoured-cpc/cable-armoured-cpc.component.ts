@@ -34,9 +34,8 @@ export class CableArmouredCpcComponent {
   updateArmouredCpc(armouredCpc: GenericCpcConductor, isChecked: boolean) : void {
     armouredCpc.isUsed = isChecked;
     this.cableFacade.updateArmouredCpc(armouredCpc);
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_ARMOURED_CPC_TOGGLED, { 
-      ProjectId: this.cableFacade.projectIdSignal(),
-      CableId: this.cableFacade.cableIdSignal(),
-      IsChecked: isChecked });
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_ARMOURED_CPC_TOGGLED, {
+      ComponentId: this.cableFacade.cableIdSignal(),
+      IsArmouredSelected : isChecked });
   }
 }

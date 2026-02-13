@@ -143,9 +143,8 @@ export class CableSoilThermalResistivityUi implements OnInit {
         this.csInputName);
     }
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_SET_SHOULD_OVERRIDE_CS, { 
-      ProjectId: this.cableFacade.projectIdSignal(), 
-      CableId: this.cableFacade.cableIdSignal(),
-      ShouldOverrideCs: shouldOverrideCs });
+      ComponentId: this.cableFacade.cableIdSignal(),
+      IsSoilThermalResistivityManual: shouldOverrideCs });
   }
 
   onUpdateStr(event: MatSelectChange) : void {

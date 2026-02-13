@@ -152,19 +152,17 @@ describe('CableDepthOfLayUi', () => {
       component.onUpdateShouldOverrideCd(true);
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CD, { 
-        ProjectId: 'test-project-id', 
-        CableId: 'test-cable-id',
-        ShouldOverrideCd: true });
+        ComponentId: 'test-cable-id',
+        IsDepthOfLayManual: true });
       expect(cableFacade.updateShouldOverrideCd).toHaveBeenCalledWith(true);
     });
 
     it('should send Gainsight event and update details validation errors when onUpdateShouldOverrideCd is called with false parameter', () => {
       component.onUpdateShouldOverrideCd(false);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CD, { 
-        ProjectId: 'test-project-id', 
-        CableId: 'test-cable-id',
-        ShouldOverrideCd: false });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CD, {
+        ComponentId: 'test-cable-id',
+        IsDepthOfLayManual: false });
       expect(cableFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(true, validationGroup, cdInputName);
       expect(cableFacade.updateShouldOverrideCd).toHaveBeenCalledWith(false);
     });

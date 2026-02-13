@@ -85,8 +85,6 @@ this.actions$.pipe(
             const aptrinsicParams = {
               AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
               Activity: "Apply command has been called for cable",
-              Level: "Item",
-              ProjectId: action.projectId,
               ComponentId: action.cableId,
               Type: "Cable"
             };

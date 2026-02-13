@@ -81,9 +81,8 @@ describe('CableEarthFaultDisconnectionLimitUiComponent', () => {
     
       component.updateMaxDisconnectionTimeMode();
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED, { 
-        ProjectId: 'test-project-id', 
-        CableId: 'test-cable-id',
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED, {
+        ComponentId: 'test-cable-id',
         MaxDisconnectionTimeMode: 'Auto' });
       expect(cableFacade.updateEarthFaultDisconnectionLimit).toHaveBeenCalledWith(component.earthFaultDisconnectionTime!.maxDisconnectionTimeMode);
     });

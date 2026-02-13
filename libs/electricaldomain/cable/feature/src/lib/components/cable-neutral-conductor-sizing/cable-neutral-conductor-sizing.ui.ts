@@ -10,7 +10,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 import { NumberWithUnitsPipe } from '../../../../../../common/pipes/numberWithUnits.pipe';
 import { SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_METHOD_SELECTED, EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Component({
     selector: 'mep-cable-neutral-conductor-sizing-ui',
@@ -37,8 +37,16 @@ export class CableNeutralConductorSizingUi {
     this.currentStateNeutralSizeSignal.set(this.cableFacade.neutralCableSizeIdSignal());
   }
 
-  onUpdateReducedNeutral(event: MatSelectChange) {
+  onUpdateReducedNeutral(event: MatSelectChange<ReducedNeutral>) {
     console.log(event);
+    if (event.value === ReducedNeutral.Auto || event.value === ReducedNeutral.Double) {
+      this.aptrinsicService.aptrinsicTrack(EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_METHOD_SELECTED, {
+        ComponentId: this.cableFacade.cableIdSignal(),
+        NewNeutralSize: '',
+        OldNeutralSize: '',
+        NeutralSizeMethod: ReducedNeutral[event.value],
+      });
+    }
     this.cableFacade.reducedNeutralMethodUpdated(event.value);
   }
 
@@ -61,11 +69,10 @@ export class CableNeutralConductorSizingUi {
 
       if (userSelectedOption && currentStateOption && event.value !== currentStateNeutralSizeId) {
         this.aptrinsicService.aptrinsicTrack(EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED, {
-          ProjectId: this.cableFacade.projectIdSignal(),
-          CableId: this.cableFacade.cableIdSignal(),
-          NewSize: userSelectedOption.displayValue,
-          OldSize: currentStateOption.displayValue,
-          Mode: 'Manual'
+          ComponentId: this.cableFacade.cableIdSignal(),
+          NewNeutralSize: userSelectedOption.displayValue,
+          OldNeutralSize: currentStateOption.displayValue,
+          NeutralSizeMethod: 'Manual',
         });
         this.cableFacade.reducedNeutralSizeUpdated(event.value);
         this.currentStateNeutralSizeSignal.set(event.value);

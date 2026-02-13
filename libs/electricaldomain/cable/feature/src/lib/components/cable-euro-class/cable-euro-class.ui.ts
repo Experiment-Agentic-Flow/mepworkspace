@@ -68,8 +68,7 @@ export class CableEuroClassUi {
 
     if (userSelectedOption && currentStateOption && event.value !== this.currentStateEuroClassSignal()) {
       this.aptrinsicService.aptrinsicTrack(EVENT_ED_EURO_CLASS_SELECTED, {
-         ProjectId: this.cableFacade.projectIdSignal(),
-         CableId: this.cableFacade.cableIdSignal(),
+         ComponentId: this.cableFacade.cableIdSignal(),
          NewEuroClassType: userSelectedOption.displayValue,
          OldEuroClassType: currentStateOption.displayValue
        });

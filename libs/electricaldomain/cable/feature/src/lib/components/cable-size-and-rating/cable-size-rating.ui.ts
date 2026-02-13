@@ -32,9 +32,8 @@ export class CableSizeRatingUi {
   onUpdateAuto(isAuto: boolean): void {
     this.cableFacade.updateSizeIsAuto(!isAuto);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED, {
-      ProjectId: this.cableFacade.projectIdSignal(), 
-      CableId: this.cableFacade.cableIdSignal(), 
-      IsAuto: isAuto
+      ComponentId: this.cableFacade.cableIdSignal(), 
+      IsSizingManual: isAuto
     });
   }
 

@@ -34,9 +34,8 @@ export class CableIntegralCpcComponent {
   updateIntegralCpc(integralCpc: GenericCpcConductor, isChecked: boolean) : void {
     integralCpc.isUsed = isChecked;
     this.cableFacade.updateIntegralCpc(integralCpc);
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_INTEGRAL_CPC_TOGGLED, { 
-      ProjectId: this.cableFacade.projectIdSignal(), 
-      CableId: this.cableFacade.cableIdSignal(),
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_INTEGRAL_CPC_TOGGLED, {
+      ComponentId: this.cableFacade.cableIdSignal(),
       IsChecked: isChecked });
   }
 }

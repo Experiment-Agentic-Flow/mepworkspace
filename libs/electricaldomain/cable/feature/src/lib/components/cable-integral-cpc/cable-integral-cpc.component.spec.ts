@@ -59,9 +59,8 @@ describe('CableIntegralCpcComponent', () => {
     
       component.updateIntegralCpc(intCpc, true);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_INTEGRAL_CPC_TOGGLED, { 
-        ProjectId: 'test-project-id', 
-        CableId: 'test-cable-id',
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_INTEGRAL_CPC_TOGGLED, {
+        ComponentId: 'test-cable-id',
         IsChecked: true });
       expect(cableFacade.updateIntegralCpc).toHaveBeenCalledWith(intCpc);
     });
