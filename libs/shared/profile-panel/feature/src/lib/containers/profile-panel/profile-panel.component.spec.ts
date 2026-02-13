@@ -66,10 +66,10 @@ describe('ProfilePanelComponent', () => {
       imports: [
         ProfilePanelComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: { 'en-US': {} },
           translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
           },
         }),
       ],
@@ -193,6 +193,58 @@ describe('ProfilePanelComponent', () => {
       expect(windowOpenSpy).toHaveBeenCalledWith('https://test.myprofile.trimble.com', '_blank');
 
       windowOpenSpy.mockRestore();
+    });
+  });
+
+  describe('Legal section', () => {
+    it('should toggle legal section when clicked', () => {
+      fixture.componentRef.setInput('isOpen', true);
+      fixture.detectChanges();
+
+      expect(component.isLegalExpanded()).toBe(false);
+
+      component.toggleLegal();
+
+      expect(component.isLegalExpanded()).toBe(true);
+
+      component.toggleLegal();
+
+      expect(component.isLegalExpanded()).toBe(false);
+    });
+
+    it('should open legal link in new window', () => {
+      const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation();
+      const testUrl = 'https://www.trimble.com/test';
+
+      component.openLegalLink(testUrl);
+
+      expect(windowOpenSpy).toHaveBeenCalledWith(testUrl, '_blank');
+
+      windowOpenSpy.mockRestore();
+    });
+  });
+
+  describe('logout', () => {
+    it('should call authenticationApi.logout when user confirms logout', () => {
+      mockDialogService.customDialog = jest.fn().mockReturnValue({
+        afterClosed$: of(true),
+      });
+
+      component.logout();
+
+      expect(mockDialogService.customDialog).toHaveBeenCalled();
+      expect(mockAuthenticateApi.logout).toHaveBeenCalled();
+    });
+
+    it('should not call authenticationApi.logout when user cancels logout', () => {
+      mockDialogService.customDialog = jest.fn().mockReturnValue({
+        afterClosed$: of(false),
+      });
+
+      component.logout();
+
+      expect(mockDialogService.customDialog).toHaveBeenCalled();
+      expect(mockAuthenticateApi.logout).not.toHaveBeenCalled();
     });
   });
 });
