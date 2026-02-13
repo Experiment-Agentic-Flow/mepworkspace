@@ -209,6 +209,7 @@
     "ignorePathways": "Ignorer les chemins",
     "orthogonalRoute": "Itinéraire orthogonale",
     "directRoute": "Itinéraire direct",
+    "directRoutes": "Itinéraires directs",
     "multipleRoutes": "Plusieurs itinéraires",
     "orthogonalRoutes": "Voies orthogonales",
     "snackbar": {

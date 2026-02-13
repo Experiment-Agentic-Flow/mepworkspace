@@ -21,7 +21,7 @@ export type AutoBranchingRoutesInfo = {
   }[][];
   endpointCoords: Point;
   pointer: Point;
-  defaultRouteType: { pathwayId: string } | 'orthogonal' | 'directRoute' | 'mix';
+  defaultRouteType: { pathwayId: string } | 'orthogonal' | 'direct' | 'mix';
 };
 
 @Injectable({

@@ -94,8 +94,8 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
         return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.multipleRoutes');
       case 'orthogonal':
         return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.orthogonalRoutes');
-      case 'directRoute':
-        return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.directRoute');
+      case 'direct':
+        return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.directRoutes');
       default:
         const pathwayDescription = this.pathways().find((p) => p.id === routeType.pathwayId).customDescription;
         return pathwayDescription;
@@ -179,7 +179,7 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
       this.autoBranchingRoutesInfo().endpointCoords,
     ]);
     this.lengthTakeoffProcessor.createGroup(pointsArr);
-    this.updateDefaultRouteType('directRoute');
+    this.updateDefaultRouteType('direct');
   }
 
   ngOnDestroy() {
