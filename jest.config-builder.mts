@@ -1,8 +1,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { fileURLToPath } from 'url';
 import { pathsToModuleNameMapper } from 'ts-jest';
-import baseConfig from './jest.config';
-const { compilerOptions } = require('./tsconfig.base.json');
+import baseConfig from './jest.config.mts';
+import tsConfigBase from './tsconfig.base.json' with { type: 'json' };
 
 export default (projectPath: string, override = {}) => {
   // determine route path relative to library. It adds "../" for each directory it needs to go back
@@ -16,7 +17,7 @@ export default (projectPath: string, override = {}) => {
   // check if provided path is valid
   // we are expecting a path inside libs/apps folders
   let folder: 'libs' | 'apps';
-  const workspaceRoot = path.resolve(__dirname);
+  const workspaceRoot = path.dirname(fileURLToPath(import.meta.url));
   if (fs.existsSync(path.join(workspaceRoot, 'libs', projectPath))) {
     folder = 'libs';
   } else if (fs.existsSync(path.join(workspaceRoot, 'apps', projectPath))) {
@@ -37,7 +38,7 @@ export default (projectPath: string, override = {}) => {
     moduleNameMapper: {
       '^@hcworkspace/shared/estimating/graphical-takeoff/wasm$': `${dirPrefix}libs/shared/estimating/graphical-takeoff/wasm/mocks/sgto`,
       '(.+)\\worker.util$': '$1worker.util.mock.ts',
-      ...pathsToModuleNameMapper(compilerOptions.paths, { prefix: `${dirPrefix}` }),
+      ...pathsToModuleNameMapper(tsConfigBase.compilerOptions.paths, { prefix: `${dirPrefix}` }),
     } as Record<string, string>,
     coverageDirectory: `${outputDir}/coverage`,
     reporters: [
@@ -63,12 +64,6 @@ export default (projectPath: string, override = {}) => {
         },
       ],
     ],
-    globals: {
-      'ts-jest': {
-        tsconfig: `${folder}/${projectPath}/tsconfig.spec.json`,
-        isolatedModules: true,
-      },
-    },
     ...override,
   };
 
