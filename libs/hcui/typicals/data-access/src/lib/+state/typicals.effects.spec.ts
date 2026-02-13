@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
-import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TakeoffOrchestratorCommands } from '@hcworkspace/takeoff/orchestrator/api';
+import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
@@ -57,7 +56,7 @@ describe('TypicalsEffects', () => {
 
   describe('createTypical$', () => {
     it('should call createTypical() method and dispatch typicalCreateSuccess action when service result is Ok', () => {
-      actions$ = of(TypicalsActions.createTypical);
+      actions$ = of(TypicalsActions.createTypical({ typicalData: { estimateId: '123', name: 'Sample Name' } }));
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'createTypical').mockReturnValue(of(true));
@@ -73,7 +72,7 @@ describe('TypicalsEffects', () => {
     });
 
     it('should call createTypical() method and dispatch typicalError action when service result is not Ok on create', () => {
-      actions$ = of(TypicalsActions.createTypical);
+      actions$ = of(TypicalsActions.createTypical({ typicalData: { estimateId: '123', name: 'Sample Name' } }));
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'createTypical').mockReturnValue(of(false));
@@ -106,7 +105,7 @@ describe('TypicalsEffects', () => {
 
   [
     { name: 'createTypicalSuccess', action: TypicalsActions.createTypicalSuccess },
-    { name: 'editTypicalSuccess', action: TypicalsActions.editTypicalSuccess },
+    { name: 'editTypicalSuccess', action: TakeoffOrchestratorEvents.editTypicalSuccess },
     { name: 'addItemsToTypicalSuccess', action: TypicalsActions.addItemsToTypicalSuccess },
   ].forEach((testCase) => {
     it(`should show success toast message on ${testCase.name} action`, () => {
@@ -125,7 +124,9 @@ describe('TypicalsEffects', () => {
 
   [true, false].forEach((testCase) => {
     it(`should call checkIsExistingTypical() method and dispatch isExistingTypical action when service result is ${testCase}`, () => {
-      actions$ = of(TypicalsActions.checkIsExistingTypical);
+      actions$ = of(
+        TypicalsActions.checkIsExistingTypical({ typicalData: { estimateId: '123', name: 'Sample Name' } })
+      );
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'checkIsExistingTypical').mockReturnValue(of(testCase));
@@ -186,37 +187,6 @@ describe('TypicalsEffects', () => {
           },
         })
       );
-    });
-  });
-
-  describe('deleteTypicalLinkedAnnotationSuccess$', () => {
-    it('should dispatch editTypicalSuccess when receiving deleteAnnotationGroupsByItemIdsFromTypicalSuccess', () => {
-      const typicalHeaderId = 'typicalHeaderId';
-      actions$ = hot('-a-', {
-        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['1', '2', '3'], typicalHeaderId),
-      });
-
-      const expected = cold('-b-', {
-        b: TypicalsActions.editTypicalSuccess({ typicalHeaderId: typicalHeaderId }),
-      });
-
-      effects = TestBed.inject(TypicalsEffects);
-      expect(effects.deleteTypicalLinkedAnnotationSuccess$).toBeObservable(expected);
-    });
-  });
-
-  describe('deleteTypicalLinkedAnnotationError$', () => {
-    it('should dispatch typicalError when receiving deleteAnnotationGroupsByItemIdsFromTypicalError', () => {
-      actions$ = hot('-a-', {
-        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError(),
-      });
-
-      const expected = cold('-b-', {
-        b: TypicalsActions.typicalError(),
-      });
-
-      effects = TestBed.inject(TypicalsEffects);
-      expect(effects.deleteTypicalLinkedAnnotationError$).toBeObservable(expected);
     });
   });
 
