@@ -24,8 +24,14 @@ describe('FormulasCalculatorVariable', () => {
 
   it('hasChoices returns true when variable has choices', () => {
     const v = new Variable('v1', 'A', 'EA');
-    const choice1 = new VariableChoice(1, 'Choice 1', 0);
-    const choice2 = new VariableChoice(2, 'Choice 2', 1);
+    const choice1 = new VariableChoice();
+    choice1.code = 1;
+    choice1.name = 'Choice 1';
+    choice1.order = 0;
+    const choice2 = new VariableChoice();
+    choice2.code = 2;
+    choice2.name = 'Choice 2';
+    choice2.order = 1;
     v.choices = [choice1, choice2];
     const calcVar = new FormulasCalculatorVariable(v);
     expect(calcVar.hasChoices()).toBe(true);
@@ -39,8 +45,14 @@ describe('FormulasCalculatorVariable', () => {
 
   it('constructor initializes choicesSearchProvider when variable has choices', () => {
     const v = new Variable('v1', 'A', 'EA');
-    const choice1 = new VariableChoice(1, 'Choice 1', 0);
-    const choice2 = new VariableChoice(2, 'Choice 2', 1);
+    const choice1 = new VariableChoice();
+    choice1.code = 1;
+    choice1.name = 'Choice 1';
+    choice1.order = 0;
+    const choice2 = new VariableChoice();
+    choice2.code = 2;
+    choice2.name = 'Choice 2';
+    choice2.order = 1;
     v.choices = [choice1, choice2];
     const calcVar = new FormulasCalculatorVariable(v);
     expect(calcVar.choicesSearchProvider).toBeDefined();
