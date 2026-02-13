@@ -95,7 +95,7 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
       case 'orthogonal':
         return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.orthogonalRoutes');
       case 'directRoute':
-        return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.directRoutes');
+        return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.directRoute');
       default:
         const pathwayDescription = this.pathways().find((p) => p.id === routeType.pathwayId).customDescription;
         return pathwayDescription;
