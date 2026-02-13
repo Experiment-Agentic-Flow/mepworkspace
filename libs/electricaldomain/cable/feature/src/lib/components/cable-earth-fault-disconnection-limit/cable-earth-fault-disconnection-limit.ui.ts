@@ -1,11 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { Store } from '@ngrx/store';
 import { CableFacade } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.facade';
 import { CableEntity } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.models';
 import { EarthFaultDisconnectionLimitComponent } from 'libs/electricaldomain/common/components/earth-fault-disconnection-limit/src/lib/earth-fault-disconnection-limit/earth-fault-disconnection-limit.component';
-import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { setDisconnectionTime, setMaxDisconnectionTimeMode } from '../../../../../../cable/data-access/src/lib/+state/cable.actions';
+import { EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { setDisconnectionTime } from '../../../../../../cable/data-access/src/lib/+state/cable.actions';
 
 @Component({
     selector: 'mep-cable-earth-fault-disconnection-limit-ui',
@@ -21,24 +24,28 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
   earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
 
-  isInputEnabledSignal: Signal<boolean>; 
+  isInputEnabledSignal: Signal<boolean>;
 
-  constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
+  private readonly store: Store<CableEntity> = inject(Store);
+
+  constructor() {
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
     this.initialize();
   }
 
   initialize(): void {
     //console.log('initialize in mep-cable-earth-fault-disconnection-limit-ui');
 
-    this.cableFacade.fetchedCable$.pipe().subscribe(cable => {
+    this.cableFacade.fetchedCable$.pipe(takeUntilDestroyed()).subscribe(cable => {
       //console.log('%cIn fetchedCable$.pipe() in mep-cable-earth-fault-disconnection-limit-ui', 'background: black; color: LightGreen');
       if (cable !== null && cable !== undefined) {
         this.earthFaultDisconnectionTime = cable.earthFaultDisconnectionTime;
       }
     });
 
-    this.cableFacade.fetchedEarthFaultDisconnectionTimeOptions$.pipe().subscribe(earthFaultDisconnectionTimeOpts => {
+    this.cableFacade.fetchedEarthFaultDisconnectionTimeOptions$.pipe(takeUntilDestroyed()).subscribe(earthFaultDisconnectionTimeOpts => {
       //console.log('%cIn fetchedEarthFaultDisconnectionTimeOptions$.pipe() in mep-cable-earth-fault-disconnection-limit-ui', 'background: black; color: LightGreen');
       if (earthFaultDisconnectionTimeOpts !== null && earthFaultDisconnectionTimeOpts !== undefined) {
         this.earthFaultDisconnectionTimeOptions = earthFaultDisconnectionTimeOpts;
@@ -50,7 +57,13 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
     console.log("Entered the \"updateMaxDisconnectionTimeMode\" function");
 
     //console.log("Called the \"setMaxDisconnectionTimeMode\" action");
-    this.store!.dispatch(setMaxDisconnectionTimeMode({ maxDisconnectionTimeMode: this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode }));
+    const modeValue = this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode;
+    const modeName = MaxDisconnectionTimeMode[modeValue];
+    this.cableFacade.updateEarthFaultDisconnectionLimit(this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode);
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED, { 
+      ProjectId: this.cableFacade.projectIdSignal(), 
+      CableId: this.cableFacade.cableIdSignal(),
+      MaxDisconnectionTimeMode: modeName });
   }
 
   updateDisconnectionTime(): void {
