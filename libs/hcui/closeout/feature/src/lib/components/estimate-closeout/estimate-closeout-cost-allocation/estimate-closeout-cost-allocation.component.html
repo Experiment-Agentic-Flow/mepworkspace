@@ -7,6 +7,7 @@
   >
     <as-split-area id="costAllocationGridSplitArea" [order]="1">
       <mep-cost-allocation-grid
+        [costAllocations]="costAllocations()"
         (itemCountChanged)="gridItemCount.set($event)"
         (selectionChanged)="selectedItems.set($event)"
       ></mep-cost-allocation-grid>

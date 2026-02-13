@@ -4,7 +4,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  CostCategory,
+  CostGroupType,
   AllocationStatus,
   CostCategoryFilterOption,
   AllocationStatusFilterOption
@@ -43,12 +43,12 @@ export class CostAllocationGridColumnDefinition {
     const scope = 'closeoutFeature';
 
     this.costCategoryFilterOptions = [
-      { value: CostCategory.All, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.all`) },
-      { value: CostCategory.IndirectLabor, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.indirectLabor`) },
-      { value: CostCategory.Overhead, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.overhead`) },
-      { value: CostCategory.Prelims, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.prelims`) },
-      { value: CostCategory.Quotes, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.quotes`) },
-      { value: CostCategory.SubContractor, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.subContractors`) }
+      { value: CostGroupType.All, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.all`) },
+      { value: CostGroupType.IndirectLabor, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.indirectLabor`) },
+      { value: CostGroupType.Overhead, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.overhead`) },
+      { value: CostGroupType.Prelims, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.prelims`) },
+      { value: CostGroupType.Quotes, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.quotes`) },
+      { value: CostGroupType.SubContractor, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.subContractors`) }
     ];
 
     this.allocationStatusFilterOptions = [
@@ -92,7 +92,7 @@ export class CostAllocationGridColumnDefinition {
 
   private getCostCategoryColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'costCategory',
+      dataField: 'costGroupName',
       caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.costCategory'),
       dataType: 'string',
       allowSorting: true,
@@ -136,12 +136,12 @@ export class CostAllocationGridColumnDefinition {
           dataType: 'string',
           allowSorting: true,
           allowFiltering: true,
-          width: 140,
-          filterValues: [
-            AllocationStatus.Allocated,
-            AllocationStatus.PartlyAllocated,
-            AllocationStatus.NotAllocated
-          ]
+          lookup: {
+            dataSource: this.allocationStatusFilterOptions,
+            valueExpr: 'value',
+            displayExpr: 'text'
+          },
+          width: 140          
         });
         return { ...columnOptions, cellTemplate: 'allocationStatusChipTemplate' };
       });
