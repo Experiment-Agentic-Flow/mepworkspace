@@ -1,63 +1,79 @@
 <div class="item w-100">
   <div class="product-item" [class.compact-view]="isCompactView">
     <div class="d-flex product-item-body">
-      <div class="card-text-wrapper"
-
-           (click)="openProductPopup(item)">
+      <div class="card-text-wrapper" (click)="openProductPopup(item)">
         <div class="card-manufacturer">
-          {{ (item.manufacturerName?.length > 30) ? (item.manufacturerName | slice:0:30) + '...' : (item.manufacturerName) }}
+          {{
+            item.manufacturerName?.length > 30 ? (item.manufacturerName | slice: 0 : 30) + '...' : item.manufacturerName
+          }}
         </div>
-        <div class="card-title" *ngIf="item.description">{{ item.description }}</div>
-        <div class="card-catalog-code" *ngIf="!isCompactView">
-          <span class="badge badge-text-tertiary badge-gray-light" *ngIf="item.manufacturerCatalogCode">
-            <i class="icon-folder-cube-outline"></i>
-            <span class="card-catalog-code-text">
-              {{ (item.manufacturerCatalogCode?.length > 30) ? (item.manufacturerCatalogCode | slice:0:30) + '...' : (item.manufacturerCatalogCode) }}
-            </span>
-          </span>
-
-        </div>
+        @if (item.description) {
+          <div class="card-title">{{ item.description }}</div>
+        }
+        @if (!isCompactView) {
+          <div class="card-catalog-code">
+            @if (item.manufacturerCatalogCode) {
+              <span class="badge badge-text-tertiary badge-gray-light">
+                <i class="icon-folder-cube-outline"></i>
+                <span class="card-catalog-code-text">
+                  {{
+                    item.manufacturerCatalogCode?.length > 30
+                      ? (item.manufacturerCatalogCode | slice: 0 : 30) + '...'
+                      : item.manufacturerCatalogCode
+                  }}
+                </span>
+              </span>
+            }
+          </div>
+        }
       </div>
       <div class="card-image-wrapper" [class.compact-view]="isCompactView">
         <div class="card-image-inner-wrapper">
-            <mep-skeleton-image-loader width="40px" height="40px" *ngIf="!isProductImageLoaded"></mep-skeleton-image-loader>
+          @if (!isProductImageLoaded) {
+            <mep-skeleton-image-loader width="40px" height="40px"></mep-skeleton-image-loader>
+          }
 
-            <img [src]="item.thumbnail || '/assets/images/placeholder-image.svg'"
-                 [alt]="item.thumbnail ? 'Product Image' : 'Placeholder Image'"
-                 class="card-image"
-                 [ngClass]="{ 'hide-product-img': !isProductImageLoaded, 'cover-image': !item.thumbnail }"
-                 (load)="isProductImageLoaded = true"
-                 (click)="openProductPopup(item)"/>
+          <img
+            [src]="item.thumbnail || '/assets/images/placeholder-image.svg'"
+            [alt]="item.thumbnail ? 'Product Image' : 'Placeholder Image'"
+            class="card-image"
+            [ngClass]="{ 'hide-product-img': !isProductImageLoaded, 'cover-image': !item.thumbnail }"
+            (load)="isProductImageLoaded = true"
+            (click)="openProductPopup(item)"
+          />
         </div>
       </div>
     </div>
 
     <div class="d-flex product-item-body quick-list-btn-wrapper">
-      <dx-button
-        [id]="'cardViewQuickList-'+item.id"
-        stylingMode="outlined"
-        class="mobile-btn-outlined quick-list-btn"
-        type="default"
-        *ngIf="!isInQuickList(item)"
-        (pointerdown)="addToQuickList(item)"
-        (touchend)="addToQuickList(item)"
-      >
-        <img src="/assets/icons/icon-plus-white.svg" class="chevron-icon" alt="Add to Quick List Icon"/>
-      </dx-button>
-      <ng-container *ngIf="isInQuickList(item)">
-        <mep-counter-button [config]="getCounterConfig(item)"
-                            (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
+      @if (!isInQuickList(item)) {
         <dx-button
-          [id]="'cardViewBinBtn-'+item.id"
+          [id]="'cardViewQuickList-' + item.id"
+          stylingMode="outlined"
+          class="mobile-btn-outlined quick-list-btn"
+          type="default"
+          (pointerdown)="addToQuickList(item)"
+          (touchend)="addToQuickList(item)"
+        >
+          <img src="/assets/icons/icon-plus-white.svg" class="chevron-icon" alt="Add to Quick List Icon" />
+        </dx-button>
+      }
+      @if (isInQuickList(item)) {
+        <mep-counter-button
+          [config]="getCounterConfig(item)"
+          (counterChange)="handleCounterChange($event, item)"
+        ></mep-counter-button>
+        <dx-button
+          [id]="'cardViewBinBtn-' + item.id"
           stylingMode="outlined"
           class="mobile-btn-outlined quick-list-btn"
           type="default"
           (pointerdown)="removeFromQuickList(item)"
           (touchend)="removeFromQuickList(item)"
         >
-          <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon" alt="Remove from Quick List Icon"/>
+          <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon" alt="Remove from Quick List Icon" />
         </dx-button>
-      </ng-container>
+      }
     </div>
   </div>
 </div>

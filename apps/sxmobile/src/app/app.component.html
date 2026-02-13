@@ -1,6 +1,8 @@
-<div class="h-100" [ngClass]="{'tablet-view': tabletView}" id="mainContentWrapper">
+<div class="h-100" [ngClass]="{ 'tablet-view': tabletView }" id="mainContentWrapper">
   <mep-layout [navSettingsIconsVisible]="true"></mep-layout>
-  <mep-navigation-bar *ngIf="navigationBar"></mep-navigation-bar>
+  @if (navigationBar) {
+    <mep-navigation-bar></mep-navigation-bar>
+  }
   <mep-custom-toast #toast></mep-custom-toast>
 </div>
 

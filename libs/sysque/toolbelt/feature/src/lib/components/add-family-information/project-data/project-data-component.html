@@ -2,19 +2,23 @@
   <div class="content-wrapper">
     <div class="content-wrapper-table">
       <div class="content-wraper-inner">
-        <table id="table-row"  class="fixed_header">
+        <table id="table-row" class="fixed_header">
           <thead>
             <tr>
-              <th class="hover-text" style="width: 90px ; padding-left: 15px;" *ngIf="isPushCheckBoxVisible">
+              @if (isPushCheckBoxVisible) {
+              <th class="hover-text" style="width: 90px; padding-left: 15px">
                 <span> Push <span class="tooltip-text top">Parameter will push through run</span></span>
               </th>
+              }
               <th style="width: 230px">Parameter</th>
               <th style="width: 50%">Value</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let projectParameter  of projectParameterList  let i = index"   [ngClass]="getClassForRow(i,projectParameter)">
-              <td class="icon-only" *ngIf="isPushCheckBoxVisible">
+            @for (projectParameter of projectParameterList let i = index; track projectParameter ) {
+            <tr [ngClass]="getClassForRow(i,projectParameter)">
+              @if (isPushCheckBoxVisible) {
+              <td class="icon-only">
                 <modus-checkbox
                   class="modus-checkbox-r"
                   style="padding-top: 3px"
@@ -23,6 +27,7 @@
                   [disabled]="!isPushValueEnabled(projectParameter)"
                 ></modus-checkbox>
               </td>
+              }
               <td>
                 <dx-select-box
                   id="target-param-{{ i }}"
@@ -39,8 +44,8 @@
                   </div>
                 </dx-select-box>
 
+                @if (projectParameter.name) {
                 <dx-tooltip
-                  *ngIf="projectParameter.name"
                   target="#target-param-{{ i }}"
                   position="top"
                   showEvent="mouseenter"
@@ -56,6 +61,7 @@
                     <span>Type : <span>{{projectParameter.type}}</span> </span><br />
                   </div>
                 </dx-tooltip>
+                }
               </td>
               <td>
                 <div class="form-group">
@@ -100,23 +106,24 @@
                 </div>
               </td>
             </tr>
+            }
           </tbody>
         </table>
       </div>
       <div class="add-button-container">
         <sysque-text-button [button]="addRowButtonValues"></sysque-text-button>
         <div class="add-project-button-container">
-          <dx-button (onClick)="addNewProjectParameter()">
-            Add project Parameter
-          </dx-button>
+          <dx-button (onClick)="addNewProjectParameter()"> Add project Parameter </dx-button>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="window-alert" *ngIf="warningMessage">
+  @if (warningMessage) {
+  <div class="window-alert">
     <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
   </div>
+  }
 
   <div class="bottom-container">
     <dx-button id="apply-button" class="apply-button" text="Apply" (onClick)="saveData()"></dx-button>

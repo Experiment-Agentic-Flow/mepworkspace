@@ -39,9 +39,11 @@
           mepClearButton
         />
         <div>
-          <label class="theme-input-error-message" *ngIf="showWarningForInvalidCompany">
-            {{ t('companyRequired') }}
-          </label>
+          @if (showWarningForInvalidCompany) {
+            <label class="theme-input-error-message">
+              {{ t('companyRequired') }}
+            </label>
+          }
         </div>
       </div>
       <div class="form-group">
@@ -75,9 +77,11 @@
           mepClearButton
         />
         <div>
-          <label class="theme-input-error-message" *ngIf="showWarningForInvalidEmail">
-            {{ t('emailIsInvalid') }}
-          </label>
+          @if (showWarningForInvalidEmail) {
+            <label class="theme-input-error-message">
+              {{ t('emailIsInvalid') }}
+            </label>
+          }
         </div>
       </div>
 

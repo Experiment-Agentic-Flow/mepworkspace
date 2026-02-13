@@ -8,11 +8,15 @@ import { Component } from '@angular/core';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    <span *ngIf="cell.column.dataField==='parentRequestManufacturer'">{{ cell.data.reqManufacturer }}</span>
-    <span *ngIf="cell.column.dataField==='parentResponseManufacturer'">{{ cell.data.resManufacturer }}</span>
+      @if (cell.column.dataField === 'parentRequestManufacturer') {
+        <span>{{ cell.data.reqManufacturer }}</span>
+      }
+      @if (cell.column.dataField === 'parentResponseManufacturer') {
+        <span>{{ cell.data.resManufacturer }}</span>
+      }
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class ResponseManufacturerCellTemplateComponent {
   constructor() {}
