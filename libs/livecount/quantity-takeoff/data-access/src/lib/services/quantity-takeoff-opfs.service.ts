@@ -613,95 +613,148 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
     const connectFileIds = hasModels ? jobModelsList.map((model) => model.connectFileId) : [];
 
-    // STEP 1: Load existing metadata to check if we can skip processing
     return from(this.opfsService.loadProcessingMetadata(this.estimateId)).pipe(
-      switchMap((existingMetadata) => {
-        // STEP 2: Fetch fresh data from server (always required to detect changes)
-        return forkJoin({
-          psetDefinitions: hasModels
-            ? this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
-                catchError((error) => {
-                  return of([]);
-                })
-              )
-            : of([]),
-          changeSetDetails: hasModels
-            ? this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(
-                catchError((error) => {
-                  return of([]);
-                })
-              )
-            : of([]),
-          manualTakeoffData: this.quantityTakeoffService.getManualTakeoffEntries(this.estimateId).pipe(
-            catchError((error) => {
-              return of([]);
-            })
-          ),
-        }).pipe(
-          switchMap((freshData) => {
-            // STEP 3: Calculate checksums for change detection (async operation)
-            return from(this.calculateDataChecksums(freshData, jobModelsList, connectFileIds)).pipe(
-              switchMap((currentChecksums) => {
-                // STEP 4: Compare checksums to determine if processing is needed
-                const needsReprocessing = this.shouldReprocess(existingMetadata, currentChecksums);
-
+      switchMap((existingMetadata) =>
+        this.fetchFreshData(hasModels, connectFileIds).pipe(
+          switchMap((freshData) =>
+            this.checkIfReprocessingNeeded(existingMetadata, freshData, jobModelsList, connectFileIds).pipe(
+              switchMap(({ needsReprocessing, currentChecksums }) => {
                 if (!needsReprocessing) {
-                  // FAST PATH: Data unchanged - skip processing
-                  return of(true);
+                  return of(true); // Fast path: skip processing
                 }
 
-                // STEP 5: Clean up old processed data before saving new data
-                return from(this.opfsService.cleanupEstimateDirectory(this.estimateId)).pipe(
-                  switchMap((cleanupSuccess) => {
-                    if (!cleanupSuccess) {
-                      return of(false);
-                    }
+                return this.cleanupAndProcess(freshData, connectFileIds, jobModelsList, isMetricJob, currentChecksums);
+              })
+            )
+          )
+        )
+      ),
+      catchError(() => of(false))
+    );
+  }
 
-                    // STEP 6: Save data to OPFS and process
-                    return this.saveDataToOPFS(freshData).pipe(
-                      switchMap((dataSaved) => {
-                        if (!dataSaved) {
-                          return of(false);
-                        }
+  /**
+   * Fetch fresh data from server APIs
+   * Applies error fallbacks to ensure graceful degradation
+   */
+  private fetchFreshData(
+    hasModels: boolean,
+    connectFileIds: string[]
+  ): Observable<{
+    psetDefinitions: ConnectFilePsetDefinition[];
+    changeSetDetails: ChangeSetDetails[];
+    manualTakeoffData: ConnectFileItem[];
+  }> {
+    return forkJoin({
+      psetDefinitions: hasModels
+        ? this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(catchError(() => of([])))
+        : of([]),
+      changeSetDetails: hasModels
+        ? this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(catchError(() => of([])))
+        : of([]),
+      manualTakeoffData: this.quantityTakeoffService
+        .getManualTakeoffEntries(this.estimateId)
+        .pipe(catchError(() => of([]))),
+    });
+  }
 
-                        // Process with worker
-                        return this.processDataWithWorker(connectFileIds, jobModelsList, isMetricJob).pipe(
-                          switchMap((processingSucceeded) => {
-                            if (processingSucceeded) {
-                              // STEP 7: Save new metadata after successful processing
-                              const newMetadata: ProcessingMetadata = {
-                                lastProcessedTimestamp: Date.now(),
-                                changeSetChecksum: currentChecksums.changeSetChecksum,
-                                manualTakeoffChecksum: currentChecksums.manualTakeoffChecksum,
-                                modelChecksums: currentChecksums.modelChecksums,
-                              };
+  /**
+   * Check if reprocessing is needed by comparing checksums
+   */
+  private checkIfReprocessingNeeded(
+    existingMetadata: ProcessingMetadata | null,
+    freshData: {
+      psetDefinitions: ConnectFilePsetDefinition[];
+      changeSetDetails: ChangeSetDetails[];
+      manualTakeoffData: ConnectFileItem[];
+    },
+    jobModelsList: Model3D[],
+    connectFileIds: string[]
+  ): Observable<{
+    needsReprocessing: boolean;
+    currentChecksums: {
+      changeSetChecksum: string;
+      manualTakeoffChecksum: string;
+      modelChecksums: Record<string, string>;
+    };
+  }> {
+    return from(this.calculateDataChecksums(freshData, jobModelsList, connectFileIds)).pipe(
+      map((currentChecksums) => ({
+        needsReprocessing: this.shouldReprocess(existingMetadata, currentChecksums),
+        currentChecksums,
+      }))
+    );
+  }
 
-                              return from(this.opfsService.saveProcessingMetadata(this.estimateId, newMetadata)).pipe(
-                                map((metadataSaved) => {
-                                  if (!metadataSaved) {
-                                    console.warn(
-                                      `⚠️ Failed to save processing metadata for estimate ${this.estimateId}. ` +
-                                        `Processing succeeded but cache optimization will not work on next run.`
-                                    );
-                                  }
-                                  return processingSucceeded;
-                                })
-                              );
-                            }
-                            return of(processingSucceeded);
-                          })
-                        );
-                      })
-                    );
-                  })
-                );
+  /**
+   * Cleanup, save data, process with worker, and save metadata
+   */
+  private cleanupAndProcess(
+    freshData: {
+      psetDefinitions: ConnectFilePsetDefinition[];
+      changeSetDetails: ChangeSetDetails[];
+      manualTakeoffData: ConnectFileItem[];
+    },
+    connectFileIds: string[],
+    jobModelsList: Model3D[],
+    isMetricJob: boolean,
+    currentChecksums: {
+      changeSetChecksum: string;
+      manualTakeoffChecksum: string;
+      modelChecksums: Record<string, string>;
+    }
+  ): Observable<boolean> {
+    return from(this.opfsService.cleanupEstimateDirectory(this.estimateId)).pipe(
+      switchMap((cleanupSuccess) => {
+        if (!cleanupSuccess) {
+          return of(false);
+        }
+
+        return this.saveDataToOPFS(freshData).pipe(
+          switchMap((dataSaved) => {
+            if (!dataSaved) {
+              return of(false);
+            }
+
+            return this.processDataWithWorker(connectFileIds, jobModelsList, isMetricJob).pipe(
+              switchMap((processingSucceeded) => {
+                if (!processingSucceeded) {
+                  return of(false);
+                }
+
+                return this.saveProcessingMetadata(currentChecksums);
               })
             );
           })
         );
-      }),
-      catchError((error) => {
-        return of(false);
+      })
+    );
+  }
+
+  /**
+   * Save processing metadata after successful processing
+   */
+  private saveProcessingMetadata(currentChecksums: {
+    changeSetChecksum: string;
+    manualTakeoffChecksum: string;
+    modelChecksums: Record<string, string>;
+  }): Observable<boolean> {
+    const newMetadata: ProcessingMetadata = {
+      lastProcessedTimestamp: Date.now(),
+      changeSetChecksum: currentChecksums.changeSetChecksum,
+      manualTakeoffChecksum: currentChecksums.manualTakeoffChecksum,
+      modelChecksums: currentChecksums.modelChecksums,
+    };
+
+    return from(this.opfsService.saveProcessingMetadata(this.estimateId, newMetadata)).pipe(
+      map((metadataSaved) => {
+        if (!metadataSaved) {
+          console.warn(
+            `⚠️ Failed to save processing metadata for estimate ${this.estimateId}. ` +
+              `Processing succeeded but cache optimization will not work on next run.`
+          );
+        }
+        return true; // Still return success since processing succeeded
       })
     );
   }
@@ -751,6 +804,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Determine if reprocessing is needed based on metadata comparison
+   * Returns true if any data has changed or metadata doesn't exist
    */
   private shouldReprocess(
     existingMetadata: ProcessingMetadata | null,
@@ -760,28 +814,17 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       modelChecksums: Record<string, string>;
     }
   ): boolean {
-    // No metadata = first time processing
+    // First-time processing: no metadata exists
     if (!existingMetadata) {
       return true;
     }
 
-    // Changeset modified
-    if (existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum) {
-      return true;
-    }
-
-    // Manual entries modified
-    if (existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum) {
-      return true;
-    }
-
-    // Model configurations changed
-    if (!areChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)) {
-      return true;
-    }
-
-    // All checksums match - no reprocessing needed!
-    return false;
+    // Compare all checksums at once - return true if ANY differ
+    return (
+      existingMetadata.changeSetChecksum !== currentChecksums.changeSetChecksum ||
+      existingMetadata.manualTakeoffChecksum !== currentChecksums.manualTakeoffChecksum ||
+      !areChecksumsEqual(existingMetadata.modelChecksums, currentChecksums.modelChecksums)
+    );
   }
 
   /**
