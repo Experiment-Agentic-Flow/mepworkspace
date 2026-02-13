@@ -35,8 +35,6 @@ export const addItemsToTypical = createAction(
   props<{ typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[] } }>()
 );
 
-export const editTypicalSuccess = createAction('[Typicals] Edit Typical Success', props<{ typicalHeaderId: string }>());
-
 export const addItemsToTypicalSuccess = createAction(
   '[Typicals] Add Items To Typical Success',
   props<{ typicalHeaderId: string }>()
@@ -61,7 +59,6 @@ const typicalsActions = union({
   checkIsExistingTypical,
   isExistingTypical,
   editTypical,
-  editTypicalSuccess,
   getTypicalDefinition,
   getTypicalDefinitionSuccess,
   addItemsToTypical,
