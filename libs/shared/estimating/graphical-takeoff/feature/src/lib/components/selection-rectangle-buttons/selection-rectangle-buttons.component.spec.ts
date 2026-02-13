@@ -153,18 +153,20 @@ describe('SelectionRectangleButtonsComponent', () => {
         initComponent({
           ...mockProps,
           aiScheduleSuccess: false,
-          noResultsFoundCounter: 1,
+          noResultsFoundCounter: 0,
         }); 
         component.resetSelectionRectangleColor = jest.fn();
         component.isLoading = true;
         component.isDesignationCreated = true;
         
-        // First call with counter = 1
+        // First increment: 0 -> 1
+        fixture.componentRef.setInput('noResultsFoundCounter', 1);
         fixture.detectChanges();
         flush();
         expect(component.resetSelectionRectangleColor).toHaveBeenCalledTimes(1);
+        expect(component.isLoading).toBe(false);
         
-        // Reset state and increment counter
+        // Reset state and increment counter again: 1 -> 2
         component.isLoading = true;
         component.isDesignationCreated = true;
         fixture.componentRef.setInput('noResultsFoundCounter', 2);

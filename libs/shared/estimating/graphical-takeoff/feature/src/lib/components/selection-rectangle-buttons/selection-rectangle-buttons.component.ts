@@ -68,7 +68,7 @@ export class SelectionRectangleButtonsComponent {
         this.resetSelectionRectangleColor();
         this.isDesignationCreated = false;
       }
-    }, { allowSignalWrites: true });
+    });
   }
 
   async onOkButtonClicked(event: MouseEvent) {
