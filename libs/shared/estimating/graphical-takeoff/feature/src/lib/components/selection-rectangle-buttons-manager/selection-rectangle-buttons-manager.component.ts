@@ -3,7 +3,6 @@ import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphi
 import { SelectionRectangle, SelectionRectangleStatus } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SelectionRectangleButtonItem } from '../../models/selection-rectangle-button-item';
 import { Actions, ofType } from '@ngrx/effects';
 import { getAiDesignationsSuccess } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { filter } from 'rxjs';
@@ -16,7 +15,14 @@ import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
   standalone: false,
 })
 export class SelectionRectangleButtonsManagerComponent {
-  buttonsItems = signal<SelectionRectangleButtonItem[]>([]);
+  buttonsItems = signal<Array<{
+    selectionRectangle: SelectionRectangle;
+    aiScheduleSuccess: boolean;
+    noResultsFound: boolean;
+    aiScheduleTitle: string;
+    drawingPngPath: string;
+    id: string;
+  }>>([]);
   selectedDrawing = input<Drawing>();
   getAiSchedulesSuccess = input<boolean>(false);
   noResultsFound = input<boolean>(false);
@@ -43,7 +49,14 @@ export class SelectionRectangleButtonsManagerComponent {
         this.currentDrawingId = selectedDrawing.id;
         const rectanglesOnDrawing = this.selectionRectangleService.getSelectionRectanglesForDrawing(selectedDrawing.id);
 
-        const newButtonsItems: SelectionRectangleButtonItem[] = [];
+        const newButtonsItems: Array<{
+          selectionRectangle: SelectionRectangle;
+          aiScheduleSuccess: boolean;
+          noResultsFound: boolean;
+          aiScheduleTitle: string;
+          drawingPngPath: string;
+          id: string;
+        }> = [];
         rectanglesOnDrawing.forEach((r) => {
           newButtonsItems.push({
             selectionRectangle: r,
@@ -79,7 +92,14 @@ export class SelectionRectangleButtonsManagerComponent {
       const selectionRectangles = this.selectionRectangleService.getSelectionRectanglesForDrawing(this.selectedDrawing()?.id);
       
       //recreate buttons for current drawing using status from selection rectangles
-      const newButtonsItems: SelectionRectangleButtonItem[] = [];
+      const newButtonsItems: Array<{
+        selectionRectangle: SelectionRectangle;
+        aiScheduleSuccess: boolean;
+        noResultsFound: boolean;
+        aiScheduleTitle: string;
+        drawingPngPath: string;
+        id: string;
+      }> = [];
       selectionRectangles.forEach((r) => {
         newButtonsItems.push({
           selectionRectangle: r,
@@ -149,7 +169,14 @@ export class SelectionRectangleButtonsManagerComponent {
     this.selectionRectangleInProgress = null;
   }
 
-  updateItem(itemToUpdate: SelectionRectangleButtonItem) {
+  updateItem(itemToUpdate: {
+    selectionRectangle: SelectionRectangle;
+    aiScheduleSuccess: boolean;
+    noResultsFound: boolean;
+    aiScheduleTitle: string;
+    drawingPngPath: string;
+    id: string;
+  }) {
      this.buttonsItems.update((items) => {
         return [
           ...items.filter((i) => i.selectionRectangle.id !== itemToUpdate.selectionRectangle?.id),
