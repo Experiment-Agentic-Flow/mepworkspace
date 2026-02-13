@@ -357,7 +357,7 @@ describe('Annotations Reducer', () => {
   });
 
   describe('deleteAnnotationGroupByIdError', () => {
-    it('should set isAnnotationGroupError to false and isAnnotationGroupDeleted to false', () => {
+    it('should set isAnnotationGroupError to true and isAnnotationGroupDeleted to false', () => {
       const state = <any>{ ...initialState, isAnnotationGroupError: false, isAnnotationGroupDeleted: true };
       const action = annotationsActions.deleteAnnotationGroupByIdError('payload');
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -3745,7 +3745,7 @@ describe('Annotations Reducer', () => {
   });
 
   describe('updateAnnotationScaleFailure', () => {
-    it('should set isAnnotationScaleUpdated as true when updateAnnotationScaleFailure action is executed', () => {
+    it('should set isAnnotationScaleUpdated as false when updateAnnotationScaleFailure action is executed', () => {
       const state = <any>{ ...initialState, isAnnotationScaleUpdated: true };
       const action = annotationsActions.updateAnnotationScaleFailure(<any>{});
       const result: AnnotationsState = annotationsReducer(state, action);
