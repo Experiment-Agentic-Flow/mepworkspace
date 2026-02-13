@@ -607,7 +607,7 @@ describe('AutoBranchingRouteSelectorComponent', () => {
       component.drawDirectRoute();
 
       expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).toHaveBeenCalledWith(
-        expect.objectContaining({ defaultRouteType: 'directRoute' })
+        expect.objectContaining({ defaultRouteType: 'direct' })
       );
     });
   });
