@@ -98,13 +98,9 @@ const schedulesReducer = createReducer(
     SchedulesActions.getAiDesignationsNoResultsFound,
     SchedulesActions.getAiDesignationsFailed,
     (state, action) => {
-      const aiSchedulesFiltered = state.aiSchedulesPending.filter(
-        (schedule) => schedule.id !== action.aiSchedule.id
-      );
-
       return {
         ...state,
-         aiSchedulesPending: [...aiSchedulesFiltered],
+        aiSchedulesInProgress: [],
         currentSchedule: null,
         showAISchedulesPreviewPanel: false,
       };
