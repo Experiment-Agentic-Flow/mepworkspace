@@ -168,50 +168,70 @@ export class OPFSService {
   async cleanupEstimateDirectory(estimateId: string): Promise<boolean> {
     try {
       const estimatesDirHandle = await this.getEstimatesDirectory();
-      
-      // Try to get the estimate directory - if it doesn't exist, nothing to clean
-      let estimateSubDirHandle: FileSystemDirectoryHandle;
-      try {
-        estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
-      } catch (err) {
-        // If directory doesn't exist, nothing to clean up - that's success
-        if (err instanceof DOMException && err.name === 'NotFoundError') {
-          console.debug(`No existing estimate directory to clean up for ${estimateId}`);
-          return true; // Nothing to clean = success
-        }
-        // For other errors (permission denied, disk failure, etc.), cleanup failed
-        throw err; // Re-throw to be caught by outer catch block
+      const estimateSubDirHandle = await this.getEstimateSubdirectory(estimatesDirHandle, estimateId);
+
+      // If directory doesn't exist, nothing to clean
+      if (!estimateSubDirHandle) {
+        console.debug(`No existing estimate directory to clean up for ${estimateId}`);
+        return true;
       }
 
-      // Remove items.json if it exists
-      try {
-        await estimateSubDirHandle.removeEntry('items.json');
-        console.debug(`Removed items.json for estimate ${estimateId}`);
-      } catch (err) {
-        // File doesn't exist - that's fine
-      }
-
-      // Remove metadata.json if it exists (will be regenerated after processing)
-      try {
-        await estimateSubDirHandle.removeEntry('metadata.json');
-        console.debug(`Removed metadata.json for estimate ${estimateId}`);
-      } catch (err) {
-        // File doesn't exist - that's fine
-      }
-
-      // Remove elements directory if it exists
-      try {
-        await estimateSubDirHandle.removeEntry(this.elementsDir, { recursive: true });
-        console.debug(`Removed elements directory for estimate ${estimateId}`);
-      } catch (err) {
-        // Directory doesn't exist - that's fine
-      }
+      // Remove processable files/directories (failures are non-fatal)
+      await this.removeEntryIfExists(estimateSubDirHandle, 'items.json', estimateId);
+      await this.removeEntryIfExists(estimateSubDirHandle, 'metadata.json', estimateId);
+      await this.removeEntryIfExists(estimateSubDirHandle, this.elementsDir, estimateId, { recursive: true });
 
       console.log(`✅ Cleaned up estimate directory for ${estimateId}`);
       return true;
     } catch (err) {
       console.error(`Failed to clean up estimate directory ${estimateId}:`, err);
       return false;
+    }
+  }
+
+  /**
+   * Get estimate subdirectory, returning null if not found (instead of throwing)
+   * Helper for cleanup operations where missing directory is acceptable
+   */
+  private async getEstimateSubdirectory(
+    estimatesDirHandle: FileSystemDirectoryHandle,
+    estimateId: string
+  ): Promise<FileSystemDirectoryHandle | null> {
+    try {
+      return await estimatesDirHandle.getDirectoryHandle(estimateId);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'NotFoundError') {
+        return null; // Directory doesn't exist - acceptable for cleanup
+      }
+      throw err; // Re-throw other errors (permissions, disk failures, etc.)
+    }
+  }
+
+  /**
+   * Remove a file or directory entry if it exists
+   * Non-existent entries are silently ignored (not an error for cleanup operations)
+   *
+   * @param dirHandle The directory containing the entry
+   * @param entryName Name of the file/directory to remove
+   * @param estimateId Estimate ID for logging context
+   * @param options Optional remove options (e.g., recursive for directories)
+   */
+  private async removeEntryIfExists(
+    dirHandle: FileSystemDirectoryHandle,
+    entryName: string,
+    estimateId: string,
+    options?: FileSystemRemoveOptions
+  ): Promise<void> {
+    try {
+      await dirHandle.removeEntry(entryName, options);
+      console.debug(`Removed ${entryName} for estimate ${estimateId}`);
+    } catch (err) {
+      // File/directory doesn't exist - acceptable, not an error
+      if (err instanceof DOMException && err.name === 'NotFoundError') {
+        return;
+      }
+      // Log other errors but don't throw (cleanup should be resilient)
+      console.warn(`Failed to remove ${entryName} for estimate ${estimateId}:`, err);
     }
   }
 
@@ -949,10 +969,10 @@ export class OPFSService {
     }
   }
 
-    /**
+  /**
    * Save processing metadata to track when data was last processed
    * Stored in: estimates/{estimateId}/metadata.json
-   * 
+   *
    * @param estimateId The ID of the estimate
    * @param metadata Processing metadata containing checksums and timestamps
    * @returns Promise<boolean> indicating whether the save was successful
@@ -962,7 +982,7 @@ export class OPFSService {
       const estimatesDirHandle = await this.getEstimatesDirectory();
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId, { create: true });
       const fileHandle = await estimateSubDirHandle.getFileHandle('metadata.json', { create: true });
-      
+
       return this.writeJsonToFile(fileHandle, metadata, `metadata for estimate ${estimateId}`);
     } catch (err) {
       console.error(`Failed to save processing metadata for estimate ${estimateId}:`, err);
@@ -973,7 +993,7 @@ export class OPFSService {
   /**
    * Load processing metadata to check if reprocessing is needed
    * Stored in: estimates/{estimateId}/metadata.json
-   * 
+   *
    * @param estimateId The ID of the estimate
    * @returns Promise<ProcessingMetadata | null> The metadata if it exists, null otherwise
    */
@@ -982,7 +1002,7 @@ export class OPFSService {
       const estimatesDirHandle = await this.getEstimatesDirectory();
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
       const fileHandle = await estimateSubDirHandle.getFileHandle('metadata.json');
-      
+
       // Use the common file reading helper to handle compressed/uncompressed data
       return await this.readJsonFromFile<ProcessingMetadata>(
         fileHandle,
