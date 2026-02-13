@@ -4,7 +4,6 @@ import { MockDirective, MockService } from 'ng-mocks';
 import { SelectionRectangleButtonsComponent } from './selection-rectangle-buttons.component';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SelectionRectangleButtonItem } from '../../models/selection-rectangle-button-item';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
@@ -13,24 +12,27 @@ describe('SelectionRectangleButtonsComponent', () => {
   let component: SelectionRectangleButtonsComponent;
   let fixture: ComponentFixture<SelectionRectangleButtonsComponent>;
   let selectionRectangleService: SelectionRectangleService
-  let mockButtonItem: SelectionRectangleButtonItem = {
-    selectionRectangle: <any>{
-        id: 'test-id',
-        groupId: 'test-group-id',
-        groupType: MiscFabricGroupType.selectionRectangle,
-        rectCoords: {
-          tr: { x: 300, y: 100 },
-          tl: { x: 200, y: 100 },
-          bl: { x: 200, y: 300 },
-          br: { x: 300, y: 300 }
-        },
-        itemId: 'item-id'
-      },
+  
+  const mockSelectionRectangle = <any>{
+    id: 'test-id',
+    groupId: 'test-group-id',
+    groupType: MiscFabricGroupType.selectionRectangle,
+    rectCoords: {
+      tr: { x: 300, y: 100 },
+      tl: { x: 200, y: 100 },
+      bl: { x: 200, y: 300 },
+      br: { x: 300, y: 300 }
+    },
+    itemId: 'item-id'
+  };
+  
+  const mockProps = {
+    selectionRectangle: mockSelectionRectangle,
     aiScheduleSuccess: false,
     noResultsFound: false,
     aiScheduleTitle: 'Test AI Schedule',
     drawingPngPath: 'path/to/drawing.png',
-    id: 'button-item-id'
+    rectangleId: 'test-id'
   };
 
   beforeEach(async () => {
@@ -60,10 +62,15 @@ describe('SelectionRectangleButtonsComponent', () => {
   });
 
 
-  function initComponent(buttonItem: SelectionRectangleButtonItem = mockButtonItem) {
+  function initComponent(props = mockProps) {
     fixture = TestBed.createComponent(SelectionRectangleButtonsComponent);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('buttonItem', buttonItem);
+    fixture.componentRef.setInput('selectionRectangle', props.selectionRectangle);
+    fixture.componentRef.setInput('aiScheduleSuccess', props.aiScheduleSuccess);
+    fixture.componentRef.setInput('noResultsFound', props.noResultsFound);
+    fixture.componentRef.setInput('aiScheduleTitle', props.aiScheduleTitle);
+    fixture.componentRef.setInput('drawingPngPath', props.drawingPngPath);
+    fixture.componentRef.setInput('rectangleId', props.rectangleId);
     fixture.detectChanges();
   }
 
@@ -79,14 +86,14 @@ describe('SelectionRectangleButtonsComponent', () => {
         jest.spyOn(SelectionRectangleButtonsComponent.prototype, 'showButtonPanel');
         initComponent();
 
-        expect(component.showButtonPanel).toHaveBeenCalledWith(mockButtonItem.selectionRectangle);
+        expect(component.showButtonPanel).toHaveBeenCalledWith(mockSelectionRectangle);
       });
 
       it ('should hide the buttons if button item selection rectangle is null', () => {
         jest.spyOn(SelectionRectangleButtonsComponent.prototype, 'hideButtonPanel');
 
-        initComponent(<any>{
-          id: 'button-item-id-2',
+        initComponent({
+          ...mockProps,
           selectionRectangle: null,
         });
 
@@ -100,15 +107,12 @@ describe('SelectionRectangleButtonsComponent', () => {
         const lockSpy = jest.spyOn(selectionRectangleService, 'lockAllSelectionRectangles');
 
         initComponent({
-          ...mockButtonItem,
+          ...mockProps,
           aiScheduleSuccess: false,
         }); 
         component.isLoading = true;
         component.isDesignationCreated = false;
-        fixture.componentRef.setInput('buttonItem', {
-          ...mockButtonItem,
-          aiScheduleSuccess: true,
-        });
+        fixture.componentRef.setInput('aiScheduleSuccess', true);
 
         fixture.detectChanges();
         flush();
@@ -116,7 +120,7 @@ describe('SelectionRectangleButtonsComponent', () => {
         expect(component.isDesignationCreated).toBe(true);
         expect(component.isLoading).toBe(false);
         expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(
-          StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE, mockButtonItem.selectionRectangle.id);
+          StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE, mockProps.rectangleId);
         expect(selectionRectangleService.lockAllSelectionRectangles).toHaveBeenCalled();
       }));
     });
@@ -126,16 +130,13 @@ describe('SelectionRectangleButtonsComponent', () => {
         selectionRectangleService.updateSelectionRectangleStyle = jest.fn();
         
         initComponent({
-          ...mockButtonItem,
+          ...mockProps,
           aiScheduleSuccess: false,
         }); 
         component.resetSelectionRectangleColor = jest.fn();
         component.isLoading = true;
         component.isDesignationCreated = true;
-        fixture.componentRef.setInput('buttonItem', {
-          ...mockButtonItem,
-          noResultsFound: true,
-        });
+        fixture.componentRef.setInput('noResultsFound', true);
 
         fixture.detectChanges();
         flush();
@@ -154,7 +155,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       jest.spyOn(selectionRectangleService, 'getSelectionAsImageUrl').mockReturnValue(Promise.resolve('mockImageUrl'));
       const updateSelectionSpy = jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
       initComponent({
-          ...mockButtonItem,
+          ...mockProps,
           aiScheduleSuccess: false,
           drawingPngPath: 'mockDrawingPngPath'          
         }); 
@@ -180,7 +181,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       jest.spyOn(selectionRectangleService, 'getSelectionAsImageUrl').mockReturnValue(Promise.resolve(null));
       const updateSelectionSpy = jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
         initComponent({
-          ...mockButtonItem,
+          ...mockProps,
           aiScheduleSuccess: false,
           drawingPngPath: 'mockDrawingPngPath'          
         }); 
