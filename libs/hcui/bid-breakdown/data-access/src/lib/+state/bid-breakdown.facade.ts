@@ -11,6 +11,8 @@ import { BidBreakdownPartialState } from './bid-breakdown.reducer';
 export class BidBreakdownFacade {
   loaded = this.store.selectSignal(bidBreakdownQuery.getLoaded);
   bidBreakdowns = this.store.selectSignal(bidBreakdownQuery.getBidBreakdowns);
+  selectedBidBreakdown = this.store.selectSignal(bidBreakdownQuery.getSelectedBidBreakdownItem);
+  
   error = this.store.selectSignal(bidBreakdownQuery.getError);
   isBusy$ = this.store.select(bidBreakdownQuery.getStatus);
 
@@ -18,5 +20,9 @@ export class BidBreakdownFacade {
 
   loadBidBreakdowns(): void {
     this.store.dispatch(BidBreakdownActions.loadBidBreakdowns());
+  }
+
+  selectedBidBreakdownItem(bidBreakdownItem: BidBreakdownItem): void {
+    this.store.dispatch(BidBreakdownActions.selectedBidBreakdownItem({ bidBreakdownItem }));
   }
 }

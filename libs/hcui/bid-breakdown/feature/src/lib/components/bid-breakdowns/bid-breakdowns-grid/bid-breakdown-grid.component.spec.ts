@@ -8,6 +8,10 @@ import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BidBreakdownGridComponent } from './bid-breakdown-grid.component';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdown/data-access';
+import { MockService } from 'ng-mocks';
+import { Router } from '@angular/router';
 
 @Injectable()
 class MockBidBreakdownGridConfig {
@@ -39,6 +43,7 @@ describe('BidBreakdownGridComponent', () => {
   let fixture: ComponentFixture<BidBreakdownGridComponent>;
   let mockGridConfig: MockBidBreakdownGridConfig;
   let mockAuthenticateApi: MockAuthenticateApi;
+  let bidBreakdownFacade: BidBreakdownFacade;
 
   const mockBidBreakdownData: BidBreakdownItem[] = [
     {
@@ -58,6 +63,16 @@ describe('BidBreakdownGridComponent', () => {
   ];
 
   beforeEach(async () => {
+    bidBreakdownFacade = MockService(BidBreakdownFacade, {
+      bidBreakdowns: signal(mockBidBreakdownData),
+      loadBidBreakdowns: jest.fn(),
+    });
+
+    spyOnAllFunctions(bidBreakdownFacade);
+    const routerMock = {
+      navigate: () => { },
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         BidBreakdownGridComponent,
@@ -73,6 +88,8 @@ describe('BidBreakdownGridComponent', () => {
         { provide: AuthenticateApi, useClass: MockAuthenticateApi },
         { provide: RegionService, useClass: MockRegionService },
         { provide: ApplicationSettingsApi, useClass: MockApplicationSettingsApi },
+        { provide: BidBreakdownFacade, useValue: bidBreakdownFacade },
+        { provide: Router, useFactory: () => routerMock },
         provideZoneChangeDetection(),
       ],
     })
@@ -284,6 +301,37 @@ describe('BidBreakdownGridComponent', () => {
       component.ngOnInit();
 
       expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-');
+    });
+  });
+  describe('onRowDblClick', () => {
+    it('should set selected bid breakdown item on facade when row is double clicked', () => {
+
+      fixture.componentRef.setInput('data', mockBidBreakdownData);
+      component.ngOnInit();
+
+      const mockEvent = {
+        data: mockBidBreakdownData[0],
+      };
+
+      component.gridOptions.onRowDblClick(mockEvent as any);
+
+      expect(bidBreakdownFacade.selectedBidBreakdownItem).toHaveBeenCalledWith(mockBidBreakdownData[0]);
+    });
+
+    it('should navigate to bid-breakdown-view when row is double clicked', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+
+      fixture.componentRef.setInput('data', mockBidBreakdownData);
+      component.ngOnInit();
+
+      const mockEvent = {
+        data: mockBidBreakdownData[0],
+      };
+
+      component.gridOptions.onRowDblClick(mockEvent as any);
+
+      expect(routerSpy).toHaveBeenCalledWith(['/bid-breakdown-view']);
     });
   });
 });

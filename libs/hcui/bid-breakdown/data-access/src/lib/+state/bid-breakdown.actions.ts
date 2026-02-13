@@ -12,3 +12,9 @@ export const bidBreakdownsLoadError = createAction(
   '[Bid Breakdown] Bid Breakdowns Load Error',
   props<{ error: any }>()
 );
+
+export const selectedBidBreakdownItem = createAction(
+  '[Bid Breakdown] Selected Bid Breakdown Item',
+  props<{ bidBreakdownItem: BidBreakdownItem }>()
+);
+

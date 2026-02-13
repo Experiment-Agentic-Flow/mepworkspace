@@ -77,4 +77,22 @@ describe('BidBreakdown Selectors', () => {
       expect(result).toBe(true);
     });
   });
+  describe('getSelectedBidBreakdownItem', () => {
+
+    it('should return the selected bid breakdown item when present', () => {
+      const selectedItem: BidBreakdownItem = {
+        name: 'Selected System',
+        unallocatedCost: 5000,
+        groupedBy: 'Category',
+        roundTotal: 5,
+        autoAllocationMethod: 'Labor',
+      };
+      const stateWithSelection: BidBreakdownState = {
+        ...loadedState,
+        selectedBidBreakdownItem: selectedItem,
+      };
+      const result = bidBreakdownQuery.getSelectedBidBreakdownItem.projector(stateWithSelection);
+      expect(result).toEqual(selectedItem);
+    });
+  });
 });
