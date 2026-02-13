@@ -196,7 +196,7 @@ describe('FormulasCalculatorState', () => {
     });
   });
 
-  describe('setFormulaResultValueChanged', () => {
+  describe('setFormulaResultValue', () => {
     it('should update formulaResultValue state', () => {
       const state = createState();
 
