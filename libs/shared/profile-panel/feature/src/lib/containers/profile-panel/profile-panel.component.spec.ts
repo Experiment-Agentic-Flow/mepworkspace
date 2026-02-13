@@ -1,13 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProfilePanelComponent } from './profile-panel.component';
-import { ProfileFacade, MY_TRIMBLE_PROFILE_URL } from 'profile-panel-data-access';
+import {
+  ProfileFacade,
+  MY_TRIMBLE_PROFILE_URL,
+  TRIMBLE_PRIVACY_NOTICE_URL,
+  TRIMBLE_TERMS_OF_USE_URL,
+  TRIMBLE_CA_NOTICE_URL,
+  TRIMBLE_PRIVACY_CHOICES_URL,
+} from 'profile-panel-data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { signal, WritableSignal } from '@angular/core';
 import { UserProfile } from 'profile-panel-model';
 import { of } from 'rxjs';
+import { featureScopeFactory } from '../../transloco.scope';
 
 describe('ProfilePanelComponent', () => {
   let component: ProfilePanelComponent;
@@ -44,7 +52,7 @@ describe('ProfilePanelComponent', () => {
     } as unknown as jest.Mocked<MepToastService>;
 
     mockAuthenticateApi = {
-      hasIdToken: jest.fn().mockReturnValue(true),
+      hasIdToken: signal(true),
       logout: jest.fn(),
     } as unknown as jest.Mocked<AuthenticateApi>;
 
@@ -58,22 +66,11 @@ describe('ProfilePanelComponent', () => {
       imports: [
         ProfilePanelComponent,
         TranslocoTestingModule.forRoot({
-          langs: {
-            en: {
-              profilePanel: {
-                profile: {
-                  error: 'An error occurred loading profile',
-                  manageTrimbleId: 'Manage Trimble ID',
-                },
-                signOut: 'Sign Out',
-              },
-            },
-          },
+          langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
           },
-          preloadLangs: true,
         }),
       ],
       providers: [
@@ -82,6 +79,11 @@ describe('ProfilePanelComponent', () => {
         { provide: AuthenticateApi, useValue: mockAuthenticateApi },
         { provide: MepDialogService, useValue: mockDialogService },
         { provide: MY_TRIMBLE_PROFILE_URL, useValue: 'https://test.myprofile.trimble.com' },
+        { provide: TRIMBLE_PRIVACY_NOTICE_URL, useValue: 'https://test.trimble.com/privacy' },
+        { provide: TRIMBLE_TERMS_OF_USE_URL, useValue: 'https://test.trimble.com/terms' },
+        { provide: TRIMBLE_CA_NOTICE_URL, useValue: 'https://test.trimble.com/ca-notice' },
+        { provide: TRIMBLE_PRIVACY_CHOICES_URL, useValue: 'https://test.trimble.com/privacy-choices' },
+        { provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true },
       ],
     }).compileComponents();
 
@@ -118,7 +120,7 @@ describe('ProfilePanelComponent', () => {
       mockProfileFacade.error.set('API Error');
       fixture.detectChanges();
 
-      expect(mockToastService.error).toHaveBeenCalledWith('An error occurred loading profile');
+      expect(mockToastService.error).toHaveBeenCalledWith('profilePanel.profile.error');
       expect(closeOnErrorSpy).toHaveBeenCalled();
     });
 
@@ -165,13 +167,20 @@ describe('ProfilePanelComponent', () => {
       expect(profileDisplay).toBeNull();
     });
 
-    it('should render profile display when panel is open and no error', () => {
+    it('should render profile display when panel is open and no error', async () => {
       fixture.componentRef.setInput('isOpen', true);
       mockProfileFacade.profile.set(mockProfile);
+      mockProfileFacade.error.set(null);
       fixture.detectChanges();
 
-      const profileDisplay = fixture.nativeElement.querySelector('mep-profile-display');
-      expect(profileDisplay).toBeTruthy();
+      // Wait for transloco scope to load
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      console.log('DOM:', fixture.nativeElement.innerHTML);
+
+      const overlay = fixture.nativeElement.querySelector('mep-profile-display');
+      expect(overlay).toBeTruthy();
     });
   });
 
