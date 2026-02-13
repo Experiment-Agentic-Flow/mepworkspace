@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, Signal } from '@angular/core';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdown/data-access';
 import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdown/model';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { provideTranslocoScope, TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { BidBreakdownGridComponent } from '../../components/bid-breakdowns/bid-breakdowns-grid/bid-breakdown-grid.component';
 import { featureScopeFactory } from '../../transloco.scope';
 
@@ -18,6 +18,7 @@ import { featureScopeFactory } from '../../transloco.scope';
       useFactory: featureScopeFactory,
       multi: true,
     },
+    provideTranslocoScope(featureScopeFactory())
   ],
 })
 export class BidBreakdownsComponent implements OnInit {

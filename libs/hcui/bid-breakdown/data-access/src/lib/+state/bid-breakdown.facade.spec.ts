@@ -83,5 +83,44 @@ describe('BidBreakdownFacade', () => {
 
       expect(facade.error()).toEqual(error);
     });
+
+    it('should select the currently selected bid breakdown item', () => {
+      const selectedItem: BidBreakdownItem = {
+        name: 'Unit',
+        unallocatedCost: 56757,
+        groupedBy: 'Unit',
+        roundTotal: 1000,
+        autoAllocationMethod: 'Labour',
+      };
+      store.overrideSelector(bidBreakdownQuery.getSelectedBidBreakdownItem, selectedItem);
+      store.refreshState();
+
+      expect(facade.selectedBidBreakdown()).toEqual(selectedItem);
+    });
+
+    it('should return null when no item is selected', () => {
+      store.overrideSelector(bidBreakdownQuery.getSelectedBidBreakdownItem, null);
+      store.refreshState();
+
+      expect(facade.selectedBidBreakdown()).toBeNull();
+    });
+  });
+  describe('selectedBidBreakdownItem', () => {
+    it('should dispatch selectedBidBreakdownItem action with the provided item', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const bidBreakdownItem: BidBreakdownItem = {
+        name: 'System',
+        unallocatedCost: 9999,
+        groupedBy: 'System',
+        roundTotal: 10,
+        autoAllocationMethod: 'Material',
+      };
+
+      facade.selectedBidBreakdownItem(bidBreakdownItem);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        BidBreakdownActions.selectedBidBreakdownItem({ bidBreakdownItem })
+      );
+    });
   });
 });

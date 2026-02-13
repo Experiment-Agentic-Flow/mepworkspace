@@ -6,6 +6,7 @@ export const BID_BREAKDOWN_FEATURE_KEY = 'bidBreakdown';
 
 export interface BidBreakdownState {
   bidBreakdowns: BidBreakdownItem[];
+  selectedBidBreakdownItem?: BidBreakdownItem;
   loaded: boolean;
   error?: any;
   isBusy: boolean;
@@ -17,6 +18,7 @@ export interface BidBreakdownPartialState {
 
 export const initialBidBreakdownState: BidBreakdownState = {
   bidBreakdowns: [],
+  selectedBidBreakdownItem: null,
   loaded: false,
   error: null,
   isBusy: false,
@@ -43,5 +45,9 @@ export const bidBreakdownReducer = createReducer(
     loaded: false,
     error,
     isBusy: false,
+  })),
+  on(BidBreakdownActions.selectedBidBreakdownItem, (state, { bidBreakdownItem }) => ({
+    ...state,
+    selectedBidBreakdownItem: bidBreakdownItem,
   }))
 );

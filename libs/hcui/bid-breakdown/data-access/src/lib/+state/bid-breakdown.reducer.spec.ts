@@ -88,4 +88,36 @@ describe('BidBreakdown Reducer', () => {
       expect(state.error).toEqual(error);
     });
   });
+  describe('selectedBidBreakdownItem action', () => {
+    it('should set selectedBidBreakdownItem', () => {
+      const selectedItem: BidBreakdownItem = {
+        name: 'System',
+        unallocatedCost: 9999,
+        groupedBy: 'System',
+        roundTotal: 10,
+        autoAllocationMethod: 'Material',
+      };
+      const action = BidBreakdownActions.selectedBidBreakdownItem({ bidBreakdownItem: selectedItem });
+      const result = bidBreakdownReducer(initialBidBreakdownState, action);
+
+      expect(result.selectedBidBreakdownItem).toEqual(selectedItem);
+    });
+
+    it('should not affect other state properties when selecting an item', () => {
+      const stateWithData: BidBreakdownState = {
+        ...initialBidBreakdownState,
+        bidBreakdowns: mockBidBreakdowns,
+        loaded: true,
+      };
+      const selectedItem = mockBidBreakdowns[1];
+      const action = BidBreakdownActions.selectedBidBreakdownItem({ bidBreakdownItem: selectedItem });
+      const result = bidBreakdownReducer(stateWithData, action);
+
+      expect(result.selectedBidBreakdownItem).toEqual(selectedItem);
+      expect(result.bidBreakdowns).toEqual(mockBidBreakdowns);
+      expect(result.loaded).toBe(true);
+      expect(result.isBusy).toBe(false);
+      expect(result.error).toBe(null);
+    });
+  });
 });

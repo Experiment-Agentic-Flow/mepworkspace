@@ -26,10 +26,16 @@ const getStatus = createSelector(
   (state: BidBreakdownState) => state.isBusy
 );
 
+const getSelectedBidBreakdownItem = createSelector(
+  getBidBreakdownState,
+  (state: BidBreakdownState) => state.selectedBidBreakdownItem
+);
+
 export const bidBreakdownQuery = {
   getBidBreakdownState,
   getLoaded,
   getBidBreakdowns,
   getError,
   getStatus,
+  getSelectedBidBreakdownItem,
 };
