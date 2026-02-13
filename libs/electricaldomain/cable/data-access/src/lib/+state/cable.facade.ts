@@ -1,10 +1,10 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 
+import { ElectricalConnectionType, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import * as CableActions from './cable.actions';
-import * as CableSelectors from './cable.selectors';
 import { AllowanceType, CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, Cpc, CpcOptions, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
-import { ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import * as CableSelectors from './cable.selectors';
 
 @Injectable()
 export class CableFacade {
@@ -99,6 +99,18 @@ export class CableFacade {
   temperatureWithOptionsSignal = this.store.selectSignal(CableSelectors.selectTemperatureWithOptions);
 
   overrideCaWithOptionsSignal = this.store.selectSignal(CableSelectors.selectOverrideCaWithOptions);
+
+  overriddenDesignAllowanceSignal = this.store.selectSignal(CableSelectors.overriddenDesignAllowance);
+
+  euroClassificationSignal = this.store.selectSignal(CableSelectors.euroClassification);
+
+  neutralCableSizeIdSignal = this.store.selectSignal(CableSelectors.neutralCableSizeId);
+
+  projectIdSignal = this.store.selectSignal(CableSelectors.projectId);
+
+  cableIdSignal = this.store.selectSignal(CableSelectors.cableId);
+
+  cableTypeIdSignal = this.store.selectSignal(CableSelectors.cableTypeId);
 
   //=============================================================================================================================
 
@@ -285,6 +297,8 @@ export class CableFacade {
   updateSheathedCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setSheathedCpc({ sheathedCpc: cpc })); }
 
   updateEarthCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setEarthCpc({ earthCpc: cpc })); }
+
+  updateEarthFaultDisconnectionLimit(maxDisconnectionTimeMode: MaxDisconnectionTimeMode): void { this.store.dispatch(CableActions.setMaxDisconnectionTimeMode({ maxDisconnectionTimeMode: maxDisconnectionTimeMode })); }
 
   updateMetallicTrunkingCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setMetallicTrunkingCpc({ metallicTrunkingCpc: cpc })); }
 

@@ -11,6 +11,7 @@ import { DistributionBoardService } from '../services/distributionboard.services
 import * as DistributionBoardActions from './distributionboard.actions';
 import { DistributionBoardFacade } from './distributionboard.facade';
 import { DistributionBoardEntity } from './distributionboard.models';
+import { EVENT_ED_DISTRIBUTION_BOARD_CHANGES_APPLIED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Injectable()
 export class DistributionBoardEffects {
@@ -75,7 +76,7 @@ export class DistributionBoardEffects {
                   ComponentId: action.dbId,
                   Type: "Distribution Board"
                 };
-                this.aptrinsicService.aptrinsicTrack("ED_DistributionBoard_Changes_Applied", aptrinsicParams);
+                this.aptrinsicService.aptrinsicTrack(EVENT_ED_DISTRIBUTION_BOARD_CHANGES_APPLIED, aptrinsicParams);
                 return DistributionBoardActions.applyDbChangesSuccess({ applyResponse: response })}
             ),
             catchError((error) => {

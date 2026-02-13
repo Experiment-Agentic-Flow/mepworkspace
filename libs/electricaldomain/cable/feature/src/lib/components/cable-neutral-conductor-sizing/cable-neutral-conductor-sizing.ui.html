@@ -43,7 +43,7 @@
                             <mat-select id="reducedNeutralSizeId" class="details-section-dropdown-input-text dropdown-icon-16"
                                 [ngClass]="{'disabled' : nsc.opts.reducedNeutralSizeId.available === false}"
                                 [ngModel]="getDisplayedSelectedSizeId(nsc.setting, nsc.opts)"
-                                (selectionChange)="onUpdateReducedNeutralSize($event)"
+                                (selectionChange)="onUpdateReducedNeutralSize($event, nsc.setting, nsc.opts)"
                                 [disabled]= isDisabled>
                                 <mat-option class="details-section-dropdown-input-text dropdown-option-notick"
                                     *ngFor="let item of nsc.opts.reducedNeutralSizeId.availableOptions"
