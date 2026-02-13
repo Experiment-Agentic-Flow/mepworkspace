@@ -23,7 +23,7 @@ export class SelectionRectangleButtonsComponent {
   
   selectionRectangle = input<SelectionRectangle>();
   aiScheduleSuccess = input<boolean>(false);
-  noResultsFound = input<boolean>(false);
+  noResultsFoundCounter = input<number>(0);
   aiScheduleTitle = input<string>('');
   drawingPngPath = input<string>('');
   rectangleId = input<string>('');
@@ -61,14 +61,14 @@ export class SelectionRectangleButtonsComponent {
     });
 
     effect(() => {
-      const noResults = this.noResultsFound();
+      const counter = this.noResultsFoundCounter();
 
-      if (noResults === true && this.isLoading) {
+      if (counter > 0 && this.isLoading) {
         this.isLoading = false;
         this.resetSelectionRectangleColor();
         this.isDesignationCreated = false;
       }
-    });
+    }, { allowSignalWrites: true });
   }
 
   async onOkButtonClicked(event: MouseEvent) {

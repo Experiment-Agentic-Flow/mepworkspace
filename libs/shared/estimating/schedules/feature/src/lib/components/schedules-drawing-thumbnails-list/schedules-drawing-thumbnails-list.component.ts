@@ -89,7 +89,7 @@ export class SchedulesDrawingThumbnailsListComponent {
   }
 
   disableUnselectedDrawings() {
-    if (this.drawingsDisabled) return;
+    //if (this.drawingsDisabled) return;
     this.drawingsDisabled = true;
 
     this.drawings = this.drawings.map((drawing) => {
