@@ -1,44 +1,34 @@
-import { Injectable, provideZoneChangeDetection, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdown/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { MockService } from 'ng-mocks';
 import { BidBreakdownGridComponent } from './bid-breakdown-grid.component';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
 
+// Unmock the component for this test file
+jest.unmock('./bid-breakdown-grid.component');
+
 @Injectable()
 class MockBidBreakdownGridConfig {
-  getGridOptions = jest.fn((data: BidBreakdownItem[]) => ({
-    dataSource: data,
-    keyExpr: 'name',
-    columns: [],
-    stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
-  } as MEPGridOptions));
-}
-
-@Injectable()
-class MockAuthenticateApi {
-  userId = signal('test-user-123');
-}
-
-@Injectable()
-class MockRegionService {
-  getCurrencySymbolBasedOnRegion = jest.fn(() => '$');
-}
-
-@Injectable()
-class MockApplicationSettingsApi {
-  region = signal('en-US');
+  getGridOptions = jest.fn(
+    (data: BidBreakdownItem[]) =>
+      ({
+        dataSource: data,
+        keyExpr: 'name',
+        columns: [],
+        stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
+      }) as MEPGridOptions
+  );
 }
 
 describe('BidBreakdownGridComponent', () => {
   let component: BidBreakdownGridComponent;
   let fixture: ComponentFixture<BidBreakdownGridComponent>;
   let mockGridConfig: MockBidBreakdownGridConfig;
-  let mockAuthenticateApi: MockAuthenticateApi;
+  let mockAuthenticateApi: AuthenticateApi;
 
   const mockBidBreakdownData: BidBreakdownItem[] = [
     {
@@ -58,6 +48,10 @@ describe('BidBreakdownGridComponent', () => {
   ];
 
   beforeEach(async () => {
+    mockAuthenticateApi = MockService(AuthenticateApi, {
+      userId: signal('test-user-123'),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         BidBreakdownGridComponent,
@@ -69,18 +63,11 @@ describe('BidBreakdownGridComponent', () => {
           },
         }),
       ],
-      providers: [
-        { provide: AuthenticateApi, useClass: MockAuthenticateApi },
-        { provide: RegionService, useClass: MockRegionService },
-        { provide: ApplicationSettingsApi, useClass: MockApplicationSettingsApi },
-        provideZoneChangeDetection(),
-      ],
+      providers: [{ provide: AuthenticateApi, useValue: mockAuthenticateApi }],
     })
       .overrideComponent(BidBreakdownGridComponent, {
         set: {
-          providers: [
-            { provide: BidBreakdownGridConfig, useClass: MockBidBreakdownGridConfig },
-          ],
+          providers: [{ provide: BidBreakdownGridConfig, useClass: MockBidBreakdownGridConfig }],
         },
       })
       .compileComponents();
@@ -88,7 +75,6 @@ describe('BidBreakdownGridComponent', () => {
     fixture = TestBed.createComponent(BidBreakdownGridComponent);
     component = fixture.componentInstance;
     mockGridConfig = fixture.debugElement.injector.get(BidBreakdownGridConfig) as unknown as MockBidBreakdownGridConfig;
-    mockAuthenticateApi = TestBed.inject(AuthenticateApi) as unknown as MockAuthenticateApi;
   });
 
   it('should create', () => {
@@ -127,7 +113,7 @@ describe('BidBreakdownGridComponent', () => {
     });
 
     it('should preserve storageKey format for different user IDs', () => {
-      mockAuthenticateApi.userId.set('different-user-456');
+      jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue('different-user-456');
       fixture.componentRef.setInput('data', mockBidBreakdownData);
       component.ngOnInit();
 
@@ -262,7 +248,7 @@ describe('BidBreakdownGridComponent', () => {
       const userIds = ['user-1', 'user-2', 'user-3'];
 
       userIds.forEach((userId) => {
-        mockAuthenticateApi.userId.set(userId);
+        jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue(userId);
         fixture.componentRef.setInput('data', mockBidBreakdownData);
         component.ngOnInit();
 
@@ -271,7 +257,7 @@ describe('BidBreakdownGridComponent', () => {
     });
 
     it('should handle special characters in userId', () => {
-      mockAuthenticateApi.userId.set('user@example.com');
+      jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue('user@example.com');
       fixture.componentRef.setInput('data', mockBidBreakdownData);
       component.ngOnInit();
 
@@ -279,7 +265,7 @@ describe('BidBreakdownGridComponent', () => {
     });
 
     it('should handle empty userId gracefully', () => {
-      mockAuthenticateApi.userId.set('');
+      jest.spyOn(mockAuthenticateApi, 'userId').mockReturnValue('');
       fixture.componentRef.setInput('data', mockBidBreakdownData);
       component.ngOnInit();
 

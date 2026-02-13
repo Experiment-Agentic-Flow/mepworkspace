@@ -1,9 +1,14 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .bid-breakdowns-container {
-  display: flex;
-  flex-direction: column;
+  background-color: $col_neutral_white;
+  overflow: hidden;
   height: 100%;
+  padding: 16px 16px 0;
+
+  &.hasBreadcrumbs {
+    height: calc(100% - 35px);
+  }
 
   #bidBreakdownsGrid {
     width: 100%;
@@ -13,4 +18,8 @@
       padding-bottom: 0 !important;
     }
   }
+}
+:host ::ng-deep .mep-grid-list {
+  display: flex;
+  flex-direction: column;
 }

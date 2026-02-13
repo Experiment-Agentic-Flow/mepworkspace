@@ -6,21 +6,6 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { MockService } from 'ng-mocks';
 import { BidBreakdownsComponent } from './bid-breakdowns.component';
 
-  jest.mock('../../components/bid-breakdowns/bid-breakdowns-grid/bid-breakdown-grid.component', () => {
-    const { Component, Input } = require('@angular/core');
-    @Component({
-      selector: 'mep-bid-breakdown-grid',
-      template: '',
-      standalone: true,
-    })
-    class MockBidBreakdownGridComponent {
-      @Input() data: BidBreakdownItem[];
-    }
-    return {
-      BidBreakdownGridComponent: MockBidBreakdownGridComponent,
-    };
-  });
-
 describe('BidBreakdownsComponent', () => {
   let component: BidBreakdownsComponent;
   let fixture: ComponentFixture<BidBreakdownsComponent>;
@@ -74,7 +59,7 @@ describe('BidBreakdownsComponent', () => {
   describe('bidBreakdownData', () => {
     it('should return bid breakdown data from facade with correct structure', () => {
       const data = component.bidBreakdownData();
-      
+
       expect(data).toBeDefined();
       expect(Array.isArray(data)).toBe(true);
       expect(data).toEqual(mockBidBreakdownData);
