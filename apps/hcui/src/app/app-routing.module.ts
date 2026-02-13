@@ -787,8 +787,6 @@ export const appRoutes: Routes = [
           return activatedRouteSnapshot.data.breadcrumbData;
         },
       },
-      routeTranslationKey: 'bidBreakdown',
-      breadcrumbScopeName: 'leftNavigation',
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       menuType: menuType.estimates,
       menuItemIds: ['menuBidBreakdown', 'menuCloseout'],
