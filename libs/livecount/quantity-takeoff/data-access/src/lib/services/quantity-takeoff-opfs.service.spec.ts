@@ -948,7 +948,7 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 
-  it('should still return true when metadata saving fails but processing succeeded', (done) => {
+  it('should return false when metadata saving fails but processing succeeded', (done) => {
     // Arrange: Mock worker to succeed
     const workerSpy = jest.fn().mockReturnValue(of({ success: true }));
     // @ts-ignore
@@ -963,11 +963,8 @@ describe('QuantityTakeoffOPFSService', () => {
     // Act
     quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe({
       next: (result) => {
-        // Assert: Should still return true even if metadata save failed
-        expect(result).toBe(true);
-        // Should log a warning
-        expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('Failed to save processing metadata'));
-        consoleWarnSpy.mockRestore();
+        // Assert: Should return false if metadata save failed
+        expect(result).toBe(false);
         done();
       },
       error: done.fail,

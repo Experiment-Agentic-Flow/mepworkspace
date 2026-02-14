@@ -18,6 +18,7 @@ export class OPFSService {
   private readonly connectFilesDir = 'connect-files';
   private readonly estimatesDir = 'estimates';
   private readonly elementsDir = 'elements';
+  private readonly METADATA_FILE_NAME = 'metadata.json';
 
   /**
    * Initialize the OPFS file system
@@ -172,16 +173,13 @@ export class OPFSService {
 
       // If directory doesn't exist, nothing to clean
       if (!estimateSubDirHandle) {
-        console.debug(`No existing estimate directory to clean up for ${estimateId}`);
         return true;
       }
 
       // Remove processable files/directories (failures are non-fatal)
       await this.removeEntryIfExists(estimateSubDirHandle, 'items.json', estimateId);
-      await this.removeEntryIfExists(estimateSubDirHandle, 'metadata.json', estimateId);
+      await this.removeEntryIfExists(estimateSubDirHandle, this.METADATA_FILE_NAME , estimateId);
       await this.removeEntryIfExists(estimateSubDirHandle, this.elementsDir, estimateId, { recursive: true });
-
-      console.log(`✅ Cleaned up estimate directory for ${estimateId}`);
       return true;
     } catch (err) {
       console.error(`Failed to clean up estimate directory ${estimateId}:`, err);
@@ -224,7 +222,6 @@ export class OPFSService {
   ): Promise<void> {
     try {
       await dirHandle.removeEntry(entryName, options);
-      console.debug(`Removed ${entryName} for estimate ${estimateId}`);
     } catch (err) {
       // File/directory doesn't exist - acceptable, not an error
       if (err instanceof DOMException && err.name === 'NotFoundError') {

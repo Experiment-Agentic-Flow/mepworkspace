@@ -40,6 +40,33 @@ import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeo
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { generateChecksum, generateModelChecksums, areChecksumsEqual } from '../utils/checksum.util';
 
+
+/**
+ * Interface for the fresh data object used in reprocessing checks
+ */
+interface FreshData {
+  psetDefinitions: ConnectFilePsetDefinition[];
+  changeSetDetails: ChangeSetDetails[];
+  manualTakeoffData: ConnectFileItem[];
+}
+
+/**
+ * Interface for checksums of various data sources
+ */
+interface DataChecksums {
+  changeSetChecksum: string;
+  manualTakeoffChecksum: string;
+  modelChecksums: Record<string, string>;
+}
+
+/**
+ * Interface for the result of checking if reprocessing is needed
+ */
+interface ReprocessingCheckResult {
+  needsReprocessing: boolean;
+  currentChecksums: DataChecksums;
+}
+
 /**
  * Quantity Takeoff OPFS Service
  * Provides an interface to interact with the OPFS for file operations
@@ -469,18 +496,16 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     }
   }
 
-  /**
+   /**
    * Download connect models from provided model list and save them to OPFS
-   * First deletes the estimate subdirectory to ensure clean data
+   * Only downloads models that don't already exist, preserving existing connect-files
    * @param jobModelsList Array of model objects containing connectFileId and fileDownloadUrl
    * @returns Observable of boolean indicating whether all downloads were successful
    */
   downloadConnectModels(jobModelsList: Model3D[]): Observable<boolean> {
-    // Start the operation chain with directory cleanup
-    return this.cleanupEstimateDirectory().pipe(
-      // After cleanup, validate and process the models
-      switchMap(() => this.processModelFileDownloads(jobModelsList))
-    );
+    // Download only missing models - preserve existing connect-files
+    // The estimates directory (with processed results & metadata) is also preserved
+    return this.processModelFileDownloads(jobModelsList);
   }
 
   /**
@@ -640,11 +665,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private fetchFreshData(
     hasModels: boolean,
     connectFileIds: string[]
-  ): Observable<{
-    psetDefinitions: ConnectFilePsetDefinition[];
-    changeSetDetails: ChangeSetDetails[];
-    manualTakeoffData: ConnectFileItem[];
-  }> {
+  ): Observable<FreshData> {
     return forkJoin({
       psetDefinitions: hasModels
         ? this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(catchError(() => of([])))
@@ -663,21 +684,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private checkIfReprocessingNeeded(
     existingMetadata: ProcessingMetadata | null,
-    freshData: {
-      psetDefinitions: ConnectFilePsetDefinition[];
-      changeSetDetails: ChangeSetDetails[];
-      manualTakeoffData: ConnectFileItem[];
-    },
+    freshData: FreshData,
     jobModelsList: Model3D[],
     connectFileIds: string[]
-  ): Observable<{
-    needsReprocessing: boolean;
-    currentChecksums: {
-      changeSetChecksum: string;
-      manualTakeoffChecksum: string;
-      modelChecksums: Record<string, string>;
-    };
-  }> {
+  ): Observable<ReprocessingCheckResult> {
     return from(this.calculateDataChecksums(freshData, jobModelsList, connectFileIds)).pipe(
       map((currentChecksums) => ({
         needsReprocessing: this.shouldReprocess(existingMetadata, currentChecksums),
@@ -690,19 +700,11 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * Cleanup, save data, process with worker, and save metadata
    */
   private cleanupAndProcess(
-    freshData: {
-      psetDefinitions: ConnectFilePsetDefinition[];
-      changeSetDetails: ChangeSetDetails[];
-      manualTakeoffData: ConnectFileItem[];
-    },
+    freshData: FreshData,
     connectFileIds: string[],
     jobModelsList: Model3D[],
     isMetricJob: boolean,
-    currentChecksums: {
-      changeSetChecksum: string;
-      manualTakeoffChecksum: string;
-      modelChecksums: Record<string, string>;
-    }
+    currentChecksums: DataChecksums
   ): Observable<boolean> {
     return from(this.opfsService.cleanupEstimateDirectory(this.estimateId)).pipe(
       switchMap((cleanupSuccess) => {
@@ -734,11 +736,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   /**
    * Save processing metadata after successful processing
    */
-  private saveProcessingMetadata(currentChecksums: {
-    changeSetChecksum: string;
-    manualTakeoffChecksum: string;
-    modelChecksums: Record<string, string>;
-  }): Observable<boolean> {
+  private saveProcessingMetadata(currentChecksums: DataChecksums): Observable<boolean> {
     const newMetadata: ProcessingMetadata = {
       lastProcessedTimestamp: Date.now(),
       changeSetChecksum: currentChecksums.changeSetChecksum,
@@ -749,12 +747,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     return from(this.opfsService.saveProcessingMetadata(this.estimateId, newMetadata)).pipe(
       map((metadataSaved) => {
         if (!metadataSaved) {
-          console.warn(
-            `⚠️ Failed to save processing metadata for estimate ${this.estimateId}. ` +
-              `Processing succeeded but cache optimization will not work on next run.`
-          );
+          return false;
         }
-        return true; // Still return success since processing succeeded
+        return true;
       })
     );
   }
@@ -764,18 +759,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * Uses SHA-256 for cryptographically secure change detection
    */
   private async calculateDataChecksums(
-    freshData: {
-      psetDefinitions: ConnectFilePsetDefinition[];
-      changeSetDetails: ChangeSetDetails[];
-      manualTakeoffData: ConnectFileItem[];
-    },
+    freshData: FreshData,
     jobModelsList: Model3D[],
     connectFileIds: string[]
-  ): Promise<{
-    changeSetChecksum: string;
-    manualTakeoffChecksum: string;
-    modelChecksums: Record<string, string>;
-  }> {
+  ): Promise<DataChecksums> {
     // Generate checksums in parallel for better performance
     const [changeSetChecksum, manualTakeoffChecksum] = await Promise.all([
       generateChecksum(freshData.changeSetDetails),
@@ -808,11 +795,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private shouldReprocess(
     existingMetadata: ProcessingMetadata | null,
-    currentChecksums: {
-      changeSetChecksum: string;
-      manualTakeoffChecksum: string;
-      modelChecksums: Record<string, string>;
-    }
+    currentChecksums: DataChecksums
   ): boolean {
     // First-time processing: no metadata exists
     if (!existingMetadata) {
@@ -832,11 +815,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param data Object containing psetDefinitions, changeSetDetails, and manualTakeoffData
    * @returns Observable<boolean> indicating success or failure
    */
-  private saveDataToOPFS(data: {
-    psetDefinitions: ConnectFilePsetDefinition[];
-    changeSetDetails: ChangeSetDetails[];
-    manualTakeoffData: ConnectFileItem[];
-  }): Observable<boolean> {
+  private saveDataToOPFS(data: FreshData): Observable<boolean> {
     return from(
       (async () => {
         try {

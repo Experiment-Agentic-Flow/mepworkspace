@@ -2682,11 +2682,6 @@ describe('OPFSService', () => {
 
       expect(result).toBe(true);
 
-      // Updated expectations - log messages now use generic "Removed {entryName}"
-      expect(consoleDebugSpy).toHaveBeenCalledWith(`Removed items.json for estimate ${estimateId}`);
-      expect(consoleDebugSpy).toHaveBeenCalledWith(`Removed elements for estimate ${estimateId}`);
-      expect(consoleLogSpy).toHaveBeenCalledWith(`✅ Cleaned up estimate directory for ${estimateId}`);
-
       consoleDebugSpy.mockRestore();
       consoleLogSpy.mockRestore();
     });
@@ -2704,7 +2699,6 @@ describe('OPFSService', () => {
       const result = await service.cleanupEstimateDirectory(estimateId);
 
       expect(result).toBe(true);
-      expect(consoleDebugSpy).toHaveBeenCalledWith(`No existing estimate directory to clean up for ${estimateId}`);
 
       consoleDebugSpy.mockRestore();
     });
@@ -2768,14 +2762,9 @@ describe('OPFSService - removeEntryIfExists', () => {
     const estimateId = 'test-estimate';
     const entryName = 'test-file.json';
 
-    const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation();
-
     await (service as any).removeEntryIfExists(mockDirHandle, entryName, estimateId);
 
     expect(mockDirHandle.removeEntry).toHaveBeenCalledWith(entryName, undefined);
-    expect(consoleDebugSpy).toHaveBeenCalledWith(`Removed ${entryName} for estimate ${estimateId}`);
-
-    consoleDebugSpy.mockRestore();
   });
 
   it('should silently ignore NotFoundError', async () => {
@@ -2827,14 +2816,9 @@ describe('OPFSService - removeEntryIfExists', () => {
     const estimateId = 'test-estimate';
     const dirName = 'elements';
 
-    const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation();
-
     await (service as any).removeEntryIfExists(mockDirHandle, dirName, estimateId, { recursive: true });
 
     expect(mockDirHandle.removeEntry).toHaveBeenCalledWith(dirName, { recursive: true });
-    expect(consoleDebugSpy).toHaveBeenCalledWith(`Removed ${dirName} for estimate ${estimateId}`);
-
-    consoleDebugSpy.mockRestore();
   });
 });
 
