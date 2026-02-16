@@ -572,13 +572,14 @@ describe('AiScheduleReaderComponent ', () => {
         TestBed.overrideProvider(SharedGraphicalTakeoffApi, { useValue: mockApi });
 
         initComponent();
+        component.noResultsFound = false; // Ensure initial state is false
         tick();
 
         // Emit failure event
         failedSubject.next({ error: 'Test error' });
         tick();
 
-        expect(mockApi.cancelAllSelectionRectangles).toHaveBeenCalled();
+        expect(component.noResultsFound).toBe(true);
       }));
 
       it('should set no results found to true when getAiDesignationsNoResultsFound$ emits', fakeAsync(() => {
@@ -690,9 +691,11 @@ describe('AiScheduleReaderComponent ', () => {
         // Emit from failed observable
         failedSubject.next({ error: 'Test error' });
         tick();
-        expect(component.noResultsFound).toBe(true);  
-          component.noResultsFound = false; // Reset for next test
-
+        
+        expect(component.noResultsFound).toBe(true);
+        
+        // Reset for next test
+        component.noResultsFound = false;
 
         // Emit from no results observable
         noResultsSubject.next({});
