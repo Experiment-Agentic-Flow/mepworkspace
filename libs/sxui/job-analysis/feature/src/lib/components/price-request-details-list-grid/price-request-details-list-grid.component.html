@@ -1,7 +1,9 @@
 <div *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'" class="price-request-details-outer-wrapper">
-  <div class="job-analysis-breadcrumbs" *ngIf="breadcrumbList?.length">
-    <mep-breadcrumb id="jobAnalysisBreadCrumbList" [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
-  </div>
+  @if (breadcrumbList?.length) {
+    <div class="job-analysis-breadcrumbs">
+      <mep-breadcrumb id="jobAnalysisBreadCrumbList" [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
+    </div>
+  }
   <div id="priceRequestDetailListGrid" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <dx-tree-list
       id="priceRequestDetailTreeListGrid"
@@ -23,7 +25,11 @@
     >
       <dxo-filter-row [visible]="true"></dxo-filter-row>
       <dxo-paging [enabled]="true" [pageSize]="allowedPageSizes[0]" [pageIndex]="0"></dxo-paging>
-      <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="allowedPageSizes" [showNavigationButtons]="true"></dxo-pager>
+      <dxo-pager
+        [showPageSizeSelector]="true"
+        [allowedPageSizes]="allowedPageSizes"
+        [showNavigationButtons]="true"
+      ></dxo-pager>
       <dxo-sorting mode="multiple"></dxo-sorting>
       <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
       <dxo-scrolling mode="Standard"></dxo-scrolling>
@@ -225,7 +231,7 @@
         [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField"
       >
-        {{ cell.data[cell.column.dataField]  | number:'1.2-2' }}
+        {{ cell.data[cell.column.dataField] | number: '1.2-2' }}
       </div>
       <mep-alt-cell-template [dataGrid]="dataGrid"></mep-alt-cell-template>
       <mep-response-manufacturer-cell-template></mep-response-manufacturer-cell-template>
@@ -235,4 +241,6 @@
     </dx-tree-list>
   </div>
 </div>
-<mep-cross-reference-list-grid *ngIf="isCrossReferencePopUpVisible$ | async"></mep-cross-reference-list-grid>
+@if (isCrossReferencePopUpVisible$ | async) {
+  <mep-cross-reference-list-grid></mep-cross-reference-list-grid>
+}

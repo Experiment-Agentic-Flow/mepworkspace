@@ -1,5 +1,5 @@
 import { Component, Inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateTagsGridConfig } from './configuration/estimate-tags-grid-config';
 import {
@@ -17,20 +17,20 @@ import { WbsTagsService } from '../../services/wbs-tags.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
-    selector: 'mep-estimate-tags',
-    templateUrl: './estimate-tags.component.html',
-    styleUrls: ['./estimate-tags.component.scss'],
-    imports: [CommonModule, WbsTagsGridComponent],
-    providers: [
-        EstimateTagsGridConfig,
-        WbsTagsGridColumnDefinition,
-        WbsTagsService,
-        {
-            provide: TRANSLOCO_SCOPE,
-            useFactory: featureScopeFactory,
-            multi: true,
-        },
-    ]
+  selector: 'mep-estimate-tags',
+  templateUrl: './estimate-tags.component.html',
+  styleUrls: ['./estimate-tags.component.scss'],
+  imports: [WbsTagsGridComponent],
+  providers: [
+    EstimateTagsGridConfig,
+    WbsTagsGridColumnDefinition,
+    WbsTagsService,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class EstimateTagsComponent {
   gridOptions: MEPGridOptions;

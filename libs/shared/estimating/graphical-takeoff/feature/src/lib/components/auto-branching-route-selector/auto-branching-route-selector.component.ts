@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
+  AutoBranchingRoutesInfo,
   ColorUtilities,
   LengthTakeoffProcessor,
   SharedGraphicalTakeoffFacade,
@@ -97,6 +98,8 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
         return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.multipleRoutes');
       case 'orthogonal':
         return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.orthogonalRoutes');
+      case 'direct':
+        return this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.directRoutes');
       default:
         const pathwayDescription = this.pathways().find((p) => p.id === routeType.pathwayId).customDescription;
         return pathwayDescription;
@@ -144,6 +147,7 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
   constructor() {
     effect(() => {
       if (this.pathwaysInfo().length) {
+        this.hideOnOutsideClickListener?.remove();
         this.hideOnOutsideClickListener = this.outsideClickService.listenToOutsideClick(
           () => this.elementRef.nativeElement,
           () => {
@@ -169,18 +173,16 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
     const pointsArr = this.allRoutes().map((routesPerStartPoint) => {
       return routesPerStartPoint.find((route) => route.pathwayId === pathwayId).points;
     });
-    this.lengthTakeoffProcessor.createGroup(pointsArr, 'commit');
-
-    this.hide();
+    this.lengthTakeoffProcessor.createGroup(pointsArr);
+    this.updateDefaultRouteType({ pathwayId });
   }
 
   drawOrthogonalRoute() {
     const pointsArr = this.allRoutes().map((routesPerStartPoint) => {
       return routesPerStartPoint.find((route) => !route.pathwayId).points;
     });
-    this.lengthTakeoffProcessor.createGroup(pointsArr, 'commit');
-
-    this.hide();
+    this.lengthTakeoffProcessor.createGroup(pointsArr);
+    this.updateDefaultRouteType('orthogonal');
   }
 
   drawDirectRoute() {
@@ -188,9 +190,8 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
       routesPerStartPoint[0].startPointCoords,
       this.autoBranchingRoutesInfo().endpointCoords,
     ]);
-    this.lengthTakeoffProcessor.createGroup(pointsArr, 'commit');
-
-    this.hide();
+    this.lengthTakeoffProcessor.createGroup(pointsArr);
+    this.updateDefaultRouteType('direct');
   }
 
   ngOnDestroy() {
@@ -209,6 +210,13 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
     const opacity = firstLineAnnotation.opacity ?? 1;
 
     return ColorUtilities.convertHexToRGBA(color, opacity);
+  }
+
+  private updateDefaultRouteType(routeType: AutoBranchingRoutesInfo['defaultRouteType']) {
+    const current = this.autoBranchingRoutesInfo();
+    if (current) {
+      this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({ ...current, defaultRouteType: routeType });
+    }
   }
 
   private hide() {

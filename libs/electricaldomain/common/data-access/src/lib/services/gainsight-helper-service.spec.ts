@@ -163,8 +163,6 @@ describe('GainsightHelperService', () => {
                 isElectricalUser: true,
                 isMechanicalUser: false,
                 BrowserLanguage: getBrowserCultureLang(),
-                clientAppName: "unknown",
-                clientAppVersion: "unknown",
             };
 
             const expectedAccount = {
@@ -201,8 +199,6 @@ describe('GainsightHelperService', () => {
                 isElectricalUser: true,
                 isMechanicalUser: false,
                 BrowserLanguage: getBrowserCultureLang(),
-                clientAppName: "unknown",
-                clientAppVersion: "unknown",
             };
 
             const expectedAccount = {
@@ -239,8 +235,6 @@ describe('GainsightHelperService', () => {
                 isElectricalUser: true,
                 isMechanicalUser: false,
                 BrowserLanguage: getBrowserCultureLang(),
-                clientAppName: "unknown",
-                clientAppVersion: "unknown",
             };
 
             const expectedAccount = {

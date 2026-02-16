@@ -5,7 +5,7 @@
   [ngClass]="{
     's-panel-frame': true,
     'addFitting-mode': false,
-    'manage-mode': true
+    'manage-mode': true,
   }"
 >
   <div style="display: flex; height: 30px">
@@ -34,23 +34,26 @@
     >
     </sysque-category-scope>
 
-    <dx-context-menu
-      class="context-menu"
-      *ngIf="this.key === 'dest' && copiedItems.length > 0"
-      [dataSource]="destinationMenuItems"
-      target="#right-click-target-id-{{ key }}"
-      (onShowing)="onContextMenuShowing($event)"
-      (onItemClick)="onContextMenuItemClick($event)"
-    >
-    </dx-context-menu>
+    @if (this.key === 'dest' && copiedItems.length > 0) {
+      <dx-context-menu
+        class="context-menu"
+        [dataSource]="destinationMenuItems"
+        target="#right-click-target-id-{{ key }}"
+        (onShowing)="onContextMenuShowing($event)"
+        (onItemClick)="onContextMenuItemClick($event)"
+      >
+      </dx-context-menu>
+    }
   </ng-container>
 
   <div
     [ngClass]="{
-    'std-position': true,
-    'manage-mode-position':  true,
+      'std-position': true,
+      'manage-mode-position': true,
     }"
   >
-    <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
+    @if (showRootPath) {
+      <sysque-root-path-selector [manageMode]="false"></sysque-root-path-selector>
+    }
   </div>
 </div>

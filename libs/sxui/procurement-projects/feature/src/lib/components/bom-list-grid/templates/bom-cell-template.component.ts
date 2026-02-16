@@ -17,16 +17,17 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
       </a>
 
       <div>
-        <dx-tooltip
-          *ngIf="cell.data.name"
-          [target]="bomNameElement"
-          position="bottom"
-          animation="{show: {delay:300}}"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-        >
-          <div class="multiline">{{ cell.data.name }}</div>
-        </dx-tooltip>
+        @if (cell.data.name) {
+          <dx-tooltip
+            [target]="bomNameElement"
+            position="bottom"
+            animation="{show: {delay:300}}"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
+            <div class="multiline">{{ cell.data.name }}</div>
+          </dx-tooltip>
+        }
       </div>
     </div>
   `,
@@ -46,10 +47,13 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
       }
     `,
   ],
-  standalone: false
+  standalone: false,
 })
 export class BomCellTemplateComponent {
-  constructor(private router: Router, private projectsFacade: SxuiProjectsFacade) {}
+  constructor(
+    private router: Router,
+    private projectsFacade: SxuiProjectsFacade
+  ) {}
 
   public getProjectInfo(bom: BomModel) {
     let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();

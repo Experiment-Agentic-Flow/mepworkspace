@@ -1,11 +1,25 @@
 <ng-container>
-  <div *ngIf="breadCrumbs?.length > 0">
-    <span *ngFor="let breadCrumb of breadCrumbs; let firstBreadCrumb = first; let lastBreadCrumb = last">
-      <a [class]="firstBreadCrumb && firstBreadCrumb !== lastBreadCrumb ? ' breadcrumb first-breadcrumb' : lastBreadCrumb ? 'breadcrumb last-breadcrumb' : 'breadcrumb'"
-        (click)="breadcrumbNavigateTo(breadCrumb.path, breadCrumb.parentUrl)">
-        {{ breadCrumb.name }}
-      </a>
-      <span *ngIf="!lastBreadCrumb" class="separator">></span>
-    </span>
-  </div>
+  @if (breadCrumbs?.length > 0) {
+    <div>
+      @for (breadCrumb of breadCrumbs; track breadCrumb; let firstBreadCrumb = $first; let lastBreadCrumb = $last) {
+        <span>
+          <a
+            [class]="
+              firstBreadCrumb && firstBreadCrumb !== lastBreadCrumb
+                ? ' breadcrumb first-breadcrumb'
+                : lastBreadCrumb
+                  ? 'breadcrumb last-breadcrumb'
+                  : 'breadcrumb'
+            "
+            (click)="breadcrumbNavigateTo(breadCrumb.path, breadCrumb.parentUrl)"
+          >
+            {{ breadCrumb.name }}
+          </a>
+          @if (!lastBreadCrumb) {
+            <span class="separator">></span>
+          }
+        </span>
+      }
+    </div>
+  }
 </ng-container>

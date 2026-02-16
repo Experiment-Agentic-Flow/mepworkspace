@@ -2,21 +2,22 @@
   <mep-grid id="scalesListGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
 <div *transloco="let t; read: 'scalesFeature'">
-  <dx-popup
-    *ngIf="isPopupVisible$ | async"
-    [width]="400"
-    [height]="455"
-    [showTitle]="true"
-    title="{{ t('newScales.createScale') }}"
-    [dragEnabled]="false"
-    [hideOnOutsideClick]="false"
-    [showCloseButton]="true"
-    (onHiding)="onCreateScaleCanceled()"
-    [visible]="isPopupVisible$ | async"
-    [mepSpinner]="isScaleSaving$ | async"
-    mepSpinnerSize="large"
-  >
-    <mep-new-scale (createScaleSaved)="onScaleCreated($event)" (createScaleCanceled)="onCreateScaleCanceled()">
-    </mep-new-scale>
-  </dx-popup>
+  @if (isPopupVisible$ | async) {
+    <dx-popup
+      [width]="400"
+      [height]="455"
+      [showTitle]="true"
+      title="{{ t('newScales.createScale') }}"
+      [dragEnabled]="false"
+      [hideOnOutsideClick]="false"
+      [showCloseButton]="true"
+      (onHiding)="onCreateScaleCanceled()"
+      [visible]="isPopupVisible$ | async"
+      [mepSpinner]="isScaleSaving$ | async"
+      mepSpinnerSize="large"
+    >
+      <mep-new-scale (createScaleSaved)="onScaleCreated($event)" (createScaleCanceled)="onCreateScaleCanceled()">
+      </mep-new-scale>
+    </dx-popup>
+  }
 </div>
