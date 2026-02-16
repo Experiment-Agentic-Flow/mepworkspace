@@ -40,10 +40,11 @@
       </div>
     </div>
     <div id="settings-content-wrapper" class="fx-flex-80">
-      <mep-notification-settings *ngIf="isNotificationSettingsVisible;else integrationSettingsContent"></mep-notification-settings>
-      <ng-template #integrationSettingsContent>
+      @if (isNotificationSettingsVisible) {
+        <mep-notification-settings></mep-notification-settings>
+      } @else {
         <mep-integration-settings></mep-integration-settings>
-      </ng-template>
+      }
     </div>
   </div>
 </div>

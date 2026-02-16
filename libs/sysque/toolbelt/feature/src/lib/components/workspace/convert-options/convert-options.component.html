@@ -9,21 +9,29 @@
       </div>
     </div>
 
-    <hr class="divider"/>
+    <hr class="divider" />
 
-    <div *ngIf="showAlignmentOptions" class="coupling-aligment-container">
-      <label class="alignment-label">{{ selectCouplingAlignmentLabel }}</label>
-      <div class="radio-button-container">
-        <mat-radio-group [(ngModel)]="selectedAlignment" (change)="alignmentChange($event)">
-          <div class="radio-button" *ngFor="let item of alignmentOptions; let i = index">
-            <img [src]="item.icon" class="img-borderless" alt="logo" />
-            <mat-radio-button class="radio-button-content" [value]="item.text" [checked]="item.text === selectedAlignment">
-              {{ item.text }}
-            </mat-radio-button>
-          </div>
-        </mat-radio-group>
+    @if (showAlignmentOptions) {
+      <div class="coupling-aligment-container">
+        <label class="alignment-label">{{ selectCouplingAlignmentLabel }}</label>
+        <div class="radio-button-container">
+          <mat-radio-group [(ngModel)]="selectedAlignment" (change)="alignmentChange($event)">
+            @for (item of alignmentOptions; track item; let i = $index) {
+              <div class="radio-button">
+                <img [src]="item.icon" class="img-borderless" alt="logo" />
+                <mat-radio-button
+                  class="radio-button-content"
+                  [value]="item.text"
+                  [checked]="item.text === selectedAlignment"
+                >
+                  {{ item.text }}
+                </mat-radio-button>
+              </div>
+            }
+          </mat-radio-group>
+        </div>
       </div>
-    </div>
+    }
 
     <div class="checkbox-checkbox">
       <div class="checkbox-wrapper">
@@ -36,18 +44,22 @@
     </div>
 
     <div class="icon-and-text-parent">
-      <div class="icon-and-text1" *ngFor="let item of itemList">
-        <div>
-          <img class="img-class" src="assets/img/list-bulleted.png" alt="" />
+      @for (item of itemList; track item) {
+        <div class="icon-and-text1">
+          <div>
+            <img class="img-class" src="assets/img/list-bulleted.png" alt="" />
+          </div>
+          <div class="body2">
+            <strong>{{ item }}</strong>
+          </div>
         </div>
-        <div class="body2">
-          <strong>{{ item }}</strong>
-        </div>
-      </div>
+      }
     </div>
 
     <div class="alert-container">
-      <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="hideAlert()"></alert>
+      @if (isAlertVisible) {
+        <alert [alert]="alert" (alertClosed)="hideAlert()"></alert>
+      }
     </div>
   </div>
 

@@ -16,9 +16,11 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
         'read-only-cell': !(cell.data.unitPrice > 0),
       }"
     >
-      <span *ngIf="displayCellWithValue(cell)">
-        {{ cell.data.discountMultiplier | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
-      </span>
+      @if (displayCellWithValue(cell)) {
+        <span>
+          {{ cell.data.discountMultiplier | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+        </span>
+      }
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

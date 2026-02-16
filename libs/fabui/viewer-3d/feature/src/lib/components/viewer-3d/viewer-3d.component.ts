@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
@@ -16,11 +15,7 @@ import { map, tap } from 'rxjs';
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    SidePanelComponent, // Must be standalone: true in its @Component decorator
-  ],
+  imports: [TranslocoModule, SidePanelComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
