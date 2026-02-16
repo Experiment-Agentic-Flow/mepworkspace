@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -14,11 +13,7 @@ import { SidePanelComponent } from './side-panel/side-panel.component';
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    SidePanelComponent, // Must be standalone: true in its @Component decorator
-  ],
+  imports: [TranslocoModule, SidePanelComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

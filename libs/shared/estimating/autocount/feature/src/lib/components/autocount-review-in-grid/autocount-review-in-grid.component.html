@@ -17,27 +17,30 @@
         ></mep-autocount-editable-name>
       </h5>
     </div>
-    <div *ngIf="!subSearchId" id="autoCountSearchResultEditSearch">
-      <button
-        id="autoCountSearchResultEditSearchButton"
-        data-product-id="autoCountSearchResultEditSearchButton"
-        class="theme-button-outline"
-        (click)="onEditSearch()"
-        [disabled]="isAutomatedSearch()"
-      >
-        {{ t('editSearchButton') }}
-      </button>
-      <dx-tooltip
-        *ngIf="isAutomatedSearch()"
-        target="#autoCountSearchResultEditSearchButton"
-        position="top"
-        showEvent="dxhoverstart"
-        hideEvent="dxhoverend"
-        [hideOnOutsideClick]="false"
-      >
-        <div>{{ t('editSearchButtonDisabledTooltip') }}</div>
-      </dx-tooltip>
-    </div>
+    @if (!subSearchId) {
+      <div id="autoCountSearchResultEditSearch">
+        <button
+          id="autoCountSearchResultEditSearchButton"
+          data-product-id="autoCountSearchResultEditSearchButton"
+          class="theme-button-outline"
+          (click)="onEditSearch()"
+          [disabled]="isAutomatedSearch()"
+        >
+          {{ t('editSearchButton') }}
+        </button>
+        @if (isAutomatedSearch()) {
+          <dx-tooltip
+            target="#autoCountSearchResultEditSearchButton"
+            position="top"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+            [hideOnOutsideClick]="false"
+          >
+            <div>{{ t('editSearchButtonDisabledTooltip') }}</div>
+          </dx-tooltip>
+        }
+      </div>
+    }
   </div>
   <div id="autoCountSearchResults">
     <mep-autocount-result-matches

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, signal, ViewChild, inject } from '@angular/core';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -8,15 +7,14 @@ import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
-import DevExpress from "devextreme";
+import DevExpress from 'devextreme';
 
 import StateStoring = DevExpress.common.grids.StateStoring;
-
 
 @Component({
   selector: 'fabui-side-panel',
   standalone: true,
-  imports: [CommonModule, DxDataGridModule, DxResizableModule, ModusWcButton, ModusWcProgress, TranslocoModule],
+  imports: [DxDataGridModule, DxResizableModule, ModusWcButton, ModusWcProgress, TranslocoModule],
   templateUrl: './side-panel.component.html',
   styleUrls: ['./side-panel.component.scss'],
 })
@@ -41,9 +39,8 @@ export class SidePanelComponent implements OnInit {
   readonly stateStoring: StateStoring = {
     type: 'localStorage',
     enabled: true,
-    storageKey: 'dataGridStorage'
+    storageKey: 'dataGridStorage',
   };
-
 
   constructor() {
     // Dependency injection - belongs in constructor
@@ -71,7 +68,7 @@ export class SidePanelComponent implements OnInit {
     localStorage.setItem(this.panelCollapsedKey, String(newState));
     // Emit open state (inverted because collapsed=true means closed)
     this.isOpen.emit(!newState);
-    if( newState ) {
+    if (newState) {
       this.dataGrid?.instance.hideColumnChooser();
     }
   }
@@ -150,5 +147,4 @@ export class SidePanelComponent implements OnInit {
     // Cleanup timeout on destroy
     this.destroyRef.onDestroy(() => clearTimeout(timeoutId));
   }
-
 }

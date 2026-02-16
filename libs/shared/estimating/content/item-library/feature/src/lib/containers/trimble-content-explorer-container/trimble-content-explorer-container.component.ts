@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import {
   ContentSearchOptions,
@@ -10,7 +9,7 @@ import { TrimbleContentExplorerGridComponent } from '../../components/trimble-co
 
 @Component({
   selector: 'mep-trimble-content-explorer-container',
-  imports: [CommonModule, SharedContentUnifiedSearchFeatureModule],
+  imports: [SharedContentUnifiedSearchFeatureModule],
   templateUrl: './trimble-content-explorer-container.component.html',
   styleUrl: './trimble-content-explorer-container.component.scss',
 })

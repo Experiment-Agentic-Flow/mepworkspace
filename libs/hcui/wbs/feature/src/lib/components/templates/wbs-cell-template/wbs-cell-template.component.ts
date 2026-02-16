@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, Input, sig
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
-import { CommonModule } from '@angular/common';
+
 import { upperFirst } from 'lodash';
 import { DxTemplateModule } from 'devextreme-angular';
 import { WbsCellTemplateExtensions } from './wbs-cell-template.extensions';
@@ -17,7 +17,7 @@ interface WbsCellInfo {
   templateUrl: './wbs-cell-template.component.html',
   styleUrls: ['./wbs-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SharedUserInterfaceMepChipsModule, CommonModule, DxTemplateModule],
+  imports: [SharedUserInterfaceMepChipsModule, DxTemplateModule],
 })
 export class WbsCellTemplateComponent extends BaseCellTemplateComponent {
   static templateName = 'wbsCellTemplate';
