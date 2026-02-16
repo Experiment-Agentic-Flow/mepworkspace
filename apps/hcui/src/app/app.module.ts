@@ -2,7 +2,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { EnvironmentProviders, NgModule, Provider, computed, inject, signal } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { HcuiBidBreakdownDataAccessModule } from '@hcworkspace/hcui/bid-breakdown/data-access';
+import { HcuiBidBreakdownDataAccessModule } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -145,7 +145,7 @@ import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
 
-import { featureScopeFactory as bidBreakdownFeatureScopeFactory } from '@hcworkspace/hcui/bid-breakdown/feature';
+import { featureScopeFactory as bidBreakdownFeatureScopeFactory } from '@hcworkspace/hcui/bid-breakdowns/feature';
 import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
