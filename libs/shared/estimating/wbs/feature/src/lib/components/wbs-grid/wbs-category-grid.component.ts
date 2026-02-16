@@ -1,16 +1,16 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-    selector: 'mep-wbs-category-grid',
-    templateUrl: './wbs-category-grid.component.html',
-    styleUrls: ['./wbs-category-grid.component.scss'],
-    imports: [CommonModule, SharedUserInterfaceMepGridModule]
+  selector: 'mep-wbs-category-grid',
+  templateUrl: './wbs-category-grid.component.html',
+  styleUrls: ['./wbs-category-grid.component.scss'],
+  imports: [SharedUserInterfaceMepGridModule],
 })
 export class WbsCategoryGridComponent implements OnInit {
   @Input() gridOptions: MEPGridOptions;
-  @Output() rowClickEvent = new EventEmitter<string>;
+  @Output() rowClickEvent = new EventEmitter<string>();
 
   constructor() {}
 
@@ -24,5 +24,5 @@ export class WbsCategoryGridComponent implements OnInit {
       return;
     }
     this.rowClickEvent.emit(event.data);
-  }
+  };
 }

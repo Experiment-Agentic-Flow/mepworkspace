@@ -1,12 +1,5 @@
 <div>
-  <mep-card
-    id="projectItemCard"
-    [showBorders]="false"
-    [navOnClick]="true"
-    class="custom-card"
-    [isHeaderHidden]="true"
-  >
-
+  <mep-card id="projectItemCard" [showBorders]="false" [navOnClick]="true" class="custom-card" [isHeaderHidden]="true">
     <ng-template #bodyTemplate>
       <div class="custom-card-body">
         <div class="d-flex flex-row justify-content-between">
@@ -19,21 +12,22 @@
               </div>
             </div>
           </div>
-          <div class="flex-column justify-content-center d-flex card-link align-content-end" >
-           <i class="icon icon-chevron-right"></i>
+          <div class="flex-column justify-content-center d-flex card-link align-content-end">
+            <i class="icon icon-chevron-right"></i>
           </div>
         </div>
       </div>
     </ng-template>
 
-    <ng-template #footerTemplate *ngIf="project?.formattedAddress?.length">
-      <div class="custom-card-footer">
-        <div class="flex-row d-flex item-address">
-          <i class="icon icon-marker"></i>
-          <span>{{project?.formattedAddress}}</span>
+    @if (project?.formattedAddress?.length) {
+      <ng-template #footerTemplate>
+        <div class="custom-card-footer">
+          <div class="flex-row d-flex item-address">
+            <i class="icon icon-marker"></i>
+            <span>{{ project?.formattedAddress }}</span>
+          </div>
         </div>
-      </div>
-    </ng-template>
+      </ng-template>
+    }
   </mep-card>
 </div>
-

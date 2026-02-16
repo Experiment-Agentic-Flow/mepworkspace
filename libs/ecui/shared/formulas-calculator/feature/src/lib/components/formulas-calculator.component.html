@@ -1,0 +1,137 @@
+<div *transloco="let tl" class="hidescrollbar takeoff-calculator-container">
+  @if (!isLoading() && this.formula()) {
+    <div class="row ">
+      <div class="col">
+        <span class="formula-name">{{ tl('editFormula.testCalculation') }}</span>
+      </div>
+    </div>
+    <div id="variableField" class="variables-container">
+      @for (item of formulasCalculatorVariablesList; track item.id(); let ix = $index) {
+        <div class="variable-item">
+          <div class="row justify-content-between align-items-end mb-1">
+            <div class="col-12">
+              @if (item.hasChoices()) {
+                <auto-complete
+                  [id]="item.id()"
+                  [searchProvider]="item.choicesSearchProvider"
+                  [textInput]="item.textInputLogic"
+                  [includeMagicLabel]="true"
+                  [label]="item.variable.name"
+                  [alwaysShowLabel]="true"
+                  placeHolder=""
+                  width="100%"
+                  menuWidth="100%"
+                  [title]="item.toolTip()"
+                  [isBubbleErrorToolTip]="true"
+                  [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : ' '"
+                  [rightTextTitle]="item.variable.unit"
+                  rightTextSize="12px"
+                  [overrideCss]="true"
+                  (suggestionSelected)="onVariableChoiceSelected($event, item)"
+                  (suggestionEntered)="onVariableChoiceEntered(item)"
+                >
+                </auto-complete>
+              } @else {
+                <text-input
+                  #variableInput
+                  [id]="item.id()"
+                  [textInput]="item.textInputLogic"
+                  [includeMagicLabel]="true"
+                  [label]="item.variable.name"
+                  [alwaysShowLabel]="true"
+                  [title]="item.toolTip()"
+                  [isBubbleErrorToolTip]="true"
+                  [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : ' '"
+                  [rightTextTitle]="item.variable.unit"
+                  rightTextSize="12px"
+                  [isCssMedium]="true"
+                  (inputTextChanged)="onEnteringVariableValue($event, item)"
+                  (editingComplete)="onChangeVariableValue(item)"
+                >
+                </text-input>
+              }
+            </div>
+
+            @if (
+              formulasCalculatorVariablesList.length < 5 &&
+              formulasCalculatorVariablesList.length - 1 == ix &&
+              ((item.textInputLogic.hasError && item.textInputLogic.focused) || item.textInputLogic.hoverErrorIcon)
+            ) {
+              <div class="variable-error-spacer"></div>
+            }
+            @if (formulasCalculatorVariablesList.length >= 5 && formulasCalculatorVariablesList.length - 1 == ix && item.textInputLogic.hasError) {
+              <div class="variable-error-spacer"></div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div>
+      <div class="row" id="qtyResult">
+        <div class="col-12">
+          <text-input
+            id="calculationResultInputId"
+            [textInput]="calculationResultLogic"
+            [includeMagicLabel]="true"
+            [label]="calculationResultLabel()"
+            [alwaysShowLabel]="true"
+            [placeHolder]="resultPlaceholder()"
+            [rightPlaceholder]="resultUnit()"
+            [rightTextTitle]="resultUnit()"
+            rightTextSize="12px"
+            [isCssMedium]="true"
+            [isReadOnly]="true"
+            [backgroundColor]="'grey'"
+          ></text-input>
+        </div>
+      </div>
+
+      @if (formulaCalculatorState.errorMessage()) {
+        <div class="row justify-content-between message-row">
+          <div class="col">
+            <div class="mb-0">
+              <label class="text-area-label text-area-label-spaced" for="errorFieldControlTextarea">
+                {{ tl('takeoffCalculator.definitionErrorLabel') }}
+              </label>
+              <textarea
+                class="form-control text-area-error"
+                id="errorFieldControlTextarea"
+                rows="3"
+                [value]="formulaCalculatorState.errorMessage()"
+                readonly
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (formulaCalculatorState.warningMessage()) {
+        <div class="row justify-content-between message-row">
+          <div class="col">
+            <div class="mb-0">
+              <label class="text-area-label text-area-label-spaced" for="warningMessageTextarea">
+                {{ tl('takeoffCalculator.warningMessageLabel') }}
+              </label>
+              <textarea
+                class="form-control text-area-warning"
+                id="warningMessageTextarea"
+                rows="3"
+                [value]="formulaCalculatorState.warningMessage()"
+                readonly
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (isLoading() || !this.formula()) {
+    <div class="row loading-row">
+      <div class="col">
+        <span>{{ tl('takeoffCalculator.loading') }}</span>
+      </div>
+    </div>
+  }
+</div>

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
   Component,
@@ -37,7 +36,6 @@ interface SelectOption {
   selector: 'fabui-projects',
   standalone: true,
   imports: [
-    CommonModule,
     TranslocoModule,
     CardComponent,
     ProjectListStatsComponent,

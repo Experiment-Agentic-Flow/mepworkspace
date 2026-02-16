@@ -74,6 +74,9 @@
       ],
       "@hcworkspace/ecui/shared/formulas/feature": ["libs/ecui/shared/formulas/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/model": ["libs/ecui/shared/formulas/model/src/index.ts"],
+      "@hcworkspace/ecui/shared/formulas-calculator/data-access": ["libs/ecui/shared/formulas-calculator/data-access/src/index.ts"],
+      "@hcworkspace/ecui/shared/formulas-calculator/feature": ["libs/ecui/shared/formulas-calculator/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/formulas-calculator/model": ["libs/ecui/shared/formulas-calculator/model/src/index.ts"],
       "@hcworkspace/ecui/shared/keyquantitytypes/data-access": [
         "libs/ecui/shared/keyquantitytypes/data-access/src/index.ts"
       ],
@@ -877,9 +880,9 @@
       "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants": [
         "apps/admin-assist-portal/src/settings/admin-assist-portal-constants.ts"
       ],
-      "@hcworkspace/hcui/bid-breakdown/data-access": ["libs/hcui/bid-breakdown/data-access/src/index.ts"],
-      "@hcworkspace/hcui/bid-breakdown/feature": ["libs/hcui/bid-breakdown/feature/src/index.ts"],
-      "@hcworkspace/hcui/bid-breakdown/model": ["libs/hcui/bid-breakdown/model/src/index.ts"],
+      "@hcworkspace/hcui/bid-breakdowns/data-access": ["libs/hcui/bid-breakdowns/data-access/src/index.ts"],
+      "@hcworkspace/hcui/bid-breakdowns/feature": ["libs/hcui/bid-breakdowns/feature/src/index.ts"],
+      "@hcworkspace/hcui/bid-breakdowns/model": ["libs/hcui/bid-breakdowns/model/src/index.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "data-access": ["libs/hcui/drawings/data-access/src/index.ts"],
       "devextreme-validator": ["devextreme-license-validator.ts"],

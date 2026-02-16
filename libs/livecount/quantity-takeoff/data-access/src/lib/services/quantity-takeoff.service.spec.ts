@@ -9,19 +9,14 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 import {
   QuantityTakeoffItem,
-  QuantityTakeoffItemType,
-  ItemTypeCategory,
-  ArchitecturalItemTypes,
-  ElectricalItemTypes,
-  MechanicalItemTypes,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { ChangeSetUpdateRequest } from '../models/change-set-details';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('QuantityTakeoffService', () => {
   let service: QuantityTakeoffService;
@@ -32,7 +27,6 @@ describe('QuantityTakeoffService', () => {
   };
 
   beforeEach(() => {
-    const configStub = {};
     const stateServiceStub = MockService(StateService, {
       accessToken$: of(accessTokenValue),
     });
@@ -64,19 +58,11 @@ describe('QuantityTakeoffService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should return item types', () => {
-    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    let result = service.getItemTypes();
-
-    expect(result.length).toBe(13);
-  });
-
   it('should make a service call to add takeoff item', () => {
     const newTakeoffItem = {
       id: Guid.create().toString(),
       estimateId: '1',
       itemDescription: 'item desc',
-      itemType: QuantityTakeoffItemType.other,
     } as QuantityTakeoffItem;
 
     const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
@@ -123,10 +109,7 @@ describe('QuantityTakeoffService', () => {
 
   describe('publishTakeoffData', () => {
     it('should make a POST request to publishTakeoffData with correct body and params', () => {
-      const connectFileItems = [
-        { id: 'item1' } as ConnectFileItem,
-        { id: 'item2' } as ConnectFileItem
-      ];
+      const connectFileItems = [{ id: 'item1' } as ConnectFileItem, { id: 'item2' } as ConnectFileItem];
       // The EstimatesApi mock returns 'undefined' for selectedEstimateId by default, so override it for this test
       const estimatesApi = TestBed.inject(EstimatesApi) as any;
       estimatesApi.selectedEstimateId = jest.fn().mockReturnValue('est123');
@@ -137,7 +120,7 @@ describe('QuantityTakeoffService', () => {
       service.publishTakeoffData(connectFileItems).subscribe();
 
       const req = httpTestingController.expectOne(
-        r => r.url === `${quantityTakeoffURI}/takeoffItems/publishTakeoffData` && r.method === 'POST'
+        (r) => r.url === `${quantityTakeoffURI}/takeoffItems/publishTakeoffData` && r.method === 'POST'
       );
       expect(req.request.body).toEqual(connectFileItems);
       expect(req.request.params.get('jobId')).toBe('est123');
@@ -146,10 +129,7 @@ describe('QuantityTakeoffService', () => {
     });
 
     it('should use provided estimateId parameter instead of current estimate', () => {
-      const connectFileItems = [
-        { id: 'item1' } as ConnectFileItem,
-        { id: 'item2' } as ConnectFileItem
-      ];
+      const connectFileItems = [{ id: 'item1' } as ConnectFileItem, { id: 'item2' } as ConnectFileItem];
       const customEstimateId = 'custom-estimate-456';
 
       const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
@@ -158,7 +138,7 @@ describe('QuantityTakeoffService', () => {
       service.publishTakeoffData(connectFileItems, customEstimateId).subscribe();
 
       const req = httpTestingController.expectOne(
-        r => r.url === `${quantityTakeoffURI}/takeoffItems/publishTakeoffData` && r.method === 'POST'
+        (r) => r.url === `${quantityTakeoffURI}/takeoffItems/publishTakeoffData` && r.method === 'POST'
       );
       expect(req.request.body).toEqual(connectFileItems);
       // Should use the provided estimateId, not the one from EstimatesApi
@@ -200,9 +180,7 @@ describe('QuantityTakeoffService', () => {
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     service.getChangeSetsForEstimate(estimateId).subscribe();
 
-    const request = httpTestingController.expectOne(
-      `${quantityTakeoffURI}/Changeset/${estimateId}`
-    );
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Changeset/${estimateId}`);
     expect(request.request.method).toEqual('GET');
   });
 
@@ -290,249 +268,80 @@ describe('QuantityTakeoffService', () => {
   });
 
   describe('getManualTakeoffData', () => {
-  let httpTestingController: HttpTestingController;
-  let quantityTakeoffURI: string;
-  const estimateId = 'test-estimate-id';
-  const emptyEstimateId = 'empty-estimate-id';
-  let mockResponse: ConnectFileItem[];
+    let httpTestingController: HttpTestingController;
+    let quantityTakeoffURI: string;
+    const estimateId = 'test-estimate-id';
+    const emptyEstimateId = 'empty-estimate-id';
+    let mockResponse: ConnectFileItem[];
 
-  beforeEach(() => {
-    // Common test setup
-    httpTestingController = TestBed.inject(HttpTestingController);
-    quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+    beforeEach(() => {
+      // Common test setup
+      httpTestingController = TestBed.inject(HttpTestingController);
+      quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
 
-    // Common mock response data
-    mockResponse = [
-      {
-        id: 'item-1',
-        itemDescription: 'Red Maple - 30\'',
-        itemType: 'Object',
-        origin: 'Manual',
-        count: { value: 2 },
-        estimateId: 'test-estimate-id'
-      },
-      {
-        id: 'item-2',
-        parentId: 'item-1',
-        itemDescription: 'Red Maple - 30\' (1)',
-        itemType: 'Object',
-        origin: 'Manual',
-        count: { value: 2 },
-        estimateId: 'test-estimate-id'
-      }
-    ];
-  });
-
-  it('should retrieve manual takeoff data for the specified estimate', () => {
-    // Act
-    let result: ConnectFileItem[] | undefined;
-    service.getManualTakeoffEntries(estimateId).subscribe(data => {
-      result = data;
+      // Common mock response data
+      mockResponse = [
+        {
+          id: 'item-1',
+          itemDescription: "Red Maple - 30'",
+          itemType: 'Object',
+          origin: 'Manual',
+          count: { value: 2 },
+          estimateId: 'test-estimate-id',
+        },
+        {
+          id: 'item-2',
+          parentId: 'item-1',
+          itemDescription: "Red Maple - 30' (1)",
+          itemType: 'Object',
+          origin: 'Manual',
+          count: { value: 2 },
+          estimateId: 'test-estimate-id',
+        },
+      ];
     });
 
-    // Assert
-    const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${estimateId}`);
-    expect(req.request.method).toBe('GET');
-    
-    // Complete the request with mock response
-    req.flush(mockResponse);
-    
-    // Verify the response matches what was returned
-    expect(result).toEqual(mockResponse);
-  });
-
-  it('should handle API errors when retrieving manual takeoff data', () => {
-    // Arrange
-    const mockError = { status: 404, statusText: 'Not Found' };
-
-    // Act
-    let actualError: any;
-    service.getManualTakeoffEntries(estimateId).subscribe({
-      next: () => fail('Expected error but got success response'),
-      error: error => {
-        actualError = error;
-      }
-    });
-
-    // Assert
-    const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${estimateId}`);
-    expect(req.request.method).toBe('GET');
-    
-    // Simulate error response
-    req.flush('Not found', mockError);
-    
-    // Verify error was handled
-    expect(actualError).toBeDefined();
-    expect(actualError.status).toBe(404);
-  });
-});
-
-  describe('getItemTypesGrouped', () => {
-    it('should return an array of 3 ItemTypeGroup objects', () => {
+    it('should retrieve manual takeoff data for the specified estimate', () => {
       // Act
-      const result = service.getItemTypesGrouped();
-
-      // Assert
-      expect(result).toBeDefined();
-      expect(Array.isArray(result)).toBe(true);
-      expect(result.length).toBe(3);
-    });
-
-    it('should return groups with Architectural, Electrical, and Mechanical categories in order', () => {
-      // Act
-      const result = service.getItemTypesGrouped();
-
-      // Assert
-      expect(result[0].category).toBe(ItemTypeCategory.Architectural);
-      expect(result[1].category).toBe(ItemTypeCategory.Electrical);
-      expect(result[2].category).toBe(ItemTypeCategory.Mechanical);
-    });
-
-    it('should return Architectural group with 12 item types', () => {
-      // Act
-      const result = service.getItemTypesGrouped();
-      const architecturalGroup = result.find(g => g.category === ItemTypeCategory.Architectural);
-
-      // Assert
-      expect(architecturalGroup).toBeDefined();
-      expect(architecturalGroup!.items.length).toBe(12);
-    });
-
-    it('should return Electrical group with 10 item types', () => {
-      // Act
-      const result = service.getItemTypesGrouped();
-      const electricalGroup = result.find(g => g.category === ItemTypeCategory.Electrical);
-
-      // Assert
-      expect(electricalGroup).toBeDefined();
-      expect(electricalGroup!.items.length).toBe(10);
-    });
-
-    it('should return Mechanical group with 17 item types', () => {
-      // Act
-      const result = service.getItemTypesGrouped();
-      const mechanicalGroup = result.find(g => g.category === ItemTypeCategory.Mechanical);
-
-      // Assert
-      expect(mechanicalGroup).toBeDefined();
-      expect(mechanicalGroup!.items.length).toBe(17);
-    });
-
-    it('should initialize all groups with expanded=true', () => {
-      // Act
-      const result = service.getItemTypesGrouped();
-
-      // Assert
-      result.forEach(group => {
-        expect(group.expanded).toBe(true);
+      let result: ConnectFileItem[] | undefined;
+      service.getManualTakeoffEntries(estimateId).subscribe((data) => {
+        result = data;
       });
-    });
-
-    it('should initialize all groups with selected=true', () => {
-      // Act
-      const result = service.getItemTypesGrouped();
 
       // Assert
-      result.forEach(group => {
-        expect(group.selected).toBe(true);
-      });
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${estimateId}`);
+      expect(req.request.method).toBe('GET');
+
+      // Complete the request with mock response
+      req.flush(mockResponse);
+
+      // Verify the response matches what was returned
+      expect(result).toEqual(mockResponse);
     });
 
-    it('should include translated categoryLabel for each group', () => {
-      // Act
-      const result = service.getItemTypesGrouped();
-
-      // Assert
-      result.forEach(group => {
-        expect(group.categoryLabel).toBeDefined();
-        expect(typeof group.categoryLabel).toBe('string');
-        expect(group.categoryLabel.length).toBeGreaterThan(0);
-      });
-    });
-
-    it('should include items with id and name properties', () => {
-      // Act
-      const result = service.getItemTypesGrouped();
-
-      // Assert
-      result.forEach(group => {
-        group.items.forEach(item => {
-          expect(item.id).toBeDefined();
-          expect(typeof item.id).toBe('string');
-          expect(item.name).toBeDefined();
-          expect(typeof item.name).toBe('string');
-        });
-      });
-    });
-
-    it('should use translation keys for categoryLabel', () => {
-      // Act
-      const result = service.getItemTypesGrouped();
-
-      // Assert - Verify translations are attempted for each category
-      expect(result[0].categoryLabel).toContain(ItemTypeCategory.Architectural);
-      expect(result[1].categoryLabel).toContain(ItemTypeCategory.Electrical);
-      expect(result[2].categoryLabel).toContain(ItemTypeCategory.Mechanical);
-    });
-
-    it('should map all ArchitecturalItemTypes enum keys to items', () => {
+    it('should handle API errors when retrieving manual takeoff data', () => {
       // Arrange
-      const expectedKeys = Object.keys(ArchitecturalItemTypes);
+      const mockError = { status: 404, statusText: 'Not Found' };
 
       // Act
-      const result = service.getItemTypesGrouped();
-      const architecturalGroup = result.find(g => g.category === ItemTypeCategory.Architectural);
-      const actualKeys = architecturalGroup!.items.map(item => item.id);
+      let actualError: any;
+      service.getManualTakeoffEntries(estimateId).subscribe({
+        next: () => fail('Expected error but got success response'),
+        error: (error) => {
+          actualError = error;
+        },
+      });
 
       // Assert
-      expect(actualKeys).toEqual(expectedKeys);
-    });
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${estimateId}`);
+      expect(req.request.method).toBe('GET');
 
-    it('should map all ElectricalItemTypes enum keys to items', () => {
-      // Arrange
-      const expectedKeys = Object.keys(ElectricalItemTypes);
+      // Simulate error response
+      req.flush('Not found', mockError);
 
-      // Act
-      const result = service.getItemTypesGrouped();
-      const electricalGroup = result.find(g => g.category === ItemTypeCategory.Electrical);
-      const actualKeys = electricalGroup!.items.map(item => item.id);
-
-      // Assert
-      expect(actualKeys).toEqual(expectedKeys);
-    });
-
-    it('should map all MechanicalItemTypes enum keys to items', () => {
-      // Arrange
-      const expectedKeys = Object.keys(MechanicalItemTypes);
-
-      // Act
-      const result = service.getItemTypesGrouped();
-      const mechanicalGroup = result.find(g => g.category === ItemTypeCategory.Mechanical);
-      const actualKeys = mechanicalGroup!.items.map(item => item.id);
-
-      // Assert
-      expect(actualKeys).toEqual(expectedKeys);
-    });
-
-    it('should use correct translation keys for item names', () => {
-      // Act
-      const result = service.getItemTypesGrouped();
-      const firstGroup = result[0];
-      const firstItem = firstGroup.items[0];
-
-      // Assert - Name should contain the translation key pattern
-      expect(firstItem.name).toContain(firstItem.id);
-    });
-
-    it('should create immutable group structure on each call', () => {
-      // Act
-      const result1 = service.getItemTypesGrouped();
-      const result2 = service.getItemTypesGrouped();
-
-      // Assert - Each call should create new instances
-      expect(result1).not.toBe(result2);
-      expect(result1[0]).not.toBe(result2[0]);
-      expect(result1[0].items).not.toBe(result2[0].items);
+      // Verify error was handled
+      expect(actualError).toBeDefined();
+      expect(actualError.status).toBe(404);
     });
   });
 });

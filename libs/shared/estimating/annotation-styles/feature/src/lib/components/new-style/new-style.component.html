@@ -1,8 +1,10 @@
-<div *ngIf="shouldShowWarning" class="warning-text-container">
-  <div *transloco="let t; read: 'stylesFeature.style'" class="warning-text-content">
-    {{ t('editCompanyStyleWarning') }}
+@if (shouldShowWarning) {
+  <div class="warning-text-container">
+    <div *transloco="let t; read: 'stylesFeature.style'" class="warning-text-content">
+      {{ t('editCompanyStyleWarning') }}
+    </div>
   </div>
-</div>
+}
 
 <form [formGroup]="styleForm">
   <div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
@@ -19,15 +21,16 @@
             [sourceListToCompare]="isJobStyleLevel ? jobStyles$ : companyStyles$"
             trim="blur"
           />
-          <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
-            {{ t('nameRequired') }}
-          </label>
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.name.errors?.duplicateName"
-          >
-            {{ t('duplicateName') }}
-          </label>
+          @if (this.submitted && this.formControls.name.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('nameRequired') }}
+            </label>
+          }
+          @if (this.submitted && this.formControls.name.errors?.duplicateName) {
+            <label class="theme-input-error-message">
+              {{ t('duplicateName') }}
+            </label>
+          }
         </div>
       </div>
 
@@ -44,12 +47,11 @@
             placeholder="{{ t('select') }}"
           >
           </dx-tag-box>
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.industries.errors?.required"
-          >
-            {{ t('industryRequired') }}
-          </label>
+          @if (this.submitted && this.formControls.industries.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('industryRequired') }}
+            </label>
+          }
         </div>
       </div>
 
@@ -65,18 +67,19 @@
           >
             <div *dxTemplate="let data of 'field'" class="point-style-field-container">
               <div class="point-style-container">
-                <mep-point-style-viewer
-                  *ngIf="data"
-                  [circleStyle]="data.pointStyle"
-                  [symbolPointId]="data.symbolPointId"
-                  [fill]="'#000'"
-                  [strokeColor]="'#000'"
-                  [strokeWidth]="3"
-                  [radius]="7"
-                  [height]="19"
-                  [width]="19"
-                >
-                </mep-point-style-viewer>
+                @if (data) {
+                  <mep-point-style-viewer
+                    [circleStyle]="data.pointStyle"
+                    [symbolPointId]="data.symbolPointId"
+                    [fill]="'#000'"
+                    [strokeColor]="'#000'"
+                    [strokeWidth]="3"
+                    [radius]="7"
+                    [height]="19"
+                    [width]="19"
+                  >
+                  </mep-point-style-viewer>
+                }
                 <dx-text-box
                   class="point-style-field-label"
                   placeholder="{{ t('selectPointStyle') }}"
@@ -103,12 +106,11 @@
               </div>
             </div>
           </dx-select-box>
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.pointStyle.errors?.required"
-          >
-            {{ t('pointStyleRequired') }}
-          </label>
+          @if (this.submitted && this.formControls.pointStyle.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('pointStyleRequired') }}
+            </label>
+          }
         </div>
         <div class="form-group col-md-6">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('linePattern') }}</label>
@@ -120,12 +122,11 @@
             valueExpr="linePatternType"
           >
           </dx-select-box>
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.linePattern.errors?.required"
-          >
-            {{ t('linePatternRequired') }}
-          </label>
+          @if (this.submitted && this.formControls.linePattern.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('linePatternRequired') }}
+            </label>
+          }
         </div>
       </div>
 
@@ -140,20 +141,16 @@
             min="1"
             max="200"
           />
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.pointSize.errors?.required"
-          >
-            {{ t('pointSizeRequired') }}
-          </label>
-          <label
-            class="theme-input-error-message"
-            *ngIf="
-              (this.submitted && this.formControls.pointSize.errors?.min) || this.formControls.pointSize.errors?.max
-            "
-          >
-            {{ t('pointSizeValidation') }}
-          </label>
+          @if (this.submitted && this.formControls.pointSize.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('pointSizeRequired') }}
+            </label>
+          }
+          @if ((this.submitted && this.formControls.pointSize.errors?.min) || this.formControls.pointSize.errors?.max) {
+            <label class="theme-input-error-message">
+              {{ t('pointSizeValidation') }}
+            </label>
+          }
         </div>
         <div class="form-group col-md-6">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('strokeWidth') }}</label>
@@ -165,20 +162,18 @@
             min="0.1"
             max="50"
           />
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.strokeWidth.errors?.required"
-          >
-            {{ t('strokeWidthRequired') }}
-          </label>
-          <label
-            class="theme-input-error-message"
-            *ngIf="
-              (this.submitted && this.formControls.strokeWidth.errors?.min) || this.formControls.strokeWidth.errors?.max
-            "
-          >
-            {{ t('strokeWidthValidation') }}
-          </label>
+          @if (this.submitted && this.formControls.strokeWidth.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('strokeWidthRequired') }}
+            </label>
+          }
+          @if (
+            (this.submitted && this.formControls.strokeWidth.errors?.min) || this.formControls.strokeWidth.errors?.max
+          ) {
+            <label class="theme-input-error-message">
+              {{ t('strokeWidthValidation') }}
+            </label>
+          }
         </div>
       </div>
 
@@ -203,21 +198,19 @@
             min="0.1"
             max="50"
           />
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.highlighterWidth.errors?.required"
-          >
-            {{ t('highlighterWidthRequired') }}
-          </label>
-          <label
-            class="theme-input-error-message"
-            *ngIf="
-              (this.submitted && this.formControls.highlighterWidth.errors?.min) ||
-              this.formControls.highlighterWidth.errors?.max
-            "
-          >
-            {{ t('highlighterValidation') }}
-          </label>
+          @if (this.submitted && this.formControls.highlighterWidth.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('highlighterWidthRequired') }}
+            </label>
+          }
+          @if (
+            (this.submitted && this.formControls.highlighterWidth.errors?.min) ||
+            this.formControls.highlighterWidth.errors?.max
+          ) {
+            <label class="theme-input-error-message">
+              {{ t('highlighterValidation') }}
+            </label>
+          }
         </div>
       </div>
 
@@ -300,12 +293,16 @@
       <button class="btn btn-secondary" (click)="onClose()">
         {{ t('cancel') }}
       </button>
-      <button *ngIf="isCreateStyleMode || isDuplicateStyleMode" class="btn btn-primary" (click)="onCreateStyle()">
-        {{ t('create') }}
-      </button>
-      <button *ngIf="isEditStyleMode" class="btn btn-primary" (click)="onEditStyle()">
-        {{ t('save') }}
-      </button>
+      @if (isCreateStyleMode || isDuplicateStyleMode) {
+        <button class="btn btn-primary" (click)="onCreateStyle()">
+          {{ t('create') }}
+        </button>
+      }
+      @if (isEditStyleMode) {
+        <button class="btn btn-primary" (click)="onEditStyle()">
+          {{ t('save') }}
+        </button>
+      }
     </div>
 
     <ng-template #colorInput let-item="field" let-position="position">

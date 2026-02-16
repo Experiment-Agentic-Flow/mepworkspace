@@ -10,4 +10,6 @@
 >
 </dx-button>
 
-<mep-import-cross-reference *ngIf="isImportCrossReferencePopUpVisible$ | async"></mep-import-cross-reference>
+@if (isImportCrossReferencePopUpVisible$ | async) {
+  <mep-import-cross-reference></mep-import-cross-reference>
+}
