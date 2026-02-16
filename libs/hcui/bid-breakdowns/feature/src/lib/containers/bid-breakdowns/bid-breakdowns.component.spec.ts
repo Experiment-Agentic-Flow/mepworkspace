@@ -37,7 +37,7 @@ describe('BidBreakdownsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [BidBreakdownsComponent],
-      providers: [{ provide: BidBreakdownFacade, useValue: bidBreakdownFacade }, provideZoneChangeDetection()],
+      providers: [{ provide: BidBreakdownFacade, useValue: bidBreakdownFacade }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BidBreakdownsComponent);
