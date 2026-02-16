@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, delay, map } from 'rxjs/operators';
 import { UserProfile, UserProfileApiResponse } from 'profile-panel-model';
@@ -11,9 +11,14 @@ export class UserProfileService {
   private readonly userProfileApiUrl = inject(PROFILE_API_URL);
 
   getUserProfile(): Observable<UserProfile> {
-    return of(this.getMockedData());
+    //  return of(this.getMockedData());
 
-    return this.httpClient.get<UserProfileApiResponse>(`${this.userProfileApiUrl}/profiles/users/me`).pipe(
+    const uri = 'https://cloud.stage.api.trimblecloud.com/platform/iam/1.0';
+    // const params = new HttpParams()
+    //   .set('scope', 'openid livecount iam');
+    //   //.set('resource', 'https://cloud.stage.api.trimblecloud.com');
+
+    return this.httpClient.get<UserProfileApiResponse>(`${uri}/users/m`).pipe(
       map((response) => this.mapToUserProfile(response)),
       catchError((error) => {
         console.error('Failed to fetch user profile:', error);
