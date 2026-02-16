@@ -10,14 +10,16 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <span *ngIf="cell.data.measureType">
-        <div *transloco="let t; read: 'takeoff'">
-          {{ t(getMeasureType(cell.data)) }}
-        </div>
-      </span>
+      @if (cell.data.measureType) {
+        <span>
+          <div *transloco="let t; read: 'takeoff'">
+            {{ t(getMeasureType(cell.data)) }}
+          </div>
+        </span>
+      }
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class MeasureTypeCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

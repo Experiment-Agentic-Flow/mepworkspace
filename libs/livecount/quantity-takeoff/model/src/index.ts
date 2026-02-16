@@ -1,7 +1,6 @@
 export * from './lib/quantity-annotation-type';
 export * from './lib/quantity-takeoff-item';
 export * from './lib/quantity-takeoff-item-quantities';
-export * from './lib/quantity-takeoff-item-type';
 export * from './lib/quantity-takeoff-item-type-category';
 export * from './lib/property-detail';
 export * from './lib/model-3D-identifier';
@@ -15,3 +14,4 @@ export * from './lib/property-reset-request';
 export * from './lib/filter-selection-type';
 export * from './lib/filter-category-type';
 export * from './lib/connect-file.constants';
+export * from './lib/quantity-takeoff-item-type-ifc-class-names';

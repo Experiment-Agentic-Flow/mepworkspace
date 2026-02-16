@@ -19,10 +19,12 @@
         {{ tl('description') }}
       </div>
       <div class="overlay-list">
-        <div *ngFor="let overlay of overlays" class="overlay-item" (click)="onClickOverlay(overlay)">
-          <input type="checkbox" id="overlay-{{ overlay.id }}" [checked]="selectedOverlays.has(overlay.id)" />
-          <label>{{ overlay.name }}</label>
-        </div>
+        @for (overlay of overlays; track overlay) {
+          <div class="overlay-item" (click)="onClickOverlay(overlay)">
+            <input type="checkbox" id="overlay-{{ overlay.id }}" [checked]="selectedOverlays.has(overlay.id)" />
+            <label>{{ overlay.name }}</label>
+          </div>
+        }
       </div>
       <div id="cancelExportOverlayDialogButton" class="dialog-buttons">
         <button id="buttonCancel" class="theme-button-secondary" (click)="cancel()">

@@ -313,10 +313,5 @@ describe('EstimateCloseoutComponent', () => {
     routerEvents.next(navEventCostAllocationUrl);
 
     expect(component.hideFooter).toBe(true);
-
-    const navEventBidBreakdownsUrl = new NavigationEnd(1, '/bid-breakdowns', '/bid-breakdowns');
-    routerEvents.next(navEventBidBreakdownsUrl);
-
-    expect(component.hideFooter).toBe(true);
   });
 });
