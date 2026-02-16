@@ -134,9 +134,7 @@ export class AiScheduleReaderComponent {
       this.schedulesFacade.getAiDesignationsNoResultsFound$
     ).pipe(takeUntilDestroyed())
       .subscribe(() => {
-        //reset the button states to allow the user to try again
-        this.noResultsFound = false;
-        setTimeout(() => this.noResultsFound = true, 0);
+        this.noResultsFound = true;
       });
   }
 
