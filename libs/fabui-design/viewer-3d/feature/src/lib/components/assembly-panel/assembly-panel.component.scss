@@ -303,7 +303,7 @@ $accent-primary: #0063a3;
 
         .stat-label {
           font-size: 11px;
-          color: $text-secondary;
+          color: var(--modus-wc-color-base-content-secondary, #6a6e79);
         }
 
         .stat-value {
@@ -325,12 +325,6 @@ $accent-primary: #0063a3;
       display: flex;
       flex-direction: column;
       gap: 6px;
-
-      label {
-        font-size: 12px;
-        font-weight: 500;
-        color: $text-secondary;
-      }
     }
 
     .domain-buttons {

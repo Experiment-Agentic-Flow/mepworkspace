@@ -1,9 +1,15 @@
 import { Component, input, output, signal, computed, OnInit, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcAutocompleteComponent,
+  ModusWcNumberInputComponent,
+  ModusWcSelectComponent,
+  ModusWcIconComponent,
+  ModusWcChipComponent,
+  ModusWcInputLabelComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { DomainType, IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 export interface AssemblyFormData {
   name: string;
@@ -17,75 +23,43 @@ export interface AssemblyFormData {
   standalone: true,
   imports: [
     CommonModule,
-    ReactiveFormsModule,
     ModusWcButtonComponent,
-    ModusWcTextInputComponent,
+    ModusWcAutocompleteComponent,
+    ModusWcNumberInputComponent,
     ModusWcSelectComponent,
     ModusWcIconComponent,
-    ModusWcChipComponent
+    ModusWcChipComponent,
+    ModusWcInputLabelComponent,
   ],
   template: `
     <div class="assembly-form" [class.disabled]="!canCreate()">
       <!-- Assembly Name: Prefix + Number -->
       <div class="form-group">
-        <label>Assembly Name <span class="required">*</span></label>
         <div class="name-row">
           <div class="prefix-field">
-            <span class="field-label">Prefix</span>
-            <div class="input-wrapper" (focusout)="onPrefixBlur($event)">
-              <input
-                type="text"
-                class="name-input"
-                [value]="prefix()"
-                placeholder="e.g. L7A2HW"
-                autocomplete="off"
-                [disabled]="!canCreate()"
-                (input)="onPrefixChange($event)"
-                (focus)="onPrefixFocus()"
-              />
-              @if (prefix()) {
-                <button class="clear-btn" (mousedown)="$event.preventDefault()" (click)="clearPrefix()" type="button">
-                  <modus-wc-icon name="close" decorative size="xs"></modus-wc-icon>
-                </button>
-              }
-              @if (showPrefixDropdown() && filteredPrefixSuggestions().length > 0) {
-                <ul class="prefix-dropdown">
-                  @for (suggestion of filteredPrefixSuggestions(); track suggestion) {
-                    <li class="prefix-option" (mousedown)="selectPrefix(suggestion)">
-                      {{ suggestion }}
-                    </li>
-                  }
-                </ul>
-              }
-            </div>
+            <modus-wc-autocomplete
+              label="Prefix"
+              [value]="prefix()"
+              placeholder="e.g. L7A2HW"
+              size="md"
+              [disabled]="!canCreate()"
+              debounce-ms="0"
+              [items]="autocompleteItems()"
+              (inputChange)="onPrefixInputChange($event)"
+              (itemSelect)="onPrefixItemSelect($event)">
+            </modus-wc-autocomplete>
           </div>
-          
+
           <div class="number-field">
-            <span class="field-label">Number</span>
-            <div class="number-input-wrapper">
-              <button
-                class="number-btn"
-                type="button"
-                [disabled]="!canCreate() || numberValue() <= 1"
-                (click)="decrementNumber()">
-                <modus-wc-icon name="remove" decorative size="sm"></modus-wc-icon>
-              </button>
-              <input
-                type="text"
-                class="number-input"
-                [value]="numberDisplay()"
-                placeholder="Number"
-                [disabled]="!canCreate()"
-                (input)="onNumberChange($event)"
-              />
-              <button
-                class="number-btn"
-                type="button"
-                [disabled]="!canCreate()"
-                (click)="incrementNumber()">
-                <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-              </button>
-            </div>
+            <modus-wc-number-input
+              label="Number"
+              [value]="numberValue().toString()"
+              [min]="1"
+              [step]="1"
+              size="md"
+              [disabled]="!canCreate()"
+              (inputChange)="onNumberChange($event)">
+            </modus-wc-number-input>
           </div>
         </div>
         <!-- Preview of full name -->
@@ -93,7 +67,7 @@ export interface AssemblyFormData {
           <div class="name-preview">
             <modus-wc-chip
               [label]="assembledName()"
-              variant="outline"
+              variant="outlined"
               size="sm">
               <modus-wc-icon name="label" decorative size="xs"></modus-wc-icon>
             </modus-wc-chip>
@@ -103,16 +77,16 @@ export interface AssemblyFormData {
 
       <!-- Domain Selection -->
       <div class="form-group">
-        <label>Domain</label>
+        <modus-wc-input-label label-text="Domain" size="md"></modus-wc-input-label>
         <div class="domain-buttons">
           @for (option of domainOptions; track option.value) {
             <button
               type="button"
               class="domain-btn"
-              [class.active]="form.get('domain')?.value === option.value"
+              [class.active]="selectedDomain() === option.value"
               [disabled]="!canCreate()"
               (click)="onDomainSelect(option.value)">
-              <modus-wc-icon [name]="option.icon" decorative size="sm"></modus-wc-icon>
+              <modus-wc-icon [name]="option.icon" decorative size="md"></modus-wc-icon>
               {{ option.label }}
             </button>
           }
@@ -122,29 +96,23 @@ export interface AssemblyFormData {
       <!-- Work Package (Optional) -->
       @if (workPackages().length > 0) {
         <div class="form-group">
-          <label for="work-package">Work Package <span class="optional">(optional)</span></label>
-          <div class="select-wrapper">
-            <select
-              id="work-package"
-              class="work-package-select"
-              [disabled]="!canCreate()"
-              (change)="onWorkPackageChange($event)">
-              <option value="">None</option>
-              @for (wp of workPackages(); track wp.id) {
-                <option [value]="wp.id">{{ wp.name }}</option>
-              }
-            </select>
-            <modus-wc-icon name="expand_more" decorative size="sm" class="select-icon"></modus-wc-icon>
-          </div>
+          <modus-wc-select
+            label="Work Package"
+            [value]="selectedWorkPackageId()"
+            [options]="workPackageOptions()"
+            size="md"
+            [disabled]="!canCreate()"
+            (inputChange)="onWorkPackageChange($event)">
+          </modus-wc-select>
         </div>
       }
 
       <!-- Color Preview -->
       <div class="form-group color-preview-group">
-        <label>Assembly Color</label>
+        <modus-wc-input-label label-text="Assembly Color" size="md"></modus-wc-input-label>
         <div class="color-preview">
-          <div 
-            class="color-swatch" 
+          <div
+            class="color-swatch"
             [style.background-color]="effectiveColor()">
           </div>
           <span class="color-label">{{ isEditMode() ? 'Current color' : 'Auto-assigned' }}</span>
@@ -156,37 +124,37 @@ export interface AssemblyFormData {
         <modus-wc-button
           variant="outlined"
           color="secondary"
-          size="sm"
+          size="md"
           (buttonClick)="cancelRequested.emit()">
           {{ isEditMode() ? 'Cancel' : 'Done' }}
         </modus-wc-button>
         <modus-wc-button
           variant="filled"
           color="primary"
-          size="sm"
+          size="md"
           [disabled]="!isFormValid() || loading()"
           (buttonClick)="onSubmit()">
           @if (loading()) {
-            <modus-wc-icon name="sync" decorative size="sm" class="spinning"></modus-wc-icon>
+            <modus-wc-icon name="sync" decorative size="md" class="spinning"></modus-wc-icon>
             {{ isEditMode() ? 'Saving...' : 'Creating...' }}
           } @else if (isEditMode()) {
-            <modus-wc-icon name="save" decorative size="sm"></modus-wc-icon>
+            <modus-wc-icon name="save" decorative size="md"></modus-wc-icon>
             Save Changes
           } @else {
-            <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+            <modus-wc-icon name="add" decorative size="md"></modus-wc-icon>
             Create & Continue
           }
         </modus-wc-button>
       </div>
     </div>
   `,
-  styleUrl: './assembly-form.component.scss'
+  styleUrl: './assembly-form.component.scss',
 })
 export class AssemblyFormComponent implements OnInit {
-  private fb = new FormBuilder();
-
   // Inputs
   readonly selectedCount = input<number>(0);
+  readonly selectedElementIds = input<string[]>([]);
+  readonly loosePartToWpMap = input<Record<string, string>>({});
   readonly workPackages = input<IFabItem[]>([]);
   readonly allAssemblies = input<IFabItem[]>([]);
   readonly nextColor = input<string>('#0063a3');
@@ -200,22 +168,16 @@ export class AssemblyFormComponent implements OnInit {
   readonly cancelRequested = output<void>();
   readonly formChanged = output<AssemblyFormData>();
 
-  // Form (domain, workPackageId, color — name is built from prefix+number)
-  readonly form: FormGroup = this.fb.group({
-    domain: [DomainType.Pipe],
-    workPackageId: [null],
-    color: [null]
-  });
+  // Form state signals (replacing FormGroup for simplicity)
+  readonly selectedDomain = signal<DomainType>(DomainType.Pipe);
+  readonly selectedWorkPackageId = signal<string>('');
+  readonly selectedColor = signal<string | null>(null);
 
   // Prefix + number state
   readonly prefix = signal('');
   readonly numberValue = signal(1);
   readonly paddingLength = signal(3); // zero-pad to 3 digits by default
   private userSetNumber = false; // tracks if user manually typed a number
-
-  // Autocomplete state
-  readonly showPrefixDropdown = signal(false);
-  readonly prefixInputFocused = signal(false);
 
   // Computed
   readonly canCreate = computed(() => this.selectedCount() > 0);
@@ -233,8 +195,8 @@ export class AssemblyFormComponent implements OnInit {
     return `${p}-${n}`;
   });
 
-  readonly isFormValid = computed(() =>
-    this.prefix().trim().length > 0 && this.numberValue() >= 1 && this.canCreate()
+  readonly isFormValid = computed(
+    () => this.prefix().trim().length > 0 && this.numberValue() >= 1 && this.canCreate()
   );
 
   /** Resolved color for display: editing assembly's color in edit mode, nextColor in create mode */
@@ -260,20 +222,41 @@ export class AssemblyFormComponent implements OnInit {
     return [...prefixes].sort();
   });
 
-  /** Filter suggestions based on current prefix input */
-  readonly filteredPrefixSuggestions = computed(() => {
+  /** Autocomplete items for the prefix field */
+  readonly autocompleteItems = computed(() => {
     const current = this.prefix().trim().toLowerCase();
-    const all = this.existingPrefixes();
-    if (!current) return all; // show all if input is empty
-    return all.filter(p => p.toLowerCase().includes(current) && p.toLowerCase() !== current);
+    return this.existingPrefixes().map((p) => ({
+      label: p,
+      value: p,
+      visibleInMenu: !current || (p.toLowerCase().includes(current) && p.toLowerCase() !== current),
+    }));
+  });
+
+  /** Whether the WP was auto-assigned (not manually picked by user) */
+  readonly isAutoAssignedWp = computed(() =>
+    !this.userSetWorkPackage && this.selectedWorkPackageId() !== ''
+  );
+
+  /** Options array for the work package modus-wc-select */
+  readonly workPackageOptions = computed(() => {
+    const autoId = this.isAutoAssignedWp() ? this.selectedWorkPackageId() : null;
+    const opts: { label: string; value: string }[] = [{ label: 'None', value: '' }];
+    for (const wp of this.workPackages()) {
+      const label = wp.id === autoId ? `${wp.name} (auto-assigned)` : wp.name;
+      opts.push({ label, value: wp.id });
+    }
+    return opts;
   });
 
   // Domain options
   readonly domainOptions = [
     { value: DomainType.Pipe, label: 'Piping', icon: 'raindrop' },
     { value: DomainType.Duct, label: 'Ductwork', icon: 'wind' },
-    { value: DomainType.Electrical, label: 'Electrical', icon: 'bolt' }
+    { value: DomainType.Electrical, label: 'Electrical', icon: 'bolt' },
   ];
+
+  /** Tracks whether the user manually picked a WP — don't override their choice */
+  private userSetWorkPackage = false;
 
   constructor() {
     // When prefix changes and user hasn't manually set the number,
@@ -285,6 +268,36 @@ export class AssemblyFormComponent implements OnInit {
         const next = this.getNextNumberForPrefix(p.trim(), assemblies);
         this.numberValue.set(next);
       }
+    });
+
+    // Auto-detect work package from selected elements (only in create mode)
+    effect(() => {
+      if (this.isEditMode() || this.userSetWorkPackage) return;
+
+      const elementIds = this.selectedElementIds();
+      const wpMap = this.loosePartToWpMap();
+      if (!elementIds.length || !Object.keys(wpMap).length) {
+        // No elements or no WP data — clear the auto-selection
+        if (!this.userSetWorkPackage) {
+          this.selectedWorkPackageId.set('');
+        }
+        return;
+      }
+
+      // Find which WPs the selected elements belong to
+      const wpIds = new Set<string>();
+      for (const eid of elementIds) {
+        const wpId = wpMap[eid];
+        if (wpId) wpIds.add(wpId);
+      }
+
+      if (wpIds.size === 1) {
+        // All matching elements belong to the same WP — auto-select it
+        this.selectedWorkPackageId.set([...wpIds][0]);
+      } else if (wpIds.size === 0) {
+        this.selectedWorkPackageId.set('');
+      }
+      // If multiple WPs, leave it unchanged (user will see the warning from the tab)
     });
   }
 
@@ -300,7 +313,7 @@ export class AssemblyFormComponent implements OnInit {
       this.userSetNumber = true;
       this.initFromAssemblyName(editing.name);
       if (editing.assemblyColor) {
-        this.form.patchValue({ color: editing.assemblyColor });
+        this.selectedColor.set(editing.assemblyColor);
       }
     } else {
       // Create mode: prefer the last-used prefix from existing assemblies,
@@ -357,68 +370,35 @@ export class AssemblyFormComponent implements OnInit {
   }
 
   // ============================================
-  // PREFIX + NUMBER HANDLERS
+  // PREFIX HANDLERS (modus-wc-autocomplete)
   // ============================================
 
-  onPrefixChange(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
+  onPrefixInputChange(event: any): void {
+    // inputChange from modus-wc-autocomplete: extract current text value
+    const value = event?.detail?.target?.value ?? event?.target?.value ?? '';
     this.prefix.set(value);
-    this.showPrefixDropdown.set(true);
     this.userSetNumber = false; // reset so auto-increment kicks in
   }
 
-  onPrefixFocus(): void {
-    this.prefixInputFocused.set(true);
-    this.showPrefixDropdown.set(true);
-  }
-
-  onPrefixBlur(event: FocusEvent): void {
-    // Only close if focus leaves the entire input-wrapper (not moving to dropdown)
-    const wrapper = (event.currentTarget as HTMLElement);
-    const relatedTarget = event.relatedTarget as HTMLElement | null;
-    if (!relatedTarget || !wrapper.contains(relatedTarget)) {
-      this.prefixInputFocused.set(false);
-      this.showPrefixDropdown.set(false);
-    }
-  }
-
-  selectPrefix(value: string): void {
+  onPrefixItemSelect(event: any): void {
+    // itemSelect from modus-wc-autocomplete: { label, value, ... }
+    const item = event?.detail ?? event;
+    const value = item?.value ?? item?.label ?? '';
     this.prefix.set(value);
-    this.showPrefixDropdown.set(false);
     this.userSetNumber = false; // trigger auto-increment for this prefix
   }
 
-  clearPrefix(): void {
-    this.prefix.set('');
-    this.numberValue.set(1);
-    this.userSetNumber = false;
-    this.showPrefixDropdown.set(false);
-  }
+  // ============================================
+  // NUMBER HANDLER (modus-wc-number-input)
+  // ============================================
 
-  onNumberChange(event: Event): void {
-    const raw = (event.target as HTMLInputElement).value;
+  onNumberChange(event: any): void {
+    const raw = event?.target?.value ?? event?.detail?.target?.value ?? '';
     const parsed = parseInt(raw, 10);
-    if (!isNaN(parsed) && parsed >= 0) {
+    if (!isNaN(parsed) && parsed >= 1) {
       this.numberValue.set(parsed);
       this.userSetNumber = true;
-      // Detect padding from user input (e.g. "003" => pad=3)
-      if (raw.startsWith('0') && raw.length > 1) {
-        this.paddingLength.set(Math.max(raw.length, 3));
-      }
-    } else if (raw === '') {
-      this.numberValue.set(0);
-      this.userSetNumber = true;
     }
-  }
-
-  incrementNumber(): void {
-    this.numberValue.update(v => v + 1);
-    this.userSetNumber = true;
-  }
-
-  decrementNumber(): void {
-    this.numberValue.update(v => Math.max(1, v - 1));
-    this.userSetNumber = true;
   }
 
   // ============================================
@@ -426,41 +406,40 @@ export class AssemblyFormComponent implements OnInit {
   // ============================================
 
   onDomainSelect(domain: DomainType): void {
-    this.form.patchValue({ domain });
+    this.selectedDomain.set(domain);
   }
 
-  onWorkPackageChange(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const value = target.value || null;
-    this.form.patchValue({ workPackageId: value });
+  onWorkPackageChange(event: any): void {
+    const value = event?.target?.value ?? event?.detail?.target?.value ?? '';
+    this.selectedWorkPackageId.set(value || '');
+    this.userSetWorkPackage = true; // user explicitly chose — don't override
   }
 
   onSubmit(): void {
     if (this.isFormValid()) {
       const data: AssemblyFormData = {
         name: this.assembledName(),
-        domain: this.form.value.domain,
-        workPackageId: this.form.value.workPackageId,
-        color: this.form.value.color,
+        domain: this.selectedDomain(),
+        workPackageId: this.selectedWorkPackageId() || null,
+        color: this.selectedColor(),
       };
       this.formSubmitted.emit(data);
 
       if (!this.isEditMode()) {
         // Auto-bump number for next assembly (Create & Continue)
-        this.numberValue.update(v => v + 1);
+        this.numberValue.update((v) => v + 1);
         this.userSetNumber = true; // keep the bumped number
       }
     }
   }
 
   reset(): void {
-    this.form.reset({
-      domain: DomainType.Pipe,
-      workPackageId: null,
-      color: null
-    });
+    this.selectedDomain.set(DomainType.Pipe);
+    this.selectedWorkPackageId.set('');
+    this.selectedColor.set(null);
     // Keep prefix, reset number to auto
     this.userSetNumber = false;
+    this.userSetWorkPackage = false;
   }
 
   // ============================================

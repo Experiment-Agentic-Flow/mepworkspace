@@ -17,7 +17,7 @@
   <!-- Show linked project info -->
   <div class="integration-details">
     <div class="form-field">
-      <label class="field-label">Connected Project</label>
+      <modus-wc-input-label label-text="Connected Project" size="md"></modus-wc-input-label>
       <div class="linked-project-info">
         <span class="linked-project-name">{{ integrationData().trimbleConnectProjectName || integrationData().trimbleConnectProjectId || 'N/A' }}</span>
         <span class="linked-project-id">ID: {{ integrationData().trimbleConnectProjectId || 'TC-2024-001' }}</span>
@@ -114,7 +114,7 @@
         </div>
       } @else {
         <div class="form-field">
-          <label class="field-label">Connected Project</label>
+          <modus-wc-input-label label-text="Connected Project" size="md"></modus-wc-input-label>
           <div class="linked-project-info">
             <span class="linked-project-name">{{ integrationData().projectSightProjectName || 'Downtown Office Complex' }}</span>
             <span class="linked-project-id">ID: {{ integrationData().projectSightProjectId || 'PS-2024-001' }}</span>
@@ -192,7 +192,7 @@
       <!-- Show project selector when Link is selected -->
       @if (projectSightConnectionMode() === 'link') {
         <div class="form-field">
-          <label class="field-label">Select Project</label>
+          <modus-wc-input-label label-text="Select Project" size="md"></modus-wc-input-label>
           <div class="empty-state-box">
             <p class="empty-state-text">No ProjectSight projects available</p>
           </div>

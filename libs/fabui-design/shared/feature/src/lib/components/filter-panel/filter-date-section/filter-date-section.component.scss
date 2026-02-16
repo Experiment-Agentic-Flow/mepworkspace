@@ -80,11 +80,7 @@ modus-wc-collapse {
   gap: 0.25rem;
 }
 
-.date-label {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--modus-wc-color-base-700, #252a2e);
-}
+// .date-label styling now handled by modus-wc-input-label
 
 // Style modus-wc-date to be full width
 ::ng-deep modus-wc-date {
@@ -127,10 +123,6 @@ modus-wc-collapse {
 :host-context([data-theme='modus-modern-dark']) {
   .filter-section-content {
     background-color: var(--modus-wc-color-base-page, #1e1e1e);
-  }
-  
-  .date-label {
-    color: var(--modus-wc-color-base-700, #e5e7eb);
   }
   
   .hint-badge {

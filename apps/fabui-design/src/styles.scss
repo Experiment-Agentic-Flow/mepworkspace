@@ -421,3 +421,15 @@ modus-wc-side-navigation modus-wc-icon .modus-wc-icon {
     color: var(--modus-wc-color-primary, #0063a3) !important;
   }
 }
+
+/* ========================================
+   🎛️ MODUS WEB COMPONENT SPACING OVERRIDES
+   ======================================== */
+
+// Reduce label-to-input gap in the model panel project selector.
+// Global rule is required because Angular view encapsulation and
+// Stencil scoped CSS prevent component-level overrides from reaching
+// the modus-wc-input-label host element rendered inside modus-wc-select.
+fabui-model-panel-project-selector modus-wc-select.project-select modus-wc-input-label {
+  padding-bottom: 4px;
+}

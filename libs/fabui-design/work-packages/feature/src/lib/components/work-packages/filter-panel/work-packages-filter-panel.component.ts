@@ -10,6 +10,7 @@ import { FormsModule } from '@angular/forms';
 import {
   ModusWcButton,
   ModusWcCheckbox,
+  ModusWcInputLabelComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   WorkPackageFilter,
@@ -23,7 +24,7 @@ import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-
 @Component({
   selector: 'fabui-work-packages-filter-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModusWcButton, ModusWcCheckbox],
+  imports: [CommonModule, FormsModule, ModusWcButton, ModusWcCheckbox, ModusWcInputLabelComponent],
   templateUrl: './work-packages-filter-panel.component.html',
   styleUrls: ['./work-packages-filter-panel.component.scss'],
 })

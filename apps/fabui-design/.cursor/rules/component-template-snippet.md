@@ -16,7 +16,7 @@ import {
   ModusWcTextInput,
   ModusWcLoader,
   ModusWcAlert,
-} from '@trimble-oss/moduswebcomponents-angular';
+} from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-YOUR-COMPONENT',
@@ -357,7 +357,7 @@ import {
   // Data Display
   ModusWcTable,
   
-} from '@trimble-oss/moduswebcomponents-angular';
+} from '@hcworkspace/fabui-design/ui-components';
 ```
 
 ---

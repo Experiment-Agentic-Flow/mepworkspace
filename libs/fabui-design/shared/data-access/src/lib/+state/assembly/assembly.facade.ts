@@ -18,6 +18,8 @@ import {
   AssemblyStatusType,
   AssemblySuggestion,
   AssemblyUpdateRequest,
+  WorkPackageCreateRequest,
+  WorkPackageUpdateRequest,
 } from '../../models/assembly.model';
 import * as AssemblyActions from './assembly.actions';
 import { assemblyQuery } from './assembly.selectors';
@@ -68,6 +70,9 @@ export class AssemblyFacade {
   public readonly canCreateAssembly$: Observable<boolean>;
   public readonly assemblyStatusCounts$: Observable<Record<AssemblyStatusType, number>>;
   public readonly usedAssemblyColors$: Observable<string[]>;
+  public readonly usedWorkPackageColors$: Observable<string[]>;
+  public readonly allLoosePartElementIds$: Observable<string[]>;
+  public readonly loosePartToWorkPackageMap$: Observable<Record<string, string>>;
 
   // ============================================
   // ACTION STREAMS (for component subscriptions)
@@ -76,6 +81,10 @@ export class AssemblyFacade {
   public readonly createAssemblySuccess$: Observable<{ result: AssemblyCreateResult }>;
   public readonly createAssemblyFailure$: Observable<{ error: string }>;
   public readonly deleteAssemblySuccess$: Observable<{ assemblyId: string }>;
+  public readonly createWorkPackageSuccess$: Observable<{ workPackage: IFabItem }>;
+  public readonly createWorkPackageFailure$: Observable<{ error: string }>;
+  public readonly updateWorkPackageSuccess$: Observable<{ workPackage: IFabItem }>;
+  public readonly deleteWorkPackageSuccess$: Observable<{ workPackageId: string }>;
 
   // ============================================
   // LOCAL SIGNALS (for UI state not in store)
@@ -141,6 +150,15 @@ export class AssemblyFacade {
     this.usedAssemblyColors$ = this.store.pipe(
       select(assemblyQuery.selectUsedAssemblyColors)
     );
+    this.usedWorkPackageColors$ = this.store.pipe(
+      select(assemblyQuery.selectUsedWorkPackageColors)
+    );
+    this.allLoosePartElementIds$ = this.store.pipe(
+      select(assemblyQuery.selectAllLoosePartElementIds)
+    );
+    this.loosePartToWorkPackageMap$ = this.store.pipe(
+      select(assemblyQuery.selectLoosePartToWorkPackageMap)
+    );
 
     // Action streams
     this.createAssemblySuccess$ = this.actions$.pipe(
@@ -151,6 +169,18 @@ export class AssemblyFacade {
     );
     this.deleteAssemblySuccess$ = this.actions$.pipe(
       ofType(AssemblyActions.deleteAssemblySuccess)
+    );
+    this.createWorkPackageSuccess$ = this.actions$.pipe(
+      ofType(AssemblyActions.createWorkPackageSuccess)
+    );
+    this.createWorkPackageFailure$ = this.actions$.pipe(
+      ofType(AssemblyActions.createWorkPackageFailure)
+    );
+    this.updateWorkPackageSuccess$ = this.actions$.pipe(
+      ofType(AssemblyActions.updateWorkPackageSuccess)
+    );
+    this.deleteWorkPackageSuccess$ = this.actions$.pipe(
+      ofType(AssemblyActions.deleteWorkPackageSuccess)
     );
   }
 
@@ -300,6 +330,26 @@ export class AssemblyFacade {
 
   public removeAssemblyFromWorkPackage(assemblyId: string): void {
     this.store.dispatch(AssemblyActions.removeAssemblyFromWorkPackage({ assemblyId }));
+  }
+
+  public createWorkPackage(request: WorkPackageCreateRequest): void {
+    this.store.dispatch(AssemblyActions.createWorkPackage({ request }));
+  }
+
+  public updateWorkPackage(request: WorkPackageUpdateRequest): void {
+    this.store.dispatch(AssemblyActions.updateWorkPackage({ request }));
+  }
+
+  public deleteWorkPackage(workPackageId: string): void {
+    this.store.dispatch(AssemblyActions.deleteWorkPackage({ workPackageId }));
+  }
+
+  public addLoosePartsToWorkPackage(workPackageId: string, elementIds: string[]): void {
+    this.store.dispatch(AssemblyActions.addLoosePartsToWorkPackage({ workPackageId, elementIds }));
+  }
+
+  public removeLoosePartsFromWorkPackage(workPackageId: string, elementIds: string[]): void {
+    this.store.dispatch(AssemblyActions.removeLoosePartsFromWorkPackage({ workPackageId, elementIds }));
   }
 
   // ============================================

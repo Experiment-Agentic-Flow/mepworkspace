@@ -113,6 +113,34 @@ function buildAssemblyMap(items: IFabItem[]): Record<string, IFabItem> {
 }
 
 /**
+ * Find an assembly by ID from modelItems hierarchy or assemblyMap.
+ * Returns the full assembly object, preferring assemblyMap.
+ */
+function findAssembly(
+  state: { modelItems: IFabItem[]; assemblyMap: Record<string, IFabItem> },
+  assemblyId: string
+): IFabItem | undefined {
+  // Check assemblyMap first (has latest updates)
+  if (state.assemblyMap[assemblyId]) {
+    return state.assemblyMap[assemblyId];
+  }
+  // Fall back to searching modelItems hierarchy
+  function traverse(items: IFabItem[]): IFabItem | undefined {
+    for (const item of items) {
+      if (item.id === assemblyId && item.fabItemType === 'assembly') {
+        return item;
+      }
+      if (item.children) {
+        const found = traverse(item.children);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  }
+  return traverse(state.modelItems);
+}
+
+/**
  * Update a assembly in the hierarchy
  */
 function updateAssemblyInHierarchy(
@@ -431,21 +459,236 @@ export const assemblyReducer = createReducer(
   })),
 
   // ----------------------------------------
-  // WORK PACKAGE
+  // LOAD WORK PACKAGE DATA
+  // ----------------------------------------
+  on(AssemblyActions.loadWorkPackageData, (state) => ({
+    ...state,
+    workPackageLoading: true,
+    workPackageError: null,
+  })),
+
+  on(AssemblyActions.loadWorkPackageDataSuccess, (state, { items }) => {
+    const workPackageMap: Record<string, IFabItem> = {};
+    for (const item of items) {
+      if (item.fabItemType === 'wp') {
+        workPackageMap[item.id] = item;
+      }
+    }
+    return {
+      ...state,
+      workPackageMap,
+      workPackageLoading: false,
+      workPackageError: null,
+    };
+  }),
+
+  on(AssemblyActions.loadWorkPackageDataFailure, (state, { error }) => ({
+    ...state,
+    workPackageLoading: false,
+    workPackageError: error,
+  })),
+
+  // ----------------------------------------
+  // WORK PACKAGE ASSOCIATION
   // ----------------------------------------
   on(
     AssemblyActions.assignAssemblyToWorkPackageSuccess,
-    (state, { assemblyId, workPackageId }) => ({
+    (state, { assemblyId, workPackageId }) => {
+      const existing = findAssembly(state, assemblyId);
+      const updated = existing
+        ? { ...existing, workPackageId }
+        : { id: assemblyId, name: assemblyId, fabItemType: 'assembly' as const, workPackageId } as IFabItem;
+      return {
+        ...state,
+        modelItems: updateAssemblyInHierarchy(state.modelItems, assemblyId, (assembly) => ({
+          ...assembly,
+          workPackageId,
+        })),
+        assemblyMap: {
+          ...state.assemblyMap,
+          [assemblyId]: updated,
+        },
+      };
+    }
+  ),
+
+  on(
+    AssemblyActions.removeAssemblyFromWorkPackageSuccess,
+    (state, { assemblyId }) => {
+      const existing = findAssembly(state, assemblyId);
+      const updated = existing
+        ? { ...existing, workPackageId: undefined }
+        : undefined;
+      const newMap = { ...state.assemblyMap };
+      if (updated) {
+        newMap[assemblyId] = updated;
+      }
+      return {
+        ...state,
+        modelItems: updateAssemblyInHierarchy(state.modelItems, assemblyId, (assembly) => ({
+          ...assembly,
+          workPackageId: undefined,
+        })),
+        assemblyMap: newMap,
+      };
+    }
+  ),
+
+  // ----------------------------------------
+  // WORK PACKAGE CRUD
+  // ----------------------------------------
+  on(AssemblyActions.createWorkPackage, (state) => ({
+    ...state,
+    workPackageLoading: true,
+    workPackageError: null,
+  })),
+
+  on(AssemblyActions.createWorkPackageSuccess, (state, { workPackage }) => ({
+    ...state,
+    workPackageMap: { ...state.workPackageMap, [workPackage.id]: workPackage },
+    workPackageLoading: false,
+    workPackageError: null,
+  })),
+
+  on(AssemblyActions.createWorkPackageFailure, (state, { error }) => ({
+    ...state,
+    workPackageLoading: false,
+    workPackageError: error,
+  })),
+
+  on(AssemblyActions.updateWorkPackage, (state) => ({
+    ...state,
+    workPackageLoading: true,
+    workPackageError: null,
+  })),
+
+  on(AssemblyActions.updateWorkPackageSuccess, (state, { workPackage }) => {
+    const existing = state.workPackageMap[workPackage.id];
+    const merged = existing ? { ...existing, ...workPackage } : workPackage;
+    return {
       ...state,
-      modelItems: updateAssemblyInHierarchy(state.modelItems, assemblyId, (assembly) => ({
-        ...assembly,
+      workPackageMap: { ...state.workPackageMap, [workPackage.id]: merged },
+      workPackageLoading: false,
+      workPackageError: null,
+    };
+  }),
+
+  on(AssemblyActions.updateWorkPackageFailure, (state, { error }) => ({
+    ...state,
+    workPackageLoading: false,
+    workPackageError: error,
+  })),
+
+  on(AssemblyActions.deleteWorkPackage, (state) => ({
+    ...state,
+    workPackageLoading: true,
+    workPackageError: null,
+  })),
+
+  on(AssemblyActions.deleteWorkPackageSuccess, (state, { workPackageId }) => {
+    const { [workPackageId]: removed, ...remainingWpMap } = state.workPackageMap;
+
+    // Unassign all assemblies from the deleted work package
+    const updatedAssemblyMap: Record<string, IFabItem> = {};
+    for (const [id, assembly] of Object.entries(state.assemblyMap)) {
+      if (assembly.workPackageId === workPackageId) {
+        updatedAssemblyMap[id] = { ...assembly, workPackageId: undefined };
+      } else {
+        updatedAssemblyMap[id] = assembly;
+      }
+    }
+
+    return {
+      ...state,
+      workPackageMap: remainingWpMap,
+      assemblyMap: updatedAssemblyMap,
+      workPackageLoading: false,
+      workPackageError: null,
+    };
+  }),
+
+  on(AssemblyActions.deleteWorkPackageFailure, (state, { error }) => ({
+    ...state,
+    workPackageLoading: false,
+    workPackageError: error,
+  })),
+
+  // ----------------------------------------
+  // LOOSE PARTS
+  // ----------------------------------------
+  on(AssemblyActions.addLoosePartsToWorkPackageSuccess, (state, { workPackageId, elementIds }) => {
+    const wp = state.workPackageMap[workPackageId];
+    if (!wp) return state;
+
+    // Find or create the 'loose' container child
+    const existingChildren = wp.children || [];
+    let looseContainer = existingChildren.find(c => c.fabItemType === 'loose');
+
+    const newLooseItems: IFabItem[] = elementIds.map(eid => ({
+      fabItemType: 'lc' as const,
+      id: `lc-${workPackageId}-${eid}`,
+      name: eid,
+      itemIds: [eid],
+      workPackageId,
+    }));
+
+    if (looseContainer) {
+      looseContainer = {
+        ...looseContainer,
+        children: [...(looseContainer.children || []), ...newLooseItems],
+      };
+      const updatedChildren = existingChildren.map(c =>
+        c.fabItemType === 'loose' ? looseContainer! : c
+      );
+      return {
+        ...state,
+        workPackageMap: {
+          ...state.workPackageMap,
+          [workPackageId]: { ...wp, children: updatedChildren },
+        },
+      };
+    } else {
+      const newLooseContainer: IFabItem = {
+        fabItemType: 'loose',
+        id: `loose-${workPackageId}`,
+        name: 'Loose Parts',
+        children: newLooseItems,
         workPackageId,
-      })),
-      assemblyMap: {
-        ...state.assemblyMap,
-        [assemblyId]: { ...state.assemblyMap[assemblyId], workPackageId },
+      };
+      return {
+        ...state,
+        workPackageMap: {
+          ...state.workPackageMap,
+          [workPackageId]: { ...wp, children: [...existingChildren, newLooseContainer] },
+        },
+      };
+    }
+  }),
+
+  on(AssemblyActions.removeLoosePartsFromWorkPackageSuccess, (state, { workPackageId, elementIds }) => {
+    const wp = state.workPackageMap[workPackageId];
+    if (!wp) return state;
+
+    const existingChildren = wp.children || [];
+    const updatedChildren = existingChildren.map(child => {
+      if (child.fabItemType === 'loose') {
+        return {
+          ...child,
+          children: (child.children || []).filter(
+            lc => !elementIds.some(eid => lc.itemIds?.includes(eid))
+          ),
+        };
+      }
+      return child;
+    });
+
+    return {
+      ...state,
+      workPackageMap: {
+        ...state.workPackageMap,
+        [workPackageId]: { ...wp, children: updatedChildren },
       },
-    })
-  )
+    };
+  })
 );
 

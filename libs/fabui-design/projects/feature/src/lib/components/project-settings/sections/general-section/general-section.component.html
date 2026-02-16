@@ -56,7 +56,7 @@
 
       <!-- Project Photo -->
       <div class="form-field">
-        <label class="field-label">Project Photo</label>
+        <modus-wc-input-label label-text="Project Photo" size="md"></modus-wc-input-label>
         <div class="photo-upload-container">
           <div class="photo-placeholder">
             @if (form.get('projectPhoto')?.value) {
@@ -87,7 +87,7 @@
 
       <!-- Project Color -->
       <div class="form-field">
-        <label class="field-label">Project Color</label>
+        <modus-wc-input-label label-text="Project Color" size="md"></modus-wc-input-label>
         <div class="color-swatches">
           @for (color of projectColors(); track color) {
             <button
@@ -146,7 +146,7 @@
 
       <!-- General Contractor -->
       <div class="form-field">
-        <label class="field-label">General Contractor</label>
+        <modus-wc-input-label label-text="General Contractor" size="md"></modus-wc-input-label>
         <div class="contact-input-wrapper">
           <modus-wc-text-input
             placeholder="Enter or select general contractor"

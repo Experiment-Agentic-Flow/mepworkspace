@@ -27,7 +27,7 @@ import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/proje
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
 import { ProjectsFilterPanelComponent } from './projects-filter-panel/projects-filter-panel.component';
 import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent, ModusWcRadioComponent, ModusWcChipComponent, ModusWcIconComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent, ModusWcRadioComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
@@ -62,6 +62,7 @@ interface SelectOption {
     ModusWcRadioComponent,
     ModusWcChipComponent,
     ModusWcIconComponent,
+    ModusWcInputLabelComponent,
     DxDataGridModule,
     LabelBadgeComponent,
     ModusWcDateFormatPipe,

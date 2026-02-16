@@ -64,8 +64,19 @@ import { AssemblyListComponent } from './components/assembly-list/assembly-list.
           </div>
         }
 
+        <!-- WP conflict warning -->
+        @if (wpConflictWarning()) {
+          <div class="inline-alert">
+            <modus-wc-alert
+              variant="warning"
+              [alertTitle]="wpConflictWarning()!"
+              icon="warning">
+            </modus-wc-alert>
+          </div>
+        }
+
         <!-- Inline instruction alert -->
-        @if (selectedElementIds().length === 0 && !creationError()) {
+        @if (selectedElementIds().length === 0 && !creationError() && !wpConflictWarning()) {
           <div class="inline-alert">
             <modus-wc-alert
               variant="info"
@@ -90,6 +101,8 @@ import { AssemblyListComponent } from './components/assembly-list/assembly-list.
         <!-- Assembly Form (always visible in creation mode, button disabled until selection) -->
         <fabui-assembly-form
           [selectedCount]="selectedElementIds().length"
+          [selectedElementIds]="selectedElementIds()"
+          [loosePartToWpMap]="loosePartToWpMap"
           [workPackages]="allWorkPackages()"
           [allAssemblies]="allAssemblies()"
           [nextColor]="nextAssemblyColor()"
@@ -166,9 +179,14 @@ export class AssembliesTabComponent implements OnInit {
   readonly editingAssembly = signal<IFabItem | null>(null);
   /** Validation/creation error message to display to the user */
   readonly creationError = signal<string | null>(null);
+  /** Warning when assembly parts span multiple work packages */
+  readonly wpConflictWarning = signal<string | null>(null);
   
   // Track if UI state has been initialized from inputs
   private uiStateInitialized = false;
+
+  /** Current snapshot of loose-part-element → WP mapping */
+  private loosePartToWpMap: Record<string, string> = {};
 
   // Computed
   readonly usedAssemblyColors = computed(() => 
@@ -193,18 +211,29 @@ export class AssembliesTabComponent implements OnInit {
       }
     });
     
+    // Keep a live snapshot of loose-part → WP mapping
+    this.assemblyFacade.loosePartToWorkPackageMap$
+      .pipe(takeUntilDestroyed())
+      .subscribe((map) => {
+        this.loosePartToWpMap = map;
+      });
+
     // Subscribe to creation success — stay in creation mode ("Create & Continue")
     this.assemblyFacade.createAssemblySuccess$
       .pipe(takeUntilDestroyed())
       .subscribe(({ result }) => {
-        // Clear any previous error on success
+        // Clear any previous error/warning on success
         this.creationError.set(null);
+        this.wpConflictWarning.set(null);
 
         if (result.success && result.assembly) {
           // Hide the newly created assembly's elements so they can't be re-selected
           if (result.assembly.itemIds?.length) {
             this.viewerIntegration.addToCreationModeHiddenElements(result.assembly.itemIds);
           }
+
+          // Auto-assign to WP if the assembly's parts were loose elements in a WP
+          this.autoAssignToWorkPackage(result.assembly);
 
           // Clear selection in the 3D viewer and the facade state
           this.viewerIntegration.clearViewerSelection();
@@ -258,7 +287,8 @@ export class AssembliesTabComponent implements OnInit {
 
   onClearSelection(): void {
     this.assemblyFacade.clearSelectedElements();
-    this.creationError.set(null); // Clear error when selection changes
+    this.creationError.set(null);
+    this.wpConflictWarning.set(null);
     // Stay in creation mode — user can re-select different parts
   }
 
@@ -298,7 +328,8 @@ export class AssembliesTabComponent implements OnInit {
 
   onCancelCreate(): void {
     this.editingAssembly.set(null);
-    this.creationError.set(null); // Clear error when leaving creation mode
+    this.creationError.set(null);
+    this.wpConflictWarning.set(null);
     this.setShowCreateForm(false);
     this.cancelRequested.emit();
 
@@ -443,6 +474,79 @@ export class AssembliesTabComponent implements OnInit {
 
     // Reset batch mode
     this.setBatchModeEnabled(false);
+  }
+
+  // ============================================
+  // WORK PACKAGE AUTO-ASSIGNMENT
+  // ============================================
+
+  /**
+   * After an assembly is created, check if its parts were loose elements
+   * belonging to a work package. If all parts belong to the same WP,
+   * auto-assign the assembly to that WP and remove them as loose parts.
+   * If parts span multiple WPs, show a warning.
+   */
+  private autoAssignToWorkPackage(assembly: IFabItem): void {
+    if (!assembly.itemIds?.length) return;
+
+    console.log('[WP Auto-Assign] Assembly itemIds:', assembly.itemIds);
+    console.log('[WP Auto-Assign] loosePartToWpMap keys:', Object.keys(this.loosePartToWpMap).length, this.loosePartToWpMap);
+
+    // Collect which WPs own the assembly's elements (as loose parts)
+    const wpIds = new Set<string>();
+    const looseElementsByWp = new Map<string, string[]>();
+
+    for (const elementId of assembly.itemIds) {
+      const wpId = this.loosePartToWpMap[elementId];
+      if (wpId) {
+        wpIds.add(wpId);
+        const existing = looseElementsByWp.get(wpId) || [];
+        existing.push(elementId);
+        looseElementsByWp.set(wpId, existing);
+      }
+    }
+
+    console.log('[WP Auto-Assign] Matching WPs:', [...wpIds]);
+
+    if (wpIds.size === 0) {
+      // Parts weren't in any WP — nothing to do
+      console.log('[WP Auto-Assign] No matching WPs found — skipping');
+      return;
+    }
+
+    if (wpIds.size === 1) {
+      // All parts belong to the same WP — auto-assign
+      const wpId = [...wpIds][0];
+      const looseIds = looseElementsByWp.get(wpId) || [];
+
+      // Assign the assembly to the work package
+      this.assemblyFacade.assignAssemblyToWorkPackage(assembly.id, wpId);
+
+      // Remove the individual loose parts since they're now covered by the assembly
+      if (looseIds.length > 0) {
+        this.assemblyFacade.removeLoosePartsFromWorkPackage(wpId, looseIds);
+      }
+
+      // Find WP name for the info message
+      const wp = this.allWorkPackages().find((w) => w.id === wpId);
+      const wpName = wp?.name || wpId;
+      this.wpConflictWarning.set(null);
+      this.creationError.set(null);
+      // Show a brief success note (reusing the info alert slot)
+      console.log(`Assembly "${assembly.name}" auto-assigned to work package "${wpName}"`);
+    } else {
+      // Parts span multiple WPs — show a warning
+      const wpNames = [...wpIds]
+        .map((id) => {
+          const wp = this.allWorkPackages().find((w) => w.id === id);
+          return wp?.name || id;
+        })
+        .join(', ');
+
+      this.wpConflictWarning.set(
+        `Warning: The parts in "${assembly.name}" belong to multiple work packages (${wpNames}). Please assign this assembly to the correct work package manually.`
+      );
+    }
   }
 
   // ============================================

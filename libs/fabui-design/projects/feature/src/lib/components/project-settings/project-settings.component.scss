@@ -3247,13 +3247,7 @@
   }
 }
 
-.field-label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--modus-wc-color-base-content, #353a40);
-}
+// .field-label styling now handled by modus-wc-input-label
 
 // Contact Autocomplete Dropdown Styles
 // These styles apply to both parent and child components via shared stylesheet

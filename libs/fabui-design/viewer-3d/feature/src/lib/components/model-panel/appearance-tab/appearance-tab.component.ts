@@ -5,6 +5,7 @@ import {
   ModusWcButton,
   ModusWcSwitchComponent,
   ModusWcIconComponent,
+  ModusWcInputLabelComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   ViewerIntegrationService,
@@ -34,6 +35,7 @@ import {
     ModusWcButton,
     ModusWcSwitchComponent,
     ModusWcIconComponent,
+    ModusWcInputLabelComponent,
     ColorLegendComponent,
   ],
   template: `
@@ -41,7 +43,7 @@ import {
 
       <!-- ========== COLOR BY ========== -->
       <div class="section">
-        <label class="section-label">Color by</label>
+        <modus-wc-input-label label-text="Color by" size="md"></modus-wc-input-label>
         <modus-wc-button-group
           selection-type="single"
           variant="outlined"
@@ -75,7 +77,7 @@ import {
 
       @if (legendItems().length > 0) {
         <div class="section">
-          <label class="section-label">Legend</label>
+          <modus-wc-input-label label-text="Legend" size="md"></modus-wc-input-label>
           <fabui-color-legend [items]="legendItems()" />
         </div>
       }
@@ -84,12 +86,11 @@ import {
 
       <!-- ========== TAGS ========== -->
       <div class="section">
-        <label class="section-label">
+        <modus-wc-input-label label-text="Tags" size="md">
           <modus-wc-icon name="label" decorative size="xs"></modus-wc-icon>
-          Tags
-        </label>
+        </modus-wc-input-label>
         <div class="toggle-row">
-          <span class="toggle-label">Assembly Name</span>
+          <modus-wc-input-label label-text="Assembly Name" size="md"></modus-wc-input-label>
           <modus-wc-switch
             size="sm"
             [value]="tagsSettings().showAssemblyName"
@@ -97,7 +98,7 @@ import {
           </modus-wc-switch>
         </div>
         <div class="toggle-row">
-          <span class="toggle-label">Work Package</span>
+          <modus-wc-input-label label-text="Work Package" size="md"></modus-wc-input-label>
           <modus-wc-switch
             size="sm"
             [value]="tagsSettings().showWorkPackage"
@@ -105,7 +106,7 @@ import {
           </modus-wc-switch>
         </div>
         <div class="toggle-row">
-          <span class="toggle-label">Part Number</span>
+          <modus-wc-input-label label-text="Part Number" size="md"></modus-wc-input-label>
           <modus-wc-switch
             size="sm"
             [value]="tagsSettings().showPartNumber"
@@ -118,12 +119,11 @@ import {
 
       <!-- ========== MEASUREMENTS ========== -->
       <div class="section">
-        <label class="section-label">
+        <modus-wc-input-label label-text="Measurements" size="md">
           <modus-wc-icon name="straighten" decorative size="xs"></modus-wc-icon>
-          Measurements
-        </label>
+        </modus-wc-input-label>
         <div class="toggle-row">
-          <span class="toggle-label">Show Measurements</span>
+          <modus-wc-input-label label-text="Show Measurements" size="md"></modus-wc-input-label>
           <modus-wc-switch
             size="sm"
             [value]="measurementsSettings().showMeasurements"
@@ -136,12 +136,11 @@ import {
 
       <!-- ========== TRANSPARENCY ========== -->
       <div class="section">
-        <label class="section-label">
+        <modus-wc-input-label label-text="Transparency" size="md">
           <modus-wc-icon name="visibility" decorative size="xs"></modus-wc-icon>
-          Transparency
-        </label>
+        </modus-wc-input-label>
         <div class="toggle-row">
-          <span class="toggle-label">Ghost Unassigned</span>
+          <modus-wc-input-label label-text="Ghost Unassigned" size="md"></modus-wc-input-label>
           <modus-wc-switch
             size="sm"
             [value]="transparencySettings().ghostUnassigned"
@@ -150,7 +149,7 @@ import {
         </div>
         @if (transparencySettings().ghostUnassigned) {
           <div class="opacity-row">
-            <span class="toggle-label">Opacity</span>
+            <modus-wc-input-label label-text="Opacity" size="md"></modus-wc-input-label>
             <div class="opacity-control">
               <input
                 type="range"
@@ -170,10 +169,9 @@ import {
 
       <!-- ========== SELECTION INFO ========== -->
       <div class="section">
-        <label class="section-label">
+        <modus-wc-input-label label-text="Selection Info" size="md">
           <modus-wc-icon name="info_outlined" decorative size="xs"></modus-wc-icon>
-          Selection Info
-        </label>
+        </modus-wc-input-label>
         @if (selectionInfo(); as info) {
           <div class="info-cards">
             @if (info.assemblyName) {

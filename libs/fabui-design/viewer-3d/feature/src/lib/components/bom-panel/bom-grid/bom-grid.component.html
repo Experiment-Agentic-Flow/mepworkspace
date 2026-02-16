@@ -54,7 +54,7 @@
             position="right"
             [forceOpen]="linkTo3DTooltipVisible()">
             <div style="display: flex; align-items: center; gap: 0.5rem;">
-              <label class="option-label">Link to 3D</label>
+              <modus-wc-input-label label-text="Link to 3D" size="md"></modus-wc-input-label>
               <modus-wc-switch
                 size="sm"
                 [value]="autoSelectEnabled"
@@ -587,7 +587,7 @@
       <!-- Selection Checkbox Template -->
       <div *dxTemplate="let cell of 'selectionCheckboxTemplate'" class="selection-checkbox-cell" (click)="$event.stopPropagation()">
         <modus-wc-checkbox
-          size="small"
+          size="sm"
           [value]="isRowSelected(cell.key)"
           (checkboxClick)="onSelectionCheckboxClick(cell, $event)">
         </modus-wc-checkbox>
@@ -596,7 +596,7 @@
       <!-- Selection Header Template (Select All) -->
       <div *dxTemplate="let cell of 'selectionHeaderTemplate'" class="selection-header-cell" (click)="$event.stopPropagation()">
         <modus-wc-checkbox
-          size="small"
+          size="sm"
           [value]="isAllSelected()"
           [indeterminate]="isIndeterminate()"
           (checkboxClick)="onSelectAllClick($event)">

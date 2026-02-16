@@ -6,7 +6,7 @@
     <!-- Left Column: Photo & Color -->
     <div class="visual-column">
       <div class="photo-section-large">
-        <label class="field-label">Project Photo</label>
+        <modus-wc-input-label label-text="Project Photo" size="md"></modus-wc-input-label>
         <div class="photo-dropzone" (click)="photoFileInput.click()">
           @if (projectPhoto()) {
             <img [src]="projectPhoto()" alt="Project photo" class="photo-preview-large" />
@@ -29,7 +29,7 @@
       </div>
 
       <div class="color-section-circles">
-        <label class="field-label">Project Color</label>
+        <modus-wc-input-label label-text="Project Color" size="md"></modus-wc-input-label>
         <div class="color-circles">
           @for (color of projectColorPalette(); track color) {
             <button

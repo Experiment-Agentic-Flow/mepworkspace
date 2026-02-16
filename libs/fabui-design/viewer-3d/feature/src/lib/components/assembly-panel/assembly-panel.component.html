@@ -29,7 +29,7 @@
         <modus-wc-icon name="list" size="sm"></modus-wc-icon>
         <span>Assemblies</span>
         @if (allAssemblies().length > 0) {
-          <modus-wc-badge color="tertiary" size="small">{{ allAssemblies().length }}</modus-wc-badge>
+          <modus-wc-badge color="tertiary" size="sm">{{ allAssemblies().length }}</modus-wc-badge>
         }
       </modus-wc-button>
       <modus-wc-button
@@ -41,7 +41,7 @@
         <modus-wc-icon name="add_circle" size="sm"></modus-wc-icon>
         <span>Create</span>
         @if (selectedElementCount() > 0) {
-          <modus-wc-badge color="primary" size="small">{{ selectedElementCount() }}</modus-wc-badge>
+          <modus-wc-badge color="primary" size="sm">{{ selectedElementCount() }}</modus-wc-badge>
         }
       </modus-wc-button>
     </div>
@@ -63,7 +63,7 @@
               <modus-wc-button 
                 variant="outlined" 
                 color="secondary" 
-                size="small"
+                size="sm"
                 (buttonClick)="onShowAll()">
                 <i class="modus-icons" style="margin-right: 4px">visibility</i>
                 Show All
@@ -91,7 +91,7 @@
                       <span class="part-count">{{ assembly.itemIds?.length || 0 }} parts</span>
                       <modus-wc-badge 
                         [color]="getAssemblyStatusBadgeColor(assembly)" 
-                        size="small">
+                        size="sm">
                         {{ getAssemblyStatusLabel(assembly) }}
                       </modus-wc-badge>
                     </div>
@@ -173,7 +173,7 @@
             <div class="create-form">
               <!-- Assembly Name -->
               <div class="form-group">
-                <label for="assembly-name">Assembly Name</label>
+                <modus-wc-input-label label-text="Assembly Name" for-id="assembly-name" size="md"></modus-wc-input-label>
                 <modus-wc-text-input
                   id="assembly-name"
                   [value]="assemblyName()"
@@ -184,7 +184,7 @@
 
               <!-- Domain -->
               <div class="form-group">
-                <label>Domain</label>
+                <modus-wc-input-label label-text="Domain" size="md"></modus-wc-input-label>
                 <div class="domain-buttons">
                   @for (option of domainOptions; track option.value) {
                     <modus-wc-button
@@ -209,7 +209,7 @@
                 Cancel
               </modus-wc-button>
               <modus-wc-button 
-                variant="fill" 
+                variant="filled" 
                 color="primary"
                 [disabled]="!assemblyName() || loading()"
                 (buttonClick)="createAssembly()">

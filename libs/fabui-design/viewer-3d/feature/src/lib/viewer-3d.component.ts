@@ -25,6 +25,7 @@ import { environment } from 'apps/fabui-design/src/environments/environment';
   selector: 'fabui-viewer-3d',
   standalone: true,
   imports: [CommonModule, ModelPanelComponent, FabViewerIframeComponent, ColorByOverlayComponent],
+  // CUSTOM_ELEMENTS_SCHEMA required: <tc-fab-viewer-3d> is a native web component with no Angular wrapper
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
   styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],

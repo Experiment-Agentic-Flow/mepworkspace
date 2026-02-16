@@ -1,0 +1,128 @@
+@import 'trimbleThemes/theme.scss';
+
+.wp-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--modus-wc-color-base-100, #fff);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+
+  &:hover {
+    background: var(--modus-wc-color-base-page, #f9fafb);
+    border-color: var(--modus-wc-color-base-300, #d1d5db);
+
+    .wp-actions {
+      opacity: 1;
+    }
+  }
+
+  &.active {
+    background: #e8f4fd;
+    border-color: var(--modus-primary, #0063a3);
+
+    .wp-name {
+      color: var(--modus-primary, #0063a3);
+    }
+  }
+}
+
+.color-indicator {
+  width: 8px;
+  height: 36px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.wp-info {
+  flex: 1;
+  min-width: 0;
+
+  .wp-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--modus-wc-color-base-content, #474655);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+
+  .wp-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    .date-range {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #6a6e79;
+    }
+
+    .counts {
+      font-size: 11px;
+      color: #90939f;
+    }
+  }
+}
+
+.wp-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+
+  modus-wc-button {
+    --modus-wc-size-sm: 28px;
+  }
+}
+
+// Delete confirmation modal styles
+.delete-warning {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #6a6e79;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .wp-item {
+    background: var(--modus-wc-color-base-200, #2a2a2a);
+    border-color: var(--modus-wc-color-base-400, #4a4a4a);
+
+    &:hover {
+      background: var(--modus-wc-color-base-300, #3a3a3a);
+      border-color: var(--modus-wc-color-base-500, #5a5a5a);
+    }
+
+    &.active {
+      background: rgba(77, 166, 255, 0.15);
+      border-color: #4da6ff;
+
+      .wp-name {
+        color: #4da6ff;
+      }
+    }
+  }
+
+  .wp-info {
+    .wp-name {
+      color: var(--modus-wc-color-base-content, #e0e0e0);
+    }
+  }
+
+  .delete-warning {
+    color: #a0a0a0;
+  }
+}

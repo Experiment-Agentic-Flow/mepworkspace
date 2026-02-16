@@ -2258,6 +2258,15 @@ export class ViewerIntegrationService {
     }
   }
 
+  /**
+   * Select elements in the viewer and zoom to fit them
+   */
+  async selectAndZoomToElements(elementIds: string[]): Promise<void> {
+    if (!elementIds.length) return;
+    await this.selectElementsInViewer(elementIds);
+    await this.zoomToElements(elementIds);
+  }
+
   // ============================================
   // ASSEMBLY CREATION MODE
   // ============================================
@@ -2274,8 +2283,12 @@ export class ViewerIntegrationService {
    *   so they are invisible and effectively non-selectable
    * - Keeps unassigned elements fully visible and selectable
    * - Filters future selection events to exclude assigned elements as a safety net
+   *
+   * @param assemblies Assemblies whose element IDs should be hidden
+   * @param extraExcludeIds Additional element IDs to hide and exclude from selection
+   *        (e.g. loose elements already assigned to other work packages)
    */
-  async enterAssemblyCreationMode(assemblies: IFabItem[]): Promise<void> {
+  async enterAssemblyCreationMode(assemblies: IFabItem[], extraExcludeIds?: string[]): Promise<void> {
     // Build the set of already-assigned element IDs
     this.assignedElementIds.clear();
     for (const assembly of assemblies) {
@@ -2283,6 +2296,13 @@ export class ViewerIntegrationService {
         for (const id of assembly.itemIds) {
           this.assignedElementIds.add(id);
         }
+      }
+    }
+
+    // Also exclude any extra IDs (e.g. loose elements from other WPs)
+    if (extraExcludeIds) {
+      for (const id of extraExcludeIds) {
+        this.assignedElementIds.add(id);
       }
     }
 

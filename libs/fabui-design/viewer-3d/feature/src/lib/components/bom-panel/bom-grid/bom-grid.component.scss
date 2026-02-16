@@ -165,13 +165,7 @@ $danger-color: #da212c;
     }
   }
   
-  .option-label {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-    white-space: nowrap;
-    line-height: 20px; // Match switch height for proper vertical alignment
-  }
+  // option-label styling now handled by modus-wc-input-label
   
   
   

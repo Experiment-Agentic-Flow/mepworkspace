@@ -23,7 +23,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
 import {
   AssemblyFacade,
   AssemblyPanelType,
@@ -47,6 +47,7 @@ import {
     ModusWcBadgeComponent,
     ModusWcSelectComponent,
     ModusWcIconComponent,
+    ModusWcInputLabelComponent,
   ],
   templateUrl: './assembly-panel.component.html',
   styleUrl: './assembly-panel.component.scss',

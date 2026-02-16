@@ -27,11 +27,12 @@ import { AssemblyListItemComponent } from './assembly-list-item.component';
       <!-- Search Bar -->
       @if (assemblies().length > 5) {
         <div class="search-bar">
-          <modus-wc-icon name="search" decorative size="sm"></modus-wc-icon>
           <modus-wc-text-input
             [value]="searchTerm()"
             placeholder="Search assemblies..."
             size="md"
+            include-search
+            include-clear
             (inputChange)="onSearchChange($event)">
           </modus-wc-text-input>
         </div>

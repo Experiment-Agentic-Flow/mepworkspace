@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, signal, computed, OnInit, OnDestroy, ViewChild, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
-import { ModusWcButtonComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcAccordionComponent, ModusWcCollapseComponent, ModusWcChipComponent, ModusWcTooltipComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcAccordionComponent, ModusWcCollapseComponent, ModusWcChipComponent, ModusWcTooltipComponent, ModusWcIconComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
 import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPackage, Spool, MaterialTotalBySize } from '../bom.models';
 import { ModelFilterState, DISCIPLINE_CATEGORIES } from '../../model-panel/filters-tab/filter.models';
 import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
@@ -23,6 +23,7 @@ import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access
     ModusWcChipComponent,
     ModusWcTooltipComponent,
     ModusWcIconComponent,
+    ModusWcInputLabelComponent,
   ],
   templateUrl: './bom-grid.component.html',
   styleUrls: ['./bom-grid.component.scss'],
@@ -65,7 +66,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
   @Output() createAssemblyRequested = new EventEmitter<BOMItem[]>();
   @Output() createWorkPackageRequested = new EventEmitter<BOMItem[]>();
   @Output() dataLoadCountChanged = new EventEmitter<number>();
-  @Output() importRequested = new EventEmitter<void>();
   @Output() gridStateChanged = new EventEmitter<BOMGridFilterState>();
   
   // Input for external grid state (from BomStateService)
@@ -881,10 +881,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
 
   exportToExcel(): void {
     this.exportRequested.emit('excel');
-  }
-  
-  openImport(): void {
-    this.importRequested.emit();
   }
   
   createAssembly(): void {

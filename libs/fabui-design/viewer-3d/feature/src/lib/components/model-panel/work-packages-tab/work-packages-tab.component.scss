@@ -1,0 +1,81 @@
+@import 'trimbleThemes/theme.scss';
+
+.tab-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 0;
+}
+
+.create-button-section {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+
+  modus-wc-button {
+    width: 100%;
+    display: block;
+  }
+}
+
+.creation-mode-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background: var(--modus-wc-color-base-100, #f1f1f6);
+}
+
+.creation-mode-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #252a2e);
+}
+
+.inline-alert {
+  padding: 8px 12px;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  gap: 12px;
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: #6a6e79;
+  }
+}
+
+.selection-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background: var(--modus-wc-color-base-100, #f1f1f6);
+
+  span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--modus-wc-color-base-content, #252a2e);
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .creation-mode-header {
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    background: var(--modus-wc-color-base-100, #2b2b2b);
+  }
+
+  .selection-summary {
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+    background: var(--modus-wc-color-base-100, #2b2b2b);
+  }
+}

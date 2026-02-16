@@ -148,13 +148,7 @@
   .setting-info {
     flex: 1;
     
-    .setting-label {
-      display: block;
-      font-size: 0.9375rem;
-      font-weight: 500;
-      color: var(--modus-wc-color-base-content, #252a2e);
-      margin-bottom: 0.25rem;
-    }
+    // .setting-label - styling now handled by modus-wc-input-label
     
     .setting-description {
       font-size: 0.8125rem;
@@ -250,20 +244,7 @@
     }
   }
   
-  .form-label {
-    font-size: 0.8125rem; // Reduced from 0.875rem (14px to 13px) - match Modus input labels
-    font-weight: 600;
-    color: var(--modus-wc-color-base-content, #252a2e);
-    display: block;
-    margin-bottom: 0.25rem; // Reduced from 0.5rem - match Modus input label spacing
-    white-space: normal !important; // Force text to wrap (override any nowrap)
-    word-wrap: break-word !important; // Break long words if needed
-    overflow-wrap: break-word !important; // Modern property for word breaking
-    line-height: 1.4; // Better line height for wrapped text
-    min-width: 0; // Allow label to shrink below content size
-    width: 100%; // Take full width of container to allow wrapping
-    max-width: 100%; // Ensure it doesn't exceed container
-  }
+  // .form-label - styling now handled by modus-wc-input-label
   
   .field-select,
   select.field-select {
@@ -359,19 +340,7 @@
     }
   }
   
-  .form-label {
-    font-size: 0.8125rem; // Reduced from 0.875rem (14px to 13px) - match Modus input labels
-    font-weight: 600;
-    color: var(--modus-wc-color-base-content, #252a2e);
-    margin-bottom: 0.25rem; // Reduced from 0.5rem - match Modus input label spacing
-    white-space: normal !important; // Force text to wrap (override any nowrap)
-    word-wrap: break-word !important; // Break long words if needed
-    overflow-wrap: break-word !important; // Modern property for word breaking
-    line-height: 1.4; // Better line height for wrapped text
-    min-width: 0; // Allow label to shrink below content size
-    width: 100%; // Take full width of container to allow wrapping
-    max-width: 100%; // Ensure it doesn't exceed container
-  }
+  // .form-label - styling now handled by modus-wc-input-label
   
   .setting-row {
     border-top: 1px solid #f3f4f6;
@@ -430,13 +399,7 @@
   .notification-info {
     flex: 1;
     
-    .notification-label {
-      display: block;
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--modus-wc-color-base-content, #252a2e);
-      margin-bottom: 0.25rem;
-    }
+    // .notification-label - styling now handled by modus-wc-input-label
     
     .notification-description {
       font-size: 0.875rem;
@@ -472,13 +435,7 @@
   .security-info {
     flex: 1;
     
-    .security-label {
-      display: block;
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--modus-wc-color-base-content, #252a2e);
-      margin-bottom: 0.25rem;
-    }
+    // .security-label - styling now handled by modus-wc-input-label
     
     .security-description {
       font-size: 0.875rem;
@@ -608,9 +565,7 @@
     }
     
     .notification-info {
-      .notification-label {
-        font-size: 0.9375rem;
-      }
+      // .notification-label - styling now handled by modus-wc-input-label
       
       .notification-description {
         font-size: 0.8125rem;
@@ -630,9 +585,7 @@
     }
     
     .security-info {
-      .security-label {
-        font-size: 0.9375rem;
-      }
+      // .security-label - styling now handled by modus-wc-input-label
       
       .security-description {
         font-size: 0.8125rem;
@@ -2264,18 +2217,7 @@
     }
   }
 
-  .form-label {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--modus-wc-color-base-content, #374151);
-    margin-bottom: 0.5rem;
-
-    &.required::after {
-      content: ' *';
-      color: #dc2626;
-    }
-  }
+  // .form-label - styling now handled by modus-wc-input-label
 
   .field-helper-text {
     font-size: 0.75rem;

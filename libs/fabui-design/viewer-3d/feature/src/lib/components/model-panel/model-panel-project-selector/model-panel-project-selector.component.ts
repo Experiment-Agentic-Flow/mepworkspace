@@ -9,13 +9,9 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
   imports: [CommonModule, ModusWcSelectComponent],
   template: `
     <div class="project-selector-container">
-      <label class="project-selector-label">
-        <i class="modus-icons label-icon">folder</i>
-        Project
-      </label>
-      
       <modus-wc-select
         class="project-select full-width"
+        label="Project"
         size="md"
         [options]="projectOptions()"
         [value]="selectedProjectId()"

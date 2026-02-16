@@ -419,7 +419,7 @@ _[Update after accessibility testing]_
 
 **❌ WRONG:** Hard-coded placeholders
 ```html
-<modus-wc-badge color="success" size="medium">?? On Target</modus-wc-badge>
+<modus-wc-badge color="success" size="md">?? On Target</modus-wc-badge>
 <div class="alert-icon">??</div>
 ```
 
@@ -433,7 +433,7 @@ getViewLabel() {
 **✅ CORRECT:** Use Modus icons
 ```html
 <!-- Option 1: Modus icon component (preferred for Modus 2.0) -->
-<modus-badge color="success" size="medium">
+<modus-wc-badge color="success" size="md">
   <modus-icon name="check_circle" size="md"></modus-icon>
   On Target
 </modus-badge>

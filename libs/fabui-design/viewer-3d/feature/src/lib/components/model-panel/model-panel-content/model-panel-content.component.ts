@@ -282,6 +282,19 @@ export class ModelPanelContentComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((loading) => this.previewLoading.set(loading));
 
+    // Subscribe to work package facade observables
+    this.assemblyFacade.allWorkPackages$
+      .pipe(takeUntilDestroyed())
+      .subscribe((workPackages) => this.allWorkPackages.set(workPackages));
+
+    this.assemblyFacade.workPackageLoading$
+      .pipe(takeUntilDestroyed())
+      .subscribe((loading) => this.workPackageLoading.set(loading));
+
+    this.assemblyFacade.workPackageError$
+      .pipe(takeUntilDestroyed())
+      .subscribe((error) => this.workPackageError.set(error));
+
     // Listen for create success
     this.assemblyFacade.createAssemblySuccess$
       .pipe(takeUntilDestroyed())
