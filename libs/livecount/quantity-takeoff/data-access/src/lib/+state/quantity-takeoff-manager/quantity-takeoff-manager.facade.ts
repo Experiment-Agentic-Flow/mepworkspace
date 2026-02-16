@@ -149,6 +149,16 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.disconnectDeleteTakeoffEntrySignalR());
   }
 
+  createSaveTakeoffWithAnnotationsSignalRConnection() {
+    this.store.dispatch(
+      quantityTakeoffManagerAction.createSaveTakeoffWithAnnotationsSignalRConnection()
+    );
+  }
+
+  disconnectSaveTakeoffWithAnnotationsSignalR() {
+    this.store.dispatch(quantityTakeoffManagerAction.disconnectSaveTakeoffWithAnnotationsSignalR());
+  }
+
   updateTakeoffEntry(
     itemToUpdate: ConnectFileItem,
     propertyName: string,
