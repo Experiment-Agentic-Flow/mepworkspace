@@ -143,6 +143,15 @@ export class FormulasCalculatorComponent {
   private setFormula(formula: Formula) {
     this.formulaCalculatorState.formulaLoaded(formula);
     this.formulasCalculatorVariablesList = this.formulaCalculatorState.variablesList().map((variable) => new FormulasCalculatorVariable(variable));
+    
+    if (this.allVariablesHaveValues()) {
+      this.calculate();
+    }
+  }
+
+  private allVariablesHaveValues(): boolean {
+    return this.formulasCalculatorVariablesList.length > 0 && 
+           this.formulasCalculatorVariablesList.every(v => v.textInputLogic.hasValue);
   }
 
   private hasOtherFieldsError(): boolean {
