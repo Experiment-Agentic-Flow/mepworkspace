@@ -31,6 +31,8 @@ import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { signalrHubUnstarted } from 'ngrx-signalr-core';
 
 describe('QuantityTakeoffManagerEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -76,6 +78,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       updateEstimateItem: jest.fn(),
       updateEstimateElement: jest.fn(),
       updateEstimateElementOnItemTypeChange: jest.fn(),
+      replaceEstimateItem: jest.fn(),
     } as unknown as jest.Mocked<QuantityTakeoffOPFSService>;
 
     featureFlagsApiMock = {
@@ -89,6 +92,11 @@ describe('QuantityTakeoffManagerEffects', () => {
     const customerApiMock = {
       selectedCustomerId: jest.fn().mockReturnValue('test-customer-id'),
     } as unknown as jest.Mocked<CustomerApi>;
+
+    const annotationsApiMock = {
+      pendingAnnotationGroups: signal({}),
+      discardPendingAnnotationGroups: jest.fn(),
+    } as unknown as jest.Mocked<AnnotationsApi>;
 
     TestBed.configureTestingModule({
       imports: [
@@ -116,6 +124,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
         { provide: AuthenticateApi, useValue: authenticateApiMock },
         { provide: CustomerApi, useValue: customerApiMock },
+        { provide: AnnotationsApi, useValue: annotationsApiMock },
         { provide: QUANTITY_TAKEOFF_BASE_URI, useValue: 'http://test-quantity-takeoff-api' },
       ],
     });
@@ -651,7 +660,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
     const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries });
     
-    // Mock service calls using jest.spyOn
+    // Mock service calls - OPFS calls happen in parallel via persistTakeoffEntriesToOPFS
     jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
     jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries').mockReturnValue(of(true));
 
@@ -664,10 +673,10 @@ describe('QuantityTakeoffManagerEffects', () => {
         QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true })
       );
       expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith({ itemsToUpsert: manualTakeoffEntries });
-      // Effect now filters entries: elements first, then new parents
-      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledTimes(2);
-      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenNthCalledWith(1, [childElement]);
-      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenNthCalledWith(2, [parentItem]);
+      // persistTakeoffEntriesToOPFS separates elements and parents, processes in parallel
+      // Elements: [childElement], New Parents: [parentItem]
+      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledWith([childElement]);
+      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledWith([parentItem]);
       done();
     });
   });
@@ -721,7 +730,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     const error = new Error('OPFS service error');
     const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries });
     
-    // Mock service calls using jest.spyOn
+    // Mock API success but OPFS throws error during persistTakeoffEntriesToOPFS
     jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
     jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries').mockReturnValue(throwError(() => error));
 
@@ -729,7 +738,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     actions$.next(action);
 
     // Assert
-    effects.addTakeoffEntries$.subscribe(resultAction => {
+    effects.addTakeoffEntries$.pipe(take(1)).subscribe(resultAction => {
       expect(resultAction).toEqual(
         QuantityTakeoffAction.addTakeoffEntryFailure({ error })
       );
@@ -738,7 +747,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
   });
 
-  it('should return success with false result when OPFS operations fail', (done) => {
+  it('should return addTakeoffEntryFailure when OPFS operations fail', (done) => {
     // Arrange
     const manualTakeoffEntries = [
       {
@@ -753,7 +762,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     
     const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries });
     
-    // Mock API success but OPFS returns false
+    // Mock API success but OPFS returns false (failure) during persistTakeoffEntriesToOPFS
     jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
     jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries').mockReturnValue(of(false));
 
@@ -763,12 +772,301 @@ describe('QuantityTakeoffManagerEffects', () => {
     // Assert
     effects.addTakeoffEntries$.pipe(take(1)).subscribe(resultAction => {
       expect(resultAction).toEqual(
-        QuantityTakeoffAction.addTakeoffEntryFailure({ error: expect.any(Error) })
+        QuantityTakeoffAction.addTakeoffEntryFailure({ 
+          error: new Error('Failed to update OPFS after adding takeoff entries')
+        })
       );
       expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith({ itemsToUpsert: manualTakeoffEntries });
       done();
     });
   });
+
+    describe('when parentToUpdate is provided (synchronous flow)', () => {
+      it('should update parent and add elements when parentToUpdate is provided', (done) => {
+        // Arrange
+        const parentToUpdate = {
+          id: 'parent-existing',
+          itemDescription: 'Existing Parent',
+          itemType: 'Object',
+          origin: 'Manual',
+          count: { value: 5 },
+          referenceId: 'ref-parent',
+          estimateId: 'mock-estimate-id'
+        } as ConnectFileItem;
+
+        const childElement = {
+          id: 'mock-guid-new-element',
+          itemDescription: 'New Element',
+          itemType: 'Object',
+          origin: 'Manual',
+          count: { value: 1 },
+          referenceId: 'ref-parent',
+          parentId: 'parent-existing',
+          estimateId: 'mock-estimate-id'
+        } as ConnectFileItem;
+
+        const manualTakeoffEntries = [childElement];
+
+        const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries, parentToUpdate });
+
+        // Mock service calls - persistTakeoffEntriesToOPFS handles parent replacement
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries').mockReturnValue(of(true));
+        jest.spyOn(quantityTakeoffOPFSService, 'replaceEstimateItem').mockResolvedValue(true);
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.addTakeoffEntries$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual(
+            QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true })
+          );
+          expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith({ 
+            itemsToUpsert: manualTakeoffEntries 
+          });
+          // persistTakeoffEntriesToOPFS should call addTakeoffEntries for elements
+          expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledWith([childElement]);
+          // And replaceEstimateItem for the parent
+          expect(quantityTakeoffOPFSService.replaceEstimateItem).toHaveBeenCalledWith(parentToUpdate);
+          done();
+        });
+      });
+    });
+
+    describe('when annotations are present (async flow)', () => {
+      let annotationsApi: AnnotationsApi;
+
+      beforeEach(() => {
+        annotationsApi = TestBed.inject(AnnotationsApi);
+      });
+
+      it('should return NO_ACTION and store pending save context when annotations exist', (done) => {
+        // Arrange
+        const manualTakeoffEntries = [
+          {
+            id: 'mock-guid-with-annotation',
+            itemDescription: 'Test Item',
+            itemType: 'Object',
+            origin: 'Manual',
+            estimateId: 'mock-estimate-id',
+            parentId: 'parent-123'
+          }
+        ] as ConnectFileItem[];
+        
+        const mockAnnotationGroup = {
+          id: 'annotation-123',
+          annotations: [{ area: 100 }],
+          drawingId: 'drawing-1'
+        };
+
+        // Mock pendingAnnotationGroups signal to have annotations
+        Object.defineProperty(annotationsApi, 'pendingAnnotationGroups', {
+          value: signal({ 'annotation-123': mockAnnotationGroup }),
+          writable: true,
+        });
+        
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
+        jest.spyOn(annotationsApi, 'discardPendingAnnotationGroups');
+        jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries');
+
+        const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries });
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.addTakeoffEntries$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual({ type: 'NO_ACTION' });
+          expect(quantityTakeoffService.applyTakeoffChanges).toHaveBeenCalledWith(
+            expect.objectContaining({
+              itemsToUpsert: manualTakeoffEntries,
+              annotationGroupsToSave: expect.any(Array),
+              groupId: expect.any(String)
+            })
+          );
+          expect(annotationsApi.discardPendingAnnotationGroups).toHaveBeenCalledWith(['annotation-123']);
+          // OPFS should NOT be called yet - it happens on SignalR success
+          expect(quantityTakeoffOPFSService.addTakeoffEntries).not.toHaveBeenCalled();
+          done();
+        });
+      });
+
+      it('should store parentToUpdate in pendingAsyncSave context when annotations exist', (done) => {
+        // Arrange - element being added to existing parent with annotation
+        const parentToUpdate = {
+          id: 'parent-existing',
+          itemDescription: 'Existing Parent',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'mock-estimate-id'
+        } as ConnectFileItem;
+
+        const manualTakeoffEntries = [
+          {
+            id: 'mock-guid-new-element',
+            itemDescription: 'New Element with Annotation',
+            itemType: 'Object',
+            origin: 'Manual',
+            estimateId: 'mock-estimate-id',
+            parentId: 'parent-existing'
+          }
+        ] as ConnectFileItem[];
+        
+        const mockAnnotationGroup = {
+          id: 'annotation-456',
+          annotations: [{ area: 50 }],
+          drawingId: 'drawing-2'
+        };
+
+        // Mock pendingAnnotationGroups signal to have annotations
+        Object.defineProperty(annotationsApi, 'pendingAnnotationGroups', {
+          value: signal({ 'annotation-456': mockAnnotationGroup }),
+          writable: true,
+        });
+        
+        jest.spyOn(quantityTakeoffService, 'applyTakeoffChanges').mockReturnValue(of(true));
+        jest.spyOn(annotationsApi, 'discardPendingAnnotationGroups');
+
+        const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries, parentToUpdate });
+
+        // Act
+        actions$.next(action);
+
+        // Assert
+        effects.addTakeoffEntries$.pipe(take(1)).subscribe(resultAction => {
+          expect(resultAction).toEqual({ type: 'NO_ACTION' });
+          
+          // Verify pendingAsyncSave context includes parentToUpdate
+          const pendingContext = (effects as any).pendingAsyncSave;
+          expect(pendingContext).toBeDefined();
+          expect(pendingContext.manualTakeoffEntries).toEqual(manualTakeoffEntries);
+          expect(pendingContext.parentToUpdate).toEqual(parentToUpdate);
+          
+          expect(annotationsApi.discardPendingAnnotationGroups).toHaveBeenCalledWith(['annotation-456']);
+          done();
+        });
+      });
+    });
+  });
+
+  describe('handleSaveTakeoffWithAnnotationsSignalRSuccess$', () => {
+    let effects: QuantityTakeoffManagerEffects;
+    let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
+
+    beforeEach(() => {
+      effects = TestBed.inject(QuantityTakeoffManagerEffects);
+      quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+    });
+
+    it('should perform OPFS update and return success when pending save context exists', (done) => {
+      // Arrange
+      const manualTakeoffEntries = [
+        {
+          id: 'saved-entry-1',
+          parentId: 'parent-1',
+          origin: OriginType.manual,
+          estimateId: 'est-1'
+        }
+      ] as ConnectFileItem[];
+      const parentToUpdate = {
+        id: 'parent-1',
+        estimateId: 'est-1',
+        origin: OriginType.manual
+      } as ConnectFileItem;
+
+      // Set pending save context
+      (effects as any).pendingAsyncSave = { manualTakeoffEntries, parentToUpdate };
+
+      jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries').mockReturnValue(of(true));
+      jest.spyOn(quantityTakeoffOPFSService, 'replaceEstimateItem').mockResolvedValue(true);
+
+      // Act
+      actions$.next(QuantityTakeoffAction.saveTakeoffWithAnnotationsSignalRSuccess({ takeoffEntryIds: ['saved-entry-1'] }));
+
+      // Assert
+      effects.handleSaveTakeoffWithAnnotationsSignalRSuccess$.pipe(take(1)).subscribe(resultAction => {
+        expect(resultAction).toEqual(QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true }));
+        expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
+        expect(quantityTakeoffOPFSService.replaceEstimateItem).toHaveBeenCalledWith(parentToUpdate);
+        // Pending context should be cleared
+        expect((effects as any).pendingAsyncSave).toBeNull();
+        done();
+      });
+    });
+
+    it('should return failure when no pending save context exists', (done) => {
+      // Arrange - no pending save context
+      (effects as any).pendingAsyncSave = null;
+
+      // Act
+      actions$.next(QuantityTakeoffAction.saveTakeoffWithAnnotationsSignalRSuccess({ takeoffEntryIds: ['unknown-entry'] }));
+
+      // Assert
+      effects.handleSaveTakeoffWithAnnotationsSignalRSuccess$.pipe(take(1)).subscribe(resultAction => {
+        expect(resultAction).toEqual(
+          QuantityTakeoffAction.addTakeoffEntryFailure({
+            error: new Error('Save context not found for SignalR success notification')
+          })
+        );
+        done();
+      });
+    });
+
+    it('should return failure when OPFS operations fail', (done) => {
+      // Arrange
+      const manualTakeoffEntries = [
+        {
+          id: 'saved-entry-2',
+          parentId: 'parent-2',
+          origin: OriginType.manual,
+          estimateId: 'est-2'
+        }
+      ] as ConnectFileItem[];
+
+      (effects as any).pendingAsyncSave = { manualTakeoffEntries };
+
+      jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries').mockReturnValue(of(false));
+
+      // Act
+      actions$.next(QuantityTakeoffAction.saveTakeoffWithAnnotationsSignalRSuccess({ takeoffEntryIds: ['saved-entry-2'] }));
+
+      // Assert
+      effects.handleSaveTakeoffWithAnnotationsSignalRSuccess$.pipe(take(1)).subscribe(resultAction => {
+        expect(resultAction).toEqual(
+          QuantityTakeoffAction.addTakeoffEntryFailure({
+            error: new Error('Failed to update OPFS after SignalR save confirmation')
+          })
+        );
+        done();
+      });
+    });
+  });
+
+  describe('handleSaveTakeoffWithAnnotationsSignalRFailure$', () => {
+    let effects: QuantityTakeoffManagerEffects;
+
+    beforeEach(() => {
+      effects = TestBed.inject(QuantityTakeoffManagerEffects);
+    });
+
+    it('should dispatch addTakeoffEntryFailure with error message', (done) => {
+      // Arrange
+      const errorMessage = 'Backend save failed: Annotation conflict detected';
+
+      // Act
+      actions$.next(QuantityTakeoffAction.saveTakeoffWithAnnotationsSignalRFailure({ errorMessage }));
+
+      // Assert
+      effects.handleSaveTakeoffWithAnnotationsSignalRFailure$.pipe(take(1)).subscribe(resultAction => {
+        expect(resultAction).toEqual(
+          QuantityTakeoffAction.addTakeoffEntryFailure({
+            error: new Error('SignalR Save Failed: Backend save failed: Annotation conflict detected')
+          })
+        );
+        done();
+      });
+    });
   });
 
   describe('updateTakeoffEntry$', () => {
@@ -1984,7 +2282,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
         // Act
         actions$.next(
-          QuantityTakeoffAction.createDeleteTakeoffEntrySignalRConnection({ payload })
+          QuantityTakeoffAction.createDeleteTakeoffEntrySignalRConnection()
         );
 
         // Assert
@@ -2057,11 +2355,9 @@ describe('QuantityTakeoffManagerEffects', () => {
         let emitted = false;
 
         // Act
-        actions$.next({
-          type: '@ngrx/signalr/hubUnstarted',
-          hubName: 'OtherHub',
-          hub: mockHub,
-        });
+        actions$.next(
+          signalrHubUnstarted({ hubName: 'OtherHub', url: '' })
+        );
 
         // Assert
         effects.listenToDeleteTakeoffEntryEvents$
@@ -2240,12 +2536,8 @@ describe('QuantityTakeoffManagerEffects', () => {
         jest.spyOn(estimatesApi, 'selectedEstimateId').mockReturnValue('est-test');
 
         // Act - Trigger an action that uses the groupId
-        const payload = {
-          idToDelete: 'test-item',
-          itemsToUpsert: undefined,
-        };
         actions$.next(
-          QuantityTakeoffAction.createDeleteTakeoffEntrySignalRConnection({ payload })
+          QuantityTakeoffAction.createDeleteTakeoffEntrySignalRConnection()
         );
 
         // Assert
