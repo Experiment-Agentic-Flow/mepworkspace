@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -10,10 +9,10 @@ import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../../../servi
 import { ScalesService } from '../../../../services/scales.service';
 
 @Component({
-    selector: 'mep-drawing-grid-scale-select',
-    templateUrl: './scale-select.component.html',
-    styleUrls: ['./scale-select.component.scss'],
-    imports: [CommonModule, DxTooltipModule, FormsModule, NgSelectModule, TranslocoDirective]
+  selector: 'mep-drawing-grid-scale-select',
+  templateUrl: './scale-select.component.html',
+  styleUrls: ['./scale-select.component.scss'],
+  imports: [DxTooltipModule, FormsModule, NgSelectModule, TranslocoDirective],
 })
 export class ScaleSelectComponent {
   readonly drawingId = input<string>(undefined);
@@ -34,7 +33,7 @@ export class ScaleSelectComponent {
 
   constructor(
     private scalesService: ScalesService,
-    private drawingsFacade: DrawingsFacade,
+    private drawingsFacade: DrawingsFacade
   ) {}
 
   readonly isDisabled = computed(() => {

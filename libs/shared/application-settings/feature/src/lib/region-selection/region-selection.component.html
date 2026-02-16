@@ -1,5 +1,10 @@
-<div id="region" class="container" [mepSpinner]="isApplicationSettingsPending$ | async" mepSpinnerSize="large"
-  mepSpinnerPosition="centre">
+<div
+  id="region"
+  class="container"
+  [mepSpinner]="isApplicationSettingsPending$ | async"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
   <div class="row py-2">
     <div class="card text-center">
       <div class="card-body region-form" *transloco="let t; read: 'region'">
@@ -9,25 +14,41 @@
             {{ t('regionSelectBoxTitle') }}
           </label>
 
-          <ng-select (change)="onRegionChanged($event)" (click)="onSelectClicked($event)" [clearable]="false"
-            [searchable]="false" [disabled]="isRegionSaved" bindLabel="localisedRegion" bindValue="region"
-            placeholder="{{ t('regionSelectBoxText') }}" name="region-select-input" id="region-select-input"
-            [(ngModel)]="applicationSettingsModel.region">
+          <ng-select
+            (change)="onRegionChanged($event)"
+            (click)="onSelectClicked($event)"
+            [clearable]="false"
+            [searchable]="false"
+            [disabled]="isRegionSaved"
+            bindLabel="localisedRegion"
+            bindValue="region"
+            placeholder="{{ t('regionSelectBoxText') }}"
+            name="region-select-input"
+            id="region-select-input"
+            [(ngModel)]="applicationSettingsModel.region"
+          >
             <!-- The below is a workaround to allow for test automation -->
-            <ng-option [value]="region.region" *ngFor="let region of regions">
-              <span id="{{region.region.toLowerCase()}}">
-                {{region.localisedRegion}}
-              </span>
-            </ng-option>
+            @for (region of regions; track region) {
+              <ng-option [value]="region.region">
+                <span id="{{ region.region.toLowerCase() }}">
+                  {{ region.localisedRegion }}
+                </span>
+              </ng-option>
+            }
           </ng-select>
 
           <div class="button-container">
-            <button *ngIf="isEditOrReset" id="company-settings-cancel" type="button" class="btn btn-secondary"
-              (click)="goToHome()">
-              {{ t('cancel') }}
-            </button>
-            <button id="company-settings-save" type="submit" class="btn btn-primary submitButton"
-              [disabled]="isSubmitDisabled">
+            @if (isEditOrReset) {
+              <button id="company-settings-cancel" type="button" class="btn btn-secondary" (click)="goToHome()">
+                {{ t('cancel') }}
+              </button>
+            }
+            <button
+              id="company-settings-save"
+              type="submit"
+              class="btn btn-primary submitButton"
+              [disabled]="isSubmitDisabled"
+            >
               {{ isEditOrReset ? t('save') : t('continue') }}
             </button>
           </div>

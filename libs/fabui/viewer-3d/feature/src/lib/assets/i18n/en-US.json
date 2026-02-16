@@ -11,5 +11,7 @@
   "length": "LENGTH",
   "unitWeight": "UNIT WT",
   "totalWeight": "TOTAL WT",
-  "status": "STATUS"
+  "status": "STATUS",
+  "columnChooser": "Column Chooser",
+  "export": "Export to CSV"
 }

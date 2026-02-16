@@ -4,26 +4,30 @@
       <div class="search-results-total-count">
         <mep-search-results-total-count [resultsTotalCount]="resultsTotalCount"></mep-search-results-total-count>
       </div>
-      <div class="sorting-info" *ngIf="showSortingModeInfo$ | async">
-        <i #sortingInfoIcon class="ticons ticons-info_outline small-icon"></i>
-        <dx-tooltip
-          [target]="sortingInfoIcon"
-          position="top"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-          [hideOnOutsideClick]="false"
+      @if (showSortingModeInfo$ | async) {
+        <div class="sorting-info">
+          <i #sortingInfoIcon class="ticons ticons-info_outline small-icon"></i>
+          <dx-tooltip
+            [target]="sortingInfoIcon"
+            position="top"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+            [hideOnOutsideClick]="false"
+          >
+            {{ t(sortingInfoTooltipKey$ | async, { pageSize: pageSize$ | async }) }}
+          </dx-tooltip>
+        </div>
+      }
+    </div>
+    @if (showAppliedResultFilters$ | async) {
+      <div class="search-results-filters-applied">
+        <mep-applied-result-filter
+          [appliedResultFilters]="appliedResultFilters"
+          (filterSelected)="onFilterSelected($event)"
+          (clearAllFilters)="onClearAllFilters()"
         >
-          {{ t(sortingInfoTooltipKey$ | async, { pageSize: pageSize$ | async }) }}
-        </dx-tooltip>
+        </mep-applied-result-filter>
       </div>
-    </div>
-    <div class="search-results-filters-applied" *ngIf="showAppliedResultFilters$ | async">
-      <mep-applied-result-filter
-        [appliedResultFilters]="appliedResultFilters"
-        (filterSelected)="onFilterSelected($event)"
-        (clearAllFilters)="onClearAllFilters()"
-      >
-      </mep-applied-result-filter>
-    </div>
+    }
   </div>
 </div>

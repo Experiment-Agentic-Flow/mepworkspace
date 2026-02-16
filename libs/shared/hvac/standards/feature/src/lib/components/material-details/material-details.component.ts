@@ -7,7 +7,7 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { Gauge, UpdateGaugeRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { MeasurementType, UnitConversionService } from '../../services/unit-conversion.service';
-import { NgIf, AsyncPipe } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
@@ -16,12 +16,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
   styleUrls: ['./material-details.component.scss'],
   providers: [GaugesGridConfig, GaugesGridColumnDefinition],
   standalone: true,
-  imports: [
-    SharedUserInterfaceMepSpinnerModule,
-    NgIf,
-    SharedUserInterfaceMepGridModule,
-    AsyncPipe,
-  ],
+  imports: [SharedUserInterfaceMepSpinnerModule, SharedUserInterfaceMepGridModule, AsyncPipe],
 })
 export class MaterialDetailsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -33,17 +28,15 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
     readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly gridConfig: GaugesGridConfig,
     private readonly unitConversionService: UnitConversionService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.setupGridOptions();
 
-    this.hvacStandardsFacade.selectedMaterialId$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedMaterialId) => {
-        this.clearGaugesDataSource();
-        this.hvacStandardsFacade.setGauges(undefined);
-      });
+    this.hvacStandardsFacade.selectedMaterialId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedMaterialId) => {
+      this.clearGaugesDataSource();
+      this.hvacStandardsFacade.setGauges(undefined);
+    });
 
     this.hvacStandardsFacade.gauges$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedMaterialId$))
@@ -52,7 +45,7 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
           if (gauges?.length > 0) {
             let displayGauges: Gauge[] = [];
 
-            gauges.forEach(gauge => {
+            gauges.forEach((gauge) => {
               let displayGauge: Gauge = {
                 id: gauge.id,
                 label: gauge.label,
@@ -61,9 +54,7 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
               };
               displayGauges.push(displayGauge);
             });
-            displayGauges.sort((a, b) =>
-              a.label > b.label ? -1 : 1
-            );
+            displayGauges.sort((a, b) => (a.label > b.label ? -1 : 1));
             this.gridOptions.dataSource = displayGauges;
             this.gauges = displayGauges;
             this.isGaugesGridVisible$.next(true);
@@ -75,7 +66,7 @@ export class MaterialDetailsComponent implements OnInit, OnDestroy {
   onSaved(event): void {
     const data = event?.changes?.[0]?.data;
     if (data) {
-      const gauge = this.gauges.find(gauge => gauge.id === data.id);
+      const gauge = this.gauges.find((gauge) => gauge.id === data.id);
 
       const updateGaugeRequest: UpdateGaugeRequest = {
         label: gauge.label,
