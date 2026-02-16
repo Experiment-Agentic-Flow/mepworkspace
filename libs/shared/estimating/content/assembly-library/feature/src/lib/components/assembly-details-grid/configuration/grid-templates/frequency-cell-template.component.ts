@@ -7,13 +7,12 @@ import {
 import { DxTemplateModule } from 'devextreme-angular';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { CommonModule } from '@angular/common';
+
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
 @Component({
   imports: [
-    CommonModule,
     DxTemplateModule,
     TranslocoDirective,
     TranslocoLocaleModule,

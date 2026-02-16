@@ -1,12 +1,11 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'mep-header-buttons',
   templateUrl: './header-buttons.component.html',
   styleUrls: ['./header-buttons.component.scss'],
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
 })
 export class HeaderButtonsComponent {
   @Input() buttonText?: string;

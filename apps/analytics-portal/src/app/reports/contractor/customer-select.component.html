@@ -3,21 +3,20 @@
     <p>Choose a company to view report.</p>
   </h5>
 </div>
-<ul class="list-group"
-  *ngIf="!loading">
-  <li class="list-group-item"
-  *ngFor="let item of companies"
-  (click)="pick(item)"
-  [class.active]="item === selection"
-  >
-    {{item.customerName}}
-  </li>
-</ul>
-<app-spinner *ngIf="loading"></app-spinner>
+@if (!loading) {
+  <ul class="list-group">
+    @for (item of companies; track item) {
+      <li class="list-group-item" (click)="pick(item)" [class.active]="item === selection">
+        {{ item.customerName }}
+      </li>
+    }
+  </ul>
+}
+@if (loading) {
+  <app-spinner></app-spinner>
+}
 <div class="modal-footer">
-  <button type="button"
-  class="btn btn-primary" (click)="select()"
-  [disabled]="selection === null || loading">
+  <button type="button" class="btn btn-primary" (click)="select()" [disabled]="selection === null || loading">
     Select
   </button>
 </div>

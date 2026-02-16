@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -12,7 +11,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   selector: 'mep-item-library-toolbar',
   templateUrl: './item-library-toolbar.component.html',
   styleUrl: './item-library-toolbar.component.scss',
-  imports: [CommonModule, DxToolbarModule, AngularSvgIconModule, TranslocoDirective],
+  imports: [DxToolbarModule, AngularSvgIconModule, TranslocoDirective],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -6,4 +6,5 @@ export * from './lib/object.validator';
 export * from './lib/pathway-intersection.helper';
 export * from './lib/selected-annotations-helper';
 export * from './lib/shared-annotations-util.module';
+export * from './lib/styles/annotation-opacity-helper';
 export * from './lib/styles/line-pattern-provider';

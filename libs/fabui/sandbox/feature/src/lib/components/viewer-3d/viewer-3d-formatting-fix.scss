@@ -1,0 +1,104 @@
+/* 
+ * Fix FormattingSettings styling when embedded in FAB UI (Corsa)
+ * The FormattingSettings component uses Tailwind utility classes that are being
+ * overridden by Corsa's global CSS. This file restores the intended layout.
+ */
+
+:host ::ng-deep {
+  /* Main container: vertical flex layout */
+  tc-fab-viewer-3d [data-testid="formatting-settings"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.5rem !important; /* gap-y-2 */
+    width: 100% !important;
+  }
+
+  /* Input group: contains label + flex row of 2 selects */
+  tc-fab-viewer-3d .input-group {
+    display: block !important;
+    width: 100% !important;
+    margin-bottom: 0.5rem !important;
+  }
+
+  tc-fab-viewer-3d .input-group label {
+    display: block !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #6b7280 !important;
+    margin-bottom: 0.2rem !important;
+  }
+
+  /* Inner flex container: holds 2 columns (unit + precision) */
+  tc-fab-viewer-3d .input-group > div.flex {
+    display: flex !important;
+    gap: 1rem !important; /* gap-4 */
+    margin-top: 0.2rem !important; /* mt-[0.2rem] */
+  }
+
+  /* Two-column layout: w-1/2 */
+  tc-fab-viewer-3d .input-group > div.flex > div[class*="w-1/2"] {
+    width: 50% !important;
+    flex: 0 0 50% !important;
+  }
+
+  /* Selects should fill their container */
+  tc-fab-viewer-3d .settings-select {
+    display: block !important;
+    width: 100% !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    color: #252a2e !important;
+    background-color: #fff !important;
+    border: 1px solid #cbcdd6 !important;
+    border-radius: 4px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Unit System selector (first dropdown) */
+  tc-fab-viewer-3d [data-testid="formatting-settings"] > fieldset {
+    display: block !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 0 0.5rem 0 !important;
+  }
+
+  tc-fab-viewer-3d [data-testid="formatting-settings"] > fieldset legend {
+    display: block !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #6b7280 !important;
+    margin-bottom: 0.2rem !important;
+  }
+
+  /* Same Measurement Unit toggle row */
+  tc-fab-viewer-3d [data-testid="formatting-settings"] > div.flex.gap-2 {
+    display: flex !important;
+    gap: 0.5rem !important;
+    align-items: center !important;
+  }
+
+  tc-fab-viewer-3d [data-testid="formatting-settings"] > div.flex.gap-2 label {
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    color: #252a2e !important;
+    margin: 0 !important;
+  }
+
+  /* Column headers */
+  tc-fab-viewer-3d [data-testid="formatting-settings"] > div.flex.w-full.pt-2 {
+    display: flex !important;
+    gap: 1rem !important; /* gap-4 */
+    padding-top: 0.5rem !important; /* pt-2 */
+    font-weight: 600 !important; /* font-semibold */
+    font-size: 14px !important; /* text-sm */
+    color: #252a2e !important;
+    margin-bottom: 0.5rem !important;
+  }
+
+  tc-fab-viewer-3d [data-testid="formatting-settings"] > div.flex.w-full.pt-2 span[class*="w-1/2"] {
+    width: 50% !important;
+    flex: 0 0 50% !important;
+  }
+}
+

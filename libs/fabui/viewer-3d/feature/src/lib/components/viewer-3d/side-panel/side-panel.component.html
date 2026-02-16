@@ -24,19 +24,6 @@
       <div class="side-panel-header">
         <h2 class="panel-title">{{ 'viewer3D.title' | transloco }}</h2>
         <div class="header-actions">
-
-          <modus-wc-button
-            class="action-btn"
-            color="tertiary"
-            size="sm"
-            variant="icon"
-            button-style="borderless"
-            attr.title="Export to CSV"
-            (buttonClick)="onExportGrid()"
-          >
-            <i class="modus-icons">download</i>
-          </modus-wc-button>
-
           <button
             class="close-button"
             [title]="'viewer3D.close' | transloco"
@@ -68,6 +55,7 @@
               #dataGrid
               [dataSource]="items"
               [showBorders]="true"
+              [stateStoring]="stateStoring"
               [hoverStateEnabled]="true"
               [rowAlternationEnabled]="true"
               [columnAutoWidth]="false"
@@ -85,6 +73,47 @@
       <!-- Sorting -->
       <dxo-sorting mode="multiple" [showSortIndexes]="true"></dxo-sorting>
 
+      <!-- Column Chooser -->
+      <dxo-column-chooser
+        [enabled]="true"
+        mode="dragAndDrop"
+        [position]="{ my: 'left top', at: 'left top', of: '.grid-wrapper', offset: '100 100' }"
+        [allowSearch]="true"
+        [title]="'viewer3D.columnChooser' | transloco"
+        [width]="250"
+        [height]="400"
+        [container]="'.grid-wrapper'"
+        >
+      </dxo-column-chooser>
+
+      <!-- Export - Disabled, using custom button -->
+      <dxo-export [enabled]="false"></dxo-export>
+
+
+      <dxo-toolbar>
+        <dxi-item>
+          <modus-wc-button
+          color="tertiary"
+          size="md"
+          variant="borderless"
+          title="{{ 'viewer3D.columnChooser' | transloco }}"
+          (buttonClick)="toggleColumnChooser()">
+            <i class="modus-icons">columns</i>
+         </modus-wc-button>
+        </dxi-item>
+        <dxi-item >
+          <modus-wc-button
+            color="tertiary"
+            size="md"
+            variant="borderless"
+            title="{{ 'viewer3D.export' | transloco }}"
+            (buttonClick)="onExportGrid()">
+              <i class="modus-icons">download</i>
+          </modus-wc-button>
+        </dxi-item>
+      </dxo-toolbar>
+
+
       <!-- Paging -->
       <dxo-paging [pageSize]="50"></dxo-paging>
       <dxo-pager
@@ -96,9 +125,9 @@
 
       <!-- Summary -->
       <dxo-summary>
-        <dxi-total-item column="quantity" summaryType="sum" displayFormat="Qty: {0}"></dxi-total-item>
-        <dxi-total-item column="totalWeight" summaryType="sum" displayFormat="Weight: {0} lb" valueFormat="#,##0.00"></dxi-total-item>
-        <dxi-total-item column="length" summaryType="sum" displayFormat="Length: {0} ft" valueFormat="#,##0.00"></dxi-total-item>
+        <dxi-total-item column="quantity" summaryType="sum" displayFormat="{0}"></dxi-total-item>
+        <dxi-total-item column="totalWeight" summaryType="sum" displayFormat="{0} lb" valueFormat="#,##0.00"></dxi-total-item>
+        <dxi-total-item column="length" summaryType="sum" displayFormat="{0} ft" valueFormat="#,##0.00"></dxi-total-item>
       </dxo-summary>
 
       <!-- Columns -->
@@ -107,7 +136,8 @@
         [caption]="'viewer3D.partNumber' | transloco"
         [width]="110"
         [minWidth]="80"
-        sortOrder="asc">
+        sortOrder="asc"
+        [allowHiding]="false">
       </dxi-column>
 
       <dxi-column

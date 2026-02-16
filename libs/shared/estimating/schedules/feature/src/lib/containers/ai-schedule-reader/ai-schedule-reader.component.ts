@@ -14,32 +14,30 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SchedulesDrawingThumbnailsListComponent } from '../../components/schedules-drawing-thumbnails-list/schedules-drawing-thumbnails-list.component';
 import { AiSchedulesPreviewPanelComponent } from '../../components/ai-schedules-preview-panel/ai-schedules-preview-panel.component';
-import { CommonModule } from '@angular/common';
+
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-
 
 @Component({
   selector: 'mep-ai-schedule-reader',
   imports: [
     DxPopupModule,
-    CommonModule,
     TranslocoDirective,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
     AiSchedulesPreviewPanelComponent,
-    SchedulesDrawingThumbnailsListComponent
+    SchedulesDrawingThumbnailsListComponent,
   ],
   providers: [
-  {
-    provide: TRANSLOCO_SCOPE,
-    useFactory: featureScopeFactory,
-    multi: true,
-  },
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
   ],
   templateUrl: './ai-schedule-reader.component.html',
   styleUrls: ['./ai-schedule-reader.component.scss'],
-  standalone: true
+  standalone: true,
 })
 export class AiScheduleReaderComponent {
   @Output() cancelButtonClicked = new EventEmitter<void>();
@@ -66,13 +64,13 @@ export class AiScheduleReaderComponent {
   noResultsFound: boolean = false;
   currentSchedule: AISchedule = null;
   aiSchedules: AISchedule[] = null;
-  
+
   constructor(
     private schedulesFacade: SchedulesFacade,
     private authenticateApi: AuthenticateApi,
     private estimatesApi: EstimatesApi,
     private annotationStylesApi: AnnotationStylesApi,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
   ) {
     //clear any schedules that were left over from the previous time the panel was opened
     this.resetReader();
@@ -88,7 +86,7 @@ export class AiScheduleReaderComponent {
         const aiSchedulesFiltered = aiSchedules.filter(
           (s) => s.drawingId == selectedDrawing.id && s.designations && s.designations.length > 0
         );
-        
+
         if (aiSchedulesFiltered.length > 0) {
           this.aiSchedules = aiSchedulesFiltered;
           this.processSchedulesButtonDisabled = false;
@@ -115,18 +113,11 @@ export class AiScheduleReaderComponent {
         this.annotationStylesApi.loadJobStyles(estimateId, selectedEstimate.industry);
       });
 
-    this.sharedGraphicalTakeoffApi.loadedDrawingId$
-      .pipe(
-        takeUntilDestroyed()
-      )
-      .subscribe((loadedDrawingId) => {
-        if (loadedDrawingId) {
-          this.sharedGraphicalTakeoffApi.setCanvasTool(
-            { name: MiscFabricGroupType.selectionRectangle },
-            false
-          );
-        }
-      });
+    this.sharedGraphicalTakeoffApi.loadedDrawingId$.pipe(takeUntilDestroyed()).subscribe((loadedDrawingId) => {
+      if (loadedDrawingId) {
+        this.sharedGraphicalTakeoffApi.setCanvasTool({ name: MiscFabricGroupType.selectionRectangle }, false);
+      }
+    });
   }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
@@ -138,7 +129,7 @@ export class AiScheduleReaderComponent {
     this.onClosePopUp();
   }
 
-  resetReader(){
+  resetReader() {
     this.schedulesFacade.scheduleDrawingSelected(null);
     this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
   }
@@ -155,7 +146,7 @@ export class AiScheduleReaderComponent {
       drawingId: this.schedulesFacade.aiSelectedDrawing()?.id,
       snapshotImageUrl: e.drawingSnapshotUrl,
       estimateId: this.estimatesApi.selectedEstimateId(),
-      listCategories: this.listCategories
+      listCategories: this.listCategories,
     });
   }
 

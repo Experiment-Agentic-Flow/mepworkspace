@@ -69,7 +69,7 @@ const stylesReducer = createReducer(
     const styles = action.payload;
     const existingCompanyDefaultStyle = getExistingDefaultStyle(styles);
     const companyStylesWithDefault = includeDefaultStyle(styles, Boolean(existingCompanyDefaultStyle));
-    const adjustedCompanyStylesWithDefault = adjustStyles(companyStylesWithDefault);
+    const adjustedCompanyStylesWithDefault = sortStyles(companyStylesWithDefault);
 
     return {
       ...state,
@@ -82,7 +82,7 @@ const stylesReducer = createReducer(
     const styles = 'styles' in action ? action.styles : action.payload;
     const existingJobDefaultStyle = getExistingDefaultStyle(styles);
     const jobStylesWithDefault = includeDefaultStyle(styles, Boolean(existingJobDefaultStyle));
-    const adjustedJobStylesWithDefault = adjustStyles(jobStylesWithDefault);
+    const adjustedJobStylesWithDefault = sortStyles(jobStylesWithDefault);
 
     return {
       ...state,
@@ -149,7 +149,6 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.createCompanyStyleSuccess, (state, action) => {
-    action.style.opacity = transparencyToOpacity(action.style.transparency);
     return {
       ...state,
       companyStyles: [...state.companyStyles, action.style],
@@ -159,7 +158,6 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.createJobStyleSuccess, (state, action) => {
-    action.style.opacity = transparencyToOpacity(action.style.transparency);
     return {
       ...state,
       jobStyles: [...state.jobStyles, action.style],
@@ -176,7 +174,6 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.createCompanyStyleForNewLayerSuccess, (state, action) => {
-    action.style.opacity = transparencyToOpacity(action.style.transparency);
     return {
       ...state,
       companyStyles: [...state.companyStyles, action.style],
@@ -188,7 +185,6 @@ const stylesReducer = createReducer(
   }),
 
   on(stylesActions.createJobStyleForNewLayerSuccess, (state, action) => {
-    action.style.opacity = transparencyToOpacity(action.style.transparency);
     return {
       ...state,
       jobStyles: [...state.jobStyles, action.style],
@@ -276,7 +272,6 @@ const stylesReducer = createReducer(
       ...style,
       ...action.style,
     };
-    updatedStyle.opacity = transparencyToOpacity(updatedStyle.transparency);
 
     const stylesList = [...state.companyStyles];
     stylesList[targetStyleIndex] = updatedStyle;
@@ -296,7 +291,6 @@ const stylesReducer = createReducer(
       ...style,
       ...action.style,
     };
-    updatedStyle.opacity = transparencyToOpacity(updatedStyle.transparency);
 
     const stylesList = [...state.jobStyles];
     stylesList[targetStyleIndex] = updatedStyle;
@@ -319,9 +313,6 @@ export function reducer(state: StylesState | undefined, action: Action) {
   return stylesReducer(state, action);
 }
 
-const transparencyToOpacity = (transparency: number) =>
-  transparency && transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1;
-
 const isJobStyle = (style: Style) => !!style.jobId;
 
 const isJobStyles = (styles: Style[]) => styles.every((style) => isJobStyle(style));
@@ -330,13 +321,8 @@ const getExistingDefaultStyle = (styles: Style[]) => {
   return styles.find((style) => style.name?.toLocaleLowerCase() === DEFAULT_STYLE_NAME.toLocaleLowerCase());
 };
 
-const adjustStyles = (styles: Style[]) => {
-  styles.forEach((style, index, array) => {
-    array[index] = { ...style, opacity: transparencyToOpacity(style.transparency) };
-  });
-
+const sortStyles = (styles: Style[]) => {
   styles.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
-
   return styles;
 };
 
