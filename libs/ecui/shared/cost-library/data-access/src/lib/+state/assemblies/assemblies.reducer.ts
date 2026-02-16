@@ -1,8 +1,6 @@
 import { createReducer, on, Action } from '@ngrx/store';
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 
 import * as AssembliesActions from './assemblies.actions';
-import { Actions } from '@ngrx/effects';
 import { AssemblyDto } from '../../models/assembly';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';

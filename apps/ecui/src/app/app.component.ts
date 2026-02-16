@@ -1,12 +1,14 @@
 import { Location } from '@angular/common';
-import { Component, HostListener, inject, OnInit, OnDestroy, Renderer2, signal } from '@angular/core';
+import { Component, inject, NgZone, OnInit, OnDestroy, Renderer2, signal, ChangeDetectorRef } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { cloneDeep } from 'lodash';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
-import { KeyboardEventKey, TitleBarItem, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey, SnackbarEntryMessageType, SnackbarService, TitleBarItem, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import {
+  ConnectionStatus,
   FormatParse,
+  MultiWindowMessage,
   ModalUrlService,
   MultiWindowManager,
   TranslationUtils,
@@ -23,7 +25,6 @@ import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
-import { Message, MultiWindowService } from 'ngx-multi-window';
 import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { validateWijmoLicense } from 'wijmo-validator';
@@ -61,8 +62,8 @@ export class AppComponent implements OnInit, OnDestroy {
   customerLoaded$ = this.customerFacade.loaded$;
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   importInProgress$ = this.companySetupFacade.selectShowSpinner$; 
-  isSignOut = false;
   isCustomersPage = false;
+  isModal = false;
 
   eulaURL = '/eula/download';
   labEqDatabaseURL = '/labor/tables';
@@ -126,18 +127,10 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  beforeUnloadHandler(event: FocusEvent): void {
-    this.multiWindowService.clear();
-  }
-
-  @HostListener('window:unload', ['$event'])
-  unloadHandler(event: FocusEvent): void {
-    this.multiWindowService.clear();
-  }
-
-  private multiWindowService: MultiWindowService = inject(MultiWindowService);
   private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+  private snackbarService = inject(SnackbarService);
+  private ngZone = inject(NgZone);
+  private cdr = inject(ChangeDetectorRef);
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -188,7 +181,7 @@ export class AppComponent implements OnInit, OnDestroy {
         this.setEstimateId(estimateIdFromUrl);
 
         const activeEstimate = this.allEstimates.find((estimate) => estimate.id === estimateIdFromUrl);
-        this.multiWindowManager.registerAsChild(estimateIdFromUrl);
+        this.multiWindowManager.scheduleRegisterAsChild(estimateIdFromUrl);
 
         this.titleBarItem.set({ id: activeEstimate.id, name: activeEstimate.name });
 
@@ -398,7 +391,7 @@ export class AppComponent implements OnInit, OnDestroy {
     });
 
     // Listen estimate grid info name changes and update 2d takeoff page state and title bar
-    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
+    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: MultiWindowMessage) => {
       if (value.event === 'renameEstimate') {
         let estimate: MEPEstimateDto = value.data.estimate;
         this.estimatesFacade.updateEstimate(cloneDeep(estimate));
@@ -409,33 +402,39 @@ export class AppComponent implements OnInit, OnDestroy {
     // sync ngrx store on multiple tabs
     this.renderer.listen('window', 'storage', (event) => {
       if (event.key.startsWith('ngxmw_w')) {
-        // Ignore multi-window events to prevent pollution of the redux dev tools action log
+        // Ignore ngx-multi-window events to prevent pollution of the redux dev tools action log
         return;
       }
       this.store.dispatch(new Storage(event.key));
     });
 
     this.multiWindowManager.multiWindowRelationStatusChanged$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
-      let drawingsMenu = this.featureMenuItems.find((mi) => mi.featureName === this.featureName2DTO); // Not available in the graphical takeoff window
-      if (status.isConnected) {
-        if (drawingsMenu && !drawingsMenu.selected) {
-          drawingsMenu.selected = true;
-          this.estimatesFacade.openingCanvasTab(false);
-        }
-      } else {
-        if (drawingsMenu && drawingsMenu.selected) {
-          drawingsMenu.selected = false;
-          this.estimatesFacade.openingCanvasTab(false);
-        }
-        if (status.selfWasChild) {
-          if (!this.disableApplication) {
-            this.disableApplication = true;
-            if (this.isTranslationLoaded) {
-              this.showAlert('app.alertMessage');
+      this.ngZone.run(() => {
+        let drawingsMenu = this.featureMenuItems.find((mi) => mi.featureName === this.featureName2DTO); // Not available in the graphical takeoff window
+        if (status.connectionStatus === ConnectionStatus.Connected || status.connectionStatus === ConnectionStatus.Pending) {
+          if (drawingsMenu && !drawingsMenu.selected) {
+            drawingsMenu.selected = true;
+            this.cdr.detectChanges();
+            this.estimatesFacade.openingCanvasTab(false);
+
+          }
+        } else if (status.connectionStatus === ConnectionStatus.Disconnected) {
+          if (drawingsMenu && drawingsMenu.selected) {
+            drawingsMenu.selected = false;
+            this.estimatesFacade.openingCanvasTab(false);
+            this.cdr.detectChanges();
+          }
+          if (status.selfWasChild) {
+            if (!this.disableApplication) {
+              this.disableApplication = true;
+              if (this.isTranslationLoaded) {
+                this.showAlert('app.alertMessage');
+              }
+              this.cdr.detectChanges();
             }
           }
         }
-      }
+      });
     });
   }
 
@@ -617,8 +616,7 @@ export class AppComponent implements OnInit, OnDestroy {
         if (match) {
           match.selected = true;
         }
-        if (drawingsMenu) {
-          this.estimatesFacade.openingCanvasTab(true);
+        if (drawingsMenu) {          
           drawingsMenu.selected = true;
         }
       } else {
@@ -661,7 +659,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private navigateToDrawingsPage(estimateId: string) {
-    let tabPresentForCurrentEstimate = this.multiWindowManager.hasRegisteredChild();
+    let tabPresentForCurrentEstimate = this.multiWindowManager.isAnyChildRegistered();
 
     if (!tabPresentForCurrentEstimate) {
       this.multiWindowManager.promoteToParent();
@@ -669,11 +667,14 @@ export class AppComponent implements OnInit, OnDestroy {
       const url = this.router.serializeUrl(
         this.router.createUrlTree(['/drawings'], { queryParams: { estimateId } })
       );
+
+      this.estimatesFacade.openingCanvasTab(true);
+
       window.open(url, '_blank');
+    } else {
+      this.snackbarService.show("ecui-app", SnackbarEntryMessageType.Warning, this.translation.translate('app.drawingsAlreadyOpened'), null);
     }
   }
-
-  isModal = false;
 
   signOut() {
     this.mepAuthenticateFacade.logout();

@@ -26,15 +26,16 @@
         [mepUniqueItemName]="symbolPointCreateForm.get('symbolName').value"
         [sourceListToCompare]="allSymbolPoints$"
       />
-      <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.symbolName.errors?.required">
-        {{ t('nameRequired') }}
-      </label>
-      <label
-        class="theme-input-error-message"
-        *ngIf="this.submitted && this.formControls.symbolName.errors?.duplicateName"
-      >
-        {{ t('duplicateName') }}
-      </label>
+      @if (this.submitted && this.formControls.symbolName.errors?.required) {
+        <label class="theme-input-error-message">
+          {{ t('nameRequired') }}
+        </label>
+      }
+      @if (this.submitted && this.formControls.symbolName.errors?.duplicateName) {
+        <label class="theme-input-error-message">
+          {{ t('duplicateName') }}
+        </label>
+      }
     </div>
     <div id="symbolPreviewLabel">
       {{ t('previewLabel') }}
@@ -43,12 +44,9 @@
       @if (isLoading()) {
         <div>{{ t('spinner') }}</div>
       }
-      <mep-point-style-viewer
-        *ngIf="svgSymbolContent"
-        [svgContent]="svgSymbolContent"
-        [width]="300"
-        [height]="300"
-      ></mep-point-style-viewer>
+      @if (svgSymbolContent) {
+        <mep-point-style-viewer [svgContent]="svgSymbolContent" [width]="300" [height]="300"></mep-point-style-viewer>
+      }
     </div>
 
     <div class="dialog-buttons-container">

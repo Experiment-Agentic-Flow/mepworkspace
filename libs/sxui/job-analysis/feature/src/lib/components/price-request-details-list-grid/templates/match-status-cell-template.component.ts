@@ -1,17 +1,17 @@
 import { Component } from '@angular/core';
 
 enum TextColor {
-  MainPrice = "#FFFFFF",
-  NoMatch = "#FFFFFF",
-  AltOnlyPrice = "#252A2E",
-  NoDistPrice = "#FFFFFF"
+  MainPrice = '#FFFFFF',
+  NoMatch = '#FFFFFF',
+  AltOnlyPrice = '#252A2E',
+  NoDistPrice = '#FFFFFF',
 }
 
 enum BackgroundColor {
-  MainPrice = "#006638",
-  NoMatch = "#DA212C",
-  AltOnlyPrice = "#FBAD26",
-  NoDistPrice = "#DA212C"
+  MainPrice = '#006638',
+  NoMatch = '#DA212C',
+  AltOnlyPrice = '#FBAD26',
+  NoDistPrice = '#DA212C',
 }
 
 @Component({
@@ -22,19 +22,20 @@ enum BackgroundColor {
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <mep-chip
-        *ngIf="cell.data.matchStatus"
-        id="matchStatus"
-        text="{{ cell.data.matchStatus }}"
-        [color]="getTextColor(cell.data.matchStatus)"
-        [backgroundColor]="getBackgroundColor(cell.data.matchStatus)"
-        [showClearButton]="false"
-      ></mep-chip>
+      @if (cell.data.matchStatus) {
+        <mep-chip
+          id="matchStatus"
+          text="{{ cell.data.matchStatus }}"
+          [color]="getTextColor(cell.data.matchStatus)"
+          [backgroundColor]="getBackgroundColor(cell.data.matchStatus)"
+          [showClearButton]="false"
+        ></mep-chip>
+      }
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
-export class MatchStatusCellTemplateComponent {  
+export class MatchStatusCellTemplateComponent {
   public getTextColor = (cellValue: string) => {
     return this.getEnumValue(TextColor, cellValue);
   };
@@ -48,5 +49,5 @@ export class MatchStatusCellTemplateComponent {
     const key = keys.find((key: string) => key.toLowerCase() === cellValue.replace(/\s/g, '').toLowerCase());
 
     return key ? enumObject[key] : '';
-  };
+  }
 }

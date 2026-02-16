@@ -4,8 +4,11 @@
   </div>
 
   <!-- Side Panel for Bill of Materials -->
-  <fabui-side-panel
-    [items]="billOfMaterials()"
-    [loading]="loading()">
-  </fabui-side-panel>
+   <div class="side-panel-wrapper">
+    <fabui-side-panel
+      [items]="billOfMaterials()"
+      [loading]="loading()"
+      [error]="error()">
+    </fabui-side-panel>
+  </div>
 </div>

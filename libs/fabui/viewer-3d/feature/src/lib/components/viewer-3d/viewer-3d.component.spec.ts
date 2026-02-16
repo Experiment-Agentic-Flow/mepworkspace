@@ -1,10 +1,8 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { Component, Input } from '@angular/core';
 import { Viewer3DComponent } from './viewer-3d.component';
 import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { BehaviorSubject } from 'rxjs';
-import { SidePanelComponent } from './side-panel/side-panel.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('Viewer3DComponent', () => {
@@ -15,6 +13,7 @@ describe('Viewer3DComponent', () => {
   // Subjects for mocking observables
   let billOfMaterialsSubject: BehaviorSubject<BOMItem[]>;
   let loadingSubject: BehaviorSubject<boolean>;
+  let errorSubject: BehaviorSubject<string | null>;
 
   // Mock data
   const mockBillOfMaterials: BOMItem[] = [
@@ -60,11 +59,13 @@ describe('Viewer3DComponent', () => {
     // Initialize behavior subjects
     billOfMaterialsSubject = new BehaviorSubject<BOMItem[]>([]);
     loadingSubject = new BehaviorSubject<boolean>(false);
+    errorSubject = new BehaviorSubject<string | null>(null);
 
     // Create mock facade
     mockViewer3DFacade = {
       billOfMaterials$: billOfMaterialsSubject.asObservable(),
       loading$: loadingSubject.asObservable(),
+      error$: errorSubject.asObservable(),
       getBillOfMaterials: jest.fn(),
     } as unknown as jest.Mocked<Viewer3DFacade>;
 
@@ -98,6 +99,7 @@ describe('Viewer3DComponent', () => {
       expect(component.billOfMaterials()).toBeInstanceOf(Array);
       expect(component.billOfMaterials()).toEqual([]);
       expect(component.loading()).toBe(false);
+      expect(component.error()).toBeNull();
     });
 
     it('should inject Viewer3DFacade', () => {
@@ -130,6 +132,21 @@ describe('Viewer3DComponent', () => {
       tick();
 
       expect(newComponent.loading()).toBe(false);
+    }));
+
+    it('should subscribe to error$ from facade', fakeAsync(() => {
+      const newFixture = TestBed.createComponent(Viewer3DComponent);
+      const newComponent = newFixture.componentInstance;
+
+      errorSubject.next('Network error');
+      tick();
+
+      expect(newComponent.error()).toBe('Network error');
+
+      errorSubject.next(null);
+      tick();
+
+      expect(newComponent.error()).toBeNull();
     }));
 
     it('should update billOfMaterials signal when facade emits new data', fakeAsync(() => {

@@ -4,7 +4,7 @@ import { adminAssistQuery } from "./admin-assist.selector";
 import { AdminAssistState } from "./admin-assist.reducer";
 import { AdminAssistActionTypes, LoadCompanyDetail, LoadDistributorSummary, ResetSearchRequestCache, ResetSearchResultsCache, SearchDistributorBranches } from "./admin-assist.actions";
 import { Actions, ofType } from "@ngrx/effects";
-import { SearchDistributorBranches as SearchDistributorBranchesRequest } from "../../models/requests/search-distributor-branches.model";
+import { SearchDistributorBranches as SearchDistributorBranchesRequest } from "../../models/admin-assist-service/requests/search-distributor-branches.model";
 
 @Injectable({
   providedIn: 'root',

@@ -1,337 +1,178 @@
-$primary-color: #0063a3;
+@use '../../../../../../../../../trimbleThemes/core/colors.scss' as *;
 
-// Toggle button attached to panel
-.panel-toggle-button {
+.side-panel-container {
   position: fixed;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  border: 0;
-  border-radius: 4px 0 0 4px;
-  padding: 12px 10px;
-  cursor: pointer;
-  color: #0f0f0f;
-  //box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.15);
-  z-index: 1001;
-  transition: right 0.3s ease-in-out, background-color 0.2s;
-
-  &:hover {
-    background: var(--modus-primary-hover, #0063a31a);
-  }
-
-  &.active {
-    right: 600px; // Move left when panel is open
-    background: var(--modus-primary-color, #ffffff);
-  }
-
-  i {
-    font-size: 20px;
-    display: block;
-  }
-}
-
-.bom-panel {
-  position: fixed;
-  right: 0;
-  top: 60px; // Below navigation bar
-  height: calc(100vh - 60px); // Account for navigation height
-  width: 600px;
-  background: var(--modus-background-color, #ffffff);
-  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
-  display: flex;
-  flex-direction: column;
+  top: 60px;
+  height: 100vh;
+  overflow: visible;
   z-index: 1000;
-  transition: transform 0.3s ease-in-out;
 
-  &.collapsed {
-    transform: translateX(100%);
-  }
-}
+  // Resizable wrapper
+  .resizable-wrapper {
+    position: fixed;
+    height: calc(100vh - 60px);
+    transform: translateX(0) !important;
+    inset: auto 0 auto auto !important;
 
-.side-panel-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--modus-border-color, #e0e0e0);
-  background: var(--modus-background-color, #f8f9fa);
+    &.collapsed {
+      width: 0 !important;
 
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+      .bom-panel {
+        display: none !important;
+      }
+    }
   }
 
-  .panel-title {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--modus-text-color, #252a2e);
-  }
-
-  .header-actions {
-    display: flex;
-    gap: 8px;
-  }
-
-  .close-button {
-    background: transparent;
-    border: none;
+  // Toggle button - attached to left side of panel
+  .panel-toggle-button {
+    position: absolute;
+    left: -36px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 4px 0 0 4px;
     padding: 8px;
     cursor: pointer;
-    color: var(--modus-icon-color, #6a6e79);
-    border-radius: 4px;
+    color: $col_neutral_gray_10;
+    background: $col_neutral_white;
+    box-shadow: -2px 0 4px rgba(0, 0, 0, 0.1);
+    z-index: 1001;
     transition: background-color 0.2s;
 
-    &:hover {
-      background: var(--modus-hover-background, #e0e1e9);
+    &:hover, &.active {
+      background: $col_blue_pale;
+      color: $col_blue_light;
     }
 
     i {
       font-size: 20px;
+      display: block;
     }
   }
-}
 
-.bom-panel-content {
-  flex: 1;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
+  .bom-panel {
+    width: 100%;
+    height: 100%;
+    background: $col_neutral_white;
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    right: 0;
+    position: relative;
 
-// Loading state
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  gap: 16px;
+    .side-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid $col_neutral_gray_5;
+      background: $col_neutral_white;
+      flex-shrink: 0;
+      z-index: 10;
+      position: sticky;
+      top: 0;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: visible;
 
-  p {
-    color: var(--modus-text-secondary, #6a6e79);
-    font-size: 14px;
-  }
-}
-
-// Error state
-.error-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  gap: 16px;
-  padding: 20px;
-
-  .error-icon {
-    font-size: 48px;
-    color: var(--modus-danger-color, #da212c);
-  }
-
-  p {
-    color: var(--modus-text-secondary, #6a6e79);
-    font-size: 14px;
-    text-align: center;
-  }
-}
-
-// Grid Wrapper
-.grid-wrapper {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-
-  // DevExtreme DataGrid overrides
-  ::ng-deep {
-    .dx-datagrid {
-      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--modus-wc-color-base-100, #fff) !important;
-      color: var(--modus-wc-color-base-content, #252a2e) !important;
-
-      .dx-datagrid-headers {
-        background: #f5f5f5 !important;
-        border-bottom: 1px solid #e8e8e8 !important;
-
-        .dx-datagrid-table {
-          border-collapse: collapse;
-
-          .dx-row > td {
-            padding: 3px 8px !important;
-            font-weight: 600;
-            font-size: 11px;
-            color: #6a6e79;
-            background-color: #f5f5f5 !important;
-            border-bottom: 1px solid #e8e8e8 !important;
-            border-right: 1px solid #e8e8e8 !important;
-            white-space: nowrap;
-            text-align: center;
-            vertical-align: middle;
-            height: 24px;
-            position: relative;
-
-            &:first-child {
-              text-align: left;
-            }
-
-            &:last-child {
-              border-right: none !important;
-            }
-
-            .dx-datagrid-text-content {
-              background-color: transparent !important;
-              text-transform: uppercase;
-              letter-spacing: 0.5px;
-              font-weight: 600;
-              display: inline-block;
-            }
-
-            .dx-column-indicators {
-              display: inline-flex !important;
-              align-items: center !important;
-              justify-content: center;
-              vertical-align: middle;
-              margin-left: 4px;
-
-              .dx-sort {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-              }
-            }
-
-            // Center checkbox column
-            &.dx-command-select {
-              text-align: center;
-              padding: 8px !important;
-            }
-          }
-        }
-      }
-
-      .dx-datagrid-rowsview {
-        background-color: #ffffff !important;
-
-        .dx-datagrid-table {
-          border-collapse: collapse;
-        }
-
-        .dx-row {
-          font-size: 12px;
-          height: 24px;
-          background-color: #ffffff !important;
-          color: #252a2e !important;
-          border-bottom: 1px solid #e8e8e8 !important;
-
-          &.dx-row-alt {
-            background-color: #fafafa !important;
-          }
-
-          td {
-            padding: 3px 8px !important;
-            vertical-align: middle;
-            height: 24px !important;
-            line-height: 1.1;
-            background-color: inherit !important;
-            color: inherit !important;
-            border-right: 1px solid #e8e8e8 !important;
-            font-size: 12px;
-
-            &:last-child {
-              border-right: none !important;
-            }
-
-            // Ensure all child elements inherit the colors
-            * {
-              background-color: transparent !important;
-              color: inherit !important;
-            }
-
-            // Template wrappers and cell content
-            .dx-template-wrapper,
-            div,
-            span {
-              background-color: transparent !important;
-              color: inherit !important;
-            }
-          }
-
-          &:hover td {
-            background-color: #f5f5f5 !important;
-          }
-        }
-
-        .dx-data-row {
-          cursor: pointer;
-
-          td {
-            background-color: inherit !important;
-            color: #252a2e !important;
-
-            &.dx-cell-modified {
-              background-color: inherit !important;
-            }
-          }
-        }
-
-        // Freespace row (empty space at bottom)
-        .dx-freespace-row {
-          background-color: #ffffff !important;
-
-          td {
-            background-color: #ffffff !important;
-            border-bottom: none !important;
-            border-right: 1px solid #e8e8e8 !important;
-
-            &:last-child {
-              border-right: none !important;
-            }
-          }
-        }
-      }
-
-      // Summary footer - compact
-      .dx-datagrid-total-footer {
-        background-color: #f5f5f5 !important;
-        border-top: 1px solid #e8e8e8 !important;
-
-        .dx-datagrid-table {
-          border-collapse: collapse;
-          width: 100%;
-
-          .dx-row {
-            height: 40px;
-
-            td {
-              padding: 10px 12px !important;
-              height: 40px !important;
-              background-color: #f5f5f5 !important;
-              color: #252a2e !important;
-              border-right: 1px solid #e8e8e8 !important;
-              font-size: 13px;
-              font-weight: 600;
-              text-align: right;
-              vertical-align: middle;
-
-              &:first-child {
-                text-align: left;
-              }
-
-              &:last-child {
-                border-right: none !important;
-              }
-            }
-          }
-        }
-      }
-
-      .dx-datagrid-summary-item {
+      .panel-title {
+        margin: 0;
+        font-size: 18px;
         font-weight: 600;
-        color: #252a2e !important;
-        font-size: 13px;
-        line-height: 1.5;
+        color: $col_neutral_gray_10;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
+
+      .header-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .close-button {
+        background: transparent;
+        border: none;
+        padding: 8px;
+        cursor: pointer;
+        color: $col_neutral_gray_10;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &:hover {
+          background: $col_neutral_gray_light;
+        }
+
+        i {
+          font-size: 20px;
+        }
+      }
+    }
+
+    .bom-panel-content {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+
+      // Loading state
+      .loading-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        gap: 16px;
+
+        p {
+          color: $col_neutral_gray_10;
+          font-size: 14px;
+        }
+      }
+
+      // Error state
+      .error-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        gap: 16px;
+        padding: 20px;
+
+        .error-icon {
+          font-size: 48px;
+          color: $col_red;
+        }
+
+        p {
+          color: $col_neutral_gray_10 ;
+          font-size: 14px;
+          text-align: center;
+        }
+
+        modus-wc-button {
+          color: $col_blue;
+        }
+      }
+
+      // Grid Wrapper
+      .grid-wrapper {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+
+        .transparent-background {
+          background-color: transparent !important;
+          font-size: 12px;
+        }
+      }
+    }
   }
-}
 }

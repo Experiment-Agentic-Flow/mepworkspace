@@ -3,14 +3,14 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { AdminAssistService } from './admin-assist.service';
 import { ADMIN_ASSIST_BASE_URI } from './token';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { UserProfile } from '../models/responses/user-profile.model';
-import { SearchDistributorBranches } from '../models/requests/search-distributor-branches.model';
-import { SortDirectionEnum } from '../models/enums/sort-direction.enum';
-import { DistributorSummary } from '../models/responses/distributor-summary.model';
-import { CompanySearchResults } from '../models/responses/company-search-results.model';
-import { CompanySummary } from '../models/responses/company-summary.model';
-import { SummaryCounters } from '../models/responses/summary-counters.model';
-import { CompanyDetail } from '../models/responses/company-detail.model';
+import { UserProfile } from '../models/admin-assist-service/responses/user-profile.model';
+import { SearchDistributorBranches } from '../models/admin-assist-service/requests/search-distributor-branches.model';
+import { SortDirectionEnum } from '../models/admin-assist-service/enums/sort-direction.enum';
+import { DistributorSummary } from '../models/admin-assist-service/responses/distributor-summary.model';
+import { CompanySearchResults } from '../models/admin-assist-service/responses/company-search-results.model';
+import { CompanySummary } from '../models/admin-assist-service/responses/company-summary.model';
+import { SummaryCounters } from '../models/admin-assist-service/responses/summary-counters.model';
+import { CompanyDetail } from '../models/admin-assist-service/responses/company-detail.model';
 
 describe('AdminAssistService', () => {
   let mockUserProfile: UserProfile;

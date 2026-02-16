@@ -867,9 +867,6 @@
       "@hcworkspace/admin-assist-portal/branch-config/feature": [
         "libs/admin-assist-portal/branch-config/feature/src/index.ts"
       ],
-      "@hcworkspace/admin-assist-portal/developer-branch-config/feature": [
-        "libs/admin-assist-portal/developer-branch-config/feature/src/index.ts"
-      ],
       "@hcworkspace/admin-assist-portal/branch-search/feature": [
         "libs/admin-assist-portal/branch-search/feature/src/index.ts"
       ],

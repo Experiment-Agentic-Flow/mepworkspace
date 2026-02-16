@@ -1,7 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Pages;
-using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,17 +25,8 @@ namespace MEP.automation.drawingUpload.Helper
 
     public void ClickScaleDropdownSelectScale(int index, string drawingScale)
     {
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      _waitHelper.PowerNap("large");
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
-      _waitHelper.PowerNap("large");
-      _drawingsPage.MoveToScaleDropdown();
-      _waitHelper.PowerNap("large");
-      if (drawingScale.Equals("oneEighthToOne"))
-      {
-        actions.MoveToElement((IWebElement)_drawingsPage.ScaleOptions.Last());
-        actions.Perform();
-      }
+      _drawingsPage.MoveToScaleValueInDropdown(drawingScale);
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 
