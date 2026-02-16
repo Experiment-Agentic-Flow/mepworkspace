@@ -23,6 +23,14 @@ describe('FormulasCalculatorState', () => {
       expect(state.warningMessage()).toBe('');
     });
 
+    it('should return error message when set', () => {
+      const state = createState();
+
+      state.setMessages('error', '');
+
+      expect(state.errorMessage()).toBe('error');
+    });
+
     it('should return trimmed warning message when set', () => {
       const state = createState();
 
