@@ -95,6 +95,15 @@ export class AutoCountSidePanelComponent {
         return groups;
       }, [] as SearchGroup[]);
 
+    // Sort searches alphabetically by name within each group
+    groups.forEach((group) => {
+      group.searches.sort((a, b) => {
+        const nameA = a.name?.toLowerCase() ?? '';
+        const nameB = b.name?.toLowerCase() ?? '';
+        return nameA.localeCompare(nameB);
+      });
+    });
+
     // Sort groups by the defined category order
     return groups.sort((a, b) => {
       const orderA = this.categoryOrderMap.get(a.category) ?? Number.MAX_SAFE_INTEGER;

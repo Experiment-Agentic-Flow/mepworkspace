@@ -1,11 +1,10 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { Viewer3dComponent } from './viewer-3d.component';
 
 @Component({
   selector: 'fabui-viewer-3d-page',
   standalone: true,
-  imports: [CommonModule, Viewer3dComponent],
+  imports: [Viewer3dComponent],
   template: `<fabui-viewer-3d></fabui-viewer-3d>`,
   styles: [
     `

@@ -6,13 +6,17 @@
 >
   <div class="drawing-rename-cell-wrapper" *transloco="let t; read: 'sharedAutoRenameFeature.drawingsRenameReview'">
     <div class="view-mode">
-      <div class="text-truncate" *ngIf="!!cell.data">
-        {{ cell.data.extractedNumberText | drawingFullName: cell.data.extractedDrawingName }}
-      </div>
-      <div *ngIf="!cell.data.extractedDrawingName" class="name-not-detected">
-        <img src="/assets/estimation/images/auto-rename-name-not-detected.svg" />&nbsp;
-        {{ t('grid.nameNotDetected') }}
-      </div>
+      @if (!!cell.data) {
+        <div class="text-truncate">
+          {{ cell.data.extractedNumberText | drawingFullName: cell.data.extractedDrawingName }}
+        </div>
+      }
+      @if (!cell.data.extractedDrawingName) {
+        <div class="name-not-detected">
+          <img src="/assets/estimation/images/auto-rename-name-not-detected.svg" />&nbsp;
+          {{ t('grid.nameNotDetected') }}
+        </div>
+      }
       <div style="margin-left: auto">
         <button #editButton id="editButton" type="button" class="theme-input-icon" (click)="onEditButtonClicked(cell)">
           <i class="ticons ticons-edit edit-button"></i>
