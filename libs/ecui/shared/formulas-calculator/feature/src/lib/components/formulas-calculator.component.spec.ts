@@ -402,6 +402,28 @@ describe('FormulasCalculatorComponent', () => {
 
       expect(component.formulaCalculatorState.status()).toBe(FormulasCalculatorStatus.None);
     });
+
+    it('should automatically call calculate when all variables have initial values', () => {
+      const variable1 = createVariable({ name: 'Length', initialValue: 10 });
+      const variable2 = createVariable({ name: 'Width', initialValue: 5 });
+      const variable3 = createVariable({ name: 'Height', initialValue: 2 });
+      const formula = createFormula({ 
+        variables: [variable1, variable2, variable3],
+        formulaDefinition: 'Length * Width * Height',
+        unit: 'CF'
+      });
+
+      const evaluateSpy = formulaEngineManagerStub.evaluateFormula as jest.Mock;
+      evaluateSpy.mockClear();
+
+      fixture.componentRef.setInput('formula', formula);
+      fixture.detectChanges();
+
+      // Verify that calculate was called automatically since all variables have initial values
+      expect(evaluateSpy).toHaveBeenCalled();
+      expect(component.formulasCalculatorVariablesList.length).toBe(3);
+      expect(component.formulasCalculatorVariablesList.every(v => v.textInputLogic.hasValue)).toBe(true);
+    });
   });
 
   describe('onEnteringVariableValue', () => {
@@ -422,6 +444,7 @@ describe('FormulasCalculatorComponent', () => {
 
   describe('onChangeVariableValue', () => {
     let formulaCalcVariable: FormulasCalculatorVariable;
+    const evaluateSpy = formulaEngineManagerStub.evaluateFormula as jest.Mock;
 
     beforeEach(() => {
       const variable = createVariable({ name: 'TestVar', initialValue: 10 });
@@ -430,13 +453,14 @@ describe('FormulasCalculatorComponent', () => {
       
       fixture.detectChanges();
       formulaCalcVariable = component.formulasCalculatorVariablesList[0];
+      
+      evaluateSpy.mockClear(); // Clear calls from auto-calculate
     });
 
     it('should return early if textInputLogic has error', () => {
       // Set errorCode to simulate hasError being true (hasError is a getter based on errorCode)
       formulaCalcVariable.textInputLogic.errorCode = 'someError';
-      const evaluateSpy = formulaEngineManagerStub.evaluateFormula as jest.Mock;
-
+     
       component.onChangeVariableValue(formulaCalcVariable);
 
       expect(evaluateSpy).not.toHaveBeenCalled();
