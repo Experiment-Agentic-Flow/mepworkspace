@@ -2,7 +2,7 @@
   <div class="filter-sections">
     <!-- Status Filter -->
     <div class="filter-section">
-      <h3 class="filter-section-title">Status</h3>
+      <modus-wc-input-label label-text="Status" size="md"></modus-wc-input-label>
       <div class="filter-checkboxes">
         @for (option of statusOptions; track option.value) {
           <modus-wc-checkbox
@@ -16,7 +16,7 @@
 
     <!-- Priority Filter -->
     <div class="filter-section">
-      <h3 class="filter-section-title">Priority</h3>
+      <modus-wc-input-label label-text="Priority" size="md"></modus-wc-input-label>
       <div class="filter-checkboxes">
         @for (option of priorityOptions; track option.value) {
           <modus-wc-checkbox
@@ -30,7 +30,7 @@
 
     <!-- Project Type Filter -->
     <div class="filter-section">
-      <h3 class="filter-section-title">Project Type</h3>
+      <modus-wc-input-label label-text="Project Type" size="md"></modus-wc-input-label>
       <div class="filter-checkboxes">
         @for (option of projectTypeOptions; track option.value) {
           <modus-wc-checkbox
@@ -44,7 +44,7 @@
 
     <!-- Due Date Filter -->
     <div class="filter-section">
-      <h3 class="filter-section-title">Due Date</h3>
+      <modus-wc-input-label label-text="Due Date" size="md"></modus-wc-input-label>
       <div class="filter-checkboxes">
         @for (option of dueDateOptions; track option.value) {
           <modus-wc-checkbox
@@ -59,7 +59,7 @@
     <!-- General Contractor Filter -->
     @if (generalContractorOptions().length > 0) {
       <div class="filter-section">
-        <h3 class="filter-section-title">General Contractor</h3>
+        <modus-wc-input-label label-text="General Contractor" size="md"></modus-wc-input-label>
         <div class="filter-checkboxes">
           @for (option of generalContractorOptions(); track option.value) {
             <modus-wc-checkbox
@@ -75,7 +75,7 @@
     <!-- Project Manager Filter -->
     @if (projectManagerOptions().length > 0) {
       <div class="filter-section">
-        <h3 class="filter-section-title">Project Manager</h3>
+        <modus-wc-input-label label-text="Project Manager" size="md"></modus-wc-input-label>
         <div class="filter-checkboxes">
           @for (option of projectManagerOptions(); track option.value) {
             <modus-wc-checkbox
@@ -91,7 +91,7 @@
     <!-- Shop Foreman Filter -->
     @if (shopForemanOptions().length > 0) {
       <div class="filter-section">
-        <h3 class="filter-section-title">Shop Foreman</h3>
+        <modus-wc-input-label label-text="Shop Foreman" size="md"></modus-wc-input-label>
         <div class="filter-checkboxes">
           @for (option of shopForemanOptions(); track option.value) {
             <modus-wc-checkbox
@@ -107,7 +107,7 @@
     <!-- Site Superintendent Filter -->
     @if (siteSuperintendentOptions().length > 0) {
       <div class="filter-section">
-        <h3 class="filter-section-title">Site Superintendent</h3>
+        <modus-wc-input-label label-text="Site Superintendent" size="md"></modus-wc-input-label>
         <div class="filter-checkboxes">
           @for (option of siteSuperintendentOptions(); track option.value) {
             <modus-wc-checkbox
@@ -126,7 +126,7 @@
     <modus-wc-button
       variant="outlined"
       color="secondary"
-      size="md"
+      size="sm"
       (buttonClick)="clearAllFilters()">
       Clear All Filters
     </modus-wc-button>

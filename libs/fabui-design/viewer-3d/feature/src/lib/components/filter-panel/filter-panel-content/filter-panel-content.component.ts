@@ -1,6 +1,6 @@
 import { Component, signal, output, computed, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcCheckboxComponent, ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcCheckboxComponent, ModusWcButtonComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
 
 // Filter state interface matching projects filter
@@ -21,7 +21,8 @@ export interface ViewerFilterState {
   imports: [
     CommonModule,
     ModusWcCheckboxComponent,
-    ModusWcButtonComponent
+    ModusWcButtonComponent,
+    ModusWcInputLabelComponent,
   ],
   templateUrl: './filter-panel-content.component.html',
   styleUrls: ['./filter-panel-content.component.scss']

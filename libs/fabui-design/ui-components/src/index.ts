@@ -33,6 +33,9 @@ export {
   ModusWcAccordion,
   ModusWcCollapse,
   ModusWcButtonGroup,
+  ModusWcAutocomplete,
+  ModusWcInputLabel,
+  ModusWcInputFeedback,
 } from '@trimble-oss/moduswebcomponents-angular';
 
 // Backward-compatible aliases (ModusWcXxxComponent)
@@ -57,6 +60,9 @@ export { ModusWcModal as ModusWcModalComponent } from '@trimble-oss/moduswebcomp
 export { ModusWcAccordion as ModusWcAccordionComponent } from '@trimble-oss/moduswebcomponents-angular';
 export { ModusWcCollapse as ModusWcCollapseComponent } from '@trimble-oss/moduswebcomponents-angular';
 export { ModusWcButtonGroup as ModusWcButtonGroupComponent } from '@trimble-oss/moduswebcomponents-angular';
+export { ModusWcAutocomplete as ModusWcAutocompleteComponent } from '@trimble-oss/moduswebcomponents-angular';
+export { ModusWcInputLabel as ModusWcInputLabelComponent } from '@trimble-oss/moduswebcomponents-angular';
+export { ModusWcInputFeedback as ModusWcInputFeedbackComponent } from '@trimble-oss/moduswebcomponents-angular';
 
 // Skeleton component
 export { ModusWcSkeleton as ModusWcSkeletonComponent } from '@trimble-oss/moduswebcomponents-angular';

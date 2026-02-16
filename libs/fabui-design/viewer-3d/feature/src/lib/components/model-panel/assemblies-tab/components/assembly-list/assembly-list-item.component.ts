@@ -86,7 +86,7 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
           </modus-wc-button>
           <modus-wc-button 
             color="danger" 
-            variant="fill" 
+            variant="filled" 
             size="md" 
             (buttonClick)="onDeleteConfirm()">
             Delete

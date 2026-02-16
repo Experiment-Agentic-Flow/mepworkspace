@@ -20,13 +20,8 @@
   gap: 0.75rem;
 }
 
-.filter-section-title {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--modus-wc-color-base-content, #252a2e);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin: 0;
+// filter-section-title styling now handled by modus-wc-input-label
+modus-wc-input-label {
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
 }
@@ -59,8 +54,7 @@
     background: var(--modus-wc-color-base-page, #171c1e);
   }
   
-  .filter-section-title {
-    color: var(--modus-wc-color-base-content, #e8eaed);
+  modus-wc-input-label {
     border-bottom-color: var(--modus-wc-color-base-300, #3a3f47);
   }
   

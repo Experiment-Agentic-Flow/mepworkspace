@@ -8,37 +8,25 @@ alwaysApply: true
 ### Standalone Components (Required)
 - **ALWAYS** use standalone components for Angular 18+
 - Import `CommonModule` and other modules directly in the component
-- Use `CUSTOM_ELEMENTS_SCHEMA` when using Modus 1.0 Web Components
-- **FAB UI:** Use Modus 2.0 Angular wrappers (no schema needed)
+- **Import Modus 2.0 Angular wrappers** from `@hcworkspace/fabui-design/ui-components`
+- **No `CUSTOM_ELEMENTS_SCHEMA` needed** — Modus 2.0 wrappers are standard Angular components
 
 ```typescript
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-
-@Component({
-  selector: 'app-example',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA], // For Modus 1.0 components
-  templateUrl: './example.component.html',
-})
-export class ExampleComponent {}
-```
-
-**FAB UI - Modus 2.0:**
-```typescript
-import { ModusWcButton, ModusWcCard } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcCard } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-example',
   standalone: true,
   imports: [CommonModule, FormsModule, ModusWcButton, ModusWcCard],
-  // NO schemas needed for Modus 2.0!
+  // NO schemas needed — Modus 2.0 wrappers are proper Angular components
   templateUrl: './example.component.html',
 })
 export class ExampleComponent {}
 ```
+
+> **Note:** Do NOT use `CUSTOM_ELEMENTS_SCHEMA` or raw web component tags. Always import Modus 2.0 wrappers from `@hcworkspace/fabui-design/ui-components`. See `modus-components.mdc` for the full component reference.
 
 ### Component Structure
 1. **Properties** - Public, then private

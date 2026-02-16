@@ -114,7 +114,7 @@ modus-wc-collapse {
 
     .stat-label {
       font-size: 10px;
-      color: #6a6e79;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }

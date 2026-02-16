@@ -40,25 +40,10 @@
 }
 
 .search-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 6px;
   margin-bottom: 12px;
 
-  .modus-icons {
-    font-size: 18px;
-    color: #90939f;
-  }
-
   modus-wc-text-input {
-    flex: 1;
-    --modus-wc-font-size-sm: 13px;
-    --modus-wc-border-width-xs: 0;
-    --modus-wc-shadow-focus: none;
+    width: 100%;
   }
 }
 
@@ -104,11 +89,6 @@
 :host-context([data-theme='modus-modern-dark']) {
   .list-header {
     border-bottom-color: var(--modus-wc-color-base-300, #3a3a3a);
-  }
-
-  .search-bar {
-    background: var(--modus-wc-color-base-200, #2a2a2a);
-    border-color: var(--modus-wc-color-base-300, #3a3a3a);
   }
 
   .empty-state {

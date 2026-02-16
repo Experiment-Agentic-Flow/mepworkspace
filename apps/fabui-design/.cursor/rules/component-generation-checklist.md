@@ -66,7 +66,7 @@ import {
   ModusWcButton,
   ModusWcBadge,
   // ... other Modus components
-} from '@trimble-oss/moduswebcomponents-angular';
+} from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-<component-name>',

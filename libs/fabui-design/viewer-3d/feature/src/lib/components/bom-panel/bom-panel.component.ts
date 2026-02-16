@@ -1,10 +1,9 @@
-import { Component, signal, computed, effect, inject, OnInit, OnDestroy, AfterViewInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, signal, computed, effect, inject, OnInit, OnDestroy, AfterViewInit, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ViewerIntegrationService, AssemblyFacade, BomStateService, BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
-import { BomImportWizardComponent } from './bom-import/bom-import-wizard.component';
 import { BOMItem, WorkPackage, Spool, BOMAssembly } from './bom.models';
 import { getMockBOMData } from './bom-mock-database';
 
@@ -26,7 +25,6 @@ interface WindowMessage {
     ModusWcProgressComponent,
     ModusWcIconComponent,
     BomGridComponent,
-    BomImportWizardComponent,
   ],
   templateUrl: './bom-panel.component.html',
   styleUrls: ['./bom-panel.component.scss']
@@ -36,8 +34,6 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   private assemblyFacade = inject(AssemblyFacade);
   private bomStateService = inject(BomStateService);
   
-  @ViewChild(BomImportWizardComponent) importWizard?: BomImportWizardComponent;
-
   // Inputs
   @Input() panelLayout: 'side' | 'bottom' = 'side';
 
@@ -712,36 +708,6 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   // Reload with different item count
   reloadWithCount(count: number): void {
     this.loadBOM(count);
-  }
-  
-  // ============================================================================
-  // Import Functions
-  // ============================================================================
-  
-  // Open import wizard
-  openImportWizard(): void {
-    if (!this.importWizard) {
-      // Try again after a short delay
-      setTimeout(() => {
-        if (this.importWizard) {
-          this.importWizard.open();
-        } else {
-          alert('Import wizard failed to initialize. Please try refreshing the page.');
-        }
-      }, 100);
-      return;
-    }
-    
-    this.importWizard.open();
-  }
-  
-  // Handle import completion
-  onImportComplete(items: BOMItem[]): void {
-    // Merge imported items with existing items
-    const existing = this.bomItems();
-    const merged = [...existing, ...items];
-    this.bomItems.set(merged);
-    this.itemCount.set(merged.length);
   }
   
   // ============================================================================

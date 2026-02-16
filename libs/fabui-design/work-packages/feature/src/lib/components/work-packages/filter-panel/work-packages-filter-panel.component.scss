@@ -18,7 +18,7 @@
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
 
-  h3 {
+  .filter-header-title {
     margin: 0;
     font-size: 1rem;
     font-weight: 600;
@@ -58,7 +58,7 @@
     background-color: var(--modus-wc-color-base-200, #f1f1f6);
   }
 
-  span {
+  .section-header-label {
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--modus-wc-color-base-content, #252a2e);

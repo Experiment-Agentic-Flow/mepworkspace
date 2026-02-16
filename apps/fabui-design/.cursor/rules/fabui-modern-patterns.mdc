@@ -362,15 +362,16 @@ export class DataAccessFacade {
 
 ```typescript
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ModusWcButton, ModusWcBadge } from '@hcworkspace/fabui-design/ui-components';
 import { DataAccessFacade, Project } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({
   selector: 'fabui-projects',
   standalone: true,
-  imports: [CommonModule],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, ModusWcButton, ModusWcBadge],
+  // NO schemas needed — Modus 2.0 wrappers are proper Angular components
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
@@ -485,7 +486,7 @@ When building a new feature, follow this pattern:
 - [ ] **Component Setup**
   - [ ] Standalone component
   - [ ] Import CommonModule
-  - [ ] CUSTOM_ELEMENTS_SCHEMA for Modus
+  - [ ] Import Modus 2.0 wrappers from `@hcworkspace/fabui-design/ui-components`
   - [ ] Signals for local state
 
 - [ ] **Constructor**

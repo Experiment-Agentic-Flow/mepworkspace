@@ -27,7 +27,7 @@ Use this checklist for **ANY** component or feature you're building or refactori
 - [ ] What forms exist (simple vs complex)?
 - [ ] Is it using native HTML elements or Modus components?
 - [ ] Is it using NgRx Facade or direct service injection?
-- [ ] Does it have `CUSTOM_ELEMENTS_SCHEMA`?
+- [ ] Does it still use `CUSTOM_ELEMENTS_SCHEMA`? (should be removed — use Modus 2.0 wrappers instead)
 
 **Document findings before proceeding.**
 
@@ -288,7 +288,7 @@ export class ParentComponent {
 
 **Import:**
 ```typescript
-import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcTextInput } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   imports: [ModusWcTextInput]
@@ -334,7 +334,7 @@ onCategoryChange(event: any): void {
 
 **Import:**
 ```typescript
-import { ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcSelect } from '@hcworkspace/fabui-design/ui-components';
 ```
 
 **⚠️ IMPORTANT:** `modus-wc-select` uses `(inputChange)` event, NOT `(valueChange)`. The event value must be extracted from the event object structure.
@@ -361,7 +361,7 @@ import { ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
 
 **Import:**
 ```typescript
-import { ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcCheckbox } from '@hcworkspace/fabui-design/ui-components';
 ```
 
 #### 5.4 Buttons
@@ -397,14 +397,14 @@ import { ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
 </modus-wc-button>
 ```
 
-**Borderless icon buttons:**
+**Borderless icon buttons (Modus 2.0):**
 ```html
-<!-- ✅ CORRECT -->
+<!-- ✅ CORRECT (Modus 2.0) -->
 <modus-wc-button
-  variant="icon"
-  button-style="borderless"
+  variant="borderless"
   color="primary"
   size="sm"
+  shape="square"
   attr.title="Refresh"
   (buttonClick)="onRefresh()">
   <i class="modus-icons">refresh</i>
@@ -412,14 +412,14 @@ import { ModusWcCheckbox } from '@trimble-oss/moduswebcomponents-angular';
 ```
 
 **Key points:**
-- `variant="icon"` for icon-only buttons
+- `variant="borderless"` for borderless appearance (NOT `button-style="borderless"`)
+- `shape="square"` or `shape="circle"` for icon-only buttons
 - Place `<i>` tag directly inside button (NO `slot="icon"`)
-- Use `button-style="borderless"` for borderless appearance
 - `size="sm"` not "small"
 
 **Import:**
 ```typescript
-import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton } from '@hcworkspace/fabui-design/ui-components';
 ```
 
 #### 5.5 Alerts
@@ -444,7 +444,7 @@ import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 
 **Import:**
 ```typescript
-import { ModusWcAlert } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcAlert } from '@hcworkspace/fabui-design/ui-components';
 ```
 
 #### 5.6 Badges
@@ -458,7 +458,7 @@ import { ModusWcAlert } from '@trimble-oss/moduswebcomponents-angular';
 
 **Import:**
 ```typescript
-import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcBadge } from '@hcworkspace/fabui-design/ui-components';
 ```
 
 ---
@@ -667,24 +667,25 @@ Component → Facade → Actions → Effects → Services → Actions → Reduce
 })
 export class MyComponent { }
 
-// ✅ CORRECT - Import Modus components properly
-import { ModusWcButton, ModusWcSelect } from '@trimble-oss/moduswebcomponents-angular';
+// ✅ CORRECT - Import Modus 2.0 wrappers from ui-components
+import { ModusWcButton, ModusWcSelect } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   imports: [ModusWcButton, ModusWcSelect]
-  // NO schemas needed
+  // NO schemas needed — Modus 2.0 wrappers are proper Angular components
 })
 export class MyComponent { }
 ```
 
-#### 9.2 Ensure `defineCustomElements()` is called
+#### 9.2 Verify Modus 2.0 Setup
+
+**fabui-design uses Modus 2.0 Angular wrappers.** No `defineCustomElements()` call is needed.
+Simply import wrappers from `@hcworkspace/fabui-design/ui-components` in each component.
 
 **Check `apps/fabui-design/src/main.ts`:**
 ```typescript
-import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
-
-// Must be called before app bootstrap
-defineCustomElements();
+// Modus 2.0 does NOT require defineCustomElements()
+// Components are imported directly as Angular wrappers
 
 // Then bootstrap
 platformBrowserDynamic()
@@ -810,11 +811,11 @@ modus-wc-button.action-btn {
 ```
 
 ### Pitfall 5: "Icon buttons showing wrong variant"
-**Fix:** Use correct attributes
+**Fix:** Use correct Modus 2.0 attributes
 ```html
 <modus-wc-button
-  variant="icon"
-  button-style="borderless"
+  variant="borderless"
+  shape="square"
   color="primary"
   size="sm">
   <i class="modus-icons">close</i>
@@ -958,7 +959,7 @@ my-component/
 | Checkbox | `<modus-wc-checkbox>` with `[attr.checked]` |
 | Button | `<modus-wc-button>` |
 | Icon button | `<modus-wc-button variant="icon">` |
-| Borderless icon button | `<modus-wc-button variant="icon" button-style="borderless">` |
+| Borderless icon button | `<modus-wc-button variant="borderless" shape="square">` |
 | Alert | `<modus-wc-alert type="..." message="...">` |
 | Badge | `<modus-wc-badge color="...">` |
 

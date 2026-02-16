@@ -1,6 +1,6 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DomainType, getNextAssemblyColor, ASSEMBLY_COLORS } from '@hcworkspace/fabui-design/shared/data-access';
 import { AssemblyFormData } from '../assembly-form/assembly-form.component';
 
@@ -16,7 +16,7 @@ export interface BatchAssemblyGroup {
 @Component({
   selector: 'fabui-batch-mode',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcIconComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcIconComponent, ModusWcInputLabelComponent],
   template: `
     <div class="batch-mode-panel">
       <!-- Header -->
@@ -39,7 +39,7 @@ export interface BatchAssemblyGroup {
         <div class="batch-content">
           <!-- Auto-split controls -->
           <div class="split-controls">
-            <span class="label">Auto-split by:</span>
+            <modus-wc-input-label label-text="Auto-split by" size="md"></modus-wc-input-label>
             <div class="split-buttons">
               <modus-wc-button
                 variant="outlined"

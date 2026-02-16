@@ -10,12 +10,12 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of, from } from 'rxjs';
-import { map, catchError, switchMap, tap } from 'rxjs/operators';
+import { map, catchError, switchMap, mergeMap, tap } from 'rxjs/operators';
 import { AssemblyCreationService } from '../../services/assembly/assembly-creation.service';
 import { RunBuilderService } from '../../services/assembly/run-builder.service';
 import { ViewerIntegrationService } from '../../services/assembly/viewer-integration.service';
 import { ConnectedElementSelectionService } from '../../services/assembly/connected-element-selection.service';
-import { IFabItem, DomainType, getNextAssemblyColor } from '../../models/assembly.model';
+import { IFabItem, DomainType, getNextAssemblyColor, getNextWorkPackageColor } from '../../models/assembly.model';
 import * as AssemblyActions from './assembly.actions';
 
 @Injectable()
@@ -461,7 +461,7 @@ export class AssemblyEffects {
   assignAssemblyToWorkPackage$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyActions.assignAssemblyToWorkPackage),
-      switchMap((action) => {
+      mergeMap((action) => {
         try {
           // TODO: Implement actual API call
           return of(
@@ -474,6 +474,161 @@ export class AssemblyEffects {
           return of(
             AssemblyActions.assignAssemblyToWorkPackageFailure({
               error: error.message || 'Failed to assign to work package',
+            })
+          );
+        }
+      })
+    )
+  );
+
+  // ============================================
+  // REMOVE ASSEMBLY FROM WORK PACKAGE
+  // ============================================
+
+  removeAssemblyFromWorkPackage$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyActions.removeAssemblyFromWorkPackage),
+      mergeMap((action) => {
+        try {
+          // TODO: Implement actual API call
+          return of(
+            AssemblyActions.removeAssemblyFromWorkPackageSuccess({
+              assemblyId: action.assemblyId,
+            })
+          );
+        } catch (error: any) {
+          return of(
+            AssemblyActions.removeAssemblyFromWorkPackageFailure({
+              error: error.message || 'Failed to remove from work package',
+            })
+          );
+        }
+      })
+    )
+  );
+
+  // ============================================
+  // WORK PACKAGE CRUD
+  // ============================================
+
+  createWorkPackage$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyActions.createWorkPackage),
+      switchMap((action) => {
+        try {
+          const wp: IFabItem = {
+            fabItemType: 'wp',
+            id: `wp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            name: action.request.name,
+            startDate: action.request.startDate,
+            deliveryDate: action.request.endDate,
+            workPackageColor: action.request.color,
+            description: action.request.description,
+            fabDataWorkPackage: { status: 'Draft' },
+            children: [],
+            createdDate: new Date(),
+          };
+
+          return of(AssemblyActions.createWorkPackageSuccess({ workPackage: wp }));
+        } catch (error: any) {
+          return of(
+            AssemblyActions.createWorkPackageFailure({
+              error: error.message || 'Failed to create work package',
+            })
+          );
+        }
+      })
+    )
+  );
+
+  updateWorkPackage$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyActions.updateWorkPackage),
+      switchMap((action) => {
+        try {
+          // Build a partial update object
+          const updates: Partial<IFabItem> & { id: string } = {
+            id: action.request.workPackageId,
+          };
+          if (action.request.name !== undefined) updates.name = action.request.name;
+          if (action.request.startDate !== undefined) updates.startDate = action.request.startDate;
+          if (action.request.endDate !== undefined) updates.deliveryDate = action.request.endDate;
+          if (action.request.color !== undefined) updates.workPackageColor = action.request.color;
+          if (action.request.description !== undefined) updates.description = action.request.description;
+
+          return of(AssemblyActions.updateWorkPackageSuccess({ workPackage: updates as IFabItem }));
+        } catch (error: any) {
+          return of(
+            AssemblyActions.updateWorkPackageFailure({
+              error: error.message || 'Failed to update work package',
+            })
+          );
+        }
+      })
+    )
+  );
+
+  deleteWorkPackage$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyActions.deleteWorkPackage),
+      switchMap((action) => {
+        try {
+          // TODO: Implement actual API call
+          return of(
+            AssemblyActions.deleteWorkPackageSuccess({ workPackageId: action.workPackageId })
+          );
+        } catch (error: any) {
+          return of(
+            AssemblyActions.deleteWorkPackageFailure({
+              error: error.message || 'Failed to delete work package',
+            })
+          );
+        }
+      })
+    )
+  );
+
+  // ============================================
+  // LOOSE PARTS
+  // ============================================
+
+  addLoosePartsToWorkPackage$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyActions.addLoosePartsToWorkPackage),
+      mergeMap((action) => {
+        try {
+          return of(
+            AssemblyActions.addLoosePartsToWorkPackageSuccess({
+              workPackageId: action.workPackageId,
+              elementIds: action.elementIds,
+            })
+          );
+        } catch (error: any) {
+          return of(
+            AssemblyActions.addLoosePartsToWorkPackageFailure({
+              error: error.message || 'Failed to add loose parts',
+            })
+          );
+        }
+      })
+    )
+  );
+
+  removeLoosePartsFromWorkPackage$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyActions.removeLoosePartsFromWorkPackage),
+      mergeMap((action) => {
+        try {
+          return of(
+            AssemblyActions.removeLoosePartsFromWorkPackageSuccess({
+              workPackageId: action.workPackageId,
+              elementIds: action.elementIds,
+            })
+          );
+        } catch (error: any) {
+          return of(
+            AssemblyActions.removeLoosePartsFromWorkPackageFailure({
+              error: error.message || 'Failed to remove loose parts',
             })
           );
         }
@@ -516,7 +671,12 @@ export class AssemblyEffects {
           AssemblyActions.updateAssemblyFailure,
           AssemblyActions.deleteAssemblyFailure,
           AssemblyActions.generateAssemblyPreviewFailure,
-          AssemblyActions.getSuggestedAssembliesFailure
+          AssemblyActions.getSuggestedAssembliesFailure,
+          AssemblyActions.createWorkPackageFailure,
+          AssemblyActions.updateWorkPackageFailure,
+          AssemblyActions.deleteWorkPackageFailure,
+          AssemblyActions.addLoosePartsToWorkPackageFailure,
+          AssemblyActions.removeLoosePartsFromWorkPackageFailure
         ),
         tap((action) => {
           console.error('❌ Assembly operation failed:', action.error);

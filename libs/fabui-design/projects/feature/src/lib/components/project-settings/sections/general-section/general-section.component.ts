@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, effect, inject, input, OnInit, output,
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent, ModusWcDateComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent, ModusWcDateComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
 
 interface GeneralFormData {
@@ -44,6 +44,7 @@ interface SavedContact {
     ModusWcSelectComponent,
     ModusWcDateComponent,
     ModusWcDateFormatPipe,
+    ModusWcInputLabelComponent,
   ],
   templateUrl: './general-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet

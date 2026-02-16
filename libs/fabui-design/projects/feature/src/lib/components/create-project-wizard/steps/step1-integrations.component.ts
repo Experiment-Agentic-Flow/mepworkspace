@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, input, output, O
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcRadioComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcTextInputComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcRadioComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
 
 export interface IntegrationsFormData {
   trimbleConnectMode: 'create' | 'link';
@@ -15,7 +15,7 @@ export interface IntegrationsFormData {
 @Component({
   selector: 'fabui-wizard-step1-integrations',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ModusWcCheckboxComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcRadioComponent],
+  imports: [CommonModule, ReactiveFormsModule, ModusWcCheckboxComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcRadioComponent, ModusWcInputLabelComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './step1-integrations.component.html',
   styleUrl: '../create-project-wizard.component.scss',

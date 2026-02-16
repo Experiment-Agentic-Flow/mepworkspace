@@ -17,7 +17,7 @@
         (inputChange)="mainSearchTerm.set($any($event).target?.value ?? '')"
         [includeSearch]="true"
         [includeClear]="true"
-        size="md">
+        size="sm">
       </modus-wc-text-input>
     </div>
   }
@@ -30,7 +30,7 @@
         [expanded]="false"
         [bordered]="true">
         <div slot="header" class="filter-section-header">
-          <span class="filter-section-title">Package ID</span>
+          <modus-wc-input-label label-text="Package ID" size="md" custom-class="filter-section-title"></modus-wc-input-label>
           @if (packageIdSearch()) {
             <span class="filter-section-indicator">●</span>
           }
@@ -96,7 +96,7 @@
         [expanded]="false"
         [bordered]="true">
         <div slot="header" class="filter-section-header">
-          <span class="filter-section-title">Released to Shop</span>
+          <modus-wc-input-label label-text="Released to Shop" size="md" custom-class="filter-section-title"></modus-wc-input-label>
           @if (releasedToShopFilter() !== undefined) {
             <span class="filter-section-indicator">●</span>
           }
@@ -136,7 +136,7 @@
         [expanded]="false"
         [bordered]="true">
         <div slot="header" class="filter-section-header">
-          <span class="filter-section-title">Assignment Status</span>
+          <modus-wc-input-label label-text="Assignment Status" size="md" custom-class="filter-section-title"></modus-wc-input-label>
           @if (assignmentFilter() !== undefined) {
             <span class="filter-section-indicator">●</span>
           }
@@ -176,7 +176,7 @@
         [expanded]="false"
         [bordered]="true">
         <div slot="header" class="filter-section-header">
-          <span class="filter-section-title">Need By Date</span>
+          <modus-wc-input-label label-text="Need By Date" size="md" custom-class="filter-section-title"></modus-wc-input-label>
           @if (hasDateRangeFilter()) {
             <span class="filter-section-indicator">●</span>
           }

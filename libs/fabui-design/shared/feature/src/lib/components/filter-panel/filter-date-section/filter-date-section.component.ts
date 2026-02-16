@@ -1,7 +1,7 @@
 import { Component, input, output, computed, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ModusWcDateComponent, ModusWcButtonComponent, ModusWcCollapseComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcDateComponent, ModusWcButtonComponent, ModusWcCollapseComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
 
 /**
  * Reusable filter date section component
@@ -16,7 +16,7 @@ import { ModusWcDateComponent, ModusWcButtonComponent, ModusWcCollapseComponent 
 @Component({
   selector: 'fabui-filter-date-section',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModusWcDateComponent, ModusWcButtonComponent, ModusWcCollapseComponent],
+  imports: [CommonModule, FormsModule, ModusWcDateComponent, ModusWcButtonComponent, ModusWcCollapseComponent, ModusWcInputLabelComponent],
   templateUrl: './filter-date-section.component.html',
   styleUrls: ['./filter-date-section.component.scss']
 })

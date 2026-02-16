@@ -264,6 +264,87 @@ export const selectCanCreateAssembly = createSelector(
 );
 
 // ============================================
+// WORK PACKAGE SELECTORS
+// ============================================
+
+/**
+ * Get a work package by ID
+ */
+export const selectWorkPackageById = (workPackageId: string) =>
+  createSelector(selectWorkPackageMap, (wpMap) => wpMap[workPackageId] || null);
+
+/**
+ * Get loose parts for a work package
+ * Loose parts are stored as IFabItem children with fabItemType 'lc'
+ * under a 'loose' container within the WP
+ */
+export const selectLoosePartsByWorkPackage = (workPackageId: string) =>
+  createSelector(selectWorkPackageMap, (wpMap) => {
+    const wp = wpMap[workPackageId];
+    if (!wp || !wp.children) return [];
+
+    const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
+    if (!looseContainer || !looseContainer.children) return [];
+
+    return looseContainer.children.filter((c) => c.fabItemType === 'lc');
+  });
+
+/**
+ * Get all loose part element IDs across all work packages
+ * Used to determine which elements are already assigned as loose parts
+ */
+export const selectAllLoosePartElementIds = createSelector(
+  selectWorkPackageMap,
+  (wpMap) => {
+    const ids: string[] = [];
+    for (const wp of Object.values(wpMap)) {
+      if (!wp.children) continue;
+      const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
+      if (!looseContainer?.children) continue;
+      for (const lc of looseContainer.children) {
+        if (lc.itemIds) {
+          ids.push(...lc.itemIds);
+        }
+      }
+    }
+    return ids;
+  }
+);
+
+/**
+ * Map each loose-part element ID to the work package that owns it.
+ * Returns Record<elementId, workPackageId> so the UI can show "In WP-XXX" on disabled rows.
+ */
+export const selectLoosePartToWorkPackageMap = createSelector(
+  selectWorkPackageMap,
+  (wpMap): Record<string, string> => {
+    const map: Record<string, string> = {};
+    for (const wp of Object.values(wpMap)) {
+      if (!wp.children) continue;
+      const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
+      if (!looseContainer?.children) continue;
+      for (const lc of looseContainer.children) {
+        if (lc.itemIds) {
+          for (const eid of lc.itemIds) {
+            map[eid] = wp.id;
+          }
+        }
+      }
+    }
+    return map;
+  }
+);
+
+/**
+ * Get colors already used by work packages
+ */
+export const selectUsedWorkPackageColors = createSelector(
+  selectAllWorkPackages,
+  (workPackages) =>
+    workPackages.map((wp) => wp.workPackageColor).filter((c): c is string => !!c)
+);
+
+// ============================================
 // QUERY OBJECT (for facade compatibility)
 // ============================================
 
@@ -294,6 +375,11 @@ export const assemblyQuery = {
   selectWorkPackageError,
   selectWorkPackageMap,
   selectAllWorkPackages,
+  selectWorkPackageById,
+  selectLoosePartsByWorkPackage,
+  selectAllLoosePartElementIds,
+  selectLoosePartToWorkPackageMap,
+  selectUsedWorkPackageColors,
   selectAssembliesByWorkPackage,
   selectUnassignedAssemblies,
   selectHasSelectedElements,

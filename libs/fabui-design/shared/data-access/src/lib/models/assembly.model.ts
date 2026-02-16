@@ -174,7 +174,8 @@ export interface IFabItem {
 
   // Work package association
   workPackageId?: string;
-  deliveryDate?: Date;
+  startDate?: Date; // Fabrication start date (work packages)
+  deliveryDate?: Date; // End / need-by date (work packages)
   createdBy?: string;
   createdDate?: Date;
   sxExportDate?: Date; // SupplierXchange export date
@@ -243,6 +244,33 @@ export interface AssemblySuggestion {
   confidence: number; // 0-100
   reason: string;
   preview: AssemblyPreview;
+}
+
+// ============================================
+// WORK PACKAGE REQUEST/RESULT INTERFACES
+// ============================================
+
+/**
+ * Work package creation request
+ */
+export interface WorkPackageCreateRequest {
+  name: string;
+  startDate: Date;
+  endDate: Date;
+  color?: string;
+  description?: string;
+}
+
+/**
+ * Work package update request
+ */
+export interface WorkPackageUpdateRequest {
+  workPackageId: string;
+  name?: string;
+  startDate?: Date;
+  endDate?: Date;
+  color?: string;
+  description?: string;
 }
 
 // ============================================

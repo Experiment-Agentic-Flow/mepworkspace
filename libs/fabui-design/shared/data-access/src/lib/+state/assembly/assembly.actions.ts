@@ -15,6 +15,8 @@ import {
   AssemblyStatusType,
   AssemblySuggestion,
   AssemblyUpdateRequest,
+  WorkPackageCreateRequest,
+  WorkPackageUpdateRequest,
 } from '../../models/assembly.model';
 
 // ============================================
@@ -284,3 +286,95 @@ export const removeAssemblyFromWorkPackage = createAction(
   props<{ assemblyId: string }>()
 );
 
+export const removeAssemblyFromWorkPackageSuccess = createAction(
+  '[Assembly] Remove Assembly From Work Package Success',
+  props<{ assemblyId: string }>()
+);
+
+export const removeAssemblyFromWorkPackageFailure = createAction(
+  '[Assembly] Remove Assembly From Work Package Failure',
+  props<{ error: string }>()
+);
+
+// ============================================
+// WORK PACKAGE CRUD
+// ============================================
+
+export const createWorkPackage = createAction(
+  '[Assembly] Create Work Package',
+  props<{ request: WorkPackageCreateRequest }>()
+);
+
+export const createWorkPackageSuccess = createAction(
+  '[Assembly] Create Work Package Success',
+  props<{ workPackage: IFabItem }>()
+);
+
+export const createWorkPackageFailure = createAction(
+  '[Assembly] Create Work Package Failure',
+  props<{ error: string }>()
+);
+
+export const updateWorkPackage = createAction(
+  '[Assembly] Update Work Package',
+  props<{ request: WorkPackageUpdateRequest }>()
+);
+
+export const updateWorkPackageSuccess = createAction(
+  '[Assembly] Update Work Package Success',
+  props<{ workPackage: IFabItem }>()
+);
+
+export const updateWorkPackageFailure = createAction(
+  '[Assembly] Update Work Package Failure',
+  props<{ error: string }>()
+);
+
+export const deleteWorkPackage = createAction(
+  '[Assembly] Delete Work Package',
+  props<{ workPackageId: string }>()
+);
+
+export const deleteWorkPackageSuccess = createAction(
+  '[Assembly] Delete Work Package Success',
+  props<{ workPackageId: string }>()
+);
+
+export const deleteWorkPackageFailure = createAction(
+  '[Assembly] Delete Work Package Failure',
+  props<{ error: string }>()
+);
+
+// ============================================
+// LOOSE PARTS MANAGEMENT
+// ============================================
+
+export const addLoosePartsToWorkPackage = createAction(
+  '[Assembly] Add Loose Parts To Work Package',
+  props<{ workPackageId: string; elementIds: string[] }>()
+);
+
+export const addLoosePartsToWorkPackageSuccess = createAction(
+  '[Assembly] Add Loose Parts To Work Package Success',
+  props<{ workPackageId: string; elementIds: string[] }>()
+);
+
+export const addLoosePartsToWorkPackageFailure = createAction(
+  '[Assembly] Add Loose Parts To Work Package Failure',
+  props<{ error: string }>()
+);
+
+export const removeLoosePartsFromWorkPackage = createAction(
+  '[Assembly] Remove Loose Parts From Work Package',
+  props<{ workPackageId: string; elementIds: string[] }>()
+);
+
+export const removeLoosePartsFromWorkPackageSuccess = createAction(
+  '[Assembly] Remove Loose Parts From Work Package Success',
+  props<{ workPackageId: string; elementIds: string[] }>()
+);
+
+export const removeLoosePartsFromWorkPackageFailure = createAction(
+  '[Assembly] Remove Loose Parts From Work Package Failure',
+  props<{ error: string }>()
+);

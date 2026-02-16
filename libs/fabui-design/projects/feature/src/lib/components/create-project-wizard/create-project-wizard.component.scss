@@ -1913,13 +1913,7 @@
     box-sizing: border-box;
   }
 
-  .photo-section-compact .field-label,
-  .color-section-compact .field-label {
-    margin-bottom: 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--modus-wc-color-gray-9, #353a40);
-  }
+  // .field-label styling now handled by modus-wc-input-label
 }
 
 // Compact Photo Upload
@@ -1984,9 +1978,7 @@
     box-sizing: border-box;
   }
 
-  .photo-section .field-label {
-    margin-bottom: 0.75rem;
-  }
+  // .field-label styling now handled by modus-wc-input-label
 }
 
 // Color Dropdown Styles
@@ -2222,13 +2214,7 @@
   .tag-input-wrapper {
     position: relative;
     
-    .field-label {
-      display: block;
-      font-size: 14px; // Match Modus input labels (0.875rem)
-      font-weight: 700; // Match Modus input labels
-      color: var(--modus-wc-color-base-content, #171c1e);
-      margin-bottom: 6px; // Match Modus label spacing (2px margin + 4px padding)
-    }
+    // .field-label styling now handled by modus-wc-input-label
   }
   
   .tag-input-row {

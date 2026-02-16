@@ -25,7 +25,7 @@
     <div class="date-inputs">
       <!-- From Date -->
       <div class="date-field">
-        <label class="date-label">{{ dateFromLabel() }}</label>
+        <modus-wc-input-label [labelText]="dateFromLabel()" size="md"></modus-wc-input-label>
         <modus-wc-date
           [value]="currentDateFrom() ?? ''"
           [format]="detectedDateFormat()"
@@ -35,7 +35,7 @@
       
       <!-- To Date -->
       <div class="date-field">
-        <label class="date-label">{{ dateToLabel() }}</label>
+        <modus-wc-input-label [labelText]="dateToLabel()" size="md"></modus-wc-input-label>
         <modus-wc-date
           [value]="currentDateTo() ?? ''"
           [format]="detectedDateFormat()"

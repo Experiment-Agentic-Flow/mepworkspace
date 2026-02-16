@@ -8,7 +8,7 @@ import {
   ActiveFiltersBarComponent, 
   FilterSectionComponent 
 } from '@hcworkspace/fabui-design/shared/feature';
-import { ModusWcTextInputComponent, ModusWcCollapseComponent, ModusWcButtonComponent, ModusWcDateComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcTextInputComponent, ModusWcCollapseComponent, ModusWcButtonComponent, ModusWcDateComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
 import { 
   WorkPackageFilter, 
@@ -33,6 +33,7 @@ import {
     ModusWcCollapseComponent,
     ModusWcButtonComponent,
     ModusWcDateComponent,
+    ModusWcInputLabelComponent,
     ActiveFiltersBarComponent,
     FilterSectionComponent,
     ModusWcDateFormatPipe,

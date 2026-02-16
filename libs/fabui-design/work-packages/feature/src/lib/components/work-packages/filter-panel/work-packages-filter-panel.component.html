@@ -1,6 +1,6 @@
 <div class="filter-panel">
   <div class="filter-header">
-    <h3>Filters</h3>
+    <modus-wc-input-label label-text="Filters" size="md" custom-class="filter-header-title"></modus-wc-input-label>
     <div class="header-actions">
       @if (hasActiveFilters) {
         <modus-wc-button
@@ -30,7 +30,7 @@
         class="section-header"
         (click)="toggleSection('status')"
       >
-        <span>Status</span>
+        <modus-wc-input-label label-text="Status" size="md" custom-class="section-header-label"></modus-wc-input-label>
         <i class="modus-icons notranslate" aria-hidden="true">
           {{ isSectionExpanded('status') ? 'expand_less' : 'expand_more' }}
         </i>
@@ -60,7 +60,7 @@
         class="section-header"
         (click)="toggleSection('project')"
       >
-        <span>Project</span>
+        <modus-wc-input-label label-text="Project" size="md" custom-class="section-header-label"></modus-wc-input-label>
         <i class="modus-icons notranslate" aria-hidden="true">
           {{ isSectionExpanded('project') ? 'expand_less' : 'expand_more' }}
         </i>
@@ -93,7 +93,7 @@
         class="section-header"
         (click)="toggleSection('workshop')"
       >
-        <span>Workshop</span>
+        <modus-wc-input-label label-text="Workshop" size="md" custom-class="section-header-label"></modus-wc-input-label>
         <i class="modus-icons notranslate" aria-hidden="true">
           {{ isSectionExpanded('workshop') ? 'expand_less' : 'expand_more' }}
         </i>
@@ -120,7 +120,7 @@
         class="section-header"
         (click)="toggleSection('material')"
       >
-        <span>Material</span>
+        <modus-wc-input-label label-text="Material" size="md" custom-class="section-header-label"></modus-wc-input-label>
         <i class="modus-icons notranslate" aria-hidden="true">
           {{ isSectionExpanded('material') ? 'expand_less' : 'expand_more' }}
         </i>
@@ -147,7 +147,7 @@
         class="section-header"
         (click)="toggleSection('tags')"
       >
-        <span>Tags</span>
+        <modus-wc-input-label label-text="Tags" size="md" custom-class="section-header-label"></modus-wc-input-label>
         <i class="modus-icons notranslate" aria-hidden="true">
           {{ isSectionExpanded('tags') ? 'expand_less' : 'expand_more' }}
         </i>

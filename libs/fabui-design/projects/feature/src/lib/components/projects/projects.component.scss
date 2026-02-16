@@ -1726,19 +1726,7 @@ $transition-easing: ease;
     }
   }
 
-  .field-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--modus-wc-color-base-content, #353a40);
-    margin-bottom: 0.5rem;
-    white-space: nowrap; // Prevent label wrapping
-
-    &.required::after {
-      content: ' *';
-      color: var(--modus-wc-color-error, #da212c);
-      margin-left: 0.125rem;
-    }
-  }
+  // .field-label styling now handled by modus-wc-input-label
 
   // Custom input styling to match Modus Web Components
   .field-input {
@@ -2043,31 +2031,28 @@ $transition-easing: ease;
   }
 }
 
-// Standardized form labels to match Modus Web Component label styling
-.form-label,
-.field-label,
-.field-label-bold {
+// Standardized form labels - field-label/field-label-bold styling now handled by modus-wc-input-label
+.form-label {
   display: block;
   font-weight: 600;
   font-size: 0.875rem;
   color: var(--modus-wc-color-base-content, #353a40);
   margin-bottom: 0.5rem;
   line-height: 1.5;
+}
 
-  // Integration icon styling (for Project Sight and Trimble Connect icons)
-  .integration-icon {
-    margin-right: 0.5rem;
-    width: 1.25rem; // 20px - slightly larger than label text
-    height: 1.25rem;
-    vertical-align: middle;
-    display: inline-flex;
-    align-items: center;
-    flex-shrink: 0; // Prevent icon from shrinking
+// Integration icon styling (for Project Sight and Trimble Connect icons in modus-wc-input-label)
+modus-wc-input-label .integration-icon {
+  margin-right: 0.5rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
 
-    // For SVG icons
-    &[xmlns] {
-      fill: currentColor; // Inherit color from parent
-    }
+  &[xmlns] {
+    fill: currentColor;
   }
 }
 

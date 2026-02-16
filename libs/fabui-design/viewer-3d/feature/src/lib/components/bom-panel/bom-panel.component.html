@@ -100,14 +100,8 @@
         (createAssemblyRequested)="onCreateAssemblyRequested($event)"
         (createWorkPackageRequested)="onCreateWorkPackageRequested($event)"
         (dataLoadCountChanged)="reloadWithCount($event)"
-        (importRequested)="openImportWizard()"
         (gridStateChanged)="onGridStateChanged($event)">
       </fabui-bom-grid>
     }
   </div>
-  
-  <!-- Import Wizard -->
-  <fabui-bom-import-wizard
-    (importComplete)="onImportComplete($event)">
-  </fabui-bom-import-wizard>
 </div>

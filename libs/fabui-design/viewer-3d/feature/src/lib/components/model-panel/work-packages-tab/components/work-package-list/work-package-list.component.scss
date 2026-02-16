@@ -1,0 +1,92 @@
+@import 'trimbleThemes/theme.scss';
+
+.wp-list-container {
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 12px 12px;
+
+  &.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  margin-bottom: 12px;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    h4 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6a6e79;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  }
+}
+
+.search-bar {
+  margin-bottom: 12px;
+
+  modus-wc-text-input {
+    width: 100%;
+  }
+}
+
+.wp-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  text-align: center;
+  color: #6a6e79;
+  background: var(--modus-wc-color-base-100, #fff);
+  border-radius: 8px;
+  border: 1px dashed var(--modus-wc-color-base-300, #d1d5db);
+
+  p {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--modus-wc-color-base-content, #474655);
+  }
+
+  .hint {
+    font-size: 12px;
+    color: #90939f;
+    line-height: 1.4;
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .list-header {
+    border-bottom-color: var(--modus-wc-color-base-300, #3a3a3a);
+  }
+
+  .empty-state {
+    background: var(--modus-wc-color-base-200, #2a2a2a);
+    border-color: var(--modus-wc-color-base-300, #3a3a3a);
+
+    p {
+      color: var(--modus-wc-color-base-content, #e0e0e0);
+    }
+  }
+}

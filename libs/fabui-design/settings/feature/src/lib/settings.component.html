@@ -36,7 +36,7 @@
             <div class="section-content profile-form">
               <div class="form-row">
                 <div class="form-group">
-                  <label class="form-label">Full Name</label>
+                  <modus-wc-input-label label-text="Full Name" size="md"></modus-wc-input-label>
                   <modus-wc-text-input
                     [value]="fullName"
                     (valueChange)="onFullNameChange($event)"
@@ -45,7 +45,7 @@
                   </modus-wc-text-input>
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Email Address</label>
+                  <modus-wc-input-label label-text="Email Address" size="md"></modus-wc-input-label>
                   <modus-wc-text-input
                     [value]="emailAddress"
                     type="email"
@@ -57,7 +57,7 @@
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label class="form-label">Phone Number</label>
+                  <modus-wc-input-label label-text="Phone Number" size="md"></modus-wc-input-label>
                   <modus-wc-text-input
                     [value]="phoneNumber"
                     type="tel"
@@ -67,7 +67,7 @@
                   </modus-wc-text-input>
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Company</label>
+                  <modus-wc-input-label label-text="Company" size="md"></modus-wc-input-label>
                   <modus-wc-text-input
                     [value]="company"
                     (valueChange)="onCompanyChange($event)"
@@ -78,7 +78,7 @@
               </div>
               <div class="form-row">
                 <div class="form-group form-group-half">
-                  <label class="form-label">Role</label>
+                  <modus-wc-input-label label-text="Role" size="md"></modus-wc-input-label>
                   <modus-wc-text-input
                     [value]="role"
                     (valueChange)="onRoleChange($event)"
@@ -118,7 +118,7 @@
             <div class="section-content preferences-form">
               <div class="form-row">
                 <div class="form-group">
-                  <label class="form-label">Language</label>
+                  <modus-wc-input-label label-text="Language" size="md"></modus-wc-input-label>
                   <modus-wc-select 
                     [options]="languageOptions"
                     [value]="language()"
@@ -127,7 +127,7 @@
                   </modus-wc-select>
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Timezone</label>
+                  <modus-wc-input-label label-text="Timezone" size="md"></modus-wc-input-label>
                   <modus-wc-select 
                     [options]="timezoneOptions"
                     [value]="timezone()"
@@ -136,7 +136,7 @@
                   </modus-wc-select>
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Date Format</label>
+                  <modus-wc-input-label label-text="Date Format" size="md"></modus-wc-input-label>
                   <modus-wc-select 
                     [options]="dateFormatOptions"
                     [value]="dateFormat()"
@@ -147,7 +147,7 @@
               </div>
               <div class="setting-row">
                 <div class="setting-info">
-                  <label class="setting-label">Auto-Save</label>
+                  <modus-wc-input-label label-text="Auto-Save" size="md"></modus-wc-input-label>
                   <p class="setting-description">Automatically save changes as you work</p>
                 </div>
                 <modus-wc-switch 
@@ -157,7 +157,7 @@
               </div>
               <div class="setting-row">
                 <div class="setting-info">
-                  <label class="setting-label">Theme</label>
+                  <modus-wc-input-label label-text="Theme" size="md"></modus-wc-input-label>
                   <p class="setting-description">Choose your preferred theme</p>
                 </div>
                 <modus-wc-select 
@@ -171,7 +171,7 @@
               </div>
               <div class="setting-row">
                 <div class="setting-info">
-                  <label class="setting-label">Project Data Source</label>
+                  <modus-wc-input-label label-text="Project Data Source" size="md"></modus-wc-input-label>
                   <p class="setting-description">Toggle between mock data and database data for projects demo page</p>
                 </div>
                 <modus-wc-switch 
@@ -191,7 +191,7 @@
               </div>
               <div class="setting-row">
                 <div class="setting-info">
-                  <label class="setting-label">3D Viewer Mode</label>
+                  <modus-wc-input-label label-text="3D Viewer Mode" size="md"></modus-wc-input-label>
                   <p class="setting-description">Switch between the bundled viewer and the federated (iframe) viewer</p>
                 </div>
                 <modus-wc-switch 
@@ -235,7 +235,7 @@
             <div class="section-content">
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">Email Notifications</label>
+                  <modus-wc-input-label label-text="Email Notifications" size="md"></modus-wc-input-label>
                   <p class="notification-description">Receive updates and alerts via email</p>
                 </div>
                 <modus-wc-switch 
@@ -245,7 +245,7 @@
               </div>
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">Push Notifications</label>
+                  <modus-wc-input-label label-text="Push Notifications" size="md"></modus-wc-input-label>
                   <p class="notification-description">Receive browser push notifications</p>
                 </div>
                 <modus-wc-switch 
@@ -255,7 +255,7 @@
               </div>
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">Weekly Digest</label>
+                  <modus-wc-input-label label-text="Weekly Digest" size="md"></modus-wc-input-label>
                   <p class="notification-description">Get a weekly summary of activity</p>
                 </div>
                 <modus-wc-switch 
@@ -289,7 +289,7 @@
             <div class="section-content">
               <div class="security-item">
                 <div class="security-info">
-                  <label class="security-label">Password</label>
+                  <modus-wc-input-label label-text="Password" size="md"></modus-wc-input-label>
                   <p class="security-description">Change your password to keep your account secure</p>
                 </div>
                 <modus-wc-button 
@@ -302,7 +302,7 @@
               </div>
               <div class="security-item">
                 <div class="security-info">
-                  <label class="security-label">Two-Factor Authentication</label>
+                  <modus-wc-input-label label-text="Two-Factor Authentication" size="md"></modus-wc-input-label>
                   <p class="security-description">Add an extra layer of security to your account</p>
                 </div>
                 <modus-wc-button 
@@ -929,7 +929,7 @@
             <div class="section-content">
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">Enable Workflows</label>
+                  <modus-wc-input-label label-text="Enable Workflows" size="md"></modus-wc-input-label>
                   <p class="notification-description">Activate workflow management for projects</p>
                 </div>
                 <modus-wc-switch 
@@ -940,7 +940,7 @@
 
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">Auto-Assign Tasks</label>
+                  <modus-wc-input-label label-text="Auto-Assign Tasks" size="md"></modus-wc-input-label>
                   <p class="notification-description">Automatically assign tasks based on role and availability</p>
                 </div>
                 <modus-wc-switch 
@@ -951,7 +951,7 @@
 
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">Require Approvals</label>
+                  <modus-wc-input-label label-text="Require Approvals" size="md"></modus-wc-input-label>
                   <p class="notification-description">Require manager approval for stage transitions</p>
                 </div>
                 <modus-wc-switch 
@@ -2944,7 +2944,7 @@
               <!-- AutoCAD -->
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">AutoCAD Integration</label>
+                  <modus-wc-input-label label-text="AutoCAD Integration" size="md"></modus-wc-input-label>
                   <p class="notification-description">Enable two-way sync with AutoCAD drawings</p>
                 </div>
                 <modus-wc-switch 
@@ -2969,7 +2969,7 @@
               <!-- Revit -->
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">Revit Integration</label>
+                  <modus-wc-input-label label-text="Revit Integration" size="md"></modus-wc-input-label>
                   <p class="notification-description">Connect with Revit BIM models</p>
                 </div>
                 <modus-wc-switch 
@@ -2994,7 +2994,7 @@
               <!-- Tekla -->
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">Tekla Structures Integration</label>
+                  <modus-wc-input-label label-text="Tekla Structures Integration" size="md"></modus-wc-input-label>
                   <p class="notification-description">Sync with Tekla structural models</p>
                 </div>
                 <modus-wc-switch 
@@ -3033,7 +3033,7 @@
             <div class="section-content">
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">Enable Trimble Connect</label>
+                  <modus-wc-input-label label-text="Enable Trimble Connect" size="md"></modus-wc-input-label>
                   <p class="notification-description">Sync projects with Trimble Connect cloud</p>
                 </div>
                 <modus-wc-switch 
@@ -3055,7 +3055,7 @@
 
                 <div class="notification-item">
                   <div class="notification-info">
-                    <label class="notification-label">Auto-Sync</label>
+                    <modus-wc-input-label label-text="Auto-Sync" size="md"></modus-wc-input-label>
                     <p class="notification-description">Automatically sync changes to Trimble Connect</p>
                   </div>
                   <modus-wc-switch 
@@ -3081,7 +3081,7 @@
             <div class="section-content">
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">Enable ProjectSight</label>
+                  <modus-wc-input-label label-text="Enable ProjectSight" size="md"></modus-wc-input-label>
                   <p class="notification-description">Connect with ProjectSight platform</p>
                 </div>
                 <modus-wc-switch 
@@ -3227,7 +3227,7 @@
               
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">Enable Automatic Backups</label>
+                  <modus-wc-input-label label-text="Enable Automatic Backups" size="md"></modus-wc-input-label>
                   <p class="notification-description">Automatically backup system data on a regular schedule</p>
                 </div>
                 <modus-wc-switch 
@@ -3267,7 +3267,7 @@
                 </div>
 
                 <div class="form-group" style="margin-left: 2rem; margin-bottom: 1.5rem;">
-                  <label class="form-label">Last Backup</label>
+                  <modus-wc-input-label label-text="Last Backup" size="md"></modus-wc-input-label>
                   <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem; color: var(--modus-gray-7, #6a6e79);">
                     {{ lastBackupDate | date:'medium' }}
                   </p>
@@ -3296,7 +3296,7 @@
               
               <div class="notification-item">
                 <div class="notification-info">
-                  <label class="notification-label">Disaster Recovery Mode</label>
+                  <modus-wc-input-label label-text="Disaster Recovery Mode" size="md"></modus-wc-input-label>
                   <p class="notification-description">Enable advanced disaster recovery procedures and off-site replication</p>
                 </div>
                 <modus-wc-switch 
@@ -3392,7 +3392,7 @@
           } @else {
             <!-- Full Color Picker (Custom Colors) -->
             <div class="form-field">
-              <label class="form-label">Color</label>
+              <modus-wc-input-label label-text="Color" size="md"></modus-wc-input-label>
               <div class="color-picker-wrapper">
                 <input 
                   type="color" 
@@ -3418,7 +3418,7 @@
 
         <!-- Scope Selection -->
         <div class="form-field">
-          <label class="form-label">Scope</label>
+          <modus-wc-input-label label-text="Scope" size="md"></modus-wc-input-label>
           <div class="scope-options">
             <div class="radio-option">
               <modus-wc-radio
@@ -3488,7 +3488,7 @@
 
         <!-- Applicability Section -->
         <div class="form-field">
-          <label class="form-label">Applicable To</label>
+          <modus-wc-input-label label-text="Applicable To" size="md"></modus-wc-input-label>
           <p class="field-helper-text">Select which entity types can use this tag</p>
           @if (tagValidationErrors().applicableTo) {
             <span class="field-error">{{ tagValidationErrors().applicableTo }}</span>
@@ -3509,7 +3509,7 @@
         <!-- Parent Tag (Hierarchical) -->
         @if (getAvailableParentTags().length > 0) {
           <div class="form-field">
-            <label class="field-label-text">Parent Tag (Optional)</label>
+            <modus-wc-input-label label-text="Parent Tag (Optional)" size="md"></modus-wc-input-label>
             <p class="field-helper-text">Create a hierarchical relationship with another tag</p>
             <modus-wc-select
               placeholder="None (top-level tag)"
@@ -3523,7 +3523,7 @@
 
         <!-- Live Preview -->
         <div class="tag-preview-section">
-          <label class="form-label">Preview</label>
+          <modus-wc-input-label label-text="Preview" size="md"></modus-wc-input-label>
           <p class="field-helper-text">How your tag will appear</p>
           <div class="tag-preview-showcase">
             @if (getCurrentTagType() === TagType.UserDefined) {
