@@ -29,6 +29,13 @@
   gap: 8px;
 }
 
+.prefix-field,
+.number-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .prefix-field {
   flex: 1;
   min-width: 0;

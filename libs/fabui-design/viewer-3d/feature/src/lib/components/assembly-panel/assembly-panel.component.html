@@ -171,15 +171,43 @@
 
             <!-- Form -->
             <div class="create-form">
-              <!-- Assembly Name -->
+              <!-- Assembly Name: Prefix + Number -->
               <div class="form-group">
-                <modus-wc-input-label label-text="Assembly Name" for-id="assembly-name" size="md"></modus-wc-input-label>
-                <modus-wc-text-input
-                  id="assembly-name"
-                  [value]="assemblyName()"
-                  placeholder="Enter assembly name"
-                  (inputChange)="onNameChange($event)">
-                </modus-wc-text-input>
+                <div class="name-row">
+                  <div class="prefix-field">
+                    <modus-wc-input-label label-text="Prefix" size="md"></modus-wc-input-label>
+                    <modus-wc-autocomplete
+                      [value]="prefix()"
+                      placeholder="e.g. L7A2HW"
+                      size="md"
+                      debounce-ms="0"
+                      [items]="autocompleteItems()"
+                      (inputChange)="onPrefixInputChange($event)"
+                      (itemSelect)="onPrefixItemSelect($event)">
+                    </modus-wc-autocomplete>
+                  </div>
+
+                  <div class="number-field">
+                    <modus-wc-input-label label-text="Number" size="md"></modus-wc-input-label>
+                    <modus-wc-text-input
+                      [value]="numberSuffix()"
+                      placeholder="001"
+                      size="md"
+                      (inputChange)="onNumberChange($event)">
+                    </modus-wc-text-input>
+                  </div>
+                </div>
+                <!-- Preview of full name -->
+                @if (prefix() && numberSuffix()) {
+                  <div class="name-preview">
+                    <modus-wc-chip
+                      [label]="assemblyName()"
+                      variant="outlined"
+                      size="sm">
+                      <modus-wc-icon name="label" decorative size="xs"></modus-wc-icon>
+                    </modus-wc-chip>
+                  </div>
+                }
               </div>
 
               <!-- Domain -->

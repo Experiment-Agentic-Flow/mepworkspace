@@ -13,6 +13,8 @@
 
 import {
   Component,
+  computed,
+  effect,
   EventEmitter,
   inject,
   OnDestroy,
@@ -23,7 +25,16 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
+import {
+  ModusWcButtonComponent,
+  ModusWcTextInputComponent,
+  ModusWcAutocompleteComponent,
+  ModusWcSelectComponent,
+  ModusWcBadgeComponent,
+  ModusWcIconComponent,
+  ModusWcChipComponent,
+  ModusWcInputLabelComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import {
   AssemblyFacade,
   AssemblyPanelType,
@@ -44,9 +55,11 @@ import {
     FormsModule,
     ModusWcButtonComponent,
     ModusWcTextInputComponent,
+    ModusWcAutocompleteComponent,
     ModusWcBadgeComponent,
     ModusWcSelectComponent,
     ModusWcIconComponent,
+    ModusWcChipComponent,
     ModusWcInputLabelComponent,
   ],
   templateUrl: './assembly-panel.component.html',
@@ -74,8 +87,50 @@ export class AssemblyPanelComponent implements OnInit, OnDestroy {
   loading = signal(false);
   previewLoading = signal(false);
 
-  // Local form state
-  assemblyName = signal('');
+  // Local form state — Prefix + Number pattern
+  readonly prefix = signal('');
+  /** The number suffix as a string, preserving leading zeros (e.g. "002", "02", "2") */
+  readonly numberSuffix = signal('001');
+  private userSetNumber = false;
+
+  /** Numeric value parsed from the suffix string, used for auto-increment logic */
+  readonly numberValue = computed(() => {
+    const parsed = parseInt(this.numberSuffix(), 10);
+    return isNaN(parsed) ? 0 : parsed;
+  });
+
+  /** Full assembled name from prefix + number suffix */
+  readonly assemblyName = computed(() => {
+    const p = this.prefix().trim();
+    const n = this.numberSuffix().trim();
+    if (!p) return '';
+    return `${p}-${n}`;
+  });
+
+  /** Extract unique prefixes from existing assembly names */
+  readonly existingPrefixes = computed(() => {
+    const assemblies = this.allAssemblies();
+    const prefixes = new Set<string>();
+    for (const a of assemblies) {
+      if (!a.name) continue;
+      const dashIdx = a.name.lastIndexOf('-');
+      if (dashIdx > 0) {
+        prefixes.add(a.name.substring(0, dashIdx));
+      }
+    }
+    return [...prefixes].sort();
+  });
+
+  /** Autocomplete items for the prefix field */
+  readonly autocompleteItems = computed(() => {
+    const current = this.prefix().trim().toLowerCase();
+    return this.existingPrefixes().map((p) => ({
+      label: p,
+      value: p,
+      visibleInMenu: !current || (p.toLowerCase().includes(current) && p.toLowerCase() !== current),
+    }));
+  });
+
   selectedDomain = signal<DomainType>(DomainType.Pipe);
   selectedWorkPackageId = signal<string>('');
 
@@ -91,6 +146,17 @@ export class AssemblyPanelComponent implements OnInit, OnDestroy {
   getStatusColor = getStatusColor;
 
   constructor() {
+    // When prefix changes and user hasn't manually set the number,
+    // auto-suggest the next number based on existing assemblies
+    effect(() => {
+      const p = this.prefix();
+      const assemblies = this.allAssemblies();
+      if (!this.userSetNumber && p.trim()) {
+        const { next, padding } = this.getNextNumberForPrefix(p.trim(), assemblies);
+        this.numberSuffix.set(String(next).padStart(padding, '0'));
+      }
+    });
+
     // Subscribe to facade observables (Mike's pattern)
     this.assemblyFacade.allAssemblies$
       .pipe(takeUntilDestroyed())
@@ -113,7 +179,7 @@ export class AssemblyPanelComponent implements OnInit, OnDestroy {
       .subscribe((preview) => {
         this.currentPreview.set(preview);
         if (preview?.suggestedName) {
-          this.assemblyName.set(preview.suggestedName);
+          this.initFromAssemblyName(preview.suggestedName);
         }
       });
 
@@ -198,10 +264,26 @@ export class AssemblyPanelComponent implements OnInit, OnDestroy {
   // ASSEMBLY CREATION
   // ============================================
 
-  onNameChange(event: any): void {
-    const value = event.target?.value ?? event.detail?.value ?? event.detail ?? '';
-    this.assemblyName.set(value);
-    this.assemblyFacade.setAssemblyName(value);
+  onPrefixInputChange(event: any): void {
+    const value = event?.detail?.target?.value ?? event?.target?.value ?? '';
+    this.prefix.set(value);
+    this.userSetNumber = false; // reset so auto-increment kicks in
+    this.assemblyFacade.setAssemblyName(this.assemblyName());
+  }
+
+  onPrefixItemSelect(event: any): void {
+    const item = event?.detail ?? event;
+    const value = item?.value ?? item?.label ?? '';
+    this.prefix.set(value);
+    this.userSetNumber = false;
+    this.assemblyFacade.setAssemblyName(this.assemblyName());
+  }
+
+  onNumberChange(event: any): void {
+    const raw = event?.target?.value ?? event?.detail?.target?.value ?? '';
+    this.numberSuffix.set(raw);
+    this.userSetNumber = true;
+    this.assemblyFacade.setAssemblyName(this.assemblyName());
   }
 
   onDomainChange(event: CustomEvent): void {
@@ -250,7 +332,9 @@ export class AssemblyPanelComponent implements OnInit, OnDestroy {
   }
 
   private resetCreateForm(): void {
-    this.assemblyName.set('');
+    this.prefix.set('');
+    this.numberSuffix.set('001');
+    this.userSetNumber = false;
     this.selectedWorkPackageId.set('');
   }
 
@@ -296,6 +380,51 @@ export class AssemblyPanelComponent implements OnInit, OnDestroy {
       return `${feet}' ${remainingInches}"`;
     }
     return `${remainingInches}"`;
+  }
+
+  // ============================================
+  // PREFIX + NUMBER HELPERS
+  // ============================================
+
+  /** Parse a name like "CW-003" into prefix and number suffix, then set signals */
+  private initFromAssemblyName(name: string): void {
+    if (!name) return;
+    const dashIdx = name.lastIndexOf('-');
+    if (dashIdx > 0) {
+      this.prefix.set(name.substring(0, dashIdx));
+      const suffixStr = name.substring(dashIdx + 1);
+      if (suffixStr.length > 0) {
+        this.numberSuffix.set(suffixStr);
+      }
+    } else {
+      this.prefix.set(name);
+    }
+  }
+
+  /**
+   * Scan existing assemblies for names matching the prefix pattern
+   * and return the next available number plus the padding length to preserve.
+   */
+  private getNextNumberForPrefix(prefix: string, assemblies: IFabItem[]): { next: number; padding: number } {
+    const lowerPrefix = prefix.toLowerCase();
+    let maxNumber = 0;
+    let detectedPadding = 3;
+
+    for (const assembly of assemblies) {
+      if (!assembly.name) continue;
+      const name = assembly.name.toLowerCase();
+
+      if (name.startsWith(lowerPrefix + '-')) {
+        const suffix = assembly.name.substring(prefix.length + 1);
+        const num = parseInt(suffix, 10);
+        if (!isNaN(num) && num > maxNumber) {
+          maxNumber = num;
+          detectedPadding = Math.max(suffix.length, 3);
+        }
+      }
+    }
+
+    return { next: maxNumber + 1, padding: detectedPadding };
   }
 }
 

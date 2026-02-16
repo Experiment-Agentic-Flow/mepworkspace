@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
   ModusWcAutocompleteComponent,
-  ModusWcNumberInputComponent,
+  ModusWcTextInputComponent,
   ModusWcSelectComponent,
   ModusWcIconComponent,
   ModusWcChipComponent,
@@ -25,7 +25,7 @@ export interface AssemblyFormData {
     CommonModule,
     ModusWcButtonComponent,
     ModusWcAutocompleteComponent,
-    ModusWcNumberInputComponent,
+    ModusWcTextInputComponent,
     ModusWcSelectComponent,
     ModusWcIconComponent,
     ModusWcChipComponent,
@@ -37,8 +37,8 @@ export interface AssemblyFormData {
       <div class="form-group">
         <div class="name-row">
           <div class="prefix-field">
+            <modus-wc-input-label label-text="Prefix" size="md"></modus-wc-input-label>
             <modus-wc-autocomplete
-              label="Prefix"
               [value]="prefix()"
               placeholder="e.g. L7A2HW"
               size="md"
@@ -51,19 +51,18 @@ export interface AssemblyFormData {
           </div>
 
           <div class="number-field">
-            <modus-wc-number-input
-              label="Number"
-              [value]="numberValue().toString()"
-              [min]="1"
-              [step]="1"
+            <modus-wc-input-label label-text="Number" size="md"></modus-wc-input-label>
+            <modus-wc-text-input
+              [value]="numberSuffix()"
+              placeholder="001"
               size="md"
               [disabled]="!canCreate()"
               (inputChange)="onNumberChange($event)">
-            </modus-wc-number-input>
+            </modus-wc-text-input>
           </div>
         </div>
         <!-- Preview of full name -->
-        @if (prefix() && numberDisplay()) {
+        @if (prefix() && numberSuffix()) {
           <div class="name-preview">
             <modus-wc-chip
               [label]="assembledName()"
@@ -175,28 +174,28 @@ export class AssemblyFormComponent implements OnInit {
 
   // Prefix + number state
   readonly prefix = signal('');
-  readonly numberValue = signal(1);
-  readonly paddingLength = signal(3); // zero-pad to 3 digits by default
+  /** The number suffix as a string, preserving leading zeros (e.g. "002", "02", "2") */
+  readonly numberSuffix = signal('001');
   private userSetNumber = false; // tracks if user manually typed a number
 
   // Computed
   readonly canCreate = computed(() => this.selectedCount() > 0);
 
-  readonly numberDisplay = computed(() => {
-    const num = this.numberValue();
-    const pad = this.paddingLength();
-    return String(num).padStart(pad, '0');
+  /** Numeric value parsed from the suffix string, used for auto-increment logic */
+  readonly numberValue = computed(() => {
+    const parsed = parseInt(this.numberSuffix(), 10);
+    return isNaN(parsed) ? 0 : parsed;
   });
 
   readonly assembledName = computed(() => {
     const p = this.prefix().trim();
-    const n = this.numberDisplay();
+    const n = this.numberSuffix().trim();
     if (!p) return '';
     return `${p}-${n}`;
   });
 
   readonly isFormValid = computed(
-    () => this.prefix().trim().length > 0 && this.numberValue() >= 1 && this.canCreate()
+    () => this.prefix().trim().length > 0 && this.numberSuffix().trim().length > 0 && this.numberValue() >= 1 && this.canCreate()
   );
 
   /** Resolved color for display: editing assembly's color in edit mode, nextColor in create mode */
@@ -265,8 +264,8 @@ export class AssemblyFormComponent implements OnInit {
       const p = this.prefix();
       const assemblies = this.allAssemblies();
       if (!this.userSetNumber && p.trim()) {
-        const next = this.getNextNumberForPrefix(p.trim(), assemblies);
-        this.numberValue.set(next);
+        const { next, padding } = this.getNextNumberForPrefix(p.trim(), assemblies);
+        this.numberSuffix.set(String(next).padStart(padding, '0'));
       }
     });
 
@@ -351,18 +350,15 @@ export class AssemblyFormComponent implements OnInit {
     return null;
   }
 
-  /** Parse a name like "CW-003" into prefix and number, then set signals */
+  /** Parse a name like "CW-003" into prefix and number suffix, then set signals */
   private initFromAssemblyName(name: string): void {
     if (!name) return;
     const dashIdx = name.lastIndexOf('-');
     if (dashIdx > 0) {
       this.prefix.set(name.substring(0, dashIdx));
-      const numPart = parseInt(name.substring(dashIdx + 1), 10);
-      if (!isNaN(numPart)) {
-        this.numberValue.set(numPart);
-        // Preserve the original padding length
-        const numStr = name.substring(dashIdx + 1);
-        this.paddingLength.set(Math.max(numStr.length, 3));
+      const suffixStr = name.substring(dashIdx + 1);
+      if (suffixStr.length > 0) {
+        this.numberSuffix.set(suffixStr);
       }
     } else {
       this.prefix.set(name);
@@ -389,16 +385,13 @@ export class AssemblyFormComponent implements OnInit {
   }
 
   // ============================================
-  // NUMBER HANDLER (modus-wc-number-input)
+  // NUMBER HANDLER (modus-wc-text-input)
   // ============================================
 
   onNumberChange(event: any): void {
     const raw = event?.target?.value ?? event?.detail?.target?.value ?? '';
-    const parsed = parseInt(raw, 10);
-    if (!isNaN(parsed) && parsed >= 1) {
-      this.numberValue.set(parsed);
-      this.userSetNumber = true;
-    }
+    this.numberSuffix.set(raw);
+    this.userSetNumber = true;
   }
 
   // ============================================
@@ -426,8 +419,11 @@ export class AssemblyFormComponent implements OnInit {
       this.formSubmitted.emit(data);
 
       if (!this.isEditMode()) {
-        // Auto-bump number for next assembly (Create & Continue)
-        this.numberValue.update((v) => v + 1);
+        // Auto-bump number for next assembly (Create & Continue), preserving padding
+        const currentSuffix = this.numberSuffix();
+        const currentNum = this.numberValue();
+        const padLen = currentSuffix.length;
+        this.numberSuffix.set(String(currentNum + 1).padStart(padLen, '0'));
         this.userSetNumber = true; // keep the bumped number
       }
     }
@@ -437,7 +433,8 @@ export class AssemblyFormComponent implements OnInit {
     this.selectedDomain.set(DomainType.Pipe);
     this.selectedWorkPackageId.set('');
     this.selectedColor.set(null);
-    // Keep prefix, reset number to auto
+    // Keep prefix, reset number suffix to auto
+    this.numberSuffix.set('001');
     this.userSetNumber = false;
     this.userSetWorkPackage = false;
   }
@@ -448,13 +445,14 @@ export class AssemblyFormComponent implements OnInit {
 
   /**
    * Scan existing assemblies for names matching the prefix pattern
-   * and return the next available number.
+   * and return the next available number plus the padding length to preserve.
    *
-   * E.g. if assemblies have "CW-001", "CW-002", "CW-005", returns 6.
+   * E.g. if assemblies have "CW-001", "CW-002", "CW-005", returns { next: 6, padding: 3 }.
    */
-  private getNextNumberForPrefix(prefix: string, assemblies: IFabItem[]): number {
+  private getNextNumberForPrefix(prefix: string, assemblies: IFabItem[]): { next: number; padding: number } {
     const lowerPrefix = prefix.toLowerCase();
     let maxNumber = 0;
+    let detectedPadding = 3; // default padding
 
     for (const assembly of assemblies) {
       if (!assembly.name) continue;
@@ -466,10 +464,11 @@ export class AssemblyFormComponent implements OnInit {
         const num = parseInt(suffix, 10);
         if (!isNaN(num) && num > maxNumber) {
           maxNumber = num;
+          detectedPadding = Math.max(suffix.length, 3);
         }
       }
     }
 
-    return maxNumber + 1;
+    return { next: maxNumber + 1, padding: detectedPadding };
   }
 }
