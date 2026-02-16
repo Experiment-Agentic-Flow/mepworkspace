@@ -1,4 +1,4 @@
-<ng-container *ngIf="showNewVersionToast()">
+@if (showNewVersionToast()) {
   <mep-feature-snackbar
     id="newVersionSnackbar"
     *transloco="let t; read: 'sharedDrawingCompareFeature.drawingNewVersion'"
@@ -8,7 +8,7 @@
   >
     {{ t('toastContent') }}
   </mep-feature-snackbar>
-</ng-container>
+}
 
 <mep-scale-change-notification-pop-up
   [visible]="showScaleChangeNotificationPopUp"

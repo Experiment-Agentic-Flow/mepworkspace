@@ -5,4 +5,9 @@ describe('Toast Message Actions', () => {
     const action = new ToastMessageActions.ShowToastMessage(undefined);
     expect(action.type).toEqual('[Toast Message] Show Message');
   });
+
+   it('should return reset toast message config action', () => {
+    const action = new ToastMessageActions.ResetToastMessageConfig();
+    expect(action.type).toEqual('[Toast Message] Reset Config');
+  });
 });

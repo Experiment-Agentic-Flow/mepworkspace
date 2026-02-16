@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -23,7 +22,6 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
   styleUrls: ['./reports.component.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     PowerBIEmbedModule,
     HcuiSharedReportsDataAccessModule,
     SharedUserInterfaceMepSpinnerModule,

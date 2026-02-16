@@ -25,67 +25,86 @@
               </sysque-properties-list>
             </div>
             <div class="service-type-container">
-              <div *ngIf="isLengthVisible">
-                <sysque-number-box-options-line
-                  [numberBoxItems]="lengthItems"
-                  [showSpinButtons]="lengthSpinButtons"
-                  (valueChanged)="onLengthValueChanged($event)"
-                >
-                </sysque-number-box-options-line>
-              </div>
-              <div *ngIf="isServiceTypeVisible">
-                <sysque-dropdown-service-type
-                  [data]="serviceTypeData"
-                  [serviceTypeName]="serviceTypeName"
-                  [placeholder]="serviceTypePlaceholder"
-                  (valueChanged)="onServiceTypeValueChanges($event)"
-                  (openContextMenu)="contextMenu.contextMenuVisibility($event)">
-                </sysque-dropdown-service-type>
-                <sysque-context-menu
-                  #contextMenu
-                  target="#modus-button"
-                  (contextMenuItemSelected)="handleContextMenuItem($event)"
-                  [menuItems]="menuItems"
-                ></sysque-context-menu>
-                <sysque-line-graphics *ngIf="isLineGraphicsDialogOpen" [config]="lineGraphicsDialogConfig"></sysque-line-graphics>
-                <sysque-create-service-type *ngIf="isCreateServiceTypeDialogOpen" [config]="createServiceTypeDialogConfig"></sysque-create-service-type>
-                <sysque-delete-service-type *ngIf="isDeleteServiceTypeDialogOpen" [config]="deleteServiceTypeDialogConfig"></sysque-delete-service-type>
-              </div>
+              @if (isLengthVisible) {
+                <div>
+                  <sysque-number-box-options-line
+                    [numberBoxItems]="lengthItems"
+                    [showSpinButtons]="lengthSpinButtons"
+                    (valueChanged)="onLengthValueChanged($event)"
+                  >
+                  </sysque-number-box-options-line>
+                </div>
+              }
+              @if (isServiceTypeVisible) {
+                <div>
+                  <sysque-dropdown-service-type
+                    [data]="serviceTypeData"
+                    [serviceTypeName]="serviceTypeName"
+                    [placeholder]="serviceTypePlaceholder"
+                    (valueChanged)="onServiceTypeValueChanges($event)"
+                    (openContextMenu)="contextMenu.contextMenuVisibility($event)"
+                  >
+                  </sysque-dropdown-service-type>
+                  <sysque-context-menu
+                    #contextMenu
+                    target="#modus-button"
+                    (contextMenuItemSelected)="handleContextMenuItem($event)"
+                    [menuItems]="menuItems"
+                  ></sysque-context-menu>
+                  @if (isLineGraphicsDialogOpen) {
+                    <sysque-line-graphics [config]="lineGraphicsDialogConfig"></sysque-line-graphics>
+                  }
+                  @if (isCreateServiceTypeDialogOpen) {
+                    <sysque-create-service-type [config]="createServiceTypeDialogConfig"></sysque-create-service-type>
+                  }
+                  @if (isDeleteServiceTypeDialogOpen) {
+                    <sysque-delete-service-type [config]="deleteServiceTypeDialogConfig"></sysque-delete-service-type>
+                  }
+                </div>
+              }
             </div>
             <div class="angle-container">
-              <div *ngIf="isAngleVisible">
-                <sysque-number-box-options-line
-                  [numberBoxItems]="angleItems"
-                  [showSpinButtons]="angleSpinButtons"
-                  (valueChanged)="onAngleValueChanged($event)"
-                >
-                </sysque-number-box-options-line>
-              </div>
+              @if (isAngleVisible) {
+                <div>
+                  <sysque-number-box-options-line
+                    [numberBoxItems]="angleItems"
+                    [showSpinButtons]="angleSpinButtons"
+                    (valueChanged)="onAngleValueChanged($event)"
+                  >
+                  </sysque-number-box-options-line>
+                </div>
+              }
             </div>
             <div class="connectors-container">
-              <div *ngIf="areConnectorsVisible">
-                <sysque-dropdown-connectors
-                  [title]="connectorsTitle"
-                  [connectors]="connectorsItems"
-                  (valueChanged)="onConnectorValueChanged($event)"
-                >
-                </sysque-dropdown-connectors>
-              </div>
-              <div *ngIf="isHangerVisible" class="hanger-container">
-                <sysque-switch-button [buttonInfo]="hangerButtonInfo" (switchClicked)="onHangerSwitchClicked($event)">
-                </sysque-switch-button>
-              </div>
+              @if (areConnectorsVisible) {
+                <div>
+                  <sysque-dropdown-connectors
+                    [title]="connectorsTitle"
+                    [connectors]="connectorsItems"
+                    (valueChanged)="onConnectorValueChanged($event)"
+                  >
+                  </sysque-dropdown-connectors>
+                </div>
+              }
+              @if (isHangerVisible) {
+                <div class="hanger-container">
+                  <sysque-switch-button [buttonInfo]="hangerButtonInfo" (switchClicked)="onHangerSwitchClicked($event)">
+                  </sysque-switch-button>
+                </div>
+              }
             </div>
             <div class="support-discipline-container">
-              <div *ngIf="isSupportDisciplineVisible">
-                <sysque-text-area-description
-                  [label]="supportDisciplineLabel"
-                  [description]="supportDiscipline"
-                  [height]="34"
-                  (valueChanged)="onSupportDisciplineValueChanged($event)"
-                >
-                </sysque-text-area-description>
-              </div>
+              @if (isSupportDisciplineVisible) {
+                <div>
+                  <sysque-text-area-description
+                    [label]="supportDisciplineLabel"
+                    [description]="supportDiscipline"
+                    [height]="34"
+                    (valueChanged)="onSupportDisciplineValueChanged($event)"
+                  >
+                  </sysque-text-area-description>
+                </div>
+              }
             </div>
             <div class="instance-description-container">
               <sysque-text-area-description
@@ -104,13 +123,15 @@
               </sysque-text-area-description>
             </div>
             <div class="panel-circuit-project-data-container">
-              <div class="panel-circuit-container" *ngIf="isPanelCircuitVisible">
-                <sysque-switch-button
-                  [buttonInfo]="panelCircuitButtonInfo"
-                  (switchClicked)="onPanelCircuitClicked($event)"
-                >
-                </sysque-switch-button>
-              </div>
+              @if (isPanelCircuitVisible) {
+                <div class="panel-circuit-container">
+                  <sysque-switch-button
+                    [buttonInfo]="panelCircuitButtonInfo"
+                    (switchClicked)="onPanelCircuitClicked($event)"
+                  >
+                  </sysque-switch-button>
+                </div>
+              }
               <div class="project-data-container">
                 <sysque-switch-button
                   [buttonInfo]="projectDataButtonInfo"
@@ -142,7 +163,9 @@
   </div>
   <div class="action-container">
     <div class="sysque-alert">
-      <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="hideAlert()"></alert>
+      @if (isAlertVisible) {
+        <alert [alert]="alert" (alertClosed)="hideAlert()"></alert>
+      }
     </div>
     <dx-button id="apply-button" class="done" (onClick)="doneClick()" text="Done"> </dx-button>
   </div>

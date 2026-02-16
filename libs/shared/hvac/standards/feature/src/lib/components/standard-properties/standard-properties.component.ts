@@ -9,36 +9,35 @@ import { DxTemplateModule } from 'devextreme-angular/core';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { DxToolbarModule } from 'devextreme-angular';
 import { AngularSplitModule } from 'angular-split';
-import { NgIf, NgClass, AsyncPipe } from '@angular/common';
+import { NgClass, AsyncPipe } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'hvac-standards-standard-properties',
-    templateUrl: './standard-properties.component.html',
-    styleUrls: ['./standard-properties.component.scss'],
-    standalone: true,
-    imports: [
-        TranslocoModule,
-        SharedUserInterfaceMepSpinnerModule,
-        NgIf,
-        AngularSplitModule,
-        DxToolbarModule,
-        DxiItemModule,
-        DxTemplateModule,
-        AngularSvgIconModule,
-        GeneralPropertiesComponent,
-        NgClass,
-        AsyncPipe,
-    ],
-    providers: [
-      {
-        provide: TRANSLOCO_SCOPE,
-        useFactory: featureScopeFactory,
-        multi: true,
-      }
-    ]
+  templateUrl: './standard-properties.component.html',
+  styleUrls: ['./standard-properties.component.scss'],
+  standalone: true,
+  imports: [
+    TranslocoModule,
+    SharedUserInterfaceMepSpinnerModule,
+    AngularSplitModule,
+    DxToolbarModule,
+    DxiItemModule,
+    DxTemplateModule,
+    AngularSvgIconModule,
+    GeneralPropertiesComponent,
+    NgClass,
+    AsyncPipe,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class StandardPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -47,18 +46,15 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
   standard: UiStandard;
   selectedStandardId: string;
 
-  constructor(
-    readonly hvacStandardsFacade: HvacStandardsFacade,
-  ) { }
+  constructor(readonly hvacStandardsFacade: HvacStandardsFacade) {}
 
   ngOnInit(): void {
-
     combineLatest([this.hvacStandardsFacade.selectedStandardId$, this.hvacStandardsFacade.standards$])
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedShopId$))
       .subscribe(([[selectedStandardId, standards], shopId]) => {
         if (selectedStandardId && shopId && standards) {
           this.selectedStandardId = selectedStandardId;
-          this.standard = standards.find(standard => standard.id === this.selectedStandardId);;
+          this.standard = standards.find((standard) => standard.id === this.selectedStandardId);
         }
       });
   }

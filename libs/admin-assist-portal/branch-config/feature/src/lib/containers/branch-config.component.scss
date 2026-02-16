@@ -1,21 +1,25 @@
+label, span {
+  font-family: "Open Sans", sans-serif;
+}
+
 .page-container {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
 
-.page-content {
+.cards-container {
   display: flex;
-  gap: 20px;
+  gap: 16px;
   flex-direction: row;
   align-items: flex-start;
 }
 
-.page-content > modus-wc-card:first-child {
+.cards-container > modus-wc-card:first-child {
   flex: 75;
 }
 
-.page-content > modus-wc-card:last-child {
+.cards-container > modus-wc-card:last-child {
   flex: 25;
 }
 

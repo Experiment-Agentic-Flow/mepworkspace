@@ -13,3 +13,4 @@ export * from './lib/models/card.model';
 
 // Services
 export * from './lib/services/tag-standards.service';
+export * from './lib/services/fabui-3d-viewer.service';

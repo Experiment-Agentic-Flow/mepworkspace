@@ -73,24 +73,27 @@
     </div>
   </div>
 
-  <div *ngIf="isReleaseVersionValid()" class="request-container">
-    <dx-button
-      class="request-button-enable"
-      [disabled]="!isLicenseValid"
-      text="Request New Content"
-      (click)="onRequestNewContent()"
-    >
-    </dx-button>
+  @if (isReleaseVersionValid()) {
+    <div class="request-container">
+      <dx-button
+        class="request-button-enable"
+        [disabled]="!isLicenseValid"
+        text="Request New Content"
+        (click)="onRequestNewContent()"
+      >
+      </dx-button>
 
-    <dx-tooltip
-      *ngIf="!isLicenseValid"
-      target="#request-new-content"
-      position="top"
-      showEvent="mouseenter"
-      hideEvent="mouseleave"
-      [hideOnOutsideClick]="true"
-    >
-      <div>{{ reporIssueTooltip }}</div>
-    </dx-tooltip>
-  </div>
+      @if (!isLicenseValid) {
+        <dx-tooltip
+          target="#request-new-content"
+          position="top"
+          showEvent="mouseenter"
+          hideEvent="mouseleave"
+          [hideOnOutsideClick]="true"
+        >
+          <div>{{ reporIssueTooltip }}</div>
+        </dx-tooltip>
+      }
+    </div>
+  }
 </div>

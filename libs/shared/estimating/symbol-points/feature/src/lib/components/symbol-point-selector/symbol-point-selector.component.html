@@ -11,18 +11,19 @@
   >
     <ng-template ng-label-tmp let-data="item">
       <div class="point-style-container">
-        <mep-point-style-viewer
-          *ngIf="data"
-          [circleStyle]="data.circleStyle"
-          [symbolPointId]="data.symbolPointId"
-          [fill]="'#000'"
-          [strokeColor]="'#000'"
-          [strokeWidth]="3"
-          [radius]="7"
-          [height]="19"
-          [width]="19"
-        >
-        </mep-point-style-viewer>
+        @if (data) {
+          <mep-point-style-viewer
+            [circleStyle]="data.circleStyle"
+            [symbolPointId]="data.symbolPointId"
+            [fill]="'#000'"
+            [strokeColor]="'#000'"
+            [strokeWidth]="3"
+            [radius]="7"
+            [height]="19"
+            [width]="19"
+          >
+          </mep-point-style-viewer>
+        }
         <div class="point-style-field-label">{{ data && data.label }}</div>
       </div>
     </ng-template>

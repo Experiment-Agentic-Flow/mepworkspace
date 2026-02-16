@@ -3,7 +3,7 @@ import { Store } from "@ngrx/store";
 import { EMPTY } from "rxjs";
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { ToastMessageFacade } from "./toast-message.facade";
-import { ShowToastMessage } from "./toast-message.actions";
+import { ResetToastMessageConfig, ShowToastMessage } from "./toast-message.actions";
 import { toastMessageQuery } from "./toast-message.selector";
 
 describe('ToastMessageFacade', () => {
@@ -28,6 +28,17 @@ describe('ToastMessageFacade', () => {
     getTestScheduler().flush();
 
     expect(dispatchSpy).toHaveBeenCalledWith(new ShowToastMessage(undefined));
+  });
+
+  it(`should dispatch 'ResetToastMessageConfig' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(ToastMessageFacade);
+    component.resetToastMessageConfig();
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new ResetToastMessageConfig());
   });
 
   it('should provide the toastMessage object from the store session', () => {
