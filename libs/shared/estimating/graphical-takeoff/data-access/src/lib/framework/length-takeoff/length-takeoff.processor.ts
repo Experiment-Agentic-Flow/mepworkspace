@@ -29,17 +29,9 @@ export class LengthTakeoffProcessor {
 
   private readonly pendingAnnotationGroups = signal<AnnotationGroup[]>([]);
 
-  /**
-   * Creates a length takeoff from a list of points.
-   *
-   * Two different modes are supported:
-   *
-   * - `pending` will store the length as pending and save it on canvas, without making the call to the server.
-   * - `commit` will discard the stored pending lengths and will save the current one, making the call to the server.
-   */
-  createGroup(pointsArr: Point[][], mode: 'pending' | 'commit') {
+  createGroup(pointsArr: Point[][]) {
     const circlesAndLines = this.createFromPoints(pointsArr);
-    this.save(circlesAndLines, mode);
+    this.save(circlesAndLines);
   }
 
   saveAnyPendingGroups() {
@@ -120,20 +112,14 @@ export class LengthTakeoffProcessor {
     this.connection.connect(circle, connections);
   }
 
-  private save(circlesAndLines: FabricAnnotation[], mode: 'pending' | 'commit') {
+  private save(circlesAndLines: FabricAnnotation[]) {
     const annotationGroupsFromFabric = this.fabricAnnotationConverter.toAnnotationGroups(circlesAndLines);
 
-    if (mode === 'pending') {
-      this.annotationsApi.setPendingAnnotationGroups(annotationGroupsFromFabric);
-      this.pendingAnnotationGroups().push(annotationGroupsFromFabric[0]);
-    }
-    if (mode === 'commit') {
-      const pendingAnnotationGroupsIds = this.pendingAnnotationGroups().map((group) => group.id);
-      this.annotationsApi.discardPendingAnnotationGroups(pendingAnnotationGroupsIds);
-      this.pendingAnnotationGroups().splice(0, this.pendingAnnotationGroups().length);
+    const pendingAnnotationGroupsIds = this.pendingAnnotationGroups().map((group) => group.id);
+    this.annotationsApi.discardPendingAnnotationGroups(pendingAnnotationGroupsIds);
+    this.pendingAnnotationGroups().splice(0, this.pendingAnnotationGroups().length);
 
-      this.annotationsApi.setPendingAnnotationGroups(annotationGroupsFromFabric);
-      this.annotationsApi.commitPendingAnnotationGroupById(annotationGroupsFromFabric[0].id);
-    }
+    this.annotationsApi.setPendingAnnotationGroups(annotationGroupsFromFabric);
+    this.pendingAnnotationGroups().push(annotationGroupsFromFabric[0]);
   }
 }
