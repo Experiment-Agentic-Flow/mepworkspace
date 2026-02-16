@@ -6,10 +6,9 @@
       <span>{{ t('itemTypes.selectAllCheckbox') }}</span>
     </label>
 
-    <!-- Grouped MEP Item Types (with feature flag) -->
-    @if (hasMEPItemTypesFlag) {
-      <div class="item-types-grouped-list">
-        @for (group of itemTypeGroups; track group.category) {
+    <div class="item-types-grouped-list">
+      @for (group of allItemTypeGroups; track group.id) {
+        @if (group.items?.length > 0) {
           <div class="item-type-group">
             <!-- Group Header -->
             <div class="item-type-group-header">
@@ -17,14 +16,14 @@
                 <input
                   type="checkbox"
                   class="group-checkbox"
-                  [checked]="group.selected"
-                  (change)="handleGroupCheckboxToggle(group, $event)"
+                  [checked]="isItemTypeGroupSelected(group)"
+                  (change)="toggleItemTypeGroupSelection(group, $event)"
                 />
                 <span class="group-label">{{ t('categories.' + group.category) }}</span>
               </div>
               <span class="expand-icon" [class.expanded]="group.expanded" (click)="toggleGroupExpansion(group)"></span>
             </div>
-            
+
             <!-- Group Items (collapsible) -->
             @if (group.expanded) {
               <div class="group-items">
@@ -42,23 +41,18 @@
               </div>
             }
           </div>
-        }
-      </div>
-    } @else {
-      <!-- Flat List (legacy, without feature flag) -->
-      <div class="item-types-list">
-        @for (itemType of itemTypes; track itemType.id) {
+        } @else {
           <label class="item-type-option">
             <input
               type="checkbox"
               class="item-type-checkbox"
-              [checked]="isItemTypeSelected(itemType)"
-              (change)="toggleItemTypeSelection(itemType, $event)"
+              [checked]="isItemTypeSelected(group)"
+              (change)="toggleItemTypeSelection(group, $event)"
             />
-            <span>{{ t('itemTypes.' + itemType.id) }}</span>
+            <span>{{ t('itemTypes.' + group.id) }}</span>
           </label>
         }
-      </div>
-    }
+      }
+    </div>
   </div>
 </div>

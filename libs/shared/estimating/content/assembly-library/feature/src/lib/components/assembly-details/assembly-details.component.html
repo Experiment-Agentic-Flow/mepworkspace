@@ -44,17 +44,15 @@
             </div>
           }
         </div>
-        <div
-          class="theme-input-error-message"
-          data-test-error="takeoffTypeInvalid"
-          *ngIf="
-            assemblyDetailsForm.errors?.['takeoffTypeInvalid'].value &&
-            (assemblyDetailsForm.touched || assemblyDetailsForm.dirty)
-          "
-        >
-          <i class="ticons ticons-info_outline small-icon"></i>
-          {{ t(assemblyDetailsForm.errors?.['takeoffTypeInvalid'].message) }}
-        </div>
+        @if (
+          assemblyDetailsForm.errors?.['takeoffTypeInvalid'].value &&
+          (assemblyDetailsForm.touched || assemblyDetailsForm.dirty)
+        ) {
+          <div class="theme-input-error-message" data-test-error="takeoffTypeInvalid">
+            <i class="ticons ticons-info_outline small-icon"></i>
+            {{ t(assemblyDetailsForm.errors?.['takeoffTypeInvalid'].message) }}
+          </div>
+        }
       }
     </form>
   </div>

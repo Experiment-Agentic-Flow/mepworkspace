@@ -1,30 +1,34 @@
 <header *transloco="let t; read: 'settingsMenu'">
   <div id="topNavigation">
     <div class="left-side-navigation">
-      <div class="navigation-hamburger-wrapper" *ngIf="!currentTopBarElements.isToggleAndTitleHidden">
-        <button
-          type="button"
-          id="topNavigationHamburger"
-          data-product-id="topNavigationHamburger"
-          class="t-input-icon ticons ticons-menu"
-          (click)="toggleSidebar()"
-        ></button>
-        <dx-tooltip target="#topNavigationHamburger" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-          <div *dxTemplate="let data of 'content'">
-            <p>{{ t('tooltip.mainMenu') }}</p>
-          </div>
-        </dx-tooltip>
-      </div>
-      <img
-        *ngIf="!currentTopBarElements.isApplicationIconInteractive"
-        id="logoImg"
-        class="appIcon"
-        [src]="headerIcon"
-      />
+      @if (!currentTopBarElements.isToggleAndTitleHidden) {
+        <div class="navigation-hamburger-wrapper">
+          <button
+            type="button"
+            id="topNavigationHamburger"
+            data-product-id="topNavigationHamburger"
+            class="t-input-icon ticons ticons-menu"
+            (click)="toggleSidebar()"
+          ></button>
+          <dx-tooltip
+            target="#topNavigationHamburger"
+            position="bottom"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
+            <div *dxTemplate="let data of 'content'">
+              <p>{{ t('tooltip.mainMenu') }}</p>
+            </div>
+          </dx-tooltip>
+        </div>
+      }
+      @if (!currentTopBarElements.isApplicationIconInteractive) {
+        <img id="logoImg" class="appIcon" [src]="headerIcon" />
+      }
       <div class="app-logo">
-        <a id="goToHomeLink" *ngIf="currentTopBarElements.isApplicationIconInteractive" (click)="goToHome($event)"
-          ><img id="logo" class="appIcon" [src]="headerIcon"
-        /></a>
+        @if (currentTopBarElements.isApplicationIconInteractive) {
+          <a id="goToHomeLink" (click)="goToHome($event)"><img id="logo" class="appIcon" [src]="headerIcon" /></a>
+        }
       </div>
 
       <dx-tooltip target="#logo" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">

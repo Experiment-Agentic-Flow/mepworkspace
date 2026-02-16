@@ -137,24 +137,21 @@
             #productContainer
           >
             @if (!areProductsLoading) {
-              <div
-                class="search-results-grid"
-                [style.--max-columns-count]="Math.min(5, items.length)"
-              >
-                <ng-container *ngFor="let item of items; trackBy: trackProducts; let i = index">
-                <mep-product-tile
-                  [item]="item"
-                  [hasBasicAccess]="hasBasicAccess"
-                  [hasExtendedAccess]="hasExtendedAccess"
-                  [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
-                  [isMaxSelectionReached]="isMaxSelectionReached"
-                  (productClicked)="fetchAndShowProductDetails($event)"
-                  (selectProducts)="productSelected($event, i)"
-                  (removeSelectedProduct)="productSelectRemoved($event, i)"
-                  #productComponent
-                >
-                </mep-product-tile>
-              </ng-container>
+              <div class="search-results-grid" [style.--max-columns-count]="Math.min(5, items.length)">
+                @for (item of items; track trackProducts(i, item); let i = $index) {
+                  <mep-product-tile
+                    [item]="item"
+                    [hasBasicAccess]="hasBasicAccess"
+                    [hasExtendedAccess]="hasExtendedAccess"
+                    [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
+                    [isMaxSelectionReached]="isMaxSelectionReached"
+                    (productClicked)="fetchAndShowProductDetails($event)"
+                    (selectProducts)="productSelected($event, i)"
+                    (removeSelectedProduct)="productSelectRemoved($event, i)"
+                    #productComponent
+                  >
+                  </mep-product-tile>
+                }
               </div>
             }
           </div>
@@ -170,24 +167,22 @@
           >
             @if (!areProductsLoading) {
               <div class="search-results-list">
-              <div
-                *ngFor="let item of items; let last = last; trackBy: trackProducts; let i = index"
-                class="list-item-wrapper"
-                [ngClass]="{ 'last-item': last }"
-              >
-                <mep-product-list-item
-                  [item]="item"
-                  [hasBasicAccess]="hasBasicAccess"
-                  [hasExtendedAccess]="hasExtendedAccess"
-                  [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
-                  [isMaxSelectionReached]="isMaxSelectionReached"
-                  [toggleTreeView]="toggleTreeView"
-                  (productClicked)="fetchAndShowProductDetails($event)"
-                  (selectProducts)="productSelected($event, i)"
-                  (removeSelectedProduct)="productSelectRemoved($event, i)"
-                  #productComponent
-                ></mep-product-list-item>
-              </div>
+                @for (item of items; track trackProducts(i, item); let last = $last; let i = $index) {
+                  <div class="list-item-wrapper" [ngClass]="{ 'last-item': last }">
+                    <mep-product-list-item
+                      [item]="item"
+                      [hasBasicAccess]="hasBasicAccess"
+                      [hasExtendedAccess]="hasExtendedAccess"
+                      [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
+                      [isMaxSelectionReached]="isMaxSelectionReached"
+                      [toggleTreeView]="toggleTreeView"
+                      (productClicked)="fetchAndShowProductDetails($event)"
+                      (selectProducts)="productSelected($event, i)"
+                      (removeSelectedProduct)="productSelectRemoved($event, i)"
+                      #productComponent
+                    ></mep-product-list-item>
+                  </div>
+                }
               </div>
             }
           </div>
@@ -215,17 +210,33 @@
     </div>
   </div>
 </div>
-<mep-product-popup *ngIf="isProductPopupVisible$ | async" [isBasicTreeStructure]="isBasicTreeStructure">
-</mep-product-popup>
-<mep-downloads-popup *ngIf="isDownloadsPopupVisible$ | async"></mep-downloads-popup>
-<mep-sign-in-popup *ngIf="isSignInPopupVisible$ | async"></mep-sign-in-popup>
-<mep-route-folder-popup
-  *ngIf="routePopupData.visible"
-  [screenType]="routePopupData.screenType"
-></mep-route-folder-popup>
-<mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>
-<mep-file-replacement-popup *ngIf="isFileReplacePopupVisible$ | async"></mep-file-replacement-popup>
-<mep-confirm-download-popup *ngIf="isConfirmDownloadPopupVisible$ | async"></mep-confirm-download-popup>
-<mep-report-fitting-issues-popup *ngIf="isReportFittingIssuesPopupVisible$ | async"></mep-report-fitting-issues-popup>
-<mep-request-status-popup *ngIf="isRequestStatusPopupVisible$ | async"></mep-request-status-popup>
-<mep-download-inprogress-popup *ngIf="isDownloadInProgressPopupVisible$ | async"></mep-download-inprogress-popup>
+@if (isProductPopupVisible$ | async) {
+  <mep-product-popup [isBasicTreeStructure]="isBasicTreeStructure"> </mep-product-popup>
+}
+@if (isDownloadsPopupVisible$ | async) {
+  <mep-downloads-popup></mep-downloads-popup>
+}
+@if (isSignInPopupVisible$ | async) {
+  <mep-sign-in-popup></mep-sign-in-popup>
+}
+@if (routePopupData.visible) {
+  <mep-route-folder-popup [screenType]="routePopupData.screenType"></mep-route-folder-popup>
+}
+@if (isGuestPopupVisible$ | async) {
+  <mep-guest-popup></mep-guest-popup>
+}
+@if (isFileReplacePopupVisible$ | async) {
+  <mep-file-replacement-popup></mep-file-replacement-popup>
+}
+@if (isConfirmDownloadPopupVisible$ | async) {
+  <mep-confirm-download-popup></mep-confirm-download-popup>
+}
+@if (isReportFittingIssuesPopupVisible$ | async) {
+  <mep-report-fitting-issues-popup></mep-report-fitting-issues-popup>
+}
+@if (isRequestStatusPopupVisible$ | async) {
+  <mep-request-status-popup></mep-request-status-popup>
+}
+@if (isDownloadInProgressPopupVisible$ | async) {
+  <mep-download-inprogress-popup></mep-download-inprogress-popup>
+}

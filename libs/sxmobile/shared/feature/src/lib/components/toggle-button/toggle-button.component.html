@@ -1,14 +1,22 @@
-<dx-button
-  *ngFor="let config of toggleConfigs; let i = index"
-  [id]="config.btnId"
-  [stylingMode]="config.stylingMode"
-  [class]="config.class"
-  [type]="config.type"
-  [height]="config.height"
-  [width]="config.width"
-  [ngClass]="{'toggle-btn-active': config.active, 'intermediate-btn': toggleConfigs.length > 2 && i !== 0 && i !== toggleConfigs.length - 1}"
-  (click)="handleToggleClick(config.active, i)"
->
-  <img [src]="config.imgWhite" *ngIf="config.active" alt="White Card View Icon" />
-  <img [src]="config.imgBlack" *ngIf="!config.active" alt="Black Card View Icon"/>
-</dx-button>
+@for (config of toggleConfigs; track config; let i = $index) {
+  <dx-button
+    [id]="config.btnId"
+    [stylingMode]="config.stylingMode"
+    [class]="config.class"
+    [type]="config.type"
+    [height]="config.height"
+    [width]="config.width"
+    [ngClass]="{
+      'toggle-btn-active': config.active,
+      'intermediate-btn': toggleConfigs.length > 2 && i !== 0 && i !== toggleConfigs.length - 1,
+    }"
+    (click)="handleToggleClick(config.active, i)"
+  >
+    @if (config.active) {
+      <img [src]="config.imgWhite" alt="White Card View Icon" />
+    }
+    @if (!config.active) {
+      <img [src]="config.imgBlack" alt="Black Card View Icon" />
+    }
+  </dx-button>
+}
