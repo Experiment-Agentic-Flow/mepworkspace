@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { BidBreakdownsComponent, featureScopeName as bidBreakdownScope } from '@hcworkspace/hcui/bid-breakdown/feature';
+import { BidBreakdownsComponent, featureScopeName as bidBreakdownScope } from '@hcworkspace/hcui/bid-breakdowns/feature';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesBreadcrumbResolver,
