@@ -18,7 +18,7 @@ export const PROFILE_API_URL = new InjectionToken<string>('PROFILE_API_URL', {
     const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT);
 
     const baseUri = uriFactory(env, region);
-    const path = env === 'prod' ? '/access-management/1.0' : '/tcloud-profiles-stage/1.0';
+    const path = region === 'EU' ? '/platform/iam-eu/1.0' : '/platform/iam/1.0';
     return `${baseUri}${path}`;
   },
 });
@@ -27,7 +27,7 @@ export const PROFILE_API_URL = new InjectionToken<string>('PROFILE_API_URL', {
  * Injection token for the Trimble My Profile web URL.
  * Used to open the user's profile management page in a new window.
  *
- * @returns
+ * Resolves to:
  * - dev/stg: `https://stage.myprofile.trimblecloud.com`
  * - prod: `https://myprofile.trimble.com`
  */
