@@ -1,15 +1,16 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { InGroundProperties, InGroundPropertiesOptions, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule, NgModel } from '@angular/forms';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { EVENT_ED_SET_SHOULD_OVERRIDE_CS } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
-import { FormsModule, NgModel } from '@angular/forms';
-import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
-import { MatSelectChange, MatSelectModule } from '@angular/material/select';
-import { TranslocoDirective } from '@jsverse/transloco';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CableDepthOfLayUi } from '../cable-depth-of-lay/cable-depth-of-lay.ui';
 
 @Component({
     selector: 'mep-cable-soil-thermal-resistivity-ui',
@@ -28,16 +29,18 @@ export class CableSoilThermalResistivityUi implements OnInit {
 
   private isSoilThermalResistivityValid: boolean;
   private isOverrideCsValid: boolean;
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
 
-  constructor(private cableFacade: CableFacade) {
-    this.inGroudProperties$ = cableFacade.inGroudProperties$;
-    this.inGroudPropertiesOptions$ = cableFacade.fetchedInGroundPropertiesOptions$;
-    this.calculatedCs$ = cableFacade.fetchedCalculatedCs$;
+  constructor() {
+    this.inGroudProperties$ = this.cableFacade.inGroudProperties$;
+    this.inGroudPropertiesOptions$ = this.cableFacade.fetchedInGroundPropertiesOptions$;
+    this.calculatedCs$ = this.cableFacade.fetchedCalculatedCs$;
     this.isSoilThermalResistivityValid = true;
     this.isOverrideCsValid = true;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
 
-    cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCs = igp?.overrideCs ?? null);
+    this.cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCs = igp?.overrideCs ?? null);
   }
 
   static validationGroup = 'SoilThermalResistivity';
@@ -139,6 +142,10 @@ export class CableSoilThermalResistivityUi implements OnInit {
         CableSoilThermalResistivityUi.validationGroup, 
         this.csInputName);
     }
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_SET_SHOULD_OVERRIDE_CS, { 
+      ProjectId: this.cableFacade.projectIdSignal(), 
+      CableId: this.cableFacade.cableIdSignal(),
+      ShouldOverrideCs: shouldOverrideCs });
   }
 
   onUpdateStr(event: MatSelectChange) : void {
