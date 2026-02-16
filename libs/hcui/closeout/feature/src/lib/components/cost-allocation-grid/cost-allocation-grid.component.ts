@@ -33,6 +33,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private readonly translocoService = inject(TranslocoService);
   private observer: MutationObserver | null = null;
   private messageElement: Element | null = null;
+  private lastSelectedRowKeys: any[] = [];
 
   gridOptions: MEPGridOptions;
 
@@ -42,9 +43,11 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.showSelectedItemsCount = true;
     this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
     this.gridOptions.onSelectionChanged = (e: any) => {
+      this.lastSelectedRowKeys = [...(e.selectedRowKeys || [])];
       const selectedCount = e.selectedRowKeys?.length || 0;
       this.selectionChanged.emit(selectedCount);
     };
+    this.gridOptions.onCellClick = (e: any) => this.handleReadOnlyCellClick(e);
     this.itemCountChanged.emit(mockData.length);
   }
 
@@ -211,6 +214,95 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       }, 0);
     } else {
       this.mepGrid?.dxGrid?.instance?.clearFilter();
+    }
+  }
+
+  /**
+   * Handles cell clicks on read-only cells to select/deselect rows
+   * Implements behavior matching the Audit Trail grid:
+    * - Normal Click: if 0-1 row selected, replace selection; if 2+ rows selected, add clicked row
+    * - CTRL+Click: toggle clicked row (add/remove) while keeping other selections
+   * - SHIFT+Click: Select range from last selected to current
+   */
+  handleReadOnlyCellClick(e: any): void {
+    const gridInstance = e.component;
+    const rowIndex = e.rowIndex;
+
+    // Only handle data row clicks
+    if (rowIndex === undefined || e.rowType !== 'data') {
+      return;
+    }
+
+    // Don't handle checkbox column clicks and command columns (those use native selection)
+    if (e.column?.type === 'selection' || e.column?.command) {
+      return;
+    }
+
+    // Get the row key
+    const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
+    if (!clickedRowKey) {
+      return;
+    }
+
+    // Prevent DataGrid default click-selection from interfering with custom rules
+    e.event?.preventDefault?.();
+    e.event?.stopPropagation?.();
+    e.event?.stopImmediatePropagation?.();
+
+    const selectedRowKeys = this.lastSelectedRowKeys.length
+      ? this.lastSelectedRowKeys
+      : gridInstance.getSelectedRowKeys() || [];
+    const isRowSelected = selectedRowKeys.includes(clickedRowKey);
+
+    // Handle CTRL key - toggle individual selection while keeping others
+    if (e.event?.ctrlKey || e.event?.metaKey) {
+      if (isRowSelected) {
+        // Deselect this row and keep other selected rows
+        gridInstance.deselectRows([clickedRowKey]);
+      } else {
+        // Add this row to selection (keep others)
+        gridInstance.selectRows([clickedRowKey], true); // true = preserve existing selection
+      }
+      return;
+    }
+
+    // Handle SHIFT key - select range
+    if (e.event?.shiftKey && selectedRowKeys.length > 0) {
+      // Get the last selected row index
+      const lastSelectedKey = selectedRowKeys[selectedRowKeys.length - 1];
+      const lastSelectedIndex = gridInstance.getRowIndexByKey(lastSelectedKey);
+
+      if (lastSelectedIndex !== -1) {
+        // Select all rows between last selected and current
+        const startIndex = Math.min(lastSelectedIndex, rowIndex);
+        const endIndex = Math.max(lastSelectedIndex, rowIndex);
+        const keysToSelect = [];
+
+        for (let i = startIndex; i <= endIndex; i++) {
+          const key = gridInstance.getKeyByRowIndex(i);
+          if (key) {
+            keysToSelect.push(key);
+          }
+        }
+
+        gridInstance.selectRows(keysToSelect, false); // false = don't deselect others
+      }
+      return;
+    }
+
+    // Normal click (no CTRL, no SHIFT)
+    if (isRowSelected) {
+      // Clicking on a selected row - deselect it and keep other selected rows
+      gridInstance.deselectRows([clickedRowKey]);
+    } else {
+      // Clicking on a non-selected row
+      if (selectedRowKeys.length <= 1) {
+        // 0 or 1 row selected - replace selection (clear others)
+        gridInstance.selectRows([clickedRowKey], false); // false = clear existing selection
+      } else {
+        // Multiple rows (2+) selected - add to selection (keep others)
+        gridInstance.selectRows([clickedRowKey], true); // true = preserve existing selection
+      }
     }
   }
 
