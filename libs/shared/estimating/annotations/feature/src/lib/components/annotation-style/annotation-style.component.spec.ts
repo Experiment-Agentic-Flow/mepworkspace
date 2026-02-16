@@ -50,7 +50,7 @@ describe('AnnotationStyleComponent', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationStylesApi, useValue: annotationStylesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -84,11 +84,10 @@ describe('AnnotationStyleComponent', () => {
           pointSize: 11,
           pointStyle: CircleStyle.symbolPoint,
           strokeWidth: 22,
-          transparency: 0.4,
+          transparency: 40,
           annotationDescription: 'Annotation Description',
           industries: [Industry.Electrical, Industry.Mechanical],
           jobId: 'test-job-id',
-          opacity: 0.6,
           pointText: 'point-text',
           sourceId: 'source-id',
           symbolPointId: 'symbol-point-id',
@@ -202,7 +201,7 @@ describe('AnnotationStyleComponent', () => {
         baseVertexStroke: jobStyles()[0].pointColor,
         baseStrokeDashArray: LinePatternProvider.getStrokeDashArrayFromLinePatternType(jobStyles()[0].linePattern),
         strokeWidth: jobStyles()[0].strokeWidth,
-        opacity: jobStyles()[0].opacity,
+        opacity: 0.6,
         customDescription: jobStyles()[0].annotationDescription,
       } as AnnotationPropertiesToUpdate);
     });
@@ -222,11 +221,10 @@ describe('AnnotationStyleComponent', () => {
           pointSize: 11,
           pointStyle: CircleStyle.symbolPoint,
           strokeWidth: 22,
-          transparency: 0.4,
+          transparency: 40,
           annotationDescription: undefined,
           industries: [Industry.Electrical, Industry.Mechanical],
           jobId: 'test-job-id',
-          opacity: 0.6,
           pointText: 'point-text',
           sourceId: 'source-id',
           symbolPointId: 'symbol-point-id',
@@ -255,7 +253,7 @@ describe('AnnotationStyleComponent', () => {
         baseVertexStroke: jobStyles()[0].pointColor,
         baseStrokeDashArray: LinePatternProvider.getStrokeDashArrayFromLinePatternType(jobStyles()[0].linePattern),
         strokeWidth: jobStyles()[0].strokeWidth,
-        opacity: jobStyles()[0].opacity,
+        opacity: 0.6,
         customDescription: avoidanceAreaGroup.customDescription,
       });
     });

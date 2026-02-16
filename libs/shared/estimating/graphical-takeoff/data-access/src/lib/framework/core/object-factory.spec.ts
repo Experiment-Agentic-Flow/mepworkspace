@@ -176,7 +176,7 @@ describe('objectFactory', () => {
           highlighterColor: 'pink',
           strokeWidth: 5,
           highlighterWidth: 20,
-          opacity: 0.321,
+          transparency: 50,
           linePattern: LinePatternType.Solid,
         } as Style)
       );

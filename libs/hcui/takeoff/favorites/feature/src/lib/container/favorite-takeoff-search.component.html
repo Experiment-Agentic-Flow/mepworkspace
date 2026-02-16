@@ -6,6 +6,10 @@
     (takeoffClicked)="onTakeoffClicked($event)"
   ></mep-takeoff-search>
 
-  <mep-library-takeoff-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled" *ngIf="showLibraryItemPanel"></mep-library-takeoff-panel>
-  <mep-assembly-takeoff-panel *ngIf="showAssemblyPanel"> </mep-assembly-takeoff-panel>
+  @if (showLibraryItemPanel) {
+    <mep-library-takeoff-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled"></mep-library-takeoff-panel>
+  }
+  @if (showAssemblyPanel) {
+    <mep-assembly-takeoff-panel> </mep-assembly-takeoff-panel>
+  }
 </div>

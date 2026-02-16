@@ -1,6 +1,8 @@
-<div *ngIf="config?.heading" class="panel-header-title">
-  {{ config.heading }}
-</div>
+@if (config?.heading) {
+  <div class="panel-header-title">
+    {{ config.heading }}
+  </div>
+}
 
 <div id="categoryFilters">
   <dx-tree-list
@@ -35,14 +37,15 @@
 
     <div *dxTemplate="let cell of 'selectedListCheckMarkCellTemplate'">
       <div [ngClass]="{ 'cell-highlighted': isRowSelected(cell.data.id) }">
-        <i
-          *ngIf="isRowSelected(cell.key, cell.component)"
-          class="ticons ticons-check"
-          [attr.data-test-row]="cell.rowIndex"
-          [attr.data-test-id]="cell.data.id"
-          [attr.data-test-parentId]="cell.data.parentId"
-          [attr.data-test-description]="cell.data.filterHeading"
-        ></i>
+        @if (isRowSelected(cell.key, cell.component)) {
+          <i
+            class="ticons ticons-check"
+            [attr.data-test-row]="cell.rowIndex"
+            [attr.data-test-id]="cell.data.id"
+            [attr.data-test-parentId]="cell.data.parentId"
+            [attr.data-test-description]="cell.data.filterHeading"
+          ></i>
+        }
         <!-- Adds cell-highlighted class to all children of an expanded node  -->
         <div [ngClass]="{ 'cell-highlighted': isRowSelected(cell.data.parentId) }">
           {{ cell.data.filterHeading }}

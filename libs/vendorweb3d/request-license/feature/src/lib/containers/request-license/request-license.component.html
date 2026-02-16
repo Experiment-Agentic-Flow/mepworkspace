@@ -1,12 +1,15 @@
-<div class="request-license-container" [ngClass]="{'request-license-success' : pageMode === PAGE_MODE_SUCCESS}">
+<div class="request-license-container" [ngClass]="{ 'request-license-success': pageMode === PAGE_MODE_SUCCESS }">
   <div class="header-wrapper">
     <mep-request-license-header></mep-request-license-header>
   </div>
   <div class="content-wrapper">
-    <ng-container [ngSwitch]="pageMode">
-      <mep-request-license-form *ngSwitchCase="PAGE_MODE_FORM" (formSubmitted)="onFormSubmit()"></mep-request-license-form>
-      <mep-request-license-success *ngSwitchCase="PAGE_MODE_SUCCESS"></mep-request-license-success>
-    </ng-container>
+    @switch (pageMode) {
+      @case (PAGE_MODE_FORM) {
+        <mep-request-license-form (formSubmitted)="onFormSubmit()"></mep-request-license-form>
+      }
+      @case (PAGE_MODE_SUCCESS) {
+        <mep-request-license-success></mep-request-license-success>
+      }
+    }
   </div>
 </div>
-

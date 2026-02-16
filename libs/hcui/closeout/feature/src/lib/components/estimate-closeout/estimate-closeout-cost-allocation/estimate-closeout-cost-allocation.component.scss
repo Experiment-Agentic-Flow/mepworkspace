@@ -66,11 +66,25 @@ mep-cost-allocation-grid {
 .bottom-panel {
   @include flex-column-fill;
   width: 100%;
+  position: relative;
 
   mep-cost-allocation-wbs-tabs {
     @include flex-column-fill;
     overflow: auto; // Allow scroll for tabs content specifically
     padding: 0 0 8px;
+  }
+
+  .no-selection-overlay {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: $col_neutral_white;
   }
 
   .nodatatext-content {

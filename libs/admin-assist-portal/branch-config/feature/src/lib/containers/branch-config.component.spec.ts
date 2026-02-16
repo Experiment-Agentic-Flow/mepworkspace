@@ -3,7 +3,7 @@ import { BranchConfigComponent } from './branch-config.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { CompanyDetail, DistributorErpRegistration, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { CommunicationMethodEnum, CompanyDetail, DistributorErpRegistration, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { ActivatedRoute } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes';
@@ -24,6 +24,7 @@ describe('BranchConfigComponent', () => {
     companyBranchCode: '111',
     companyName: 'test1',
     tsoCompanyId: 1,
+    tsoParentCompanyId: 111,
     companyType: 'Type1',
     cmsAccountCode: 'CMS123',
     companyLogoUrl: 'http://logo.url',
@@ -103,6 +104,34 @@ describe('BranchConfigComponent', () => {
 
   it('should set devMode to false by default', () => {
     expect(component.devMode).toBe(false);
+  });
+
+  it('should return false for isCommunicationMethodPolling when distributorErpRegistration is null', () => {
+    expect(component.isCommunicationMethodPolling).toBe(false);
+  });
+
+  [ CommunicationMethodEnum.EDI, CommunicationMethodEnum.Callback, CommunicationMethodEnum.Email ].forEach(method => {
+    it('should return false for isCommunicationMethodPolling when communication method is not polling', () => {
+      component.distributorErpRegistration = {
+        ...mockDistributorErpRegistration,
+        procurementConfiguration: {
+          communicationMethod: method
+        }
+      } as DistributorErpRegistration;
+      
+      expect(component.isCommunicationMethodPolling).toBe(false);
+    });
+  });
+
+  it('should return true for isCommunicationMethodPolling when communication method is polling', () => {
+    component.distributorErpRegistration = {
+      ...mockDistributorErpRegistration,
+      procurementConfiguration: {
+        communicationMethod: CommunicationMethodEnum.Polling
+      }
+    } as DistributorErpRegistration;
+
+    expect(component.isCommunicationMethodPolling).toBe(true);
   });
 
   it('should set devMode to true when query param devMode is true', () => {
@@ -226,7 +255,7 @@ describe('BranchConfigComponent', () => {
   });
 
   describe('CalculatePricingSource Method', () => {
-    it('should assign to effectiveDirectConnectFields undefine when directConnectEnabled is false', () => {
+    it('should assign to effectiveDirectConnectFields the distributor profile when directConnectEnabled is false', () => {
       const testCompanyDetail = {
         ...mockDetailCompany,
         distributorProfile: {
@@ -236,7 +265,7 @@ describe('BranchConfigComponent', () => {
 
       component['calculatePricingSource'](testCompanyDetail);
 
-      expect(component.companyDetail.effectiveDirectConnectFields).toBeUndefined();
+      expect(component.companyDetail.effectiveDirectConnectFields).toBe(testCompanyDetail.distributorProfile);
     });
 
     it('should assign to effectiveDirectConnectFields object the distributorProfile from companyDetail when directConnectEnabled is true and directConnectUseParentProfile is false', () => {
@@ -267,6 +296,39 @@ describe('BranchConfigComponent', () => {
         } as any,
         associatedCompanies: [
           {
+            tsoCompanyId: mockDetailCompany.tsoParentCompanyId,
+            distributorProfile: associatedProfile
+          }
+        ] as any
+      } as CompanyDetail;
+      component['calculatePricingSource'](testCompanyDetail);
+
+      expect(component.companyDetail.effectiveDirectConnectFields).toBe(associatedProfile);
+    });
+
+    it('should assign to effectiveDirectConnectFields object the associatedCompany distributorProfile tree level', () => {
+      const associatedProfile = {
+        directConnectEnabled: true,
+        directConnectUseParentProfile: false
+      } as any;
+
+      const testCompanyDetail = {
+        ...mockDetailCompany,
+        distributorProfile: { 
+          directConnectEnabled: true,
+          directConnectUseParentProfile: true
+        } as any,
+        associatedCompanies: [
+          {
+            tsoCompanyId: mockDetailCompany.tsoParentCompanyId,
+            tsoParentCompanyId: 123,
+            distributorProfile: {
+              directConnectEnabled: true,
+              directConnectUseParentProfile: true
+            }
+          },
+          {
+            tsoCompanyId: 123,
             tsoParentCompanyId: mockDetailCompany.tsoParentCompanyId,
             distributorProfile: associatedProfile
           }
@@ -275,6 +337,21 @@ describe('BranchConfigComponent', () => {
       component['calculatePricingSource'](testCompanyDetail);
 
       expect(component.companyDetail.effectiveDirectConnectFields).toBe(associatedProfile);
+    });
+
+    it('should assign to effectiveDirectConnectFields object the undefined value if associatedCompany was not found', () => {
+      const testCompanyDetail = {
+        ...mockDetailCompany,
+        tsoParentCompanyId: undefined,
+        distributorProfile: { 
+          directConnectEnabled: true,
+          directConnectUseParentProfile: true
+        } as any,
+        associatedCompanies: [] as any
+      } as CompanyDetail;
+      component['calculatePricingSource'](testCompanyDetail);
+
+      expect(component.companyDetail.effectiveDirectConnectFields).toBe(undefined);
     });
 
     it('should assign to effectiveDirectConnectFields undefined if associatedCompany was not found', () => {
