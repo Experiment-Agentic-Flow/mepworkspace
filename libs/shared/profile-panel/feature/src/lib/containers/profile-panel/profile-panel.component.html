@@ -1,11 +1,15 @@
 <!-- Preload translation scope -->
-<ng-container *transloco="let t; read: 'profilePanel'"></ng-container>
-
-@if (!error() && isOpen()) {
-  <div class="profile-panel-overlay">
-    <mep-profile-display
-      [profile]="profile()"
-      (manageTidClick)="handleManageTidClick()">
-    </mep-profile-display>
-  </div>
-}
+<ng-container *transloco="let t; read: 'profilePanel'">
+  @if (isOpen()) {
+    <div class="profile-panel-overlay">
+      @if (error()) {
+        <div class="error-container">
+          <i class="modus-icons error-icon" aria-hidden="true">warning</i>
+          <span class="error-message">{{ t('profile.error') }}</span>
+        </div>
+      } @else {
+        <mep-profile-display [profile]="profile()" (manageTidClick)="handleManageTidClick()"> </mep-profile-display>
+      }
+    </div>
+  }
+</ng-container>
