@@ -1,17 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, signal, ViewChild, inject } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output, signal, ViewChild } from '@angular/core';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import DevExpress from 'devextreme';
 import { DxDataGridModule, DxResizableModule } from 'devextreme-angular';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
-import DevExpress from "devextreme";
 
 import StateStoring = DevExpress.common.grids.StateStoring;
-
 
 @Component({
   selector: 'fabui-side-panel',
@@ -41,12 +40,10 @@ export class SidePanelComponent implements OnInit {
   readonly stateStoring: StateStoring = {
     type: 'localStorage',
     enabled: true,
-    storageKey: 'dataGridStorage'
+    storageKey: 'dataGridStorage',
   };
 
-
   constructor() {
-    // Dependency injection - belongs in constructor
     this.destroyRef = inject(DestroyRef);
   }
 
@@ -71,13 +68,13 @@ export class SidePanelComponent implements OnInit {
     localStorage.setItem(this.panelCollapsedKey, String(newState));
     // Emit open state (inverted because collapsed=true means closed)
     this.isOpen.emit(!newState);
-    if( newState ) {
+    if (newState) {
       this.dataGrid?.instance.hideColumnChooser();
     }
   }
 
   loadBOM(): void {
-    // Reload is handled by parent component via facade
+    // Reload/refresh is handled by parent component via facade
     // This method is called from the error state retry button
     this.retry.emit();
   }
@@ -150,5 +147,4 @@ export class SidePanelComponent implements OnInit {
     // Cleanup timeout on destroy
     this.destroyRef.onDestroy(() => clearTimeout(timeoutId));
   }
-
 }

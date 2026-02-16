@@ -1,10 +1,13 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
+import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { firstValueFrom } from 'rxjs';
 import { Viewer3DService } from './viewer-3d.service';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 
 describe('Viewer3DService', () => {
   let service: Viewer3DService;
+  let apiBaseUri: string;
 
   const mockBillOfMaterial: BOMItem = {
     id: '5',
@@ -20,8 +23,10 @@ describe('Viewer3DService', () => {
   };
 
   beforeEach(() => {
+    apiBaseUri = 'http://api.test';
     TestBed.configureTestingModule({
-      providers: [Viewer3DService],
+      imports: [HttpClientTestingModule],
+      providers: [Viewer3DService, { provide: API_SERVICE_BASE_URI, useValue: apiBaseUri }],
     });
     service = TestBed.inject(Viewer3DService);
   });
@@ -84,6 +89,3 @@ describe('Viewer3DService', () => {
     });
   });
 });
-
-
-
