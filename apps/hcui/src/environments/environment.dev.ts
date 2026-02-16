@@ -10,7 +10,7 @@ export const environment: IEnvironment = {
   region: 'NA',
   type: 'dev',
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_dev&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_dev%20iam&response_type=code&redirect_uri=',
   redirectUrl: 'https://dev-hcui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   consumerKey: '175d6060-bd9f-4a60-ae51-f00baa1c7537',
