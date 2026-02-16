@@ -7,7 +7,7 @@ import {
   AnnotationGroupType,
   AnnotationType,
   CountTakeoffAnnotation,
-  LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
@@ -16,12 +16,6 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import {
-  CanvasSettings,
-  UserCompanySettings,
-  verticalLength,
-} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   CancelRunData,
   TakeoffInProgress,
@@ -39,6 +33,12 @@ import {
   SelectionInfo,
   SelectionRectangleStatus,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import {
+  CanvasSettings,
+  UserCompanySettings,
+  verticalLength,
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -1542,7 +1542,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'annotationGroupId',
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
-      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      } as LengthTakeoffAnnotationGroup;
 
       subject.requestIsoInput(annotationGroup);
 

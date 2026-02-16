@@ -3,7 +3,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroupType,
   AnnotationType,
-  AvoidanceAreaAnnotation,
+  AvoidanceAreaAnnotationGroup,
   PathwayAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Point } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -120,7 +120,7 @@ export class AutoBranchingManager {
         }
 
         case AnnotationGroupType.avoidanceArea: {
-          group.annotations.forEach((annotation: AvoidanceAreaAnnotation) => {
+          (group as AvoidanceAreaAnnotationGroup).annotations.forEach((annotation) => {
             avoidanceAreas.push(annotation.points);
           });
           break;

@@ -4,6 +4,7 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors,
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroupType,
+  AnnotationGroupWith,
   AnnotationType,
   AutoCountTakeoffAnnotation,
   EndPoint,
@@ -81,8 +82,14 @@ export class AnnotationDetailsComponent {
   readonly selectedAnnotationSegment = computed(
     () => this.annotationsFacade.selectedAnnotationSegmentDetails()?.annotation
   );
-  readonly customDescription = computed(() => this.selectedAnnotationGroup()?.customDescription || '');
-  readonly sourceName = computed(() => this.selectedAnnotationGroup()?.sourceName || '');
+  readonly customDescription = computed(() => {
+    const group = this.selectedAnnotationGroup();
+    return (group && 'customDescription' in group && group.customDescription) || '';
+  });
+  readonly sourceName = computed(() => {
+    const group = this.selectedAnnotationGroup();
+    return (group && 'sourceName' in group && group.sourceName) || '';
+  });
 
   readonly canDisplayAreaAndPerimeter = computed(() => {
     const groupType = this.groupType();
@@ -122,7 +129,7 @@ export class AnnotationDetailsComponent {
 
   readonly itemDescription$ = this.selectedAnnotationGroup$.pipe(
     map((annotationGroup) => {
-      return annotationGroup?.description;
+      return (annotationGroup && 'description' in annotationGroup && annotationGroup.description) || '';
     })
   );
 
@@ -156,8 +163,11 @@ export class AnnotationDetailsComponent {
 
       return {
         id: group.id,
-        description: group.description || group.customDescription || '',
-        isLinked: !!group.estimateLineItemId,
+        description:
+          ('description' in group && group.description) ||
+          ('customDescription' in group && group.customDescription) ||
+          '',
+        isLinked: Boolean('estimateLineItemId' in group && group.estimateLineItemId),
         totalLength: quantities.countedLength,
       };
     });
@@ -174,7 +184,7 @@ export class AnnotationDetailsComponent {
     })
   );
 
-  readonly canShowAnnotationBadge = computed(() =>
+  readonly isTakeoff = computed(() =>
     [
       AnnotationGroupType.lengthTakeoff,
       AnnotationGroupType.autoCountTakeoff,
@@ -182,6 +192,11 @@ export class AnnotationDetailsComponent {
       AnnotationGroupType.areaTakeoff,
     ].includes(this.groupType())
   );
+
+  readonly isLinked = computed(() => {
+    const group = this.selectedAnnotationGroup();
+    return Boolean(group && 'estimateLineItemId' in group && group.estimateLineItemId);
+  });
 
   readonly canEnableAutoBranching = computed(
     () =>
@@ -307,13 +322,13 @@ export class AnnotationDetailsComponent {
 
   onChangeCustomDescriptionText(customDescription: string) {
     this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
-      group.customDescription = customDescription;
+      (group as AnnotationGroupWith<'customDescription'>).customDescription = customDescription;
     });
   }
 
   onChangeSourceNameText(sourceName: string) {
     this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
-      group.sourceName = sourceName;
+      (group as AnnotationGroupWith<'sourceName'>).sourceName = sourceName;
     });
   }
 
@@ -353,7 +368,7 @@ export class AnnotationDetailsComponent {
     }
 
     this.annotationsFacade.scheduleAnnotationGroupUpdate(this.groupId(), (group) => {
-      group.customDescription = trimmedDescription;
+      (group as AnnotationGroupWith<'customDescription'>).customDescription = trimmedDescription;
     });
   }
 
