@@ -39,34 +39,36 @@
                 </dx-select-box>
               </div>
             </div>
-            <div *ngIf="assignedProjectId" class="fx-layout-row bom-selection-container">
-              <div class="fx-flex-100">
-                <label class="theme-input-label theme-input-required-asterisk">
-                  {{ t('bomListLabel') }}
-                </label>
-                <ng-select
-                  [appendTo]="'body'"
-                  [clearable]="false"
-                  [isOpen]="isAddNewBomPopupOpened"
-                  [items]="bomDisplayList"
-                  [multiple]="false"
-                  [searchable]="true"
-                  bindLabel="name"
-                  bindValue="id"
-                  class="add-new-bom-dropdown"
-                  formControlName="selectBom"
-                  id='bomSelectionDropdown'
-                  placeholder="{{ t('select') }}"
-                >
-                  <ng-template class='add-new-bom-dropdown-footer' ng-footer-tmp>
-                    <button (click)="openAddBomPopup()" class="theme-button-ghost" id="buttonCreateNewBOMOption">
-                      <i class="ticons ticons-add small-icon"></i>
-                      <span>{{ t('addNewBomTitle') }}</span>
-                    </button>
-                  </ng-template>
-                </ng-select>
+            @if (assignedProjectId) {
+              <div class="fx-layout-row bom-selection-container">
+                <div class="fx-flex-100">
+                  <label class="theme-input-label theme-input-required-asterisk">
+                    {{ t('bomListLabel') }}
+                  </label>
+                  <ng-select
+                    [appendTo]="'body'"
+                    [clearable]="false"
+                    [isOpen]="isAddNewBomPopupOpened"
+                    [items]="bomDisplayList"
+                    [multiple]="false"
+                    [searchable]="true"
+                    bindLabel="name"
+                    bindValue="id"
+                    class="add-new-bom-dropdown"
+                    formControlName="selectBom"
+                    id="bomSelectionDropdown"
+                    placeholder="{{ t('select') }}"
+                  >
+                    <ng-template class="add-new-bom-dropdown-footer" ng-footer-tmp>
+                      <button (click)="openAddBomPopup()" class="theme-button-ghost" id="buttonCreateNewBOMOption">
+                        <i class="ticons ticons-add small-icon"></i>
+                        <span>{{ t('addNewBomTitle') }}</span>
+                      </button>
+                    </ng-template>
+                  </ng-select>
+                </div>
               </div>
-            </div>
+            }
           </form>
         </div>
       </div>

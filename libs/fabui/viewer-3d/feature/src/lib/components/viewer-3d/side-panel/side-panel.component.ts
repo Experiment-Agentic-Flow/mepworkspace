@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output, signal, ViewChild } from '@angular/core';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -15,7 +14,7 @@ import StateStoring = DevExpress.common.grids.StateStoring;
 @Component({
   selector: 'fabui-side-panel',
   standalone: true,
-  imports: [CommonModule, DxDataGridModule, DxResizableModule, ModusWcButton, ModusWcProgress, TranslocoModule],
+  imports: [DxDataGridModule, DxResizableModule, ModusWcButton, ModusWcProgress, TranslocoModule],
   templateUrl: './side-panel.component.html',
   styleUrls: ['./side-panel.component.scss'],
 })

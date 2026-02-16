@@ -1,2 +1,6 @@
-<app-home-default *ngIf="showDefaultHome"></app-home-default>
-<app-home-manufacturer *ngIf="showManufacturerHome"></app-home-manufacturer>
+@if (showDefaultHome) {
+  <app-home-default></app-home-default>
+}
+@if (showManufacturerHome) {
+  <app-home-manufacturer></app-home-manufacturer>
+}
