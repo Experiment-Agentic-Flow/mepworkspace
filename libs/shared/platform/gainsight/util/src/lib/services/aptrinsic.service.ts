@@ -42,7 +42,7 @@ export class AptrinsicService {
     }
   }
 
-  aptrinsicSetGlobalContext(globalContext : string | object) {
+  aptrinsicSetGlobalContext(globalContext: object) {
     if (window['aptrinsic']) {
       window['aptrinsic']('set', 'globalContext', globalContext);
     }
