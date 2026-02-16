@@ -1,37 +1,49 @@
 <div *transloco="let t; read: 'breakdownFactoring'">
-<div class="breakdown-header">
-  {{ t('definingBreakdowns') }}
-</div>
+  <div class="breakdown-header">
+    {{ t('definingBreakdowns') }}
+  </div>
 
-<div *ngIf="!showDefine; else showChooseBreakdown">
-  <div>
-    <dx-button id="btnAddBreakdown" template="buttonTemp" (onClick)="addBreakdownClicked()">
-      <div *dxTemplate="let itemData of 'buttonTemp'">
-        <i class="ticons ticons-add_circle_outline" style="font-size: 20px; margin-bottom: -4px; display: block;"></i>{{ t('addABreakdown') }}
+  @if (!showDefine) {
+    <div>
+      <div>
+        <dx-button id="btnAddBreakdown" template="buttonTemp" (onClick)="addBreakdownClicked()">
+          <div *dxTemplate="let itemData of 'buttonTemp'">
+            <i class="ticons ticons-add_circle_outline" style="font-size: 20px; margin-bottom: -4px; display: block"></i
+            >{{ t('addABreakdown') }}
+          </div>
+        </dx-button>
       </div>
-    </dx-button>
-  </div>
 
-  <div class="set-breakdown-text">{{ t('setFactorToLabor') }}</div>
-  <div class="remove-breakdown-text">{{ t('alwaysRemove') }}</div>
-</div>
-
-<ng-template #showChooseBreakdown>
-  <div class="delete-breakdown-text">
-    {{ t('deleteBreakdown') }}
-  </div>
-  <div class="system-select-header">
-    {{ t('breakdown') }}
-  </div>
-  <div class="select-delete-breakdown">
-    <dx-select-box [disabled]="!enableDropdown" maxLength="2" [items]="breakdownType" [value]="selectedBreakdownVal" 
-      valueExpr="value" displayExpr="text" placeholder="{{ t('select') }}..."
-      (onValueChanged)="onValueChanged($event)">
-    </dx-select-box>
-    <div [class.disabled]="!enableTrashIcon" title="{{ t('removeBreakdown') }}" (click)="$event.stopPropagation(); removeBreakdown()"
-      class="trash-holder">
-      <i class="ticons ticons-trash_outline" id="deleteBreakdownImage"></i>
+      <div class="set-breakdown-text">{{ t('setFactorToLabor') }}</div>
+      <div class="remove-breakdown-text">{{ t('alwaysRemove') }}</div>
     </div>
-  </div>
-</ng-template>
+  } @else {
+    <div class="delete-breakdown-text">
+      {{ t('deleteBreakdown') }}
+    </div>
+    <div class="system-select-header">
+      {{ t('breakdown') }}
+    </div>
+    <div class="select-delete-breakdown">
+      <dx-select-box
+        [disabled]="!enableDropdown"
+        maxLength="2"
+        [items]="breakdownType"
+        [value]="selectedBreakdownVal"
+        valueExpr="value"
+        displayExpr="text"
+        placeholder="{{ t('select') }}..."
+        (onValueChanged)="onValueChanged($event)"
+      >
+      </dx-select-box>
+      <div
+        [class.disabled]="!enableTrashIcon"
+        title="{{ t('removeBreakdown') }}"
+        (click)="$event.stopPropagation(); removeBreakdown()"
+        class="trash-holder"
+      >
+        <i class="ticons ticons-trash_outline" id="deleteBreakdownImage"></i>
+      </div>
+    </div>
+  }
 </div>

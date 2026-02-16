@@ -20,7 +20,9 @@
         <img [src]="item.icon" class="dx-icon" />
         <div [ngClass]="{ 'root-folder': item.id === rootFolderId }">{{ item.name }}</div>
       </div>
-      <i *ngIf="!showCheckboxes && item.selected" class="ticons ticons-check check-icon"></i>
+      @if (!showCheckboxes && item.selected) {
+        <i class="ticons ticons-check check-icon"></i>
+      }
     </div>
   </div>
 </dx-tree-view>

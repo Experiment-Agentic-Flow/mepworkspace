@@ -3,9 +3,11 @@
     <h2 class="items" id="priceResultsTitle">{{ t('priceResults') }}</h2>
     <div class="items action-items">
       <div class="action-item" #applySelectionsButton>
-        <span id="selectedPriceCount" class="action-item" *ngIf="availablePriceItemsCount > 0">
-          {{ selectedPriceItemsCount }} {{ t('of') }} {{ availablePriceItemsCount }} {{ t('itemsSelected') }}
-        </span>
+        @if (availablePriceItemsCount > 0) {
+          <span id="selectedPriceCount" class="action-item">
+            {{ selectedPriceItemsCount }} {{ t('of') }} {{ availablePriceItemsCount }} {{ t('itemsSelected') }}
+          </span>
+        }
         <button
           id="btnApplySelections"
           data-product-id="supplierPricingResultsApplySelectionsButton"
@@ -30,6 +32,5 @@
     <mep-grid [gridOptions]="gridOptions" [isLoadPanelDisabled]="isGridLoadPanelDisabled"> </mep-grid>
   </div>
 
-  <mep-pricing-status id="statusContainer" (hidden)="onPricingStatusHidden($event)"
-  ></mep-pricing-status>
+  <mep-pricing-status id="statusContainer" (hidden)="onPricingStatusHidden($event)"></mep-pricing-status>
 </div>

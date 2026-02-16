@@ -1,20 +1,22 @@
-<div id="takeoff-item-grid" class="takeoff-item-grid-container mep-grid mep-grid-compact" *ngIf="gridOptions">
-  <mep-grid id="takeoffItemGrid" [gridOptions]="gridOptions">
-    <div *mepTemplate="let itemData of 'takeoffElementGridTemplate'">
-      <mep-quantity-takeoff-element-grid
-        [id]="itemData.key"
-        [columns]="gridOptions?.columns"
-        [gridState]="currentGridStateInfo"
-        [selectedEstimateId]="selectedEstimateId"
-        [scrollLeft]="scrollLeft"
-        (elementGridUpdating)="onElementGridUpdating($event)"
-        (elementUpdated)="onElementUpdated($event)"
-        (selectedTakeoffId)="selectedElementTakeoffId($event)"
-        (isOnlyRemainingElement)="updateIsOnlyRemainingElement($event)"
-      ></mep-quantity-takeoff-element-grid>
-    </div>
-  </mep-grid>
-</div>
+@if (gridOptions) {
+  <div id="takeoff-item-grid" class="takeoff-item-grid-container mep-grid mep-grid-compact">
+    <mep-grid id="takeoffItemGrid" [gridOptions]="gridOptions">
+      <div *mepTemplate="let itemData of 'takeoffElementGridTemplate'">
+        <mep-quantity-takeoff-element-grid
+          [id]="itemData.key"
+          [columns]="gridOptions?.columns"
+          [gridState]="currentGridStateInfo"
+          [selectedEstimateId]="selectedEstimateId"
+          [scrollLeft]="scrollLeft"
+          (elementGridUpdating)="onElementGridUpdating($event)"
+          (elementUpdated)="onElementUpdated($event)"
+          (selectedTakeoffId)="selectedElementTakeoffId($event)"
+          (isOnlyRemainingElement)="updateIsOnlyRemainingElement($event)"
+        ></mep-quantity-takeoff-element-grid>
+      </div>
+    </mep-grid>
+  </div>
+}
 
 <ng-template #viewSelector>
   <mep-view-selector [disabled]="isAddTakeoffWorkflowActive()"></mep-view-selector>

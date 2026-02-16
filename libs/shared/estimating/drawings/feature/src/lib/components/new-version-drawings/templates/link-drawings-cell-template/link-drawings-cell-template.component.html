@@ -1,14 +1,21 @@
 <div *transloco="let t; read: 'drawingsFeature'">
-  <div *dxTemplate="let cell of 'linkDrawingsCellTemplate'" 
+  <div
+    *dxTemplate="let cell of 'linkDrawingsCellTemplate'"
     [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField"
     [title]="cell.text"
   >
-    <button *ngIf="cell.data.showLinkButton" id="linkDrawingButton" class="btn btn-primary-text-only" type="button"
-      [title]="t('batchDrawingVersioning.linkButtonTooltip')"
-      (click)="cell.clicked = true; linkDrawingsClicked(cell.data);"
-      [disabled]="cell.clicked">
-      {{ t('batchDrawingVersioning.linkButton') }}
-    </button>
+    @if (cell.data.showLinkButton) {
+      <button
+        id="linkDrawingButton"
+        class="btn btn-primary-text-only"
+        type="button"
+        [title]="t('batchDrawingVersioning.linkButtonTooltip')"
+        (click)="cell.clicked = true; linkDrawingsClicked(cell.data)"
+        [disabled]="cell.clicked"
+      >
+        {{ t('batchDrawingVersioning.linkButton') }}
+      </button>
+    }
   </div>
 </div>

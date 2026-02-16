@@ -1,23 +1,23 @@
 <div *transloco="let t; read: 'drawingsFeature'">
-  <div *ngIf="drawingConversionsFailed() > 0">
-    <div class="container" [ngClass]="{'highlight': selected}">
-      <div id="conversion-failed-message">
-        <div class="image-container"><img src="assets/estimation/images/conversion_failed.png" /></div>
-      </div>
-      <div>
-        <div class="results-message">
-          {{drawingConversionsFailed()}} {{t('drawings.conversionsFailed')}}
+  @if (drawingConversionsFailed() > 0) {
+    <div>
+      <div class="container" [ngClass]="{ highlight: selected }">
+        <div id="conversion-failed-message">
+          <div class="image-container"><img src="assets/estimation/images/conversion_failed.png" /></div>
+        </div>
+        <div>
+          <div class="results-message">{{ drawingConversionsFailed() }} {{ t('drawings.conversionsFailed') }}</div>
         </div>
       </div>
     </div>
-  </div>
+  }
 
-  <div *ngIf="drawingConversionResults().length > 0 && drawingConversionsFailed() === 0" id="drawing-conversion-summary">
-    <div id="success-check-box">
-      <i class="ticons ticons-check_circle check-icon"></i>
+  @if (drawingConversionResults().length > 0 && drawingConversionsFailed() === 0) {
+    <div id="drawing-conversion-summary">
+      <div id="success-check-box">
+        <i class="ticons ticons-check_circle check-icon"></i>
+      </div>
+      <div class="results-message">{{ drawingsConvertedSuccessfully() }} {{ t('drawings.drawingsConverted') }}</div>
     </div>
-    <div class="results-message">
-      {{drawingsConvertedSuccessfully()}} {{t('drawings.drawingsConverted')}}
-    </div>
-  </div>
+  }
 </div>

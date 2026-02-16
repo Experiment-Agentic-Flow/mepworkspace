@@ -7,10 +7,7 @@
         </a>
         <h3>Request License</h3>
       </div>
-      <mep-form-block-title
-        [numberValue]="1"
-        [title]="'Add your company data'">
-      </mep-form-block-title>
+      <mep-form-block-title [numberValue]="1" [title]="'Add your company data'"> </mep-form-block-title>
 
       <div class="company-data">
         <div class="input-row">
@@ -56,7 +53,11 @@
             [inputAttr]="{ id: 'companyName' }"
             valueChangeEvent="input"
             validationMessageMode="always"
-            [validationStatus]="companyName.invalid && (companyName.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
+            [validationStatus]="
+              companyName.invalid && (companyName.dirty || formSubmitAction)
+                ? FormValidTypes.Invalid
+                : FormValidTypes.Valid
+            "
             [formControl]="companyName"
             [isValid]="!companyName.untouched ? companyName.valid : true"
             width="100%"
@@ -72,7 +73,11 @@
             valueChangeEvent="input"
             validationMessageMode="always"
             [formControl]="companyAddress"
-            [validationStatus]="companyAddress.invalid && (companyAddress.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
+            [validationStatus]="
+              companyAddress.invalid && (companyAddress.dirty || formSubmitAction)
+                ? FormValidTypes.Invalid
+                : FormValidTypes.Valid
+            "
             width="100%"
             placeholder="Company headquarters mailing address"
           ></dx-text-box>
@@ -87,8 +92,12 @@
             validationMessageMode="always"
             [mask]="'+1 (999) 999-9999'"
             [formControl]="phoneNumber"
-            [ngClass]="{'phone-invalid': phoneNumber.invalid && (phoneNumber.dirty || formSubmitAction)}"
-            [validationStatus]="phoneNumber.invalid && (phoneNumber.dirty || formSubmitAction) ? FormValidTypes.Invalid : FormValidTypes.Valid"
+            [ngClass]="{ 'phone-invalid': phoneNumber.invalid && (phoneNumber.dirty || formSubmitAction) }"
+            [validationStatus]="
+              phoneNumber.invalid && (phoneNumber.dirty || formSubmitAction)
+                ? FormValidTypes.Invalid
+                : FormValidTypes.Valid
+            "
             width="100%"
           ></dx-text-box>
         </div>
@@ -96,7 +105,10 @@
       <mep-form-block-title
         [numberValue]="2"
         [title]="'Select number of licenses you want to request for each product'"
-        [description]="'Choose at least one of each product to enable a model based procurement workflow with Ferguson.'">
+        [description]="
+          'Choose at least one of each product to enable a model based procurement workflow with Ferguson.'
+        "
+      >
       </mep-form-block-title>
 
       <div class="license-data">
@@ -119,18 +131,21 @@
         ></mep-form-license-block>
       </div>
 
-      <ng-container *ngIf="formSubmitAction && (requestLicenseForm.invalid || (numberOfProcurementLicenses.value < 1 && numberOfVdcLicenses.value < 1))">
+      @if (
+        formSubmitAction &&
+        (requestLicenseForm.invalid || (numberOfProcurementLicenses.value < 1 && numberOfVdcLicenses.value < 1))
+      ) {
         <div class="error-message">
           <modus-alert message="Please fill in all fields to proceed" type="error"></modus-alert>
         </div>
-      </ng-container>
-
+      }
 
       <dx-button class="btn btn-submit" text="Submit Request" useSubmitBehavior="true" type="default"></dx-button>
 
       <div class="privacy-text">
-        Trimble will process your personal information, business information and geolocation and either we or our reseller will respond to your request for information and sales support
-        Trimble’s Privacy practices are described here: <a href="{{privacyNoticeLink}}" target="_blank" rel="noopener">Privacy Notice.</a>
+        Trimble will process your personal information, business information and geolocation and either we or our
+        reseller will respond to your request for information and sales support Trimble’s Privacy practices are
+        described here: <a href="{{ privacyNoticeLink }}" target="_blank" rel="noopener">Privacy Notice.</a>
       </div>
     </form>
   </div>
