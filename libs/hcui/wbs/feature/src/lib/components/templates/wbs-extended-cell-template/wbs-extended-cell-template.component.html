@@ -7,6 +7,8 @@
 >
   <div>
     {{ cell.data.nodeName }}
-    <i *ngIf="cell.data.isSelected" class="ticons ticons-check checkmark-icon"></i>
+    @if (cell.data.isSelected) {
+      <i class="ticons ticons-check checkmark-icon"></i>
+    }
   </div>
 </div>

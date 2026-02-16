@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -29,7 +28,6 @@ import { DxTemplateModule } from 'devextreme-angular';
     </div>
   `,
   imports: [
-    CommonModule,
     DxTemplateModule,
     TranslocoDirective,
     TranslocoLocaleModule,

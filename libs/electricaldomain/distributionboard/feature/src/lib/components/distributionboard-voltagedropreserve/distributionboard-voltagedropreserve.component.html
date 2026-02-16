@@ -1,11 +1,12 @@
 @let dbdiversity = {setting: diversity, opts: diversityOptions$ | async};
 <div>
-    <div *ngIf="
+    @if (
         dbdiversity.setting && (dbdiversity.setting.diversityMode != undefined) && 
         (dbdiversity.setting.voltageDropReserveInPercent != undefined) &&
         dbdiversity.opts && dbdiversity.opts.voltageDropReserveInPercent &&
         isVoltageDropReserveAvailable(dbdiversity.setting.diversityMode, dbdiversity.opts.voltageDropReserveInPercent)
-        ">
+        ) {
+<div>
         <div  *transloco="let t">
             <div>
                 <label class="common-content-area-section-header-text">{{t('distributionboard.voltageDropReserve.voltageDropReserve')}}</label>
@@ -36,10 +37,11 @@
                             )" 
                             />
                     </div>
-                    <label
-                        *ngIf="!checkIfVoltageDropReserveInPercentValid(
+                    @if (!checkIfVoltageDropReserveInPercentValid(
                           dbdiversity.setting.voltageDropReserveInPercent, dbdiversity.opts.voltageDropReserveInPercent
-                        )"
+                        )) {
+<label
+                       
                         class="sub-text error">{{
                             getvoltageDropReserveInPercentError(
                                 t('distributionboard.voltageDropReserve.voltageDropReserve'),
@@ -48,6 +50,7 @@
                             )
                         }}
                     </label>
+}
                 </div>
                 <div class="modus-text-input disabled" style="padding-top:8px; padding-left:10px; width: 170px;">
                     <label class="label-text-normal">{{t('distributionboard.voltageDropReserve.voltage')}} (V)</label>
@@ -69,4 +72,5 @@
             </div>
         </div>
     </div>
+}
 </div>

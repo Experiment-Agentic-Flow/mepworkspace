@@ -10,7 +10,8 @@
                 [disabled]="!isInputEnabledSignal()">
             </modus-switch>
         </div>
-        <div class="cable-dropdown-container" *ngIf="sepCpcIsUsed.checked" style="padding-bottom: 18px; padding-right: 8px;">
+        @if (sepCpcIsUsed.checked) {
+<div class="cable-dropdown-container" style="padding-bottom: 18px; padding-right: 8px;">
             <div class="cable-dropdown-label-icon-container">
                 <label class="cable-label-text" style="width: 200px;">{{t('cable.cpc.size')}}</label>
                 <div class="common-override-button-container">
@@ -27,14 +28,17 @@
                         [ngModel]="getDisplayedSize(sepCpc.val, sepCpc.opts)" 
                         (selectionChange)="onUpdateSizeId(sepCpc.val, $event)"
                         [ngClass]="{'disabled' : isDisable}" [disabled]="sepCpc.val.isAuto">
-                        <mat-option class="dropdown-input-text dropdown-option-notick"
-                            *ngFor="let item of sepCpc.opts.sizeId.availableOptions" [value]="item.value">
+                        @for (item of sepCpc.opts.sizeId.availableOptions; track item) {
+<mat-option class="dropdown-input-text dropdown-option-notick"
+                            [value]="item.value">
                             {{item.displayValue | numberWithUnits}}
                         </mat-option>
+}
                     </mat-select>
                 </div>
             </div>
         </div>
+}
     </div>
 }
 @else {

@@ -21,7 +21,7 @@ export type AutoBranchingRoutesInfo = {
   }[][];
   endpointCoords: Point;
   pointer: Point;
-  defaultRouteType: { pathwayId: string } | 'orthogonal' | 'mix';
+  defaultRouteType: { pathwayId: string } | 'orthogonal' | 'direct' | 'mix';
 };
 
 @Injectable({
@@ -52,10 +52,7 @@ export class AutoBranchingManager {
       avoidanceAreas
     );
 
-    this.lengthTakeoffProcessor.createGroup(
-      smallestDistanceRoutes.map((x) => x.points),
-      'pending'
-    );
+    this.lengthTakeoffProcessor.createGroup(smallestDistanceRoutes.map((x) => x.points));
 
     if (pointer) {
       this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({
