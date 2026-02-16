@@ -57,7 +57,9 @@ export class SharedGraphicalTakeoffFrameworkEffects {
           }
 
           const annotationGroups = await firstValueFrom(this.annotationsApi.annotationGroups$);
-          const takeoffs = annotationGroups.filter((group) => takeoffIds.includes(group.estimateLineItemId));
+          const takeoffs = annotationGroups.filter((group) => {
+            return 'estimateLineItemId' in group && takeoffIds.includes(group.estimateLineItemId);
+          });
 
           if (takeoffs.length < 1) {
             // the takeoffIds are not found in the current drawing

@@ -24,8 +24,6 @@ import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimatin
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
@@ -39,6 +37,8 @@ import {
   MultiPageRunInfo,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
@@ -3046,7 +3046,7 @@ describe('CanvasManager', () => {
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       // Wrap raw annotation objects into annotation group expected by loadAnnotations()
       const annotationGroups = <AnnotationGroup[]>[
@@ -3083,7 +3083,7 @@ describe('CanvasManager', () => {
       const canvasObjects = [objects[0], objects[1], objects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = <AnnotationGroup[]>[
         {
@@ -3124,7 +3124,7 @@ describe('CanvasManager', () => {
       const canvasObjects = [objects[0], objects[1], objects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = <AnnotationGroup[]>[
         {
@@ -3157,7 +3157,7 @@ describe('CanvasManager', () => {
       const canvasObjects = [objects[0]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = <AnnotationGroup[]>[
         {
@@ -3194,7 +3194,7 @@ describe('CanvasManager', () => {
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = [
         {
@@ -3240,7 +3240,7 @@ describe('CanvasManager', () => {
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
       const canvasManager = TestBed.inject(CanvasManager);
-      const canvasObjectsToAdd = canvasManager.enlivenObjects(objects);
+      const canvasObjectsToAdd = JSON.parse(JSON.stringify(objects));
 
       const annotationGroups = [
         {
@@ -3664,7 +3664,7 @@ describe('CanvasManager', () => {
         } as any,
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(
-        canvasManager.enlivenObjects(objects)
+        JSON.parse(JSON.stringify(objects))
       );
       await canvasManager.loadAnnotations(annotationGroups2);
 

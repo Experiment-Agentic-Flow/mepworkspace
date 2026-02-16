@@ -1,5 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ManualCountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ManualCountTakeoffAnnotation,
+  Annotation,
+  AnnotationGroupWith,
+  CountTakeoffAnnotationGroup,
+  CountTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -403,7 +409,7 @@ describe('LegendItemProcessor', () => {
         const annotations = AnnotationsHelper.generateAnnotationObjects.circles(5, {
           groupType: 'pointGroup',
           counted: true,
-        }) as UngroupedAnnotation<ManualCountTakeoffAnnotation>[];
+        }) as ManualCountTakeoffAnnotation[];
         annotations[0].baseFill = 'red';
         annotations[1].baseFill = 'blue';
         annotations[2].baseFill = 'pink';
@@ -432,7 +438,7 @@ describe('LegendItemProcessor', () => {
         const annotations = AnnotationsHelper.generateAnnotationObjects.circles(1, {
           groupType: 'pointGroup',
           counted: true,
-        }) as UngroupedAnnotation<ManualCountTakeoffAnnotation>[];
+        }) as ManualCountTakeoffAnnotation[];
 
         const annotationGroups = [
           {
@@ -456,7 +462,7 @@ describe('LegendItemProcessor', () => {
         const annotations = AnnotationsHelper.generateAnnotationObjects.circles(1, {
           groupType: 'pointGroup',
           counted: true,
-        }) as UngroupedAnnotation<ManualCountTakeoffAnnotation>[];
+        }) as ManualCountTakeoffAnnotation[];
 
         const annotationGroups = [
           {
@@ -476,7 +482,7 @@ describe('LegendItemProcessor', () => {
     });
 
     describe('description', () => {
-      let annotations: UngroupedAnnotation[];
+      let annotations: CountTakeoffAnnotation[];
       beforeEach(() => {
         annotations = AnnotationsHelper.generateAnnotationObjects.circles(5, {
           groupType: 'pointGroup',
@@ -486,11 +492,6 @@ describe('LegendItemProcessor', () => {
 
       it('should split a long description', () => {
         (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
-
-        annotations.forEach((x) => {
-          x.description =
-            "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.";
-        });
 
         const annotationGroups = [
           {
@@ -504,7 +505,7 @@ describe('LegendItemProcessor', () => {
             description:
               "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.",
           },
-        ];
+        ] as CountTakeoffAnnotationGroup[];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].description).toEqual([
@@ -517,10 +518,6 @@ describe('LegendItemProcessor', () => {
       it('should not split a short description', () => {
         (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
 
-        annotations.forEach((x) => {
-          x.description = 'Lorem Ipsum';
-        });
-
         const annotationGroups = [
           {
             id: 'group-1',
@@ -532,7 +529,7 @@ describe('LegendItemProcessor', () => {
             user: { id: 'user-1', name: 'Test User' },
             description: 'Lorem Ipsum',
           },
-        ];
+        ] as CountTakeoffAnnotationGroup[];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].description).toEqual(['Lorem Ipsum']);
@@ -540,11 +537,6 @@ describe('LegendItemProcessor', () => {
 
       it('should split a long uppercase description', () => {
         (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
-
-        annotations.forEach((x) => {
-          x.description =
-            'CONTRARY TO POPULAR BELIEF, LOREM IPSUM IS NOT SIMPLY RANDOM TEXT. IT HAS ROOTS IN A PIECE OF CLASSICAL LATIN LITERATURE FROM 45 BC, MAKING IT OVER 2000 YEARS OLD.';
-        });
 
         const annotationGroups = [
           {
@@ -558,7 +550,7 @@ describe('LegendItemProcessor', () => {
             description:
               'CONTRARY TO POPULAR BELIEF, LOREM IPSUM IS NOT SIMPLY RANDOM TEXT. IT HAS ROOTS IN A PIECE OF CLASSICAL LATIN LITERATURE FROM 45 BC, MAKING IT OVER 2000 YEARS OLD.',
           },
-        ];
+        ] as CountTakeoffAnnotationGroup[];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].description).toEqual([
@@ -569,11 +561,6 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should use annotation description if available', () => {
-        annotations.forEach((x) => {
-          x.description = 'Accubid item description';
-          x.customDescription = '';
-        });
-
         const annotationGroups = [
           {
             id: 'group-1',
@@ -586,18 +573,13 @@ describe('LegendItemProcessor', () => {
             description: 'Accubid item description',
             customDescription: '',
           },
-        ];
+        ] as CountTakeoffAnnotationGroup[];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].description).toEqual(['Accubid item description']);
       });
 
       it('should use custom description if annotation description not available', () => {
-        annotations.forEach((x) => {
-          x.description = '';
-          x.customDescription = 'User annotation description';
-        });
-
         const annotationGroups = [
           {
             id: 'group-1',
@@ -610,7 +592,7 @@ describe('LegendItemProcessor', () => {
             description: '',
             customDescription: 'User annotation description',
           },
-        ];
+        ] as CountTakeoffAnnotationGroup[];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].description).toEqual(['User annotation description']);

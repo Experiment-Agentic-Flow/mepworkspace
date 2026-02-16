@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroup,
+  AnnotationGroupType,
+  TakeoffAnnotationGroup,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
@@ -263,7 +268,7 @@ describe('WindowDrawingFacade', () => {
       },
       {
         annotationDetails: {
-          annotationGroup: {} as AnnotationGroup,
+          annotationGroup: {} as TakeoffAnnotationGroup,
           countedCount: 5,
           countedLength: 15,
         },
@@ -372,7 +377,7 @@ describe('WindowDrawingFacade', () => {
 
   describe('commitTakeoff$', () => {
     it('should dispatch commitTakeoff action', () => {
-      const annotationGroups = [{ id: 'test_id' }] as AnnotationGroup[];
+      const annotationGroups = [{ id: 'test_id' }] as TakeoffAnnotationGroup[];
 
       facade = TestBed.inject(SplitWindowDrawingFacade);
       const spy = jest.spyOn(store, 'dispatch');
