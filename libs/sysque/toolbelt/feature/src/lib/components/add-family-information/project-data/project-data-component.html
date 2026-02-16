@@ -15,8 +15,8 @@
             </tr>
           </thead>
           <tbody>
-            @for (projectParameter of projectParameterList let i = index; track projectParameter ) {
-            <tr [ngClass]="getClassForRow(i,projectParameter)">
+            @for (projectParameter of projectParameterList; track projectParameter ) {
+            <tr [ngClass]="getClassForRow($index, projectParameter)">
               @if (isPushCheckBoxVisible) {
               <td class="icon-only">
                 <modus-checkbox
@@ -30,11 +30,11 @@
               }
               <td>
                 <dx-select-box
-                  id="target-param-{{ i }}"
+                  id="target-param-{{ $index }}"
                   class="chevrondownmed1"
                   [items]="revitDocParameterList"
                   [value]="revitDocParameterList[getSelectedParameter(projectParameter)]"
-                  (onValueChanged)="onProjectParameterValueChanged($event, projectParameter, i)"
+                  (onValueChanged)="onProjectParameterValueChanged($event, projectParameter, $index)"
                   placeholder="Default"
                   displayExpr="name"
                   (onOpened)="onParameterDropDownOpened()"
@@ -46,7 +46,7 @@
 
                 @if (projectParameter.name) {
                 <dx-tooltip
-                  target="#target-param-{{ i }}"
+                  target="#target-param-{{ $index }}"
                   position="top"
                   showEvent="mouseenter"
                   position="top"
@@ -71,7 +71,7 @@
                     'clickable': setClassForMultipleValueText(projectParameter)}"
                     type="text"
                     value="{{getParameterTextValue(projectParameter)}}"
-                    (keyup)="onParameterValueChange($event,i)"
+                    (keyup)="onParameterValueChange($event, $index)"
                   />
                 </div>
               </td>
