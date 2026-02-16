@@ -3,7 +3,7 @@ import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 
 setupZoneTestEnv();
 
-jest.mock('./lib/components/bid-breakdowns/bid-breakdowns-grid/bid-breakdown-grid.component', () => {
+jest.mock('./lib/components/bid-breakdowns-grid/bid-breakdown-grid.component', () => {
   const { Component, Input } = require('@angular/core');
   @Component({
     selector: 'mep-bid-breakdown-grid',
