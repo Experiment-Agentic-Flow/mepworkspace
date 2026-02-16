@@ -327,6 +327,36 @@ $accent-primary: #0063a3;
       gap: 6px;
     }
 
+    .name-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .prefix-field,
+    .number-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .prefix-field {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .number-field {
+      flex: 0 0 auto;
+      width: 100px;
+    }
+
+    .name-preview {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+    }
+
     .domain-buttons {
       display: flex;
       gap: 8px;

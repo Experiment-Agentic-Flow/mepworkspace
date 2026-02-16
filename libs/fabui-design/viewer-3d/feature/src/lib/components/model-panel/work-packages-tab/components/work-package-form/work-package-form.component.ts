@@ -3,12 +3,14 @@ import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
   ModusWcTextInputComponent,
+  ModusWcAutocompleteComponent,
   ModusWcTextareaComponent,
   ModusWcIconComponent,
   ModusWcCheckboxComponent,
   ModusWcCollapseComponent,
   ModusWcBadgeComponent,
   ModusWcAlertComponent,
+  ModusWcChipComponent,
   ModusWcInputLabelComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
@@ -46,12 +48,14 @@ export interface WorkPackageLooseData {
     CommonModule,
     ModusWcButtonComponent,
     ModusWcTextInputComponent,
+    ModusWcAutocompleteComponent,
     ModusWcTextareaComponent,
     ModusWcIconComponent,
     ModusWcCheckboxComponent,
     ModusWcCollapseComponent,
     ModusWcBadgeComponent,
     ModusWcAlertComponent,
+    ModusWcChipComponent,
     ModusWcInputLabelComponent,
   ],
   template: `
@@ -180,9 +184,40 @@ export interface WorkPackageLooseData {
         <div slot="content">
           <div class="details-content">
             <div class="form-field">
-              <modus-wc-text-input label="Name" [value]="name()" placeholder="WP-001"
-                size="md" required (inputChange)="onNameChange($event)">
-              </modus-wc-text-input>
+              <div class="name-row">
+                <div class="prefix-field">
+                  <modus-wc-input-label label-text="Prefix" size="md"></modus-wc-input-label>
+                  <modus-wc-autocomplete
+                    [value]="prefix()"
+                    placeholder="e.g. WP"
+                    size="md"
+                    debounce-ms="0"
+                    [items]="prefixAutocompleteItems()"
+                    (inputChange)="onPrefixInputChange($event)"
+                    (itemSelect)="onPrefixItemSelect($event)">
+                  </modus-wc-autocomplete>
+                </div>
+
+                <div class="number-field">
+                  <modus-wc-input-label label-text="Number" size="md"></modus-wc-input-label>
+                  <modus-wc-text-input
+                    [value]="numberSuffix()"
+                    placeholder="001"
+                    size="md"
+                    (inputChange)="onNumberChange($event)">
+                  </modus-wc-text-input>
+                </div>
+              </div>
+              @if (prefix() && numberSuffix()) {
+                <div class="name-preview">
+                  <modus-wc-chip
+                    [label]="name()"
+                    variant="outlined"
+                    size="sm">
+                    <modus-wc-icon name="label" decorative size="xs"></modus-wc-icon>
+                  </modus-wc-chip>
+                </div>
+              }
             </div>
             <div class="form-row">
               <div class="form-field">
@@ -257,8 +292,50 @@ export class WorkPackageFormComponent implements OnInit {
   // Convenience
   readonly isCreateMode = computed(() => !this.editingWorkPackage());
 
-  // Form field state
-  readonly name = signal('');
+  // Form field state — Prefix + Number pattern
+  readonly prefix = signal('');
+  /** The number suffix as a string, preserving leading zeros (e.g. "001") */
+  readonly numberSuffix = signal('001');
+  private userSetNumber = false;
+
+  /** Assembled name from prefix + number suffix */
+  readonly name = computed(() => {
+    const p = this.prefix().trim();
+    const n = this.numberSuffix().trim();
+    if (!p) return '';
+    return `${p}-${n}`;
+  });
+
+  /** Numeric value parsed from the suffix string */
+  readonly numberValue = computed(() => {
+    const parsed = parseInt(this.numberSuffix(), 10);
+    return isNaN(parsed) ? 0 : parsed;
+  });
+
+  /** Extract unique prefixes from existing work package names */
+  readonly existingPrefixes = computed(() => {
+    const wps = this.allWorkPackages();
+    const prefixes = new Set<string>();
+    for (const wp of wps) {
+      if (!wp.name) continue;
+      const dashIdx = wp.name.lastIndexOf('-');
+      if (dashIdx > 0) {
+        prefixes.add(wp.name.substring(0, dashIdx));
+      }
+    }
+    return [...prefixes].sort();
+  });
+
+  /** Autocomplete items for the prefix field */
+  readonly prefixAutocompleteItems = computed(() => {
+    const current = this.prefix().trim().toLowerCase();
+    return this.existingPrefixes().map((p) => ({
+      label: p,
+      value: p,
+      visibleInMenu: !current || (p.toLowerCase().includes(current) && p.toLowerCase() !== current),
+    }));
+  });
+
   readonly startDate = signal('');
   readonly endDate = signal('');
   readonly color = signal('#aa1818');
@@ -324,11 +401,22 @@ export class WorkPackageFormComponent implements OnInit {
     effect(() => {
       const wp = this.editingWorkPackage();
       if (wp) {
-        this.name.set(wp.name);
+        this.initFromName(wp.name);
+        this.userSetNumber = true; // Don't auto-increment in edit mode
         this.startDate.set(this.dateToString(wp.startDate));
         this.endDate.set(this.dateToString(wp.deliveryDate));
         this.color.set(wp.workPackageColor || this.nextColor());
         this.description.set(wp.description || '');
+      }
+    });
+
+    // Auto-suggest number when prefix changes (create mode only)
+    effect(() => {
+      const p = this.prefix();
+      const wps = this.allWorkPackages();
+      if (!this.userSetNumber && !this.editingWorkPackage() && p.trim()) {
+        const { next, padding } = this.getNextNumberForPrefix(p.trim(), wps);
+        this.numberSuffix.set(String(next).padStart(padding, '0'));
       }
     });
 
@@ -389,8 +477,10 @@ export class WorkPackageFormComponent implements OnInit {
 
   ngOnInit(): void {
     if (!this.editingWorkPackage()) {
-      const num = this.existingCount() + 1;
-      this.name.set(`WP-${String(num).padStart(3, '0')}`);
+      // Default prefix for work packages
+      const lastPrefix = this.getMostRecentPrefix();
+      this.prefix.set(lastPrefix || 'WP');
+      // Auto-increment will set the number via the effect
     }
   }
 
@@ -398,9 +488,23 @@ export class WorkPackageFormComponent implements OnInit {
   // FORM FIELD HANDLERS
   // ============================================
 
-  onNameChange(event: any): void {
-    const value = typeof event === 'string' ? event : event.target?.value ?? event.detail?.value ?? event.detail ?? '';
-    this.name.set(value);
+  onPrefixInputChange(event: any): void {
+    const value = event?.detail?.target?.value ?? event?.target?.value ?? '';
+    this.prefix.set(value);
+    this.userSetNumber = false;
+  }
+
+  onPrefixItemSelect(event: any): void {
+    const item = event?.detail ?? event;
+    const value = item?.value ?? item?.label ?? '';
+    this.prefix.set(value);
+    this.userSetNumber = false;
+  }
+
+  onNumberChange(event: any): void {
+    const raw = event?.target?.value ?? event?.detail?.target?.value ?? '';
+    this.numberSuffix.set(raw);
+    this.userSetNumber = true;
   }
 
   /** Handle date change from modus-wc-text-input type="date". */
@@ -483,5 +587,63 @@ export class WorkPackageFormComponent implements OnInit {
     const d = new Date(date);
     if (isNaN(d.getTime())) return '';
     return d.toISOString().split('T')[0];
+  }
+
+  // ============================================
+  // PREFIX + NUMBER HELPERS
+  // ============================================
+
+  /** Parse a name like "WP-003" into prefix and number suffix */
+  private initFromName(name: string): void {
+    if (!name) return;
+    const dashIdx = name.lastIndexOf('-');
+    if (dashIdx > 0) {
+      this.prefix.set(name.substring(0, dashIdx));
+      const suffixStr = name.substring(dashIdx + 1);
+      if (suffixStr.length > 0) {
+        this.numberSuffix.set(suffixStr);
+      }
+    } else {
+      this.prefix.set(name);
+    }
+  }
+
+  /** Get the prefix from the most recently created work package */
+  private getMostRecentPrefix(): string | null {
+    const wps = this.allWorkPackages();
+    if (wps.length === 0) return null;
+
+    for (let i = wps.length - 1; i >= 0; i--) {
+      const name = wps[i].name;
+      if (!name) continue;
+      const dashIdx = name.lastIndexOf('-');
+      if (dashIdx > 0) {
+        return name.substring(0, dashIdx);
+      }
+    }
+    return null;
+  }
+
+  /** Scan existing WPs for names matching the prefix pattern and return next number + padding */
+  private getNextNumberForPrefix(prefix: string, workPackages: IFabItem[]): { next: number; padding: number } {
+    const lowerPrefix = prefix.toLowerCase();
+    let maxNumber = 0;
+    let detectedPadding = 3;
+
+    for (const wp of workPackages) {
+      if (!wp.name) continue;
+      const name = wp.name.toLowerCase();
+
+      if (name.startsWith(lowerPrefix + '-')) {
+        const suffix = wp.name.substring(prefix.length + 1);
+        const num = parseInt(suffix, 10);
+        if (!isNaN(num) && num > maxNumber) {
+          maxNumber = num;
+          detectedPadding = Math.max(suffix.length, 3);
+        }
+      }
+    }
+
+    return { next: maxNumber + 1, padding: detectedPadding };
   }
 }
