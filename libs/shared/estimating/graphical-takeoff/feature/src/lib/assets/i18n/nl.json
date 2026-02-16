@@ -209,6 +209,7 @@
     "ignorePathways": "Negeer paden",
     "orthogonalRoute": "Orthogonale route",
     "directRoute": "Directe route",
+    "directRoutes": "Directe routes",
     "multipleRoutes": "Meerdere routes",
     "orthogonalRoutes": "Orthogonale routes",
     "snackbar": {

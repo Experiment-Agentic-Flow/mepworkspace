@@ -10,7 +10,7 @@ import {
 } from '@trimble-agentic-external-npm-local/agentic-platform-sdk-iframe-typescript';
 import { environment } from '../../../../../../../../apps/materials-gpt/src/environments/environment';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
-import { CommonModule } from '@angular/common';
+
 import { SidebarComponent } from '@hcworkspace/materials-gpt/shared/feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -21,7 +21,7 @@ import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
   templateUrl: './home-page.component.html',
   styleUrls: ['./home-page.component.scss'],
   standalone: true,
-  imports: [CommonModule, SidebarComponent, SharedUserInterfaceMepSpinnerModule],
+  imports: [SidebarComponent, SharedUserInterfaceMepSpinnerModule],
 })
 export class HomePageComponent {
   @ViewChild('chatIframe') chatIframe!: ElementRef<HTMLIFrameElement>;

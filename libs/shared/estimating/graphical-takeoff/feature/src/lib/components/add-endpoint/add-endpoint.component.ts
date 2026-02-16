@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed } from '@angular/core';
 import {
   AbstractControl,
@@ -23,7 +22,7 @@ import { DxPopupModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-add-endpoint',
-  imports: [CommonModule, DxPopupModule, ReactiveFormsModule, TranslocoDirective],
+  imports: [DxPopupModule, ReactiveFormsModule, TranslocoDirective],
   templateUrl: './add-endpoint.component.html',
   styleUrls: ['./add-endpoint.component.scss'],
 })
