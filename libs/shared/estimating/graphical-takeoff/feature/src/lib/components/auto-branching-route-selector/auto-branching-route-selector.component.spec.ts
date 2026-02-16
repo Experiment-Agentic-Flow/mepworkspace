@@ -543,24 +543,22 @@ describe('AutoBranchingRouteSelectorComponent', () => {
       createComponent();
       component.drawPathwayRoute('pathway-1');
 
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([
         [
-          [
-            { x: 100, y: 200 },
-            { x: 150, y: 200 },
-          ],
+          { x: 100, y: 200 },
+          { x: 150, y: 200 },
         ],
-        'commit'
-      );
+      ]);
     });
 
-    it('should hide the component after drawing', () => {
+    it('should update defaultRouteType to selected pathway', () => {
       autoBranchingRoutesInfoSignal.set({ ...mockAutoBranchingRoutesInfo, firstPointCoords: { x: 100, y: 200 } });
       createComponent();
       component.drawPathwayRoute('pathway-1');
 
-      expect(lengthTakeoffProcessor.saveAnyPendingGroups).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).toHaveBeenCalledWith(undefined);
+      expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).toHaveBeenCalledWith(
+        expect.objectContaining({ defaultRouteType: { pathwayId: 'pathway-1' } })
+      );
     });
   });
 
@@ -570,24 +568,22 @@ describe('AutoBranchingRouteSelectorComponent', () => {
       createComponent();
       component.drawOrthogonalRoute();
 
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([
         [
-          [
-            { x: 100, y: 200 },
-            { x: 100, y: 245 },
-          ],
+          { x: 100, y: 200 },
+          { x: 100, y: 245 },
         ],
-        'commit'
-      );
+      ]);
     });
 
-    it('should hide the component after drawing', () => {
+    it('should update defaultRouteType to orthogonal', () => {
       autoBranchingRoutesInfoSignal.set({ ...mockAutoBranchingRoutesInfo, firstPointCoords: { x: 100, y: 200 } });
       createComponent();
       component.drawOrthogonalRoute();
 
-      expect(lengthTakeoffProcessor.saveAnyPendingGroups).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).toHaveBeenCalledWith(undefined);
+      expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).toHaveBeenCalledWith(
+        expect.objectContaining({ defaultRouteType: 'orthogonal' })
+      );
     });
   });
 
@@ -597,24 +593,22 @@ describe('AutoBranchingRouteSelectorComponent', () => {
       createComponent();
       component.drawDirectRoute();
 
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([
         [
-          [
-            { x: 100, y: 200 },
-            { x: 300, y: 400 },
-          ],
+          { x: 100, y: 200 },
+          { x: 300, y: 400 },
         ],
-        'commit'
-      );
+      ]);
     });
 
-    it('should hide the component after drawing', () => {
+    it('should update defaultRouteType to directRoute', () => {
       autoBranchingRoutesInfoSignal.set({ ...mockAutoBranchingRoutesInfo, firstPointCoords: { x: 100, y: 200 } });
       createComponent();
       component.drawDirectRoute();
 
-      expect(lengthTakeoffProcessor.saveAnyPendingGroups).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).toHaveBeenCalledWith(undefined);
+      expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).toHaveBeenCalledWith(
+        expect.objectContaining({ defaultRouteType: 'direct' })
+      );
     });
   });
 
