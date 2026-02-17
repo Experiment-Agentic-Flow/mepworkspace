@@ -41,7 +41,7 @@ import { ImportDialogComponent } from '../import-dialog/import-dialog.component'
 import { DxTemplateModule } from 'devextreme-angular/core';
 import { StandardPropertiesComponent } from '../standard-properties/standard-properties.component';
 import { CreatePopoverMenuComponent } from './create-popover-menu/create-popover-menu.component';
-import { NgIf, NgClass, AsyncPipe } from '@angular/common';
+import { NgClass, AsyncPipe } from '@angular/common';
 import { AngularSplitModule } from 'angular-split';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
@@ -56,7 +56,6 @@ import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     AngularSplitModule,
-    NgIf,
     CreatePopoverMenuComponent,
     SharedUserInterfaceMepTreeModule,
     PressureClassesComponent,

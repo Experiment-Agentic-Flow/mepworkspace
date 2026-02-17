@@ -3,6 +3,7 @@
   "close": "Close",
   "loading": "Loading BOM data...",
   "retry": "Retry",
+  "refresh": "Refresh",
   "partNumber": "PART #",
   "name": "NAME",
   "category": "CATEGORY",
@@ -14,5 +15,4 @@
   "status": "STATUS",
   "columnChooser": "Column Chooser",
   "export": "Export to CSV"
-
 }

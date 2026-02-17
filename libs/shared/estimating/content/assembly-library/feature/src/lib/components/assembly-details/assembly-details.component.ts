@@ -4,21 +4,14 @@ import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { CommonModule } from '@angular/common';
+
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-assembly-details',
   templateUrl: './assembly-details.component.html',
   styleUrls: ['./assembly-details.component.scss'],
-  imports: [
-    TranslocoDirective,
-    FormsModule,
-    CommonModule,
-    ReactiveFormsModule,
-    SharedLegacyUiModule,
-    AssemblyDetailsGridComponent,
-  ],
+  imports: [TranslocoDirective, FormsModule, ReactiveFormsModule, SharedLegacyUiModule, AssemblyDetailsGridComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
