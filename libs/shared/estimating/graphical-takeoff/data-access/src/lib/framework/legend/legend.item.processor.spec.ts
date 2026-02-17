@@ -69,8 +69,9 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should not generateLegendItems because of no quantity', () => {
-        const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id', {
-          length: undefined,
+        const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, {
+          groupId: 'group-id',
+          extension: { length: undefined },
         });
         (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue(<any>{
           countedLength: 0,
@@ -93,7 +94,7 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should not generateLegendItems because of no group type', () => {
-        const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id');
+        const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, { groupId: 'group-id' });
         annotations.forEach((x) => (x.groupType = undefined));
 
         const annotationGroups = [
@@ -113,7 +114,9 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should not generateLegendItems because of invalid group type', () => {
-        const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id');
+        const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, {
+          groupId: 'group-id',
+        });
         annotations.forEach((x) => (x.groupType = ''));
 
         const annotationGroups = [
@@ -140,7 +143,9 @@ describe('LegendItemProcessor', () => {
           totalCount: 100,
           countedCount: 20,
         });
-        const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id');
+        const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, {
+          groupId: 'group-id',
+        });
 
         const annotationGroups = [
           {
@@ -247,7 +252,9 @@ describe('LegendItemProcessor', () => {
         },
         {
           id: 'group-3',
-          annotations: AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id'),
+          annotations: AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, {
+            groupId: 'group-id',
+          }),
           drawingId: 'drawing-1',
           estimateLineItemId: 'item-3',
           estimateId: 'estimate-1',
@@ -295,8 +302,9 @@ describe('LegendItemProcessor', () => {
       });
 
       it(`should generateLegendItems from annotations with strokeWidth > max strokeWidth (${MAX_STROKE_WIDTH})`, () => {
-        const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id', {
-          strokeWidth: 50,
+        const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, {
+          groupId: 'group-id',
+          extension: { strokeWidth: 50 },
         });
 
         const annotationGroups = [
@@ -320,7 +328,7 @@ describe('LegendItemProcessor', () => {
       });
 
       it(`should build lines with length = ${LINE_LENGTH}`, () => {
-        const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(2);
+        const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2);
 
         legendItemProcessor.generateLegendItems([
           {
@@ -352,8 +360,9 @@ describe('LegendItemProcessor', () => {
       ].forEach((testCase) => {
         if (testCase.expectedForCircle) {
           it(`should contain ${testCase.prop} for circles`, () => {
-            const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'group-id', {
-              [testCase.prop]: testCase.value,
+            const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+              groupId: 'group-id',
+              extension: { [testCase.prop]: testCase.value },
             });
 
             const annotationGroups = [
@@ -376,8 +385,9 @@ describe('LegendItemProcessor', () => {
 
         if (!testCase.expectedForLine) {
           it(`should NOT contain ${testCase.prop} for lines`, () => {
-            const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'group-id', {
-              [testCase.prop]: testCase.value,
+            const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+              groupId: 'group-id',
+              extension: { [testCase.prop]: testCase.value },
             });
 
             const annotationGroups = [

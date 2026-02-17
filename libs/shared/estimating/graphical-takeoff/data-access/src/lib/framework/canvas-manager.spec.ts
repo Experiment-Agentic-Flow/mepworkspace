@@ -3037,11 +3037,13 @@ describe('CanvasManager', () => {
     });
 
     it('should load new annotations on the canvas and remove old ones', async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
@@ -3074,11 +3076,13 @@ describe('CanvasManager', () => {
     });
 
     it('should load annotations on the canvas and select previously selected objects by id', async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const canvasObjects = [objects[0], objects[1], objects[2]];
 
@@ -3115,11 +3119,13 @@ describe('CanvasManager', () => {
     });
 
     it('should load annotations on the canvas and select only one previously selected object by id', async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const canvasObjects = [objects[0], objects[1], objects[2]];
 
@@ -3185,11 +3191,13 @@ describe('CanvasManager', () => {
     });
 
     it('should disable takeoffs when loading annotations if takeoffEditing is disabled', async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
@@ -3231,11 +3239,13 @@ describe('CanvasManager', () => {
     it('should not call disableAllTakeoffSelection and disableSelectionByGroupType if takeoff editing is enabled and detached mode is not active', async function () {
       ActiveCanvas.detached = false;
 
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
@@ -3276,8 +3286,9 @@ describe('CanvasManager', () => {
     });
 
     it(`should set the workspaces position to 'Send To Back'`, async function () {
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue([oldObjects[0]]);
 
@@ -3588,11 +3599,13 @@ describe('CanvasManager', () => {
     it('should NOT load annotations if drawing was NOT loaded (see scenario of HON-22361)', async () => {
       jest.useFakeTimers();
 
-      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
 
@@ -3635,14 +3648,16 @@ describe('CanvasManager', () => {
     });
 
     it('should not remove any review circles', async () => {
-      const oldAnnotationObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
-        takeoffId: 'tid1',
+      const oldAnnotationObjects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'og',
+        extension: { takeoffId: 'tid1' },
       });
       const oldReviewCircle = { id: 3, groupType: MiscFabricGroupType.reviewCircle } as FabricReviewCircle;
       const oldMissedSymbol = { id: 5, groupType: MiscFabricGroupType.autocountMissedSymbol } as FabricReviewCircle;
 
-      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
-        takeoffId: 'tid1',
+      const objects = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+        groupId: 'ng',
+        extension: { takeoffId: 'tid1' },
       });
       const oldCanvasObjects = [
         oldMissedSymbol,
