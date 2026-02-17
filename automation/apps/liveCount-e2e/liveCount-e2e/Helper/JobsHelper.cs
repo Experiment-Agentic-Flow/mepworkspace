@@ -114,24 +114,6 @@ namespace liveCount_e2e.Helper
       }
     }
 
-    // this method has a power Nap that waits for the previously deleted job to disappear from the list and can be used when you want to delete the entire job list.
-    public void DeleteAllJobsRows()
-    {
-      while (true)
-      {
-
-        var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
-        if (!firstJobDisplayed)
-        {
-          break;
-        }
-        _jobsPage.ClickFirstJobDisplayed();
-        _jobsPage.ClickDeleteJobButton();
-        _deleteJobPopUpPage.ClickConfirmJobDelete();
-        
-      }
-    }
-
     public void DeleteAllJobsFromProject()
     {
       var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
