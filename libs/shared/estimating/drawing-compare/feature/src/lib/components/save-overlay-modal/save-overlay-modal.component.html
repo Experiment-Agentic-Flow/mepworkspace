@@ -17,9 +17,11 @@
           [sourceListToCompare]="data.existingOverlays$"
           [ignoreInitialItemName]="true"
         />
-        <div *ngIf="overlayName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
-          {{ t('saveOverlayUniqueName') }}
-      </div>
+        @if (overlayName.errors?.duplicateName) {
+          <div class="text-danger" data-test="name-unique-error">
+            {{ t('saveOverlayUniqueName') }}
+          </div>
+        }
       </div>
     </div>
     <div id="modalFooter">
@@ -29,7 +31,7 @@
         class="btn btn-secondary modalButton"
         (click)="data.secondaryCallback(data)"
       >
-        {{  t('cancelButton') }}
+        {{ t('cancelButton') }}
       </button>
       <button
         id="modalSubmit"

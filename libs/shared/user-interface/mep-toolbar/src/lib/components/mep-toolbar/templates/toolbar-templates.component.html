@@ -5,108 +5,114 @@
 -->
 
 <div *dxTemplate="let action of 'deleteAction'" id="deleteContainer" #deleteContainer>
-  <button
-    *ngIf="!(action.hideItem$ | async)"
-    id="{{ action.id ? action.id : 'deleteButton' }}"
-    [attr.data-product-id]="action.dataProductId"
-    type="button"
-    [ngClass]="{ 'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async) }"
-    class="theme-input-icon action-icon icon-small"
-    (click)="onItemClicked('delete', action)"
-    [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
-  >
-    <i class="modus-icons">delete</i>
-  </button>
+  @if (!(action.hideItem$ | async)) {
+    <button
+      id="{{ action.id ? action.id : 'deleteButton' }}"
+      [attr.data-product-id]="action.dataProductId"
+      type="button"
+      [ngClass]="{ 'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async) }"
+      class="theme-input-icon action-icon icon-small"
+      (click)="onItemClicked('delete', action)"
+      [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
+    >
+      <i class="modus-icons">delete</i>
+    </button>
+  }
   <ng-container *ngTemplateOutlet="tooltipContent; context: { action: action, target: deleteContainer }"></ng-container>
-  <ng-container *ngIf="!action.tooltip && !action.tooltipText && !(action.tooltipText$ | async)">
+  @if (!action.tooltip && !action.tooltipText && !(action.tooltipText$ | async)) {
     <ng-container
       *ngTemplateOutlet="tooltipDefaultContent; context: { action: action, target: deleteContainer }"
     ></ng-container>
-  </ng-container>
+  }
 </div>
 
 <div *dxTemplate="let action of 'editAction'" id="editContainer" #editContainer>
-  <button
-    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
-    id="{{ action.id ? action.id : 'editButton' }}"
-    [attr.data-product-id]="action.dataProductId"
-    type="button"
-    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="theme-input-icon ticons ticons-edit action-icon"
-    (click)="onItemClicked('edit', action)"
-    [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
-  ></button>
+  @if (action.useSignals ? action.isVisible() : !(action.hideItem$ | async)) {
+    <button
+      id="{{ action.id ? action.id : 'editButton' }}"
+      [attr.data-product-id]="action.dataProductId"
+      type="button"
+      [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+      class="theme-input-icon ticons ticons-edit action-icon"
+      (click)="onItemClicked('edit', action)"
+      [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
+    ></button>
+  }
   <ng-container *ngTemplateOutlet="tooltipContent; context: { action: action, target: editContainer }"></ng-container>
-  <ng-container *ngIf="!action.tooltipText && !(action.tooltipText$ | async)">
+  @if (!action.tooltipText && !(action.tooltipText$ | async)) {
     <ng-container
       *ngTemplateOutlet="tooltipDefaultContent; context: { action: action, target: editContainer }"
     ></ng-container>
-  </ng-container>
+  }
 </div>
 
 <div *dxTemplate="let action of 'addAction'" id="addContainer" #addContainer>
-  <button
-    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
-    id="{{ action.id ? action.id : 'addButton' }}"
-    [attr.data-product-id]="action.dataProductId"
-    type="button"
-    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="theme-input-icon ticons ticons-add action-icon icon-large"
-    (click)="onItemClicked('add', action)"
-    [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
-  ></button>
+  @if (action.useSignals ? action.isVisible() : !(action.hideItem$ | async)) {
+    <button
+      id="{{ action.id ? action.id : 'addButton' }}"
+      [attr.data-product-id]="action.dataProductId"
+      type="button"
+      [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+      class="theme-input-icon ticons ticons-add action-icon icon-large"
+      (click)="onItemClicked('add', action)"
+      [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
+    ></button>
+  }
   <ng-container *ngTemplateOutlet="tooltipContent; context: { action: action, target: addContainer }"></ng-container>
 </div>
 
 <div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
-  <button
-    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
-    id="{{ action.id ? action.id : 'createButton' }}"
-    [attr.data-product-id]="action.dataProductId"
-    [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
-    class="btn btn-primary action-button"
-    type="button"
-    data-dismiss="selected"
-    lang="{{ browserLang }}"
-    (click)="onItemClicked('create', action)"
-  >
-    {{ action.text }}
-  </button>
+  @if (action.useSignals ? action.isVisible() : !(action.hideItem$ | async)) {
+    <button
+      id="{{ action.id ? action.id : 'createButton' }}"
+      [attr.data-product-id]="action.dataProductId"
+      [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
+      class="btn btn-primary action-button"
+      type="button"
+      data-dismiss="selected"
+      lang="{{ browserLang }}"
+      (click)="onItemClicked('create', action)"
+    >
+      {{ action.text }}
+    </button>
+  }
   <ng-container *ngTemplateOutlet="tooltipContent; context: { action: action, target: createContainer }"></ng-container>
 </div>
 
 <div *dxTemplate="let action of 'selectAction'" id="selectContainer" #selectContainer>
-  <button
-    *ngIf="!(action.hideItem$ | async)"
-    id="{{ action.id ? action.id : 'selectButton' }}"
-    [attr.data-product-id]="action.dataProductId"
-    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="btn button-outline-secondary action-button"
-    type="button"
-    data-dismiss="selected"
-    lang="{{ browserLang }}"
-    (click)="onItemClicked('select', action)"
-    [disabled]="action.disableItem$ | async"
-  >
-    {{ action.text }}
-  </button>
+  @if (!(action.hideItem$ | async)) {
+    <button
+      id="{{ action.id ? action.id : 'selectButton' }}"
+      [attr.data-product-id]="action.dataProductId"
+      [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+      class="btn button-outline-secondary action-button"
+      type="button"
+      data-dismiss="selected"
+      lang="{{ browserLang }}"
+      (click)="onItemClicked('select', action)"
+      [disabled]="action.disableItem$ | async"
+    >
+      {{ action.text }}
+    </button>
+  }
   <ng-container *ngTemplateOutlet="tooltipContent; context: { action: action, target: selectContainer }"></ng-container>
 </div>
 
 <div *dxTemplate="let action of 'secondaryButtonAction'" id="secondaryButtonContainer">
-  <button
-    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
-    id="{{ action.id }}"
-    [attr.data-product-id]="action.dataProductId"
-    [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
-    class="btn btn-secondary action-button"
-    type="button"
-    data-dismiss="selected"
-    lang="{{ browserLang }}"
-    (click)="onItemClicked(action.id, action)"
-  >
-    {{ action.text }}
-  </button>
+  @if (action.useSignals ? action.isVisible() : !(action.hideItem$ | async)) {
+    <button
+      id="{{ action.id }}"
+      [attr.data-product-id]="action.dataProductId"
+      [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
+      class="btn btn-secondary action-button"
+      type="button"
+      data-dismiss="selected"
+      lang="{{ browserLang }}"
+      (click)="onItemClicked(action.id, action)"
+    >
+      {{ action.text }}
+    </button>
+  }
 </div>
 
 <div
@@ -114,30 +120,31 @@
   id="{{ action.id + 'Container' }}"
   #customButtonActionContainer
   data-test="customAction"
-  [ngClass]="action.useSignals ? action.isVisible() ? '' : 'hidden' : (action.hideItem$ | async) ? 'hidden' : ''"
+  [ngClass]="action.useSignals ? (action.isVisible() ? '' : 'hidden') : (action.hideItem$ | async) ? 'hidden' : ''"
 >
-  <button
-    #customButtonActionElement
-    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
-    id="{{ action.id }}"
-    [attr.data-product-id]="action.dataProductId"
-    class="{{ action.templateCssClass }} {{ action.useSignals ? action.templateClass() : '' }}"
-    [ngClass]="{
-      'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async),
-      'btn image-button': action.imageSrc || action.iconOnly,
-      active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick,
-    }"
-    type="button"
-    [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
-    (click)="onItemClicked('custom', action, customButtonActionElement)"
-  >
-    <ng-container *ngTemplateOutlet="action.imageSrc ? btnImageContent : ''"></ng-container>
-    <ng-container *ngTemplateOutlet="action.text && !action.iconOnly ? btnTextContent : ''"></ng-container>
+  @if (action.useSignals ? action.isVisible() : !(action.hideItem$ | async)) {
+    <button
+      #customButtonActionElement
+      id="{{ action.id }}"
+      [attr.data-product-id]="action.dataProductId"
+      class="{{ action.templateCssClass }} {{ action.useSignals ? action.templateClass() : '' }}"
+      [ngClass]="{
+        'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async),
+        'btn image-button': action.imageSrc || action.iconOnly,
+        active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick,
+      }"
+      type="button"
+      [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
+      (click)="onItemClicked('custom', action, customButtonActionElement)"
+    >
+      <ng-container *ngTemplateOutlet="action.imageSrc ? btnImageContent : ''"></ng-container>
+      <ng-container *ngTemplateOutlet="action.text && !action.iconOnly ? btnTextContent : ''"></ng-container>
 
-    <ng-container
-      *ngTemplateOutlet="tooltipContent; context: { action: action, target: customButtonActionContainer }"
-    ></ng-container>
-  </button>
+      <ng-container
+        *ngTemplateOutlet="tooltipContent; context: { action: action, target: customButtonActionContainer }"
+      ></ng-container>
+    </button>
+  }
 
   <ng-template #btnTextContent>
     {{ action.text }}
@@ -146,44 +153,42 @@
     <svg-icon [src]="action.imageSrc"></svg-icon>
   </ng-template>
 
-  <dx-popup
-    id="actionPopup_{{ action.id }}"
-    *ngIf="action.showPopupOnClick && activeItemId === action.id"
-    [wrapperAttr]="{ id: 'mep-toolbar-popup' }"
-    class="toolbar-popup"
-    [width]="'auto'"
-    [height]="'auto'"
-    [showTitle]="false"
-    [dragEnabled]="false"
-    [shading]="false"
-    [showCloseButton]="false"
-    [hideOnOutsideClick]="true"
-    [visible]="activeActionPopupTarget && action?.popupTemplateRef && action?.isPopupVisible()"
-    (onHidden)="onActionPopupHidden(action)"
-    (onShowing)="onActionPopupShowing($event)"
-  >
-    <dxo-position
-      [my]="action.location === 'before' ? 'top left' : 'top right'"
-      [at]="action.location === 'before' ? 'left bottom' : 'right bottom'"
-      [of]="activeActionPopupTarget"
+  @if (action.showPopupOnClick && activeItemId === action.id) {
+    <dx-popup
+      id="actionPopup_{{ action.id }}"
+      [wrapperAttr]="{ id: 'mep-toolbar-popup' }"
+      class="toolbar-popup"
+      [width]="'auto'"
+      [height]="'auto'"
+      [showTitle]="false"
+      [dragEnabled]="false"
+      [shading]="false"
+      [showCloseButton]="false"
+      [hideOnOutsideClick]="true"
+      [visible]="activeActionPopupTarget && action?.popupTemplateRef && action?.isPopupVisible()"
+      (onHidden)="onActionPopupHidden(action)"
+      (onShowing)="onActionPopupShowing($event)"
     >
-    </dxo-position>
+      <dxo-position
+        [my]="action.location === 'before' ? 'top left' : 'top right'"
+        [at]="action.location === 'before' ? 'left bottom' : 'right bottom'"
+        [of]="activeActionPopupTarget"
+      >
+      </dxo-position>
 
-    <div *dxTemplate="let data of 'content'">
-      <ng-container [ngTemplateOutlet]="action.popupTemplateRef"></ng-container>
-    </div>
-  </dx-popup>
+      <div *dxTemplate="let data of 'content'">
+        <ng-container [ngTemplateOutlet]="action.popupTemplateRef"></ng-container>
+      </div>
+    </dx-popup>
+  }
 </div>
 
 <div *dxTemplate="let action of 'customHtmlAction'" #customHtmlAction>
-  <div
-    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
-    id="{{ action.id }}"
-    [attr.data-product-id]="action.dataProductId"
-    data-test="customHtmlAction"
-  >
-    <ng-container [ngTemplateOutlet]="action.htmlTemplateRef"></ng-container>
-  </div>
+  @if (action.useSignals ? action.isVisible() : !(action.hideItem$ | async)) {
+    <div id="{{ action.id }}" [attr.data-product-id]="action.dataProductId" data-test="customHtmlAction">
+      <ng-container [ngTemplateOutlet]="action.htmlTemplateRef"></ng-container>
+    </div>
+  }
 
   <ng-container
     *ngTemplateOutlet="tooltipContent; context: { action: action, target: customHtmlAction }"
@@ -191,79 +196,65 @@
 </div>
 
 <div *dxTemplate="let action of 'dropDownButtonAction'" id="dropDownButtonContainer">
-  <button
-    *ngIf="!(action.hideItem$ | async)"
-    [disabled]="action.disableItem$ | async"
-    class="btn btn-primary dropdown-button"
-    id="{{ action.id }}"
-    [attr.data-product-id]="action.dataProductId"
-    type="button"
-    data-toggle="dropdown"
-    data-dismiss="selected"
-    lang="{{ browserLang }}"
-  >
-    {{ action.text }}
-    <i class="menu-toggle-arrow center ticons ticons-arrow_drop_down"></i>
-  </button>
+  @if (!(action.hideItem$ | async)) {
+    <button
+      [disabled]="action.disableItem$ | async"
+      class="btn btn-primary dropdown-button"
+      id="{{ action.id }}"
+      [attr.data-product-id]="action.dataProductId"
+      type="button"
+      data-toggle="dropdown"
+      data-dismiss="selected"
+      lang="{{ browserLang }}"
+    >
+      {{ action.text }}
+      <i class="menu-toggle-arrow center ticons ticons-arrow_drop_down"></i>
+    </button>
+  }
 
   <div id="DropDownMenu" class="dropdown-menu" lang="{{ browserLang }}">
-    <a
-      *ngFor="let item of action.items"
-      id="{{ item.id }}"
-      class="dropdown-item"
-      (click)="onItemClicked(item.text, item)"
-      >{{ item.text }}</a
-    >
+    @for (item of action.items; track item) {
+      <a id="{{ item.id }}" class="dropdown-item" (click)="onItemClicked(item.text, item)">{{ item.text }}</a>
+    }
   </div>
 </div>
 
 <div *dxTemplate="let action of 'addDropDownButtonAction'" id="addDropDownButtonContainer">
-  <button
-    *ngIf="!(action.hideItem$ | async)"
-    [disabled]="action.disableItem$ | async"
-    class="add-dropdown-button btn btn-primary ticons ticons-add action-icon icon-large"
-    id="{{ action.id }}"
-    [attr.data-product-id]="action.dataProductId"
-    type="button"
-    data-toggle="dropdown"
-    data-dismiss="selected"
-    lang="{{ browserLang }}"
-  ></button>
+  @if (!(action.hideItem$ | async)) {
+    <button
+      [disabled]="action.disableItem$ | async"
+      class="add-dropdown-button btn btn-primary ticons ticons-add action-icon icon-large"
+      id="{{ action.id }}"
+      [attr.data-product-id]="action.dataProductId"
+      type="button"
+      data-toggle="dropdown"
+      data-dismiss="selected"
+      lang="{{ browserLang }}"
+    ></button>
+  }
 
   <div id="AddDropDownMenu" class="dropdown-menu" lang="{{ browserLang }}">
-    <div *ngFor="let item of action.items">
-      <div class="dropdown-item" (click)="onItemClicked(item.text, item)">
-        @if (item.imageSrc) {
-          <svg-icon [src]="item.imageSrc" class="dropdown-menu-item-svg"></svg-icon>
-        }
-        @if (item.iconClass) {
-          <a class="dropdown-menu-item-icon" [ngClass]="item.iconClass"></a>
-        }
-        <a id="{{ item.id }}" class="dropdown-menu-item-text">{{ item.text }}</a>
+    @for (item of action.items; track item) {
+      <div>
+        <div class="dropdown-item" (click)="onItemClicked(item.text, item)">
+          @if (item.imageSrc) {
+            <svg-icon [src]="item.imageSrc" class="dropdown-menu-item-svg"></svg-icon>
+          }
+          @if (item.iconClass) {
+            <a class="dropdown-menu-item-icon" [ngClass]="item.iconClass"></a>
+          }
+          <a id="{{ item.id }}" class="dropdown-menu-item-text">{{ item.text }}</a>
+        </div>
       </div>
-    </div>
+    }
   </div>
 </div>
 
 <div *dxTemplate="let action of 'linkAction'">
-  <div class="linkContainer" *ngIf="!(action.hideItem$ | async)">
-    <a
-      class="link"
-      id="{{ action.id }}"
-      [attr.data-product-id]="action.dataProductId"
-      routerLink="{{ action.url }}"
-      (click)="onItemClicked(action.id, action)"
-    >
-      {{ action.text }}</a
-    >
-  </div>
-</div>
-
-<div *dxTemplate="let action of 'linkWithImageAction'">
-  <div class="link-container" *ngIf="action.visible">
-    <div class="row">
+  @if (!(action.hideItem$ | async)) {
+    <div class="linkContainer">
       <a
-        class="link-text"
+        class="link"
         id="{{ action.id }}"
         [attr.data-product-id]="action.dataProductId"
         routerLink="{{ action.url }}"
@@ -271,15 +262,33 @@
       >
         {{ action.text }}</a
       >
-      <img class="margin-left-5" src="{{ action.imageSrc }}" />
     </div>
-  </div>
+  }
+</div>
+
+<div *dxTemplate="let action of 'linkWithImageAction'">
+  @if (action.visible) {
+    <div class="link-container">
+      <div class="row">
+        <a
+          class="link-text"
+          id="{{ action.id }}"
+          [attr.data-product-id]="action.dataProductId"
+          routerLink="{{ action.url }}"
+          (click)="onItemClicked(action.id, action)"
+        >
+          {{ action.text }}</a
+        >
+        <img class="margin-left-5" src="{{ action.imageSrc }}" />
+      </div>
+    </div>
+  }
 </div>
 
 <div *dxTemplate="let action of 'labelToolbarItem'">
-  <span class="label" id="{{ action.id }}" [attr.data-product-id]="action.dataProductId" *ngIf="action.visible">{{
-    action.text
-  }}</span>
+  @if (action.visible) {
+    <span class="label" id="{{ action.id }}" [attr.data-product-id]="action.dataProductId">{{ action.text }}</span>
+  }
 </div>
 
 <div *dxTemplate="let action of 'toolbarSeparator'" class="toolbar-separator">
@@ -290,19 +299,20 @@
 
 <!-- HON-12952: Update all actions to use template -->
 <ng-template #tooltipContent let-tooltipTarget="target" let-action="action">
-  <dx-tooltip
-    id="tooltip_{{ action.id }}"
-    *ngIf="action.useSignals ? action.tooltip() : action.tooltipText || !!(action.tooltipText$ | async)"
-    [target]="tooltipTarget"
-    showEvent="dxhoverstart"
-    hideEvent="dxhoverend"
-    (onShowing)="onShowing($event)"
-  >
-    <span>{{ action.useSignals ? action.tooltip() : action.tooltipText || (action.tooltipText$ | async) }}</span>
-    <div *dxTemplate="let data of 'content'">
+  @if (action.useSignals ? action.tooltip() : action.tooltipText || !!(action.tooltipText$ | async)) {
+    <dx-tooltip
+      id="tooltip_{{ action.id }}"
+      [target]="tooltipTarget"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+      (onShowing)="onShowing($event)"
+    >
       <span>{{ action.useSignals ? action.tooltip() : action.tooltipText || (action.tooltipText$ | async) }}</span>
-    </div>
-  </dx-tooltip>
+      <div *dxTemplate="let data of 'content'">
+        <span>{{ action.useSignals ? action.tooltip() : action.tooltipText || (action.tooltipText$ | async) }}</span>
+      </div>
+    </dx-tooltip>
+  }
 </ng-template>
 
 <ng-template #tooltipDefaultContent let-tooltipTarget="target" let-action="action">
@@ -314,17 +324,19 @@
     (onShowing)="onShowing($event)"
     *transloco="let t; read: 'mepToolbar.templates'"
   >
-    <span *ngIf="action.template == 'deleteAction'">{{
-      itemSelected ? t('deleteTagDisabled') : t('deleteTagEnabled')
-    }}</span>
-    <span *ngIf="action.template == 'editAction'">{{ itemSelected ? t('editTagDisabled') : t('editTagEnabled') }}</span>
+    @if (action.template == 'deleteAction') {
+      <span>{{ itemSelected ? t('deleteTagDisabled') : t('deleteTagEnabled') }}</span>
+    }
+    @if (action.template == 'editAction') {
+      <span>{{ itemSelected ? t('editTagDisabled') : t('editTagEnabled') }}</span>
+    }
     <div *dxTemplate="let data of 'content'">
-      <span *ngIf="action.template == 'deleteAction'">{{
-        itemSelected ? t('deleteTagDisabled') : t('deleteTagEnabled')
-      }}</span>
-      <span *ngIf="action.template == 'editAction'">{{
-        itemSelected ? t('editTagDisabled') : t('editTagEnabled')
-      }}</span>
+      @if (action.template == 'deleteAction') {
+        <span>{{ itemSelected ? t('deleteTagDisabled') : t('deleteTagEnabled') }}</span>
+      }
+      @if (action.template == 'editAction') {
+        <span>{{ itemSelected ? t('editTagDisabled') : t('editTagEnabled') }}</span>
+      }
     </div>
   </dx-tooltip>
 </ng-template>
