@@ -42,6 +42,7 @@ export const annotationDetailsSectionsOrder_settingsKey = 'annotationDetailsSect
 export const STYLE_SECTION_ID = 'annotation-details-style-section';
 export const LAYER_SECTION_ID = 'annotation-details-layer-section';
 export const ANNOTATION_PROPERTIES_SECTION_ID = 'annotation-details-properties-section';
+export const ANNOTATION_CUSTOM_SECTION_ID = 'annotation-details-custom-section';
 
 @Component({
   selector: 'mep-annotation-properties',
@@ -116,6 +117,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
             templateRef: this.annotationDetailsPropertiesTemplate,
             collapsed: section.collapsed,
           };
+        
       }
     });
   });
@@ -126,6 +128,14 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private userSettingsApi: UserSettingsApi
   ) {
+    effect(() => {
+      const sectionsOrder = this.sectionsOrder();
+      if (sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
+        // remove custom section since the custom panel no longer exists, this code remains for backwards compatibility reasons. Will be removed when MEPTW-6303 is completed.        
+        this.sectionsOrder.set(sectionsOrder.filter((x) => x !== ANNOTATION_CUSTOM_SECTION_ID));
+      }
+    });
+
     this.annotationsFacade.toggleAnnotationDetailsPanel$.pipe(takeUntilDestroyed()).subscribe(() => {
       const state = this.sharedGraphicalTakeoffApi.rightCanvasPanelData()?.id !== annotationDetailsCanvasPanelId;
       this.setAnnotationDetailsRightCanvasPanel(state);

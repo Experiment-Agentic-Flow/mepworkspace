@@ -1,53 +1,7 @@
-import { Inject, Injectable, InjectionToken, Optional, signal, Signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { inject, Inject, Injectable, InjectionToken, Optional, signal, Signal } from '@angular/core';
+import { ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
-export interface ExternalToolbarButtonData {
-  /**
-   * The action to be performed when the button is clicked or, optionally, when the keyboard shortcut is pressed.
-   */
-  onClick: () => void;
-
-  isActive$?: Observable<boolean>;
-
-  isDisabled$: Observable<boolean>;
-
-  /**
-   * Translated description of the button that can be shown to the user in a tooltip
-   */
-  tooltipText$: Observable<string>;
-
-  icon$: Observable<{
-    svgSrc: string;
-  }>;
-
-  /**
-   * Functional id (not necessarily intended for HTML, test data or product data, but may have the same value).
-   * Known usage: uniquely identify a button in a group of buttons.
-   */
-  id: string;
-
-  /**
-   * Represents the value for a `data-test-id` HTML attribute.
-   * This can be used by E2E tests to identify this button in the DOM.
-   */
-  dataTestId: string;
-
-  /**
-   * Represents the value for a `data-product-id` HTML attribute.
-   * This can be used by product teams to track usage of this button with tools like Gainsight.
-   */
-  dataProductId: string;
-
-  keyboardShortcut?: {
-    /**
-     * @example 'ctrl+c'
-     */
-    combo$: Observable<string>;
-    description: string;
-  };
-}
-
-export interface SharedGraphicalTakeoffConfig {
+interface ISharedGraphicalTakeoffConfig {
   readonly feature_addersElevation?: Signal<boolean>;
   readonly feature_areaTool?: Signal<boolean>;
   readonly feature_debugPanel?: Signal<boolean>;
@@ -60,14 +14,14 @@ export interface SharedGraphicalTakeoffConfig {
   readonly feature_ai_symbol_suggestion?: Signal<boolean>;
   readonly feature_ai_rename?: Signal<boolean>;
   readonly feature_autoBranching?: Signal<boolean>;
-  readonly additionalWorkflowToolbarButtons?: Signal<ExternalToolbarButtonData[]>;
+  readonly customWorkflowToolbarButtons?: Signal<ToolbarButtonData[]>;
 }
 
-const SHARED_GRAPHICAL_TAKEOFF_CONFIG = new InjectionToken<SharedGraphicalTakeoffConfig>(
+const SHARED_GRAPHICAL_TAKEOFF_CONFIG = new InjectionToken<ISharedGraphicalTakeoffConfig>(
   'SHARED_GRAPHICAL_TAKEOFF_CONFIG'
 );
 
-export function provideSharedGraphicalTakeoffConfig(configFactory: () => SharedGraphicalTakeoffConfig) {
+export function provideSharedGraphicalTakeoffConfig(configFactory: () => ISharedGraphicalTakeoffConfig) {
   return { provide: SHARED_GRAPHICAL_TAKEOFF_CONFIG, useFactory: configFactory };
 }
 
@@ -75,7 +29,7 @@ export function provideSharedGraphicalTakeoffConfig(configFactory: () => SharedG
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffFeatures {
-  constructor(@Optional() @Inject(SHARED_GRAPHICAL_TAKEOFF_CONFIG) private config: SharedGraphicalTakeoffConfig) {}
+  constructor(@Optional() @Inject(SHARED_GRAPHICAL_TAKEOFF_CONFIG) private config: ISharedGraphicalTakeoffConfig) {}
 
   readonly addersElevation = this.config?.feature_addersElevation || signal(false);
   readonly areaTool = this.config?.feature_areaTool || signal(false);
@@ -94,8 +48,10 @@ export class SharedGraphicalTakeoffFeatures {
 @Injectable({
   providedIn: 'root',
 })
-export class SharedGraphicalTakeoffAdditionalToolbarButtons {
-  constructor(@Optional() @Inject(SHARED_GRAPHICAL_TAKEOFF_CONFIG) private config: SharedGraphicalTakeoffConfig) {}
+export class SharedGraphicalTakeoffConfig {
+  constructor(@Optional() @Inject(SHARED_GRAPHICAL_TAKEOFF_CONFIG) private config: ISharedGraphicalTakeoffConfig) {}
 
-  readonly additionalWorkflowToolbarButtons = this.config?.additionalWorkflowToolbarButtons || signal<ExternalToolbarButtonData[]>([]);
+  readonly features = inject(SharedGraphicalTakeoffFeatures);
+
+  readonly customWorkflowToolbarButtons = this.config?.customWorkflowToolbarButtons || signal<ToolbarButtonData[]>([]);
 }

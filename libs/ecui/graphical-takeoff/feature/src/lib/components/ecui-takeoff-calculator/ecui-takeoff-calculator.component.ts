@@ -102,8 +102,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private snackbarService: SnackbarService
   ) {
-    console.log('EcuiTakeoffCalculatorComponent: constructor');
-
     this.translationLanguageChanged = new TranslationLanguageChanged(translocoService, () => this.languageChanged());
     this.languageChanged();
   }
