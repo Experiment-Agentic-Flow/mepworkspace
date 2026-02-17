@@ -85,10 +85,9 @@
       [showTitle]="true"
       title="{{ t('newDrawingList.addDrawingsModalTitle') }}"
     >
-      <mep-add-drawings
-        *ngIf="addDrawingsMode === AddDrawingMode.AddDrawings"
-        (close)="toggleAddDrawingModal()"
-      ></mep-add-drawings>
+      @if (addDrawingsMode === AddDrawingMode.AddDrawings) {
+        <mep-add-drawings (close)="toggleAddDrawingModal()"></mep-add-drawings>
+      }
     </dx-popup>
 
     <dx-popup
@@ -141,11 +140,12 @@
         {{ t('aiTakeoff') }} <span class="beta-title">{{ t('beta') }}</span>
       </div>
     </div>
-    <mep-automate-search-category
-      *ngIf="isRunAIForSelectedDrawingsShowPopup"
-      [selectedDrawingIds]="drawingsGrid?.dxGrid?.selectedRowKeys"
-      (onClose)="isRunAIForSelectedDrawingsShowPopup = !isRunAIForSelectedDrawingsShowPopup"
-    ></mep-automate-search-category>
+    @if (isRunAIForSelectedDrawingsShowPopup) {
+      <mep-automate-search-category
+        [selectedDrawingIds]="drawingsGrid?.dxGrid?.selectedRowKeys"
+        (onClose)="isRunAIForSelectedDrawingsShowPopup = !isRunAIForSelectedDrawingsShowPopup"
+      ></mep-automate-search-category>
+    }
   </dx-popup>
 
   @if (drawingsToDownload(); as _drawingsToDownload) {
@@ -210,29 +210,34 @@
   >
   </mep-version-drawings-failures-dialog>
 
-  <mep-snackbar
-    *ngIf="drawingVersioningSuccessSnackbarConfig"
-    [config]="drawingVersioningSuccessSnackbarConfig"
-    (snackbarClose)="drawingVersioningSuccessCloseClicked()"
-  ></mep-snackbar>
+  @if (drawingVersioningSuccessSnackbarConfig) {
+    <mep-snackbar
+      [config]="drawingVersioningSuccessSnackbarConfig"
+      (snackbarClose)="drawingVersioningSuccessCloseClicked()"
+    ></mep-snackbar>
+  }
 
   <ng-template #connectFoldersDropdown>
-    <div *ngIf="estimateHasProjectId">
-      <mep-connect-drawings-folders-dropdown
-        id="connect-drawings-folders-dropdown"
-      ></mep-connect-drawings-folders-dropdown>
-    </div>
+    @if (estimateHasProjectId) {
+      <div>
+        <mep-connect-drawings-folders-dropdown
+          id="connect-drawings-folders-dropdown"
+        ></mep-connect-drawings-folders-dropdown>
+      </div>
+    }
   </ng-template>
 
   <ng-template #drawingConversionSummary>
-    <div *ngIf="showDrawingConversionSummary" id="drawing-conversion-summary" (click)="onTogglePopover()">
-      <mep-drawing-conversion-summary
-        [drawingConversionResults]="drawingConversionResults"
-        [drawingRecentlyFailedConversionResults]="drawingRecentlyFailedConversionResults"
-        [selected]="isConversionPopoverVisible"
-      >
-      </mep-drawing-conversion-summary>
-    </div>
+    @if (showDrawingConversionSummary) {
+      <div id="drawing-conversion-summary" (click)="onTogglePopover()">
+        <mep-drawing-conversion-summary
+          [drawingConversionResults]="drawingConversionResults"
+          [drawingRecentlyFailedConversionResults]="drawingRecentlyFailedConversionResults"
+          [selected]="isConversionPopoverVisible"
+        >
+        </mep-drawing-conversion-summary>
+      </div>
+    }
   </ng-template>
 
   <dx-popover
@@ -247,9 +252,11 @@
   >
     <div *dxTemplate="let data of 'content'">
       <ul>
-        <li *ngFor="let drawing of drawingRecentlyFailedConversionResults">
-          {{ drawing.name }}
-        </li>
+        @for (drawing of drawingRecentlyFailedConversionResults; track drawing) {
+          <li>
+            {{ drawing.name }}
+          </li>
+        }
       </ul>
       <button id="dismissButton" class="btn dismiss-button" (click)="dismissFailedConversionSummary()">
         {{ t('dismiss') }}
@@ -258,12 +265,14 @@
   </dx-popover>
 
   <ng-template #drawingsConvertedProgress>
-    <div *ngIf="showConvertedDrawingsProgress">
-      <mep-drawings-converted-progress
-        [drawingsToUpload]="totalDrawingsBeingConverted"
-        [drawingsUploaded]="drawingsConvertedCount"
-      ></mep-drawings-converted-progress>
-    </div>
+    @if (showConvertedDrawingsProgress) {
+      <div>
+        <mep-drawings-converted-progress
+          [drawingsToUpload]="totalDrawingsBeingConverted"
+          [drawingsUploaded]="drawingsConvertedCount"
+        ></mep-drawings-converted-progress>
+      </div>
+    }
   </ng-template>
 
   <ng-template #totalDrawings>

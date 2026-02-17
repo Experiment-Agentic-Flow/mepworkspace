@@ -6,10 +6,17 @@
     (replaceSelectedRowClicked)="onReplaceSelectedItem($event)"
   ></mep-custom-item-takeoff-grid>
 
-  <div *ngIf="isDisplayTakeoffCustomItemPanel$ | async">
-    <mep-custom-items-takeoff-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled" data-test="customItemTakeoffPanel"></mep-custom-items-takeoff-panel>
-  </div>
-  <div *ngIf="isDisplayCreateCustomItemPanel$ | async">
-    <mep-create-custom-item-panel  [isAutoFittingsEnabled]="isAutoFittingsEnabled"> </mep-create-custom-item-panel>
-  </div>
+  @if (isDisplayTakeoffCustomItemPanel$ | async) {
+    <div>
+      <mep-custom-items-takeoff-panel
+        [isAutoFittingsEnabled]="isAutoFittingsEnabled"
+        data-test="customItemTakeoffPanel"
+      ></mep-custom-items-takeoff-panel>
+    </div>
+  }
+  @if (isDisplayCreateCustomItemPanel$ | async) {
+    <div>
+      <mep-create-custom-item-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled"> </mep-create-custom-item-panel>
+    </div>
+  }
 </div>

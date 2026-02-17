@@ -1,87 +1,102 @@
-<ng-container *ngIf="menuOptions">
-  <div
-    *ngFor="let menuGroup of [menuOptions.menuTop, menuOptions.menuBottom]; let isTop = first"
-    [ngClass]="isTop ? 'menu-top' : 'menu-bottom'"
-  >
-    <ul class="menu">
-      <li *ngFor="let menu of menuGroup">
-        <ng-container *ngIf="!menu.isSeparator">
-          <div
-            *ngIf="menu.items.length > 0"
-            id="{{ menu.id }}"
-            class="menu-item-content"
-            [ngClass]="{ 'menu-active': element?.id === menu.id }"
-            (click)="toggleSubMenu(menu.id)"
-            [attr.data-product-id]="menu.dataProductId"
-          >
-            <span class="menu-icon menu-icon-children"
-              ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menu.icon }}"></svg-icon>
-            </span>
-            <span class="expanded-container" [ngClass]="expandedMenu === menu.id ? 'menu-expanded' : ''">
-              <span class="menu-text">{{ menu.text }} </span>
-              <i
-                class="menu-toggle-arrow center"
-                [ngClass]="expandedMenu === menu.id ? 'ticons ticons-chevron_left' : 'ticons ticons-chevron_right'"
-              ></i>
-            </span>
-          </div>
-          <ul
-            class="menu-children"
-            *ngIf="menu.items.length !== 0"
-            [ngClass]="{ 'menu-children-expanded': expandedMenu === menu.id }"
-          >
-            <li class="sub-menu" *ngFor="let children of menu.items">
-              <a
-                *ngIf="expandedMenu === menu.id"
-                id="{{ children.id }}"
-                [ngClass]="{ 'menu-active': element?.id === children.id }"
-                (click)="subMenuNavigateTo(children.link)"
-              >
-                <div class="menu-item-content">
-                  <span class="menu-text sub-menu-text menu-text-children text-truncate">{{ children.text }}</span>
+@if (menuOptions) {
+  @for (menuGroup of [menuOptions.menuTop, menuOptions.menuBottom]; track menuGroup; let isTop = $first) {
+    <div [ngClass]="isTop ? 'menu-top' : 'menu-bottom'">
+      <ul class="menu">
+        @for (menu of menuGroup; track menu) {
+          <li>
+            @if (!menu.isSeparator) {
+              @if (menu.items.length > 0) {
+                <div
+                  id="{{ menu.id }}"
+                  class="menu-item-content"
+                  [ngClass]="{ 'menu-active': element?.id === menu.id }"
+                  (click)="toggleSubMenu(menu.id)"
+                  [attr.data-product-id]="menu.dataProductId"
+                >
+                  <span class="menu-icon menu-icon-children"
+                    ><svg-icon
+                      class="svg-icon-toolbar toolbar-icon"
+                      src="/assets/images/menu/{{ menu.icon }}"
+                    ></svg-icon>
+                  </span>
+                  <span class="expanded-container" [ngClass]="expandedMenu === menu.id ? 'menu-expanded' : ''">
+                    <span class="menu-text">{{ menu.text }} </span>
+                    <i
+                      class="menu-toggle-arrow center"
+                      [ngClass]="
+                        expandedMenu === menu.id ? 'ticons ticons-chevron_left' : 'ticons ticons-chevron_right'
+                      "
+                    ></i>
+                  </span>
                 </div>
-              </a>
-            </li>
-          </ul>
-          <a
-            *ngIf="menu.items.length === 0"
-            id="{{ menu.id }}"
-            [ngClass]="{ 'menu-active': element?.id === menu.id }"
-            (click)="navigateTo(menu.link)"
-          >
-            <div class="menu-item-content center" [attr.data-product-id]="menu.dataProductId">
-              <span class="menu-icon"
-                ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menu.icon }}"></svg-icon
-              ></span>
-              <span class="menu-text">{{ menu.text }}</span>
-            </div>
-          </a>
+              }
+              @if (menu.items.length !== 0) {
+                <ul class="menu-children" [ngClass]="{ 'menu-children-expanded': expandedMenu === menu.id }">
+                  @for (children of menu.items; track children) {
+                    <li class="sub-menu">
+                      @if (expandedMenu === menu.id) {
+                        <a
+                          id="{{ children.id }}"
+                          [ngClass]="{ 'menu-active': element?.id === children.id }"
+                          (click)="subMenuNavigateTo(children.link)"
+                        >
+                          <div class="menu-item-content">
+                            <span class="menu-text sub-menu-text menu-text-children text-truncate">{{
+                              children.text
+                            }}</span>
+                          </div>
+                        </a>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+              @if (menu.items.length === 0) {
+                <a
+                  id="{{ menu.id }}"
+                  [ngClass]="{ 'menu-active': element?.id === menu.id }"
+                  (click)="navigateTo(menu.link)"
+                >
+                  <div class="menu-item-content center" [attr.data-product-id]="menu.dataProductId">
+                    <span class="menu-icon"
+                      ><svg-icon
+                        class="svg-icon-toolbar toolbar-icon"
+                        src="/assets/images/menu/{{ menu.icon }}"
+                      ></svg-icon
+                    ></span>
+                    <span class="menu-text">{{ menu.text }}</span>
+                  </div>
+                </a>
+              }
 
-          <dx-tooltip target="#{{ menu.id }}" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend">
-            <div *dxTemplate="let data of 'content'">
-              <p>{{ menu.text }}</p>
-            </div>
-          </dx-tooltip>
+              <dx-tooltip target="#{{ menu.id }}" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                <div *dxTemplate="let data of 'content'">
+                  <p>{{ menu.text }}</p>
+                </div>
+              </dx-tooltip>
 
-          <ng-container *ngIf="menu.items.length !== 0 && expandedMenu === menu.id"
-            ><dx-tooltip
-              *ngFor="let children of menu.items"
-              target="#{{ children.id }}"
-              position="right"
-              showEvent="dxhoverstart"
-              hideEvent="dxhoverend"
-            >
-              <div *dxTemplate="let data of 'content'">
-                <p>{{ children.text }}</p>
-              </div>
-            </dx-tooltip>
-          </ng-container>
-        </ng-container>
+              @if (menu.items.length !== 0 && expandedMenu === menu.id) {
+                @for (children of menu.items; track children) {
+                  <dx-tooltip
+                    target="#{{ children.id }}"
+                    position="right"
+                    showEvent="dxhoverstart"
+                    hideEvent="dxhoverend"
+                  >
+                    <div *dxTemplate="let data of 'content'">
+                      <p>{{ children.text }}</p>
+                    </div>
+                  </dx-tooltip>
+                }
+              }
+            }
 
-        <ng-container *ngIf="menu.isSeparator">
-          <div class="menu-separator"></div>
-        </ng-container>
-      </li>
-    </ul>
-  </div>
-</ng-container>
+            @if (menu.isSeparator) {
+              <div class="menu-separator"></div>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  }
+}

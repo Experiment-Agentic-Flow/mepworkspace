@@ -1,22 +1,16 @@
 <div>
-  <div *ngIf="showBlended; else showLine">
-    <div class="rate-switch-content">
-      Switching to this will clear your line item crew rates.
+  @if (showBlended) {
+    <div>
+      <div class="rate-switch-content">Switching to this will clear your line item crew rates.</div>
     </div>
-  </div>
+  } @else {
+    <div class="rate-switch-content">Switching to this crew rate will clear your Blended Rate.</div>
+  }
 
-  <ng-template #showLine>
-    <div class="rate-switch-content">
-      Switching to this crew rate will clear your Blended Rate.
-    </div>
-  </ng-template>
   <div class="rate-buttons-holder">
-    <button (click)="onCancel($event)" class="theme-button-secondary" id="btnCancel">
-      Cancel
-    </button>    
+    <button (click)="onCancel($event)" class="theme-button-secondary" id="btnCancel">Cancel</button>
     <button (click)="onSwitch($event)" class="theme-button-primary" id="btnSwitch">
-      {{buttonText}}
-    </button>  
-
+      {{ buttonText }}
+    </button>
   </div>
 </div>

@@ -7,13 +7,12 @@ import {
 import { DxTemplateModule } from 'devextreme-angular';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { CommonModule } from '@angular/common';
+
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { featureScopeFactory } from '../../../../transloco.scope';
 
 @Component({
   imports: [
-    CommonModule,
     DxTemplateModule,
     TranslocoDirective,
     TranslocoLocaleModule,
@@ -41,16 +40,12 @@ import { featureScopeFactory } from '../../../../transloco.scope';
           {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
         </div>
         <div class="col-auto">
-          <svg-icon
-            *ngIf="cell.data.measureType === 'Length'"
-            class="svg-icon-length"
-            src="assets/shared/images/icon-length.svg"
-          ></svg-icon>
-          <svg-icon
-            *ngIf="cell.data.measureType === 'Count'"
-            class="svg-icon-count"
-            src="assets/shared/images/icon-count.svg"
-          ></svg-icon>
+          @if (cell.data.measureType === 'Length') {
+            <svg-icon class="svg-icon-length" src="assets/shared/images/icon-length.svg"></svg-icon>
+          }
+          @if (cell.data.measureType === 'Count') {
+            <svg-icon class="svg-icon-count" src="assets/shared/images/icon-count.svg"></svg-icon>
+          }
         </div>
       </div>
     </div>

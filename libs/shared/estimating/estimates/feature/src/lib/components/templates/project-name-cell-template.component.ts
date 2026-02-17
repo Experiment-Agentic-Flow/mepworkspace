@@ -8,10 +8,16 @@ import { Component } from '@angular/core';
       [attr.data-test-field]="cell.column.dataField"
       [title]="cell.text"
     >
-    <img *ngIf="!cell.data.hasAccessToProject" data-test-field="notInvitedProjectIcon" class="icon-notification" src="/assets/estimation/images/not-invited-project.svg" />
-     {{ cell.text }}
+      @if (!cell.data.hasAccessToProject) {
+        <img
+          data-test-field="notInvitedProjectIcon"
+          class="icon-notification"
+          src="/assets/estimation/images/not-invited-project.svg"
+        />
+      }
+      {{ cell.text }}
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class ProjectNameCellTemplateComponent {}
