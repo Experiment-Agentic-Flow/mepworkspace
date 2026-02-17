@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -12,13 +12,11 @@ import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 
 @Injectable()
 export class SplitWindowDeleteOrchestratorEffects {
-  constructor(
-    private actions$: Actions,
-    private broadcastService: BroadcastService,
-    private splitWindowDrawingFacade: SplitWindowDrawingFacade,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService
-  ) {}
+  private readonly actions$ = inject(Actions);
+  private readonly broadcastService = inject(BroadcastService);
+  private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
+  private readonly toastService = inject(MepToastService);
+  private readonly translocoService = inject(TranslocoService);
 
   broadcastStartDeleteTakeoff$ = createEffect(() =>
     this.actions$.pipe(
