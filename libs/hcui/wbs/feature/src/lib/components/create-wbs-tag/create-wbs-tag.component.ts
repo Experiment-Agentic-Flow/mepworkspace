@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, inject, ViewChild, ElementRef, effect, input, output } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormGroup, Validators, FormBuilder, AbstractControl } from '@angular/forms';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
@@ -13,20 +12,19 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-    selector: 'mep-create-wbs-tag',
-    imports: [
-        CommonModule,
-        FormsModule,
-        DxPopupModule,
-        DxTemplateModule,
-        TranslocoModule,
-        NgSelectModule,
-        ReactiveFormsModule,
-        SharedLegacyUiModule,
-        SharedUserInterfaceMepSpinnerModule,
-    ],
-    templateUrl: './create-wbs-tag.component.html',
-    styleUrl: './create-wbs-tag.component.scss'
+  selector: 'mep-create-wbs-tag',
+  imports: [
+    FormsModule,
+    DxPopupModule,
+    DxTemplateModule,
+    TranslocoModule,
+    NgSelectModule,
+    ReactiveFormsModule,
+    SharedLegacyUiModule,
+    SharedUserInterfaceMepSpinnerModule,
+  ],
+  templateUrl: './create-wbs-tag.component.html',
+  styleUrl: './create-wbs-tag.component.scss',
 })
 export class CreateWbsTagComponent {
   private wbsFacade = inject(WbsFacade);

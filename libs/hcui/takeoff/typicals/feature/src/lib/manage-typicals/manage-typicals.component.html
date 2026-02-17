@@ -53,12 +53,16 @@
             [trimOnWriteValue]="false"
             trim="blur"
           />
-          <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidTypicalsName">
-            {{ t('typicals.manageTypicals.validationMessage.typicalsNameRequired') }}
-          </label>
-          <label class="theme-input-error-message" *ngIf="showErrorForUniqueTypicalsName">
-            {{ t('typicals.manageTypicals.validationMessage.typicalsNameUnique') }}
-          </label>
+          @if (showErrorForWhitespaceInvalidTypicalsName) {
+            <label class="theme-input-error-message">
+              {{ t('typicals.manageTypicals.validationMessage.typicalsNameRequired') }}
+            </label>
+          }
+          @if (showErrorForUniqueTypicalsName) {
+            <label class="theme-input-error-message">
+              {{ t('typicals.manageTypicals.validationMessage.typicalsNameUnique') }}
+            </label>
+          }
         </div>
 
         <dx-accordion

@@ -1,7 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Project, ProjectAggregateStats, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
-import { API_SERVICE_BASE_URI } from '../../tokens';
+import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
 import { ProjectsService } from './projects.service';
 
 describe('ProjectsService', () => {

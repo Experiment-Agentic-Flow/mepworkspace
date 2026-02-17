@@ -15,7 +15,7 @@
       'read-only-cell': loadCellLookupData(cell)?.isReadOnly,
     }"
   >
-    <ng-container *ngIf="showAnnotation(cell); else unlinkedQuantity">
+    @if (showAnnotation(cell)) {
       <div class="row">
         <div #annotationIcon id="annotationIcon" class="col-auto link-icon-container" placement="top" container="body">
           <dx-tooltip
@@ -39,9 +39,7 @@
           }}
         </div>
       </div>
-    </ng-container>
-
-    <ng-template #unlinkedQuantity>
+    } @else {
       <span id="unlinkedCellText">{{
         loadCellLookupData(cell)?.cellText
           | translocoDecimal
@@ -50,6 +48,6 @@
                 maximumFractionDigits: 2,
               }
       }}</span>
-    </ng-template>
+    }
   </div>
 </div>

@@ -1,5 +1,5 @@
 /**
- * OPFS
+ * OPFS Service
  * Handles low-level file system operations using the Origin Private File System API
  */
 

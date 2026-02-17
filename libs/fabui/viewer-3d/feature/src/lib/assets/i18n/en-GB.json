@@ -3,6 +3,7 @@
   "close": "Close",
   "loading": "Loading BOM data...",
   "retry": "Retry",
+  "refresh": "Refresh",
   "partNumber": "PART #",
   "name": "NAME",
   "category": "CATEGORY",
@@ -11,5 +12,7 @@
   "length": "LENGTH",
   "unitWeight": "UNIT WT",
   "totalWeight": "TOTAL WT",
-  "status": "STATUS"
+  "status": "STATUS",
+  "columnChooser": "Column Chooser",
+  "export": "Export to CSV"
 }

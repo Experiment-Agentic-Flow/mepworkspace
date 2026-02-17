@@ -32,7 +32,7 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import { filter, map, startWith, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import { BehaviorSubject, combineLatest, lastValueFrom, Observable } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
