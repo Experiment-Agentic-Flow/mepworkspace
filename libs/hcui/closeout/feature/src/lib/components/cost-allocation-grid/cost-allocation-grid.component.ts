@@ -25,6 +25,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @Output() itemCountChanged = new EventEmitter<number>();
   @Output() selectionChanged = new EventEmitter<number>();
+  @Output() filterCountChanged = new EventEmitter<number>();
   private readonly gridConfig = inject(CostAllocationGridConfig);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly authenticateApi = inject(AuthenticateApi);
@@ -40,10 +41,16 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     const mockData: CostAllocationItem[] = this.generateMockData();
     this.gridOptions = this.gridConfig.getGridOptions(mockData);
     this.gridOptions.showSelectedItemsCount = true;
+    this.gridOptions.showFiltersCount = true;
     this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
     this.gridOptions.onSelectionChanged = (e: any) => {
       const selectedCount = e.selectedRowKeys?.length || 0;
       this.selectionChanged.emit(selectedCount);
+    };
+    this.gridOptions.onContentReady = (e: any) => {
+      setTimeout(() => {
+        this.updateFilterCount();
+      }, 0);
     };
     this.itemCountChanged.emit(mockData.length);
   }
@@ -212,6 +219,24 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     } else {
       this.mepGrid?.dxGrid?.instance?.clearFilter();
     }
+  }
+
+  private updateFilterCount(): void {
+    if (!this.mepGrid?.dxGrid?.instance) return;
+
+    const visibleColumns = this.mepGrid.dxGrid.instance.getVisibleColumns();
+    if (!visibleColumns?.length) {
+      this.filterCountChanged.emit(0);
+      return;
+    }
+
+    const activeFiltersCount = visibleColumns.filter((column) => {
+      const hasFilterValue = column.filterValue !== null && column.filterValue !== undefined && column.filterValue !== '';
+      const hasFilterValues = Array.isArray(column.filterValues) && column.filterValues.length > 0;
+      return hasFilterValue || hasFilterValues;
+    }).length;
+
+    this.filterCountChanged.emit(activeFiltersCount);
   }
 
   ngOnDestroy(): void {
