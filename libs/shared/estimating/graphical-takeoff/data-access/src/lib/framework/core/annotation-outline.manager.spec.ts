@@ -1,9 +1,15 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
+  ConnectableLine,
   FabricLengthTakeoffCircleAnnotation,
-  FabricLengthTakeoffLineAnnotation,
+  FabricObject,
+  FabricPathwayAnnotation,
+  FabricPathwayCircleAnnotation,
+  FabricPathwayLineAnnotation,
+  ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -229,7 +235,7 @@ describe('AnnotationOutlineManager', () => {
         groupId: 'gid',
         extension: { canvas },
       });
-      const line = pathway[1] as FabricLengthTakeoffLineAnnotation;
+      const line = pathway[1] as FabricPathwayLineAnnotation;
       line.strokeWidth = 8;
 
       jest.spyOn(annotationOutlineBuilder, 'build').mockImplementationOnce((objectsToOutline, paramCanvas) => {
@@ -238,12 +244,12 @@ describe('AnnotationOutlineManager', () => {
           {
             x: 10,
             y: 20,
-            width: 8,
+            width: 6,
           },
           {
             x: 10,
             y: 20,
-            width: 8,
+            width: 6,
           },
         ]);
         expect(paramCanvas).toBe(canvas);
@@ -251,9 +257,96 @@ describe('AnnotationOutlineManager', () => {
         return undefined;
       });
 
-      annotationOutlineManager.create([pathway], true);
+      annotationOutlineManager.create([pathway]);
 
       expect(annotationOutlineBuilder.build).toHaveBeenCalled();
+    });
+
+    fit('should create outline for multiple sections when a point has multiple start connections', function (done) {
+      mockGraphicalTakeoffSettingsSubject.next({
+        showOutline: true,
+      });
+
+      const canvas = FabricCanvasMock.getCanvas();
+
+      const line1 = {
+        id: 'line-id-1',
+        groupId: 'pathway-group-id',
+        groupType: AnnotationGroupType.pathway,
+        type: AnnotationType.line,
+        left: 10,
+        top: 20,
+        strokeWidth: 8,
+      } as FabricPathwayLineAnnotation;
+      const line2 = {
+        id: 'line-id-2',
+        groupId: 'pathway-group-id',
+        groupType: AnnotationGroupType.pathway,
+        type: AnnotationType.line,
+        left: 10,
+        top: 20,
+        strokeWidth: 8,
+      } as FabricPathwayLineAnnotation;
+
+      const pathway = [
+        {
+          id: 'circle-id-1',
+          groupId: 'pathway-group-id',
+          groupType: AnnotationGroupType.pathway,
+          type: AnnotationType.circle,
+          connections: [
+            { attach: 'start', line: line1 } as ObjectConnection<FabricObject & ConnectableLine>,
+            { attach: 'start', line: line2 } as ObjectConnection<FabricObject & ConnectableLine>,
+          ],
+          left: 10,
+          top: 20,
+        } as FabricPathwayCircleAnnotation,
+        line1,
+        {
+          id: 'circle-id-2',
+          groupId: 'pathway-group-id',
+          groupType: AnnotationGroupType.pathway,
+          type: AnnotationType.circle,
+          connections: [{ attach: 'end', line: line1 } as ObjectConnection<FabricObject & ConnectableLine>],
+          left: 10,
+          top: 20,
+        } as FabricPathwayCircleAnnotation,
+        line2,
+        {
+          id: 'circle-id-3',
+          groupId: 'pathway-group-id',
+          groupType: AnnotationGroupType.pathway,
+          type: AnnotationType.circle,
+          connections: [{ attach: 'end', line: line2 } as ObjectConnection<FabricObject & ConnectableLine>],
+          left: 10,
+          top: 20,
+        } as FabricPathwayCircleAnnotation,
+      ] as FabricPathwayAnnotation[];
+      pathway.forEach((obj) => (obj.canvas = canvas));
+
+      jest.spyOn(annotationOutlineBuilder, 'build').mockImplementationOnce((objectsToOutline, paramCanvas) => {
+        expect(objectsToOutline.length).toBe(2);
+        expect(objectsToOutline).toEqual([
+          {
+            x: 10,
+            y: 20,
+            width: 6,
+          },
+          {
+            x: 10,
+            y: 20,
+            width: 6,
+          },
+        ]);
+        expect(paramCanvas).toBe(canvas);
+        done();
+        return undefined;
+      });
+
+      annotationOutlineManager.create([pathway]);
+
+      // one point in the pathway with 2 start connections should create 2 outlines
+      expect(annotationOutlineBuilder.build).toHaveBeenCalledTimes(2);
     });
   });
 

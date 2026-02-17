@@ -6,14 +6,14 @@ import { AnnotationGroup, CountTakeoffAnnotation } from '@hcworkspace/shared/est
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   ExportService,
   SharedGraphicalTakeoffActions,
   StateService,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
@@ -705,7 +705,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       expect(effects.highlightAnnotationGroupOnHover$).toSatisfyOnFlush(() => {
         expect(selectorGetObjectsByMeasurementIdSpy).toHaveBeenCalledWith(id);
-        expect(annotationOutlineManager.create).toHaveBeenCalledWith([mockObjects], true);
+        expect(annotationOutlineManager.create).toHaveBeenCalledWith([mockObjects]);
       });
     });
 
