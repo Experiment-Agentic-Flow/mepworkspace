@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorState, initialState, takeoffOrchestratorReducer } from './takeoff-orchestrator.reducer';
@@ -6,10 +6,10 @@ import { TakeoffOrchestratorState, initialState, takeoffOrchestratorReducer } fr
 describe('TakeoffOrchestrator Reducer', () => {
   describe('setTakeoffAnnotationGroups', () => {
     it('should set takeoffAnnotationGroups when setTakeoffAnnotationGroups action is dispatched', () => {
-      const annotationGroups: AnnotationGroup[] = [
-        { id: 'group-1', annotations: [], drawingId: 'drawing-1', estimateLineItemId: 'item-1' } as AnnotationGroup,
-        { id: 'group-2', annotations: [], drawingId: 'drawing-2', estimateLineItemId: 'item-2' } as AnnotationGroup,
-      ];
+      const annotationGroups = [
+        { id: 'group-1', annotations: [], drawingId: 'drawing-1', estimateLineItemId: 'item-1' },
+        { id: 'group-2', annotations: [], drawingId: 'drawing-2', estimateLineItemId: 'item-2' },
+      ] as TakeoffAnnotationGroup[];
       const action = TakeoffOrchestratorActions.setTakeoffAnnotationGroups({ annotationGroups });
 
       const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
@@ -25,12 +25,17 @@ describe('TakeoffOrchestrator Reducer', () => {
       const stateWithGroups: TakeoffOrchestratorState = {
         ...initialState,
         takeoffAnnotationGroups: [
-          { id: 'group-1', annotations: [], drawingId: 'drawing-1', estimateLineItemId: 'item-1' } as AnnotationGroup,
+          {
+            id: 'group-1',
+            annotations: [],
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+          } as TakeoffAnnotationGroup,
         ],
       };
       const takeoffInformation = {
         estimateLineItems: [{ id: '1' } as EstimateLineItem],
-        annotationGroups: [{ id: '3' } as AnnotationGroup],
+        annotationGroups: [{ id: '3' } as TakeoffAnnotationGroup],
       };
       const action = TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffInformation });
 

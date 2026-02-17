@@ -12,6 +12,7 @@ import {
   AnnotationGroupSaveObject,
   AnnotationGroupSaveObjectRequest,
   CrudOperation,
+  TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -97,10 +98,11 @@ describe('TakeoffOrchestratorEffects', () => {
         { id: '1', annotationGroupId: '11345', annotationId: '12', isAutomaticFitting: true } as EstimateLineItem,
         { id: '1', annotationGroupId: null, annotationId: '13', isAutomaticFitting: null } as EstimateLineItem,
       ];
-      const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] } = {
-        estimateLineItems: lineItems,
-        annotationGroups: [{ id: '3' } as AnnotationGroup],
-      };
+      const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: TakeoffAnnotationGroup[] } =
+        {
+          estimateLineItems: lineItems,
+          annotationGroups: [{ id: '3' } as TakeoffAnnotationGroup],
+        };
 
       const hub: any = {
         on: jest.fn(),
@@ -1053,14 +1055,15 @@ describe('TakeoffOrchestratorEffects', () => {
         const description = lineItem.itemDescription;
         const translocoService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] } = {
-          estimateLineItems: [lineItem],
-          annotationGroups: [{ id: '3' } as AnnotationGroup],
-        };
 
         const effects = TestBed.inject(TakeoffOrchestratorEffects);
         actions$ = hot('-a', {
-          a: TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation }),
+          a: TakeoffOrchestratorActions.takeoffCreated({
+            takeoffInformation: {
+              estimateLineItems: [lineItem],
+              annotationGroups: [{ id: '3' } as TakeoffAnnotationGroup],
+            },
+          }),
         });
 
         effects.takeoffCreated$.subscribe();
@@ -1133,17 +1136,18 @@ describe('TakeoffOrchestratorEffects', () => {
         const description = lineItem.itemDescription;
         const translocoService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] } = {
-          estimateLineItems: [
-            lineItem,
-            { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
-          ],
-          annotationGroups: [{ id: '3' } as AnnotationGroup],
-        };
 
         const effects = TestBed.inject(TakeoffOrchestratorEffects);
         actions$ = hot('-a', {
-          a: TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation }),
+          a: TakeoffOrchestratorActions.takeoffCreated({
+            takeoffInformation: {
+              estimateLineItems: [
+                lineItem,
+                { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
+              ],
+              annotationGroups: [{ id: '3' } as TakeoffAnnotationGroup],
+            },
+          }),
         });
 
         effects.takeoffCreated$.subscribe();
@@ -1174,17 +1178,18 @@ describe('TakeoffOrchestratorEffects', () => {
         const description = lineItem.itemDescription;
         const translocoService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] } = {
-          estimateLineItems: [
-            lineItem,
-            { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
-          ],
-          annotationGroups: [{ id: '3' } as AnnotationGroup],
-        };
 
         const effects = TestBed.inject(TakeoffOrchestratorEffects);
         actions$ = hot('-a', {
-          a: TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation }),
+          a: TakeoffOrchestratorActions.takeoffCreated({
+            takeoffInformation: {
+              estimateLineItems: [
+                lineItem,
+                { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
+              ],
+              annotationGroups: [{ id: '3' } as TakeoffAnnotationGroup],
+            },
+          }),
         });
 
         effects.takeoffCreated$.subscribe();

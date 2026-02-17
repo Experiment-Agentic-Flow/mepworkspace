@@ -1,8 +1,8 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup, LengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { LengthTakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -53,7 +53,7 @@ describe('IsoQuantityPopupComponent', () => {
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -97,7 +97,7 @@ describe('IsoQuantityPopupComponent', () => {
     it('should call annotationsApi handleGroupPersistence if quantityForm is valid', () => {
       sharedGraphicalTakeoffFacade.isoInputRequested$ = of({
         id: 'testGroupId',
-      } as AnnotationGroup<LengthTakeoffAnnotation>);
+      } as LengthTakeoffAnnotationGroup);
       createComponent();
       component.quantityForm.controls['quantity'].setValue(25);
 
@@ -124,7 +124,7 @@ describe('IsoQuantityPopupComponent', () => {
     it('should not call annotationsApi loadAnnotationsForDrawing if annotationsGroup is empty', () => {
       sharedGraphicalTakeoffFacade.isoInputRequested$ = of({
         id: 'testGroupId',
-      } as AnnotationGroup<LengthTakeoffAnnotation>);
+      } as LengthTakeoffAnnotationGroup);
       const drawing = signal({ id: 'testDrawingId' } as Drawing);
       jest.spyOn(drawingsApi, 'selectedDrawing').mockImplementation(drawing);
 
