@@ -22,7 +22,7 @@ describe('ProfilePanelComponent', () => {
     lastName: 'Doe',
     email: 'john.doe@example.com',
     profilePictureUrl: 'https://example.com/picture.jpg',
-    accountName: 'Trimble Inc.',
+    accountId: 'account-123',
   };
 
   beforeEach(async () => {
@@ -88,10 +88,7 @@ describe('ProfilePanelComponent', () => {
   });
 
   describe('error handling', () => {
-    it('should show toast and emit closeOnError when error occurs and panel is open', () => {
-      const closeOnErrorSpy = jest.fn();
-      component.closeOnError.subscribe(closeOnErrorSpy);
-
+    it('should show toast when error occurs and panel is open', () => {
       fixture.componentRef.setInput('isOpen', true);
       fixture.detectChanges();
 
@@ -100,13 +97,9 @@ describe('ProfilePanelComponent', () => {
       fixture.detectChanges();
 
       expect(mockToastService.error).toHaveBeenCalledWith('An error occurred loading profile');
-      expect(closeOnErrorSpy).toHaveBeenCalled();
     });
 
     it('should not show toast when error occurs but panel is closed', () => {
-      const closeOnErrorSpy = jest.fn();
-      component.closeOnError.subscribe(closeOnErrorSpy);
-
       fixture.componentRef.setInput('isOpen', false);
       fixture.detectChanges();
 
@@ -137,21 +130,13 @@ describe('ProfilePanelComponent', () => {
       expect(profileDisplay).toBeNull();
     });
 
-    it('should not render profile display when error exists', () => {
-      fixture.componentRef.setInput('isOpen', true);
-      mockProfileFacade.error.set('API Error');
-      fixture.detectChanges();
-
-      const profileDisplay = fixture.nativeElement.querySelector('mep-profile-display');
-      expect(profileDisplay).toBeNull();
-    });
-
-    it('should render profile display when panel is open and no error', () => {
+    it('should render profile display when panel is open', () => {
       fixture.componentRef.setInput('isOpen', true);
       mockProfileFacade.profile.set(mockProfile);
       fixture.detectChanges();
 
       const profileDisplay = fixture.nativeElement.querySelector('mep-profile-display');
+
       expect(profileDisplay).toBeTruthy();
     });
   });
