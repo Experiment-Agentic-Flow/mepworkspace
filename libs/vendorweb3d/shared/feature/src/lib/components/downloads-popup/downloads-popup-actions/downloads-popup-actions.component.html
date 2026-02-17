@@ -4,7 +4,7 @@
     downloadsPopupContentType === contentType.DownloadHistory || isDownloading ? 'download-history' : 'download-list'
   "
 >
-  <ng-container *ngIf="downloadsPopupContentType === contentType.DownloadHistory">
+  @if (downloadsPopupContentType === contentType.DownloadHistory) {
     <dx-button
       icon="/assets/images/icons/list-alt-add-24.svg"
       class="btn outlined"
@@ -13,40 +13,45 @@
       type="default"
       (onClick)="addToDownload()"
     ></dx-button>
-  </ng-container>
-  <ng-container *ngIf="downloadsPopupContentType === contentType.DownloadList">
-    <dx-button
-      *ngIf="!isDownloading"
-      icon="/assets/images/icons/icon-trash.svg"
-      class="btn outlined"
-      stylingMode="outlined"
-      text="Clear List"
-      type="default"
-      (onClick)="clearList()"
-    ></dx-button>
-    <div class="download-action">
+  }
+  @if (downloadsPopupContentType === contentType.DownloadList) {
+    @if (!isDownloading) {
       <dx-button
-        *ngIf="!isDownloading && hasSelectedFiles"
-        icon="/assets/images/icons/icon-download.svg"
-        class="btn"
-        text="Download Selected"
-        type="default"
-        (onClick)="downloadFiles()"
-      ></dx-button>
-    </div>
-    <div class="downloading-container" *ngIf="isDownloading">
-      <dx-load-indicator id="small-indicator" height="20" width="20"></dx-load-indicator>
-      <div class="downloading">
-        {{ downloadStatusMessage }}
-      </div>
-      <dx-button
-        *ngIf="!isCancelingDownload"
+        icon="/assets/images/icons/icon-trash.svg"
         class="btn outlined"
-        text="Cancel Download"
         stylingMode="outlined"
+        text="Clear List"
         type="default"
-        (onClick)="cancelDownloading()"
+        (onClick)="clearList()"
       ></dx-button>
+    }
+    <div class="download-action">
+      @if (!isDownloading && hasSelectedFiles) {
+        <dx-button
+          icon="/assets/images/icons/icon-download.svg"
+          class="btn"
+          text="Download Selected"
+          type="default"
+          (onClick)="downloadFiles()"
+        ></dx-button>
+      }
     </div>
-  </ng-container>
+    @if (isDownloading) {
+      <div class="downloading-container">
+        <dx-load-indicator id="small-indicator" height="20" width="20"></dx-load-indicator>
+        <div class="downloading">
+          {{ downloadStatusMessage }}
+        </div>
+        @if (!isCancelingDownload) {
+          <dx-button
+            class="btn outlined"
+            text="Cancel Download"
+            stylingMode="outlined"
+            type="default"
+            (onClick)="cancelDownloading()"
+          ></dx-button>
+        }
+      </div>
+    }
+  }
 </div>

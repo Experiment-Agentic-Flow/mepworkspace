@@ -1,6 +1,6 @@
 <div class="download-dropdown">
   <!-- RFA Option (with toggle) -->
-  <ng-container *ngIf="onlyRFAOptionAvailable || isAllOptionAvailable">
+  @if (onlyRFAOptionAvailable || isAllOptionAvailable) {
     <div class="toggle-switch-option">
       <mep-toggle-button [buttons]="applicationVersionButtons" (selectedChange)="onApplicationVersionChanged($event)" />
     </div>
@@ -11,23 +11,23 @@
       />
       <div>RFA</div>
     </div>
-  </ng-container>
+  }
 
   <!-- Divider for All Option -->
-  <hr *ngIf="isAllOptionAvailable" />
+  @if (isAllOptionAvailable) {
+    <hr />
+  }
 
   <!-- ITM Option -->
-  <div
-    *ngIf="onlyITMOptionAvailable || isAllOptionAvailable"
-    class="dropdown-option fill"
-    (click)="onActionClick(multiDownloadOptions.ITM)"
-  >
-    <img
-      [src]="isDownload ? '/assets/images/icons/download-white-16.svg' : '/assets/images/icons/list-white-16.svg'"
-      alt="Action icon"
-    />
-    <div>ITM</div>
-  </div>
+  @if (onlyITMOptionAvailable || isAllOptionAvailable) {
+    <div class="dropdown-option fill" (click)="onActionClick(multiDownloadOptions.ITM)">
+      <img
+        [src]="isDownload ? '/assets/images/icons/download-white-16.svg' : '/assets/images/icons/list-white-16.svg'"
+        alt="Action icon"
+      />
+      <div>ITM</div>
+    </div>
+  }
 
   <!-- All Option -->
   <!-- Ferguson requested to remove the "All" option from the dropdown because was confusing for users

@@ -2,54 +2,69 @@
   <div class="title margin-bottom-14 fx-layout-align-space-between-center fx-layout-row">
     <div class="order-items-header">
       <h3 id="order-items-title">{{ isQuote ? t('quoteTitle') : t('orderTitle') }}</h3>
-      <h4 *ngIf="isDigitalAndChangesPending" id="order-items-subtitle">{{ isQuote ? t('quoteSubtitle') : t('orderSubtitle') }}</h4>
+      @if (isDigitalAndChangesPending) {
+        <h4 id="order-items-subtitle">{{ isQuote ? t('quoteSubtitle') : t('orderSubtitle') }}</h4>
+      }
     </div>
-    <div *ngIf="!isQuote" class="{{ erpStatusFailed ? 'flex-center' : 'flex-end' }}">
-      <div class="action-item" #sendToERPButton>
-        <button
-          *ngIf="isSendToERPEnabled"
-          (click)="syncOrderEvent()"
-          id="btnSyncToERP"
-          class="theme-button-outline action-item"
-          [disabled]="!syncToERPButtonEnabled"
-        >
-          {{ t('sendToERP') }}
-        </button>
+    @if (!isQuote) {
+      <div class="{{ erpStatusFailed ? 'flex-center' : 'flex-end' }}">
+        <div class="action-item" #sendToERPButton>
+          @if (isSendToERPEnabled) {
+            <button
+              (click)="syncOrderEvent()"
+              id="btnSyncToERP"
+              class="theme-button-outline action-item"
+              [disabled]="!syncToERPButtonEnabled"
+            >
+              {{ t('sendToERP') }}
+            </button>
+          }
 
-        <dx-tooltip [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-          {{ t('sendToERP') }}
-        </dx-tooltip>
+          <dx-tooltip [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            {{ t('sendToERP') }}
+          </dx-tooltip>
+        </div>
+        @if (!isSendToERPEnabled || erpStatusFailed) {
+          <div class="{{ erpStatusFailed ? 'flex-column-reverse' : 'flex-end' }}" #erpStatusElement>
+            <mep-chip
+              text="{{ erpStatusDisplay }}"
+              [backgroundColor]="'#FFFFFF'"
+              [color]="erpStatusColor"
+              [borderColor]="erpStatusColor"
+              [showClearButton]="false"
+            ></mep-chip>
+
+            @if (erpStatusFailed) {
+              <dx-tooltip [target]="erpStatusElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                {{ erpStatusTooltip }}
+              </dx-tooltip>
+            }
+            @if (erpStatusFailed) {
+              <div class="sync-data-date-margin"></div>
+            }
+            @if (erpDateDisplay) {
+              <span id="syncDateTime" class="sync-data-time"
+                >{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</span
+              >
+            }
+          </div>
+        }
       </div>
-      <div class="{{ erpStatusFailed ? 'flex-column-reverse' : 'flex-end' }}"
-        *ngIf="!isSendToERPEnabled || erpStatusFailed" #erpStatusElement>
-
-        <mep-chip
-          text="{{ erpStatusDisplay }}"
-          [backgroundColor]="'#FFFFFF'"
-          [color]="erpStatusColor"
-          [borderColor]="erpStatusColor"
-          [showClearButton]="false"
-        ></mep-chip>
-
-        <dx-tooltip *ngIf="erpStatusFailed" [target]="erpStatusElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-          {{ erpStatusTooltip }}
-        </dx-tooltip>
-        <div *ngIf="erpStatusFailed" class="sync-data-date-margin"></div>
-        <span *ngIf="erpDateDisplay" id="syncDateTime" class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</span>
-      </div>
-    </div>
+    }
   </div>
 
-  <div *ngIf="isDigitalAndChangesPending" class="order-items-accept-all-changes">
-    <button
-      [disabled]="!(isAcceptAllChangesEnabled$ | async)"
-      id="btnAcceptAllChanges"
-      class="theme-button-ghost"
-      (click)="acceptAllChanges()"
-    >
-      {{ t('acceptAllChanges') }}
-    </button>
-  </div>
+  @if (isDigitalAndChangesPending) {
+    <div class="order-items-accept-all-changes">
+      <button
+        [disabled]="!(isAcceptAllChangesEnabled$ | async)"
+        id="btnAcceptAllChanges"
+        class="theme-button-ghost"
+        (click)="acceptAllChanges()"
+      >
+        {{ t('acceptAllChanges') }}
+      </button>
+    </div>
+  }
 
   <div id="order-items-grid-container" class="mep-grid mep-grid-compact">
     <mep-grid
@@ -57,17 +72,20 @@
       id="order-items-grid"
       [gridOptions]="gridOptions"
       [isLoadPanelDisabled]="true"
-      (onCellPrepared)="onCellPrepared($event)">
+      (onCellPrepared)="onCellPrepared($event)"
+    >
     </mep-grid>
   </div>
 
   <div id="orderItemsTotals" class="fx-layout-row fx-layout-align-end-center">
-    <div *ngIf="!isQuote" id="orderTotalCost" class="fx-layout-column margin-right-40">
-      <label class="theme-input-label">{{ t('totalCost') }} </label>
-      <label id="totalCostValue" class="order-total-value">{{
-        orderTotalCost$ | async | currency: display: 'symbol' : locale
-      }}</label>
-    </div>
+    @if (!isQuote) {
+      <div id="orderTotalCost" class="fx-layout-column margin-right-40">
+        <label class="theme-input-label">{{ t('totalCost') }} </label>
+        <label id="totalCostValue" class="order-total-value">{{
+          orderTotalCost$ | async | currency: display : 'symbol' : locale
+        }}</label>
+      </div>
+    }
 
     <div id="orderTotalQuantity" class="fx-layout-column">
       <label class="theme-input-label">{{ t('totalQuantity') }}</label>

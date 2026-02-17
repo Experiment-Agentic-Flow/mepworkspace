@@ -13,17 +13,21 @@
           {{t('distributionboard.circuitList.protectiveDevice')}}
         </div>
       </div>
-      <div class="mat-row" *ngFor="let circuit of circuits">
+      @for (circuit of circuits; track circuit) {
+<div class="mat-row">
         <div class="mat-cell">{{circuit.way}}</div>
         <div class="mat-cell">{{getPhaseDisplayName(circuit)}}</div>
         <div class="mat-cell">{{circuit.circuitId}}</div>
         <div class="mat-cell">{{circuit.componentTypeDisplayName}}</div>
         <div *uiconfig="'distributionboard.circuitList.protectiveDevice'" class="mat-cell">
-          <ng-container *ngFor="let part of getDevicesName(deviceByLocationId, circuit.locationId)">
+          @for (part of getDevicesName(deviceByLocationId, circuit.locationId); track part) {
+
             <span [ngClass]="{'bold-text': part.isBold}">{{part.text}}</span>
-          </ng-container>
+          
+}
         </div>
       </div>
+}
     </div>
   </div>
 }
