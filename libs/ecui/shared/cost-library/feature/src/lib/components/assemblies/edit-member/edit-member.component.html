@@ -145,17 +145,10 @@
 </twn-tab>
 <twn-tab id="{{ id }}-tab3" tabTitle="{{ tl('costLibrary.createAssembly.formulaTestTab') }}">
   <div class="container">
-    <twineworkspace-takeoff-calculator
-      #takeoffCalculator
-      [isActive]="true"
-      [showAddSubButtons]="false"
-      [showPassControls]="false"
+    <twineworkspace-assemblies-calculator
       [unitByCodeRepository]="unitByCodeRepository"
       [formula]="formulaForCalculator"
-      [containerHeight]="memberPanelHeight()"
-      [heightWithoutVariables]="140"
-      [titleHeight]="100"
-    ></twineworkspace-takeoff-calculator>
+    ></twineworkspace-assemblies-calculator>
   </div>
 </twn-tab>
 </twn-tabs>
