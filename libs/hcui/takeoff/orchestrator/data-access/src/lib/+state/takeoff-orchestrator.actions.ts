@@ -9,11 +9,6 @@ export const generateLineItem = createAction(
   props<{ estimateLineItem: Partial<EstimateLineItem> }>()
 );
 
-export const editLineItem = createAction(
-  '[TakeoffOrchestrator] Edit Line Item',
-  props<{ estimateLineItem: Partial<EstimateLineItem> }>()
-);
-
 export const takeoffOrchestratorDisconnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Disconnected');
 
 export const takeoffCreated = createAction(
