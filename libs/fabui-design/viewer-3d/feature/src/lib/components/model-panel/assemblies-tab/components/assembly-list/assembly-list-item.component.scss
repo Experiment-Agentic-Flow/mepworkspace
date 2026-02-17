@@ -3,15 +3,15 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 8px;
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
   cursor: pointer;
   transition: all 0.15s ease;
-  border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+  border: 1px solid var(--fab-color-border-default);
 
   &:hover {
-    background: var(--modus-wc-color-base-page, #f9fafb);
-    border-color: var(--modus-wc-color-base-300, #d1d5db);
+    background: var(--fab-color-surface-page);
+    border-color: var(--fab-color-border-default);
 
     .assembly-actions {
       opacity: 1;
@@ -29,7 +29,7 @@
 
   &.colorized {
     .color-indicator {
-      box-shadow: 0 0 0 2px var(--modus-wc-color-base-100, #fff), 
+      box-shadow: 0 0 0 2px var(--fab-color-surface-primary), 
                   0 0 0 4px var(--modus-primary, #0063a3);
     }
   }
@@ -44,7 +44,7 @@
 .color-indicator {
   width: 8px;
   height: 36px;
-  border-radius: 4px;
+  border-radius: var(--fab-radius-sm);
   flex-shrink: 0;
   transition: box-shadow 0.2s ease;
 }
@@ -56,7 +56,7 @@
   .assembly-name {
     font-weight: 600;
     font-size: 13px;
-    color: var(--modus-wc-color-base-content, #474655);
+    color: var(--fab-color-text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -73,7 +73,7 @@
       align-items: center;
       gap: 4px;
       font-size: 11px;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
 
       .modus-icons {
         font-size: 14px;
@@ -95,7 +95,7 @@
 .delete-warning {
   margin-top: 8px;
   font-size: 13px;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
 }
 
 .modal-footer {
@@ -104,47 +104,4 @@
   justify-content: flex-end;
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .assembly-item {
-    background: var(--modus-wc-color-base-200, #2a2a2a);
-    border-color: var(--modus-wc-color-base-400, #4a4a4a);
-
-    &:hover {
-      background: var(--modus-wc-color-base-300, #3a3a3a);
-      border-color: var(--modus-wc-color-base-500, #5a5a5a);
-    }
-
-    &.active {
-      background: rgba(77, 166, 255, 0.15);
-      border-color: var(--modus-wc-color-primary, #4da6ff);
-
-      .assembly-name {
-        color: var(--modus-wc-color-primary, #4da6ff);
-      }
-    }
-
-    &.colorized {
-      .color-indicator {
-        box-shadow: 0 0 0 2px var(--modus-wc-color-base-200, #2a2a2a), 
-                    0 0 0 4px var(--modus-wc-color-primary, #4da6ff);
-      }
-    }
-  }
-
-  .assembly-info {
-    .assembly-name {
-      color: var(--modus-wc-color-base-content, #e0e0e0);
-    }
-  }
-
-  .assembly-actions {
-    modus-wc-button {
-      --modus-wc-color-base-200: var(--modus-wc-color-base-400, #4a4a4a);
-    }
-  }
-
-  .delete-warning {
-    color: var(--modus-wc-color-base-content-secondary, #a0a0a0);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables

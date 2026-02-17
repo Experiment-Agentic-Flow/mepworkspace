@@ -1,5 +1,5 @@
-@import 'trimbleThemes/core/theme-variables.scss';
-@import 'trimbleThemes/core/colors.scss';
-
-// Note: Legacy colors are already available through trimbleThemes/core/colors-legacy.scss
-// which is automatically imported by trimbleThemes/core/colors.scss
+// Legacy compatibility shim.
+// Keep this file as a stable import target for older component SCSS that expects
+// `variables.scss`, while forwarding Trimble core Sass tokens.
+@forward 'trimbleThemes/core/theme-variables.scss';
+@forward 'trimbleThemes/core/colors.scss';

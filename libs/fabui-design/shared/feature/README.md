@@ -375,12 +375,14 @@ These components depend on:
 
 ## Styling
 
-All components support dark mode automatically via CSS custom properties and `:host-context([data-theme='modus-modern-dark'])` selectors.
+All components support dark mode automatically via `--fab-*` global variables defined in `apps/fabui-design/src/styles/_global-variables.scss`. Components should never need `:host-context([data-theme='...'])` blocks for color/shadow theming.
 
-Components use Modus design tokens:
-- `--modus-wc-color-base-*` - Base colors
-- `--modus-primary` - Primary accent color
-- `--modus-border-color` - Border colors
+Components use these CSS custom property families:
+- `--fab-color-surface-*` - Surface/background colors
+- `--fab-color-text-*` - Text and icon colors
+- `--fab-color-border-*` - Border and divider colors
+- `--fab-shadow-*` - Elevation and depth shadows
+- `--modus-wc-color-*` - Modus WC base color overrides (set in `_global-variables.scss`)
 
 ## Examples
 

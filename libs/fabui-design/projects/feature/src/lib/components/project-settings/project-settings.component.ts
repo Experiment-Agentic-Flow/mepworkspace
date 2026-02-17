@@ -12,6 +12,7 @@ import {
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { TagBadgeComponent, UsageCountBadgeComponent, CountBadgeComponent, StatusBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { MiniSidenavComponent, type NavItem, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
+import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectSettingsHeaderComponent } from './project-settings-header/project-settings-header.component';
 import { GeneralSectionComponent } from './sections/general-section/general-section.component';
 import { LocationSectionComponent } from './sections/location-section/location-section.component';
@@ -1625,7 +1626,7 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
   // Contact Autocomplete Methods
   
   loadSavedContacts(): void {
-    const saved = localStorage.getItem('fabui_saved_contacts');
+    const saved = localStorage.getItem(STORAGE_KEYS.savedContacts);
     if (saved) {
       try {
         const contacts = JSON.parse(saved);
@@ -1638,7 +1639,7 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
             initials: this.generateInitials(name)
           }));
           this.savedContacts.set(migrated);
-          localStorage.setItem('fabui_saved_contacts', JSON.stringify(migrated));
+          localStorage.setItem(STORAGE_KEYS.savedContacts, JSON.stringify(migrated));
         } else {
           this.savedContacts.set(contacts);
         }
@@ -1689,7 +1690,7 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
     }
     
     // Persist to localStorage
-    localStorage.setItem('fabui_saved_contacts', JSON.stringify(this.savedContacts()));
+    localStorage.setItem(STORAGE_KEYS.savedContacts, JSON.stringify(this.savedContacts()));
   }
 
   generateInitials(name: string): string {

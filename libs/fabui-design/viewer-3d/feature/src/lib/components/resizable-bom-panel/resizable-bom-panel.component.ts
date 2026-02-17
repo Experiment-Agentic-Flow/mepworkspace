@@ -1,6 +1,7 @@
 import { Component, signal, OnInit, OnDestroy, effect, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BomPanelComponent } from '../bom-panel/bom-panel.component';
+import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 
 @Component({
   selector: 'fabui-resizable-bom-panel',
@@ -50,7 +51,7 @@ export class ResizableBomPanelComponent implements OnInit, OnDestroy {
   
   ngOnInit(): void {
     // Load saved layout preference from localStorage
-    const savedLayout = localStorage.getItem('bom-panel-layout') as 'side' | 'bottom' | null;
+    const savedLayout = localStorage.getItem(STORAGE_KEYS.bomPanelLayout) as 'side' | 'bottom' | null;
     if (savedLayout) {
       this.panelLayout.set(savedLayout);
       // Emit to parent so it can update its CSS class
@@ -73,7 +74,7 @@ export class ResizableBomPanelComponent implements OnInit, OnDestroy {
   toggleLayout(layout: 'side' | 'bottom'): void {
     this.panelLayout.set(layout);
     // Save preference to localStorage
-    localStorage.setItem('bom-panel-layout', layout);
+    localStorage.setItem(STORAGE_KEYS.bomPanelLayout, layout);
     // Emit event to parent component
     this.layoutChanged.emit(layout);
   }

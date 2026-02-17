@@ -3,6 +3,7 @@ import { Injectable, signal } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
+import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import { Project } from '../models/project.model';
 import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
@@ -70,7 +71,7 @@ export class DataAccessFacade {
 
   // Load mock data mode from localStorage
   private loadMockDataMode(): boolean {
-    const saved = localStorage.getItem('fabui-sandbox-mock-data-mode');
+    const saved = localStorage.getItem(STORAGE_KEYS.mockDataMode);
     return saved !== null ? saved === 'true' : true; // Default to true (mock mode)
   }
 
@@ -113,7 +114,7 @@ export class DataAccessFacade {
   // Enable mock data mode
   public setMockDataMode(enabled: boolean): void {
     this.mockDataMode.set(enabled);
-    localStorage.setItem('fabui-sandbox-mock-data-mode', String(enabled));
+    localStorage.setItem(STORAGE_KEYS.mockDataMode, String(enabled));
   }
 
   // Reset sandbox mode

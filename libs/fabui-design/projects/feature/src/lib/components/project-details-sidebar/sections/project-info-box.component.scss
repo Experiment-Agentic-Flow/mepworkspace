@@ -6,8 +6,8 @@
 .project-info-box {
   margin-bottom: 1.5rem;
   padding: 1rem;
-  background: var(--modus-wc-color-base-200, #f3f4f6);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-secondary);
+  border-radius: var(--fab-radius-lg);
   transition: all 0.2s ease;
 
   &:hover {
@@ -24,7 +24,7 @@
     .project-name {
       font-size: 1rem;
       font-weight: 600;
-      color: var(--modus-wc-color-gray-10, #171c1e);
+      color: var(--fab-color-text-primary);
       margin: 0;
       line-height: 1.4;
       flex: 1;
@@ -35,26 +35,9 @@
   .project-desc {
     font-size: 0.8125rem;
     line-height: 1.5;
-    color: var(--modus-wc-color-gray-7, #585c65);
+    color: var(--fab-color-text-secondary);
     margin: 0;
   }
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .project-info-box {
-    background: var(--modus-wc-color-base-200, #2a2a2a);
-
-    &:hover {
-      background: rgba(77, 166, 255, 0.1);
-    }
-
-    .project-name {
-      color: var(--modus-wc-color-base-content, #e8e8e8);
-    }
-
-    .project-desc {
-      color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
-    }
-  }
-}
+// Dark mode handled automatically via --fab-* global variables

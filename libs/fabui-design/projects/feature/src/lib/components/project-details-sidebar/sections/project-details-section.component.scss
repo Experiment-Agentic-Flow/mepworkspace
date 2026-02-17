@@ -3,7 +3,7 @@
 // Styles moved from parent ::ng-deep to component encapsulation
 // ============================================================
 
-@import 'sidebar-detail-item';
+@use 'sidebar-detail-item' as *;
 
 .details-section {
   margin-bottom: 1rem;
@@ -15,7 +15,4 @@
 
 @include sidebar-detail-item;
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  @include sidebar-detail-item-dark;
-}
+// Dark mode handled automatically via --fab-* global variables

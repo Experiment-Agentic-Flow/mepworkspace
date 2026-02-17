@@ -21,7 +21,7 @@ import {
   projectNameToSlug,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { CardComponent, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
-import { getProjectAddress } from '@hcworkspace/fabui-design/shared/util';
+import { getProjectAddress, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import { LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
@@ -1440,12 +1440,12 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // View mode persistence
   private loadViewMode(): 'grid' | 'list' | 'table' {
-    const saved = localStorage.getItem('fabui-projects-view-mode');
+    const saved = localStorage.getItem(STORAGE_KEYS.projectsViewMode);
     return saved === 'list' || saved === 'grid' || saved === 'table' ? (saved as 'grid' | 'list' | 'table') : 'grid';
   }
 
   private saveViewMode(mode: 'grid' | 'list' | 'table'): void {
-    localStorage.setItem('fabui-projects-view-mode', mode);
+    localStorage.setItem(STORAGE_KEYS.projectsViewMode, mode);
   }
 
   private mapProjectsToCards(projects: Project[]): ICard[] {

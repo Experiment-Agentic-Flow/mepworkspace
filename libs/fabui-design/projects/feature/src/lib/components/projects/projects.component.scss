@@ -2,14 +2,14 @@
 // The Trimble theme is imported globally at the app level
 
 // Import standardized modal form alignment utilities
-@import 'modal-form-alignment';
-@import 'page-header';
+@use 'modal-form-alignment' as *;
+@use 'page-header' as *;
 
 // SCSS Variables for form inputs and filters
 $filter-select-min-width: 11.25rem; // 180px
 $input-height: 2.5rem; // 40px
 $input-padding-vertical: 0.5rem;
-$input-border-radius: 0.375rem;
+$input-border-radius: var(--fab-radius-md);
 $input-font-size: 0.875rem;
 $icon-size-medium: 1.25rem; // 20px
 $select-arrow-padding: 2.5rem;
@@ -47,7 +47,7 @@ $transition-easing: ease;
 .fixed-header-container {
   position: sticky; // Use sticky, NOT fixed
   top: 0; // Stick to top of scroll container
-  z-index: 1005; // Above toolbar panel (z-index: 1001) so header stays on top when scrolling
+  z-index: var(--fab-z-fixed-header); // Above toolbar panel (--fab-z-overlay) so header stays on top when scrolling
   background-color: var(--modus-wc-color-base-page, #f9fafb);
   padding: 1.5rem 2rem 1rem 2rem;
   margin: 0; // No margins to ensure full-width
@@ -113,7 +113,7 @@ $transition-easing: ease;
 .modal-body-content {
   padding: 0; // Remove all padding, tabs handle their own spacing
   background-color: var(--modus-wc-color-base-100, #fff);
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--fab-color-text-primary); // Default text color
 }
 
 // Form field spacing
@@ -134,13 +134,13 @@ $transition-easing: ease;
 .stat-card-wrapper {
   background: var(--modus-wc-color-base-100, #fff);
   border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-  border-radius: 0.5rem; // 8px
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  border-radius: var(--fab-radius-lg); // 8px
+  box-shadow: var(--fab-shadow-sm);
   padding: 0.75rem;
   transition: box-shadow 0.2s ease;
 
   &:hover {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--fab-shadow-md);
   }
 }
 
@@ -156,7 +156,7 @@ $transition-easing: ease;
   justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: 0.375rem; // 6px
+  border-radius: var(--fab-radius-md); // 6px
   flex-shrink: 0;
 
   &.active {
@@ -166,31 +166,19 @@ $transition-easing: ease;
   }
 
   &.assemblies {
-    background-color: var(--modus-wc-color-warning-pale, #fff5e4);
+    background-color: var(--fab-color-status-warning-bg);
     color: var(--modus-wc-color-warning, #fbad26);
     --modus-wc-icon-color: var(--modus-wc-color-warning, #fbad26);
   }
 
   &.completion {
-    background-color: var(--modus-wc-color-success-pale, #e0eccf);
+    background-color: var(--fab-color-status-success-bg);
     color: var(--modus-wc-color-success, #1e8a44);
     --modus-wc-icon-color: var(--modus-wc-color-success, #1e8a44);
   }
 }
 
-// Dark mode overrides for stat icons
-:host-context([data-theme='modus-modern-dark']),
-:host-context([data-theme='modus-classic-dark']) {
-  .stat-icon.assemblies {
-    background-color: rgba(251, 173, 38, 0.15) !important;
-    --modus-wc-icon-color: rgba(251, 173, 38, 0.8);
-  }
-
-  .stat-icon.completion {
-    background-color: rgba(30, 138, 68, 0.15) !important;
-    --modus-wc-icon-color: rgba(30, 138, 68, 0.9);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables
 
 .stat-content {
   display: flex;
@@ -226,7 +214,7 @@ $transition-easing: ease;
 .filter-toolbar {
   background: var(--modus-wc-color-base-100, #fff);
   border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-  border-radius: 0.5rem;
+  border-radius: var(--fab-radius-lg);
   margin-bottom: 1rem; // Reduced from 1.5rem for fixed header
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   overflow: visible;
@@ -250,7 +238,7 @@ $transition-easing: ease;
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius
+    border-radius: var(--fab-radius-md); // ✅ Fixed: Modus standard border radius
     cursor: pointer;
     transition: background-color 0.2s;
     height: 2.5rem; // 40px - Match button height
@@ -265,7 +253,7 @@ $transition-easing: ease;
       height: 1rem;
       cursor: pointer;
       border: 2px solid var(--modus-wc-color-gray-2, #b7b9c3);
-      border-radius: 0.25rem; // Keep 0.25rem for checkboxes (per Modus spec)
+      border-radius: var(--fab-radius-sm); // Keep 0.25rem for checkboxes (per Modus spec)
       transition: all 0.2s;
       flex-shrink: 0;
       margin: 0; // Remove default margin
@@ -283,7 +271,7 @@ $transition-easing: ease;
 
     .checkbox-label {
       font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content, #464b52);
+      color: var(--fab-color-text-primary);
       font-weight: 500;
       user-select: none;
       line-height: 1; // Prevent extra line height
@@ -304,10 +292,10 @@ $transition-easing: ease;
       min-width: $filter-select-min-width;
       height: $input-height;
       padding: $input-padding-vertical 0.75rem;
-      border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
+      border: 1px solid var(--fab-color-border-default);
       border-radius: $input-border-radius;
       font-size: $input-font-size;
-      color: var(--modus-wc-color-base-content, #353a40);
+      color: var(--fab-color-text-primary);
       background: var(--modus-wc-color-base-100, #fff);
       cursor: pointer;
       transition: all $transition-speed $transition-easing;
@@ -356,25 +344,25 @@ $transition-easing: ease;
       max-width: 280px;
       background: var(--modus-wc-color-base-100, #fff);
       border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-      border-radius: 0.375rem;
+      border-radius: var(--fab-radius-md);
       box-shadow:
         0 4px 6px -1px rgba(0, 0, 0, 0.1),
         0 2px 4px -1px rgba(0, 0, 0, 0.06);
-      z-index: 1000;
+      z-index: var(--fab-z-overlay);
       padding: 0.25rem 0;
       animation: slideDown 0.15s ease;
 
       .dropdown-item {
         padding: 0.5rem 1rem;
         font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content, #464b52);
+        color: var(--fab-color-text-primary);
         cursor: pointer;
         transition: background-color 0.15s ease;
         white-space: nowrap;
 
         &:hover {
-          background-color: var(--modus-wc-color-base-200, #e0e1e9);
-          color: var(--modus-wc-color-base-content, #353a40);
+          background-color: var(--fab-color-surface-secondary);
+          color: var(--fab-color-text-primary);
         }
 
         &:active {
@@ -481,7 +469,7 @@ $transition-easing: ease;
   height: 36px;
   padding: 0 0.75rem;
   border: 1px solid var(--modus-wc-color-border-input, #cbcdd6);
-  border-radius: 4px;
+  border-radius: var(--fab-radius-sm);
   background-color: var(--modus-wc-color-fill-input, #fff);
   font-size: 0.875rem;
   color: var(--modus-wc-color-base-content, #171c1e);
@@ -634,7 +622,7 @@ $transition-easing: ease;
           padding: 0.25rem 0.625rem;
           font-size: 0.75rem;
           font-weight: 600;
-          border-radius: 0.25rem;
+          border-radius: var(--fab-radius-sm);
           line-height: 1;
           white-space: nowrap;
         }
@@ -728,8 +716,8 @@ $transition-easing: ease;
             padding: 0.25rem 0.625rem;
             font-size: 0.75rem;
             font-weight: 500;
-            background-color: var(--modus-wc-color-base-200, #e0e1e9);
-            color: var(--modus-wc-color-base-content, #464b52);
+            background-color: var(--fab-color-surface-secondary);
+            color: var(--fab-color-text-primary);
             border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
             border-radius: 1rem; // Pill shape (fully rounded)
             line-height: 1;
@@ -759,7 +747,7 @@ $transition-easing: ease;
 .project-card {
   background: var(--modus-wc-color-base-100, #fff);
   border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-  border-radius: 0.5rem; // 8px
+  border-radius: var(--fab-radius-lg); // 8px
   box-shadow: var(--fab-shadow-card);
   transition:
     transform 0.2s ease,
@@ -839,7 +827,7 @@ $transition-easing: ease;
     font-size: 0.75rem;
     color: white;
     padding: 0.25rem 0.625rem;
-    border-radius: 0.25rem;
+    border-radius: var(--fab-radius-sm);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
     line-height: 1.4;
   }
@@ -857,7 +845,7 @@ $transition-easing: ease;
 .project-id {
   background: var(--modus-wc-color-base-100, rgba(255, 255, 255, 0.95));
   padding: 0.375rem 0.75rem;
-  border-radius: 0.25rem; // 4px
+  border-radius: var(--fab-radius-sm); // 4px
   font-weight: 600;
   font-size: 0.875rem;
   color: var(--modus-wc-color-base-content, #0e416c);
@@ -913,7 +901,7 @@ $transition-easing: ease;
     padding: 0.25rem 0.625rem;
     font-size: 0.75rem;
     font-weight: 600;
-    border-radius: 0.25rem;
+    border-radius: var(--fab-radius-sm);
     line-height: 1;
     white-space: nowrap;
   }
@@ -948,7 +936,7 @@ $transition-easing: ease;
   padding: 0.75rem;
   background-color: transparent;
   border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 0.25rem;
+  border-radius: var(--fab-radius-sm);
 }
 
 .detail-row {
@@ -973,7 +961,7 @@ $transition-easing: ease;
 }
 
 .detail-value {
-  color: var(--modus-wc-color-base-content, #464b52);
+  color: var(--fab-color-text-primary);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.4;
@@ -991,8 +979,8 @@ $transition-easing: ease;
     padding: 0.25rem 0.625rem;
     font-size: 0.75rem;
     font-weight: 500;
-    background-color: var(--modus-wc-color-base-200, #e0e1e9);
-    color: var(--modus-wc-color-base-content, #464b52);
+    background-color: var(--fab-color-surface-secondary);
+    color: var(--fab-color-text-primary);
     border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
     border-radius: 1rem; // Pill shape (fully rounded)
     line-height: 1;
@@ -1028,7 +1016,7 @@ $transition-easing: ease;
   padding: 0.75rem;
   background-color: transparent;
   border: 1px solid var(--modus-wc-color-success, #1e8a44);
-  border-radius: 0.25rem;
+  border-radius: var(--fab-radius-sm);
   color: var(--modus-wc-color-success, #1e8a44);
   font-size: 0.875rem;
   font-weight: 500;
@@ -1076,6 +1064,14 @@ $transition-easing: ease;
 
 .project-card:hover .card-footer {
   opacity: 1;
+}
+
+.display-contents-host {
+  display: contents;
+}
+
+.hidden-file-input {
+  display: none;
 }
 
 .empty-state {
@@ -1214,7 +1210,7 @@ $transition-easing: ease;
       width: 100%;
       justify-content: center;
       padding-top: 0.5rem;
-      border-top: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+      border-top: 1px solid var(--fab-color-border-default);
     }
   }
 }
@@ -1271,12 +1267,12 @@ $transition-easing: ease;
       modus-wc-input-label,
       label.modus-wc-input-label,
       .modus-wc-input-label-host {
-        color: var(--modus-wc-color-base-content, #353a40) !important;
+        color: var(--fab-color-text-primary) !important;
       }
 
       // Ensure textarea text is theme-aware
       textarea {
-        color: var(--modus-wc-color-base-content, #353a40);
+        color: var(--fab-color-text-primary);
         background-color: var(--modus-wc-color-base-100, #fff);
 
         &::placeholder {
@@ -1295,17 +1291,17 @@ $transition-easing: ease;
       .modus-wc-text-input,
       .input-container,
       .modus-wc-input-container {
-        background-color: var(--modus-wc-color-base-200, #f5f6f7) !important; // Theme-aware disabled background
+        background-color: var(--fab-color-surface-secondary) !important; // Theme-aware disabled background
       }
 
       // Target the input element itself
       input,
       input[disabled] {
-        background-color: var(--modus-wc-color-base-200, #f5f6f7) !important; // Theme-aware disabled background
-        color: var(--modus-wc-color-base-content, #353a40) !important; // Theme-aware text color
+        background-color: var(--fab-color-surface-secondary) !important; // Theme-aware disabled background
+        color: var(--fab-color-text-primary) !important; // Theme-aware text color
 
         &::placeholder {
-          color: var(--modus-wc-color-base-content, #353a40) !important; // Theme-aware placeholder text
+          color: var(--fab-color-text-primary) !important; // Theme-aware placeholder text
         }
       }
     }
@@ -1333,7 +1329,7 @@ $transition-easing: ease;
         display: block !important;
         font-size: 0.875rem !important; // 14px - consistent label size
         font-weight: 600 !important; // Match other labels
-        color: var(--modus-wc-color-base-content, #353a40) !important; // Theme-aware label color
+        color: var(--fab-color-text-primary) !important; // Theme-aware label color
       }
 
       // ✅ Only fix date input height (browser default is too tall)
@@ -1382,7 +1378,7 @@ $transition-easing: ease;
         visibility: visible !important;
         opacity: 1 !important;
         position: absolute !important;
-        z-index: 1000 !important;
+        z-index: var(--fab-z-overlay) !important;
         background: var(--modus-wc-color-base-100, #fff) !important;
         border: 1px solid var(--modus-wc-color-base-300, #b7b9c3) !important;
         border-radius: 0.375rem !important;
@@ -1417,11 +1413,11 @@ $transition-easing: ease;
   // Custom input styling to match Modus Web Components
   .field-input {
     padding: 0.5rem 0.75rem; // Adjusted to match Modus medium size (38px height)
-    border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
-    border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius (was 0.25rem)
+    border: 1px solid var(--fab-color-border-default);
+    border-radius: var(--fab-radius-md); // ✅ Fixed: Modus standard border radius (was 0.25rem)
     font-size: 0.875rem;
     line-height: 1.5;
-    color: var(--modus-wc-color-base-content, #353a40);
+    color: var(--fab-color-text-primary);
     background-color: var(--modus-wc-color-base-100, #fff);
     transition: all 0.2s ease;
     box-sizing: border-box;
@@ -1443,7 +1439,7 @@ $transition-easing: ease;
     }
 
     &:disabled {
-      background-color: var(--modus-wc-color-base-200, #e0e1e9);
+      background-color: var(--fab-color-surface-secondary);
       color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       cursor: not-allowed;
       border-color: var(--modus-wc-color-base-300, #b7b9c3);
@@ -1459,11 +1455,11 @@ $transition-easing: ease;
 
   .field-select {
     padding: 0.5rem 2.5rem 0.5rem 0.75rem; // Adjusted to match Modus
-    border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
-    border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius (was 0.25rem)
+    border: 1px solid var(--fab-color-border-default);
+    border-radius: var(--fab-radius-md); // ✅ Fixed: Modus standard border radius (was 0.25rem)
     font-size: 0.875rem;
     line-height: 1.5;
-    color: var(--modus-wc-color-base-content, #353a40);
+    color: var(--fab-color-text-primary);
     background-color: var(--modus-wc-color-base-100, #fff);
     cursor: pointer;
     transition: all 0.2s ease;
@@ -1489,7 +1485,7 @@ $transition-easing: ease;
     }
 
     &:disabled {
-      background-color: var(--modus-wc-color-base-200, #e0e1e9);
+      background-color: var(--fab-color-surface-secondary);
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbcdd6'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
       color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       cursor: not-allowed;
@@ -1499,13 +1495,13 @@ $transition-easing: ease;
 
     // Style select options (limited browser support)
     option {
-      color: var(--modus-wc-color-base-content, #353a40);
+      color: var(--fab-color-text-primary);
       background-color: var(--modus-wc-color-base-100, #fff);
     }
   }
 
   .field-input-disabled {
-    background-color: var(--modus-wc-color-base-200, #e0e1e9);
+    background-color: var(--fab-color-surface-secondary);
     color: var(--modus-wc-color-base-content-secondary, #6a6e79);
     cursor: not-allowed;
 
@@ -1527,8 +1523,8 @@ $transition-easing: ease;
   width: 80px;
   height: 80px;
   border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-  border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius
-  background-color: var(--modus-wc-color-base-200, #e0e1e9);
+  border-radius: var(--fab-radius-md); // ✅ Fixed: Modus standard border radius
+  background-color: var(--fab-color-surface-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1550,8 +1546,8 @@ $transition-easing: ease;
 
 .upload-button {
   padding: 0.5rem 1.25rem;
-  border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
-  border-radius: 0.375rem; // ✅ Fixed: Modus standard border radius
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md); // ✅ Fixed: Modus standard border radius
   background: var(--modus-wc-color-base-100, #fff);
   color: var(--modus-wc-color-gray-9, #353a40);
   font-size: 0.875rem;
@@ -1561,7 +1557,7 @@ $transition-easing: ease;
   min-height: 38px; // Match Modus button height
 
   &:hover {
-    background-color: var(--modus-wc-color-base-200, #e0e1e9);
+    background-color: var(--fab-color-surface-secondary);
     border-color: var(--modus-wc-color-gray-6, #6a6e79);
   }
 
@@ -1642,7 +1638,7 @@ $transition-easing: ease;
 .section-title {
   font-size: 1rem;
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #353a40);
+  color: var(--fab-color-text-primary);
   margin: 0 0 1.25rem 0;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
@@ -1650,8 +1646,8 @@ $transition-easing: ease;
 
 // Integration Container - Visual grouping with gray border
 .integration-container {
-  border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
-  border-radius: 0.375rem;
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md);
   padding: 1.25rem;
   margin-bottom: 1.5rem;
   background-color: var(--modus-wc-color-base-100, #fff);
@@ -1676,7 +1672,7 @@ $transition-easing: ease;
   display: block;
   font-weight: 600;
   font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content, #353a40);
+  color: var(--fab-color-text-primary);
   margin-bottom: 0.5rem;
   line-height: 1.5;
 }
@@ -1730,8 +1726,8 @@ modus-wc-input-label .integration-icon {
 
 // Empty State Box
 .empty-state-box {
-  border: 1px dashed var(--modus-wc-color-base-300, #a3a6b1);
-  border-radius: 0.375rem;
+  border: 1px dashed var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md);
   padding: 2rem 1rem;
   text-align: center;
   background-color: var(--modus-wc-color-base-200, #f1f1f6);
@@ -1759,7 +1755,7 @@ modus-wc-input-label .integration-icon {
   gap: 0.625rem;
   cursor: pointer;
   font-size: 0.9375rem;
-  color: var(--modus-wc-color-base-content, #353a40);
+  color: var(--fab-color-text-primary);
   font-weight: 500;
 }
 
@@ -1886,7 +1882,7 @@ modus-wc-input-label .integration-icon {
     align-items: center;
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
-    border-bottom: 2px solid var(--modus-wc-color-base-200, #e0e1e9);
+    border-bottom: 2px solid var(--fab-color-surface-secondary);
 
     h2 {
       font-size: 1.5rem;
@@ -1935,7 +1931,7 @@ modus-wc-input-label .integration-icon {
 
 // Connect Project Card Customization
 .connect-project-card {
-  border: 2px solid #667eea;
+  border: 2px solid var(--fab-color-interactive-primary);
   position: relative;
 
   .project-thumbnail {
@@ -1955,21 +1951,21 @@ modus-wc-input-label .integration-icon {
       position: absolute;
       top: 0.5rem;
       right: 0.5rem;
-      background: rgba(255, 255, 255, 0.95);
-      color: #667eea;
+      background: var(--fab-color-surface-primary);
+      color: var(--fab-color-interactive-primary);
       padding: 0.25rem 0.5rem;
-      border-radius: 4px;
+      border-radius: var(--fab-radius-sm);
       font-size: 0.75rem;
       font-weight: 600;
       display: flex;
       align-items: center;
       gap: 0.25rem;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      box-shadow: var(--fab-shadow-sm);
     }
   }
 
   &:hover {
-    border-color: #764ba2;
+    border-color: var(--fab-color-interactive-hover);
     transform: translateY(-2px);
   }
 }
@@ -1977,8 +1973,8 @@ modus-wc-input-label .integration-icon {
 // Skeleton Loader Styles
 .skeleton-card {
   background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  border-radius: var(--fab-radius-lg);
+  box-shadow: var(--fab-shadow-card);
   overflow: hidden;
   animation: pulse 1.5s ease-in-out infinite;
   // ============================================================================
@@ -1987,7 +1983,7 @@ modus-wc-input-label .integration-icon {
 
   .table-view-container {
     background: var(--modus-wc-color-base-100, #fff);
-    border-radius: 0.375rem;
+    border-radius: var(--fab-radius-md);
     box-shadow: var(--fab-shadow-card);
     padding: 0;
     width: 100%;
@@ -1996,13 +1992,13 @@ modus-wc-input-label .integration-icon {
     // Style the DataGrid to match FAB UI theme
     ::ng-deep {
       .dx-datagrid {
-        border-radius: 0.375rem;
+        border-radius: var(--fab-radius-md);
         overflow: visible !important;
         width: 100% !important;
         min-width: 1000px; // Minimum width before horizontal scroll kicks in
         border: none !important; // Remove outer border
         background-color: var(--modus-wc-color-base-100, #fff) !important; // Explicit background for the grid container
-        color: var(--modus-wc-color-base-content, #252a2e) !important; // Default text color for the grid
+        color: var(--fab-color-text-primary) !important; // Default text color for the grid
 
         // Force all DataGrid containers to use theme-aware backgrounds
         &,
@@ -2027,8 +2023,8 @@ modus-wc-input-label .integration-icon {
           border-top: none !important;
           border-left: none !important;
           border-right: none !important;
-          background-color: var(--modus-wc-color-base-200, #e8eaed) !important; // Theme-aware background
-          border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
+          background-color: var(--fab-color-surface-secondary) !important; // Theme-aware background
+          border-bottom: 1px solid var(--fab-color-border-default) !important;
           position: -webkit-sticky !important;
           position: sticky !important;
           top: 0 !important; // Stick to top of its scroll container (scrollable-content)
@@ -2037,40 +2033,40 @@ modus-wc-input-label .integration-icon {
           // Force header row backgrounds
           .dx-header-row,
           .dx-header-row td {
-            background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
+            background-color: var(--fab-color-surface-secondary) !important;
           }
 
           .dx-datagrid-table {
             border-top: none !important;
             border-left: none !important;
             border-right: none !important;
-            background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
+            background-color: var(--fab-color-surface-secondary) !important;
           }
 
           .dx-row {
             border-left: none !important;
             border-right: none !important;
-            background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
+            background-color: var(--fab-color-surface-secondary) !important;
           }
 
           .dx-datagrid-table .dx-row > td {
             padding: 0.25rem 0.75rem;
             font-weight: 600;
             font-size: 0.8125rem;
-            color: var(--modus-wc-color-base-content, #464b52) !important; // Theme-aware header text color
-            background-color: var(--modus-wc-color-base-200, #e8eaed) !important;
+            color: var(--fab-color-text-primary) !important; // Theme-aware header text color
+            background-color: var(--fab-color-surface-secondary) !important;
             border-bottom: none !important;
             border-color: transparent !important;
             position: relative; // For absolute positioning of indicators
 
             .dx-datagrid-text-content {
               background-color: transparent !important;
-              color: var(--modus-wc-color-base-content, #464b52) !important; // Ensure text content is theme-aware
+              color: var(--fab-color-text-primary) !important; // Ensure text content is theme-aware
             }
 
             // Ensure all text elements in header cells are theme-aware
             * {
-              color: var(--modus-wc-color-base-content, #464b52) !important;
+              color: var(--fab-color-text-primary) !important;
             }
 
             .dx-column-indicators {
@@ -2101,22 +2097,22 @@ modus-wc-input-label .integration-icon {
 
           .dx-row {
             background-color: var(--modus-wc-color-base-100, #fff) !important; // Default row background
-            border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
+            border-bottom: 1px solid var(--fab-color-border-default) !important;
             cursor: pointer;
             transition: background-color 0.15s ease;
 
             &:hover {
-              background-color: var(--modus-wc-color-base-200, #dcedf9) !important;
+              background-color: var(--fab-color-interactive-pale) !important;
 
               td {
-                background-color: var(--modus-wc-color-base-200, #dcedf9) !important;
+                background-color: var(--fab-color-interactive-pale) !important;
               }
             }
 
             td {
               padding: 0.875rem 1rem;
               font-size: 0.875rem;
-              color: var(--modus-wc-color-base-content, #464b52) !important;
+              color: var(--fab-color-text-primary) !important;
               vertical-align: middle;
               background-color: var(--modus-wc-color-base-100, #fff) !important; // Ensure cell background matches row
             }
@@ -2141,9 +2137,9 @@ modus-wc-input-label .integration-icon {
         // Pager styling
         .dx-datagrid-pager {
           padding: 0.75rem 1rem;
-          background-color: var(--modus-wc-color-base-100, #f5f6f8) !important;
-          border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
-          color: var(--modus-wc-color-base-content, #252a2e) !important; // Pager text color
+          background-color: var(--fab-color-surface-primary) !important;
+          border-top: 1px solid var(--fab-color-border-default) !important;
+          color: var(--fab-color-text-primary) !important; // Pager text color
 
           .dx-page-sizes {
             .dx-selection {
@@ -2153,7 +2149,7 @@ modus-wc-input-label .integration-icon {
           }
 
           .dx-pages .dx-page {
-            color: var(--modus-wc-color-base-content, #252a2e) !important; // Page number color
+            color: var(--fab-color-text-primary) !important; // Page number color
             &.dx-selection {
               background-color: var(--modus-wc-color-primary, #0063a3) !important;
               color: var(--modus-wc-color-white, white) !important;
@@ -2168,7 +2164,7 @@ modus-wc-input-label .integration-icon {
 
         // Border styling
         .dx-datagrid-borders > .dx-datagrid-total-footer {
-          border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3) !important;
+          border-top: 1px solid var(--fab-color-border-default) !important;
         }
       }
     }
@@ -2177,7 +2173,7 @@ modus-wc-input-label .integration-icon {
   .skeleton-thumbnail {
     width: 100%;
     height: 180px;
-    background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+    background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s ease-in-out infinite;
   }
@@ -2198,7 +2194,7 @@ modus-wc-input-label .integration-icon {
         padding: 0.25rem 0.5rem;
         font-size: 0.7rem;
         font-weight: 500;
-        background-color: var(--modus-wc-color-base-200, #e0e1e9) !important;
+        background-color: var(--fab-color-surface-secondary) !important;
         color: var(--modus-wc-color-gray-8, #464b52);
         border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
         border-radius: 1rem; // Pill shape (fully rounded)
@@ -2208,20 +2204,20 @@ modus-wc-input-label .integration-icon {
 
         .skeleton-title {
           height: 20px;
-          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+          background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
-          border-radius: 4px;
+          border-radius: var(--fab-radius-sm);
           margin-bottom: 0.75rem;
           width: 80%;
         }
 
         .skeleton-text {
           height: 14px;
-          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+          background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
-          border-radius: 4px;
+          border-radius: var(--fab-radius-sm);
           margin-bottom: 0.5rem;
 
           &.short {
@@ -2237,7 +2233,7 @@ modus-wc-input-label .integration-icon {
           .skeleton-badge {
             height: 24px;
             width: 60px;
-            background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+            background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
             background-size: 200% 100%;
             animation: shimmer 1.5s ease-in-out infinite;
             border-radius: 12px;
@@ -2258,15 +2254,15 @@ modus-wc-input-label .integration-icon {
     // Skeleton Stat Cards
     .skeleton-stat-card {
       background: var(--modus-wc-color-base-100, #fff);
-      border-radius: 8px;
+      border-radius: var(--fab-radius-lg);
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
       animation: pulse 1.5s ease-in-out infinite;
 
       .skeleton-stat-icon {
         width: 48px;
         height: 48px;
-        border-radius: 8px;
-        background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+        border-radius: var(--fab-radius-lg);
+        background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
       }
@@ -2274,20 +2270,20 @@ modus-wc-input-label .integration-icon {
       .skeleton-stat-value {
         height: 32px;
         width: 60px;
-        background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+        background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
-        border-radius: 4px;
+        border-radius: var(--fab-radius-sm);
         margin-bottom: 0.5rem;
       }
 
       .skeleton-stat-label {
         height: 14px;
         width: 100px;
-        background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+        background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
-        border-radius: 4px;
+        border-radius: var(--fab-radius-sm);
       }
     }
 
@@ -2313,7 +2309,7 @@ modus-wc-input-label .integration-icon {
       justify-content: center;
       padding: 1.5rem 0;
       margin: 1rem 0;
-      border-top: 1px solid var(--modus-wc-color-base-200, #e0e1e9);
+      border-top: 1px solid var(--fab-color-surface-secondary);
 
       span {
         color: var(--modus-wc-color-gray-6, #6a6e79);
@@ -2325,7 +2321,7 @@ modus-wc-input-label .integration-icon {
     // Skeleton List Card (for list view)
     .skeleton-list-card {
       background: var(--modus-wc-color-base-100, #fff);
-      border-radius: 8px;
+      border-radius: var(--fab-radius-lg);
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
       overflow: hidden;
       animation: pulse 1.5s ease-in-out infinite;
@@ -2338,10 +2334,10 @@ modus-wc-input-label .integration-icon {
         width: 120px;
         height: 100px;
         flex-shrink: 0;
-        background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+        background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
         background-size: 200% 100%;
         animation: shimmer 1.5s ease-in-out infinite;
-        border-radius: 4px;
+        border-radius: var(--fab-radius-sm);
       }
 
       .skeleton-list-content {
@@ -2354,19 +2350,19 @@ modus-wc-input-label .integration-icon {
         .skeleton-list-title {
           height: 20px;
           width: 60%;
-          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+          background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
-          border-radius: 4px;
+          border-radius: var(--fab-radius-sm);
         }
 
         .skeleton-list-text {
           height: 14px;
           width: 80%;
-          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+          background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
-          border-radius: 4px;
+          border-radius: var(--fab-radius-sm);
         }
 
         .skeleton-list-badges {
@@ -2377,7 +2373,7 @@ modus-wc-input-label .integration-icon {
           .skeleton-badge {
             height: 24px;
             width: 60px;
-            background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+            background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
             background-size: 200% 100%;
             animation: shimmer 1.5s ease-in-out infinite;
             border-radius: 12px;
@@ -2389,7 +2385,7 @@ modus-wc-input-label .integration-icon {
     // Skeleton Table (for table view)
     .skeleton-table {
       background: var(--modus-wc-color-base-100, #fff);
-      border-radius: 8px;
+      border-radius: var(--fab-radius-lg);
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
       overflow: hidden;
       animation: pulse 1.5s ease-in-out infinite;
@@ -2398,7 +2394,7 @@ modus-wc-input-label .integration-icon {
         display: flex;
         gap: 1rem;
         padding: 1rem;
-        border-bottom: 1px solid var(--modus-wc-color-base-200, #f0f0f0);
+        border-bottom: 1px solid var(--fab-color-surface-secondary);
 
         &:last-child {
           border-bottom: none;
@@ -2406,10 +2402,10 @@ modus-wc-input-label .integration-icon {
 
         .skeleton-table-cell {
           height: 16px;
-          background: linear-gradient(90deg, var(--modus-wc-color-base-200, #f0f0f0) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--modus-wc-color-base-200, #f0f0f0) 75%);
+          background: linear-gradient(90deg, var(--fab-color-surface-secondary) 25%, var(--modus-wc-color-base-300, #e0e0e0) 50%, var(--fab-color-surface-secondary) 75%);
           background-size: 200% 100%;
           animation: shimmer 1.5s ease-in-out infinite;
-          border-radius: 4px;
+          border-radius: var(--fab-radius-sm);
 
           &.small {
             width: 60px;
@@ -2431,11 +2427,91 @@ modus-wc-input-label .integration-icon {
   }
 }
 
+.skeleton-stat-icon-fixed {
+  flex-shrink: 0;
+}
+
+.skeleton-card-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+.skeleton-card-content-shell {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skeleton-row-between-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.skeleton-badge-row {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.skeleton-details-shell {
+  padding: 0.75rem;
+  border: 1px solid var(--modus-wc-color-base-300);
+  border-radius: var(--fab-radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.skeleton-tags-row {
+  display: flex;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+}
+
+.skeleton-progress-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.skeleton-row-between {
+  display: flex;
+  justify-content: space-between;
+}
+
+.skeleton-list-shell {
+  display: flex;
+  flex-direction: row;
+}
+
+.skeleton-list-content-shell {
+  flex: 1;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skeleton-table-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.skeleton-table-row-shell {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--modus-wc-color-base-300);
+}
+
 // Quick View Sidebar Styles
 .quick-view-sidebar {
   position: fixed;
-  background: var(--modus-wc-color-white, #fff);
-  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
+  background: var(--fab-color-surface-primary);
+  box-shadow: var(--fab-shadow-panel-docked);
   z-index: 20; // Above content, below modals
   overflow: hidden;
   
@@ -2446,18 +2522,18 @@ modus-wc-input-label .integration-icon {
     right: 0;
     height: 70vh;
     max-height: 70vh;
-    border-top: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
+    border-top: 1px solid var(--fab-color-border-default);
     border-radius: 1rem 1rem 0 0;
     animation: slideInUp 0.3s ease-out;
   }
   
   // Medium+ screens: Side panel
   @media (min-width: 768px) {
-    top: 56px; // Below navbar
+    top: var(--fab-navbar-height); // Below navbar
     right: 0;
     width: 320px;
-    height: calc(100vh - 56px);
-    border-left: 1px solid var(--modus-wc-color-gray-0, #e0e1e9);
+    height: calc(100vh - var(--fab-navbar-height));
+    border-left: 1px solid var(--fab-color-border-default);
     animation: slideInRight 0.3s ease-out;
   }
   
@@ -2469,12 +2545,12 @@ modus-wc-input-label .integration-icon {
     border: none;
     padding: 0.5rem;
     cursor: pointer;
-    border-radius: 0.25rem;
+    border-radius: var(--fab-radius-sm);
     transition: all 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--modus-wc-color-gray-7, #6a6e79);
+    color: var(--fab-color-text-secondary);
     z-index: 10; // Above sidebar content
     
     i {
@@ -2482,11 +2558,11 @@ modus-wc-input-label .integration-icon {
     }
     
     &:hover {
-      background: var(--modus-wc-color-gray-0, #e0e1e9);
+      background: var(--fab-color-surface-secondary);
     }
     
     &:active {
-      background: var(--modus-wc-color-gray-1, #cbcdd6);
+      background: var(--fab-color-surface-tertiary);
     }
   }
 }
@@ -2501,7 +2577,7 @@ modus-wc-input-label .integration-icon {
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background: var(--fab-overlay-backdrop);
       z-index: -1;
       animation: fadeIn 0.3s ease-out;
     }
@@ -2540,24 +2616,4 @@ modus-wc-input-label .integration-icon {
   }
 }
 
-// Dark mode for quick view sidebar container
-:host-context([data-theme='modus-modern-dark']),
-:host-context([data-theme='modus-classic-dark']) {
-  .quick-view-sidebar {
-    background: var(--modus-wc-color-base-100, #252a2e) !important;
-    border-left-color: var(--modus-wc-color-gray-7, #464b52) !important;
-    border-top-color: var(--modus-wc-color-gray-7, #464b52) !important;
-    
-    .close-sidebar-btn {
-      color: var(--modus-wc-color-gray-3, #b7b9c3) !important;
-      
-      &:hover {
-        background: var(--modus-wc-color-gray-7, #464b52) !important;
-      }
-      
-      &:active {
-        background: var(--modus-wc-color-gray-6, #585c65) !important;
-      }
-    }
-  }
-}
+// Dark mode handled automatically via --fab-* global variables

@@ -13,7 +13,7 @@
   height: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  color: var(--modus-wc-color-base-content, #252a2e);
+  color: var(--fab-color-text-primary);
 }
 
 .board-column {
@@ -22,8 +22,8 @@
   min-width: 300px;
   max-width: 350px;
   flex-shrink: 0;
-  background-color: var(--modus-wc-color-base-200);
-  border-radius: 8px;
+  background-color: var(--fab-color-surface-secondary);
+  border-radius: var(--fab-radius-lg);
   overflow: hidden;
 
   &.unassigned-column {
@@ -44,13 +44,13 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem;
-  background-color: var(--modus-wc-color-base-300);
+  background-color: var(--fab-color-surface-tertiary);
 
   h3 {
     margin: 0;
     font-size: var(--modus-wc-font-size-sm);
     font-weight: 600;
-    color: var(--modus-wc-color-base-content);
+    color: var(--fab-color-text-primary);
   }
 }
 
@@ -68,9 +68,9 @@
   font-size: var(--modus-wc-font-size-xs);
   font-weight: 500;
   color: var(--modus-wc-color-primary);
-  background-color: var(--modus-wc-color-base-100);
+  background-color: var(--fab-color-surface-primary);
   border: 1px solid var(--modus-wc-color-primary);
-  border-radius: 4px;
+  border-radius: var(--fab-radius-sm);
   cursor: pointer;
   transition: all 0.15s ease;
   
@@ -98,8 +98,8 @@
   border-radius: 12px;
   font-size: var(--modus-wc-font-size-xs);
   font-weight: 600;
-  background-color: var(--modus-wc-color-base-100);
-  color: var(--modus-wc-color-base-content-secondary);
+  background-color: var(--fab-color-surface-primary);
+  color: var(--fab-color-text-secondary);
 }
 
 .column-content {
@@ -120,7 +120,7 @@
   justify-content: center;
   padding: 2rem 1rem;
   text-align: center;
-  color: var(--modus-wc-color-base-content-secondary);
+  color: var(--fab-color-text-secondary);
 
   p {
     margin: 0;
@@ -137,8 +137,8 @@
 
 // CDK Drag and Drop styles
 .cdk-drag-preview {
-  box-shadow: var(--fab-shadow-lg, 0 4px 16px rgba(0, 0, 0, 0.15));
-  border-radius: 8px;
+  box-shadow: var(--fab-shadow-lg);
+  border-radius: var(--fab-radius-lg);
   opacity: 0.95;
 }
 
@@ -154,34 +154,4 @@
   transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .board-container {
-    color: var(--modus-wc-color-base-content);
-  }
-
-  .board-column {
-    background-color: var(--modus-wc-color-base-200);
-  }
-
-  .column-header {
-    background-color: var(--modus-wc-color-base-300);
-  }
-
-  .column-header h3 {
-    color: var(--modus-wc-color-base-content);
-  }
-
-  .auto-assign-btn {
-    background-color: var(--modus-wc-color-base-100);
-  }
-
-  .package-count {
-    background-color: var(--modus-wc-color-base-100);
-    color: var(--modus-wc-color-base-content-secondary);
-  }
-
-  .empty-column {
-    color: var(--modus-wc-color-base-content-secondary);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables

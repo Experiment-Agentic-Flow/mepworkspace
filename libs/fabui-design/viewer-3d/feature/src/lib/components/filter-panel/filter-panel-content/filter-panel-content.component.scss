@@ -4,7 +4,7 @@
   height: 100%;
   padding: 1rem;
   overflow-y: auto;
-  background: var(--modus-wc-color-base-100, #fff);
+  background: var(--fab-color-surface-primary);
 }
 
 .filter-sections {
@@ -23,7 +23,7 @@
 // filter-section-title styling now handled by modus-wc-input-label
 modus-wc-input-label {
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+  border-bottom: 1px solid var(--fab-color-border-default);
 }
 
 .filter-checkboxes {
@@ -33,34 +33,14 @@ modus-wc-input-label {
   
   modus-wc-checkbox::part(label) {
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--fab-color-text-primary);
   }
 }
 
 .filter-actions {
   padding-top: 1rem;
-  border-top: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+  border-top: 1px solid var(--fab-color-border-default);
   margin-top: auto;
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']),
-:host-context([data-theme='modus-classic-dark']) {
-  .filter-panel-content {
-    background: var(--modus-wc-color-base-page, #171c1e);
-  }
-  
-  modus-wc-input-label {
-    border-bottom-color: var(--modus-wc-color-base-300, #3a3f47);
-  }
-  
-  .filter-checkboxes {
-    modus-wc-checkbox::part(label) {
-      color: var(--modus-wc-color-base-content, #e8eaed);
-    }
-  }
-  
-  .filter-actions {
-    border-top-color: var(--modus-wc-color-base-300, #3a3f47);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables

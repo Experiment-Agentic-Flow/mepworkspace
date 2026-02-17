@@ -9,6 +9,7 @@ import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-vie
 import { ColorByOverlayComponent } from './components/color-by-overlay/color-by-overlay.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
+import { FEATURE_FLAGS, STORAGE_KEYS, VIEWER_TIMING } from '@hcworkspace/fabui-design/shared/util';
 import { 
   FabUi3DViewerService, 
   AssemblyFacade, 
@@ -153,7 +154,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.currentTheme = signal<'light' | 'dark'>(isDark ? 'dark' : 'light');
     
     // Initialize feature flag in constructor (Mike's pattern)
-    this.show3DViewer = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_3DViewer');
+    this.show3DViewer = this.featureFlagsApi.getFlagStatus(FEATURE_FLAGS.corsaProjectDetails3DViewer);
   }
   
   /**
@@ -161,7 +162,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
    * Falls back to federated (iframe) mode if no preference is saved.
    */
   private getViewerModePreference(): boolean {
-    const saved = localStorage.getItem('fabui-viewer-mode');
+    const saved = localStorage.getItem(STORAGE_KEYS.viewerMode);
     if (saved !== null) {
       return saved === 'iframe';
     }
@@ -1505,12 +1506,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private async waitForGeometryStabilization(): Promise<void> {
     if (!this.viewerInstance) return;
 
-    const maxWaitMs = 15000; // Max 15s wait
-    const pollIntervalMs = 500;
+    const maxWaitMs = VIEWER_TIMING.geometryStabilizationMaxWaitMs;
+    const pollIntervalMs = VIEWER_TIMING.geometryStabilizationPollMs;
     let elapsed = 0;
     let lastChildrenCount = -1;
     let stableCount = 0;
-    const stableThreshold = 3; // Need 3 consecutive stable readings (1.5s of no change)
+    const stableThreshold = VIEWER_TIMING.geometryStabilizationStableReadings;
 
     while (elapsed < maxWaitMs) {
       await new Promise(resolve => setTimeout(resolve, pollIntervalMs));

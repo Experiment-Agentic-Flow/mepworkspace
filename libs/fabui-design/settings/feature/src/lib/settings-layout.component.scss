@@ -22,9 +22,9 @@
   
   // Wrapper with border, padding and rounded corners
   .settings-menu-wrapper {
-    background: var(--modus-wc-color-base-100);
-    border: 1px solid var(--modus-wc-color-base-200);
-    border-radius: 0.5rem;
+    background: var(--fab-color-surface-primary);
+    border: 1px solid var(--fab-color-surface-secondary);
+    border-radius: var(--fab-radius-lg);
     padding: 1rem;
     overflow: hidden;
   }
@@ -42,13 +42,7 @@
   overflow: visible; // Allow dropdowns to overflow
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .settings-nav .settings-menu-wrapper {
-    background: var(--modus-wc-color-base-100);
-    border-color: var(--modus-wc-color-base-200);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables
 
 // Mobile Responsive
 @media (max-width: 768px) {

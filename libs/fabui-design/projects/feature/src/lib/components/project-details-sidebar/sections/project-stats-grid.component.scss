@@ -10,15 +10,15 @@
 }
 
 .sidebar-stat-card-wrapper {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
+  box-shadow: var(--fab-shadow-card);
   padding: 0.75rem;
   transition: box-shadow 0.2s ease;
   
   &:hover {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--fab-shadow-card-hover);
   }
 }
 
@@ -40,14 +40,14 @@
 .sidebar-stat-value {
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--modus-wc-color-gray-10, #171c1e);
+  color: var(--fab-color-text-primary);
   line-height: 1.2;
 }
 
 .sidebar-stat-label {
   font-size: 0.6875rem;
   font-weight: 500;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.4px;
   line-height: 1.2;
@@ -55,7 +55,7 @@
 
 .sidebar-stat-detail {
   font-size: 0.625rem;
-  color: var(--modus-wc-color-gray-4, #90939f);
+  color: var(--fab-color-text-tertiary);
   margin-top: 0.25rem;
   display: flex;
   align-items: center;
@@ -63,39 +63,8 @@
   flex-wrap: wrap;
   
   .stat-separator {
-    color: var(--modus-wc-color-gray-3, #a3a6b1);
+    color: var(--fab-color-text-disabled);
   }
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .sidebar-stat-card-wrapper {
-    background: var(--modus-wc-color-base-200, #2a2a2a);
-    border-color: var(--modus-wc-color-base-300, #3a3a3a);
-    
-    &:hover {
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    }
-  }
-  
-  .sidebar-stat-value {
-    color: var(--modus-wc-color-base-content, #e8e8e8);
-  }
-  
-  .sidebar-stat-label {
-    color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
-  }
-  
-  .sidebar-stat-detail {
-    color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
-    
-    .stat-separator {
-      color: var(--modus-wc-color-base-400, #4a4a4a);
-    }
-  }
-  
-  // Progress bar dark mode styling (CSS var on host inherits into shadow DOM)
-  modus-wc-progress.sidebar-progress {
-    --modus-progress-bg-color: var(--modus-wc-color-base-300, #3a3a3a);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables

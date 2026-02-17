@@ -2,7 +2,7 @@
 // Project Details Page - FAB UI
 // Two-Column Layout with Docked Panel (Reference Design)
 // ============================================================
-@import 'page-header';
+@use 'page-header' as *;
 
 // Host component - fills parent container
 :host {
@@ -14,7 +14,7 @@
 
 .project-details-container {
   display: flex;
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  background-color: var(--fab-color-surface-page);
   height: 100%;
   position: relative;
 }
@@ -45,6 +45,20 @@
   min-width: 0; // Allow flex item to shrink below content size
 }
 
+.toolbar-spacer {
+  flex: 1;
+}
+
+.table-header-icon {
+  font-size: 1.125rem;
+  margin-right: var(--fab-space-1);
+  vertical-align: middle;
+}
+
+.table-header-label {
+  vertical-align: middle;
+}
+
 // ============================================================
 // Loading & Error States
 // ============================================================
@@ -58,7 +72,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  background-color: var(--fab-color-surface-page);
   z-index: 100;
   opacity: 0;
   visibility: hidden;
@@ -83,13 +97,13 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  background-color: var(--fab-color-surface-page);
   z-index: 100;
   
   .spinner {
     width: 3rem; // 48px
     height: 3rem;
-    border: 0.25rem solid var(--modus-wc-color-base-300, #cbcdd6);
+    border: 0.25rem solid var(--fab-color-border-default);
     border-top-color: var(--modus-wc-color-primary, #0063a3);
     border-radius: 50%;
     animation: spin 1s linear infinite;
@@ -97,7 +111,7 @@
   
   p {
     margin-top: 1rem;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    color: var(--fab-color-text-secondary);
     font-size: 1rem;
   }
 }
@@ -112,8 +126,8 @@
 .fixed-header-container {
   position: sticky;
   top: 0;
-  z-index: 1005; // Above toolbar panel (z-index: 1001) so header stays on top when scrolling
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  z-index: var(--fab-z-fixed-header); // Above toolbar panel (--fab-z-panel) so header stays on top when scrolling
+  background-color: var(--fab-color-surface-page);
   padding: 1.5rem 2rem 1rem 2rem;
   margin: 0;
 }
@@ -136,7 +150,7 @@
 // ============================================================
 .tabs-container {
   margin-bottom: 1rem;
-  border-bottom: 2px solid var(--modus-wc-color-base-300, #b7b9c3);
+  border-bottom: 2px solid var(--fab-color-border-default);
 }
 
 .tabs {
@@ -148,7 +162,7 @@
     background: none;
     border: none;
     border-bottom: 3px solid transparent;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    color: var(--fab-color-text-secondary);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
@@ -157,7 +171,7 @@
     
     &:hover {
       color: var(--modus-wc-color-base-content, #353a40);
-      background-color: var(--modus-wc-color-base-200, #e0e1e9);
+      background-color: var(--fab-color-surface-secondary);
     }
     
     &.active {
@@ -171,9 +185,9 @@
 // Filter Toolbar
 // ============================================================
 .filter-toolbar {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #cbcdd6);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
   margin-bottom: 1rem;
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   overflow: visible;
@@ -240,22 +254,22 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    border-radius: 0.375rem;
+    border-radius: var(--fab-radius-md);
     cursor: pointer;
     transition: background-color 0.2s;
     height: 2.5rem; // 40px
     margin: 0;
 
     &:hover {
-      background: var(--modus-wc-color-base-200, #e0e1e9);
+      background: var(--fab-color-surface-secondary);
     }
 
     input[type="checkbox"] {
       width: 1rem;
       height: 1rem;
       cursor: pointer;
-      border: 2px solid var(--modus-wc-color-base-300, #b7b9c3);
-      border-radius: 0.25rem;
+      border: 2px solid var(--fab-color-border-default);
+      border-radius: var(--fab-radius-sm);
       transition: all 0.2s;
       flex-shrink: 0;
       margin: 0;
@@ -282,7 +296,7 @@
   
   .count-text {
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    color: var(--fab-color-text-secondary);
     font-weight: 500;
   }
 }
@@ -301,11 +315,11 @@
     min-width: 8.75rem; // 140px
     height: 2.5rem; // 40px
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--modus-wc-color-base-300, #cbcdd6);
-    border-radius: 0.25rem; // 4px
+    border: 1px solid var(--fab-color-border-default);
+    border-radius: var(--fab-radius-sm); // 4px
     font-size: 0.875rem;
     color: var(--modus-wc-color-base-content, #353a40);
-    background: var(--modus-wc-color-base-100, #fff);
+    background: var(--fab-color-surface-primary);
     cursor: pointer;
     transition: all 0.2s ease;
     font-weight: 500;
@@ -315,7 +329,7 @@
     
     .trigger-icon {
       font-size: 1.125rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
       flex-shrink: 0;
     }
     
@@ -328,14 +342,14 @@
     
     .expand-icon {
       font-size: 1.125rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
       flex-shrink: 0;
       transition: transform 0.2s ease;
     }
     
     &:hover {
       border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-      background-color: var(--modus-wc-color-base-page, #f9fafb);
+      background-color: var(--fab-color-surface-page);
     }
     
     &:focus {
@@ -351,11 +365,11 @@
     top: calc(100% + 4px);
     left: 0;
     min-width: 180px;
-    background: var(--modus-wc-color-base-100, #fff);
-    border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-    border-radius: 0.375rem;
+    background: var(--fab-color-surface-primary);
+    border: 1px solid var(--fab-color-border-default);
+    border-radius: var(--fab-radius-md);
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    z-index: 1000;
+    z-index: var(--fab-z-overlay);
     padding: 0.25rem 0;
     max-height: 300px;
     overflow-y: auto;
@@ -369,7 +383,7 @@
     color: var(--modus-wc-color-base-content, #353a40);
     
     &:hover {
-      background-color: var(--modus-wc-color-base-200, #e0e1e9);
+      background-color: var(--fab-color-surface-secondary);
     }
     
     &.selected {
@@ -414,7 +428,7 @@
       margin: 0;
       font-size: 1.125rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--fab-color-text-primary);
     }
     
     .section-count {
@@ -450,9 +464,9 @@
 
 .corsa-view-card {
   // Card styling
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 2px solid var(--modus-wc-color-base-300, #cbcdd6);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  border: 2px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
   padding: 0.75rem;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -460,7 +474,7 @@
   flex-direction: column;
   position: relative;
   box-sizing: border-box; // Include padding/border in width calculation
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color for all card content
+  color: var(--fab-color-text-primary); // Default text color for all card content
   
   // Safari-specific fixes
   -webkit-backface-visibility: hidden; // Prevents rendering glitches
@@ -495,7 +509,7 @@
       margin: 0;
       font-size: 0.938rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--fab-color-text-primary);
       line-height: 1.3;
     }
   }
@@ -515,8 +529,8 @@
       
       .thumbnail-preview {
         aspect-ratio: 4/3;
-        background: linear-gradient(135deg, var(--modus-wc-color-base-200, #f3f4f6) 0%, var(--modus-wc-color-base-300, #e5e7eb) 100%);
-        border-radius: 0.25rem;
+        background: linear-gradient(135deg, var(--modus-wc-color-base-200, #f3f4f6) 0%, var(--fab-color-border-default) 100%);
+        border-radius: var(--fab-radius-sm);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -531,7 +545,7 @@
       
       .thumbnail-label {
         font-size: 0.688rem;
-        color: var(--modus-wc-color-base-content, #252a2e);
+        color: var(--fab-color-text-primary);
         line-height: 1.2;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -541,7 +555,11 @@
       
       &.more-models {
         .thumbnail-preview {
-          background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+          background: linear-gradient(
+            135deg,
+            var(--fab-color-status-info-bg) 0%,
+            var(--fab-color-interactive-pale) 100%
+          );
           
           .more-count {
             font-size: 1.25rem;
@@ -560,12 +578,12 @@
   
   .view-footer {
     padding-top: 0.5rem;
-    border-top: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+    border-top: 1px solid var(--fab-color-border-default);
     margin-top: auto;
     
     .view-date {
       font-size: 0.688rem;
-      color: var(--modus-wc-color-base-content-secondary, #90939e);
+      color: var(--fab-color-text-secondary);
     }
   }
 }
@@ -585,14 +603,14 @@
 .skeleton {
   background: linear-gradient(
     90deg,
-    var(--modus-wc-color-base-200, #e0e1e9) 0%,
-    var(--modus-wc-color-base-300, #cbcdd6) 20%,
-    var(--modus-wc-color-base-200, #e0e1e9) 40%,
-    var(--modus-wc-color-base-200, #e0e1e9) 100%
+    var(--fab-color-surface-secondary) 0%,
+    var(--fab-color-border-default) 20%,
+    var(--fab-color-surface-secondary) 40%,
+    var(--fab-color-surface-secondary) 100%
   );
   background-size: 200px 100%;
   animation: skeleton-loading 1.5s ease-in-out infinite;
-  border-radius: 0.25rem;
+  border-radius: var(--fab-radius-sm);
 }
 
 .skeleton-card {
@@ -602,7 +620,7 @@
   &:hover {
     transform: none; // Disable hover effects on skeleton
     box-shadow: none;
-    border-color: var(--modus-wc-color-base-300, #cbcdd6);
+    border-color: var(--fab-color-border-default);
   }
 }
 
@@ -615,26 +633,26 @@
 .skeleton-title {
   width: 70%;
   height: 1.25rem; // ~20px
-  border-radius: 0.25rem;
+  border-radius: var(--fab-radius-sm);
 }
 
 .skeleton-thumbnail {
   width: 100%;
   height: 5rem; // 80px - matches thumbnail height
-  border-radius: 0.375rem;
+  border-radius: var(--fab-radius-md);
 }
 
 .skeleton-label {
   width: 100%;
   height: 0.75rem; // ~12px
   margin-top: 0.25rem;
-  border-radius: 0.25rem;
+  border-radius: var(--fab-radius-sm);
 }
 
 .skeleton-date {
   width: 9rem; // ~144px
   height: 0.75rem; // ~12px
-  border-radius: 0.25rem;
+  border-radius: var(--fab-radius-sm);
 }
 
 // ============================================================
@@ -674,7 +692,7 @@
         min-width: 120px;
         height: 90px;
         flex-shrink: 0;
-        border-radius: 0.375rem;
+        border-radius: var(--fab-radius-md);
         overflow: hidden;
         
         .thumbnail-overlay {
@@ -758,10 +776,10 @@
 }
 
 .model-card {
-  background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--fab-shadow-card);
   transition: all 0.3s ease;
   position: relative;
   border: 2px solid transparent;
@@ -774,7 +792,7 @@
   
   &:hover {
     transform: translateY(-4px) translateZ(0); // Maintains GPU acceleration
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--fab-shadow-card-hover);
   }
   
   &.selected {
@@ -841,7 +859,7 @@
     margin: 0 0 0.5rem 0;
     font-size: 1rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--fab-color-text-primary);
     line-height: 1.4;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -881,7 +899,7 @@
     align-items: center;
     gap: 0.5rem;
     padding-top: 0.75rem;
-    border-top: 1px solid var(--modus-wc-color-base-200, #e0e1e9);
+    border-top: 1px solid var(--fab-color-surface-secondary);
     
     .footer-label {
       font-size: 0.75rem;
@@ -902,20 +920,20 @@
   justify-content: center;
   padding: 4rem 2rem;
   text-align: center;
-  background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 0.5rem;
-  border: 2px dashed var(--modus-wc-color-base-300, #cbcdd6);
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
+  border: 2px dashed var(--fab-color-border-default);
   
   i {
     font-size: 4rem; // 64px
-    color: var(--modus-wc-color-base-content-secondary, #90939f);
+    color: var(--fab-color-text-secondary);
     margin-bottom: 1rem;
   }
   
   h3 {
     font-size: 1.25rem;
     margin: 0 0 0.5rem 0;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--fab-color-text-primary);
     font-weight: 600;
   }
   
@@ -926,54 +944,16 @@
   }
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .project-details-container,
-  .page-loading,
-  .page-error,
-  .fixed-header-container {
-    background-color: var(--modus-wc-color-base-100);
-  }
-
-  .filter-toolbar,
-  .corsa-view-card,
-  .model-card,
-  .empty-state,
-  .tab-content,
-  .settings-tab-content,
-  .file-source-accordion,
-  .file-card,
-  .wp-summary-section,
-  .wp-filters-bar,
-  .wp-accordion,
-  .stat-card-wrapper {
-    background-color: var(--modus-wc-color-base-100);
-    border-color: var(--modus-wc-color-base-300);
-  }
-
-  .custom-dropdown .filter-dropdown-trigger,
-  .custom-dropdown .dropdown-menu {
-    background: var(--modus-wc-color-base-100);
-    border-color: var(--modus-wc-color-base-300);
-  }
-
-  .model-card.selected {
-    background: var(--modus-wc-color-blue-pale);
-  }
-
-  .empty-state {
-    border-color: var(--modus-wc-color-base-300);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables
 
 // ============================================================
 // Tab Content Areas
 // ============================================================
 .tab-content {
-  background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
   padding: 2rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--fab-shadow-card);
   
   .coming-soon {
     text-align: center;
@@ -981,7 +961,7 @@
     
     i {
       font-size: 4rem; // 64px
-      color: var(--modus-wc-color-base-content-secondary, #b7b9c3);
+      color: var(--fab-color-text-tertiary);
       margin-bottom: 1rem;
     }
     
@@ -989,7 +969,7 @@
       margin: 0 0 0.5rem 0;
       font-size: 1.25rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--fab-color-text-primary);
     }
   }
   
@@ -1008,7 +988,7 @@
     
     .fallback-icon {
       font-size: 64px;
-      color: var(--modus-wc-color-base-300, #cbcdd6);
+      color: var(--fab-color-border-default);
       margin-bottom: 1rem;
     }
     
@@ -1016,7 +996,7 @@
       margin: 0 0 0.5rem 0;
       font-size: 1.25rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--fab-color-text-primary);
     }
     
     p {
@@ -1031,11 +1011,11 @@
 // Settings Tab Content
 // ============================================================
 .settings-tab-content {
-  background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
   padding: 2rem;
   box-shadow: var(--fab-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.1));
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--fab-color-text-primary); // Default text color
 }
 
 .settings-placeholder {
@@ -1045,7 +1025,7 @@
     gap: 1rem;
     margin-bottom: 2rem;
     padding-bottom: 1.5rem;
-    border-bottom: 2px solid var(--modus-wc-color-base-300, #e5e7eb);
+    border-bottom: 2px solid var(--fab-color-border-default);
     
     > i {
       font-size: 48px;
@@ -1057,12 +1037,12 @@
       font-size: 1.5rem;
       font-weight: 600;
       margin: 0 0 0.5rem 0;
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--fab-color-text-primary);
     }
     
     p {
       font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
       margin: 0;
       line-height: 1.5;
     }
@@ -1075,15 +1055,15 @@
     margin-bottom: 2rem;
     
     .preview-card {
-      background: var(--modus-wc-color-base-200, #f8f9fa);
-      border: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
-      border-radius: 0.5rem;
+      background: var(--fab-color-surface-secondary);
+      border: 1px solid var(--fab-color-border-default);
+      border-radius: var(--fab-radius-lg);
       padding: 1.5rem;
       transition: all 0.2s ease;
-      color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+      color: var(--fab-color-text-primary); // Default text color
       
       &:hover {
-        background: var(--modus-wc-color-base-100, #fff);
+        background: var(--fab-color-surface-primary);
         box-shadow: var(--fab-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.1));
         transform: translateY(-2px);
       }
@@ -1094,7 +1074,7 @@
         justify-content: center;
       width: 3rem; // 48px
       height: 3rem;
-      background: var(--modus-wc-color-base-200, #dcedf9);
+      background: var(--fab-color-interactive-pale);
       border-radius: 50%;
       margin-bottom: 1rem;
       
@@ -1108,12 +1088,12 @@
         font-size: 1rem;
         font-weight: 600;
         margin: 0 0 0.5rem 0;
-        color: var(--modus-wc-color-base-content, #252a2e);
+        color: var(--fab-color-text-primary);
       }
       
       p {
         font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        color: var(--fab-color-text-secondary);
         margin: 0;
         line-height: 1.5;
       }
@@ -1127,7 +1107,7 @@
     padding: 1rem 1.5rem;
     background: var(--modus-wc-color-base-200, #fffbeb);
     border: 1px solid var(--modus-wc-color-warning, #fcd34d);
-    border-radius: 0.5rem;
+    border-radius: var(--fab-radius-lg);
     
     i {
       font-size: 20px;
@@ -1149,10 +1129,10 @@
 fabui-project-details-toolbar-panel {
   // Position fixed to viewport right edge - fills full height
   position: fixed;
-  top: 56px; // Account for global header height
+  top: var(--fab-navbar-height); // Account for global header height
   right: 0;
   bottom: 0;
-  z-index: 1001;
+  z-index: var(--fab-z-panel);
 }
 
 // ============================================================
@@ -1343,9 +1323,9 @@ fabui-project-details-toolbar-panel {
 }
 
 .file-source-accordion {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
   overflow: hidden;
   
   .accordion-header {
@@ -1355,11 +1335,11 @@ fabui-project-details-toolbar-panel {
     padding: 1rem 1.5rem;
     cursor: pointer;
     transition: background-color 0.2s ease;
-    background-color: var(--modus-wc-color-base-page, #f9fafb);
-    border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    background-color: var(--fab-color-surface-page);
+    border-bottom: 1px solid var(--fab-color-border-default);
     
     &:hover {
-      background-color: var(--modus-wc-color-base-200, #e0e1e9);
+      background-color: var(--fab-color-surface-secondary);
     }
     
     .accordion-header-left {
@@ -1370,7 +1350,7 @@ fabui-project-details-toolbar-panel {
       
       .accordion-icon {
         font-size: 1.5rem;
-        color: var(--modus-wc-color-base-content-secondary, #90939f);
+        color: var(--fab-color-text-secondary);
         transition: transform 0.3s ease;
       }
       
@@ -1393,7 +1373,7 @@ fabui-project-details-toolbar-panel {
       
       .item-count {
         font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content-secondary, #90939f);
+        color: var(--fab-color-text-secondary);
       }
     }
     
@@ -1406,7 +1386,7 @@ fabui-project-details-toolbar-panel {
   }
   
   .accordion-content {
-    background: var(--modus-wc-color-base-100, #fff);
+    background: var(--fab-color-surface-primary);
   }
 }
 
@@ -1416,7 +1396,7 @@ fabui-project-details-toolbar-panel {
   align-items: center;
   gap: 1rem;
   padding: 1rem 1.5rem 0.5rem;
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-bottom: 1px solid var(--fab-color-border-default);
   min-height: 3.5rem; // Ensure bar is always visible even without breadcrumbs
   
   // View toggle group — modus-wc-button-group handles layout and selection styling
@@ -1426,8 +1406,8 @@ fabui-project-details-toolbar-panel {
     align-items: center;
     gap: 0.25rem;
     padding: 0.25rem 0.5rem;
-    background-color: var(--modus-wc-color-base-200, #e0e1e9);
-    border-radius: 0.25rem;
+    background-color: var(--fab-color-surface-secondary);
+    border-radius: var(--fab-radius-sm);
     
       .breadcrumb-item {
         background: none;
@@ -1438,7 +1418,7 @@ fabui-project-details-toolbar-panel {
         min-height: 1.75rem; // 28px - consistent height for all items
         color: var(--modus-wc-color-trimble-blue, #0063a3);
         cursor: pointer;
-        border-radius: 0.25rem;
+        border-radius: var(--fab-radius-sm);
         transition: background-color 0.2s ease;
         display: flex;
         align-items: center;
@@ -1446,11 +1426,11 @@ fabui-project-details-toolbar-panel {
         gap: 0.25rem;
         
         &:hover {
-          background-color: var(--modus-wc-color-base-200, #e0e1e9);
+          background-color: var(--fab-color-surface-secondary);
         }
         
         &.active {
-          background-color: var(--modus-wc-color-base-200, #e0e1e9);
+          background-color: var(--fab-color-surface-secondary);
           color: var(--modus-wc-color-base-content, #353a40);
           font-weight: 600;
           cursor: default;
@@ -1467,7 +1447,7 @@ fabui-project-details-toolbar-panel {
     
     .breadcrumb-separator {
       font-size: 1rem;
-      color: var(--modus-wc-color-base-content-secondary, #90939f);
+      color: var(--fab-color-text-secondary);
     }
   }
 }
@@ -1586,9 +1566,9 @@ fabui-project-details-toolbar-panel {
 }
 
 .file-card {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
   overflow: hidden;
   transition: all 0.2s ease;
   cursor: pointer;
@@ -1611,8 +1591,8 @@ fabui-project-details-toolbar-panel {
     height: auto;
     min-height: 70px;
     padding: 1rem 1.25rem;
-    border-color: var(--modus-wc-color-base-300, #cbcdd6);
-    background-color: var(--modus-wc-color-base-page, #f9fafb);
+    border-color: var(--fab-color-border-default);
+    background-color: var(--fab-color-surface-page);
     gap: 1rem;
     align-items: center;
     transition: all 0.2s ease;
@@ -1645,7 +1625,7 @@ fabui-project-details-toolbar-panel {
       
       i {
         font-size: 1.75rem; // Reduced from 2.5rem (40px) to 1.75rem (28px)
-        color: var(--modus-wc-color-base-200, #e0e1e9);
+        color: var(--fab-color-surface-secondary);
       }
     }
     
@@ -1671,7 +1651,7 @@ fabui-project-details-toolbar-panel {
         align-items: center;
         gap: 0.5rem;
         font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content-secondary, #90939f);
+        color: var(--fab-color-text-secondary);
         
         .folder-count {
           font-weight: 500;
@@ -1696,7 +1676,7 @@ fabui-project-details-toolbar-panel {
 
       i {
         font-size: 1.5rem;
-        color: var(--modus-wc-color-base-content-secondary, #90939f);
+        color: var(--fab-color-text-secondary);
         transition: all 0.2s ease;
       }
     }
@@ -1708,7 +1688,7 @@ fabui-project-details-toolbar-panel {
       position: relative;
       width: 100%;
       height: 180px;
-      background: var(--modus-wc-color-base-200, #e0e1e9); // Gray background for documents
+      background: var(--fab-color-surface-secondary); // Gray background for documents
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1720,7 +1700,7 @@ fabui-project-details-toolbar-panel {
         
         i {
           font-size: 4rem;
-          color: var(--modus-wc-color-base-content-secondary, #90939f); // Gray icon color
+          color: var(--fab-color-text-secondary); // Gray icon color
           opacity: 0.6;
         }
       }
@@ -1766,7 +1746,7 @@ fabui-project-details-toolbar-panel {
       
       .model-description {
         font-size: 0.8125rem;
-        color: var(--modus-wc-color-base-content-secondary, #90939f);
+        color: var(--fab-color-text-secondary);
         margin: 0 0 0.75rem 0;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1783,11 +1763,11 @@ fabui-project-details-toolbar-panel {
           align-items: center;
           gap: 0.5rem;
           font-size: 0.8125rem;
-          color: var(--modus-wc-color-base-content-secondary, #90939f);
+          color: var(--fab-color-text-secondary);
           
           i {
             font-size: 1rem;
-            color: var(--modus-wc-color-base-content-secondary, #90939f);
+            color: var(--fab-color-text-secondary);
           }
           
           span {
@@ -1833,7 +1813,7 @@ fabui-project-details-toolbar-panel {
   
   p {
     font-size: 0.9375rem;
-    color: var(--modus-wc-color-base-content-secondary, #90939f);
+    color: var(--fab-color-text-secondary);
     margin: 0;
   }
 }
@@ -1855,7 +1835,7 @@ fabui-project-details-toolbar-panel {
     transition: background-color 0.2s ease;
     
     &:hover {
-      background-color: var(--modus-wc-color-base-200, #e0e1e9);
+      background-color: var(--fab-color-surface-secondary);
     }
     
     input[type="checkbox"] {
@@ -1876,7 +1856,7 @@ fabui-project-details-toolbar-panel {
   
   .dropdown-divider {
     height: 1px;
-    background-color: var(--modus-wc-color-base-200, #e0e1e9);
+    background-color: var(--fab-color-surface-secondary);
     margin: 0.5rem 0;
   }
   
@@ -1893,7 +1873,7 @@ fabui-project-details-toolbar-panel {
     transition: background-color 0.2s ease;
     
     &:hover {
-      background-color: var(--modus-wc-color-base-200, #e0e1e9);
+      background-color: var(--fab-color-surface-secondary);
     }
   }
 }
@@ -1913,7 +1893,7 @@ fabui-project-details-toolbar-panel {
       justify-content: center;
       flex-wrap: wrap;
       padding-top: 0.5rem;
-      border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-top: 1px solid var(--fab-color-border-default);
       
       .selection-count {
         font-size: 0.875rem;
@@ -2106,9 +2086,9 @@ fabui-project-details-toolbar-panel {
 // Work Packages Summary Section - COMPACT VERSION
 // ============================================================
 .wp-summary-section {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
   padding: 1rem; // Reduced from 1.5rem
   margin-bottom: 1.5rem;
 }
@@ -2142,9 +2122,9 @@ fabui-project-details-toolbar-panel {
 
 // Reuse stat-card pattern from Projects page - COMPACT (No Icons)
 .stat-card-wrapper {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #cbcdd6);
-  border-radius: 0.375rem; // Reduced from 0.5rem
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md); // Reduced from 0.5rem
   box-shadow: var(--fab-shadow-sm);
   padding: 0.625rem; // Reduced from 0.75rem
   transition: box-shadow 0.2s ease;
@@ -2181,14 +2161,14 @@ fabui-project-details-toolbar-panel {
 .stat-label {
   font-size: 0.6875rem; // Reduced from 0.75rem
   font-weight: 500;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.4px; // Reduced from 0.5px
 }
 
 .stat-detail {
   font-size: 0.625rem; // Reduced from 0.6875rem
-  color: var(--modus-wc-color-base-content-secondary, #90939f);
+  color: var(--fab-color-text-secondary);
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -2203,7 +2183,7 @@ fabui-project-details-toolbar-panel {
 .mini-progress-bar {
   width: 100%;
   height: 5px; // Reduced from 6px
-  background: var(--modus-wc-color-base-200, #e0e1e9);
+  background: var(--fab-color-surface-secondary);
   border-radius: 2.5px; // Adjusted from 3px
   overflow: hidden;
   margin-top: 0.125rem; // Reduced from 0.25rem
@@ -2217,7 +2197,7 @@ fabui-project-details-toolbar-panel {
 
 // Status Breakdown - COMPACT
 .status-breakdown {
-  border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-top: 1px solid var(--fab-color-border-default);
   padding-top: 0.875rem; // Reduced from 1.25rem
 }
 
@@ -2326,9 +2306,9 @@ fabui-project-details-toolbar-panel {
 // Work Package Filters Bar
 // ============================================================
 .wp-filters-bar {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
   padding: 1rem;
   margin-bottom: 1.5rem;
   display: flex;
@@ -2347,11 +2327,11 @@ fabui-project-details-toolbar-panel {
 
 .filter-results {
   padding-top: 0.5rem;
-  border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-top: 1px solid var(--fab-color-border-default);
 
   .results-text {
     font-size: 0.8125rem;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    color: var(--fab-color-text-secondary);
     font-weight: 500;
   }
 }
@@ -2384,9 +2364,9 @@ fabui-project-details-toolbar-panel {
 // Empty States
 // ============================================================
 .empty-state {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
   padding: 3rem 2rem;
   text-align: center;
   display: flex;
@@ -2414,14 +2394,14 @@ fabui-project-details-toolbar-panel {
   .empty-description {
     margin: 0;
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    color: var(--fab-color-text-secondary);
     max-width: 400px;
     line-height: 1.5;
   }
 
   &.success {
     border-color: var(--modus-wc-color-success, #1e8a44);
-    background: #f0f8f3;
+    background: var(--fab-color-status-success-bg);
   }
 }
 
@@ -2445,12 +2425,12 @@ fabui-project-details-toolbar-panel {
 
 // Work Package Accordion
 .wp-accordion {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
   overflow: hidden;
   transition: all 0.2s ease;
-  border-left: 4px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-left: 4px solid var(--fab-color-border-default);
 
   &:hover {
     border-color: var(--modus-wc-color-primary, #0063a3);
@@ -2469,7 +2449,7 @@ fabui-project-details-toolbar-panel {
   &.unassigned-accordion {
     border: 2px dashed var(--modus-wc-color-gray-1, #cbcdd6);
     border-left: 4px dashed var(--modus-wc-color-warning, #fbad26);
-    background: var(--modus-wc-color-base-page, #f9fafb);
+    background: var(--fab-color-surface-page);
   }
 }
 
@@ -2481,10 +2461,10 @@ fabui-project-details-toolbar-panel {
   cursor: pointer;
   transition: background-color 0.2s ease;
   gap: 1.5rem;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color for header content
+  color: var(--fab-color-text-primary); // Default text color for header content
 
   &:hover {
-    background-color: var(--modus-wc-color-base-page, #f9fafb);
+    background-color: var(--fab-color-surface-page);
   }
 }
 
@@ -2497,7 +2477,7 @@ fabui-project-details-toolbar-panel {
 
   .expand-icon {
     font-size: 24px;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    color: var(--fab-color-text-secondary);
     flex-shrink: 0;
     margin-top: 0.125rem;
   }
@@ -2527,7 +2507,7 @@ fabui-project-details-toolbar-panel {
     align-items: center;
     gap: 0.25rem;
     padding: 0.125rem 0.5rem;
-    border-radius: 0.25rem;
+    border-radius: var(--fab-radius-sm);
     font-size: 0.6875rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -2538,20 +2518,20 @@ fabui-project-details-toolbar-panel {
     }
 
     &.priority-high {
-      background: #fdecea;
-      color: #da212c;
+      background: var(--fab-color-status-error-bg);
+      color: var(--fab-color-status-error);
     }
 
     &.priority-medium {
-      background: #fff4e5;
-      color: #f5a623;
+      background: var(--fab-warning-background);
+      color: var(--fab-warning-icon);
     }
   }
 
   .wp-description {
     margin: 0 0 0.75rem 0;
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    color: var(--fab-color-text-secondary);
     line-height: 1.4;
     display: -webkit-box;
     -webkit-line-clamp: 1;
@@ -2574,7 +2554,7 @@ fabui-project-details-toolbar-panel {
       font-weight: 500;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
     }
 
     .progress-value {
@@ -2587,15 +2567,15 @@ fabui-project-details-toolbar-panel {
   .wp-progress-bar {
     width: 100%;
     height: 8px;
-    background: var(--modus-wc-color-base-200, #e0e1e9);
-    border-radius: 4px;
+    background: var(--fab-color-surface-secondary);
+    border-radius: var(--fab-radius-sm);
     overflow: hidden;
 
     .wp-progress-fill {
       height: 100%;
       background: var(--modus-wc-color-primary, #0063a3);
       transition: width 0.3s ease;
-      border-radius: 4px;
+      border-radius: var(--fab-radius-sm);
 
       &.complete {
         background: var(--modus-wc-color-success, #1e8a44);
@@ -2626,12 +2606,12 @@ fabui-project-details-toolbar-panel {
 
     i {
       font-size: 16px;
-      color: var(--modus-wc-color-base-content-secondary, #90939f);
+      color: var(--fab-color-text-secondary);
     }
   }
 
   .stat-separator {
-    color: var(--modus-wc-color-base-content-secondary, #b7b9c3);
+    color: var(--fab-color-text-tertiary);
   }
 }
 
@@ -2651,7 +2631,7 @@ fabui-project-details-toolbar-panel {
 
     i {
       font-size: 1rem;
-      color: var(--modus-wc-color-base-content-secondary, #90939f);
+      color: var(--fab-color-text-secondary);
     }
 
     &.warning {
@@ -2666,8 +2646,8 @@ fabui-project-details-toolbar-panel {
 
 .wp-accordion-content {
   padding: 0 1.5rem 1.5rem;
-  background: var(--modus-wc-color-base-page, #f9fafb);
-  border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background: var(--fab-color-surface-page);
+  border-top: 1px solid var(--fab-color-border-default);
 }
 
 // Priority Badge Styles in DevExtreme Grids
@@ -2687,7 +2667,7 @@ fabui-project-details-toolbar-panel {
   }
   
   &.priority-low {
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    color: var(--fab-color-text-secondary);
   }
 }
 
@@ -2697,13 +2677,13 @@ fabui-project-details-toolbar-panel {
     .dx-datagrid {
       font-family: inherit;
       font-size: 0.875rem;
-      background: var(--modus-wc-color-base-100, #fff);
-      border-radius: 0.375rem;
+      background: var(--fab-color-surface-primary);
+      border-radius: var(--fab-radius-md);
       overflow: hidden;
 
       .dx-datagrid-headers {
-        background: var(--modus-wc-color-base-page, #f9fafb);
-        border-bottom: 2px solid var(--modus-wc-color-base-300, #e0e1e9);
+        background: var(--fab-color-surface-page);
+        border-bottom: 2px solid var(--fab-color-border-default);
 
         .dx-header-row {
           font-weight: 600;
@@ -2724,9 +2704,9 @@ fabui-project-details-toolbar-panel {
       }
 
       .dx-datagrid-pager {
-        border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+        border-top: 1px solid var(--fab-color-border-default);
         padding: 0.75rem 1rem;
-        background: var(--modus-wc-color-base-100, #fff);
+        background: var(--fab-color-surface-primary);
       }
 
       // ✅ FIX: Ensure Modus icons render in DevExtreme grid headers

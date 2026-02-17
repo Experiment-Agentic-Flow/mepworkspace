@@ -1,14 +1,14 @@
-@import 'modal-form-alignment';
-@import 'page-header';
-@import 'dx-datebox-theme';
+@use 'modal-form-alignment' as *;
+@use 'page-header' as *;
+@use 'dx-datebox-theme' as *;
 
 // Wizard Container
 .wizard-container {
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  background-color: var(--fab-color-surface-page);
   padding: 0 2rem 0 2rem;
   box-sizing: border-box;
   width: 100%;
-  min-height: calc(100vh - 56px); // Fill viewport minus header
+  min-height: calc(100vh - var(--fab-navbar-height)); // Fill viewport minus header
   display: flex;
   flex-direction: column;
   overflow: visible;
@@ -44,7 +44,7 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  background-color: var(--fab-color-surface-page);
   width: 100%;
   box-sizing: border-box;
   margin: 0;
@@ -111,8 +111,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--modus-wc-color-base-200, #b7b9c3);
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79); // Inactive steps use secondary text color
+    background-color: var(--fab-color-surface-secondary);
+    color: var(--fab-color-text-secondary); // Inactive steps use secondary text color
     font-weight: 600;
     font-size: 0.75rem;
     transition: all 0.3s ease;
@@ -134,7 +134,7 @@
   .step-label {
     font-size: 0.8125rem;
     font-weight: 500;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    color: var(--fab-color-text-secondary);
     white-space: nowrap;
     transition: color 0.3s ease;
     text-align: center;
@@ -144,7 +144,7 @@
     .step-circle {
       background-color: var(--modus-wc-color-primary, #0063a3);
       border-color: var(--modus-wc-color-primary, #0063a3);
-      color: var(--modus-wc-color-base-100, #fff); // White text on blue background
+      color: var(--fab-color-text-inverse); // White text on blue background
       transform: scale(1.1);
     }
 
@@ -162,7 +162,7 @@
     }
 
     .step-label {
-      color: var(--modus-wc-color-base-content, #464b52);
+      color: var(--fab-color-text-primary);
     }
   }
 }
@@ -170,7 +170,7 @@
 .step-connector {
   flex: 1;
   height: 2px;
-  background-color: var(--modus-wc-color-base-200, #b7b9c3);
+  background-color: var(--fab-color-surface-secondary);
   margin: 0 0.5rem;
   transition: background-color 0.3s ease;
   max-width: 100px;
@@ -185,11 +185,11 @@
 
 // Wizard Content
 .wizard-content {
-  background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 0.5rem;
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
   padding: 2rem;
   margin-bottom: 1rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--fab-shadow-card);
   flex: 0 0 auto; // Don't grow, wrap to content
   width: 100%;
   max-width: 100%;
@@ -208,13 +208,13 @@
 .selection-title {
   font-size: 1.375rem; // 22px - more reasonable size
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #171c1e);
+  color: var(--fab-color-text-primary);
   margin: 0 0 1rem 0;
 }
 
 .selection-subtitle {
   font-size: 1rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   margin: 0 0 3rem 0;
   line-height: 1.5;
 }
@@ -227,8 +227,8 @@
 }
 
 .selection-card {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 2px solid var(--modus-wc-color-base-200, #b7b9c3);
+  background: var(--fab-color-surface-primary);
+  border: 2px solid var(--fab-color-border-default);
   border-radius: 0.75rem;
   padding: 1.75rem 1.5rem; // Reduced from 2.5rem 2rem
   cursor: pointer;
@@ -238,7 +238,7 @@
   
   &:hover {
     border-color: var(--modus-wc-color-trimble-blue, #0063a3);
-    box-shadow: 0 4px 12px rgba(0, 99, 163, 0.15);
+    box-shadow: var(--fab-shadow-lg);
     transform: translateY(-2px);
   }
   
@@ -264,13 +264,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--modus-wc-color-base-200, #e0e1e9);
+  background-color: var(--fab-color-surface-tertiary);
   border-radius: 50%;
   transition: all 0.3s ease;
   
   i {
     font-size: 2.5rem; // Reduced from 3rem
-    color: var(--modus-wc-color-base-content, #6a6e79);
+    color: var(--fab-color-text-secondary);
     transition: color 0.3s ease;
   }
   
@@ -286,13 +286,13 @@
 .selection-card .card-title {
   font-size: 1.125rem; // Reduced from 1.25rem
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #171c1e);
+  color: var(--fab-color-text-primary);
   margin: 0 0 0.5rem 0; // Reduced from 0.75rem
 }
 
 .selection-card .card-description {
   font-size: 0.875rem; // Reduced from 0.9375rem
-  color: var(--modus-wc-color-base-content-secondary, #585c65);
+  color: var(--fab-color-text-secondary);
   margin: 0 0 1.5rem 0; // Reduced from 2rem
   line-height: 1.5;
 }
@@ -309,7 +309,7 @@
   align-items: center;
   gap: 0.5rem; // Reduced from 0.625rem
   font-size: 0.8125rem; // Reduced from 0.875rem
-  color: var(--modus-wc-color-base-content-secondary, #464b52);
+  color: var(--fab-color-text-secondary);
   
   .feature-icon {
     font-size: 1rem; // Reduced from 1.125rem
@@ -336,13 +336,13 @@
 .step-title {
   font-size: 1.25rem;
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #171c1e);
+  color: var(--fab-color-text-primary);
   margin: 0 0 0.5rem 0;
 }
 
 .step-description {
   font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   margin: 0 0 2rem 0;
 }
 
@@ -400,7 +400,7 @@
   .field-label {
     font-size: 0.8125rem; // Match Modus input labels (13px)
     font-weight: 600; // Match Modus input labels
-    color: var(--modus-wc-color-base-content, #252a2e); // Match Modus input labels
+    color: var(--fab-color-text-primary); // Match Modus input labels
     display: flex; // Match Modus input labels
     align-items: center; // Match Modus input labels
     gap: 0.25rem; // Match Modus input labels (for required asterisk spacing)
@@ -415,9 +415,9 @@
 .photo-dropzone {
   width: 100%;
   height: 200px;
-  border: 2px dashed var(--modus-wc-color-base-200, #d1d5db);
-  border-radius: 0.5rem;
-  background-color: var(--modus-wc-color-base-100, #fafbfc);
+  border: 2px dashed var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
+  background-color: var(--fab-color-surface-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -442,7 +442,7 @@
 }
 
 .upload-icon {
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   width: 48px;
   height: 48px;
 }
@@ -450,13 +450,13 @@
 .dropzone-text {
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--modus-wc-color-base-content, #464b52);
+  color: var(--fab-color-text-primary);
   margin: 0;
 }
 
 .dropzone-subtext {
   font-size: 0.75rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   margin: 0;
 }
 
@@ -475,7 +475,7 @@
   .field-label {
     font-size: 0.8125rem; // Match Modus input labels (13px)
     font-weight: 600; // Match Modus input labels
-    color: var(--modus-wc-color-base-content, #252a2e); // Match Modus input labels
+    color: var(--fab-color-text-primary); // Match Modus input labels
     display: flex; // Match Modus input labels
     align-items: center; // Match Modus input labels
     gap: 0.25rem; // Match Modus input labels (for required asterisk spacing)
@@ -623,7 +623,7 @@
     position: sticky;
     bottom: 0;
     z-index: 10;
-    background-color: var(--modus-wc-color-base-page, #f9fafb);
+    background-color: var(--fab-color-surface-page);
   }
 }
 
@@ -652,7 +652,7 @@
     position: sticky;
     bottom: 0;
     z-index: 10;
-    background-color: var(--modus-wc-color-base-page, #f9fafb);
+    background-color: var(--fab-color-surface-page);
   }
 }
 
@@ -798,7 +798,7 @@
   width: 144px;
   height: 144px;
   border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
-  border-radius: 0.5rem;
+  border-radius: var(--fab-radius-lg);
   background-color: var(--modus-wc-color-gray-0, #e0e1e9);
   display: flex;
   align-items: center;
@@ -821,10 +821,10 @@
 
 .upload-button {
   padding: 0.5rem 1.25rem;
-  border: 1px solid var(--modus-wc-color-base-200, #a3a6b1);
-  border-radius: 0.375rem;
-  background: var(--modus-wc-color-base-100, #fff);
-  color: var(--modus-wc-color-base-content, #353a40);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md);
+  background: var(--fab-color-surface-primary);
+  color: var(--fab-color-text-primary);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -854,9 +854,9 @@
 .integration-group {
   margin-bottom: 1.5rem;
   padding: 1.5rem;
-  background-color: var(--modus-wc-color-base-100, #fff);
-  border-radius: 0.5rem;
-  border: 1px solid var(--modus-wc-color-base-200, #e0e1e9);
+  background-color: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
+  border: 1px solid var(--fab-color-border-default);
   
   &:last-child {
     margin-bottom: 0;
@@ -876,13 +876,13 @@
   .integration-title {
     font-size: 1.125rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--fab-color-text-primary);
     margin: 0 0 0.25rem 0;
   }
   
   .integration-description {
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    color: var(--fab-color-text-secondary);
     margin: 0;
   }
 
@@ -895,14 +895,14 @@
     .toggle-label {
       font-size: 0.875rem;
       font-weight: 500;
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--fab-color-text-primary);
     }
   }
   
   .integration-details {
     margin-top: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid var(--modus-wc-color-base-200, #e0e1e9);
+    border-top: 1px solid var(--fab-color-border-default);
     
     .radio-group {
       display: flex;
@@ -915,7 +915,7 @@
         align-items: center;
         gap: 0.5rem;
         font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content, #252a2e);
+        color: var(--fab-color-text-primary);
         cursor: pointer;
 
         &.disabled {
@@ -941,15 +941,15 @@
 
     .empty-state-box {
       padding: 2rem;
-      background-color: var(--modus-wc-color-base-200, #e5e7eb);
-      border: 1px dashed var(--modus-wc-color-base-300, #d1d5db);
-      border-radius: 0.375rem;
+      background-color: var(--fab-color-surface-secondary);
+      border: 1px dashed var(--fab-color-border-default);
+      border-radius: var(--fab-radius-md);
       text-align: center;
 
       .empty-state-text {
         margin: 0;
         font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        color: var(--fab-color-text-secondary);
       }
     }
   }
@@ -1001,7 +1001,7 @@
 .field-label {
   font-size: 0.8125rem; // Match Modus input labels (13px)
   font-weight: 600; // Match Modus input labels
-  color: var(--modus-wc-color-base-content, #252a2e); // Match Modus input labels
+  color: var(--fab-color-text-primary); // Match Modus input labels
   display: flex; // Match Modus input labels
   align-items: center; // Match Modus input labels
   gap: 0.25rem; // Match Modus input labels (for required asterisk spacing)
@@ -1026,7 +1026,7 @@
   flex-shrink: 0;
   position: sticky;
   bottom: 0;
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  background-color: var(--fab-color-surface-page);
   box-sizing: border-box;
   z-index: 10;
 
@@ -1053,7 +1053,7 @@
 @media (max-width: 872px) {
   .wizard-container {
     padding: 0 0.5rem;
-    min-height: calc(100vh - 56px);
+    min-height: calc(100vh - var(--fab-navbar-height));
     overflow-x: hidden;
   }
 
@@ -1201,7 +1201,7 @@
     gap: 0.5rem;
     justify-content: space-between;
     align-items: center;
-    background-color: var(--modus-wc-color-base-page, #f9fafb);
+    background-color: var(--fab-color-surface-page);
     position: sticky;
     bottom: 0;
     z-index: 10;
@@ -1248,7 +1248,7 @@
 @media (max-width: 480px) {
   .wizard-container {
     padding: 0 0.5rem;
-    min-height: calc(100vh - 56px);
+    min-height: calc(100vh - var(--fab-navbar-height));
   }
 
   .wizard-actions {
@@ -1258,7 +1258,7 @@
     gap: 0.375rem;
     position: sticky;
     bottom: 0;
-    background-color: var(--modus-wc-color-base-page, #f9fafb);
+    background-color: var(--fab-color-surface-page);
     z-index: 10;
 
     .action-buttons-group {
@@ -1295,7 +1295,7 @@
 .photo-color-container {
   background-color: var(--modus-wc-color-gray-0, #f1f1f6);
   border: 1px solid var(--modus-wc-color-gray-1, #e0e1e9);
-  border-radius: 0.5rem;
+  border-radius: var(--fab-radius-lg);
   padding: 1rem;
   margin-bottom: 1.5rem;
   margin-top: 0.5rem; // Add space from top to create visual break
@@ -1332,9 +1332,9 @@
 .photo-placeholder-compact {
   width: 100px;
   height: 100px;
-  border: 1px solid var(--modus-wc-color-base-200, #b7b9c3);
-  border-radius: 0.5rem;
-  background-color: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
+  background-color: var(--fab-color-surface-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1344,10 +1344,10 @@
 
 .upload-button-compact {
   padding: 0.375rem 1rem;
-  border: 1px solid var(--modus-wc-color-base-200, #a3a6b1);
-  border-radius: 0.375rem;
-  background: var(--modus-wc-color-base-100, #fff);
-  color: var(--modus-wc-color-base-content, #353a40);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md);
+  background: var(--fab-color-surface-primary);
+  color: var(--fab-color-text-primary);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -1399,13 +1399,13 @@
   width: 100%;
   height: 40px; // Match modus-wc-select height
   padding: 0 0.75rem;
-  border: 1px solid var(--modus-wc-color-base-200, #b7b9c3);
-  border-radius: 0.25rem; // Match modus select radius
-  background: var(--modus-wc-color-base-100, #fff);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-sm); // Match modus select radius
+  background: var(--fab-color-surface-primary);
   cursor: pointer;
   transition: all 0.2s ease;
   font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content, #353a40);
+  color: var(--fab-color-text-primary);
   box-sizing: border-box;
   
   &:hover {
@@ -1421,7 +1421,7 @@
 .selected-color-preview {
   width: 2rem;
   height: 2rem;
-  border-radius: 0.25rem;
+  border-radius: var(--fab-radius-sm);
   border: 1px solid var(--modus-wc-color-gray-3, #a3a6b1);
   flex-shrink: 0;
 }
@@ -1445,11 +1445,11 @@
   top: calc(100% + 0.25rem);
   left: 0;
   right: 0;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-200, #b7b9c3);
-  border-radius: 0.375rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 1000;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md);
+  box-shadow: var(--fab-shadow-lg);
+  z-index: var(--fab-z-overlay);
   padding: 0.75rem;
   max-height: 300px;
   overflow-y: auto;
@@ -1468,7 +1468,7 @@
   width: 100%;
   aspect-ratio: 1;
   border: 2px solid var(--modus-wc-color-gray-2, #b7b9c3);
-  border-radius: 0.25rem;
+  border-radius: var(--fab-radius-sm);
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
@@ -1500,7 +1500,7 @@
 
 .check-icon {
   font-size: clamp(0.75rem, 2vw, 1rem); // Responsive: 12px to 16px
-  color: var(--modus-wc-color-base-100, #fff);
+  color: var(--fab-color-text-inverse);
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
   line-height: 1;
@@ -1510,13 +1510,13 @@
 .section-title {
   font-size: 1.125rem;
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #171c1e);
+  color: var(--fab-color-text-primary);
   margin: 0 0 0.5rem 0;
 }
 
 .section-description {
   font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   margin: 0 0 2rem 0;
 }
 
@@ -1542,11 +1542,11 @@
   top: calc(100% + 0.25rem);
   left: 0;
   right: 0;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-200, #b7b9c3);
-  border-radius: 0.375rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 1000;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md);
+  box-shadow: var(--fab-shadow-lg);
+  z-index: var(--fab-z-overlay);
   max-height: 200px;
   overflow-y: auto;
 }
@@ -1660,7 +1660,7 @@
       align-items: center;
       justify-content: center;
       color: var(--modus-wc-color-trimble-blue, #0063a3);
-      border-radius: 4px;
+      border-radius: var(--fab-radius-sm);
       transition: all 0.2s ease;
       z-index: 1;
       
@@ -1684,11 +1684,11 @@
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-200, #b7b9c3);
-  border-radius: 0.375rem;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  z-index: 1000;
+  z-index: var(--fab-z-overlay);
   max-height: 200px;
   overflow-y: auto;
   display: block !important; // Override any global .dropdown rules
@@ -1720,27 +1720,27 @@
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 0.375rem;
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15), 0 4px 10px rgba(0, 0, 0, 0.1);
-  z-index: 9999;
+  z-index: var(--fab-z-modal);
   max-height: 300px;
   overflow-y: auto;
-  color: var(--modus-wc-color-base-content, #252a2e);
+  color: var(--fab-color-text-primary);
   
   .suggestions-section {
     padding: 0.25rem 0;
     
     &:not(:last-child) {
-      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-bottom: 1px solid var(--fab-color-border-default);
     }
     
     .section-label {
       padding: 0.5rem 0.75rem 0.25rem;
       font-size: 0.75rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
@@ -1753,15 +1753,15 @@
     padding: 0.5rem 0.75rem;
     cursor: pointer;
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--fab-color-text-primary);
     
     modus-wc-icon {
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
     }
     
     &:hover,
     &.highlighted {
-      background-color: var(--modus-wc-color-base-200, #f1f1f6);
+      background-color: var(--fab-color-surface-secondary);
     }
     
     &.create-new {
@@ -1791,8 +1791,8 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   padding: 1rem;
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
-  border-radius: 0.375rem;
+  background-color: var(--fab-color-surface-page);
+  border-radius: var(--fab-radius-md);
   min-height: 60px;
 }
 
@@ -1844,23 +1844,23 @@
 .tags-empty-state {
   padding: 1rem;
   text-align: center;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   font-size: 0.875rem;
   font-style: italic;
-  background-color: var(--modus-wc-color-base-200, #e0e1e9);
-  border-radius: 0.375rem;
+  background-color: var(--fab-color-surface-tertiary);
+  border-radius: var(--fab-radius-md);
 }
 
 .section-title {
   font-size: 1.125rem;
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #171c1e);
+  color: var(--fab-color-text-primary);
   margin: 0 0 0.5rem 0;
 }
 
 .section-description {
   font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   margin: 0 0 1.5rem 0;
 }
 

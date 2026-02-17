@@ -1,5 +1,5 @@
 // Work Packages component styles - uses standard page layout pattern
-@import 'page-header';
+@use 'page-header' as *;
 
 :host {
   display: block;
@@ -9,7 +9,7 @@
 }
 
 .page-container {
-  background-color: var(--modus-wc-color-base-page);
+  background-color: var(--fab-color-surface-page);
   padding: 0; // Remove default padding - moved to child containers
   height: 100%; // Fill parent height instead of min-height: 100vh
   overflow: hidden; // Prevent page scroll - table scrolls internally
@@ -25,8 +25,8 @@
 .fixed-header-container {
   position: sticky;
   top: 0;
-  z-index: 1005; // Above toolbar panel (z-index: 1001) so header stays on top when scrolling
-  background-color: var(--modus-wc-color-base-page);
+  z-index: var(--fab-z-fixed-header); // Above toolbar panel so header stays on top when scrolling
+  background-color: var(--fab-color-surface-page);
   padding: 1.5rem 2rem 1rem 2rem;
   margin: 0;
 }
@@ -50,14 +50,14 @@
     h1 {
       font-size: var(--modus-wc-font-size-2xl, 1.5rem);
       font-weight: 600;
-      color: var(--modus-wc-color-base-content);
+      color: var(--fab-color-text-primary);
       margin: 0 0 0.25rem 0;
       line-height: 1.3;
     }
 
     .subtitle {
       font-size: var(--modus-wc-font-size-sm, 0.875rem);
-      color: var(--modus-wc-color-base-content-secondary);
+      color: var(--fab-color-text-secondary);
       margin: 0;
       line-height: 1.5;
     }
@@ -88,9 +88,9 @@
   // This ensures the table can scroll internally for lazy loading
   height: calc(100vh - 220px);
   min-height: 400px;
-  background-color: var(--modus-wc-color-base-100);
-  border-radius: 8px;
-  border: 1px solid var(--modus-wc-color-base-300);
+  background-color: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
+  border: 1px solid var(--fab-color-border-default);
   overflow: hidden;
 }
 
@@ -102,11 +102,11 @@
   flex: 1;
   gap: 1rem;
   padding: 3rem;
-  color: var(--modus-wc-color-base-content);
+  color: var(--fab-color-text-primary);
 
   p {
     font-size: var(--modus-wc-font-size-sm);
-    color: var(--modus-wc-color-base-content-secondary);
+    color: var(--fab-color-text-secondary);
   }
 }
 
@@ -122,7 +122,7 @@
 
   i {
     font-size: 3rem;
-    color: var(--modus-wc-color-base-300);
+    color: var(--fab-color-border-default);
     margin-bottom: 0.5rem;
   }
 
@@ -130,57 +130,15 @@
     margin: 0;
     font-size: var(--modus-wc-font-size-lg);
     font-weight: 600;
-    color: var(--modus-wc-color-base-content);
+    color: var(--fab-color-text-primary);
   }
 
   p {
     margin: 0;
     font-size: var(--modus-wc-font-size-sm);
-    color: var(--modus-wc-color-base-content-secondary);
+    color: var(--fab-color-text-secondary);
     max-width: 300px;
   }
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .page-container {
-    background-color: var(--modus-wc-color-base-page);
-  }
-
-  .fixed-header-container {
-    background-color: var(--modus-wc-color-base-page);
-  }
-
-  .page-header h1 {
-    color: var(--modus-wc-color-base-content);
-  }
-
-  .page-header .subtitle {
-    color: var(--modus-wc-color-base-content-secondary);
-  }
-
-  .main-content {
-    background-color: var(--modus-wc-color-base-100);
-    border-color: var(--modus-wc-color-base-300);
-  }
-
-  .loading-state {
-    color: var(--modus-wc-color-base-content);
-  }
-
-  .loading-state p {
-    color: var(--modus-wc-color-base-content-secondary);
-  }
-
-  .empty-state i {
-    color: var(--modus-wc-color-base-300);
-  }
-
-  .empty-state h3 {
-    color: var(--modus-wc-color-base-content);
-  }
-
-  .empty-state p {
-    color: var(--modus-wc-color-base-content-secondary);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables

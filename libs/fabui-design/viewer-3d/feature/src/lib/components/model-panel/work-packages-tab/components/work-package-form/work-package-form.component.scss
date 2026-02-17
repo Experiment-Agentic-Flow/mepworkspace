@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .wp-form {
   display: flex;
@@ -29,7 +29,7 @@
 .section-summary {
   font-size: 12px;
   font-weight: 400;
-  color: var(--modus-wc-color-base-content, #474655);
+  color: var(--fab-color-text-primary);
   margin-left: auto;
   max-width: 140px;
   white-space: nowrap;
@@ -116,14 +116,14 @@
 .color-swatch {
   width: 24px;
   height: 24px;
-  border-radius: 4px;
-  border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+  border-radius: var(--fab-radius-sm);
+  border: 1px solid var(--fab-color-border-default);
   flex-shrink: 0;
 }
 
 .color-value {
   font-size: 12px;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   font-family: monospace;
 }
 
@@ -155,10 +155,10 @@
   align-items: center;
   gap: 8px;
   padding: 6px 4px;
-  border-radius: 4px;
+  border-radius: var(--fab-radius-sm);
   cursor: pointer;
   transition: background 0.1s ease;
-  &:hover { background: var(--modus-wc-color-base-200, #f3f4f6); }
+  &:hover { background: var(--fab-color-surface-secondary); }
 
   modus-wc-checkbox {
     pointer-events: none; // Let the parent div handle clicks
@@ -170,7 +170,7 @@
   height: 14px;
   border-radius: 3px;
   flex-shrink: 0;
-  border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+  border: 1px solid var(--fab-color-border-default);
 }
 
 .item-info {
@@ -183,7 +183,7 @@
 .item-name {
   font-size: 13px;
   font-weight: 500;
-  color: var(--modus-wc-color-base-content, #252a2e);
+  color: var(--fab-color-text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -191,7 +191,7 @@
 
 .item-meta {
   font-size: 11px;
-  color: var(--modus-wc-color-base-content-secondary, #90939f);
+  color: var(--fab-color-text-tertiary);
 }
 
 .checklist-empty {
@@ -199,7 +199,7 @@
   align-items: center;
   gap: 8px;
   padding: 12px 4px;
-  color: var(--modus-wc-color-base-content-secondary, #90939f);
+  color: var(--fab-color-text-tertiary);
   font-size: 12px;
 }
 
@@ -217,18 +217,18 @@
   align-items: center;
   padding: 20px 16px;
   text-align: center;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
 
   p {
     margin: 8px 0 4px 0;
     font-size: 13px;
     font-weight: 500;
-    color: var(--modus-wc-color-base-content, #474655);
+    color: var(--fab-color-text-primary);
   }
 
   .hint {
     font-size: 11px;
-    color: var(--modus-wc-color-base-content-secondary, #90939f);
+    color: var(--fab-color-text-tertiary);
     line-height: 1.4;
   }
 }
@@ -243,7 +243,7 @@
     .list-title {
       font-size: 11px;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -252,14 +252,14 @@
   .element-items {
     max-height: 200px;
     overflow-y: auto;
-    border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-    border-radius: 6px;
-    background: var(--modus-wc-color-base-page, #f9fafb);
+    border: 1px solid var(--fab-color-border-default);
+    border-radius: var(--fab-radius-md);
+    background: var(--fab-color-surface-page);
 
     &::-webkit-scrollbar { width: 6px; }
     &::-webkit-scrollbar-track { background: transparent; }
     &::-webkit-scrollbar-thumb {
-      background: var(--modus-wc-color-base-300, #d1d5db);
+      background: var(--fab-color-border-default);
       border-radius: 3px;
       &:hover { background: var(--modus-wc-color-base-400, #9ca3af); }
     }
@@ -283,7 +283,7 @@
     .element-id {
       font-size: 12px;
       font-weight: 500;
-      color: var(--modus-wc-color-base-content, #474655);
+      color: var(--fab-color-text-primary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -301,35 +301,7 @@
   justify-content: flex-end;
   gap: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-top: 1px solid var(--fab-color-border-default);
 }
 
-// ============================================
-// DARK MODE
-// ============================================
-
-:host-context([data-theme='modus-modern-dark']) {
-  .section-summary,
-  .item-name { color: var(--modus-wc-color-base-content, #e0e0e0); }
-
-  .color-swatch,
-  .item-color { border-color: var(--modus-wc-color-base-400, #4a4a4a); }
-
-  .color-value { color: var(--modus-wc-color-base-content-secondary, #a0a0a0); }
-
-  .checklist-row:hover { background: var(--modus-wc-color-base-300, #3a3a3a); }
-
-  .empty-selection p { color: var(--modus-wc-color-base-content, #e0e0e0); }
-
-  .element-items {
-    background: var(--modus-wc-color-base-200, #2a2a2a);
-    border-color: var(--modus-wc-color-base-300, #3a3a3a);
-  }
-
-  .element-item {
-    &:hover { background: var(--modus-wc-color-base-100, #1a1a1a); }
-    .element-id { color: var(--modus-wc-color-base-content, #e0e0e0); }
-  }
-
-  .form-actions { border-top-color: var(--modus-wc-color-base-300, #3a3a3a); }
-}
+// Dark mode handled automatically via --fab-* global variables

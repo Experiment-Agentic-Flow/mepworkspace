@@ -1,6 +1,7 @@
 import { Component, inject, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FEATURE_FLAGS } from '@hcworkspace/fabui-design/shared/util';
 import { Viewer3dComponent } from './viewer-3d.component';
 
 @Component({
@@ -38,6 +39,6 @@ export class Viewer3dPageComponent {
   
   constructor() {
     // Initialize feature flag in constructor (Mike's pattern)
-    this.show3DViewer = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_3DViewer');
+    this.show3DViewer = this.featureFlagsApi.getFlagStatus(FEATURE_FLAGS.corsaProjectDetails3DViewer);
   }
 }

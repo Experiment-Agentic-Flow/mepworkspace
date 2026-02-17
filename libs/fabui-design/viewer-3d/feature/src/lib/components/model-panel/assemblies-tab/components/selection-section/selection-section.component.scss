@@ -38,7 +38,7 @@ modus-wc-collapse {
     .selection-title {
       font-size: 13px;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #474655);
+      color: var(--fab-color-text-primary);
     }
   }
 
@@ -83,7 +83,7 @@ modus-wc-collapse {
     margin: 0 0 4px 0;
     font-size: 14px;
     font-weight: 500;
-    color: var(--modus-wc-color-base-content, #474655);
+    color: var(--fab-color-text-primary);
   }
 
   .hint {
@@ -97,7 +97,7 @@ modus-wc-collapse {
   gap: 16px;
   padding: 12px;
   background: linear-gradient(135deg, #e8f4fd 0%, #f0f7ff 100%);
-  border-radius: 6px;
+  border-radius: var(--fab-radius-md);
   margin-bottom: 12px;
 
   .stat {
@@ -113,7 +113,7 @@ modus-wc-collapse {
 
     .stat-label {
       font-size: 10px;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -147,9 +147,9 @@ modus-wc-collapse {
     // max-height is set dynamically via [style.max-height] binding in the component
     // to expand based on the number of selected elements (max 4 visible = 180px)
     overflow-y: auto;
-    border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-    border-radius: 6px;
-    background: var(--modus-wc-color-base-page, #f9fafb);
+    border: 1px solid var(--fab-color-border-default);
+    border-radius: var(--fab-radius-md);
+    background: var(--fab-color-surface-page);
     transition: max-height 0.2s ease;
 
     &::-webkit-scrollbar {
@@ -176,7 +176,7 @@ modus-wc-collapse {
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+  border-bottom: 1px solid var(--fab-color-border-default);
   transition: background 0.15s ease;
 
   &:last-child {
@@ -184,7 +184,7 @@ modus-wc-collapse {
   }
 
   &:hover {
-    background: var(--modus-wc-color-base-100, #fff);
+    background: var(--fab-color-surface-primary);
   }
 
   &.checked {
@@ -201,7 +201,7 @@ modus-wc-collapse {
     .element-id {
       font-size: 12px;
       font-weight: 500;
-      color: var(--modus-wc-color-base-content, #474655);
+      color: var(--fab-color-text-primary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -226,42 +226,4 @@ modus-wc-collapse {
   }
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .empty-selection {
-    .modus-icons {
-      color: #6a6e79;
-    }
-
-    p {
-      color: var(--modus-wc-color-base-content, #e0e0e0);
-    }
-  }
-
-  .preview-stats {
-    background: linear-gradient(135deg, rgba(77, 166, 255, 0.15) 0%, rgba(77, 166, 255, 0.08) 100%);
-
-    .stat-value {
-      color: #4da6ff;
-    }
-  }
-
-  .element-items {
-    background: var(--modus-wc-color-base-200, #2a2a2a);
-    border-color: var(--modus-wc-color-base-300, #3a3a3a);
-  }
-
-  .element-item {
-    &:hover {
-      background: var(--modus-wc-color-base-100, #1a1a1a);
-    }
-
-    &.checked {
-      background: rgba(77, 166, 255, 0.08);
-    }
-
-    .element-id {
-      color: var(--modus-wc-color-base-content, #e0e0e0);
-    }
-  }
-}
+// Dark mode handled automatically via --fab-* global variables

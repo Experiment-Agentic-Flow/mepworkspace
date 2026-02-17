@@ -17,7 +17,7 @@
 .filter-section-title {
   font-size: var(--modus-wc-font-size-sm);
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #474655);
+  color: var(--fab-color-text-primary);
   line-height: 1.4;
 }
 
@@ -28,16 +28,7 @@
   flex-shrink: 0;
 }
 
-// Dark mode support for header
-:host-context([data-theme='modus-modern-dark']) {
-  .filter-section-title {
-    color: var(--modus-wc-color-base-content, #e5e7eb);
-  }
-  
-  .filter-section-indicator {
-    color: var(--modus-wc-color-success, #1e8a44);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables in _global-variables.scss
 
 .filter-section-content {
   display: flex;
@@ -60,7 +51,7 @@
 }
 
 .range-separator {
-  color: var(--modus-wc-color-base-600, #6a6e79);
+  color: var(--fab-color-text-secondary);
   font-size: 0.875rem;
   flex-shrink: 0;
   padding-bottom: 0.5rem;
@@ -98,7 +89,7 @@
 .row-label {
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--modus-wc-color-base-700, #252a2e);
+  color: var(--fab-color-text-primary);
   min-width: 32px;
   padding-bottom: 0.5rem;
 }
@@ -118,7 +109,7 @@
 .unit-label {
   font-size: 1rem;
   font-weight: 500;
-  color: var(--modus-wc-color-base-700, #252a2e);
+  color: var(--fab-color-text-primary);
   padding-bottom: 0.5rem;
   flex-shrink: 0;
 }
@@ -142,8 +133,8 @@
   display: inline-block;
   font-size: 0.6875rem;
   font-weight: 500;
-  color: var(--modus-wc-color-base-700, #464b52);
-  background-color: var(--modus-wc-color-base-200, #f0f1f1);
+  color: var(--fab-color-text-secondary);
+  background-color: var(--fab-color-surface-secondary);
   padding: 0.125rem 0.5rem;
   border-radius: 1rem;
   line-height: 1.4;
@@ -178,26 +169,4 @@
   flex: 1;
 }
 
-// Dark mode support for content
-:host-context([data-theme='modus-modern-dark']) {
-  .filter-section-content {
-    background-color: var(--modus-wc-color-base-page, #1e1e1e);
-  }
-  
-  .range-separator {
-    color: var(--modus-wc-color-base-600, #9ca3af);
-  }
-  
-  .range-hint-badge {
-    color: var(--modus-wc-color-base-300, #d1d5db);
-    background-color: var(--modus-wc-color-base-700, #374151);
-  }
-  
-  .row-label {
-    color: var(--modus-wc-color-base-700, #e5e7eb);
-  }
-  
-  .unit-label {
-    color: var(--modus-wc-color-base-700, #e5e7eb);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables in _global-variables.scss

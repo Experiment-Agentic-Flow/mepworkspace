@@ -4,7 +4,7 @@
   height: 100%;
   padding: 0;
   overflow: hidden;
-  background: var(--modus-wc-color-base-100, #fff);
+  background: var(--fab-color-surface-primary);
 }
 
 .main-search {
@@ -33,7 +33,7 @@
 .filter-section-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #474655);
+  color: var(--fab-color-text-primary);
   line-height: 1.4;
 }
 
@@ -44,16 +44,7 @@
   flex-shrink: 0;
 }
 
-// Dark mode support for header
-:host-context([data-theme='modus-modern-dark']) {
-  .filter-section-title {
-    color: var(--modus-wc-color-base-content, #e5e7eb);
-  }
-  
-  .filter-section-indicator {
-    color: var(--modus-wc-color-success, #1e8a44);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables
 
 .filter-section {
   display: flex;
@@ -68,13 +59,13 @@
   
   modus-wc-checkbox::part(label) {
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--fab-color-text-primary);
   }
 }
 
 .filter-actions {
   padding-top: 1rem;
-  border-top: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+  border-top: 1px solid var(--fab-color-border-default);
   margin-top: auto;
 }
 
@@ -97,11 +88,11 @@
   gap: 0.5rem;
   cursor: pointer;
   padding: 0.375rem 0.5rem;
-  border-radius: 4px;
+  border-radius: var(--fab-radius-sm);
   transition: background-color 0.15s ease;
   
   &:hover {
-    background-color: var(--modus-wc-color-base-200, #f0f1f4);
+    background-color: var(--fab-color-surface-secondary);
   }
   
   &.selected {
@@ -161,30 +152,4 @@
   }
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']),
-:host-context([data-theme='modus-classic-dark']) {
-  .filter-panel-content {
-    background: var(--modus-wc-color-base-page, #1e1e1e);
-  }
-  
-  .filter-checkboxes {
-    modus-wc-checkbox::part(label) {
-      color: var(--modus-wc-color-base-content, #e8eaed);
-    }
-  }
-  
-  .filter-actions {
-    border-top-color: var(--modus-wc-color-base-300, #3a3f47);
-  }
-  
-  .radio-option {
-    &:hover {
-      background-color: var(--modus-wc-color-base-200, #2a2f37);
-    }
-    
-    &.selected {
-      background-color: rgba(0, 99, 163, 0.2);
-    }
-  }
-}
+// Dark mode handled automatically via --fab-* global variables
