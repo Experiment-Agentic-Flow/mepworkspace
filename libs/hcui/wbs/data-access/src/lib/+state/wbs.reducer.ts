@@ -21,7 +21,6 @@ export interface WbsState {
   //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
   additionalTreesToCreate: { treeId: string; treeName: string }[];
-  isWbsUpdateInProgress: boolean;
   defaultNodeCopies: WbsNode[]; //this list contains both deleted and active default node copies
   selectedCategory: { id: string; name: string; treeName: string; forestId: string; industry: Industry };
 }
@@ -41,7 +40,6 @@ export const initialState: WbsState = {
   selectedTags: [],
   lastCreatedNode: null,
   additionalTreesToCreate: [],
-  isWbsUpdateInProgress: false,
   defaultNodeCopies: [],
   selectedCategory: undefined,
 };
@@ -148,7 +146,6 @@ export const reducer = createReducer(
   })),
   on(WbsActions.bulkUpdateNodes, (state) => ({
     ...state,
-    isWbsUpdateInProgress: true,
   })),
   //Add or update multiple nodes for the active nodes, deleted nodes and default node copies lists in state
   //The steps to update the active nodes, deleted nodes and default node copies are:
@@ -202,7 +199,6 @@ export const reducer = createReducer(
       activeNodes: actualActivatedNodes,
       deletedNodes: actualDeletedNodes,
       defaultNodeCopies: actualDefaultNodeCopies,
-      isWbsUpdateInProgress: false,
       suggestedTags: updatedSuggestedTags,
     };
   }),

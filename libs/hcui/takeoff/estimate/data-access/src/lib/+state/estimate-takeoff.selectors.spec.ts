@@ -57,13 +57,6 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
-  it("getIsLineItemsQuantitiesUpdated () should return the value of 'isLineItemsQuantitiesUpdated'", () => {
-    const storeState = { estimateTakeoff: { isLineItemsQuantitiesUpdated: true } };
-    const result = estimateTakeoffQuery.getIsLineItemsQuantitiesUpdated(storeState);
-
-    expect(result).toBe(true);
-  });
-
   it("getIsLineItemReplaced() should return the value of 'isEstimateItemReplaced'", () => {
     const storeState = { estimateTakeoff: { isEstimateItemReplaced: true } };
     const result = estimateTakeoffQuery.getIsLineItemReplaced(storeState);
