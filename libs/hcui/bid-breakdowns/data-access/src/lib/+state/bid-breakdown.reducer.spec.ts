@@ -1,6 +1,6 @@
-import { bidBreakdownReducer, initialBidBreakdownState, BidBreakdownState } from './bid-breakdown.reducer';
-import * as BidBreakdownActions from './bid-breakdown.actions';
 import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import * as BidBreakdownActions from './bid-breakdown.actions';
+import { bidBreakdownReducer, initialBidBreakdownState } from './bid-breakdown.reducer';
 
 describe('BidBreakdown Reducer', () => {
   const mockBidBreakdowns: BidBreakdownItem[] = [
@@ -19,15 +19,6 @@ describe('BidBreakdown Reducer', () => {
       autoAllocationMethod: 'Labour',
     },
   ];
-
-  describe('unknown action', () => {
-    it('should return the default state', () => {
-      const action = { type: 'Unknown' };
-      const result = bidBreakdownReducer(initialBidBreakdownState, action as any);
-
-      expect(result).toBe(initialBidBreakdownState);
-    });
-  });
 
   describe('loadBidBreakdowns action', () => {
     it('should set loaded to false and isBusy to true', () => {

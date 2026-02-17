@@ -6,8 +6,6 @@ import { TranslocoService } from '@jsverse/transloco';
 export class BidBreakdownGridColumnDefinition {
   private readonly translocoService = inject(TranslocoService);
 
-  constructor() {}
-
   getColumns(): MEPColumnOptions[] {
     return [
       this.getNameColumn(),

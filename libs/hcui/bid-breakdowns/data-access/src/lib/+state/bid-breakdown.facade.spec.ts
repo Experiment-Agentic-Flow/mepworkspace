@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { BidBreakdownFacade } from './bid-breakdown.facade';
-import { bidBreakdownQuery } from './bid-breakdown.selectors';
-import * as BidBreakdownActions from './bid-breakdown.actions';
 import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import * as BidBreakdownActions from './bid-breakdown.actions';
+import { BidBreakdownFacade } from './bid-breakdown.facade';
+import { initialBidBreakdownState } from './bid-breakdown.reducer';
+import { bidBreakdownQuery } from './bid-breakdown.selectors';
 
 describe('BidBreakdownFacade', () => {
   let facade: BidBreakdownFacade;
@@ -32,12 +33,7 @@ describe('BidBreakdownFacade', () => {
         BidBreakdownFacade,
         provideMockStore({
           initialState: {
-            bidBreakdown: {
-              bidBreakdowns: [],
-              loaded: false,
-              error: null,
-              isBusy: false,
-            },
+            bidBreakdown: initialBidBreakdownState,
           },
         }),
       ],
