@@ -1,9 +1,9 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import { of } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';

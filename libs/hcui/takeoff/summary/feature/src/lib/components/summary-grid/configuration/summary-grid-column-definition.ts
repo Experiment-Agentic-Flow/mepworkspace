@@ -404,22 +404,19 @@ export class SummaryGridColumnDefinition implements OnDestroy {
   }
 
   get priceCode(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'componentProperties.priceCode',
-      caption: this.translocoService.translate(`${featureScopeName}.grid.priceCode`),
-      allowEditing: false,
-      allowGrouping: false,
-      allowFiltering: true,
-      calculateCellValue: (rowData) => {
-        const isUkRegion = this.contentViewType === ContentViewType.UK;
-        if (isUkRegion) {
-          return rowData.componentProperties?.tsi || null;
-        } else {
-          return rowData.componentProperties?.upc || null;
-        }
-      },
-    });
-  }
+  const isUkRegion = this.contentViewType === ContentViewType.UK;
+  const fieldName = isUkRegion ? 'tsi' : 'upc';
+    
+  return createColumnOptions({
+    dataField: `componentProperties.${fieldName}`,
+    caption: this.translocoService.translate(`${featureScopeName}.grid.priceCode`),
+    allowEditing: false,
+    allowGrouping: false,
+    allowFiltering: true,
+    calculateCellValue: (rowData) => 
+      rowData.componentProperties?.[fieldName] ?? null,
+  });
+}
 
   localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {

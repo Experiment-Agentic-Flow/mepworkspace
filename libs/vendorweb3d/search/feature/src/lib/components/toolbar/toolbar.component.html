@@ -1,14 +1,17 @@
 <div class="button-container">
-  <dx-button
-    *ngIf="isHideCategoriesBtnAvailable"
-    [icon]="icon"
-    [text]="text"
-    type="normal"
-    class="action-btn"
-    stylingMode="text"
-    (onClick)="toggleButton()">
-  </dx-button>
-  <div class="vertical-line" *ngIf="isHideCategoriesBtnAvailable"></div>
+  @if (isHideCategoriesBtnAvailable) {
+    <dx-button
+      [icon]="icon"
+      [text]="text"
+      type="normal"
+      class="action-btn"
+      stylingMode="text"
+      (onClick)="toggleButton()"
+    >
+    </dx-button>
+  }
+  @if (isHideCategoriesBtnAvailable) {
+    <div class="vertical-line"></div>
+  }
   <mep-home-breadcrumb [isHideCategoriesBtnAvailable]="isHideCategoriesBtnAvailable"></mep-home-breadcrumb>
 </div>
-

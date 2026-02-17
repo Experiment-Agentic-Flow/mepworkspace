@@ -1,10 +1,11 @@
- <div class="industry-popup">
-    <ng-container *ngFor="let industryType of industryTypes">
-      <mep-checkmark-list-item
-        [item]="industryType"
-        [selectedItem]="selectedIndustry"
-        [displayText]="industryType"
-        (click)="selectIndustry(industryType)">
-      </mep-checkmark-list-item>
-    </ng-container>
-  </div>
+<div class="industry-popup">
+  @for (industryType of industryTypes; track industryType) {
+    <mep-checkmark-list-item
+      [item]="industryType"
+      [selectedItem]="selectedIndustry"
+      [displayText]="industryType"
+      (click)="selectIndustry(industryType)"
+    >
+    </mep-checkmark-list-item>
+  }
+</div>
