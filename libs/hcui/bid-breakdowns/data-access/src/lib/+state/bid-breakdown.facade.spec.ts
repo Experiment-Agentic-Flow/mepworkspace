@@ -71,13 +71,5 @@ describe('BidBreakdownFacade', () => {
 
       expect(facade.bidBreakdowns()).toEqual(mockBidBreakdowns);
     });
-
-    it('should select error state', () => {
-      const error = { message: 'Test error' };
-      store.overrideSelector(bidBreakdownQuery.getError, error);
-      store.refreshState();
-
-      expect(facade.error()).toEqual(error);
-    });
   });
 });

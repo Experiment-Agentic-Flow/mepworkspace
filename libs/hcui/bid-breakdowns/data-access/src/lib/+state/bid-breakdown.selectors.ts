@@ -3,33 +3,14 @@ import { BID_BREAKDOWN_FEATURE_KEY, BidBreakdownState } from './bid-breakdown.re
 
 const getBidBreakdownState = createFeatureSelector<BidBreakdownState>(BID_BREAKDOWN_FEATURE_KEY);
 
-const getLoaded = createSelector(
-  getBidBreakdownState,
-  (state: BidBreakdownState) => state.loaded
-);
+const getLoaded = createSelector(getBidBreakdownState, (state: BidBreakdownState) => state.loaded);
 
-const getBidBreakdowns = createSelector(
-  getBidBreakdownState,
-  getLoaded,
-  (state: BidBreakdownState, isLoaded) => {
-    return isLoaded ? state.bidBreakdowns : [];
-  }
-);
-
-const getError = createSelector(
-  getBidBreakdownState,
-  (state: BidBreakdownState) => state.error
-);
-
-const getStatus = createSelector(
-  getBidBreakdownState,
-  (state: BidBreakdownState) => state.isBusy
-);
+const getBidBreakdowns = createSelector(getBidBreakdownState, getLoaded, (state: BidBreakdownState, isLoaded) => {
+  return isLoaded ? state.bidBreakdowns : [];
+});
 
 export const bidBreakdownQuery = {
   getBidBreakdownState,
   getLoaded,
   getBidBreakdowns,
-  getError,
-  getStatus,
 };
