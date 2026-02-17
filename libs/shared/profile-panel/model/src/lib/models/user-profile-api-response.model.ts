@@ -11,8 +11,3 @@ export interface UserProfileApiResponse {
     accountId: string;
   };
 }
-
-export interface AccountApiResponse {
-  name: string;
-  id: string;
-}

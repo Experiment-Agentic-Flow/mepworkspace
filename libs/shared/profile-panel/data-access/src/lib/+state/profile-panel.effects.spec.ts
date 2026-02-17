@@ -9,7 +9,10 @@ import { UserProfile } from 'profile-panel-model';
 describe('ProfilePanelEffects', () => {
   let actions$: Observable<any>;
   let effects: ProfilePanelEffects;
-  let userProfileService: jest.Mocked<UserProfileService>;
+  let userProfileService: {
+    getUserProfile: jest.Mock;
+    getAccountName: jest.Mock;
+  };
 
   const mockUserProfile: UserProfile = {
     firstName: 'John',
@@ -22,7 +25,7 @@ describe('ProfilePanelEffects', () => {
   const mockAccountName = 'Trimble Inc.';
 
   beforeEach(() => {
-    const userProfileServiceMock = {
+    userProfileService = {
       getUserProfile: jest.fn(),
       getAccountName: jest.fn(),
     };
@@ -31,12 +34,11 @@ describe('ProfilePanelEffects', () => {
       providers: [
         ProfilePanelEffects,
         provideMockActions(() => actions$),
-        { provide: UserProfileService, useValue: userProfileServiceMock },
+        { provide: UserProfileService, useValue: userProfileService },
       ],
     });
 
     effects = TestBed.inject(ProfilePanelEffects);
-    userProfileService = TestBed.inject(UserProfileService) as jest.Mocked<UserProfileService>;
   });
 
   describe('loadUserProfile$', () => {
