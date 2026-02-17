@@ -1,12 +1,17 @@
-import { Component, Input, Output, EventEmitter, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {
+  ModusWcButtonComponent,
+  ModusWcButtonGroupComponent,
+  ModusWcIconComponent,
+  ModusWcTextInputComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import { ViewMode } from '../work-packages.component';
 
 @Component({
   selector: 'fabui-work-packages-filter-bar',
   standalone: true,
-  imports: [CommonModule],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcIconComponent, ModusWcTextInputComponent],
   templateUrl: './work-packages-filter-bar.component.html',
   styleUrls: ['./work-packages-filter-bar.component.scss'],
 })

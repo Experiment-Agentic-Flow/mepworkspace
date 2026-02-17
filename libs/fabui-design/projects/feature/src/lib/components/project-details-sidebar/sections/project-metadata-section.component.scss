@@ -1,0 +1,46 @@
+// ============================================================
+// Project Metadata Section Component
+// Styles moved from parent ::ng-deep to component encapsulation
+// ============================================================
+
+@import 'sidebar-detail-item';
+
+.details-section {
+  margin-bottom: 1rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &.metadata-section {
+    .detail-item {
+      margin-bottom: 0.5rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .details-section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--modus-wc-color-gray-10, #171c1e);
+    margin: 0 0 0.375rem 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+
+@include sidebar-detail-item;
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .details-section {
+    .details-section-title {
+      color: var(--modus-wc-color-base-content, #e8e8e8);
+    }
+  }
+
+  @include sidebar-detail-item-dark;
+}

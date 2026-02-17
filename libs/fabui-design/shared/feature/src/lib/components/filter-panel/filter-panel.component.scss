@@ -28,9 +28,9 @@
     }
     
     // Reduce internal padding of modus-wc-collapse components
+    // NOTE: width, display, margin-bottom are set globally in styles.scss
     modus-wc-collapse {
       --modus-wc-collapse-padding: 0.5rem;
-      margin-bottom: 0 !important;
     }
     
     .empty-state {

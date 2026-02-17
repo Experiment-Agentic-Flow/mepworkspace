@@ -2,7 +2,7 @@
   <!-- Accordion Header - Always visible -->
   <div class="accordion-header" (click)="toggleExpanded()">
     <div class="filters-label">
-      <i class="modus-icons">filter</i>
+      <modus-wc-icon name="filter" decorative size="sm"></modus-wc-icon>
       <span>Active Filters ({{ activeChips().length }})</span>
       @if (activeChips().length > 0) {
         <span class="filter-section-indicator">●</span>
@@ -19,13 +19,7 @@
         Clear All
       </modus-wc-button>
       
-      <i class="modus-icons expand-icon" [style.visibility]="activeChips().length > 0 ? 'visible' : 'hidden'">
-        @if (isExpanded()) {
-          expand_less
-        } @else {
-          expand_more
-        }
-      </i>
+      <modus-wc-icon [name]="isExpanded() ? 'expand_less' : 'expand_more'" decorative size="sm" class="expand-icon" [style.visibility]="activeChips().length > 0 ? 'visible' : 'hidden'"></modus-wc-icon>
     </div>
   </div>
   

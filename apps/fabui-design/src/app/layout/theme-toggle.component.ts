@@ -1,12 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButton, ModusWcTooltip } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButton, ModusWcTooltip, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ThemeService } from '@hcworkspace/fabui-design/shared/util';
 
 @Component({
   selector: 'fabui-theme-toggle',
   standalone: true,
-  imports: [CommonModule, ModusWcButton, ModusWcTooltip],
+  imports: [CommonModule, ModusWcButton, ModusWcTooltip, ModusWcIconComponent],
   template: `
     <modus-wc-tooltip [text]="tooltipText()">
       <modus-wc-button
@@ -16,7 +16,7 @@ import { ThemeService } from '@hcworkspace/fabui-design/shared/util';
         size="md"
         (buttonClick)="toggleTheme()"
         [attr.aria-label]="tooltipText()">
-        <i class="modus-icons">{{ isDark() ? 'light_mode' : 'dark_mode' }}</i>
+        <modus-wc-icon [name]="isDark() ? 'light_mode' : 'dark_mode'" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
     </modus-wc-tooltip>
   `,

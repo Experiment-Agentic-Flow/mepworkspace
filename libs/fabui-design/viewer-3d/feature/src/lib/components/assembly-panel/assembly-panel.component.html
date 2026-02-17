@@ -4,7 +4,7 @@
     <!-- Header -->
     <div class="panel-header">
       <div class="header-title">
-        <i class="modus-icons">account_tree</i>
+        <modus-wc-icon name="account_tree" decorative size="sm"></modus-wc-icon>
         <span>Assembly Manager</span>
       </div>
       <modus-wc-button
@@ -12,6 +12,7 @@
         color="tertiary"
         size="sm"
         shape="square"
+        aria-label="Close panel"
         title="Close panel"
         (buttonClick)="close()">
         <modus-wc-icon name="close" size="sm"></modus-wc-icon>
@@ -19,41 +20,18 @@
     </div>
 
     <!-- Tab Navigation -->
-    <div class="tab-nav">
-      <modus-wc-button
-        class="tab-button"
-        [variant]="activeTab() === 'list' ? 'filled' : 'borderless'"
-        [color]="activeTab() === 'list' ? 'primary' : 'tertiary'"
-        size="md"
-        (buttonClick)="setTab('list')">
-        <modus-wc-icon name="list" size="sm"></modus-wc-icon>
-        <span>Assemblies</span>
-        @if (allAssemblies().length > 0) {
-          <modus-wc-badge color="tertiary" size="sm">{{ allAssemblies().length }}</modus-wc-badge>
-        }
-      </modus-wc-button>
-      <modus-wc-button
-        class="tab-button"
-        [variant]="activeTab() === 'create' ? 'filled' : 'borderless'"
-        [color]="activeTab() === 'create' ? 'primary' : 'tertiary'"
-        size="md"
-        (buttonClick)="setTab('create')">
-        <modus-wc-icon name="add_circle" size="sm"></modus-wc-icon>
-        <span>Create</span>
-        @if (selectedElementCount() > 0) {
-          <modus-wc-badge color="primary" size="sm">{{ selectedElementCount() }}</modus-wc-badge>
-        }
-      </modus-wc-button>
-    </div>
-
-    <!-- Tab Content -->
-    <div class="panel-content">
-      <!-- List Tab -->
-      @if (activeTab() === 'list') {
+    <modus-wc-tabs
+      tab-style="bordered"
+      size="sm"
+      [activeTabIndex]="activeTabIndex()"
+      [tabs]="tabConfig()"
+      (tabChange)="onTabChange($event)">
+      <!-- Tab 0: Assemblies List -->
+      <div slot="tab-0" class="panel-content">
         <div class="assembly-list-tab">
           @if (allAssemblies().length === 0) {
             <div class="empty-state">
-              <i class="modus-icons">inventory_2</i>
+              <modus-wc-icon name="inventory_2" decorative size="lg"></modus-wc-icon>
               <p>No assemblys created yet</p>
               <p class="hint">Select elements in the 3D view and click "Create" to make a assembly</p>
             </div>
@@ -65,7 +43,7 @@
                 color="secondary" 
                 size="sm"
                 (buttonClick)="onShowAll()">
-                <i class="modus-icons" style="margin-right: 4px">visibility</i>
+                <modus-wc-icon name="visibility" decorative size="sm" style="margin-right: 4px"></modus-wc-icon>
                 Show All
               </modus-wc-button>
             </div>
@@ -104,6 +82,7 @@
                       color="tertiary"
                       size="xs"
                       shape="square"
+                      aria-label="Highlight assembly"
                       title="Highlight assembly"
                       (buttonClick)="onAssemblyHighlight(assembly); $event.stopPropagation()">
                       <modus-wc-icon name="highlight" size="sm"></modus-wc-icon>
@@ -113,6 +92,7 @@
                       color="tertiary"
                       size="xs"
                       shape="square"
+                      aria-label="Isolate assembly"
                       title="Isolate assembly"
                       (buttonClick)="onAssemblyIsolate(assembly); $event.stopPropagation()">
                       <modus-wc-icon name="filter_center_focus" size="sm"></modus-wc-icon>
@@ -123,21 +103,21 @@
             </div>
           }
         </div>
-      }
+      </div>
 
-      <!-- Create Tab -->
-      @if (activeTab() === 'create') {
+      <!-- Tab 1: Create -->
+      <div slot="tab-1" class="panel-content">
         <div class="assembly-create-tab">
           @if (selectedElementCount() === 0) {
             <div class="empty-state">
-              <i class="modus-icons">touch_app</i>
+              <modus-wc-icon name="touch_app" decorative size="lg"></modus-wc-icon>
               <p>No elements selected</p>
               <p class="hint">Select elements in the 3D viewer to create a assembly</p>
             </div>
           } @else {
             <!-- Selection info -->
             <div class="selection-info">
-              <i class="modus-icons">check_circle</i>
+              <modus-wc-icon name="check_circle" decorative size="sm"></modus-wc-icon>
               <span>{{ selectedElementCount() }} elements selected</span>
             </div>
 
@@ -250,8 +230,8 @@
             </div>
           }
         </div>
-      }
-    </div>
+      </div>
+    </modus-wc-tabs>
   </div>
 }
 

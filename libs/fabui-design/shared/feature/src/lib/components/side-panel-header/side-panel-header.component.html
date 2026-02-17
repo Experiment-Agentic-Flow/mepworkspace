@@ -10,10 +10,11 @@
       @if (shouldShowAction(action)) {
         <modus-wc-button 
           class="header-btn" 
-          size="sm"
+          size="xs"
           variant="borderless"
           color="primary"
-          shape="square"
+          icon-only
+          [attr.aria-label]="action.title"
           [title]="action.title"
           (buttonClick)="onActionClick(action)">
           <modus-wc-icon [name]="action.icon" size="sm"></modus-wc-icon>

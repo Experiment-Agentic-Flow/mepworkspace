@@ -203,22 +203,7 @@
       }
     }
     
-    // Gray icons for header actions
-    ::ng-deep .side-panel-header .header-actions {
-      modus-wc-button.header-btn {
-        --modus-wc-button-color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
-        --modus-wc-button-icon-color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
-        
-        i.modus-icons,
-        .modus-icons,
-        i,
-        button i.modus-icons,
-        button .modus-icons,
-        button i {
-          color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
-        }
-      }
-    }
+    // Header action buttons use native variant="borderless" via side-panel-header component
   }
   
   // ============================================
@@ -444,22 +429,7 @@
       background: var(--modus-wc-color-base-100, #252a2e);
       border-bottom-color: var(--modus-wc-color-base-300, #464b52);
       
-      // Gray icons for header actions in dark mode
-      ::ng-deep .side-panel-header .header-actions {
-        modus-wc-button.header-btn {
-          --modus-wc-button-color: var(--modus-wc-color-base-content-secondary, #b0b0b0) !important;
-          --modus-wc-button-icon-color: var(--modus-wc-color-base-content-secondary, #b0b0b0) !important;
-          
-          i.modus-icons,
-          .modus-icons,
-          i,
-          button i.modus-icons,
-          button .modus-icons,
-          button i {
-            color: var(--modus-wc-color-base-content-secondary, #b0b0b0) !important;
-          }
-        }
-      }
+      // Header buttons use native Modus dark mode styling
     }
     
     .panel-content {
@@ -526,41 +496,12 @@
         // Compact header for mobile sheet mode
       }
       
-      // Target the side-panel-header component inside
-      ::ng-deep .side-panel-header {
-        min-height: 44px; // Reduced from 57px
-        padding: 8px 16px; // Reduced vertical padding
-        
-        .header-left {
-          gap: 8px;
-          
-          .panel-title {
-            font-size: 15px; // Slightly smaller
-          }
-        }
-        
-        .header-actions {
-          gap: 8px; // Tighter spacing
-          
-          // Gray icons for mobile sheet mode
-          modus-wc-button.header-btn {
-            --modus-wc-button-color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
-            --modus-wc-button-icon-color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
-            
-            i.modus-icons,
-            .modus-icons,
-            i {
-              color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
-            }
-            
-            button i.modus-icons,
-            button .modus-icons,
-            button i {
-              color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
-            }
-          }
-        }
-      }
+      // Compact header for sheet mode — uses CSS custom properties on side-panel-header
+      // (no ::ng-deep needed, custom properties inherit through the DOM)
+      --panel-header-min-height: 44px;
+      --panel-header-padding: 8px 16px;
+      --panel-header-gap: 8px;
+      --panel-header-title-font-size: 15px;
     }
     
     // Sheet content area
@@ -689,22 +630,7 @@
       .panel-header {
         border-bottom-color: var(--modus-wc-color-base-300, #464b52);
         
-        // Gray icons for dark mode sheet header
-        ::ng-deep .side-panel-header .header-actions {
-          modus-wc-button.header-btn {
-            --modus-wc-button-color: var(--modus-wc-color-base-content-secondary, #b0b0b0) !important;
-            --modus-wc-button-icon-color: var(--modus-wc-color-base-content-secondary, #b0b0b0) !important;
-            
-            i.modus-icons,
-            .modus-icons,
-            i,
-            button i.modus-icons,
-            button .modus-icons,
-            button i {
-              color: var(--modus-wc-color-base-content-secondary, #b0b0b0) !important;
-            }
-          }
-        }
+        // Header buttons use native Modus dark mode styling
       }
     }
   }

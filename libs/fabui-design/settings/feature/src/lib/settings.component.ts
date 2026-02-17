@@ -1,10 +1,11 @@
-import { Component, signal, computed, inject, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, signal, computed, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcChipComponent, ModusWcRadioComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
-import { ModalComponent, TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent, MiniSidenavComponent, type NavItem } from '@hcworkspace/fabui-design/shared/feature';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcChipComponent, ModusWcRadioComponent, ModusWcInputLabelComponent, ModusWcNumberInputComponent, ModusWcTooltipComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModalComponent, TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent, MiniSidenavComponent, type NavItem, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ThemeService, ThemePreference } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 type SettingsSection = 
   | 'profile' | 'preferences' | 'notifications' | 'security'
@@ -324,6 +325,7 @@ interface TemplateField {
     ModusWcIconComponent,
     ModusWcRadioComponent,
     ModusWcInputLabelComponent,
+    ModusWcTooltipComponent,
     ModalComponent,
     TagBadgeComponent,
     UsageCountBadgeComponent,
@@ -331,15 +333,21 @@ interface TemplateField {
     StatusBadgeComponent,
     CountBadgeComponent,
     MiniSidenavComponent,
+    ModusWcNumberInputComponent,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
 })
-export class SettingsComponent {
+export class SettingsComponent implements OnInit, OnDestroy {
   // Inject services
   private themeService = inject(ThemeService);
   private dataAccessFacade = inject(DataAccessFacade);
+  private toastService = inject(MepToastService);
+  
+  // Mobile viewport detection (for full-width buttons on mobile)
+  isMobileViewport = signal<boolean>(false);
+  private mediaQuery: MediaQueryList | null = null;
+  private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
   
   constructor() {
     // Initialize theme from service
@@ -365,8 +373,26 @@ export class SettingsComponent {
       this.useIframeViewer.set(true); // Default to federated/iframe
     }
     
-    // Component system is now fixed to Modus 2.0 (modusy components removed)
-    this.useModus2.set(true);
+  }
+  
+  ngOnInit(): void {
+    this.initMobileDetection();
+  }
+  
+  ngOnDestroy(): void {
+    if (this.mediaQuery && this.mediaQueryHandler) {
+      this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
+      this.mediaQuery = null;
+      this.mediaQueryHandler = null;
+    }
+  }
+  
+  private initMobileDetection(): void {
+    if (typeof window === 'undefined') return;
+    this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+    this.isMobileViewport.set(this.mediaQuery.matches);
+    this.mediaQueryHandler = (e: MediaQueryListEvent) => this.isMobileViewport.set(e.matches);
+    this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
   }
   
   // Expose enums to template
@@ -468,7 +494,6 @@ export class SettingsComponent {
   autoSave = true;
   theme = signal<ThemePreference>('auto');
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
-  useModus2 = signal<boolean>(false); // Component system toggle: false = Modusy, true = Modus 2.0
   useIframeViewer = signal<boolean>(true); // Default to federated (iframe) viewer mode
   
   // Preferences dropdown options
@@ -1580,7 +1605,7 @@ export class SettingsComponent {
       autoSave: this.autoSave,
       theme: this.theme
     });
-    alert('Settings saved successfully!');
+    this.toastService.success('Settings saved successfully!');
   }
 
   onReset(): void {
@@ -1663,12 +1688,12 @@ export class SettingsComponent {
 
   onChangePassword(): void {
     console.log('Change password clicked');
-    alert('Change password functionality coming soon!');
+    this.toastService.info('Change password functionality coming soon!');
   }
 
   onEnable2FA(): void {
     console.log('Enable 2FA clicked');
-    alert('Two-Factor Authentication setup coming soon!');
+    this.toastService.info('Two-Factor Authentication setup coming soon!');
   }
 
   onAutoSaveChange(): void {
@@ -1677,17 +1702,14 @@ export class SettingsComponent {
   }
 
   onThemeChange(event: any): void {
-    console.log('onThemeChange called!', event);
-    // Handle both custom event (event.detail.value) and native change event (event.target.value)
-    const newTheme = (event.detail?.value || event.detail || event.target?.value) as ThemePreference;
-    console.log('Theme change requested:', newTheme);
+    // Modus WC select emits CustomEvent with native InputEvent as detail.
+    // The actual selected value is on event.target.value (the component's updated value property).
+    const newTheme = event.target?.value as ThemePreference;
     if (!newTheme) {
-      console.error('No theme value found in event', event);
       return;
     }
     this.theme.set(newTheme);
     this.themeService.setThemePreference(newTheme);
-    console.log('Theme applied. Current theme:', this.themeService.getCurrentTheme());
   }
 
   onMockDataToggle(): void {
@@ -1716,12 +1738,6 @@ export class SettingsComponent {
     window.location.reload();
   }
 
-  onComponentSystemToggle(event: any): void {
-    // Component system toggle is no longer available - Modus 2.0 is now the only option
-    // The modusy components have been archived to feature/FAB-design-modusy-backup branch
-    event?.preventDefault?.();
-    console.log('Component system toggle disabled - using Modus 2.0 only');
-  }
 
   onFullNameChange(event: any): void {
     this.fullName = event.detail?.value ?? event.detail ?? event.target?.value ?? '';
@@ -1744,21 +1760,18 @@ export class SettingsComponent {
   }
 
   onLanguageChange(event: any): void {
-    const newValue = event.detail?.value || event.detail || event.target?.value;
-    this.language.set(newValue);
-    console.log('Language:', this.language());
+    const newValue = event.target?.value;
+    if (newValue) this.language.set(newValue);
   }
 
   onTimezoneChange(event: any): void {
-    const newValue = event.detail?.value || event.detail || event.target?.value;
-    this.timezone.set(newValue);
-    console.log('Timezone:', this.timezone());
+    const newValue = event.target?.value;
+    if (newValue) this.timezone.set(newValue);
   }
 
   onDateFormatChange(event: any): void {
-    const newValue = event.detail?.value || event.detail || event.target?.value;
-    this.dateFormat.set(newValue);
-    console.log('Date Format:', this.dateFormat());
+    const newValue = event.target?.value;
+    if (newValue) this.dateFormat.set(newValue);
   }
 
   // Shop Structure Methods
@@ -1821,7 +1834,7 @@ export class SettingsComponent {
 
   onSaveWorkshop(workshopNode: WorkshopNode, newName: string): void {
     if (!newName.trim()) {
-      alert('Workshop name cannot be empty');
+      this.toastService.error('Workshop name cannot be empty');
       return;
     }
     
@@ -1849,6 +1862,7 @@ export class SettingsComponent {
   onDeleteWorkshop(workshop: Workshop): void {
     if (confirm(`Are you sure you want to delete "${workshop.name}"?\n\nThis will remove the workshop and all its departments and stations.`)) {
       this.workshops.update(workshops => workshops.filter(w => w.id !== workshop.id));
+      this.toastService.success(`Workshop "${workshop.name}" has been deleted`);
       console.log('Deleted workshop:', workshop);
     }
   }
@@ -1887,7 +1901,7 @@ export class SettingsComponent {
 
   onSaveDepartment(departmentNode: DepartmentNode, newName: string): void {
     if (!newName.trim()) {
-      alert('Department name cannot be empty');
+      this.toastService.error('Department name cannot be empty');
       return;
     }
     
@@ -1939,6 +1953,7 @@ export class SettingsComponent {
   onDeleteDepartment(department: Department): void {
     if (confirm(`Are you sure you want to delete "${department.name}"?\n\nThis will remove the department and all its stations.`)) {
       this.departments.update(departments => departments.filter(d => d.id !== department.id));
+      this.toastService.success(`Department "${department.name}" has been deleted`);
       console.log('Deleted department:', department);
     }
   }
@@ -1984,7 +1999,7 @@ export class SettingsComponent {
 
   onSaveStation(stationNode: StationNode, newName: string): void {
     if (!newName.trim()) {
-      alert('Station name cannot be empty');
+      this.toastService.error('Station name cannot be empty');
       return;
     }
     
@@ -2012,6 +2027,7 @@ export class SettingsComponent {
   onDeleteStation(station: Station): void {
     if (confirm(`Are you sure you want to delete "${station.name}"?`)) {
       this.stations.update(stations => stations.filter(s => s.id !== station.id));
+      this.toastService.success(`Station "${station.name}" has been deleted`);
       console.log('Deleted station:', station);
     }
   }
@@ -2115,12 +2131,12 @@ export class SettingsComponent {
 
   onCreateTeamMember(): void {
     console.log('Create team member clicked');
-    alert('Create team member functionality coming soon!');
+    this.toastService.info('Create team member functionality coming soon!');
   }
 
   onEditTeamMember(member: TeamMember): void {
     console.log('Edit team member:', member);
-    alert(`Edit ${member.firstName} ${member.lastName} - functionality coming soon!`);
+    this.toastService.info(`Edit ${member.firstName} ${member.lastName} - functionality coming soon!`);
   }
 
   getTeamMemberInitials(member: TeamMember): string {
@@ -2214,48 +2230,48 @@ export class SettingsComponent {
   // User CRUD operations
   onInviteUser(): void {
     console.log('Invite user clicked');
-    alert('Invite user functionality coming soon!');
+    this.toastService.info('Invite user functionality coming soon!');
   }
 
   onEditUser(user: User): void {
     console.log('Edit user:', user);
-    alert(`Edit ${user.name} - functionality coming soon!`);
+    this.toastService.info(`Edit ${user.name} - functionality coming soon!`);
   }
 
   onDeactivateUser(user: User): void {
     if (confirm(`Are you sure you want to deactivate ${user.name}?`)) {
       console.log('Deactivate user:', user);
-      alert(`User ${user.name} would be deactivated`);
+      this.toastService.success(`User ${user.name} has been deactivated`);
     }
   }
 
   onResendInvite(user: User): void {
     console.log('Resend invite:', user);
-    alert(`Invitation resent to ${user.email}`);
+    this.toastService.success(`Invitation resent to ${user.email}`);
   }
 
   // Role CRUD operations
   onCreateRole(): void {
     console.log('Create role clicked');
-    alert('Create role functionality coming soon!');
+    this.toastService.info('Create role functionality coming soon!');
   }
 
   onEditRole(role: Role): void {
     console.log('Edit role:', role);
-    alert(`Edit ${role.name} - functionality coming soon!`);
+    this.toastService.info(`Edit ${role.name} - functionality coming soon!`);
   }
 
   onDeleteRole(role: Role): void {
     if (confirm(`Are you sure you want to delete the "${role.name}" role?\n\nThis will affect ${role.userCount} users.`)) {
       console.log('Delete role:', role);
-      alert(`Role ${role.name} would be deleted`);
+      this.toastService.success(`Role "${role.name}" has been deleted`);
     }
   }
 
   // License operations
   onManageLicense(license: LicenseType): void {
     console.log('Manage license:', license);
-    alert(`Manage ${license.name} license assignments - functionality coming soon!`);
+    this.toastService.info(`Manage ${license.name} license assignments - functionality coming soon!`);
   }
 
   // Tags Methods
@@ -2420,6 +2436,7 @@ export class SettingsComponent {
     if (confirm(`Are you sure you want to delete the "${tag.name}" tag?\n\nThis tag has been used ${tag.usageCount} times.`)) {
       // Remove tag from the list
       this.tags.update(tags => tags.filter(t => t.id !== tag.id));
+      this.toastService.success(`Tag "${tag.name}" has been deleted`);
       console.log('Deleted tag:', tag);
     }
   }
@@ -2673,7 +2690,7 @@ export class SettingsComponent {
   }
 
   onImportTags(): void {
-    alert('Import tags functionality coming soon!\n\nThis will allow you to upload a JSON file with tag definitions.');
+    this.toastService.info('Import tags functionality coming soon! This will allow you to upload a JSON file with tag definitions.');
     console.log('Import tags clicked');
   }
 
@@ -2681,12 +2698,13 @@ export class SettingsComponent {
     const unusedTags = this.tags().filter(t => t.usageCount === 0);
     
     if (unusedTags.length === 0) {
-      alert('No unused tags found!');
+      this.toastService.info('No unused tags found!');
       return;
     }
     
     if (confirm(`Are you sure you want to delete ${unusedTags.length} unused tag(s)?\n\nThis action cannot be undone.`)) {
       this.tags.update(tags => tags.filter(t => t.usageCount > 0));
+      this.toastService.success(`Deleted ${unusedTags.length} unused tag(s)`);
       console.log(`Deleted ${unusedTags.length} unused tags`);
     }
   }
@@ -2725,24 +2743,25 @@ export class SettingsComponent {
 
   onCreateTemplate(): void {
     console.log('Create template clicked');
-    alert('Create template functionality coming soon!');
+    this.toastService.info('Create template functionality coming soon!');
   }
 
   onEditTemplate(template: Template): void {
     console.log('Edit template:', template);
-    alert(`Edit ${template.name} - functionality coming soon!`);
+    this.toastService.info(`Edit ${template.name} - functionality coming soon!`);
   }
 
   onDeleteTemplate(template: Template): void {
     if (confirm(`Are you sure you want to delete the "${template.name}" template?\n\nThis template has been used ${template.usageCount} times.`)) {
+      this.templates.update(templates => templates.filter(t => t.id !== template.id));
+      this.toastService.success(`Template "${template.name}" has been deleted`);
       console.log('Delete template:', template);
-      alert(`Template ${template.name} would be deleted`);
     }
   }
 
   onDuplicateTemplate(template: Template): void {
     console.log('Duplicate template:', template);
-    alert(`Duplicate ${template.name} - functionality coming soon!`);
+    this.toastService.info(`Duplicate ${template.name} - functionality coming soon!`);
   }
 
   // Helper method for getting tag by ID (used by templates)

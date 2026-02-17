@@ -118,12 +118,36 @@ body {
 }
 
 /* ========================================
+   🎨 MODUS COMPONENT GLOBAL OVERRIDES
+   ======================================== */
+
+// Collapse: remove default bottom margin, ensure block layout
+// (repeated in 5+ filter panel and section components)
+modus-wc-collapse {
+  width: 100%;
+  display: block;
+  margin-bottom: 0 !important;
+}
+
+// Form controls: ensure full-width block layout by default
+// (repeated in 16+ component files via _modal-form-alignment mixin and per-component rules)
+modus-wc-text-input,
+modus-wc-select,
+modus-wc-date,
+modus-wc-number-input,
+modus-wc-textarea,
+modus-wc-autocomplete {
+  width: 100%;
+  display: block;
+}
+
+/* ========================================
    🎨 MODUS NAVBAR CUSTOMIZATIONS
    ======================================== */
 
 // Navbar customizations - white background, subtle bottom shadow for separation from page, hide Trimble logo
 modus-wc-navbar .modus-wc-navbar {
-  background: #ffffff !important;
+  background: var(--modus-wc-color-base-100, #fff) !important;
   background-image: none !important;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
 }
@@ -139,14 +163,14 @@ modus-wc-navbar modus-wc-button.trimble-logo {
 // Dark mode navbar (keep subtle shadow for separation from page)
 [data-theme='modus-modern-dark'] modus-wc-navbar .modus-wc-navbar,
 [data-theme='modus-classic-dark'] modus-wc-navbar .modus-wc-navbar {
-  background: #252a2e !important;
+  background: var(--modus-wc-color-base-100, #252a2e) !important;
   background-image: none !important;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2) !important;
 }
 
 // Side navigation - force solid white background, light shadow, fixed width behavior
 modus-wc-side-navigation .modus-wc-side-navigation {
-  background: #ffffff !important;
+  background: var(--modus-wc-color-base-100, #fff) !important;
   background-image: none !important;
   box-shadow: 1px 0 4px rgba(0, 0, 0, 0.06) !important;
   // Prevent content from affecting width during transitions
@@ -195,7 +219,7 @@ modus-wc-side-navigation modus-wc-icon .modus-wc-icon {
 // Dark mode side navigation
 [data-theme='modus-modern-dark'] modus-wc-side-navigation .modus-wc-side-navigation,
 [data-theme='modus-classic-dark'] modus-wc-side-navigation .modus-wc-side-navigation {
-  background: #252a2e !important;
+  background: var(--modus-wc-color-base-100, #252a2e) !important;
   background-image: none !important;
   box-shadow: 1px 0 4px rgba(0, 0, 0, 0.15) !important;
 }
@@ -231,42 +255,12 @@ modus-wc-side-navigation modus-wc-icon .modus-wc-icon {
 }
 
 /* ========================================
-   🔘 MODUS BUTTON CSS CUSTOM PROPERTIES
+   🔘 MODUS SIDE NAVIGATION
    ======================================== */
 
-// Fix for buttons not showing in external browsers
-// These CSS custom properties ensure Modus buttons render correctly
 :root {
   // Force white side navigation background (must be at :root for Shadow DOM)
   --modus-side-navigation-bg: #ffffff;
-  // Button sizing
-  --modus-wc-button-height: 2.5rem;
-  --modus-wc-button-min-height: 2.5rem;
-  --modus-wc-button-padding: 0.5rem 1rem;
-  
-  // Button colors (primary)
-  --modus-wc-button-background-color: #0063a3;
-  --modus-wc-button-color: #ffffff;
-  --modus-wc-button-border-color: #0063a3;
-  
-  // Button typography
-  --modus-wc-button-font-size: 0.875rem;
-  --modus-wc-button-font-weight: 600;
-  --modus-wc-button-border-radius: 0.5rem;
-  
-  // Button states
-  --modus-wc-button-hover-background-color: #004d7f;
-  --modus-wc-button-hover-border-color: #004d7f;
-  --modus-wc-button-active-background-color: #003d66;
-  --modus-wc-button-active-border-color: #003d66;
-  
-  // Button display (critical for visibility)
-  --modus-wc-button-display: inline-flex;
-  --modus-wc-button-align-items: center;
-  --modus-wc-button-justify-content: center;
-  
-  // Input height variables (ensure md is 40px)
-  --modus-wc-input-height-md: 2.5rem; // 40px
 }
 
 // Dark mode uses standard Modus colors (no overrides needed)

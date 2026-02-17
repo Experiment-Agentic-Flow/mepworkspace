@@ -9,8 +9,8 @@
 .table-wrapper {
   height: 100%;
   overflow: auto;
-  background-color: var(--modus-wc-color-base-100, #fff);
-  color: var(--modus-wc-color-base-content, #252a2e);
+  background-color: var(--modus-wc-color-base-100);
+  color: var(--modus-wc-color-base-content);
 }
 
 .wp-table {
@@ -18,7 +18,7 @@
   border-collapse: collapse;
   border-spacing: 0;
   border: none;
-  font-size: 0.875rem;
+  font-size: var(--modus-wc-font-size-sm);
 
   // Remove all borders from cells
   th, td {
@@ -32,35 +32,36 @@
     position: sticky;
     top: 0;
     z-index: 10;
-    background-color: var(--modus-wc-color-base-100, #fff);
+    background-color: var(--modus-wc-color-base-100);
 
     tr {
-      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-bottom: 1px solid var(--modus-wc-color-base-300);
     }
 
     th {
       padding: 0.75rem 1rem;
       text-align: left;
+      vertical-align: top;
       font-weight: 600;
-      font-size: 0.75rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      font-size: var(--modus-wc-font-size-xs);
+      color: var(--modus-wc-color-base-content-secondary);
       text-transform: uppercase;
       letter-spacing: 0.05em;
       white-space: nowrap;
       user-select: none;
       border: none;
-      background-color: var(--modus-wc-color-base-100, #fff);
+      background-color: var(--modus-wc-color-base-100);
 
       &.sortable {
         cursor: pointer;
 
         &:hover {
-          color: var(--modus-wc-color-base-content, #252a2e);
+          color: var(--modus-wc-color-base-content);
         }
       }
 
       .sort-icon {
-        font-size: 1rem;
+        font-size: var(--modus-wc-font-size-md);
         vertical-align: middle;
         margin-left: 0.25rem;
         opacity: 0.5;
@@ -79,8 +80,8 @@
     tr.wp-row {
       position: relative;
       transition: background-color 0.15s ease;
-      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      background-color: var(--modus-wc-color-base-100, #fff);
+      border-bottom: 1px solid var(--modus-wc-color-base-300);
+      background-color: var(--modus-wc-color-base-100);
 
       &:hover {
         background-color: var(--modus-wc-color-base-200, #f9fafb);
@@ -110,17 +111,17 @@
       // Sticky cells inherit row background
       td.col-color-stripe,
       td.col-checkbox {
-        background-color: var(--modus-wc-color-base-100, #fff);
+        background-color: var(--modus-wc-color-base-100);
       }
     }
 
     // Skeleton rows
     tr.skeleton-row {
-      background-color: var(--modus-wc-color-base-100, #fff);
+      background-color: var(--modus-wc-color-base-100);
 
       td.col-color-stripe,
       td.col-checkbox {
-        background-color: var(--modus-wc-color-base-100, #fff);
+        background-color: var(--modus-wc-color-base-100);
       }
     }
   }
@@ -192,7 +193,7 @@
 
 // Package ID link
 .package-id-link {
-  color: var(--modus-wc-color-primary, #0063a3);
+  color: var(--modus-wc-color-primary);
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
@@ -217,7 +218,7 @@
   }
 
   .project-name {
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--modus-wc-color-base-content);
     line-height: 1.4;
   }
 }
@@ -264,8 +265,8 @@
   margin-top: 0.25rem;
   z-index: 100;
   min-width: 140px;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 4px;
   box-shadow: var(--fab-shadow-lg, 0 4px 12px rgba(0, 0, 0, 0.15));
   padding: 0.25rem;
@@ -282,11 +283,11 @@
   text-align: left;
 
   &:hover {
-    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+    background-color: var(--modus-wc-color-base-200);
   }
 
   &.active {
-    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+    background-color: var(--modus-wc-color-base-200);
   }
 }
 
@@ -311,14 +312,14 @@
   align-items: center;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
-  font-size: 0.75rem;
+  font-size: var(--modus-wc-font-size-xs);
   font-weight: 500;
-  background-color: var(--modus-wc-color-base-200, #f1f1f6);
-  color: var(--modus-wc-color-base-content, #252a2e);
+  background-color: var(--modus-wc-color-base-200);
+  color: var(--modus-wc-color-base-content);
 
   &.unassigned {
     background-color: rgba(218, 33, 44, 0.1);
-    color: var(--modus-wc-color-error, #da212c);
+    color: var(--modus-wc-color-error);
   }
 }
 
@@ -327,15 +328,15 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  color: var(--modus-wc-color-base-content, #252a2e);
+  color: var(--modus-wc-color-base-content);
 
   &.past-due {
-    color: var(--modus-wc-color-error, #da212c);
+    color: var(--modus-wc-color-error);
     font-weight: 500;
   }
 
   .date-icon {
-    font-size: 1rem;
+    font-size: var(--modus-wc-font-size-md);
   }
 }
 
@@ -349,7 +350,7 @@
 .progress-bar {
   flex: 1;
   height: 6px;
-  background-color: var(--modus-wc-color-base-300, #e0e1e9);
+  background-color: var(--modus-wc-color-base-300);
   border-radius: 3px;
   overflow: hidden;
   min-width: 60px;
@@ -357,19 +358,19 @@
 
 .progress-fill {
   height: 100%;
-  background-color: var(--modus-wc-color-primary, #0063a3);
+  background-color: var(--modus-wc-color-primary);
   border-radius: 3px;
   transition: width 0.3s ease;
 
   &.complete {
-    background-color: var(--modus-wc-color-success, #1e8a44);
+    background-color: var(--modus-wc-color-success);
   }
 }
 
 .progress-text {
-  font-size: 0.75rem;
+  font-size: var(--modus-wc-font-size-xs);
   font-weight: 500;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary);
   min-width: 32px;
   text-align: right;
 }
@@ -386,13 +387,13 @@
   align-items: center;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
-  font-size: 0.6875rem;
+  font-size: var(--modus-wc-font-size-xs);
   font-weight: 600;
-  color: #fff;
+  color: var(--modus-wc-color-white);
 
   &.overflow {
-    background-color: var(--modus-wc-color-base-300, #e0e1e9);
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    background-color: var(--modus-wc-color-base-300);
+    color: var(--modus-wc-color-base-content-secondary);
   }
 }
 
@@ -408,11 +409,11 @@
   align-items: center;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
-  font-size: 0.6875rem;
+  font-size: var(--modus-wc-font-size-xs);
   font-weight: 500;
-  background-color: var(--modus-wc-color-base-200, #f1f1f6);
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background-color: var(--modus-wc-color-base-200);
+  color: var(--modus-wc-color-base-content-secondary);
+  border: 1px solid var(--modus-wc-color-base-300);
 
   &.overflow {
     background-color: transparent;
@@ -427,8 +428,8 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 1.5rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content-secondary);
+  font-size: var(--modus-wc-font-size-sm);
 }
 
 // Load more hint
@@ -437,8 +438,8 @@
   align-items: center;
   justify-content: center;
   padding: 0.75rem;
-  color: var(--modus-wc-color-base-content-secondary, #90939f);
-  font-size: 0.75rem;
+  color: var(--modus-wc-color-base-content-secondary);
+  font-size: var(--modus-wc-font-size-xs);
   font-style: italic;
 }
 
@@ -457,9 +458,9 @@
 @mixin skeleton-base {
   background: linear-gradient(
     90deg,
-    var(--modus-wc-color-base-200, #f0f0f0) 25%,
-    var(--modus-wc-color-base-300, #e0e0e0) 50%,
-    var(--modus-wc-color-base-200, #f0f0f0) 75%
+    var(--modus-wc-color-base-200) 25%,
+    var(--modus-wc-color-base-300) 50%,
+    var(--modus-wc-color-base-200) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s ease-in-out infinite;
@@ -583,5 +584,40 @@
         animation-delay: #{$i * 0.05}s;
       }
     }
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .table-wrapper {
+    background-color: var(--modus-wc-color-base-100);
+    color: var(--modus-wc-color-base-content);
+  }
+
+  .wp-table thead,
+  .wp-table tbody tr.wp-row,
+  .wp-table tbody tr.skeleton-row {
+    background-color: var(--modus-wc-color-base-100);
+  }
+
+  .status-dropdown {
+    background-color: var(--modus-wc-color-base-100);
+    border-color: var(--modus-wc-color-base-200);
+  }
+
+  .status-option:hover,
+  .status-option.active {
+    background-color: var(--modus-wc-color-base-200);
+  }
+
+  .workshop-chip {
+    background-color: var(--modus-wc-color-base-200);
+    color: var(--modus-wc-color-base-content);
+  }
+
+  .tag-chip {
+    background-color: var(--modus-wc-color-base-200);
+    color: var(--modus-wc-color-base-content-secondary);
+    border-color: var(--modus-wc-color-base-200);
   }
 }

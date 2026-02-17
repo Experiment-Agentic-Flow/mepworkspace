@@ -6,7 +6,6 @@ import {
   computed,
   inject,
   DestroyRef,
-  CUSTOM_ELEMENTS_SCHEMA,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -21,7 +20,8 @@ import {
   Material,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
+import { MOBILE_BREAKPOINT, ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
 import { WorkPackagesModusTableComponent } from './table/work-packages-modus-table.component';
 import { WorkPackagesBoardComponent } from './board/work-packages-board.component';
@@ -43,14 +43,16 @@ const TOOLBAR_WIDTH = 48;
     WorkPackagesBoardComponent,
     ReleaseToShopModalComponent,
     WorkPackagesToolbarPanelComponent,
+    ModusWcButtonComponent,
+    ModusWcIconComponent,
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './work-packages.component.html',
   styleUrls: ['./work-packages.component.scss'],
 })
 export class WorkPackagesComponent implements OnInit, OnDestroy {
   private workPackagesService = inject(WorkPackagesService);
   private destroyRef = inject(DestroyRef);
+  private toastService = inject(MepToastService);
 
   // Toolbar panel state
   toolbarPanelOpen = signal(false);
@@ -351,7 +353,11 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         this.clearSelection();
         this.loadWorkPackages();
 
-        // TODO: Show toast notification with result
+        if (result.successCount > 0) {
+          this.toastService.success(`Released ${result.successCount} package(s) to shop${result.skippedCount > 0 ? `, ${result.skippedCount} skipped` : ''}`);
+        } else if (result.skippedCount > 0) {
+          this.toastService.warning(`No packages released. ${result.skippedCount} package(s) skipped.`);
+        }
         console.log(`Released ${result.successCount} packages, skipped ${result.skippedCount}`);
       });
   }
@@ -370,7 +376,9 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         this.clearSelection();
         this.loadWorkPackages();
 
-        // TODO: Show toast notification
+        if (result.successCount > 0) {
+          this.toastService.success(`Put ${result.successCount} package(s) on hold`);
+        }
         console.log(`Put ${result.successCount} packages on hold`);
       });
   }
@@ -385,7 +393,9 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         this.clearSelection();
         this.loadWorkPackages();
 
-        // TODO: Show toast notification
+        if (result.successCount > 0) {
+          this.toastService.success(`Unreleased ${result.successCount} package(s) from shop`);
+        }
         console.log(`Unreleased ${result.successCount} packages from shop`);
       });
   }
@@ -437,7 +447,9 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       .subscribe((result) => {
         this.loadWorkPackages();
 
-        // TODO: Show toast notification
+        if (result.successCount > 0) {
+          this.toastService.success(`Auto-assigned ${result.successCount} package(s)`);
+        }
         console.log(`Auto-assigned ${result.successCount} packages`);
       });
   }
@@ -449,7 +461,9 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       .subscribe((splitWPs) => {
         this.loadWorkPackages();
 
-        // TODO: Show toast notification
+        if (splitWPs.length > 0) {
+          this.toastService.success(`Split work package into ${splitWPs.length} portion(s)`);
+        }
         console.log(`Split work package into ${splitWPs.length} portions`);
       });
   }
@@ -461,8 +475,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
       .subscribe((mergedWP) => {
         this.loadWorkPackages();
 
-        // TODO: Show toast notification
         if (mergedWP) {
+          this.toastService.success(`Merged ${wpIds.length} work package(s) successfully`);
           console.log(`Merged ${wpIds.length} work packages into ${mergedWP.id}`);
         }
       });

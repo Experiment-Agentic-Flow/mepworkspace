@@ -1,3 +1,5 @@
+@import 'page-header';
+
 // Page Container - Standard layout
 .page-container {
   background-color: var(--modus-wc-color-base-page, #f9fafb);
@@ -105,33 +107,7 @@
 
 // Page Header - Standard layout
 .page-header {
-  margin-bottom: 1.5rem;
-
-  .header-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-
-    h1 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: var(--modus-wc-color-base-content, #171c1e);
-      margin: 0 0 0.25rem 0;
-    }
-
-    .subtitle {
-      font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-      margin: 0;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 0.5rem;
-      flex-shrink: 0;
-    }
-  }
+  @include page-header;
 }
 
 .demo-section {
@@ -370,18 +346,10 @@
   .button-row {
     flex-direction: column;
     align-items: stretch;
-    
-    modus-wc-button {
-      width: 100%;
-    }
   }
   
   .form-actions {
     flex-direction: column;
-    
-    modus-wc-button {
-      width: 100%;
-    }
   }
 }
 

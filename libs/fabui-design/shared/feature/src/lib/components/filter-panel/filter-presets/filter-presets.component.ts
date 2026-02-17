@@ -1,7 +1,6 @@
 import { Component, input, output, signal, effect, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
-import { ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
 
 export interface FilterPreset {
   id: string;
@@ -16,7 +15,7 @@ export interface FilterPreset {
 @Component({
   selector: 'fabui-filter-presets',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcSelectComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcSelectComponent, ModusWcIconComponent],
   template: `
     <div class="filter-presets">
       <div class="presets-controls">
@@ -34,7 +33,7 @@ export interface FilterPreset {
           size="sm"
           [disabled]="!canSave()"
           (buttonClick)="onSavePreset()">
-          <i class="modus-icons">save</i>
+          <modus-wc-icon name="save" decorative size="sm"></modus-wc-icon>
           Save
         </modus-wc-button>
         
@@ -44,7 +43,7 @@ export interface FilterPreset {
           size="sm"
           [disabled]="!selectedPresetId()"
           (buttonClick)="onDeletePreset()">
-          <i class="modus-icons">delete</i>
+          <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       </div>
     </div>

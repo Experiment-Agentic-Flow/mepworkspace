@@ -56,17 +56,20 @@
     <div class="form-field">
       <modus-wc-input-label label-text="Digest Frequency" size="md"></modus-wc-input-label>
       <div class="custom-dropdown">
-        <button
+        <modus-wc-button
           type="button"
-          class="filter-dropdown-trigger"
-          (click)="onDigestFrequencyToggle($event)">
+          variant="outlined"
+          color="secondary"
+          size="sm"
+          custom-class="filter-dropdown-trigger"
+          (buttonClick)="onDigestFrequencyToggle($event)">
           {{ digestFrequencyLabel() }}
           @if (showDigestFrequencyDropdown()) {
-            <i class="modus-icons">expand_less</i>
+            <modus-wc-icon name="expand_less" decorative size="sm"></modus-wc-icon>
           } @else {
-            <i class="modus-icons">expand_more</i>
+            <modus-wc-icon name="expand_more" decorative size="sm"></modus-wc-icon>
           }
-        </button>
+        </modus-wc-button>
         @if (showDigestFrequencyDropdown()) {
           <div class="dropdown-menu">
             <div

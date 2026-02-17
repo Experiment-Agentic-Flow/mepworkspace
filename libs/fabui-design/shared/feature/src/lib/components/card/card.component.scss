@@ -246,10 +246,10 @@
         filter: saturate(1);
       }
       
-      // Buttons are now always visible, just enhance on hover
+      // Show action buttons on card hover
       .card-quick-view-btn,
       .card-settings-btn {
-        opacity: 1; // Fully opaque on card hover
+        opacity: 1;
       }
     }
   }
@@ -259,7 +259,7 @@
   position: relative; // For positioning settings button
 }
 
-// Card buttons - works for both Modusy and Modus 2.0
+// Card action buttons (Quick View, Settings)
 modus-wc-button.card-settings-btn,
 modus-wc-button.card-quick-view-btn {
   // Ensure element is displayed and positioned
@@ -272,58 +272,28 @@ modus-wc-button.card-quick-view-btn {
   width: 32px;
   height: 32px;
   
-  // Visual styles
+  // Visual styles - hidden by default, shown on card hover
   background: var(--modus-wc-color-base-100, rgba(255, 255, 255, 0.9));
   border-radius: 0.25rem;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  opacity: 0.85;
+  opacity: 0;
   cursor: pointer;
-  transition: all 0.2s ease;
-  
-  // Force icon color to be visible (gray, not white)
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  --modus-icon-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  
-  // Modusy mode - style the internal button and icon
-  ::ng-deep {
-    button.modus-button {
-      width: 100%;
-      height: 100%;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: transparent;
-      border: none;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-    }
-    
-    // Icon color for both Modusy and Modus 2.0
-    i.modus-icons,
-    .modus-icon,
-    modus-wc-icon i {
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79) !important;
-    }
-  }
-  
+  transition: opacity 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+
+  // Button uses variant="borderless" — override its colors via CSS custom properties
+  --modus-wc-button-background-color: transparent;
+  --modus-wc-button-border-color: transparent;
+  --modus-wc-button-color: var(--modus-wc-color-base-content, #252a2e);
+  --modus-wc-button-icon-color: var(--modus-wc-color-base-content, #252a2e);
+  --modus-wc-icon-color: var(--modus-wc-color-base-content, #252a2e);
+
   &:hover {
     background: var(--modus-wc-color-base-100, #fff);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     opacity: 1;
-    color: var(--modus-wc-color-primary, #0063a3);
-    --modus-icon-color: var(--modus-wc-color-primary, #0063a3);
-    
-    ::ng-deep {
-      button.modus-button {
-        color: var(--modus-wc-color-primary, #0063a3);
-      }
-      
-      i.modus-icons,
-      .modus-icon,
-      modus-wc-icon i {
-        color: var(--modus-wc-color-primary, #0063a3) !important;
-      }
-    }
+    --modus-wc-button-color: var(--modus-wc-color-primary, #0063a3);
+    --modus-wc-button-icon-color: var(--modus-wc-color-primary, #0063a3);
+    --modus-wc-icon-color: var(--modus-wc-color-primary, #0063a3);
   }
 }
 
@@ -335,91 +305,20 @@ modus-wc-button.card-quick-view-btn {
   right: 3rem;
 }
 
-// Dark mode overrides for card buttons
-// Using semantic theme variables for maintainability
+// Dark mode overrides for card buttons — uses CSS custom properties (no ::ng-deep)
 :host-context([data-theme='modus-modern-dark']),
 :host-context([data-theme='modus-classic-dark']) {
   modus-wc-button.card-settings-btn,
   modus-wc-button.card-quick-view-btn {
-    background: var(--modus-wc-color-base-200, #353a40) !important;
-    
+    background: var(--modus-wc-color-base-200, #353a40);
+    --modus-wc-button-background-color: transparent;
+
     &:hover {
-      background: var(--modus-wc-color-gray-8, #464b52) !important;
-    }
-    
-    // Target internal button element for Modus 2.0 web components
-    ::ng-deep button.modus-wc-btn,
-    ::ng-deep .modus-wc-button__button {
-      background-color: var(--modus-wc-color-base-200, #353a40) !important;
-      
-      &:hover {
-        background-color: var(--modus-wc-color-gray-8, #464b52) !important;
-      }
-    }
-  }
-  
-  button.card-settings-btn,
-  button.card-quick-view-btn {
-    background: var(--modus-wc-color-base-200, #353a40) !important;
-    
-    &:hover {
-      background: var(--modus-wc-color-gray-8, #464b52) !important;
+      background: var(--modus-wc-color-gray-8, #464b52);
     }
   }
 }
 
-// Backward compatibility for raw button elements
-button.card-settings-btn,
-button.card-quick-view-btn {
-  background: var(--modus-wc-color-base-100, rgba(255, 255, 255, 0.9));
-  border: none;
-  padding: 0.5rem;
-  margin: 0;
-  cursor: pointer;
-  border-radius: 0.25rem;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  flex-shrink: 0;
-  position: absolute;
-  top: 0.5rem;
-  opacity: 0.85;
-  transform: scale(1);
-  pointer-events: auto;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  z-index: 10;
-  
-  i {
-    font-size: 1.25rem;
-    line-height: 1;
-  }
-  
-  &:hover {
-    background-color: var(--modus-wc-color-base-100, #fff);
-    color: var(--modus-wc-color-primary, #0063a3);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    opacity: 1;
-  }
-  
-  &:active {
-    background-color: var(--modus-wc-color-base-200, #e0e1e9);
-  }
-  
-  &:focus-visible {
-    outline: 2px solid var(--modus-wc-color-primary, #0063a3);
-    outline-offset: 2px;
-  }
-}
-
-button.card-settings-btn {
-  right: 0.5rem;
-}
-
-button.card-quick-view-btn {
-  right: 3rem;
-}
 
 .card-color-bar {
   position: absolute;
@@ -679,8 +578,6 @@ modus-wc-icon.detail-icon {
   font-weight: 500;
   margin-top: auto;
 
-  // Support both modus-wc-icon and raw i.modus-icons
-  .modus-icons,
   modus-wc-icon {
     font-size: 1.25rem;
     flex-shrink: 0;
@@ -1078,8 +975,6 @@ modus-wc-icon.detail-icon {
       background-color: var(--modus-wc-color-blue-pale, #dcedf9);
       flex-shrink: 0;
       
-      // Support both modus-wc-icon and raw i.modus-icons
-      i.modus-icons,
       modus-wc-icon {
         font-size: 0.875rem;
         color: var(--modus-wc-color-trimble-blue, #0063a3);
@@ -1127,13 +1022,3 @@ modus-wc-button.card-quick-view-btn.active {
   }
 }
 
-// Backward compatibility for raw button active state
-button.card-quick-view-btn.active {
-  background-color: var(--modus-wc-color-primary, #0063a3);
-  color: var(--modus-wc-color-base-100, #ffffff);
-  opacity: 1;
-  
-  &:hover {
-    background-color: var(--modus-wc-color-primary-dark, #004d7a);
-  }
-}

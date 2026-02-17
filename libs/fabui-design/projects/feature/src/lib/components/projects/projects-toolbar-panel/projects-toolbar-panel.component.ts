@@ -1,6 +1,7 @@
 import { Component, signal, output, input, computed, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, ModusWcStaticToolbarComponent, FloatingToolbarItem, PanelMode, MOBILE_BREAKPOINT, PanelPosition, SidePanelHeaderAction, StaticToolbarDockPosition } from '@hcworkspace/fabui-design/shared/feature';
+import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { Project } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsFilterPanelContentComponent } from '../projects-filter-panel/projects-filter-panel-content/projects-filter-panel-content.component';
 import { ProjectDetailsSidebarComponent } from '../../project-details-sidebar/project-details-sidebar.component';
@@ -18,6 +19,7 @@ export type ProjectsToolbarView = 'filters' | 'settings';
   standalone: true,
   imports: [
     CommonModule,
+    ModusWcIconComponent,
     ModusWcSidePanelComponent,
     ModusWcFloatingToolbarComponent,
     ModusWcStaticToolbarComponent,
@@ -63,7 +65,7 @@ export type ProjectsToolbarView = 'filters' | 'settings';
           } @else if (activeView() === 'settings') {
             <div class="coming-soon-content">
               <div class="coming-soon-icon">
-                <i class="modus-icons">tune</i>
+                <modus-wc-icon name="tune" decorative size="lg"></modus-wc-icon>
               </div>
               <h3>Coming Soon</h3>
               <p>Project settings and configuration options will be available in a future update.</p>
@@ -122,7 +124,7 @@ export type ProjectsToolbarView = 'filters' | 'settings';
                 } @else if (activeView() === 'settings') {
                   <div class="coming-soon-content">
                     <div class="coming-soon-icon">
-                      <i class="modus-icons">tune</i>
+                      <modus-wc-icon name="tune" decorative size="lg"></modus-wc-icon>
                     </div>
                     <h3>Coming Soon</h3>
                     <p>Project settings and configuration options will be available in a future update.</p>
@@ -225,7 +227,7 @@ export type ProjectsToolbarView = 'filters' | 'settings';
         width: 64px; height: 64px; border-radius: 50%;
         background: var(--modus-wc-color-primary-light, #dcedf9);
         display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;
-        .modus-icons { font-size: 32px; color: var(--modus-wc-color-primary, #0063a3); }
+        modus-wc-icon { color: var(--modus-wc-color-primary, #0063a3); }
       }
       h3 { margin: 0 0 0.75rem 0; font-size: 1.25rem; font-weight: 600; color: var(--modus-wc-color-base-content, #252a2e); }
       p { margin: 0; font-size: 0.875rem; color: var(--modus-wc-color-base-content-secondary, #6a6e79); line-height: 1.5; max-width: 280px; }

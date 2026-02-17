@@ -3,12 +3,7 @@
   width: 100%;
 }
 
-// Style the collapse component host element (no ::ng-deep needed for host)
-modus-wc-collapse {
-  width: 100%;
-  display: block;
-  margin-bottom: 0 !important;
-}
+// NOTE: modus-wc-collapse base styling (width, display, margin) is set globally in styles.scss
 
 // Filter section header styling - matches filter-section.component.scss
 .filter-section-header {

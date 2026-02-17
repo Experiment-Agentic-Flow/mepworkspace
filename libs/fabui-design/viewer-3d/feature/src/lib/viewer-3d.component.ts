@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
+import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
 import { ColorByOverlayComponent } from './components/color-by-overlay/color-by-overlay.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
@@ -24,7 +25,7 @@ import { environment } from 'apps/fabui-design/src/environments/environment';
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent, FabViewerIframeComponent, ColorByOverlayComponent],
+  imports: [CommonModule, ModelPanelComponent, FabViewerIframeComponent, ColorByOverlayComponent, ModusWcButtonComponent, ModusWcIconComponent],
   // CUSTOM_ELEMENTS_SCHEMA required: <tc-fab-viewer-3d> is a native web component with no Angular wrapper
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
@@ -1710,10 +1711,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
                 });
               } catch (conversionError: any) {
                 const fileType = fileName?.split('.').pop()?.toUpperCase() || 'this file';
-                alert(
-                  `Failed to convert ${fileType} file.\n\n` +
-                  `Error: ${conversionError.message || 'Unknown error'}\n\n` +
-                  `Please try opening this file in Trimble Connect Web first.`
+                this.toastService.error(
+                  `Failed to convert ${fileType} file. Error: ${conversionError.message || 'Unknown error'}. Please try opening this file in Trimble Connect Web first.`
                 );
                 throw conversionError;
               }

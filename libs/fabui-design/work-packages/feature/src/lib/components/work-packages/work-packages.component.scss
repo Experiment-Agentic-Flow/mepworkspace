@@ -1,4 +1,5 @@
 // Work Packages component styles - uses standard page layout pattern
+@import 'page-header';
 
 :host {
   display: block;
@@ -8,7 +9,7 @@
 }
 
 .page-container {
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  background-color: var(--modus-wc-color-base-page);
   padding: 0; // Remove default padding - moved to child containers
   height: 100%; // Fill parent height instead of min-height: 100vh
   overflow: hidden; // Prevent page scroll - table scrolls internally
@@ -25,7 +26,7 @@
   position: sticky;
   top: 0;
   z-index: 1005; // Above toolbar panel (z-index: 1001) so header stays on top when scrolling
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  background-color: var(--modus-wc-color-base-page);
   padding: 1.5rem 2rem 1rem 2rem;
   margin: 0;
 }
@@ -38,7 +39,7 @@
 }
 
 .page-header {
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 
   .header-content {
     display: flex;
@@ -47,16 +48,18 @@
     gap: 1rem;
 
     h1 {
-      font-size: 1.5rem;
+      font-size: var(--modus-wc-font-size-2xl, 1.5rem);
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #171c1e);
+      color: var(--modus-wc-color-base-content);
       margin: 0 0 0.25rem 0;
+      line-height: 1.3;
     }
 
     .subtitle {
-      font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      font-size: var(--modus-wc-font-size-sm, 0.875rem);
+      color: var(--modus-wc-color-base-content-secondary);
       margin: 0;
+      line-height: 1.5;
     }
 
     .header-actions {
@@ -85,9 +88,9 @@
   // This ensures the table can scroll internally for lazy loading
   height: calc(100vh - 220px);
   min-height: 400px;
-  background-color: var(--modus-wc-color-base-100, #fff);
+  background-color: var(--modus-wc-color-base-100);
   border-radius: 8px;
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border: 1px solid var(--modus-wc-color-base-300);
   overflow: hidden;
 }
 
@@ -99,11 +102,11 @@
   flex: 1;
   gap: 1rem;
   padding: 3rem;
-  color: var(--modus-wc-color-base-content, #252a2e);
+  color: var(--modus-wc-color-base-content);
 
   p {
-    font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    font-size: var(--modus-wc-font-size-sm);
+    color: var(--modus-wc-color-base-content-secondary);
   }
 }
 
@@ -119,21 +122,65 @@
 
   i {
     font-size: 3rem;
-    color: var(--modus-wc-color-base-300, #e0e1e9);
+    color: var(--modus-wc-color-base-300);
     margin-bottom: 0.5rem;
   }
 
   h3 {
     margin: 0;
-    font-size: 1.125rem;
+    font-size: var(--modus-wc-font-size-lg);
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--modus-wc-color-base-content);
   }
 
   p {
     margin: 0;
-    font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    font-size: var(--modus-wc-font-size-sm);
+    color: var(--modus-wc-color-base-content-secondary);
     max-width: 300px;
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .page-container {
+    background-color: var(--modus-wc-color-base-page);
+  }
+
+  .fixed-header-container {
+    background-color: var(--modus-wc-color-base-page);
+  }
+
+  .page-header h1 {
+    color: var(--modus-wc-color-base-content);
+  }
+
+  .page-header .subtitle {
+    color: var(--modus-wc-color-base-content-secondary);
+  }
+
+  .main-content {
+    background-color: var(--modus-wc-color-base-100);
+    border-color: var(--modus-wc-color-base-300);
+  }
+
+  .loading-state {
+    color: var(--modus-wc-color-base-content);
+  }
+
+  .loading-state p {
+    color: var(--modus-wc-color-base-content-secondary);
+  }
+
+  .empty-state i {
+    color: var(--modus-wc-color-base-300);
+  }
+
+  .empty-state h3 {
+    color: var(--modus-wc-color-base-content);
+  }
+
+  .empty-state p {
+    color: var(--modus-wc-color-base-content-secondary);
   }
 }

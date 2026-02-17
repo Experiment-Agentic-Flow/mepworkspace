@@ -41,7 +41,7 @@
               [title]="getColorName(color)"
               (click)="selectColor(color)">
               @if (projectColor() === color) {
-                <i class="modus-icons check-icon-circle">check</i>
+                <modus-wc-icon name="check" decorative size="sm" class="check-icon-circle"></modus-wc-icon>
               }
             </button>
           }
@@ -102,7 +102,7 @@
           label="Project Number"
           placeholder="Preview: DOC-2024-A"
           [value]="projectNumber()"
-          [disabled]="true"
+          [readOnly]="true"
           helper-text="Auto-generated from prefix-sequence-suffix">
         </modus-wc-text-input>
       </div>
@@ -167,7 +167,7 @@
                   <div class="contact-info">
                     <span class="contact-name">{{ contact.name }}</span>
                     @if (contact.roles.includes('gc')) {
-                      <span class="contact-role-badge">Previously used as GC</span>
+                      <modus-wc-badge variant="text" color="secondary" size="sm">Previously used as GC</modus-wc-badge>
                     }
                   </div>
                 </div>

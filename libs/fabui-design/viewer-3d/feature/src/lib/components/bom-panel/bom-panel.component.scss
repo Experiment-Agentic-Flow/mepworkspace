@@ -1,19 +1,12 @@
 // BOM Panel Styles
 // Modus Design System variables
 
-$primary-color: #0063a3;
-$secondary-color: #6a6e79;
-$success-color: #1e8e3e;
-$warning-color: #e49325;
-$danger-color: #da212c;
-
 .bom-panel {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--modus-wc-color-base-100, #fff);
+  background: var(--modus-wc-color-base-100);
   overflow: hidden;
-  
 }
 
 // Badges container (when header is hidden)
@@ -46,9 +39,9 @@ $danger-color: #da212c;
     flex: 1;
     min-width: 0;
     
-    .panel-title {
-      margin: 0;
-      font-size: 16px;
+      .panel-title {
+        margin: 0;
+        font-size: var(--modus-wc-font-size-md);
       font-weight: 600;
       color: var(--modus-wc-color-base-content, #252a2e);
       white-space: nowrap;
@@ -61,7 +54,7 @@ $danger-color: #da212c;
       flex-shrink: 0;
       vertical-align: middle;
       
-      // Target the inner span to ensure consistent alignment
+      /* TODO(modus-upstream): Requires ::part(content) or custom-class on span for modus-wc-badge layout (inline-flex, icon alignment) */
       ::ng-deep span.modus-badge {
         display: inline-flex;
         align-items: center;
@@ -86,9 +79,9 @@ $danger-color: #da212c;
       display: inline-flex;
       align-items: center;
       padding: 2px 8px;
-      background: $primary-color;
-      color: white;
-      font-size: 12px;
+      background: var(--modus-wc-color-primary);
+      color: var(--modus-wc-color-white);
+      font-size: var(--modus-wc-font-size-xs);
       font-weight: 600;
       border-radius: 12px;
       white-space: nowrap;
@@ -96,8 +89,8 @@ $danger-color: #da212c;
     }
     
     .load-time {
-      font-size: 12px;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      font-size: var(--modus-wc-font-size-xs);
+      color: var(--modus-wc-color-base-content-secondary);
     }
   }
   
@@ -109,107 +102,7 @@ $danger-color: #da212c;
     
     modus-wc-button.header-btn {
       flex-shrink: 0;
-      --modus-wc-button-height: 1.5rem;
-      --modus-wc-button-min-height: 1.5rem;
-      --modus-wc-button-padding: 0.375rem;
-      --modus-wc-button-icon-color: var(--modus-wc-color-primary, #0063a3);
-      width: 1.5rem;
-      height: 1.5rem;
-      
-      // Target icons in the template
-      ::ng-deep i.modus-icons {
-        color: var(--modus-wc-color-primary, #0063a3) !important;
-        font-size: 16px !important;
-      }
-      
-      &.close-btn {
-        margin-left: 0;
-      }
     }
-  }
-}
-
-// Use :host ::ng-deep to target shadow DOM with maximum specificity
-:host ::ng-deep .bom-panel-header .header-actions modus-wc-button.header-btn {
-  // CSS custom properties for borderless buttons - set on the web component itself
-  --modus-wc-button-height: 1.5rem !important;
-  --modus-wc-button-min-height: 1.5rem !important;
-  --modus-wc-button-padding: 0.375rem !important;
-  --modus-wc-button-border-color: transparent !important;
-  --modus-wc-button-border-width: 0 !important;
-  --modus-wc-button-border-style: none !important;
-  --modus-wc-button-background-color: transparent !important;
-  --modus-wc-button-hover-background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
-  --modus-wc-button-active-background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
-  --modus-wc-button-hover-border-color: transparent !important;
-  --modus-wc-button-active-border-color: transparent !important;
-  --modus-wc-button-focus-border-color: transparent !important;
-  --modus-wc-button-color: var(--modus-wc-color-primary, #0063a3) !important;
-  --modus-wc-button-icon-color: var(--modus-wc-color-primary, #0063a3) !important;
-  
-  // Target the shadow root button element - use multiple selectors for maximum coverage
-  button,
-  .button,
-  [role="button"] {
-    width: 1.5rem !important;
-    height: 1.5rem !important;
-    min-width: 1.5rem !important;
-    min-height: 1.5rem !important;
-    padding: 0.375rem !important;
-    border: none !important;
-    border-color: transparent !important;
-    border-width: 0 !important;
-    border-style: none !important;
-    background-color: transparent !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    outline: none !important;
-    
-    &:hover,
-    &.hover {
-      border: none !important;
-      border-color: transparent !important;
-      border-width: 0 !important;
-      border-style: none !important;
-      background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
-      background: var(--modus-wc-color-base-300, #e0e1e3) !important;
-      box-shadow: none !important;
-    }
-    
-    &:active,
-    &:focus,
-    &:focus-visible,
-    &.active,
-    &.focus {
-      border: none !important;
-      border-color: transparent !important;
-      border-width: 0 !important;
-      border-style: none !important;
-      background-color: var(--modus-wc-color-base-300, #e0e1e3) !important;
-      background: var(--modus-wc-color-base-300, #e0e1e3) !important;
-      box-shadow: none !important;
-      outline: none !important;
-    }
-  }
-  
-  // Target any wrapper or container elements
-  > * {
-    border-color: transparent !important;
-  }
-  
-  // Target icon elements directly
-  i.modus-icons,
-  .modus-icons,
-  i {
-    color: var(--modus-wc-color-primary, #0063a3) !important;
-    font-size: 16px !important;
-  }
-  
-  button i.modus-icons,
-  button .modus-icons,
-  button i {
-    color: var(--modus-wc-color-primary, #0063a3) !important;
-    font-size: 16px !important;
   }
 }
 
@@ -229,6 +122,7 @@ $danger-color: #da212c;
   modus-wc-select {
     // The select component will automatically switch to fixed positioning
     // when it detects overflow containers, but we need to ensure proper z-index
+    /* TODO(modus-upstream): Requires --modus-wc-select-dropdown-z-index or z-index token for fixed-position dropdowns */
     ::ng-deep .modus-select-dropdown {
       // Ensure dropdown has high z-index when using fixed positioning
       &[style*="position: fixed"] {
@@ -253,8 +147,8 @@ $danger-color: #da212c;
   
   p {
     margin: 0;
-    font-size: 14px;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    font-size: var(--modus-wc-font-size-sm);
+    color: var(--modus-wc-color-base-content-secondary);
   }
 }
 
@@ -270,13 +164,13 @@ $danger-color: #da212c;
   
   .error-icon {
     font-size: 48px;
-    color: $danger-color;
+    color: var(--modus-wc-color-error);
   }
   
   p {
     margin: 0;
-    font-size: 14px;
-    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    font-size: var(--modus-wc-font-size-sm);
+    color: var(--modus-wc-color-base-content-secondary);
     text-align: center;
   }
 }
@@ -286,6 +180,25 @@ $danger-color: #da212c;
   .bom-panel {
     border-radius: 0;
     box-shadow: none;
+  }
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .bom-panel,
+  .bom-panel-badges,
+  .bom-panel-header {
+    background: var(--modus-wc-color-base-100);
+  }
+
+  .bom-panel-badges,
+  .bom-panel-header {
+    border-bottom-color: var(--modus-wc-color-base-300);
+  }
+
+  .item-count-badge {
+    background: var(--modus-wc-color-primary);
+    color: var(--modus-wc-color-white);
   }
 }
 
@@ -304,26 +217,17 @@ $danger-color: #da212c;
       gap: 8px;
       
       .panel-title {
-        font-size: 14px;
+        font-size: var(--modus-wc-font-size-sm);
       }
       
       .item-count-badge {
-        font-size: 11px;
+        font-size: var(--modus-wc-font-size-xs);
         padding: 2px 6px;
       }
     }
     
     .header-actions {
       gap: 16px;
-      
-      .header-btn {
-        width: 1.5rem;
-        height: 1.5rem;
-        
-        .modus-icons {
-          font-size: 16px;
-        }
-      }
     }
   }
 }

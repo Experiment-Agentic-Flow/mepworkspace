@@ -53,8 +53,9 @@ import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
         <modus-wc-button
           variant="borderless"
           color="tertiary"
-          size="sm"
-          shape="square"
+          size="xs"
+          icon-only
+          aria-label="Edit work package"
           title="Edit work package"
           (buttonClick)="onEdit($event)">
           <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
@@ -62,8 +63,9 @@ import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
         <modus-wc-button
           variant="borderless"
           color="danger"
-          size="sm"
-          shape="square"
+          size="xs"
+          icon-only
+          aria-label="Delete work package"
           title="Delete work package"
           (buttonClick)="onDeleteClick($event)">
           <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>

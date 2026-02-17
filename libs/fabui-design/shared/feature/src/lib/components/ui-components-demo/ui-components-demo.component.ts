@@ -1,4 +1,4 @@
-import { Component, signal, ViewChild } from '@angular/core';
+import { Component, signal, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 // Standard Modus 2.0 components
@@ -66,7 +66,8 @@ import {
   DateFilterChangeEvent,
   RangeFilterChangeEvent,
   SidePanelHeaderComponent,
-  CardComponent
+  CardComponent,
+  MOBILE_BREAKPOINT
 } from '@hcworkspace/fabui-design/shared/feature';
 import { MiniSidenavComponent, NavItem } from '../mini-sidenav/mini-sidenav.component';
 
@@ -117,7 +118,12 @@ import { MiniSidenavComponent, NavItem } from '../mini-sidenav/mini-sidenav.comp
   templateUrl: './ui-components-demo.component.html',
   styleUrls: ['./ui-components-demo.component.scss'],
 })
-export class UiComponentsDemoComponent {
+export class UiComponentsDemoComponent implements OnInit, OnDestroy {
+  // Mobile viewport detection (for full-width buttons on mobile)
+  isMobileViewport = signal<boolean>(false);
+  private mediaQuery: MediaQueryList | null = null;
+  private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
+
   // Navigation state
   activeComponentSection = signal<string>('atoms');
 
@@ -360,6 +366,26 @@ export class UiComponentsDemoComponent {
 
   constructor(private fb: FormBuilder) {
     // Constructor intentionally empty - FormBuilder injected for form demos
+  }
+
+  ngOnInit(): void {
+    this.initMobileDetection();
+  }
+
+  ngOnDestroy(): void {
+    if (this.mediaQuery && this.mediaQueryHandler) {
+      this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
+      this.mediaQuery = null;
+      this.mediaQueryHandler = null;
+    }
+  }
+
+  private initMobileDetection(): void {
+    if (typeof window === 'undefined') return;
+    this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+    this.isMobileViewport.set(this.mediaQuery.matches);
+    this.mediaQueryHandler = (e: MediaQueryListEvent) => this.isMobileViewport.set(e.matches);
+    this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
   }
 
   onButtonClick() {

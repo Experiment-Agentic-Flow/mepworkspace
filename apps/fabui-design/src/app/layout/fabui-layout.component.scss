@@ -14,7 +14,7 @@
 // ===== Modus Navbar Customizations =====
 modus-wc-navbar {
   // Override background to white (navbar uses --modus-wc-color-base-page internally)
-  --modus-wc-color-base-page: #ffffff;
+  --modus-wc-color-base-page: var(--modus-wc-color-base-100, #fff);
   
   // Add subtle bottom drop shadow
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
@@ -22,8 +22,8 @@ modus-wc-navbar {
   z-index: 1002; // Above side navigation
 }
 
+/* TODO(modus-upstream): Requires visibility.mainMenu to hide dropdown only (keep hamburger) or slot-only mode - we use side nav instead of navbar dropdown */
 // Hide the navbar's main-menu dropdown (pierce shadow DOM)
-// We use side navigation instead of navbar dropdown
 ::ng-deep modus-wc-navbar {
   .main-menu {
     display: none !important;
@@ -201,7 +201,7 @@ modus-wc-side-navigation.is-mobile {
   
   modus-wc-navbar {
     // Dark mode navbar uses the dark surface color
-    --modus-wc-color-base-page: #252a2e;
+    --modus-wc-color-base-page: var(--modus-wc-color-base-100, #252a2e);
   }
   
   .menu-divider {

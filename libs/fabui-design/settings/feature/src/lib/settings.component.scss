@@ -1,5 +1,9 @@
+@import 'modal-form-alignment';
+
+@import 'page-header';
+
 .settings-container {
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  background-color: var(--modus-wc-color-base-page);
   padding: 0 2rem 3rem 2rem;
   box-sizing: border-box;
   width: 100%;
@@ -7,29 +11,13 @@
 
 // Page Header
 .page-header {
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  @include page-header;
+  background-color: var(--modus-wc-color-base-page);
   padding: 1.5rem 0 1.5rem 0;
   margin: 0;
-  
+
   .header-content {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-    
-    h1 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: var(--modus-wc-color-base-content, #252a2e);
-      margin: 0 0 0.25rem 0;
-      line-height: 1.3;
-    }
-    
-    .subtitle {
-      font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-      margin: 0;
-      line-height: 1.5;
-    }
   }
 }
 
@@ -83,13 +71,13 @@
     h2 {
       font-size: 1.25rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--modus-wc-color-base-content);
       margin: 0 0 0.5rem 0;
     }
     
     .section-description {
       font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary);
       margin: 0;
       line-height: 1.5;
     }
@@ -98,12 +86,12 @@
 
 // Settings Section
 .settings-section {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-200);
   border-radius: 0.5rem;
   margin-bottom: 1.5rem;
   overflow: hidden; // Keep hidden for border-radius clipping - dropdown positioning handled by component
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color for section content
+  color: var(--modus-wc-color-base-content); // Default text color for section content
   
   .section-content {
     padding: 1.5rem;
@@ -116,16 +104,17 @@
   justify-content: space-between;
   align-items: center;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+  border-bottom: 1px solid var(--modus-wc-color-base-200);
   
   // Ensure select components align to the right and have reasonable width
-  modus-wc-select {
+    modus-wc-select {
     margin-left: auto;
     flex-shrink: 0; // Don't shrink
     width: auto; // Auto width based on content
     max-width: 300px; // Reasonable maximum width
     min-width: 200px; // Minimum width for readability
     
+    /* TODO(modus-upstream): Need ::part(select-container) or width CSS custom property on modus-wc-select */
     ::ng-deep {
       .modus-select-wrapper,
       .modus-select-container {
@@ -152,7 +141,7 @@
     
     .setting-description {
       font-size: 0.8125rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary);
       margin: 0;
       line-height: 1.4;
     }
@@ -165,7 +154,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.875rem 1.5rem;
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+  border-bottom: 1px solid var(--modus-wc-color-base-200);
   
   &:last-child {
     border-bottom: none;
@@ -174,12 +163,12 @@
   .info-label {
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--modus-gray-7, #6a6e79);
+    color: var(--modus-wc-color-gray-6);
   }
   
   .info-value {
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--modus-wc-color-base-content);
   }
 }
 
@@ -206,13 +195,13 @@
   
   .placeholder-icon {
     font-size: 3rem;
-      color: var(--modus-wc-color-base-content-secondary, #b7b9c3);
+      color: var(--modus-wc-color-base-content-secondary);
     margin-bottom: 1rem;
   }
   
   p {
     font-size: 0.9375rem;
-    color: var(--modus-gray-7, #6a6e79);
+    color: var(--modus-wc-color-gray-6);
     margin: 0;
   }
 }
@@ -220,7 +209,7 @@
 // Profile Form
 .profile-form {
   padding: 0;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color for form content
+  color: var(--modus-wc-color-base-content); // Default text color for form content
   
   .form-row {
     display: grid;
@@ -253,10 +242,10 @@
     padding: 0.5rem 0.75rem;
     font-size: 0.875rem;
     line-height: 1.5;
-    border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+    border: 1px solid var(--modus-wc-color-base-300);
     border-radius: 0.375rem;
-    background-color: var(--modus-wc-color-base-100, #fff);
-    color: var(--modus-wc-color-base-content, #252a2e);
+    background-color: var(--modus-wc-color-base-100);
+    color: var(--modus-wc-color-base-content);
     cursor: pointer;
     transition: border-color 0.2s, box-shadow 0.2s;
     -webkit-appearance: none;
@@ -270,22 +259,22 @@
     
     option {
       padding: 0.5rem;
-      background-color: var(--modus-wc-color-base-100, #fff);
-      color: var(--modus-wc-color-base-content, #252a2e);
+      background-color: var(--modus-wc-color-base-100);
+      color: var(--modus-wc-color-base-content);
     }
     
     &:hover {
-      border-color: var(--modus-wc-color-base-300, #9ca3af);
+      border-color: var(--modus-wc-color-base-300);
     }
     
     &:focus {
       outline: none;
-      border-color: var(--modus-wc-color-primary, #0063a3);
+      border-color: var(--modus-wc-color-primary);
       box-shadow: 0 0 0 3px rgba(0, 99, 163, 0.1);
     }
     
     &:disabled {
-      background-color: var(--modus-wc-color-base-200, #f3f4f6);
+      background-color: var(--modus-wc-color-base-200);
       cursor: not-allowed;
       opacity: 0.6;
     }
@@ -309,9 +298,8 @@
     gap: 0.5rem;
     min-width: 0; // Allow flex item to shrink below content size
     
-    // Ensure all selects use md size (40px height) and wrap properly
+    // Ensure all selects use md size (40px) via default and wrap properly
     modus-wc-select {
-      --modus-wc-select-height: 2.5rem; // 40px
       width: 100% !important; // Take full width of container to allow wrapping
       max-width: 100% !important; // Respect container constraints
       flex: 0 0 auto; // Prevent flex shrinking/growing
@@ -320,18 +308,11 @@
       ::ng-deep {
         .modus-select-wrapper,
         .modus-select-container {
-          height: 2.5rem !important; // 40px
-          min-height: 2.5rem !important;
-          max-height: 2.5rem !important;
           width: 100% !important; // Take full width to allow wrapping
           max-width: 100% !important; // Respect container constraints
         }
 
         .modus-select-button {
-          height: 2.5rem !important; // 40px
-          min-height: 2.5rem !important;
-          max-height: 2.5rem !important;
-          line-height: 2.5rem !important;
           width: 100% !important; // Button should take full width
           min-width: 0 !important; // Allow button to shrink below min-width
           max-width: 100% !important; // Respect container constraints
@@ -343,7 +324,7 @@
   // .form-label - styling now handled by modus-wc-input-label
   
   .setting-row {
-    border-top: 1px solid #f3f4f6;
+    border-top: 1px solid var(--modus-wc-color-base-200);
     padding-top: 1.5rem;
     margin-top: 0;
     
@@ -356,7 +337,7 @@
   .setting-details {
     margin-top: 1rem;
     padding: 0.75rem;
-    background: var(--modus-wc-color-base-page, #f9fafb);
+    background: var(--modus-wc-color-base-page);
     border-radius: 0.375rem;
     
     .setting-helper-text {
@@ -364,16 +345,16 @@
       align-items: center;
       gap: 0.5rem;
       font-size: 0.8125rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary);
       margin: 0;
       
       i {
         font-size: 1rem;
-        color: var(--modus-wc-color-primary, #0063a3);
+        color: var(--modus-wc-color-primary);
       }
       
       strong {
-        color: var(--modus-wc-color-base-content, #252a2e);
+        color: var(--modus-wc-color-base-content);
       }
     }
   }
@@ -385,7 +366,7 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 1.5rem 0;
-  border-bottom: 1px solid #e0e1e9;
+  border-bottom: 1px solid var(--modus-wc-color-base-200);
   
   &:first-child {
     padding-top: 0;
@@ -403,7 +384,7 @@
     
     .notification-description {
       font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary);
       margin: 0;
       line-height: 1.5;
     }
@@ -421,7 +402,7 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 1.5rem 0;
-  border-bottom: 1px solid #e0e1e9;
+  border-bottom: 1px solid var(--modus-wc-color-base-200);
   
   &:first-child {
     padding-top: 0;
@@ -439,7 +420,7 @@
     
     .security-description {
       font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary);
       margin: 0;
       line-height: 1.5;
     }
@@ -519,10 +500,6 @@
   
   .settings-actions {
     flex-direction: column;
-    
-    modus-wc-button {
-      width: 100%;
-    }
   }
   
   .content-section {
@@ -602,26 +579,26 @@
     align-items: flex-start;
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--modus-wc-color-base-200);
 
     h2 {
       margin: 0 0 0.5rem 0;
       font-size: 1.25rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--modus-wc-color-base-content);
     }
 
     .subtitle {
       margin: 0;
       font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary);
     }
   }
 
   .loading-state {
     padding: 3rem;
     text-align: center;
-    color: var(--modus-gray-7, #6a6e79);
+    color: var(--modus-wc-color-gray-6);
   }
 
   .tree-view {
@@ -631,11 +608,11 @@
   }
 
   .tree-node {
-    border: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+    border: 1px solid var(--modus-wc-color-base-300);
     border-radius: 0.5rem;
-    background: var(--modus-wc-color-base-100, #fff);
+    background: var(--modus-wc-color-base-100);
     overflow: hidden;
-    color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+    color: var(--modus-wc-color-base-content); // Default text color
 
     .node-header {
       display: flex;
@@ -646,7 +623,7 @@
       transition: background-color 0.2s;
 
       &:hover {
-        background-color: var(--modus-wc-color-base-page, #f9fafb);
+        background-color: var(--modus-wc-color-base-page);
       }
     }
 
@@ -666,12 +643,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary);
       transition: color 0.2s;
       border-radius: 0.25rem;
 
       &:hover {
-        background-color: var(--modus-wc-color-base-200, #e5e7eb);
+        background-color: var(--modus-wc-color-base-200);
       }
 
       &.placeholder {
@@ -699,7 +676,7 @@
     .node-name {
       font-weight: 500;
       font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--modus-wc-color-base-content);
       flex-shrink: 0;
       
       &.editable {
@@ -710,12 +687,12 @@
         transition: all 0.2s;
         
         &:hover {
-          background-color: var(--modus-wc-color-base-200, #e0f2fe);
-          color: var(--modus-wc-color-primary, #0369a1);
+          background-color: var(--modus-wc-color-primary-pale);
+          color: var(--modus-wc-color-primary);
         }
         
         &:active {
-          background-color: var(--modus-wc-color-base-200, #bae6fd);
+          background-color: var(--modus-wc-color-primary-pale);
         }
       }
     }
@@ -723,17 +700,17 @@
     .node-name-input {
       font-size: 0.875rem;
       padding: 0.375rem 0.75rem;
-      border: 2px solid var(--modus-wc-color-primary, #0066cc);
+      border: 2px solid var(--modus-wc-color-primary);
       border-radius: 0.25rem;
       outline: none;
       min-width: 200px;
       font-family: inherit;
       font-weight: 500;
-      background-color: var(--modus-wc-color-base-100, #fff);
-      color: var(--modus-wc-color-base-content, #252a2e);
+      background-color: var(--modus-wc-color-base-100);
+      color: var(--modus-wc-color-base-content);
 
       &:focus {
-        border-color: var(--modus-wc-color-primary, #0052a3);
+        border-color: var(--modus-wc-color-primary);
         box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.15);
       }
     }
@@ -749,34 +726,34 @@
       flex-shrink: 0;
 
       &.badge-primary {
-        background-color: var(--modus-wc-color-primary-pale, #e0f2fe);
-        color: var(--modus-wc-color-primary, #0369a1);
+        background-color: var(--modus-wc-color-primary-pale);
+        color: var(--modus-wc-color-primary);
       }
 
       &.badge-secondary {
-        background-color: var(--modus-wc-color-base-200, #f3f4f6);
-        color: var(--modus-wc-color-base-content, #4b5563); // Use base-content for better contrast in dark mode
+        background-color: var(--modus-wc-color-base-200);
+        color: var(--modus-wc-color-base-content); // Use base-content for better contrast in dark mode
       }
 
       &.badge-success {
-        background-color: var(--modus-wc-color-success-pale, #dcfce7);
-        color: var(--modus-wc-color-success, #16a34a);
+        background-color: var(--modus-wc-color-success-pale);
+        color: var(--modus-wc-color-success);
       }
 
       &.badge-warning {
-        background-color: var(--modus-wc-color-warning-pale, #fef3c7);
-        color: var(--modus-wc-color-warning, #d97706);
+        background-color: var(--modus-wc-color-warning-pale);
+        color: var(--modus-wc-color-warning);
       }
 
       &.badge-danger {
-        background-color: var(--modus-wc-color-error-pale, #fee2e2);
-        color: var(--modus-wc-color-danger, #dc2626);
+        background-color: var(--modus-wc-color-error-pale);
+        color: var(--modus-wc-color-error);
       }
     }
 
     .utilization {
       font-size: 0.75rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--modus-wc-color-base-content-secondary);
       margin-left: auto;
     }
 
@@ -794,7 +771,7 @@
         align-items: center;
         justify-content: center;
         border-radius: 0.25rem;
-        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        color: var(--modus-wc-color-base-content-secondary);
         transition: all 0.2s;
 
         i {
@@ -802,33 +779,33 @@
         }
 
         &:hover {
-          background-color: var(--modus-wc-color-base-200, #f3f4f6);
-          color: var(--modus-wc-color-primary, #0e416c);
+          background-color: var(--modus-wc-color-base-200);
+          color: var(--modus-wc-color-primary);
         }
 
         &:active {
-          background-color: var(--modus-wc-color-base-300, #e5e7eb);
+          background-color: var(--modus-wc-color-base-300);
         }
 
         &.success {
           &:hover {
-            background-color: var(--modus-wc-color-base-200, #dcfce7);
-            color: var(--modus-wc-color-success, #16a34a);
+            background-color: var(--modus-wc-color-success-pale);
+            color: var(--modus-wc-color-success);
           }
 
           &:active {
-            background-color: var(--modus-wc-color-base-200, #bbf7d0);
+            background-color: var(--modus-wc-color-success-pale);
           }
         }
 
         &.danger {
           &:hover {
-            background-color: var(--modus-wc-color-base-200, #fee2e2);
-            color: var(--modus-wc-color-danger, #dc2626);
+            background-color: var(--modus-wc-color-error-pale);
+            color: var(--modus-wc-color-error);
           }
 
           &:active {
-            background-color: var(--modus-wc-color-base-200, #fecaca);
+            background-color: var(--modus-wc-color-error-pale);
           }
         }
       }
@@ -839,21 +816,21 @@
       display: flex;
       flex-direction: column;
       gap: 0.5rem;
-      color: var(--modus-wc-color-base-content, #252a2e); // Ensure text is visible
+      color: var(--modus-wc-color-base-content); // Ensure text is visible
     }
   }
 
   // Workshop node styling
   .workshop-node {
     border-width: 2px;
-    border-color: var(--modus-wc-color-base-300, #cbd5e1);
+    border-color: var(--modus-wc-color-base-300);
 
     .node-header {
-      background-color: var(--modus-wc-color-base-200, #f8fafc);
+      background-color: var(--modus-wc-color-base-200);
     }
 
     .workshop-icon {
-      color: var(--modus-wc-color-primary, #0e416c);
+      color: var(--modus-wc-color-primary);
     }
 
     .node-name {
@@ -865,7 +842,7 @@
   // Department node styling
   .department-node {
     .department-icon {
-      color: var(--modus-wc-color-primary, #7c3aed);
+      color: var(--modus-wc-color-primary);
     }
 
     .node-name {
@@ -875,15 +852,15 @@
 
   // Station node styling
   .station-node {
-    border-color: var(--modus-wc-color-base-300, #e5e7eb);
-    background-color: var(--modus-wc-color-base-200, #fafafa);
+    border-color: var(--modus-wc-color-base-300);
+    background-color: var(--modus-wc-color-base-200);
 
     .node-header {
       padding: 0.5rem 0.75rem;
     }
 
     .station-icon {
-      color: var(--modus-wc-color-success, #059669);
+      color: var(--modus-wc-color-success);
       font-size: 1.25rem;
     }
 
@@ -900,10 +877,6 @@
       flex-direction: column;
       gap: 1rem;
       align-items: stretch;
-
-      modus-wc-button {
-        width: 100%;
-      }
     }
 
     .tree-node {
@@ -936,7 +909,7 @@
   gap: 1rem;
   padding-top: 1.5rem;
   margin-top: 1.5rem;
-  border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-top: 1px solid var(--modus-wc-color-base-200);
 
   @media (max-width: 768px) {
     flex-direction: column;
@@ -967,12 +940,12 @@
     margin: 0 0 0.5rem;
     font-size: 1.5rem;
     font-weight: 600;
-    color: #111827;
+    color: var(--modus-wc-color-base-content);
   }
 
   .subtitle {
     margin: 0;
-    color: #6b7280;
+    color: var(--modus-wc-color-base-content-secondary);
     font-size: 0.875rem;
   }
 }
@@ -1021,15 +994,15 @@
     left: 0;
     min-width: 200px;
     max-width: 300px;
-    background: var(--modus-wc-color-base-100, #fff);
-    border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+    background: var(--modus-wc-color-base-100);
+    border: 1px solid var(--modus-wc-color-base-300);
     border-radius: 0.375rem;
     box-shadow: var(--fab-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
     z-index: 1000;
     padding: 0.25rem 0;
     max-height: 300px;
     overflow-y: auto;
-    color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+    color: var(--modus-wc-color-base-content); // Default text color
 
     .dropdown-item {
       padding: 0.5rem 1rem;
@@ -1039,15 +1012,15 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--modus-wc-color-base-content);
 
       &:hover {
-        background-color: var(--modus-wc-color-base-200, #f3f4f6);
+        background-color: var(--modus-wc-color-base-200);
       }
 
       &.active {
-        background-color: var(--modus-wc-color-base-200, #eff6ff);
-        color: var(--modus-wc-color-primary, #0066cc);
+        background-color: var(--modus-wc-color-primary-pale);
+        color: var(--modus-wc-color-primary);
         font-weight: 500;
       }
     }
@@ -1059,14 +1032,14 @@
   align-items: center;
   gap: 0.75rem;
   padding: 1rem;
-  background: var(--modus-wc-color-base-page, #f9fafb);
+  background: var(--modus-wc-color-base-page);
   border-radius: 6px;
   margin-bottom: 1rem;
 
   .filters-label {
     font-size: 0.875rem;
     font-weight: 500;
-    color: #6b7280;
+    color: var(--modus-wc-color-base-content-secondary);
     white-space: nowrap;
   }
 
@@ -1080,7 +1053,7 @@
 .results-info {
   margin-bottom: 1rem;
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--modus-wc-color-base-content-secondary);
 }
 
 .loading-state {
@@ -1093,7 +1066,7 @@
 
   p {
     margin: 0;
-    color: #6b7280;
+    color: var(--modus-wc-color-base-content-secondary);
   }
 }
 
@@ -1108,16 +1081,16 @@
 }
 
 .team-member-card {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 8px;
   padding: 0.75rem;
   transition: all 0.2s ease;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--modus-wc-color-base-content); // Default text color
 
   &:hover {
     box-shadow: var(--fab-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
-    border-color: var(--modus-wc-color-base-300, #d1d5db);
+    border-color: var(--modus-wc-color-base-300);
   }
 }
 
@@ -1127,7 +1100,7 @@
   align-items: flex-start;
   margin-bottom: 0.5rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+  border-bottom: 1px solid var(--modus-wc-color-base-200);
 }
 
 .avatar-section {
@@ -1154,20 +1127,20 @@
     margin: 0;
     font-size: 0.9375rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #111827);
+    color: var(--modus-wc-color-base-content);
   }
 
   .role {
     margin: 0.0625rem 0 0;
     font-size: 0.75rem;
-    color: var(--modus-wc-color-base-content-secondary, #6b7280);
+    color: var(--modus-wc-color-base-content-secondary);
   }
 }
 
 .card-section {
   margin-bottom: 0.5rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+  border-bottom: 1px solid var(--modus-wc-color-base-200);
 
   &:last-of-type {
     border-bottom: none;
@@ -1186,18 +1159,13 @@
     margin-bottom: 0;
   }
 
-  .modus-icons {
-    color: var(--modus-wc-color-base-content-secondary, #6b7280);
-    font-size: 0.875rem;
-  }
-
   .info-label {
-    color: var(--modus-wc-color-base-content-secondary, #6b7280);
+    color: var(--modus-wc-color-base-content-secondary);
     font-size: 0.75rem;
   }
 
   .info-value {
-    color: var(--modus-wc-color-base-content, #111827);
+    color: var(--modus-wc-color-base-content);
     font-size: 0.75rem;
     font-weight: 500;
   }
@@ -1207,12 +1175,6 @@
   display: flex;
   gap: 0.375rem;
   align-items: flex-start;
-
-  .modus-icons {
-    color: var(--modus-wc-color-base-content-secondary, #6b7280);
-    font-size: 0.875rem;
-    margin-top: 0.0625rem;
-  }
 
   .cert-list {
     display: flex;
@@ -1226,12 +1188,8 @@
   align-items: center;
   gap: 0.375rem;
   margin-bottom: 0.375rem;
-  color: var(--modus-wc-color-base-content-secondary, #6b7280);
+  color: var(--modus-wc-color-base-content-secondary);
   font-size: 0.75rem;
-
-  .modus-icons {
-    font-size: 0.875rem;
-  }
 }
 
 .skills-list {
@@ -1242,8 +1200,8 @@
 
 .skill-tag {
   padding: 0.125rem 0.5rem;
-  background: var(--modus-wc-color-base-200, #eff6ff);
-  color: var(--modus-wc-color-primary, #1e40af);
+  background: var(--modus-wc-color-primary-pale);
+  color: var(--modus-wc-color-primary);
   border-radius: 9999px;
   font-size: 0.625rem;
   font-weight: 500;
@@ -1254,18 +1212,13 @@
   align-items: center;
   gap: 0.375rem;
 
-  .modus-icons {
-    color: var(--modus-wc-color-success, #10b981);
-    font-size: 0.875rem;
-  }
-
   .info-label {
-    color: var(--modus-wc-color-base-content-secondary, #6b7280);
+    color: var(--modus-wc-color-base-content-secondary);
     font-size: 0.75rem;
   }
 
   .info-value {
-    color: var(--modus-wc-color-success, #10b981);
+    color: var(--modus-wc-color-success);
     font-size: 0.75rem;
     font-weight: 600;
   }
@@ -1277,7 +1230,7 @@
   gap: 0.5rem;
   margin-top: 0.5rem;
   padding-top: 0.5rem;
-  border-top: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+  border-top: 1px solid var(--modus-wc-color-base-200);
 }
 
 .empty-state {
@@ -1288,22 +1241,16 @@
   padding: 4rem 2rem;
   text-align: center;
 
-  .modus-icons {
-    font-size: 4rem;
-    color: var(--modus-wc-color-base-content-secondary, #d1d5db);
-    margin-bottom: 1rem;
-  }
-
   h3 {
     margin: 0 0 0.5rem;
     font-size: 1.25rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #111827);
+    color: var(--modus-wc-color-base-content);
   }
 
   p {
     margin: 0 0 1.5rem;
-    color: var(--modus-wc-color-base-content-secondary, #6b7280);
+    color: var(--modus-wc-color-base-content-secondary);
     max-width: 400px;
   }
 }
@@ -1325,12 +1272,12 @@
         margin: 0 0 0.5rem;
         font-size: 1.5rem;
         font-weight: 600;
-        color: #111827;
+        color: var(--modus-wc-color-base-content);
       }
 
       .header-subtitle {
         margin: 0;
-        color: #6b7280;
+        color: var(--modus-wc-color-base-content-secondary);
         font-size: 0.875rem;
       }
     }
@@ -1364,15 +1311,15 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 8px;
   transition: all 0.2s;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--modus-wc-color-base-content); // Default text color
 
   &:hover {
     box-shadow: var(--fab-shadow-sm, 0 2px 4px rgba(0, 0, 0, 0.1));
-    border-color: var(--modus-wc-color-base-300, #d1d5db);
+    border-color: var(--modus-wc-color-base-300);
   }
 
   @media (max-width: 768px) {
@@ -1384,7 +1331,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--modus-wc-color-base-200, #eff6ff);
+  background: var(--modus-wc-color-primary-pale);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1392,7 +1339,7 @@
 
   i {
     font-size: 1.5rem;
-    color: var(--modus-wc-color-primary, #1e40af);
+    color: var(--modus-wc-color-primary);
   }
 }
 
@@ -1412,13 +1359,13 @@
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #111827);
+  color: var(--modus-wc-color-base-content);
 }
 
 .user-email {
   margin: 0 0 0.5rem;
   font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content-secondary, #6b7280);
+  color: var(--modus-wc-color-base-content-secondary);
 }
 
 .user-meta {
@@ -1432,11 +1379,11 @@
   align-items: center;
   gap: 0.375rem;
   font-size: 0.8125rem;
-  color: var(--modus-wc-color-base-content-secondary, #6b7280);
+  color: var(--modus-wc-color-base-content-secondary);
 
   .meta-icon {
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content-secondary, #6b7280);
+    color: var(--modus-wc-color-base-content-secondary);
   }
 }
 
@@ -1464,15 +1411,15 @@
 
 .role-card {
   padding: 1.5rem;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 8px;
   transition: all 0.2s;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--modus-wc-color-base-content); // Default text color
 
   &:hover {
     box-shadow: var(--fab-shadow-md, 0 4px 6px rgba(0, 0, 0, 0.1));
-    border-color: var(--modus-wc-color-base-300, #d1d5db);
+    border-color: var(--modus-wc-color-base-300);
   }
 }
 
@@ -1487,7 +1434,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--modus-wc-color-base-200, #f3e8ff);
+  background: var(--modus-wc-color-base-200);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1495,7 +1442,7 @@
 
   i {
     font-size: 1.25rem;
-    color: var(--modus-wc-color-primary, #7c3aed);
+    color: var(--modus-wc-color-primary);
   }
 }
 
@@ -1503,27 +1450,27 @@
   margin: 0;
   font-size: 1.125rem;
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #111827);
+  color: var(--modus-wc-color-base-content);
   flex: 1;
 }
 
 .role-description {
   margin: 0 0 1rem;
   font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content-secondary, #6b7280);
+  color: var(--modus-wc-color-base-content-secondary);
   line-height: 1.5;
 }
 
 .role-permissions {
   margin-bottom: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+  border-top: 1px solid var(--modus-wc-color-base-200);
 
   .permissions-label {
     margin: 0 0 0.75rem;
     font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #374151);
+    color: var(--modus-wc-color-base-content);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
@@ -1536,8 +1483,8 @@
 
   .permission-chip {
     padding: 0.25rem 0.75rem;
-    background: var(--modus-wc-color-base-200, #eff6ff);
-    color: var(--modus-wc-color-primary, #1e40af);
+    background: var(--modus-wc-color-primary-pale);
+    color: var(--modus-wc-color-primary);
     border-radius: 9999px;
     font-size: 0.75rem;
     font-weight: 500;
@@ -1549,7 +1496,7 @@
   justify-content: flex-end;
   gap: 0.5rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+  border-top: 1px solid var(--modus-wc-color-base-200);
 }
 
 // Permission Matrix
@@ -1564,18 +1511,18 @@
     margin: 0 0 1rem;
     font-size: 1.125rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #111827);
+    color: var(--modus-wc-color-base-content);
     padding-bottom: 0.75rem;
-    border-bottom: 2px solid var(--modus-wc-color-base-300, #e5e7eb);
+    border-bottom: 2px solid var(--modus-wc-color-base-300);
   }
 }
 
 .matrix-table {
   overflow-x: auto;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 8px;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--modus-wc-color-base-content); // Default text color
 
   table {
     width: 100%;
@@ -1583,17 +1530,17 @@
   }
 
   thead {
-    background: var(--modus-wc-color-base-page, #f9fafb);
+    background: var(--modus-wc-color-base-page);
 
     th {
       padding: 0.75rem 1rem;
       text-align: left;
       font-size: 0.8125rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #374151);
+      color: var(--modus-wc-color-base-content);
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      border-bottom: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+      border-bottom: 1px solid var(--modus-wc-color-base-300);
 
       &.permission-col {
         min-width: 250px;
@@ -1609,11 +1556,11 @@
   tbody {
     tr {
       &:hover {
-        background: var(--modus-wc-color-base-page, #f9fafb);
+        background: var(--modus-wc-color-base-page);
       }
 
       &:not(:last-child) td {
-        border-bottom: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+        border-bottom: 1px solid var(--modus-wc-color-base-200);
       }
     }
 
@@ -1629,12 +1576,12 @@
           .perm-name {
             font-size: 0.875rem;
             font-weight: 500;
-            color: var(--modus-wc-color-base-content, #111827);
+            color: var(--modus-wc-color-base-content);
           }
 
           .perm-desc {
             font-size: 0.75rem;
-            color: var(--modus-wc-color-base-content-secondary, #6b7280);
+            color: var(--modus-wc-color-base-content-secondary);
           }
         }
       }
@@ -1652,22 +1599,22 @@
 
           i {
             font-size: 1.5rem;
-            color: var(--modus-wc-color-base-content-secondary, #d1d5db);
+            color: var(--modus-wc-color-base-content-secondary);
           }
 
           &.active i {
-            color: var(--modus-wc-color-success, #10b981);
+            color: var(--modus-wc-color-success);
           }
 
           &:hover {
-            background: var(--modus-wc-color-base-200, #f3f4f6);
+            background: var(--modus-wc-color-base-200);
 
             i {
-              color: var(--modus-wc-color-base-content-secondary, #9ca3af);
+              color: var(--modus-wc-color-base-content-secondary);
             }
 
             &.active i {
-              color: var(--modus-wc-color-success, #059669);
+              color: var(--modus-wc-color-success);
             }
           }
         }
@@ -1689,15 +1636,15 @@
 
 .license-card {
   padding: 1.5rem;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 8px;
   transition: all 0.2s;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--modus-wc-color-base-content); // Default text color
 
   &:hover {
     box-shadow: var(--fab-shadow-md, 0 4px 6px rgba(0, 0, 0, 0.1));
-    border-color: var(--modus-wc-color-base-300, #d1d5db);
+    border-color: var(--modus-wc-color-base-300);
   }
 }
 
@@ -1711,7 +1658,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--modus-wc-color-base-200, #dbeafe);
+  background: var(--modus-wc-color-blue-pale);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1719,7 +1666,7 @@
 
   i {
     font-size: 1.5rem;
-    color: var(--modus-wc-color-primary, #2563eb);
+    color: var(--modus-wc-color-primary);
   }
 }
 
@@ -1730,13 +1677,13 @@
     margin: 0 0 0.25rem;
     font-size: 1.125rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #111827);
+    color: var(--modus-wc-color-base-content);
   }
 
   .license-description {
     margin: 0;
     font-size: 0.8125rem;
-    color: var(--modus-wc-color-base-content-secondary, #6b7280);
+    color: var(--modus-wc-color-base-content-secondary);
     line-height: 1.5;
   }
 }
@@ -1753,18 +1700,18 @@
     .usage-count {
       font-size: 1.25rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #111827);
+      color: var(--modus-wc-color-base-content);
     }
 
     .usage-label {
       font-size: 0.75rem;
-      color: var(--modus-wc-color-base-content-secondary, #6b7280);
+      color: var(--modus-wc-color-base-content-secondary);
     }
   }
 
   .usage-bar-container {
     height: 8px;
-    background: var(--modus-wc-color-base-200, #f3f4f6);
+    background: var(--modus-wc-color-base-200);
     border-radius: 9999px;
     overflow: hidden;
     margin-bottom: 0.5rem;
@@ -1779,7 +1726,7 @@
   .usage-percentage {
     display: block;
     font-size: 0.75rem;
-    color: var(--modus-wc-color-base-content-secondary, #6b7280);
+    color: var(--modus-wc-color-base-content-secondary);
     text-align: right;
   }
 }
@@ -1787,13 +1734,13 @@
 .license-features {
   margin-bottom: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+  border-top: 1px solid var(--modus-wc-color-base-200);
 
   .features-label {
     margin: 0 0 0.75rem;
     font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #374151);
+    color: var(--modus-wc-color-base-content);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
@@ -1810,11 +1757,11 @@
     gap: 0.5rem;
     padding: 0.375rem 0;
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content, #374151);
+    color: var(--modus-wc-color-base-content);
 
     .feature-icon {
       font-size: 1rem;
-      color: var(--modus-wc-color-success, #10b981);
+      color: var(--modus-wc-color-success);
       flex-shrink: 0;
     }
   }
@@ -1822,7 +1769,7 @@
 
 .license-actions {
   padding-top: 1rem;
-  border-top: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+  border-top: 1px solid var(--modus-wc-color-base-200);
 }
 
 // Tags & Templates Styles
@@ -1843,7 +1790,7 @@
       display: flex !important;
       align-items: center !important;
 
-      modus-wc-text-input {
+        modus-wc-text-input {
         width: 100% !important;
         max-width: none !important;
         height: 40px !important;
@@ -1852,8 +1799,8 @@
         display: flex !important;
         align-items: center !important;
         
+        /* TODO(modus-upstream): Need ::part(input-wrapper) or consistent input height CSS custom property */
         ::ng-deep {
-          // Target all wrapper elements
           label.modus-wc-text-input,
           label.modus-wc-input,
           label.modus-wc-input-bordered {
@@ -1902,13 +1849,13 @@
       gap: 0.75rem;
       margin-bottom: 1rem;
       padding-bottom: 0.75rem;
-      border-bottom: 2px solid var(--modus-wc-color-base-300, #e5e7eb);
+      border-bottom: 2px solid var(--modus-wc-color-base-300);
 
       h3 {
         margin: 0;
         font-size: 1.125rem;
         font-weight: 600;
-        color: var(--modus-wc-color-base-content, #111827);
+        color: var(--modus-wc-color-base-content);
       }
     }
   }
@@ -1927,12 +1874,12 @@
 
 .tag-card {
   padding: 0.625rem 0.75rem;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-left-width: 3px;
   border-radius: 6px;
   transition: all 0.2s;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--modus-wc-color-base-content); // Default text color
 
   &:hover {
     box-shadow: var(--fab-shadow-sm, 0 2px 4px rgba(0, 0, 0, 0.1));
@@ -1972,7 +1919,7 @@
       margin: 0;
       font-size: 0.8125rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #111827);
+      color: var(--modus-wc-color-base-content);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1997,7 +1944,7 @@
   .tag-description {
     margin: 0 0 0.5rem;
     font-size: 0.75rem;
-    color: var(--modus-wc-color-base-content-secondary, #6b7280);
+    color: var(--modus-wc-color-base-content-secondary);
     line-height: 1.4;
   }
   
@@ -2005,7 +1952,7 @@
   .tag-applicability {
     margin: 0.5rem 0;
     padding: 0.5rem;
-    background-color: var(--modus-wc-color-base-page, #f9fafb);
+    background-color: var(--modus-wc-color-base-page);
     border-radius: 4px;
     
     .applicability-label {
@@ -2014,13 +1961,13 @@
       gap: 0.25rem;
       font-size: 0.6875rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content-secondary, #6b7280);
+      color: var(--modus-wc-color-base-content-secondary);
       text-transform: uppercase;
       margin-bottom: 0.375rem;
       
       i {
         font-size: 0.75rem;
-        color: var(--modus-wc-color-base-content-secondary, #6b7280);
+        color: var(--modus-wc-color-base-content-secondary);
       }
     }
     
@@ -2035,9 +1982,9 @@
       padding: 0.125rem 0.5rem;
       font-size: 0.6875rem;
       font-weight: 500;
-      color: var(--modus-wc-color-base-content, #4b5563);
-      background-color: var(--modus-wc-color-base-100, #fff);
-      border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+      color: var(--modus-wc-color-base-content);
+      background-color: var(--modus-wc-color-base-100);
+      border: 1px solid var(--modus-wc-color-base-300);
       border-radius: 12px;
       white-space: nowrap;
     }
@@ -2050,18 +1997,18 @@
     gap: 1rem;
     margin: 0.5rem 0;
     padding-top: 0.5rem;
-    border-top: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+    border-top: 1px solid var(--modus-wc-color-base-200);
     
     .metadata-item {
       display: flex;
       align-items: center;
       gap: 0.25rem;
       font-size: 0.6875rem;
-      color: var(--modus-wc-color-base-content-secondary, #9ca3af);
+      color: var(--modus-wc-color-base-content-secondary);
       
       i {
         font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content-secondary, #9ca3af);
+        color: var(--modus-wc-color-base-content-secondary);
       }
     }
   }
@@ -2071,7 +2018,7 @@
     justify-content: flex-end;
     gap: 0.25rem;
     padding-top: 0.5rem;
-    border-top: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+    border-top: 1px solid var(--modus-wc-color-base-200);
 
     .icon-button {
       background: none;
@@ -2079,30 +2026,20 @@
       padding: 0.375rem;
       cursor: pointer;
       border-radius: 3px;
-      color: var(--modus-wc-color-base-content-secondary, #6b7280);
+      color: var(--modus-wc-color-base-content-secondary);
       transition: all 0.2s;
       display: flex;
       align-items: center;
       justify-content: center;
 
-      i.modus-icons {
-        font-size: 1.25rem; // 20px for better visibility
-        line-height: 1;
-        color: var(--modus-wc-color-base-content-secondary, #6b7280);
-      }
-
       &:hover {
-        background: var(--modus-wc-color-base-200, #f3f4f6);
-        color: var(--modus-wc-color-base-content, #111827);
+        background: var(--modus-wc-color-base-200);
+        color: var(--modus-wc-color-base-content);
       }
 
       &.delete:hover {
-        background: var(--modus-wc-color-base-200, #fee2e2);
-        color: var(--modus-wc-color-danger, #dc2626);
-        
-        i.modus-icons {
-          color: var(--modus-wc-color-danger, #dc2626);
-        }
+        background: var(--modus-wc-color-error-pale);
+        color: var(--modus-wc-color-error);
       }
     }
   }
@@ -2122,15 +2059,15 @@
 
 .template-card {
   padding: 1.5rem;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 8px;
   transition: all 0.2s;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--modus-wc-color-base-content); // Default text color
 
   &:hover {
     box-shadow: var(--fab-shadow-md, 0 4px 6px rgba(0, 0, 0, 0.1));
-    border-color: var(--modus-wc-color-base-300, #d1d5db);
+    border-color: var(--modus-wc-color-base-300);
   }
 
   .template-header {
@@ -2143,7 +2080,7 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: var(--modus-wc-color-base-200, #dbeafe);
+    background: var(--modus-wc-color-blue-pale);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2151,7 +2088,7 @@
 
     i {
       font-size: 1.5rem;
-      color: var(--modus-wc-color-primary, #2563eb);
+      color: var(--modus-wc-color-primary);
     }
   }
 
@@ -2163,7 +2100,7 @@
       margin: 0 0 0.375rem;
       font-size: 1.0625rem;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #111827);
+      color: var(--modus-wc-color-base-content);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -2173,7 +2110,7 @@
   .template-description {
     margin: 0 0 1rem;
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content-secondary, #6b7280);
+    color: var(--modus-wc-color-base-content-secondary);
     line-height: 1.6;
   }
 
@@ -2183,18 +2120,18 @@
     gap: 1rem;
     margin-bottom: 1rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid var(--modus-wc-color-base-300, #f3f4f6);
+    border-bottom: 1px solid var(--modus-wc-color-base-200);
 
     .meta-item {
       display: flex;
       align-items: center;
       gap: 0.375rem;
       font-size: 0.8125rem;
-      color: var(--modus-wc-color-base-content-secondary, #6b7280);
+      color: var(--modus-wc-color-base-content-secondary);
 
       i {
         font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content-secondary, #6b7280);
+        color: var(--modus-wc-color-base-content-secondary);
       }
     }
   }
@@ -2221,7 +2158,7 @@
 
   .field-helper-text {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--modus-wc-color-base-content-secondary);
     margin: 0.25rem 0 0.5rem 0;
   }
 
@@ -2235,17 +2172,17 @@
     width: 100%;
     padding: 0.625rem 0.75rem;
     font-size: 0.875rem;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--modus-wc-color-base-300);
     border-radius: 4px;
-    background-color: var(--modus-wc-color-base-100, #fff);
-    color: #111827;
+    background-color: var(--modus-wc-color-base-100);
+    color: var(--modus-wc-color-base-content);
     font-family: inherit;
     cursor: pointer;
     transition: border-color 0.2s;
 
     &:focus {
       outline: none;
-      border-color: #0e6fcc;
+      border-color: var(--modus-wc-color-primary);
       box-shadow: 0 0 0 3px rgba(14, 111, 204, 0.1);
     }
   }
@@ -2260,7 +2197,7 @@
   .color-picker {
     width: 60px;
     height: 40px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--modus-wc-color-base-300);
     border-radius: 4px;
     cursor: pointer;
     
@@ -2277,7 +2214,7 @@
   .color-value {
     font-size: 0.875rem;
     font-family: 'Courier New', monospace;
-    color: #6b7280;
+    color: var(--modus-wc-color-base-content-secondary);
   }
 
   // Scope Options
@@ -2292,14 +2229,14 @@
     align-items: flex-start;
     gap: 0.75rem;
     padding: 0.75rem;
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--modus-wc-color-base-200);
     border-radius: 6px;
     cursor: pointer;
     transition: all 0.2s;
 
     &:hover {
-      border-color: #d1d5db;
-      background-color: var(--modus-wc-color-base-page, #f9fafb);
+      border-color: var(--modus-wc-color-base-300);
+      background-color: var(--modus-wc-color-base-page);
     }
 
     input[type="radio"] {
@@ -2308,7 +2245,7 @@
     }
 
     input[type="radio"]:checked + .radio-label {
-      color: #0e6fcc;
+      color: var(--modus-wc-color-primary);
     }
 
     .radio-label {
@@ -2319,18 +2256,18 @@
 
       strong {
         font-size: 0.875rem;
-        color: #111827;
+        color: var(--modus-wc-color-base-content);
       }
 
       small {
         font-size: 0.75rem;
-        color: #6b7280;
+        color: var(--modus-wc-color-base-content-secondary);
       }
     }
 
     &:has(input:checked) {
-      border-color: #0e6fcc;
-      background-color: #eff6ff;
+      border-color: var(--modus-wc-color-primary);
+      background-color: var(--modus-wc-color-primary-pale);
     }
   }
 
@@ -2346,19 +2283,19 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--modus-wc-color-base-200);
     border-radius: 4px;
     cursor: pointer;
     transition: all 0.2s;
 
     &:hover {
-      border-color: #d1d5db;
-      background-color: var(--modus-wc-color-base-page, #f9fafb);
+      border-color: var(--modus-wc-color-base-300);
+      background-color: var(--modus-wc-color-base-page);
     }
 
     .checkbox-label {
       font-size: 0.8125rem;
-      color: #374151;
+      color: var(--modus-wc-color-base-content);
       user-select: none;
     }
   }
@@ -2383,13 +2320,13 @@
 }
 
 .stat-card-wrapper {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 0.5rem;
   box-shadow: var(--fab-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
   padding: 0.75rem;
   transition: box-shadow 0.2s ease;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--modus-wc-color-base-content); // Default text color
 
   &:hover {
     box-shadow: var(--fab-shadow-md, 0 2px 8px rgba(0, 0, 0, 0.1));
@@ -2408,8 +2345,8 @@
     flex: 1;
     min-width: 150px;
     max-width: 250px;
-    background: var(--modus-wc-color-base-100, #fff);
-    border: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+    background: var(--modus-wc-color-base-100);
+    border: 1px solid var(--modus-wc-color-base-300);
     border-radius: 0.5rem;
     padding: 0.75rem 1rem;
     box-shadow: var(--fab-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
@@ -2449,18 +2386,18 @@
   }
 
   &.total {
-    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-    color: var(--modus-wc-color-trimble-blue, #0063a3);
+    background-color: var(--modus-wc-color-blue-pale);
+    color: var(--modus-wc-color-primary);
   }
 
   &.global {
-    background-color: var(--modus-wc-color-green-pale, #e0eccf);
-    color: var(--modus-wc-color-success, #1e8a44);
+    background-color: var(--modus-wc-color-green-pale);
+    color: var(--modus-wc-color-success);
   }
 
   &.unused {
-    background-color: var(--modus-wc-color-yellow-pale, #fff5e4);
-    color: var(--modus-wc-color-yellow, #fbad26);
+    background-color: var(--modus-wc-color-yellow-pale);
+    color: var(--modus-wc-color-warning);
   }
 }
 
@@ -2474,7 +2411,7 @@
 .stat-value {
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--modus-wc-color-base-content, #0e416c);
+  color: var(--modus-wc-color-base-content);
   line-height: 1;
   margin: 0;
 }
@@ -2482,15 +2419,15 @@
 .stat-label {
   font-size: 0.6875rem;
   font-weight: 500;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary);
   line-height: 1;
   margin: 0;
 }
 
 // Tags Toolbar (replaces bulk-operations-bar and filters-row)
 .tags-toolbar {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 0.5rem;
   margin-bottom: 1rem;
   box-shadow: var(--fab-shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
@@ -2500,7 +2437,7 @@
   padding: 0.75rem 1rem;
   gap: 1rem;
   flex-wrap: wrap;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--modus-wc-color-base-content); // Default text color
 
   .toolbar-left {
     display: flex;
@@ -2529,67 +2466,11 @@
     min-height: 32px; // Match sm button height
   }
 
+  // Search uses modus-wc-text-input with include-search — no custom wrapper needed
   .search-box {
     flex: 1;
     min-width: 200px;
     max-width: 400px;
-    display: flex;
-    align-items: center; // Ensure proper vertical alignment
-    margin: 0; // Remove any margin
-    padding: 0; // Remove any padding
-  }
-
-  .search-input-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    height: 32px; // Match sm button height
-    margin: 0; // Remove any margin
-    padding: 0; // Remove any padding
-
-    .search-icon {
-      position: absolute;
-      left: 0.625rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-      font-size: 1rem; // Smaller icon for smaller input
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 32px; // Match sm button (32px)
-      padding: 0.375rem 0.625rem 0.375rem 2.25rem; // Smaller padding, less left padding for smaller icon
-      font-size: 0.875rem;
-      font-family: inherit;
-      color: var(--modus-wc-color-base-content, #252a2e);
-      background-color: var(--modus-wc-color-base-100, #fff);
-      border: 1px solid var(--modus-wc-color-base-300, #a3a6b1); // Match filter button border
-      border-radius: 0.375rem; // Match filter button radius (6px)
-      transition: all 0.2s ease;
-      box-sizing: border-box;
-
-      &::placeholder {
-        color: var(--modus-wc-color-base-content-secondary, #90939f);
-      }
-
-      &:hover {
-        border-color: var(--modus-wc-color-base-300, #cbcdd6);
-      }
-
-      &:focus {
-        outline: none;
-        border-color: var(--modus-wc-color-primary, #0063a3);
-        box-shadow: 0 0 0 1px var(--modus-wc-color-primary, #0063a3);
-      }
-
-      &:disabled {
-        background-color: var(--modus-wc-color-base-200, #f1f1f6);
-        color: var(--modus-wc-color-base-content-secondary, #90939f);
-        cursor: not-allowed;
-      }
-    }
   }
 
   .filter-dropdown-trigger {
@@ -2600,36 +2481,25 @@
     min-width: 11.25rem; // 180px
     height: 32px; // Match sm button (32px)
     padding: 0.375rem 0.625rem; // Smaller padding to match
-    border: 1px solid var(--modus-wc-color-base-300, #a3a6b1);
+    border: 1px solid var(--modus-wc-color-base-300);
     border-radius: 0.375rem;
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content, #353a40);
-    background: var(--modus-wc-color-base-100, #fff);
+    color: var(--modus-wc-color-base-content);
+    background: var(--modus-wc-color-base-100);
     cursor: pointer;
     transition: all 0.2s ease;
     font-weight: 500;
     text-align: left;
     outline: none;
 
-    i.modus-icons {
-      font-size: 1rem; // Smaller icon for smaller button
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-      flex-shrink: 0;
-
-      &:last-child {
-        margin-left: auto; // Push expand icon to the right
-        transition: transform 0.2s ease;
-      }
-    }
-
     &:hover {
-      border-color: var(--modus-wc-color-primary, #0063a3);
-      background-color: var(--modus-wc-color-base-page, #f9fafb);
+      border-color: var(--modus-wc-color-primary);
+      background-color: var(--modus-wc-color-base-page);
     }
 
     &:focus {
       outline: none;
-      border-color: var(--modus-wc-color-primary, #0063a3);
+      border-color: var(--modus-wc-color-primary);
       box-shadow: 0 0 0 2px rgba(0, 99, 163, 0.2);
     }
   }
@@ -2640,7 +2510,7 @@
   .analytics-section {
     margin-bottom: 1.5rem;
     padding-bottom: 1.5rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--modus-wc-color-base-200);
 
     &:last-child {
       margin-bottom: 0;
@@ -2670,7 +2540,7 @@
       margin: 0 0 0.5rem 0;
       font-size: 1.25rem;
       font-weight: 600;
-      color: #111827;
+      color: var(--modus-wc-color-base-content);
     }
 
     .tag-meta-badges {
@@ -2683,7 +2553,7 @@
   .tag-description-analytics {
     margin: 0;
     font-size: 0.875rem;
-    color: #6b7280;
+    color: var(--modus-wc-color-base-content-secondary);
     line-height: 1.5;
   }
 
@@ -2694,11 +2564,11 @@
     margin: 0 0 1rem 0;
     font-size: 0.9375rem;
     font-weight: 600;
-    color: #374151;
+    color: var(--modus-wc-color-base-content);
 
     i {
       font-size: 1.125rem;
-      color: #6b7280;
+      color: var(--modus-wc-color-base-content-secondary);
     }
   }
 
@@ -2710,21 +2580,21 @@
 
   .stat-card {
     padding: 1rem;
-    background: var(--modus-wc-color-base-page, #f9fafb);
-    border: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+    background: var(--modus-wc-color-base-page);
+    border: 1px solid var(--modus-wc-color-base-300);
     border-radius: 6px;
     text-align: center;
 
     .stat-value {
       font-size: 1.5rem;
       font-weight: 700;
-      color: var(--modus-wc-color-base-content, #111827);
+      color: var(--modus-wc-color-base-content);
       margin-bottom: 0.25rem;
     }
 
     .stat-label {
       font-size: 0.75rem;
-      color: var(--modus-wc-color-base-content-secondary, #6b7280);
+      color: var(--modus-wc-color-base-content-secondary);
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
@@ -2741,20 +2611,20 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    background: var(--modus-wc-color-base-page, #f9fafb);
+    background: var(--modus-wc-color-base-page);
     border-radius: 4px;
     font-size: 0.875rem;
-    color: #374151;
+    color: var(--modus-wc-color-base-content);
 
     i {
       font-size: 1rem;
-      color: #10b981;
+      color: var(--modus-wc-color-success);
     }
   }
 
   .hierarchy-info {
     padding: 0.75rem;
-    background: var(--modus-wc-color-base-page, #f9fafb);
+    background: var(--modus-wc-color-base-page);
     border-radius: 4px;
   }
 
@@ -2766,7 +2636,7 @@
     .hierarchy-label {
       font-size: 0.8125rem;
       font-weight: 600;
-      color: #6b7280;
+      color: var(--modus-wc-color-base-content-secondary);
     }
   }
 
@@ -2778,7 +2648,7 @@
     .tag-preview-chip {
       small {
         font-size: 0.6875rem;
-        color: #9ca3af;
+        color: var(--modus-wc-color-base-content-secondary);
         margin-left: 0.25rem;
       }
     }
@@ -2794,18 +2664,18 @@
     display: flex;
     align-items: center;
     padding: 0.5rem 0.75rem;
-    background: var(--modus-wc-color-base-page, #f9fafb);
+    background: var(--modus-wc-color-base-page);
     border-radius: 4px;
     font-size: 0.8125rem;
 
     .metadata-key {
       font-weight: 600;
-      color: #6b7280;
+      color: var(--modus-wc-color-base-content-secondary);
       min-width: 120px;
     }
 
     .metadata-value {
-      color: #374151;
+      color: var(--modus-wc-color-base-content);
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -2816,7 +2686,7 @@
       width: 20px;
       height: 20px;
       border-radius: 3px;
-      border: 1px solid #d1d5db;
+      border: 1px solid var(--modus-wc-color-base-300);
     }
   }
 }
@@ -2834,21 +2704,13 @@
   min-width: 0;
   box-sizing: border-box;
   
-  modus-wc-text-input,
-  modus-wc-select,
-  modus-wc-textarea,
-  modus-wc-number-input {
-    width: 100%;
-    display: block;
-    box-sizing: border-box;
-    margin: 0;
-  }
+  @include modal-form-alignment;
 
   .field-label {
     display: block;
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--modus-wc-color-base-content);
     margin-bottom: 0.5rem;
     line-height: 1.5;
   }
@@ -2857,7 +2719,7 @@
     display: block;
     font-size: 0.75rem;
     font-weight: 700;
-    color: #464b52;
+    color: var(--modus-wc-color-base-content);
     margin-bottom: 0.25rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -2883,23 +2745,23 @@
   width: 100%;
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
-  border: 1px solid #cbcdd6;
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 4px;
-  background: var(--modus-wc-color-base-100, #fff);
-  color: #252a2e;
+  background: var(--modus-wc-color-base-100);
+  color: var(--modus-wc-color-base-content);
   line-height: 1.5;
   height: 38px;
   
   &:focus {
-    outline: 2px solid #0063a3;
+    outline: 2px solid var(--modus-wc-color-primary);
     outline-offset: 2px;
   }
 
   &.error {
-    border-color: var(--modus-danger, #da212c);
+    border-color: var(--modus-wc-color-error);
     
     &:focus {
-      outline-color: var(--modus-danger, #da212c);
+      outline-color: var(--modus-wc-color-error);
     }
   }
 }
@@ -2908,7 +2770,7 @@
   display: block;
   margin-top: 0.25rem;
   font-size: 0.75rem;
-  color: var(--modus-danger, #da212c);
+  color: var(--modus-wc-color-error);
   font-weight: 500;
 }
 
@@ -2920,7 +2782,7 @@
   .color-picker {
     width: 60px;
     height: 38px;
-    border: 1px solid #cbcdd6;
+    border: 1px solid var(--modus-wc-color-base-300);
     border-radius: 4px;
     cursor: pointer;
     
@@ -2937,7 +2799,7 @@
   .color-value {
     font-size: 0.875rem;
     font-family: monospace;
-    color: #6a6e79;
+    color: var(--modus-wc-color-base-content-secondary);
   }
 }
 
@@ -2951,14 +2813,14 @@
     align-items: flex-start;
     gap: 0.75rem;
     padding: 0.75rem;
-    border: 1px solid #e0e1e9;
+    border: 1px solid var(--modus-wc-color-base-200);
     border-radius: 4px;
     cursor: pointer;
     transition: all 0.2s;
     
     &:hover {
-      border-color: #0063a3;
-      background: var(--modus-wc-color-base-page, #f9fafb);
+      border-color: var(--modus-wc-color-primary);
+      background: var(--modus-wc-color-base-page);
     }
     
     input[type="radio"] {
@@ -2972,14 +2834,14 @@
       strong {
         display: block;
         font-size: 0.875rem;
-        color: #252a2e;
+        color: var(--modus-wc-color-base-content);
         margin-bottom: 0.25rem;
       }
       
       small {
         display: block;
         font-size: 0.75rem;
-        color: #6a6e79;
+        color: var(--modus-wc-color-base-content-secondary);
         line-height: 1.4;
       }
     }
@@ -2998,14 +2860,14 @@
     
     .checkbox-label {
       font-size: 0.875rem;
-      color: #252a2e;
+      color: var(--modus-wc-color-base-content);
     }
   }
 }
 
 .field-helper-text {
   font-size: 0.75rem;
-  color: #6a6e79;
+  color: var(--modus-wc-color-base-content-secondary);
   margin-bottom: 0.75rem;
   line-height: 1.4;
 }
@@ -3060,10 +2922,6 @@
 
     .search-box {
       max-width: none;
-
-      .search-input {
-        font-size: 1rem; // Prevent zoom on iOS
-      }
     }
   }
 }
@@ -3079,26 +2937,26 @@
 }
 
 .storybook-intro {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-200);
   border-radius: 0.5rem;
   padding: 1.5rem;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--modus-wc-color-base-content); // Default text color
   
   p {
     margin: 0;
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content, #464b52);
+    color: var(--modus-wc-color-base-content);
     line-height: 1.6;
   }
 }
 
 .storybook-section {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-200);
   border-radius: 0.5rem;
   padding: 1.5rem;
-  color: var(--modus-wc-color-base-content, #252a2e); // Default text color
+  color: var(--modus-wc-color-base-content); // Default text color
 }
 
 .storybook-header {
@@ -3107,24 +2965,24 @@
   justify-content: space-between;
   margin-bottom: 0.75rem;
   padding-bottom: 0.75rem;
-  border-bottom: 2px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-bottom: 2px solid var(--modus-wc-color-base-200);
   
   h3 {
     font-size: 1.125rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--modus-wc-color-base-content);
     margin: 0;
   }
 }
 
 .storybook-description {
   font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--modus-wc-color-base-content-secondary);
   line-height: 1.6;
   margin-bottom: 1.5rem;
   
   strong {
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--modus-wc-color-base-content);
     font-weight: 600;
   }
 }
@@ -3139,7 +2997,7 @@
   h4 {
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #464b52);
+    color: var(--modus-wc-color-base-content);
     margin: 0 0 0.75rem 0;
     text-transform: uppercase;
     letter-spacing: 0.025em;
@@ -3165,27 +3023,27 @@
   
   &.modus {
     // Modus Primary Blue theme
-    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-    color: var(--modus-wc-color-trimble-blue, #0063a3);
-    border: 1px solid var(--modus-wc-color-trimble-blue, #0063a3);
+    background-color: var(--modus-wc-color-blue-pale);
+    color: var(--modus-wc-color-primary);
+    border: 1px solid var(--modus-wc-color-primary);
   }
   
   &.custom {
     // Modus Warning/Yellow theme
-    background-color: var(--modus-wc-color-yellow-pale, #fff5e4);
-    color: var(--modus-wc-color-yellow-dark, #e49325);
-    border: 1px solid var(--modus-wc-color-yellow-dark, #e49325);
+    background-color: var(--modus-wc-color-yellow-pale);
+    color: var(--modus-wc-color-warning);
+    border: 1px solid var(--modus-wc-color-warning);
   }
   
   &.hybrid {
     // Gradient combining both themes
     background: linear-gradient(90deg, 
-      var(--modus-wc-color-blue-pale, #dcedf9) 0%, 
-      var(--modus-wc-color-blue-pale, #dcedf9) 50%, 
-      var(--modus-wc-color-yellow-pale, #fff5e4) 50%, 
-      var(--modus-wc-color-yellow-pale, #fff5e4) 100%);
-    color: var(--modus-wc-color-gray-8, #464b52);
-    border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+      var(--modus-wc-color-blue-pale) 0%, 
+      var(--modus-wc-color-blue-pale) 50%, 
+      var(--modus-wc-color-yellow-pale) 50%, 
+      var(--modus-wc-color-yellow-pale) 100%);
+    color: var(--modus-wc-color-base-content);
+    border: 1px solid var(--modus-wc-color-base-300);
     font-weight: 700;
   }
 }
@@ -3196,8 +3054,8 @@
   gap: 0.5rem;
   align-items: center;
   padding: 1rem;
-  background: var(--modus-wc-color-base-page, #f9fafb);
-  border: 1px solid #e0e1e9;
+  background: var(--modus-wc-color-base-page);
+  border: 1px solid var(--modus-wc-color-base-200);
   border-radius: 0.375rem;
 }
 
@@ -3209,20 +3067,20 @@
   display: inline-flex;
   align-items: center;
   padding: 0.125rem 0.5rem; // Match Modus (2px 8px)
-  background-color: var(--modus-wc-color-gray-0, #e0e1e9); // Light gray
-  color: var(--modus-wc-color-gray-8, #464b52); // Dark gray text
+  background-color: var(--modus-wc-color-base-200); // Light gray
+  color: var(--modus-wc-color-base-content); // Dark gray text
   border-radius: 624.9375rem; // Extremely high value = true pill shape (fully rounded ends)
   font-size: 0.75rem; // 12px - matches Modus
   font-weight: 600; // 600 weight
   line-height: 1.33; // ~16px line height
   white-space: nowrap;
   transition: all 0.2s ease;
-  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border: 1px solid var(--modus-wc-color-base-300);
 
   &:hover {
-    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
-    color: var(--modus-wc-color-trimble-blue, #0063a3);
-    border-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    background-color: var(--modus-wc-color-blue-pale);
+    color: var(--modus-wc-color-primary);
+    border-color: var(--modus-wc-color-primary);
     cursor: pointer;
   }
 }
@@ -3245,66 +3103,66 @@
   
   // Project Status Colors
   &.active {
-    background-color: var(--modus-wc-color-trimble-blue, #0063a3); // Primary blue
+    background-color: var(--modus-wc-color-primary); // Primary blue
   }
   
   &.planning {
-    background-color: var(--modus-wc-color-gray-5, #90939f); // Tertiary gray
+    background-color: var(--modus-wc-color-gray-5); // Tertiary gray
   }
   
   // Work Package Status Colors
   &.not-started {
-    background-color: var(--modus-wc-color-tertiary, #6a6e79); // Gray
+    background-color: var(--modus-wc-color-tertiary); // Gray
   }
   
   &.in-progress {
-    background-color: var(--modus-wc-color-primary, #0063a3); // Blue
+    background-color: var(--modus-wc-color-primary); // Blue
   }
   
   &.in-review {
-    background-color: var(--modus-wc-color-secondary, #fbad26); // Orange/Yellow
+    background-color: var(--modus-wc-color-secondary); // Orange/Yellow
   }
   
   &.complete {
-    background-color: var(--modus-wc-color-success, #1e8a44); // Green
+    background-color: var(--modus-wc-color-success); // Green
   }
   
   &.on-hold {
-    background-color: var(--modus-wc-color-warning, #e87722); // Orange
+    background-color: var(--modus-wc-color-warning); // Orange
   }
   
   // Approval States
   &.pending-approval {
-    background-color: var(--modus-wc-color-secondary, #fbad26); // Orange/Yellow
+    background-color: var(--modus-wc-color-secondary); // Orange/Yellow
   }
   
   &.approved {
-    background-color: var(--modus-wc-color-success, #1e8a44); // Green
+    background-color: var(--modus-wc-color-success); // Green
   }
   
   &.rejected {
-    background-color: var(--modus-wc-color-danger, #da212c); // Red
+    background-color: var(--modus-wc-color-error); // Red
   }
   
   &.needs-revision {
-    background-color: var(--modus-wc-color-warning, #e87722); // Orange
+    background-color: var(--modus-wc-color-warning); // Orange
   }
   
   // Delivery Status
   &.on-track {
-    background-color: var(--modus-wc-color-success, #1e8a44); // Green
+    background-color: var(--modus-wc-color-success); // Green
   }
   
   &.at-risk {
-    background-color: var(--modus-wc-color-warning, #e87722); // Orange
+    background-color: var(--modus-wc-color-warning); // Orange
   }
   
   &.delayed {
-    background-color: var(--modus-wc-color-danger, #da212c); // Red
+    background-color: var(--modus-wc-color-error); // Red
   }
   
   &.delivered {
-    background-color: var(--modus-wc-color-success, #1e8a44); // Green
+    background-color: var(--modus-wc-color-success); // Green
   }
 }
 
@@ -3325,23 +3183,23 @@
   border: 1.5px solid;
   
   &.urgent {
-    color: var(--modus-wc-color-danger, #da212c);
-    border-color: var(--modus-wc-color-danger, #da212c);
+    color: var(--modus-wc-color-error);
+    border-color: var(--modus-wc-color-error);
   }
   
   &.high {
-    color: var(--modus-wc-color-warning, #e87722);
-    border-color: var(--modus-wc-color-warning, #e87722);
+    color: var(--modus-wc-color-warning);
+    border-color: var(--modus-wc-color-warning);
   }
   
   &.normal {
-    color: var(--modus-wc-color-primary, #0063a3);
-    border-color: var(--modus-wc-color-primary, #0063a3);
+    color: var(--modus-wc-color-primary);
+    border-color: var(--modus-wc-color-primary);
   }
   
   &.low {
-    color: var(--modus-wc-color-tertiary, #6a6e79);
-    border-color: var(--modus-wc-color-tertiary, #6a6e79);
+    color: var(--modus-wc-color-tertiary);
+    border-color: var(--modus-wc-color-tertiary);
   }
 }
 
@@ -3355,7 +3213,7 @@
   justify-content: center;
   padding: 0.25rem 0.625rem; // Rounded rectangle padding
   background-color: var(--modus-wc-color-gray-2, #e0e1e9);
-  color: var(--modus-wc-color-gray-8, #464b52);
+  color: var(--modus-wc-color-base-content);
   border-radius: 0.25rem; // Rounded rectangle (not pill)
   font-size: 0.75rem; // 12px - matches Modus
   font-weight: 600; // 600 for slightly less bold
@@ -3363,21 +3221,6 @@
   white-space: nowrap;
 }
 
-.notification-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding: 0.125rem 0.375rem; // Slightly adjusted
-  background-color: var(--modus-wc-color-danger, #da212c);
-  color: white;
-  border-radius: 0.625rem; // Rounded for notification style
-  font-size: 0.625rem; // 10px - smaller for notification counts
-  font-weight: 700;
-  line-height: 1.2; // Slightly taller for readability
-  white-space: nowrap;
-}
 
 // ============================================================
 // 5. CHIPS WITH ICONS
@@ -3389,9 +3232,9 @@
   align-items: center;
   gap: 0.375rem;
   padding: 0.375rem 0.75rem; // Chips have slightly more padding than badges
-  background-color: #e0e1e9;
-  color: #464b52;
-  border: 1px solid #b7b9c3;
+  background-color: var(--modus-wc-color-base-200);
+  color: var(--modus-wc-color-base-content);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 1rem;
   font-size: 0.875rem; // 14px - Modus chips use 14px (slightly larger than badges)
   font-weight: 500; // 500 for chips
@@ -3416,8 +3259,8 @@
   }
   
   &:hover {
-    background-color: #d1d5db;
-    border-color: #9ca3af;
+    background-color: var(--modus-wc-color-base-300);
+    border-color: var(--modus-wc-color-base-content-secondary);
   }
 }
 
@@ -3426,7 +3269,7 @@
   align-items: center;
   gap: 0.375rem;
   padding: 0.375rem 0.75rem;
-  background-color: #0063a3;
+  background-color: var(--modus-wc-color-primary);
   color: white;
   border: none;
   border-radius: 1rem;
@@ -3442,74 +3285,19 @@
   }
   
   &:hover {
-    background-color: #004c7d;
+    background-color: var(--modus-wc-color-primary);
+    opacity: 0.9;
   }
 }
 
-// Modus WC Chip custom classes for status chips
-::ng-deep {
-  .chip-complete {
-    --modus-chip-background-color: #e0eccf;
-    --modus-chip-text-color: #1e8a44;
-    --modus-chip-border-color: #1e8a44;
-  }
-  
-  .chip-in-progress {
-    --modus-chip-background-color: #dcedf9;
-    --modus-chip-text-color: #0063a3;
-    --modus-chip-border-color: #0063a3;
-  }
-  
-  .chip-in-review {
-    --modus-chip-background-color: #fff5e4;
-    --modus-chip-text-color: #fbad26;
-    --modus-chip-border-color: #fbad26;
-  }
-  
-  .chip-not-started {
-    --modus-chip-background-color: #e0e1e9;
-    --modus-chip-text-color: #6a6e79;
-    --modus-chip-border-color: #6a6e79;
-  }
-  
-  .chip-on-hold {
-    --modus-chip-background-color: #fff5e4;
-    --modus-chip-text-color: #fbad26;
-    --modus-chip-border-color: #fbad26;
-  }
-  
-  .chip-action {
-    --modus-chip-background-color: #0063a3;
-    --modus-chip-text-color: #ffffff;
-    --modus-chip-border-color: #0063a3;
-  }
-  
-  // Pill-shaped chips with light gray theme
-  .chip-pill {
-    --modus-chip-background-color: #e0e1e9 !important; // Light gray background
-    --modus-chip-text-color: #464b52 !important; // Dark gray text
-    --modus-chip-border-color: #b7b9c3 !important; // Medium gray border
-    
-    // Make fully rounded (pill shape) - target shadow DOM
-    &::part(chip) {
-      border-radius: 1rem !important;
-    }
-    
-    &:hover {
-      --modus-chip-background-color: #dcedf9 !important; // Blue pale on hover
-      --modus-chip-text-color: #0063a3 !important; // Trimble blue text
-      --modus-chip-border-color: #0063a3 !important; // Blue border
-    }
-  }
-  
-  // Additional override to force pill shape on chip container
-  modus-wc-chip.chip-pill {
-    ::ng-deep {
-      .modus-chip {
-        border-radius: 1rem !important;
-      }
-    }
-  }
+// Modus WC Chip — action chip colors
+// CSS custom properties set on the host element inherit through shadow DOM,
+// so we target the reflected custom-class attribute on the host instead of ::ng-deep.
+// NOTE: chip-pill was removed — unused dead CSS (class never applied in any template).
+modus-wc-chip[custom-class="chip-action"] {
+  --modus-chip-background-color: var(--modus-wc-color-primary);
+  --modus-chip-text-color: var(--modus-wc-color-white);
+  --modus-chip-border-color: var(--modus-wc-color-primary);
 }
 
 // ============================================================
@@ -3529,19 +3317,19 @@
   color: white;
   
   &.complete {
-    background-color: var(--modus-wc-color-success, #1e8a44);
+    background-color: var(--modus-wc-color-success);
   }
   
   &.in-progress {
-    background-color: var(--modus-wc-color-primary, #0063a3);
+    background-color: var(--modus-wc-color-primary);
   }
   
   &.in-review {
-    background-color: var(--modus-wc-color-secondary, #fbad26);
+    background-color: var(--modus-wc-color-secondary);
   }
   
   &.not-started {
-    background-color: var(--modus-wc-color-tertiary, #6a6e79);
+    background-color: var(--modus-wc-color-tertiary);
   }
 }
 
@@ -3591,27 +3379,27 @@
   
   // Modus semantic color variants
   &.user-tag-primary {
-    background-color: var(--modus-wc-color-primary, #0063a3);
+    background-color: var(--modus-wc-color-primary);
   }
   
   &.user-tag-success {
-    background-color: var(--modus-wc-color-success, #1e8a44);
+    background-color: var(--modus-wc-color-success);
   }
   
   &.user-tag-warning {
-    background-color: var(--modus-wc-color-warning, #e87722);
+    background-color: var(--modus-wc-color-warning);
   }
   
   &.user-tag-secondary {
-    background-color: var(--modus-wc-color-secondary, #fbad26);
+    background-color: var(--modus-wc-color-secondary);
   }
   
   &.user-tag-tertiary {
-    background-color: var(--modus-wc-color-tertiary, #6a6e79);
+    background-color: var(--modus-wc-color-tertiary);
   }
   
   &.user-tag-danger {
-    background-color: var(--modus-wc-color-danger, #da212c);
+    background-color: var(--modus-wc-color-error);
   }
   
   // Extended user avatar color palette (beyond Modus semantic colors)
@@ -3644,7 +3432,7 @@
   }
   
   &.user-tag-emerald {
-    background-color: #10b981; // Emerald
+    background-color: var(--modus-wc-color-success); // Emerald
   }
   
   &.user-tag-lime {
@@ -3685,7 +3473,7 @@
   .user-name {
     font-size: 0.875rem;
     font-weight: 500;
-    color: #252a2e;
+    color: var(--modus-wc-color-base-content);
   }
 }
 
@@ -3708,8 +3496,8 @@
   white-space: nowrap;
   
   &.meta-required {
-    color: var(--modus-wc-color-danger, #da212c);
-    border-color: var(--modus-wc-color-danger, #da212c);
+    color: var(--modus-wc-color-error);
+    border-color: var(--modus-wc-color-error);
   }
   
   &.meta-optional {
@@ -3723,8 +3511,8 @@
   }
   
   &.meta-new {
-    color: var(--modus-wc-color-success, #1e8a44);
-    border-color: var(--modus-wc-color-success, #1e8a44);
+    color: var(--modus-wc-color-success);
+    border-color: var(--modus-wc-color-success);
   }
 }
 
@@ -3745,11 +3533,11 @@
   color: white;
   
   &.global {
-    background-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    background-color: var(--modus-wc-color-primary);
   }
   
   &.workshop {
-    background-color: var(--modus-wc-color-gray-5, #90939f);
+    background-color: var(--modus-wc-color-gray-5);
   }
   
   &.project {
@@ -3761,7 +3549,7 @@
   }
   
   &.default {
-    background-color: var(--modus-wc-color-trimble-blue, #0063a3);
+    background-color: var(--modus-wc-color-primary);
   }
 }
 
@@ -3775,14 +3563,14 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid #e0e1e9;
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-200);
   border-radius: 0.375rem;
   
   .mock-title {
     font-size: 1rem;
     font-weight: 600;
-    color: #252a2e;
+    color: var(--modus-wc-color-base-content);
   }
   
   .badge-group {
@@ -3794,15 +3582,15 @@
 
 // Real-World Comprehensive Card
 .real-world-card {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid #e0e1e9;
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-200);
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   
   .card-header-section {
     padding: 1.5rem;
-    border-bottom: 1px solid #e0e1e9;
+    border-bottom: 1px solid var(--modus-wc-color-base-200);
     
     .card-title-row {
       display: flex;
@@ -3814,7 +3602,7 @@
       h5 {
         font-size: 1.125rem;
         font-weight: 600;
-        color: #252a2e;
+        color: var(--modus-wc-color-base-content);
         margin: 0;
         flex: 1;
       }
@@ -3828,14 +3616,14 @@
     
     .card-subtitle {
       font-size: 0.875rem;
-      color: #6a6e79;
+      color: var(--modus-wc-color-base-content-secondary);
       margin: 0;
     }
   }
   
   .card-tags-section {
     padding: 1rem 1.5rem;
-    border-bottom: 1px solid #e0e1e9;
+    border-bottom: 1px solid var(--modus-wc-color-base-200);
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -3848,7 +3636,7 @@
   
   .card-summary-section {
     padding: 1rem 1.5rem;
-    border-bottom: 1px solid #e0e1e9;
+    border-bottom: 1px solid var(--modus-wc-color-base-200);
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -3861,7 +3649,7 @@
   
   .card-filters-section {
     padding: 1rem 1.5rem;
-    border-bottom: 1px solid #e0e1e9;
+    border-bottom: 1px solid var(--modus-wc-color-base-200);
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -3878,7 +3666,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    background: var(--modus-wc-color-base-page, #f9fafb);
+    background: var(--modus-wc-color-base-page);
     
     .footer-left,
     .footer-right {
@@ -3892,8 +3680,8 @@
 
 .mock-tag-card {
   padding: 1rem;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid #e0e1e9;
+  background: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-200);
   border-radius: 0.375rem;
   border-left: 3px solid #0063a3;
   
@@ -3906,7 +3694,7 @@
     .mock-tag-name {
       font-size: 1rem;
       font-weight: 600;
-      color: #252a2e;
+      color: var(--modus-wc-color-base-content);
     }
     
     .badge-group {
@@ -3918,7 +3706,7 @@
   
   .mock-tag-description {
     font-size: 0.875rem;
-    color: #6a6e79;
+    color: var(--modus-wc-color-base-content-secondary);
     margin: 0;
   }
 }
@@ -3932,8 +3720,8 @@
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 1rem;
   padding: 1rem;
-  background: var(--modus-wc-color-base-page, #f9fafb);
-  border: 1px solid #e0e1e9;
+  background: var(--modus-wc-color-base-page);
+  border: 1px solid var(--modus-wc-color-base-200);
   border-radius: 0.375rem;
 }
 
@@ -3952,7 +3740,7 @@
   
   .swatch-label {
     font-size: 0.75rem;
-    color: #464b52;
+    color: var(--modus-wc-color-base-content);
     text-align: center;
     line-height: 1.3;
   }
@@ -4004,5 +3792,34 @@
       width: 100%;
       justify-content: flex-start;
     }
+  }
+}
+
+// Dark mode support for settings
+:host-context([data-theme='modus-modern-dark']) {
+  .settings-container,
+  .page-header {
+    background-color: var(--modus-wc-color-base-page);
+  }
+
+  .settings-section,
+  .team-member-card,
+  .user-card,
+  .role-card,
+  .license-card,
+  .tag-card,
+  .template-card,
+  .stat-card-wrapper,
+  .tags-toolbar,
+  .custom-dropdown .dropdown-menu {
+    background: var(--modus-wc-color-base-100);
+    border-color: var(--modus-wc-color-base-200);
+  }
+
+  .setting-row,
+  .info-row,
+  .notification-item,
+  .security-item {
+    border-color: var(--modus-wc-color-base-200);
   }
 }

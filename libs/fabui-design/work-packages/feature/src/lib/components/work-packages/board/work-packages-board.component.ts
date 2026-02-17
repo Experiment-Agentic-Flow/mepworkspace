@@ -21,6 +21,7 @@ import {
   WorkshopAssignment,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { WorkPackageCardComponent } from '../card/work-package-card.component';
 
 interface BoardColumn {
@@ -36,6 +37,8 @@ interface BoardColumn {
     CdkDropListGroup,
     CdkDropList,
     CdkDrag,
+    ModusWcButtonComponent,
+    ModusWcIconComponent,
     WorkPackageCardComponent,
   ],
   templateUrl: './work-packages-board.component.html',

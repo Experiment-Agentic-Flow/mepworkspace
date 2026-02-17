@@ -31,13 +31,9 @@ modus-wc-input-label {
   flex-direction: column;
   gap: 0.5rem;
   
-  modus-wc-checkbox {
-    ::ng-deep {
-      label {
-        font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content, #252a2e);
-      }
-    }
+  modus-wc-checkbox::part(label) {
+    font-size: 0.875rem;
+    color: var(--modus-wc-color-base-content, #252a2e);
   }
 }
 
@@ -59,12 +55,8 @@ modus-wc-input-label {
   }
   
   .filter-checkboxes {
-    modus-wc-checkbox {
-      ::ng-deep {
-        label {
-          color: var(--modus-wc-color-base-content, #e8eaed);
-        }
-      }
+    modus-wc-checkbox::part(label) {
+      color: var(--modus-wc-color-base-content, #e8eaed);
     }
   }
   

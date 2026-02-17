@@ -25,15 +25,14 @@
     margin-right: 0; // Ensure right alignment
   }
   
-  // Ensure all Modus Web Components are properly sized and aligned
+  // Modal-specific alignment for Modus form controls
+  // NOTE: width: 100% and display: block are set globally in styles.scss
   modus-wc-text-input,
   modus-wc-select,
   modus-wc-date,
   modus-wc-number-input,
   modus-wc-textarea {
-    width: 100%;
     max-width: 100%;
-    display: block;
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -53,20 +52,11 @@
     --modus-checkbox-label-font-size: 0.9375rem; // 15px
     --modus-radio-label-font-size: 0.9375rem; // 15px
     
-    // Use ::part to style the label (pierces Shadow DOM) - backup approach
+    // Use ::part to style the label (pierces Shadow DOM)
     &::part(label) {
       font-size: 0.9375rem !important; // 15px
       color: var(--modus-wc-color-gray-8, #464b52) !important;
       margin-left: 0.5rem !important; // Space between checkbox/radio and label
-    }
-    
-    // Additional Shadow DOM override for all text elements
-    ::ng-deep {
-      label,
-      .label-text,
-      span {
-        font-size: 0.9375rem !important; // 15px
-      }
     }
   }
 }
@@ -76,13 +66,12 @@
   // Ensure the grid itself doesn't add extra spacing
   align-items: start;
   
-  // Ensure all Modus components in grid rows are properly sized
+  // Grid-specific alignment for Modus form controls
+  // NOTE: width: 100% and display: block are set globally in styles.scss
   modus-wc-text-input,
   modus-wc-select,
   modus-wc-date,
   modus-wc-number-input {
-    width: 100%;
-    display: block;
     box-sizing: border-box;
     margin: 0;
   }

@@ -1,5 +1,10 @@
-import { Component, input, output, signal, computed, effect, CUSTOM_ELEMENTS_SCHEMA, ViewEncapsulation } from '@angular/core';
+import { Component, input, output, signal, computed, effect, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {
+  ModusWcMenuComponent,
+  ModusWcMenuItemComponent,
+  ModusWcIconComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 
 export interface NavItem {
   id: string;
@@ -11,8 +16,12 @@ export interface NavItem {
 @Component({
   selector: 'fabui-settings-layout',
   standalone: true,
-  imports: [CommonModule],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [
+    CommonModule,
+    ModusWcMenuComponent,
+    ModusWcMenuItemComponent,
+    ModusWcIconComponent,
+  ],
   templateUrl: './settings-layout.component.html',
   styleUrls: ['./settings-layout.component.scss'],
   encapsulation: ViewEncapsulation.None,

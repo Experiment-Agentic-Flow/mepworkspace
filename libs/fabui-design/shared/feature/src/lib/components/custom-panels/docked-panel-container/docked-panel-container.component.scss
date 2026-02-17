@@ -120,23 +120,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  
-  // Override floating-toolbar's absolute positioning so it participates in flex layout
-  ::ng-deep {
-    modus-wc-floating-toolbar,
-    .attached-toolbar {
-      position: relative !important;
-    }
-    
-    .floating-toolbar {
-      position: relative !important;
-      top: auto !important;
-      left: auto !important;
-      right: auto !important;
-      bottom: auto !important;
-      transform: none !important;
-    }
-  }
+  // NOTE: floating-toolbar positioning is handled by [docked]="true" input
+  // which sets position: relative and skips inline positioning styles.
 }
 
 // Toolbar sizing based on position
@@ -168,47 +153,36 @@
   width: 100%;
 }
 
-// Toolbar connection styling - remove border/radius on the side connecting to panel
-// These styles use ::ng-deep to reach into the floating-toolbar component
+// Toolbar connection styling — remove border/radius on the side connecting to panel.
+// Uses CSS custom properties on the host that floating-toolbar reads via var() fallbacks.
+// See floating-toolbar.component.scss docked mode for the consuming CSS vars.
 
-// Right position: toolbar connects to panel on its right side
-:host(.position-right) ::ng-deep {
-  .attached-toolbar .floating-toolbar,
-  .floating-toolbar {
-    border-top-right-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
-    border-right: none !important;
-  }
+// Right position: toolbar's RIGHT side connects to panel
+:host(.position-right) {
+  --toolbar-border-top-right-radius: 0;
+  --toolbar-border-bottom-right-radius: 0;
+  --toolbar-border-right: none;
 }
 
-// Left position: toolbar connects to panel on its left side
-:host(.position-left) ::ng-deep {
-  .attached-toolbar .floating-toolbar,
-  .floating-toolbar {
-    border-top-left-radius: 0 !important;
-    border-bottom-left-radius: 0 !important;
-    border-left: none !important;
-  }
+// Left position: toolbar's LEFT side connects to panel
+:host(.position-left) {
+  --toolbar-border-top-left-radius: 0;
+  --toolbar-border-bottom-left-radius: 0;
+  --toolbar-border-left: none;
 }
 
-// Top position: toolbar connects to panel on its top side
-:host(.position-top) ::ng-deep {
-  .attached-toolbar .floating-toolbar,
-  .floating-toolbar {
-    border-top-left-radius: 0 !important;
-    border-top-right-radius: 0 !important;
-    border-top: none !important;
-  }
+// Top position: toolbar's TOP side connects to panel
+:host(.position-top) {
+  --toolbar-border-top-left-radius: 0;
+  --toolbar-border-top-right-radius: 0;
+  --toolbar-border-top: none;
 }
 
-// Bottom position: toolbar connects to panel on its bottom side
-:host(.position-bottom) ::ng-deep {
-  .attached-toolbar .floating-toolbar,
-  .floating-toolbar {
-    border-bottom-left-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
-    border-bottom: none !important;
-  }
+// Bottom position: toolbar's BOTTOM side connects to panel
+:host(.position-bottom) {
+  --toolbar-border-bottom-left-radius: 0;
+  --toolbar-border-bottom-right-radius: 0;
+  --toolbar-border-bottom: none;
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -271,23 +245,8 @@
   align-items: stretch;
   justify-content: stretch;
 
-  // Remove absolute positioning from the static-toolbar inside
-  ::ng-deep {
-    modus-wc-static-toolbar,
-    modus-wc-floating-toolbar,
-    .attached-toolbar {
-      position: relative !important;
-    }
-
-    .floating-toolbar {
-      position: relative !important;
-      top: auto !important;
-      left: auto !important;
-      right: auto !important;
-      bottom: auto !important;
-      transform: none !important;
-    }
-  }
+  // NOTE: floating-toolbar positioning is handled by [docked]="true" input
+  // which sets position: relative and skips inline positioning styles.
 }
 
 .fixed-toolbar-mode.position-left .toolbar-area--fixed,

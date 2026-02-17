@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output, OnInit, inject, Dest
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent, ModusWcDateComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcTextareaComponent, ModusWcDateComponent, ModusWcInputLabelComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
 
 export interface BasicsFormData {
@@ -30,12 +30,14 @@ interface SavedContact {
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    ModusWcBadgeComponent,
     ModusWcTextInputComponent,
     ModusWcSelectComponent,
     ModusWcTextareaComponent,
     ModusWcDateComponent,
     ModusWcDateFormatPipe,
     ModusWcInputLabelComponent,
+    ModusWcIconComponent,
   ],
   templateUrl: './step2-basics.component.html',
   styleUrl: '../create-project-wizard.component.scss',

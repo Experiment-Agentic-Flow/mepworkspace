@@ -1,3 +1,8 @@
+/**
+ * Modus WC Stepper evaluation: modus-wc-stepper exists but is presentational only—it does not emit
+ * step-click events. The wizard requires clickable steps that call goToStep(n) for navigation.
+ * When modus-wc-stepper supports a stepClick/step-click event (or similar), this can be migrated.
+ */
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -10,7 +15,7 @@ import {
   ProjectPriority,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 import {
@@ -52,6 +57,7 @@ interface SavedContact {
     ModusWcSelectComponent,
     ModusWcCheckboxComponent,
     ModusWcTextareaComponent,
+    ModusWcIconComponent,
     ModusWcDateFormatPipe,
     ModalComponent,
     Step0SelectionComponent,
@@ -842,17 +848,8 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   }
 
   // Event handlers for form inputs
-  // Extract value from event - handles both Modusy wrapper and Modus 2.0 event structures
   private extractEventValue(event: any): string {
-    // Modusy wrapper: event.detail = { value, target: { value } }
-    // Modus 2.0: event.detail = value directly
-    // Native: event.target.value
     if (event?.detail !== undefined) {
-      // Check if detail is an object with value property (Modusy)
-      if (typeof event.detail === 'object' && event.detail !== null && 'value' in event.detail) {
-        return event.detail.value ?? '';
-      }
-      // Otherwise detail is the value directly (Modus 2.0)
       return String(event.detail ?? '');
     }
     return event?.target?.value ?? '';

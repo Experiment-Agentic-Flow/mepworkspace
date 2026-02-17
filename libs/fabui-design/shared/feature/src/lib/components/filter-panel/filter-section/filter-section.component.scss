@@ -8,12 +8,7 @@
   background-color: transparent;
 }
 
-// Style the collapse component host element (no ::ng-deep needed for host)
-modus-wc-collapse {
-  width: 100%;
-  display: block;
-  margin-bottom: 0 !important;
-}
+// NOTE: modus-wc-collapse base styling (width, display, margin) is set globally in styles.scss
 
 // Filter section header styling
 .filter-section-header {
@@ -51,11 +46,7 @@ modus-wc-collapse {
 
 .section-search {
   margin-bottom: 0.5rem;
-  
-  modus-wc-text-input {
-    width: 100%;
-    display: block;
-  }
+  // NOTE: modus-wc-text-input width/display are set globally in styles.scss
 }
 
 .select-controls {

@@ -43,14 +43,14 @@
         </div>
       </div>
 
-      <!-- Project Number (computed, disabled) -->
+      <!-- Project Number (computed, read-only) -->
       <div class="form-field">
         <modus-wc-text-input
           class="project-number-field"
           label="Project Number"
           placeholder="Auto-generated from prefix-sequence-suffix"
           [value]="projectNumber()"
-          [disabled]="true">
+          [readOnly]="true">
         </modus-wc-text-input>
       </div>
 
@@ -95,10 +95,11 @@
               class="color-swatch"
               [class.selected]="form.get('color')?.value === color"
               [style.background-color]="color"
+              [attr.aria-label]="'Select color ' + color"
               [title]="color"
               (click)="onColorSelect(color)">
               @if (form.get('color')?.value === color) {
-                <i class="modus-icons check-icon">check</i>
+                <modus-wc-icon name="check" decorative size="sm" class="check-icon"></modus-wc-icon>
               }
             </button>
           }
@@ -166,7 +167,7 @@
                   <div class="contact-info">
                     <span class="contact-name">{{ contact.name }}</span>
                     @if (contact.roles.includes('gc')) {
-                      <span class="contact-role-badge">Previously used as GC</span>
+                      <modus-wc-badge variant="text" color="secondary" size="sm">Previously used as GC</modus-wc-badge>
                     }
                   </div>
                 </div>

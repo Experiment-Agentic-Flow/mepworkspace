@@ -1,6 +1,6 @@
 import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui-design/shared/data-access';
 
 /**
@@ -13,7 +13,7 @@ import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui-de
 @Component({
   selector: 'fabui-tag-badge',
   standalone: true,
-  imports: [CommonModule, ModusWcBadgeComponent],
+  imports: [CommonModule, ModusWcBadgeComponent, ModusWcIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (tagType()) {
@@ -25,7 +25,7 @@ import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui-de
       }
       @case (TagType.Department) {
         <span class="department-tag" [style.--dept-color]="color()">
-          <i class="modus-icons" aria-hidden="true">map_marker</i>
+          <modus-wc-icon name="map_marker" decorative size="sm"></modus-wc-icon>
           {{ name() }}
         </span>
       }
@@ -59,14 +59,6 @@ import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui-de
       color: var(--dept-color, #6a6e79);
       border-radius: 9999px;
       border: 1px solid color-mix(in srgb, var(--dept-color, #6a6e79) 30%, transparent);
-      
-      .modus-icons {
-        font-family: 'modus-icons' !important;
-        font-size: 12px;
-        line-height: 1;
-        font-feature-settings: 'liga';
-        -webkit-font-smoothing: antialiased;
-      }
     }
     
     .scope-badge {

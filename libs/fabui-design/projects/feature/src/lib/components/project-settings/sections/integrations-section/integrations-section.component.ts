@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcRadioComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcRadioComponent, ModusWcInputLabelComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
 interface SelectOption {
   value: string;
@@ -30,6 +30,7 @@ interface IntegrationData {
     ModusWcSwitchComponent,
     ModusWcRadioComponent,
     ModusWcInputLabelComponent,
+    ModusWcIconComponent,
   ],
   templateUrl: './integrations-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet

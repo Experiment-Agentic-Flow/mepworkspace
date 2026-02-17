@@ -1,7 +1,8 @@
-import { Component, input, output, signal, computed, effect, WritableSignal, ElementRef, ViewChild, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, input, output, signal, computed, effect, WritableSignal, ElementRef, ViewChild, OnInit, OnDestroy, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SidePanelHeaderComponent, SidePanelHeaderAction } from '../../side-panel-header/side-panel-header.component';
 import { PanelMode, PanelPosition, PanelSize, PanelPositionCoords, MOBILE_BREAKPOINT } from '../component-interfaces';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 /**
  * Custom Modus Side Panel Component
@@ -109,6 +110,8 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
   private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
   
   private detachedWindow: Window | null = null;
+
+  private toastService = inject(MepToastService);
 
   // Resize state
   private isResizing = false;
@@ -778,7 +781,7 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
 
     if (!this.detachedWindow || this.detachedWindow.closed || typeof this.detachedWindow.closed === 'undefined') {
       console.error('Failed to open detached window (popup blocked?)');
-      alert('Failed to open detached window. Please allow popups for this site.');
+      this.toastService.error('Failed to open detached window. Please allow popups for this site.');
       return;
     }
 

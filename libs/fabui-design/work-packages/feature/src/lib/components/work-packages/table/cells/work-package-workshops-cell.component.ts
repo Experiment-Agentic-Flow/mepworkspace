@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import {
   WorkshopAssignment,
   Workshop,
@@ -8,14 +9,14 @@ import {
 @Component({
   selector: 'fabui-work-package-workshops-cell',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ModusWcIconComponent],
   template: `
     <div class="workshops-cell">
       @for (assignment of displayAssignments; track assignment.workshopSlug) {
         <span class="workshop-chip" [class.primary]="assignment.isPrimary">
           {{ getWorkshopName(assignment.workshopSlug) }}
           @if (assignment.isPrimary) {
-            <i class="modus-icons notranslate" aria-hidden="true" title="Primary">star</i>
+            <modus-wc-icon name="star" decorative size="sm" class="notranslate" title="Primary"></modus-wc-icon>
           }
         </span>
       }
@@ -53,7 +54,7 @@ import {
           color: var(--modus-wc-color-primary, #0063a3);
         }
 
-        i {
+        modus-wc-icon {
           font-size: 0.625rem;
         }
       }

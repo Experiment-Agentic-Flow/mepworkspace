@@ -40,13 +40,13 @@
     <div class="demo-group">
       <h3>Variants</h3>
       <div class="button-row">
-        <modus-wc-button color="primary" variant="fill" size="md" (buttonClick)="onButtonClick()">
+        <modus-wc-button color="primary" variant="fill" size="md" [full-width]="isMobileViewport()" (buttonClick)="onButtonClick()">
           Filled Primary
         </modus-wc-button>
-        <modus-wc-button color="primary" variant="outlined" size="md" (buttonClick)="onButtonClick()">
+        <modus-wc-button color="primary" variant="outlined" size="md" [full-width]="isMobileViewport()" (buttonClick)="onButtonClick()">
           Outlined Primary
         </modus-wc-button>
-        <modus-wc-button color="primary" variant="borderless" size="md" (buttonClick)="onButtonClick()">
+        <modus-wc-button color="primary" variant="borderless" size="md" [full-width]="isMobileViewport()" (buttonClick)="onButtonClick()">
           Borderless Primary
         </modus-wc-button>
       </div>
@@ -55,39 +55,39 @@
     <div class="demo-group">
       <h3>Colors</h3>
       <div class="button-row">
-        <modus-wc-button color="primary" variant="fill" size="md">Primary</modus-wc-button>
-        <modus-wc-button color="secondary" variant="fill" size="md">Secondary</modus-wc-button>
-        <modus-wc-button color="danger" variant="fill" size="md">Danger</modus-wc-button>
-        <modus-wc-button color="warning" variant="fill" size="md">Warning</modus-wc-button>
-        <modus-wc-button color="success" variant="fill" size="md">Success</modus-wc-button>
-        <modus-wc-button color="tertiary" variant="fill" size="md">Tertiary</modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="md" [full-width]="isMobileViewport()">Primary</modus-wc-button>
+        <modus-wc-button color="secondary" variant="fill" size="md" [full-width]="isMobileViewport()">Secondary</modus-wc-button>
+        <modus-wc-button color="danger" variant="fill" size="md" [full-width]="isMobileViewport()">Danger</modus-wc-button>
+        <modus-wc-button color="warning" variant="fill" size="md" [full-width]="isMobileViewport()">Warning</modus-wc-button>
+        <modus-wc-button color="success" variant="fill" size="md" [full-width]="isMobileViewport()">Success</modus-wc-button>
+        <modus-wc-button color="tertiary" variant="fill" size="md" [full-width]="isMobileViewport()">Tertiary</modus-wc-button>
       </div>
     </div>
 
     <div class="demo-group">
       <h3>Sizes</h3>
       <div class="button-row">
-        <modus-wc-button color="primary" variant="fill" size="xs">Extra Small</modus-wc-button>
-        <modus-wc-button color="primary" variant="fill" size="sm">Small</modus-wc-button>
-        <modus-wc-button color="primary" variant="fill" size="md">Medium</modus-wc-button>
-        <modus-wc-button color="primary" variant="fill" size="lg">Large</modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="xs" [full-width]="isMobileViewport()">Extra Small</modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="sm" [full-width]="isMobileViewport()">Small</modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="md" [full-width]="isMobileViewport()">Medium</modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="lg" [full-width]="isMobileViewport()">Large</modus-wc-button>
       </div>
     </div>
 
     <div class="demo-group">
       <h3>Shapes</h3>
       <div class="button-row">
-        <modus-wc-button color="primary" variant="fill" size="md" shape="rectangle">
+        <modus-wc-button color="primary" variant="fill" size="md" shape="rectangle" [full-width]="isMobileViewport()">
           Rectangle
         </modus-wc-button>
-        <modus-wc-button color="primary" variant="fill" size="md" shape="square" iconOnly="true" ariaLabel="Settings">
-          <i class="modus-icons">settings</i>
+        <modus-wc-button color="primary" variant="fill" size="md" shape="square" iconOnly="true" ariaLabel="Settings" [full-width]="isMobileViewport()">
+          <modus-wc-icon name="settings" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
-        <modus-wc-button color="primary" variant="fill" size="md" shape="circle" iconOnly="true" ariaLabel="Add">
-          <i class="modus-icons">add</i>
+        <modus-wc-button color="primary" variant="fill" size="md" shape="circle" iconOnly="true" ariaLabel="Add" [full-width]="isMobileViewport()">
+          <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
-        <modus-wc-button color="secondary" variant="outlined" size="md" shape="circle" iconOnly="true" ariaLabel="Edit">
-          <i class="modus-icons">edit</i>
+        <modus-wc-button color="secondary" variant="outlined" size="md" shape="circle" iconOnly="true" ariaLabel="Edit" [full-width]="isMobileViewport()">
+          <modus-wc-icon name="edit" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       </div>
     </div>
@@ -95,9 +95,9 @@
     <div class="demo-group">
       <h3>States</h3>
       <div class="button-row">
-        <modus-wc-button color="primary" variant="fill" size="md" [disabled]="true">Disabled</modus-wc-button>
-        <modus-wc-button color="primary" variant="fill" size="md" iconOnly="true" ariaLabel="Delete">
-          <i class="modus-icons">delete</i>
+        <modus-wc-button color="primary" variant="fill" size="md" [disabled]="true" [full-width]="isMobileViewport()">Disabled</modus-wc-button>
+        <modus-wc-button color="primary" variant="fill" size="md" iconOnly="true" ariaLabel="Delete" [full-width]="isMobileViewport()">
+          <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
       </div>
     </div>
@@ -106,15 +106,15 @@
       <h3>Indicator</h3>
       <p class="demo-description">Use the <code>indicator</code> property to show a green dot indicator (e.g., for active filters)</p>
       <div class="button-row">
-        <modus-wc-button color="primary" variant="outlined" size="md" [indicator]="true">
-          <i class="modus-icons">filter</i>
+        <modus-wc-button color="primary" variant="outlined" size="md" [indicator]="true" [full-width]="isMobileViewport()">
+          <modus-wc-icon name="filter" decorative size="sm"></modus-wc-icon>
           Filters Active
         </modus-wc-button>
-        <modus-wc-button color="tertiary" variant="outlined" size="md" [indicator]="true" iconOnly="true" ariaLabel="Filters">
-          <i class="modus-icons">filter</i>
+        <modus-wc-button color="tertiary" variant="outlined" size="md" [indicator]="true" iconOnly="true" ariaLabel="Filters" [full-width]="isMobileViewport()">
+          <modus-wc-icon name="filter" decorative size="sm"></modus-wc-icon>
         </modus-wc-button>
-        <modus-wc-button color="primary" variant="fill" size="md" [indicator]="true">
-          <i class="modus-icons">notifications</i>
+        <modus-wc-button color="primary" variant="fill" size="md" [indicator]="true" [full-width]="isMobileViewport()">
+          <modus-wc-icon name="notifications" decorative size="sm"></modus-wc-icon>
           Notifications
         </modus-wc-button>
       </div>
@@ -2240,10 +2240,10 @@
               </div>
 
               <div class="form-actions">
-                <modus-wc-button type="submit" color="primary" variant="fill" size="md">
+                <modus-wc-button type="submit" color="primary" variant="fill" size="md" [full-width]="isMobileViewport()">
                   Submit Form
                 </modus-wc-button>
-                <modus-wc-button type="button" color="secondary" variant="outlined" size="md" (buttonClick)="resetForm()">
+                <modus-wc-button type="button" color="secondary" variant="outlined" size="md" [full-width]="isMobileViewport()" (buttonClick)="resetForm()">
                   Reset
                 </modus-wc-button>
               </div>

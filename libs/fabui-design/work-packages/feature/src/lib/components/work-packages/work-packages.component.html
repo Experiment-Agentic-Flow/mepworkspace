@@ -51,7 +51,7 @@
       <!-- Empty State (only when not loading and no data) -->
       @if (!isLoading() && workPackages().length === 0) {
         <div class="empty-state">
-          <i class="modus-icons notranslate" aria-hidden="true">inbox</i>
+          <modus-wc-icon name="inbox" decorative size="md" class="notranslate"></modus-wc-icon>
           <h3>No work packages found</h3>
           <p>Try adjusting your filters or create a new work package.</p>
           @if (filter() | json) {

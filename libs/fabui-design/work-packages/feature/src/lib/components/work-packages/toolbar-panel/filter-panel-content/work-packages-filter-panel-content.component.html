@@ -102,30 +102,30 @@
           }
         </div>
         <div slot="content" class="radio-filter-section">
-          <label class="radio-option" [class.selected]="releasedToShopFilter() === undefined">
-            <input 
-              type="radio" 
-              name="releasedToShop" 
-              [checked]="releasedToShopFilter() === undefined"
-              (change)="onReleasedToShopChange('all')">
-            <span class="radio-label">All</span>
-          </label>
-          <label class="radio-option" [class.selected]="releasedToShopFilter() === 'yes'">
-            <input 
-              type="radio" 
-              name="releasedToShop" 
-              [checked]="releasedToShopFilter() === 'yes'"
-              (change)="onReleasedToShopChange('yes')">
-            <span class="radio-label">Released</span>
-          </label>
-          <label class="radio-option" [class.selected]="releasedToShopFilter() === 'no'">
-            <input 
-              type="radio" 
-              name="releasedToShop" 
-              [checked]="releasedToShopFilter() === 'no'"
-              (change)="onReleasedToShopChange('no')">
-            <span class="radio-label">Not Released</span>
-          </label>
+          <div class="radio-option" [class.selected]="releasedToShopFilter() === undefined">
+            <modus-wc-radio
+              name="releasedToShop"
+              label="All"
+              [value]="releasedToShopFilter() === undefined"
+              (radioClick)="onReleasedToShopChange('all')">
+            </modus-wc-radio>
+          </div>
+          <div class="radio-option" [class.selected]="releasedToShopFilter() === 'yes'">
+            <modus-wc-radio
+              name="releasedToShop"
+              label="Released"
+              [value]="releasedToShopFilter() === 'yes'"
+              (radioClick)="onReleasedToShopChange('yes')">
+            </modus-wc-radio>
+          </div>
+          <div class="radio-option" [class.selected]="releasedToShopFilter() === 'no'">
+            <modus-wc-radio
+              name="releasedToShop"
+              label="Not Released"
+              [value]="releasedToShopFilter() === 'no'"
+              (radioClick)="onReleasedToShopChange('no')">
+            </modus-wc-radio>
+          </div>
         </div>
       </modus-wc-collapse>
     }
@@ -142,30 +142,30 @@
           }
         </div>
         <div slot="content" class="radio-filter-section">
-          <label class="radio-option" [class.selected]="assignmentFilter() === undefined">
-            <input 
-              type="radio" 
-              name="assignment" 
-              [checked]="assignmentFilter() === undefined"
-              (change)="onAssignmentChange('all')">
-            <span class="radio-label">All</span>
-          </label>
-          <label class="radio-option" [class.selected]="assignmentFilter() === 'assigned'">
-            <input 
-              type="radio" 
-              name="assignment" 
-              [checked]="assignmentFilter() === 'assigned'"
-              (change)="onAssignmentChange('assigned')">
-            <span class="radio-label">Assigned</span>
-          </label>
-          <label class="radio-option" [class.selected]="assignmentFilter() === 'unassigned'">
-            <input 
-              type="radio" 
-              name="assignment" 
-              [checked]="assignmentFilter() === 'unassigned'"
-              (change)="onAssignmentChange('unassigned')">
-            <span class="radio-label">Unassigned</span>
-          </label>
+          <div class="radio-option" [class.selected]="assignmentFilter() === undefined">
+            <modus-wc-radio
+              name="assignment"
+              label="All"
+              [value]="assignmentFilter() === undefined"
+              (radioClick)="onAssignmentChange('all')">
+            </modus-wc-radio>
+          </div>
+          <div class="radio-option" [class.selected]="assignmentFilter() === 'assigned'">
+            <modus-wc-radio
+              name="assignment"
+              label="Assigned"
+              [value]="assignmentFilter() === 'assigned'"
+              (radioClick)="onAssignmentChange('assigned')">
+            </modus-wc-radio>
+          </div>
+          <div class="radio-option" [class.selected]="assignmentFilter() === 'unassigned'">
+            <modus-wc-radio
+              name="assignment"
+              label="Unassigned"
+              [value]="assignmentFilter() === 'unassigned'"
+              (radioClick)="onAssignmentChange('unassigned')">
+            </modus-wc-radio>
+          </div>
         </div>
       </modus-wc-collapse>
     }

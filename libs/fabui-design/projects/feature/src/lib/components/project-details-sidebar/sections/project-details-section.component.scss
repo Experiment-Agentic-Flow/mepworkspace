@@ -1,0 +1,21 @@
+// ============================================================
+// Project Details Section Component
+// Styles moved from parent ::ng-deep to component encapsulation
+// ============================================================
+
+@import 'sidebar-detail-item';
+
+.details-section {
+  margin-bottom: 1rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+@include sidebar-detail-item;
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  @include sidebar-detail-item-dark;
+}

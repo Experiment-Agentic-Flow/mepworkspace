@@ -1,66 +1,46 @@
-// Modus Modal Styles - Custom Implementation matching official Modus design
-// Modal appears over ENTIRE application (navbar, sidebar, everything)
+// fabui-modal: Wrapper around modus-wc-modal preserving declarative [visible]/(closed) API
+// Custom sizing via CSS variables (modus-wc-modal uses .modus-wc-modal-box for the dialog box)
 
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100vw;
-  height: 100vh;
-  background: var(--fab-shadow-overlay);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 99999; // Above everything (navbar is typically 1000-2000)
-  padding: 1.5rem; // 24px - Modus standard spacing
-  animation: fadeIn 0.2s ease-out;
-  
-  // Ensure it's on top of everything
-  isolation: isolate;
+.fabui-modal-wrapper {
+  /* TODO(modus-upstream): Need CSS custom properties for modal width/height (--modus-modal-width, --modus-modal-max-width, --modus-modal-max-height) */
+  ::ng-deep .modus-wc-modal-box {
+    width: var(--fabui-modal-width, 800px) !important;
+    max-width: var(--fabui-modal-max-width, 90vw) !important;
+    max-height: var(--fabui-modal-max-height, 90vh) !important;
+    min-height: 300px;
+  }
 }
 
-.modal-container {
-  background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 8px;
-  box-shadow: var(--fab-shadow-xl);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: slideUp 0.3s ease-out;
-  min-height: 300px; // Ensure minimum height for proper footer placement
-  max-height: 90vh; // Prevent modal from being too tall
-}
-
+// Header slot content (projected into modus-wc-modal)
 .modal-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 1.5rem 1.5rem 1rem 1.5rem; // 24px horizontal, 24px top, 16px bottom - Modus spec
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  padding: 1.5rem 1.5rem 1rem 1.5rem;
+  border-bottom: 1px solid var(--modus-wc-color-base-200);
   gap: 1rem;
-  background: var(--modus-wc-color-base-100, #fff);
+  background: var(--modus-wc-color-base-100);
   flex-shrink: 0;
+  width: 100%;
 }
 
 .modal-header-content {
   flex: 1;
-  min-width: 0; // Prevent text overflow
+  min-width: 0;
 }
 
 .modal-title {
-  font-size: 1.5rem; // 24px - Match page header
-  font-weight: 600; // Match page header (not 700)
-  color: var(--modus-wc-color-base-content, #252a2e);
-  margin: 0 0 0.25rem 0; // Match page header spacing
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content);
+  margin: 0 0 0.25rem 0;
   line-height: 1.33;
 }
 
 .modal-subtitle {
-  font-size: 0.875rem; // 14px - Match page header
+  font-size: 0.875rem;
   color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  margin: 0; // Match page header
+  margin: 0;
   line-height: 1.43;
 }
 
@@ -79,22 +59,22 @@
   cursor: pointer;
   flex-shrink: 0;
   transition: all 0.2s ease;
-  
+
   &:hover {
-    background: var(--modus-wc-color-base-200, #f1f3f5);
-    color: var(--modus-wc-color-base-content, #252933);
+    background: var(--modus-wc-color-base-200);
+    color: var(--modus-wc-color-base-content);
   }
-  
+
   &:active {
-    background: var(--modus-wc-color-base-300, #e0e1e9);
+    background: var(--modus-wc-color-base-300);
     transform: scale(0.95);
   }
-  
+
   &:focus-visible {
-    outline: 2px solid #0063a3; // Modus focus color
+    outline: 2px solid var(--modus-wc-color-primary);
     outline-offset: 2px;
   }
-  
+
   svg {
     width: 20px;
     height: 20px;
@@ -102,100 +82,52 @@
   }
 }
 
+// Body slot content
 .modal-body {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  // NO padding here - content inside handles its own padding (Modus pattern)
-  
-  // Custom scrollbar (Modus style)
+
   &::-webkit-scrollbar {
     width: 8px;
   }
 
   &::-webkit-scrollbar-track {
-    background: var(--modus-wc-color-base-200, #f1f3f5);
+    background: var(--modus-wc-color-base-200);
   }
 
   &::-webkit-scrollbar-thumb {
-    background: var(--modus-wc-color-base-300, #cbd5e0);
+    background: var(--modus-wc-color-base-300);
     border-radius: 4px;
 
     &:hover {
-      background: var(--modus-wc-color-base-400, #a3a6b1);
+      background: var(--modus-wc-color-base-300);
     }
   }
 }
 
+// Footer slot content
 .modal-footer {
-  padding: 1rem 1.5rem; // 16px vertical, 24px horizontal - Modus spec
+  padding: 1rem 1.5rem;
   border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
   display: flex;
   align-items: center;
-  justify-content: flex-end; // Align content to the right
-  gap: 0.25rem; // 4px gap between buttons at the footer level
+  justify-content: flex-end;
+  gap: 0.25rem;
   flex-shrink: 0;
-  background: var(--modus-wc-color-base-100, #fff);
+  background: var(--modus-wc-color-base-100);
 
-  // Hide if empty
   &:empty {
     display: none;
   }
 
-  // Make projected buttons display inline
-  ::ng-deep modus-wc-button {
-    display: inline-block;
-  }
+  // modus-wc-button defaults to inline-flex; no override needed
 }
 
-// Animations
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-// Responsive
+// Responsive (modus-wc-modal handles overlay; we adjust our slot styling)
 @media (max-width: 768px) {
-  .modal-overlay {
-    padding: 0;
-    align-items: flex-end;
-  }
-
-  .modal-container {
-    width: 100% !important;
-    max-width: 100% !important;
-    max-height: 95vh !important;
-    border-radius: 8px 8px 0 0;
-    animation: slideUpMobile 0.3s ease-out;
-  }
-
   .modal-header,
   .modal-footer {
     padding: 1rem;
   }
 }
-
-@keyframes slideUpMobile {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-

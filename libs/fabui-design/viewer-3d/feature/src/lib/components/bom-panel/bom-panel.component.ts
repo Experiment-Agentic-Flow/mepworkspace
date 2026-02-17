@@ -1,8 +1,9 @@
 import { Component, signal, computed, effect, inject, OnInit, OnDestroy, AfterViewInit, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcIconComponent, ModusWcTooltipComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ViewerIntegrationService, AssemblyFacade, BomStateService, BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
 import { BOMItem, WorkPackage, Spool, BOMAssembly } from './bom.models';
 import { getMockBOMData } from './bom-mock-database';
@@ -24,6 +25,7 @@ interface WindowMessage {
     ModusWcBadgeComponent,
     ModusWcProgressComponent,
     ModusWcIconComponent,
+    ModusWcTooltipComponent,
     BomGridComponent,
   ],
   templateUrl: './bom-panel.component.html',
@@ -33,6 +35,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerIntegration = inject(ViewerIntegrationService);
   private assemblyFacade = inject(AssemblyFacade);
   private bomStateService = inject(BomStateService);
+  private toastService = inject(MepToastService);
   
   // Inputs
   @Input() panelLayout: 'side' | 'bottom' = 'side';
@@ -405,13 +408,13 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   // Handle create assembly request
   onCreateAssemblyRequested(items: BOMItem[]): void {
     // TODO: Implement assembly creation dialog
-    alert(`Create assembly from ${items.length} selected items`);
+    this.toastService.info(`Create assembly from ${items.length} selected items - functionality coming soon!`);
   }
   
   // Handle create work package request
   onCreateWorkPackageRequested(items: BOMItem[]): void {
     // TODO: Implement work package creation dialog
-    alert(`Create work package from ${items.length} selected items`);
+    this.toastService.info(`Create work package from ${items.length} selected items - functionality coming soon!`);
   }
   
   // Highlight elements in the 3D viewer
@@ -532,7 +535,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     
     if (!this.detachedWindow || this.detachedWindow.closed || typeof this.detachedWindow.closed === 'undefined') {
       // Popup was blocked - show error
-      alert('Failed to open detached window. Please allow popups for this site.');
+      this.toastService.error('Failed to open detached window. Please allow popups for this site.');
       return;
     }
     

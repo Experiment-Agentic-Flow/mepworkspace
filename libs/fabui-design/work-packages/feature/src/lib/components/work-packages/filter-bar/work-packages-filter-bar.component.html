@@ -1,26 +1,26 @@
 <div class="filter-toolbar">
   <div class="filter-toolbar-main">
     <!-- View Toggle -->
-    <div class="view-toggle-group">
+    <modus-wc-button-group
+      class="view-toggle-group"
+      selection-type="single"
+      variant="outlined"
+      color="primary">
       <modus-wc-button
-        [variant]="viewMode === 'table' ? 'fill' : 'outlined'"
-        [color]="viewMode === 'table' ? 'primary' : 'tertiary'"
-        size="md"
+        [pressed]="viewMode === 'table'"
         ariaLabel="Table view"
         (buttonClick)="onViewModeClick('table')">
         <modus-wc-icon name="view_list" decorative></modus-wc-icon>
         Table
       </modus-wc-button>
       <modus-wc-button
-        [variant]="viewMode === 'board' ? 'fill' : 'outlined'"
-        [color]="viewMode === 'board' ? 'primary' : 'tertiary'"
-        size="md"
+        [pressed]="viewMode === 'board'"
         ariaLabel="Prioritize view"
         (buttonClick)="onViewModeClick('board')">
         <modus-wc-icon name="dashboard" decorative></modus-wc-icon>
         Prioritize
       </modus-wc-button>
-    </div>
+    </modus-wc-button-group>
 
     <!-- Quick Search Input -->
     <div class="search-input-wrapper">

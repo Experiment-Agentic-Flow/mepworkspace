@@ -161,6 +161,12 @@ export class ModusWcFloatingToolbarComponent implements OnInit, OnDestroy {
   toolbarStyles = computed(() => {
     const styles: { [key: string]: string } = {};
     
+    // When docked (embedded in parent layout), skip all inline positioning —
+    // let CSS handle it via position: relative and the parent's flex layout.
+    if (this.docked()) {
+      return styles;
+    }
+    
     // FAB mode positioning
     if (this.fabMode()) {
       const fabPos = this.fabPosition();

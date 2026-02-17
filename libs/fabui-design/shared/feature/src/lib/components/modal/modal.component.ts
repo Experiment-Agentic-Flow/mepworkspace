@@ -1,14 +1,26 @@
-import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, PLATFORM_ID, Inject, ViewChild, TemplateRef, ViewContainerRef, OnDestroy, ApplicationRef, Injector } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnChanges,
+  SimpleChanges,
+  PLATFORM_ID,
+  Inject,
+  OnDestroy,
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { DomPortalOutlet, TemplatePortal } from '@angular/cdk/portal';
-import { PortalModule } from '@angular/cdk/portal';
+import { ModusWcModalComponent, ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+
+/** Unique ID counter for modal instances (supports multiple modals on same page) */
+let modalIdCounter = 0;
 
 @Component({
   selector: 'fabui-modal',
   standalone: true,
-  imports: [CommonModule, PortalModule],
+  imports: [CommonModule, ModusWcModalComponent, ModusWcButtonComponent, ModusWcIconComponent],
   templateUrl: './modal.component.html',
-  styleUrls: ['./modal.component.scss']
+  styleUrls: ['./modal.component.scss'],
 })
 export class ModalComponent implements OnChanges, OnDestroy {
   @Input() visible = false;
@@ -21,93 +33,60 @@ export class ModalComponent implements OnChanges, OnDestroy {
 
   @Output() closed = new EventEmitter<void>();
 
-  @ViewChild('modalTemplate') modalTemplate!: TemplateRef<any>;
+  /** Unique modal ID for showModal/close (modal-id is applied to inner <dialog>) */
+  readonly modalId = `fabui-modal-${++modalIdCounter}`;
 
-  private portalOutlet?: DomPortalOutlet;
-  private templatePortal?: TemplatePortal;
-
-  constructor(
-    @Inject(PLATFORM_ID) private platformId: Object,
-    private viewContainerRef: ViewContainerRef,
-    private appRef: ApplicationRef,
-    private injector: Injector
-  ) {}
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['visible'] && isPlatformBrowser(this.platformId)) {
-      if (this.visible) {
-        this.attachModalToBody();
-        // Prevent body scroll when modal is open
-        document.body.style.overflow = 'hidden';
-      } else {
-        this.detachModalFromBody();
-        // Restore body scroll when modal closes
-        document.body.style.overflow = '';
-      }
+      this.syncVisibility();
     }
   }
 
   ngOnDestroy(): void {
-    this.detachModalFromBody();
-
-    // Clean up portal outlet and remove container from DOM
-    if (this.portalOutlet) {
-      this.portalOutlet.dispose();
-      const container = document.querySelector('.fabui-modal-container');
-      if (container) {
-        container.remove();
-      }
-    }
-
     if (isPlatformBrowser(this.platformId)) {
+      this.getDialogEl()?.close();
       document.body.style.overflow = '';
     }
   }
 
-  private attachModalToBody(): void {
-    if (!isPlatformBrowser(this.platformId) || !this.modalTemplate) {
+  private syncVisibility(): void {
+    if (!isPlatformBrowser(this.platformId)) {
       return;
     }
-
-    // Create portal outlet attached to document.body
-    if (!this.portalOutlet) {
-      const modalContainer = document.createElement('div');
-      modalContainer.classList.add('fabui-modal-container');
-      document.body.appendChild(modalContainer);
-      this.portalOutlet = new DomPortalOutlet(
-        modalContainer,
-        this.appRef,
-        this.injector
-      );
-    }
-
-    // Create template portal and attach it
-    if (!this.templatePortal) {
-      this.templatePortal = new TemplatePortal(
-        this.modalTemplate,
-        this.viewContainerRef
-      );
-    }
-
-    if (!this.portalOutlet.hasAttached()) {
-      this.portalOutlet.attach(this.templatePortal);
-    }
+    // Defer to next tick so modus-wc-modal has rendered its inner dialog
+    setTimeout(() => {
+      const dialog = this.getDialogEl();
+      if (!dialog) {
+        return;
+      }
+      if (this.visible) {
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+        document.body.style.overflow = 'hidden';
+      } else {
+        if (dialog.open) {
+          dialog.close();
+        }
+        document.body.style.overflow = '';
+      }
+    }, 0);
   }
 
-  private detachModalFromBody(): void {
-    if (this.portalOutlet && this.portalOutlet.hasAttached()) {
-      this.portalOutlet.detach();
-    }
+  private getDialogEl(): HTMLDialogElement | null {
+    return document.getElementById(this.modalId) as HTMLDialogElement | null;
   }
 
-  onBackdropClick(event: MouseEvent): void {
-    if (event.target === event.currentTarget && this.closeOnBackdropClick) {
-      this.close();
+  onModalClose(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.style.overflow = '';
     }
+    this.closed.emit();
   }
 
   close(): void {
     this.closed.emit();
   }
 }
-

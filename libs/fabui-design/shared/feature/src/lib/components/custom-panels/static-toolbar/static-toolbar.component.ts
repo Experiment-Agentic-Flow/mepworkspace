@@ -1,6 +1,6 @@
 import { Component, input, output, computed, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 import {
   FloatingToolbarItem,
   StaticToolbarDockPosition,
@@ -42,7 +42,7 @@ export {
 @Component({
   selector: 'modus-wc-static-toolbar',
   standalone: true,
-  imports: [CommonModule, ModusWcIcon],
+  imports: [CommonModule, ModusWcIcon, ModusWcTooltip],
   templateUrl: './static-toolbar.component.html',
   styleUrls: ['./static-toolbar.component.scss'],
 })
