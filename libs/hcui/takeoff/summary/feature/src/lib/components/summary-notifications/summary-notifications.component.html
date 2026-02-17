@@ -2,24 +2,32 @@
   <div class="notifications-heading">
     <h3>{{ 'newSummary.notifications.notificationsHeading' | transloco }}</h3>
   </div>
-  <div *ngFor="let notification of notifications$ | async">
-    <mep-notification-card
-      [width]="'100%'"
-      [height]="'100px'"
-      [heading]="notification.heading"
-      [message]="notification.message"
-      [cardType]="notification.type"
-    >
-      <ng-template #notificationActions>
-        <ng-container [ngSwitch]="notification.key">
-          <ng-container *ngSwitchCase="'pricingUpdate'" [ngTemplateOutlet]="pricingUpdateActions"></ng-container>
-          <ng-container *ngSwitchCase="'missingPrice'" [ngTemplateOutlet]="missingPriceActions"></ng-container>
-          <ng-container *ngSwitchCase="'missingLabor'" [ngTemplateOutlet]="missingLaborActions"></ng-container>
-        </ng-container>
-      </ng-template>
-    </mep-notification-card>
-    <div class="notifications-divider"></div>
-  </div>
+  @for (notification of notifications$ | async; track notification) {
+    <div>
+      <mep-notification-card
+        [width]="'100%'"
+        [height]="'100px'"
+        [heading]="notification.heading"
+        [message]="notification.message"
+        [cardType]="notification.type"
+      >
+        <ng-template #notificationActions>
+          @switch (notification.key) {
+            @case ('pricingUpdate') {
+              <ng-container [ngTemplateOutlet]="pricingUpdateActions"></ng-container>
+            }
+            @case ('missingPrice') {
+              <ng-container [ngTemplateOutlet]="missingPriceActions"></ng-container>
+            }
+            @case ('missingLabor') {
+              <ng-container [ngTemplateOutlet]="missingLaborActions"></ng-container>
+            }
+          }
+        </ng-template>
+      </mep-notification-card>
+      <div class="notifications-divider"></div>
+    </div>
+  }
 </div>
 
 <ng-template #pricingUpdateActions>
@@ -47,11 +55,13 @@
     >
       <dxo-position my="top left" at="left bottom" of="#pricingUpdateViewBtn"></dxo-position>
       <div *dxTemplate="let data of 'content'">
-        <div class="view-menu" *ngFor="let menuItem of pricingUpdateViewMenuItems; let i = index">
-          <a id="viewMenuItem-{{ i }}" (click)="onPricingUpdateViewMenuItemClick(i)">
-            <img src="{{ menuItem.iconPath }}" style="min-width: 28px" />{{ menuItem.text }}
-          </a>
-        </div>
+        @for (menuItem of pricingUpdateViewMenuItems; track menuItem; let i = $index) {
+          <div class="view-menu">
+            <a id="viewMenuItem-{{ i }}" (click)="onPricingUpdateViewMenuItemClick(i)">
+              <img src="{{ menuItem.iconPath }}" style="min-width: 28px" />{{ menuItem.text }}
+            </a>
+          </div>
+        }
       </div>
     </dx-popup>
 
@@ -86,11 +96,13 @@
     >
       <dxo-position my="top left" at="left bottom" of="#missingPriceViewBtn"></dxo-position>
       <div *dxTemplate="let data of 'content'">
-        <div class="view-menu" *ngFor="let menuItem of missingPriceViewMenuItems; let i = index">
-          <a id="viewMenuItem-{{ i }}" (click)="onMissingPriceViewMenuItemClick(i)">
-            <img src="{{ menuItem.iconPath }}" style="min-width: 28px" />{{ menuItem.text }}
-          </a>
-        </div>
+        @for (menuItem of missingPriceViewMenuItems; track menuItem; let i = $index) {
+          <div class="view-menu">
+            <a id="viewMenuItem-{{ i }}" (click)="onMissingPriceViewMenuItemClick(i)">
+              <img src="{{ menuItem.iconPath }}" style="min-width: 28px" />{{ menuItem.text }}
+            </a>
+          </div>
+        }
       </div>
     </dx-popup>
   </div>
@@ -121,11 +133,13 @@
     >
       <dxo-position my="top left" at="left bottom" of="#missingLaborViewBtn"></dxo-position>
       <div *dxTemplate="let data of 'content'">
-        <div class="view-menu" *ngFor="let menuItem of missingLaborViewMenuItems; let i = index">
-          <a id="viewMenuItem-{{ i }}" (click)="onMissingLaborViewMenuItemClick(i)">
-            <img src="{{ menuItem.iconPath }}" style="min-width: 28px" />{{ menuItem.text }}
-          </a>
-        </div>
+        @for (menuItem of missingLaborViewMenuItems; track menuItem; let i = $index) {
+          <div class="view-menu">
+            <a id="viewMenuItem-{{ i }}" (click)="onMissingLaborViewMenuItemClick(i)">
+              <img src="{{ menuItem.iconPath }}" style="min-width: 28px" />{{ menuItem.text }}
+            </a>
+          </div>
+        }
       </div>
     </dx-popup>
   </div>

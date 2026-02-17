@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { MatSelectModule } from '@angular/material/select';
@@ -9,32 +8,32 @@ import { loader } from '../transloco.scope';
 defineCustomElements();
 
 @Component({
-    selector: 'mep-electricaldomain-selector-filter',
-    imports: [CommonModule, MatListModule, MatSelectModule, TranslocoDirective],
-    templateUrl: './selector-filter.component.html',
-    styleUrls: ['./selector-filter.component.scss'],
-    providers: [
-        provideTranslocoScope({
-            scope: 'common',
-            loader: loader,
-        }),
-    ],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'mep-electricaldomain-selector-filter',
+  imports: [MatListModule, MatSelectModule, TranslocoDirective],
+  templateUrl: './selector-filter.component.html',
+  styleUrls: ['./selector-filter.component.scss'],
+  providers: [
+    provideTranslocoScope({
+      scope: 'common',
+      loader: loader,
+    }),
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SelectorFilterComponent<T> {
-  @Input({ required: true }) header: string = "<SPECIFYHEADER>";
+  @Input({ required: true }) header: string = '<SPECIFYHEADER>';
   @Input({ required: true }) filterId!: string;
   @Input({ required: true }) filterOptions!: FilterOptions<T>;
   @Input() isInputEnabledValue: boolean | undefined;
 
   //Approach to emit the whole FilterOptions list taken to make the implementation simple at this stage.
-  //This can be made more efficient by only emitting the updated filter option rather than the whole list. 
+  //This can be made more efficient by only emitting the updated filter option rather than the whole list.
   @Output() filterUpdated: EventEmitter<FilterOptions<T>> = new EventEmitter<FilterOptions<T>>();
-  constructor(private translocoService: TranslocoService) {};
+  constructor(private translocoService: TranslocoService) {}
 
   clearFilter(): void {
-    if (this.filterOptions.options.find(option => option.isSelected) !== undefined) {
-      this.filterOptions.options.forEach(option => {
+    if (this.filterOptions.options.find((option) => option.isSelected) !== undefined) {
+      this.filterOptions.options.forEach((option) => {
         option.isSelected = false;
       });
       this.filterUpdated.emit(this.filterOptions);
@@ -42,10 +41,17 @@ export class SelectorFilterComponent<T> {
   }
 
   headerText(): string {
-    let selectedOptions = this.filterOptions.options.filter(opt => opt.isSelected);
+    let selectedOptions = this.filterOptions.options.filter((opt) => opt.isSelected);
     let selectedOptionsCount = selectedOptions ? selectedOptions.length : 0;
     if (selectedOptions !== undefined && selectedOptionsCount > 0) {
-      return this.header + ' (' + selectedOptionsCount + ' ' + this.translocoService.translate("common.filter.selected") + ')';
+      return (
+        this.header +
+        ' (' +
+        selectedOptionsCount +
+        ' ' +
+        this.translocoService.translate('common.filter.selected') +
+        ')'
+      );
     } else {
       return this.header;
     }
@@ -57,13 +63,13 @@ export class SelectorFilterComponent<T> {
 
   useEnforceSelection: boolean = false;
   onUpdateFilterOption(opt: FilterOption<T>, isSelected: boolean) {
-    let upd = this.filterOptions.options.find(x => x.value == opt.value);
+    let upd = this.filterOptions.options.find((x) => x.value == opt.value);
     if (upd !== null && upd !== undefined) {
       upd.isSelected = isSelected;
       if (this.useEnforceSelection && !isSelected) {
-        let stillSelected = this.filterOptions.options.filter(x => x.isSelected);
-        if (stillSelected.filter(p => p.count > 0).length === 0) {
-          stillSelected.forEach(p => p.isSelected = false);
+        let stillSelected = this.filterOptions.options.filter((x) => x.isSelected);
+        if (stillSelected.filter((p) => p.count > 0).length === 0) {
+          stillSelected.forEach((p) => (p.isSelected = false));
         }
       }
       this.filterUpdated.emit(this.filterOptions);
@@ -71,7 +77,7 @@ export class SelectorFilterComponent<T> {
   }
 
   onAccordionOpened(event: Event) {
-    // This is the modus-accordion-item 
+    // This is the modus-accordion-item
     const accordionItem = event.target as HTMLElement;
     // This is the shadow element of the modus-accordion.
     // Located in the #shadow-root of the modus-accordion-item.

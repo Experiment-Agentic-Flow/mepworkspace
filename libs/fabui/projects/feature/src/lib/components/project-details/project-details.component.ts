@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -12,7 +11,7 @@ import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/proje
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ProjectDetailsSidebarComponent, TranslocoModule],
+  imports: [ProjectDetailsSidebarComponent, TranslocoModule],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -54,7 +53,9 @@ export class ProjectDetailsComponent implements OnInit {
   teamMembers = computed(() => this.project()?.teamSize || 0);
 
   // Project metadata
-  projectManager = computed(() => this.project()?.projectManager || this.translocoService.translate('projects.common.unassigned'));
+  projectManager = computed(
+    () => this.project()?.projectManager || this.translocoService.translate('projects.common.unassigned')
+  );
   foreman = computed(() => this.project()?.foreman || this.translocoService.translate('projects.common.unassigned'));
   priority = computed(() => this.project()?.priority || 'medium');
 

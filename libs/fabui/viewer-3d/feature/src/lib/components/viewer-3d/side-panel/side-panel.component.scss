@@ -39,7 +39,8 @@
     z-index: 1001;
     transition: background-color 0.2s;
 
-    &:hover, &.active {
+    &:hover,
+    &.active {
       background: $col_blue_pale;
       color: $col_blue_light;
     }
@@ -130,6 +131,10 @@
         height: 100%;
         gap: 16px;
 
+        modus-wc-progress {
+          width: 200px;
+        }
+
         p {
           color: $col_neutral_gray_10;
           font-size: 14px;
@@ -152,7 +157,7 @@
         }
 
         p {
-          color: $col_neutral_gray_10 ;
+          color: $col_neutral_gray_10;
           font-size: 14px;
           text-align: center;
         }

@@ -10,18 +10,19 @@
         (realignDrawingsClicked)="onRealignDrawingsClicked()"
       ></mep-saved-overlays>
 
-      <mep-overlay-settings
-        *ngIf="currentOverlay"
-        #overlaySettings
-        [activeDrawingName]="activeDrawingName"
-        [overlayDrawingName]="overlayDrawingName"
-        [activeDrawingColor]="activeDrawingColor"
-        [overlayDrawingColor]="overlayDrawingColor"
-        [activeDrawingTransparency]="activeDrawingTransparency"
-        [overlayDrawingTransparency]="overlayDrawingTransparency"
-        (changedOverlaySettings)="onChangedOverlaySettings($event)"
-      >
-      </mep-overlay-settings>
+      @if (currentOverlay) {
+        <mep-overlay-settings
+          #overlaySettings
+          [activeDrawingName]="activeDrawingName"
+          [overlayDrawingName]="overlayDrawingName"
+          [activeDrawingColor]="activeDrawingColor"
+          [overlayDrawingColor]="overlayDrawingColor"
+          [activeDrawingTransparency]="activeDrawingTransparency"
+          [overlayDrawingTransparency]="overlayDrawingTransparency"
+          (changedOverlaySettings)="onChangedOverlaySettings($event)"
+        >
+        </mep-overlay-settings>
+      }
     </div>
 
     <footer>

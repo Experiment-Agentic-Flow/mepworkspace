@@ -1,20 +1,20 @@
-<div class="row-scope" [ngClass]= "{'drag-handle': rowVm.selected && allSystemsSelected  && !isSearching}">
-  <div *ngIf="rowVm.selected" class="selected-item-border"></div>
+<div class="row-scope" [ngClass]="{ 'drag-handle': rowVm.selected && allSystemsSelected && !isSearching }">
+  @if (rowVm.selected) {
+    <div class="selected-item-border"></div>
+  }
   <div class="column-1">
     <span class="column-1-t">{{ rowVm.order }}</span>
-    <img
-      *ngIf="isDragEnabled()"
-      src="assets/img/move_icon.png"
-      class="drag-icon"
-      alt="logo"
-    />
-    <modus-checkbox
-      *ngIf="exportClicked"
-      [checked]="isChecked"
-      (checkboxClick)="onCheckedChange($event)"
-      class="export-checkbox"
-      checked
-    ></modus-checkbox>
+    @if (isDragEnabled()) {
+      <img src="assets/img/move_icon.png" class="drag-icon" alt="logo" />
+    }
+    @if (exportClicked) {
+      <modus-checkbox
+        [checked]="isChecked"
+        (checkboxClick)="onCheckedChange($event)"
+        class="export-checkbox"
+        checked
+      ></modus-checkbox>
+    }
   </div>
   <modus-switch
     (click)="onSwitchChange()"

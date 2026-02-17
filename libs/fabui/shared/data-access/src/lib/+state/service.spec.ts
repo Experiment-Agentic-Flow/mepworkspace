@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { API_SERVICE_BASE_URI } from '../../tokens';
+import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
 import { DataAccessFacade } from './facade';
 import { DataAccessService } from './service';
 
