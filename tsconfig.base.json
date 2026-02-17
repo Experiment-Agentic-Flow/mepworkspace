@@ -16,6 +16,15 @@
     "module": "esnext",
     "paths": {
       "@hcworkspace/analytics-portal/data-sharing": ["libs/analytics-portal/data-sharing/src/index.ts"],
+      "@hcworkspace/building-materials/file-processing/data-access": [
+        "libs/building-materials/file-processing/data-access/src/index.ts"
+      ],
+      "@hcworkspace/building-materials/file-processing/feature": [
+        "libs/building-materials/file-processing/feature/src/index.ts"
+      ],
+      "@hcworkspace/building-materials/file-processing/model": [
+        "libs/building-materials/file-processing/model/src/index.ts"
+      ],
       "@hcworkspace/construction-content-portal/content-enhancement-request/feature": [
         "libs/construction-content-portal/content-enhancement-request/feature/src/index.ts"
       ],
@@ -181,7 +190,7 @@
       "@hcworkspace/hcui/closeout/api": ["libs/hcui/closeout/api/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
-      "@hcworkspace/hcui/closeout/tokens": ["libs/hcui/closeout/tokens.ts"],      
+      "@hcworkspace/hcui/closeout/tokens": ["libs/hcui/closeout/tokens.ts"],
       "@hcworkspace/hcui/closeout/model": ["libs/hcui/closeout/model/src/index.ts"],
       "@hcworkspace/hcui/content-providers/assemblies/data-access": [
         "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
