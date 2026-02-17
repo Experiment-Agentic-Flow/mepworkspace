@@ -1,13 +1,22 @@
-<div id="terms" class="container" [mepSpinner]="showBusy" mepSpinnerSize="large" mepSpinnerPosition="centre" *transloco="let t; read: 'eula'">
+<div
+  id="terms"
+  class="container"
+  [mepSpinner]="showBusy"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+  *transloco="let t; read: 'eula'"
+>
   <div class="row terms_outer">
     <div class="col-2"></div>
     <div class="col-8">
       <div class="card terms_inner">
         <h1 class="text-center terms-title">{{ t('termsTitle') }}</h1>
         <h2 class="text-center terms-subtitle">{{ t('termsSubtitle') }}</h2>
-        <div *ngIf="(isTermsLoaded$ | async) === true">
-          <mep-terms-view [pdfUrl]="pdfUrl$ | async"></mep-terms-view>
-        </div>
+        @if ((isTermsLoaded$ | async) === true) {
+          <div>
+            <mep-terms-view [pdfUrl]="pdfUrl$ | async"></mep-terms-view>
+          </div>
+        }
         <div id="termsFooter">
           <dx-button
             id="cancelBtn"

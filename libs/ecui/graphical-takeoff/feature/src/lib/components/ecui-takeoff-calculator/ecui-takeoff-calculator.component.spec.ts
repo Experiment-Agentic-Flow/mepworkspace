@@ -23,10 +23,9 @@ import { BsComponentModalComponent, SnackbarService, SnackbarEntryMessageType, S
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { Message } from 'ngx-multi-window';
 import { EcuiTakeoffCalculatorComponent } from './ecui-takeoff-calculator.component';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
-import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
+import { MultiWindowManager, MultiWindowMessage } from '@hcworkspace/ecui/utils-common';
 
 describe('EcuiTakeoffCalculatorComponent', () => {
   let component: EcuiTakeoffCalculatorComponent;
@@ -36,7 +35,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let stateService: StateService;
   let sharedTakeoffCalulatorFeatureStateService: SharedTakeoffCalulatorFeatureStateService;
-  let messageSubject : Subject<Message>;
+  let messageSubject : Subject<MultiWindowMessage>;
   let snackbarService: jasmine.SpyObj<SnackbarService>;
 
   const unitTypeDto1 = new UnitTypeDto('1', 'Length', 1);
@@ -93,7 +92,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
     spyOnAllFunctions(takeoffCalculatorService);
 
-    messageSubject = new Subject<Message>();
+    messageSubject = new Subject<MultiWindowMessage>();
     const multiWindowManager = {
       multiWindowMessage$: messageSubject.asObservable(),
       sendMessageToParent: jasmine.createSpy('sendMessageToParent')
@@ -209,7 +208,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
         component.ngOnInit();
 
-        messageSubject.next({ event: 'selectedItem', data: { estimateId: '1', type: "takeoffEstimateItem", item: {} } } as Message);
+        messageSubject.next({ event: 'selectedItem', data: { estimateId: '1', type: "takeoffEstimateItem", item: {} } } as MultiWindowMessage);
 
         expect(component.keepAnnotationSelected).toBeFalsy();
       });
@@ -223,7 +222,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
         component.ngOnInit();
 
-        messageSubject.next({ event: 'estimateItemAddedSuccessfully', data: {} } as Message);
+        messageSubject.next({ event: 'estimateItemAddedSuccessfully', data: {} } as MultiWindowMessage);
 
         expect(component.keepAnnotationSelected).toBeTruthy();
         expect(graphicalTakeoffApi.selectAnnotationsByGroupIds).toHaveBeenCalledWith([ 'ag-123' ], true);
@@ -235,7 +234,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         messageSubject.next({ 
           event: 'showLinkedItemsMessage', 
           data: { messageKey: 'warning_message_key' } 
-        } as Message);
+        } as MultiWindowMessage);
 
         expect(snackbarService.show).toHaveBeenCalledWith(
           'ecui-takeoff-calculator',

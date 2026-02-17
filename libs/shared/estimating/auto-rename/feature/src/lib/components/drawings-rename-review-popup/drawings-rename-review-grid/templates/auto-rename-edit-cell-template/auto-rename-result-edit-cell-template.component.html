@@ -34,22 +34,20 @@
           />
         </div>
 
-        <div
-          class="theme-input-error-message"
-          *ngIf="
-            renameDrawingForm.controls.drawingName.errors?.required ||
-            renameDrawingForm.controls.drawingName.errors?.isEmpty
-          "
-        >
-          {{ t('grid.noValueValidationMessage') }}
-        </div>
-        <div
-          class="error-message-container theme-input-error-message"
-          *ngIf="renameDrawingForm.controls.drawingName.errors?.duplicateNameAndNumber"
-        >
-          <i class="modus-icons" aria-hidden="true">warning_outlined</i>
-          <span> {{ t('grid.duplicateValueValidationMessage') }} </span>
-        </div>
+        @if (
+          renameDrawingForm.controls.drawingName.errors?.required ||
+          renameDrawingForm.controls.drawingName.errors?.isEmpty
+        ) {
+          <div class="theme-input-error-message">
+            {{ t('grid.noValueValidationMessage') }}
+          </div>
+        }
+        @if (renameDrawingForm.controls.drawingName.errors?.duplicateNameAndNumber) {
+          <div class="error-message-container theme-input-error-message">
+            <i class="modus-icons" aria-hidden="true">warning_outlined</i>
+            <span> {{ t('grid.duplicateValueValidationMessage') }} </span>
+          </div>
+        }
       </div>
     </form>
     <div id="buttonSection">

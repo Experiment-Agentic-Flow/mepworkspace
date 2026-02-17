@@ -1,10 +1,13 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Observable } from 'rxjs';
 import { CableFacade, GenericCpcConductor, IntegralCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { EVENT_ED_INTEGRAL_CPC_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { Observable } from 'rxjs';
+
 defineCustomElements();
 
 @Component({
@@ -19,14 +22,21 @@ export class CableIntegralCpcComponent {
   integralCpcOpts$: Observable<IntegralCpcConductorOptions | undefined>;
   isInputEnabledSignal: Signal<boolean>;
 
-  constructor(private cableFacade: CableFacade) {
-    this.integralCpc$ = cableFacade.integralCpc$;
-    this.integralCpcOpts$ = cableFacade.integralCpcOpts$;
-    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
+  private readonly cableFacade: CableFacade = inject(CableFacade);
+
+  constructor() {
+    this.integralCpc$ = this.cableFacade.integralCpc$;
+    this.integralCpcOpts$ = this.cableFacade.integralCpcOpts$;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
   }
 
   updateIntegralCpc(integralCpc: GenericCpcConductor, isChecked: boolean) : void {
     integralCpc.isUsed = isChecked;
     this.cableFacade.updateIntegralCpc(integralCpc);
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_INTEGRAL_CPC_TOGGLED, { 
+      ProjectId: this.cableFacade.projectIdSignal(), 
+      CableId: this.cableFacade.cableIdSignal(),
+      IsChecked: isChecked });
   }
 }

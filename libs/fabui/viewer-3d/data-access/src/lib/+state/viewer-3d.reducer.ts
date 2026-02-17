@@ -25,18 +25,15 @@ export const billOfMaterialsReducer = createReducer(
     loading: true,
     error: null,
   })),
-  on(
-    Viewer3DActions.getBillOfMaterialsSuccess,
-    (state, { billOfMaterials }) => ({
-      ...state,
-      billOfMaterials: billOfMaterials,
-      loading: false,
-      error: null,
-    })
-  ),
+  on(Viewer3DActions.getBillOfMaterialsSuccess, (state, { billOfMaterials }) => ({
+    ...state,
+    billOfMaterials: billOfMaterials,
+    loading: false,
+    error: null,
+  })),
   on(Viewer3DActions.getBillOfMaterialsFailure, (state, { error }) => ({
     ...state,
     loading: false,
     error,
-  })),
+  }))
 );

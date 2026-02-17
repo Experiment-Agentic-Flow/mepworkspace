@@ -9,30 +9,31 @@
       'read-only-cell': loadCellLookupData(cell)?.isReadOnly,
     }"
   >
-    <ng-container *ngIf="loadCellLookupData(cell)?.isReadOnly; else unlinkedQuantity">
+    @if (loadCellLookupData(cell)?.isReadOnly) {
       <div disabled="true" class="row">
-        <div
-          #annotationIcon
-          id="annotationIcon"
-          class="col-auto link-icon-container"
-          placement="top"
-          container="body"
-          *ngIf="showAnnotation(cell)"
-        >
-          <dx-tooltip
-            id="annotationIconTooltip"
-            [target]="annotationIcon"
-            position="top"
-            showEvent="dxhoverstart"
-            hideEvent="dxhoverend"
+        @if (showAnnotation(cell)) {
+          <div
+            #annotationIcon
+            id="annotationIcon"
+            class="col-auto link-icon-container"
+            placement="top"
+            container="body"
           >
-            <div *dxTemplate="let data of 'content'" class="count-length-floating-tooltip">
-              {{ t('linkedAnnotation') }}
-            </div>
-          </dx-tooltip>
-          <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon>
-          <svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
-        </div>
+            <dx-tooltip
+              id="annotationIconTooltip"
+              [target]="annotationIcon"
+              position="top"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+            >
+              <div *dxTemplate="let data of 'content'" class="count-length-floating-tooltip">
+                {{ t('linkedAnnotation') }}
+              </div>
+            </dx-tooltip>
+            <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon>
+            <svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
+          </div>
+        }
         <div class="cell-text">
           {{
             loadCellLookupData(cell)?.cellText
@@ -40,9 +41,7 @@
           }}
         </div>
       </div>
-    </ng-container>
-
-    <ng-template #unlinkedQuantity>
+    } @else {
       <dx-number-box
         id="unlinedCellText"
         [value]="loadCellLookupData(cell)?.cellText"
@@ -50,6 +49,6 @@
         (onInitialized)="onEditorInitialized($event)"
       >
       </dx-number-box>
-    </ng-template>
+    }
   </div>
 </div>

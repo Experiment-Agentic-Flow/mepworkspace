@@ -1,4 +1,4 @@
-<div *transloco="let t; read:'distributorManagement.editRelationshipDialog'">
+<div *transloco="let t; read: 'distributorManagement.editRelationshipDialog'">
   <dx-popup
     [width]="'auto'"
     [height]="'auto'"
@@ -19,7 +19,12 @@
       mepSpinnerSize="medium"
     >
       <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
-        <form [formGroup]="editRelationshipForm" id="editRelationshipForm" name="editRelationshipForm" (ngSubmit)="onUpdateEvent($event)">
+        <form
+          [formGroup]="editRelationshipForm"
+          id="editRelationshipForm"
+          name="editRelationshipForm"
+          (ngSubmit)="onUpdateEvent($event)"
+        >
           <div class="row">
             <div class="edit-container">
               <div class="col">
@@ -28,48 +33,50 @@
                     <label class="theme-input-label">
                       {{ t('email') }}
                     </label>
-                      <mep-contact-select
-                        id="email"
-                        class="contact-select"
-                        [isRequired]="false"
-                        [allowMultipleSelection]="true"
-                        [contacts$]="contacts$"
-                        [selectedContacts]="contacts$ | async"
-                        [placeholder]="t('email')"
-                        (selectedContactsChange)="onSelectedContactsChange($event)"
-                        [hideDropdown]="true"
-                      ></mep-contact-select>
+                    <mep-contact-select
+                      id="email"
+                      class="contact-select"
+                      [isRequired]="false"
+                      [allowMultipleSelection]="true"
+                      [contacts$]="contacts$"
+                      [selectedContacts]="contacts$ | async"
+                      [placeholder]="t('email')"
+                      (selectedContactsChange)="onSelectedContactsChange($event)"
+                      [hideDropdown]="true"
+                    ></mep-contact-select>
 
-                      <div class="custom-theme-info-label">
-                        <img src="assets/shared/images/info-outline-blue.svg" id="infoIcon">
-                        <span id="infoLabel">
-                          {{ t('infoLabel') }}
-                        </span>
-                      </div>
+                    <div class="custom-theme-info-label">
+                      <img src="assets/shared/images/info-outline-blue.svg" id="infoIcon" />
+                      <span id="infoLabel">
+                        {{ t('infoLabel') }}
+                      </span>
+                    </div>
                   </div>
 
-                  <div *ngIf="isErpVendorVisible" class="custom-theme-form-group">
-                  <label class="theme-input-label">{{ t('erpVendorCodeLabel') }}</label>
-                  <dx-select-box
-                    displayExpr="erpVendorCode"
-                    valueExpr="erpVendorCode"
-                    formControlName="erpVendorCode"
-                    id="erpVendorCode"
-                    [elementAttr]="{id: 'dropDownErpVendorCode'}"
-                    [inputAttr]="{id: 'inputErpVendorCode'}"
-                    [placeholder]="t('erpVendorCodePlaceholder')"
-                    [dataSource] = "erpVendors"
-                    [searchEnabled]="true"
-                    [acceptCustomValue]="true"
-                    (onCustomItemCreating)="addCustomItem($event)"
-                    ngDefaultControl>
-
-                    <div *dxTemplate="let data of 'item'">
-                      <b>{{ data.erpVendorCode }}</b>
-                      <div class="erp-vendor-code" title="{{ data.name }}">{{ data.name }}</div>
+                  @if (isErpVendorVisible) {
+                    <div class="custom-theme-form-group">
+                      <label class="theme-input-label">{{ t('erpVendorCodeLabel') }}</label>
+                      <dx-select-box
+                        displayExpr="erpVendorCode"
+                        valueExpr="erpVendorCode"
+                        formControlName="erpVendorCode"
+                        id="erpVendorCode"
+                        [elementAttr]="{ id: 'dropDownErpVendorCode' }"
+                        [inputAttr]="{ id: 'inputErpVendorCode' }"
+                        [placeholder]="t('erpVendorCodePlaceholder')"
+                        [dataSource]="erpVendors"
+                        [searchEnabled]="true"
+                        [acceptCustomValue]="true"
+                        (onCustomItemCreating)="addCustomItem($event)"
+                        ngDefaultControl
+                      >
+                        <div *dxTemplate="let data of 'item'">
+                          <b>{{ data.erpVendorCode }}</b>
+                          <div class="erp-vendor-code" title="{{ data.name }}">{{ data.name }}</div>
+                        </div>
+                      </dx-select-box>
                     </div>
-                  </dx-select-box>
-                </div>
+                  }
                 </div>
               </div>
             </div>
@@ -85,7 +92,13 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" [disabled]="isDisabled" id="btnEdit" form="editRelationshipForm" type="submit">
+      <button
+        class="theme-button-primary"
+        [disabled]="isDisabled"
+        id="btnEdit"
+        form="editRelationshipForm"
+        type="submit"
+      >
         {{ t('save') }}
       </button>
     </dxi-toolbar-item>

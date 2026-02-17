@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, Input } from '@angular/core';
 
 /**
@@ -7,10 +6,10 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, Input } from '@angular/core';
 @Component({
   selector: 'mep-supply-fault-level-calculator',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './supply-fault-level-calculator.component.html',
   styleUrl: './supply-fault-level-calculator.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SupplyFaultLevelCalculatorComponent {
   @Input({ required: true }) earthFaultLevelRe!: number;

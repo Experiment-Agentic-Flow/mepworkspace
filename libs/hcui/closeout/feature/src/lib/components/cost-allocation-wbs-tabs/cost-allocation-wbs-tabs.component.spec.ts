@@ -53,14 +53,20 @@ describe('CostAllocationWbsTabsComponent', () => {
 
     mockWbsApi = {
       wbsNodesList: signal(mockWbsNodes),
-      wbsNodesList$: of(mockWbsNodes)
+      wbsNodesList$: of(mockWbsNodes),
+      customerForestId: jest.fn().mockReturnValue('forest1'),
+      loadNodes: jest.fn(),
+      nodesLoaded$: of(true)
     } as any;
 
+    const mockDataSource = {
+      load: jest.fn().mockResolvedValue(mockLineItems),
+      items: jest.fn().mockReturnValue(mockLineItems)
+    };
+
     const mockEstimateLineItemService = {
-      auditTrailDataSource: {
-        items: jest.fn().mockReturnValue(mockLineItems)
-      },
-      getDataSourceConfiguration: jest.fn()
+      auditTrailDataSource: mockDataSource,
+      getDataSourceConfiguration: jest.fn().mockReturnValue(mockDataSource)
     } as any;
 
     const mockLocalStorageService = {
@@ -337,7 +343,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     expect(component.selectedItemKeys()).toEqual([]);
   });
 
-  it('should call repaint on grid when switching tabs via onTabClick', (done) => {
+  it('should call refresh on grid when switching tabs via onTabClick', (done) => {
     component.ngOnInit();
 
     const mockRepaint = jest.fn();
@@ -359,12 +365,12 @@ describe('CostAllocationWbsTabsComponent', () => {
     component.onTabClick(secondTabId);
 
     setTimeout(() => {
-      expect(mockRepaint).toHaveBeenCalled();
+      expect(mockRefresh).toHaveBeenCalled();
       done();
     }, 10);
   });
 
-  it('should call repaint on grid when switching tabs via onTabChange', (done) => {
+  it('should call refresh on grid when switching tabs via onTabChange', (done) => {
     component.ngOnInit();
 
     const mockRepaint = jest.fn();
@@ -387,7 +393,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     component.onTabChange(event);
 
     setTimeout(() => {
-      expect(mockRepaint).toHaveBeenCalled();
+      expect(mockRefresh).toHaveBeenCalled();
       done();
     }, 10);
   });

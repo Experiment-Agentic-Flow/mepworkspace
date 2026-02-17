@@ -23,54 +23,58 @@
     </div>
   } @else {
     <dx-scroll-view>
-      <div class="active-file" *ngFor="let file of activeFiles()">
-        <label class="file-item-label">
-          @if (multiSelectionEnabled) {
-            <input
-              class="file-item-selector"
-              type="checkbox"
-              [checked]="file.selected"
-              (change)="fileSelectionChanged(file)"
-              [disabled]="(file.selectionDisabled$ | async)?.disabled"
-            />
-          } @else {
-            <input
-              class="file-item-selector"
-              type="radio"
-              name="fileSelectionRadioGroup"
-              [id]="file.id"
-              [value]="file.id"
-              [checked]="file.selected"
-              (change)="fileSelectionChanged(file)"
-              [disabled]="(file.selectionDisabled$ | async)?.disabled"
-            />
+      @for (file of activeFiles(); track file) {
+        <div class="active-file">
+          <label class="file-item-label">
+            @if (multiSelectionEnabled) {
+              <input
+                class="file-item-selector"
+                type="checkbox"
+                [checked]="file.selected"
+                (change)="fileSelectionChanged(file)"
+                [disabled]="(file.selectionDisabled$ | async)?.disabled"
+              />
+            } @else {
+              <input
+                class="file-item-selector"
+                type="radio"
+                name="fileSelectionRadioGroup"
+                [id]="file.id"
+                [value]="file.id"
+                [checked]="file.selected"
+                (change)="fileSelectionChanged(file)"
+                [disabled]="(file.selectionDisabled$ | async)?.disabled"
+              />
+            }
+            <span class="activeFileName">{{ file.name }}</span>
+          </label>
+
+          @if (file.isAdded) {
+            <div class="addedLabel">{{ t('newFileList.added') }}</div>
           }
-          <span class="activeFileName">{{ file.name }}</span>
-          
-        </label>
 
-        @if (file.isAdded) {
-          <div class="addedLabel">{{ t('newFileList.added') }}</div>
-        }
-
-        <ng-container *ngIf="file.selectionDisabled$ | async as disabledData">
-          <div *ngIf="disabledData?.disabled && disabledData?.disabledReason">
-            <i id="warning-icon{{file.id}}" class="modus-icons" tooltip="">alert_outlined</i>
-            <dx-tooltip
-              target="#warning-icon{{file.id}}"
-              showEvent="mouseenter"
-              hideEvent="mouseleave"
-              [hideOnOutsideClick]="false"
-              position="top">
-              <div *dxTemplate="let data of 'content'" class="tooltip-wrapper">
-                <span>
-                  {{ disabledData.disabledReason }}
-                </span>
+          @if (file.selectionDisabled$ | async; as disabledData) {
+            @if (disabledData?.disabled && disabledData?.disabledReason) {
+              <div>
+                <i id="warning-icon{{ file.id }}" class="modus-icons" tooltip="">alert_outlined</i>
+                <dx-tooltip
+                  target="#warning-icon{{ file.id }}"
+                  showEvent="mouseenter"
+                  hideEvent="mouseleave"
+                  [hideOnOutsideClick]="false"
+                  position="top"
+                >
+                  <div *dxTemplate="let data of 'content'" class="tooltip-wrapper">
+                    <span>
+                      {{ disabledData.disabledReason }}
+                    </span>
+                  </div>
+                </dx-tooltip>
               </div>
-            </dx-tooltip>
-          </div>
-        </ng-container>
-      </div>
+            }
+          }
+        </div>
+      }
     </dx-scroll-view>
   }
 </div>

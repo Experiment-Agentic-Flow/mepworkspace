@@ -11,17 +11,19 @@
   <div id="myDropdown" class="dropdown-content" [class.show]="dropdownOpen">
     <div id="dropdown-items">
       <dx-scroll-view>
-        <div id="add-takeoff-quantity" *ngFor="let field of quantityFields">
-          <label class="add-takeoff-quantity-label">
-            <input
-              class="add-takeoff-quantity-checkbox"
-              type="checkbox"
-              [checked]="isSelected(field)"
-              (change)="onChange(field, $event)"
-            />
-            {{ field.name }}
-          </label>
-        </div>
+        @for (field of quantityFields; track field) {
+          <div id="add-takeoff-quantity">
+            <label class="add-takeoff-quantity-label">
+              <input
+                class="add-takeoff-quantity-checkbox"
+                type="checkbox"
+                [checked]="isSelected(field)"
+                (change)="onChange(field, $event)"
+              />
+              {{ field.name }}
+            </label>
+          </div>
+        }
       </dx-scroll-view>
     </div>
     <div class="dropdown-buttons-section">
