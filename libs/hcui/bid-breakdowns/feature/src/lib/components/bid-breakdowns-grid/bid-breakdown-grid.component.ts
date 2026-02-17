@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
+import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
@@ -8,8 +10,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
-import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdown/data-access';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-bid-breakdown-grid',

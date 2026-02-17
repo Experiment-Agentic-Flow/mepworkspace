@@ -1,16 +1,15 @@
 import { Injectable, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownGridComponent } from './bid-breakdown-grid.component';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdown/data-access';
-import { MockService } from 'ng-mocks';
-import { Router } from '@angular/router';
 
 // Unmock the component for this test file
 jest.unmock('./bid-breakdown-grid.component');
@@ -56,7 +55,7 @@ describe('BidBreakdownGridComponent', () => {
     mockAuthenticateApi = MockService(AuthenticateApi, {
       userId: signal('test-user-123'),
     });
-    
+
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdowns: signal(mockBidBreakdownData),
       loadBidBreakdowns: jest.fn(),
@@ -64,7 +63,7 @@ describe('BidBreakdownGridComponent', () => {
 
     spyOnAllFunctions(bidBreakdownFacade);
     const routerMock = {
-      navigate: () => { },
+      navigate: () => {},
     };
 
     await TestBed.configureTestingModule({
@@ -78,9 +77,11 @@ describe('BidBreakdownGridComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: AuthenticateApi, useValue: mockAuthenticateApi },
-      { provide: BidBreakdownFacade, useValue: bidBreakdownFacade },
-        { provide: Router, useFactory: () => routerMock },],
+      providers: [
+        { provide: AuthenticateApi, useValue: mockAuthenticateApi },
+        { provide: BidBreakdownFacade, useValue: bidBreakdownFacade },
+        { provide: Router, useFactory: () => routerMock },
+      ],
     })
       .overrideComponent(BidBreakdownGridComponent, {
         set: {
@@ -291,7 +292,6 @@ describe('BidBreakdownGridComponent', () => {
   });
   describe('onRowDblClick', () => {
     it('should set selected bid breakdown item on facade when row is double clicked', () => {
-
       fixture.componentRef.setInput('data', mockBidBreakdownData);
       component.ngOnInit();
 

@@ -9,7 +9,7 @@ import { BidBreakdownGridComponent } from '../../components/bid-breakdowns-grid/
   templateUrl: './bid-breakdowns.component.html',
   styleUrls: ['./bid-breakdowns.component.scss'],
   standalone: true,
-  imports: [CommonModule, BidBreakdownGridComponent]
+  imports: [CommonModule, BidBreakdownGridComponent],
 })
 export class BidBreakdownsComponent implements OnInit {
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
