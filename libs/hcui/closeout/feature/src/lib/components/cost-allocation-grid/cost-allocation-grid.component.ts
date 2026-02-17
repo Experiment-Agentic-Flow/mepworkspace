@@ -225,7 +225,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
    * - SHIFT+Click: Select range from last selected to current
    */
   handleReadOnlyCellClick(e: any): void {
-    const gridInstance = e.component;
     const rowIndex = e.rowIndex;
 
     // Only handle data row clicks
@@ -233,18 +232,41 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       return;
     }
 
-    // Don't handle checkbox column clicks and command columns (those use native selection)
-    if (e.column?.type === 'selection' || e.column?.command) {
+    // Handle checkbox/selection column clicks manually (toggle row)
+    if (e.column?.type === 'selection') {
+      const gridInstance = e.component;
+      const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
+      if (!clickedRowKey) {
+        return;
+      }
+      const selectedRowKeys = this.lastSelectedRowKeys.length
+        ? this.lastSelectedRowKeys
+        : gridInstance.getSelectedRowKeys() || [];
+      if (selectedRowKeys.includes(clickedRowKey)) {
+        gridInstance.deselectRows([clickedRowKey]);
+      } else {
+        gridInstance.selectRows([clickedRowKey], true);
+      }
       return;
     }
 
-    // Get the row key
+    // Skip command columns
+    if (e.column?.command) {
+      return;
+    }
+
+    // Let DevExtreme handle CTRL/SHIFT/META clicks natively
+    if (e.event?.ctrlKey || e.event?.metaKey || e.event?.shiftKey) {
+      return;
+    }
+
+    const gridInstance = e.component;
     const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
     if (!clickedRowKey) {
       return;
     }
 
-    // Prevent DataGrid default click-selection from interfering with custom rules
+    // Block DevExtreme default selection only for normal clicks
     e.event?.preventDefault?.();
     e.event?.stopPropagation?.();
     e.event?.stopImmediatePropagation?.();
@@ -254,55 +276,12 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       : gridInstance.getSelectedRowKeys() || [];
     const isRowSelected = selectedRowKeys.includes(clickedRowKey);
 
-    // Handle CTRL key - toggle individual selection while keeping others
-    if (e.event?.ctrlKey || e.event?.metaKey) {
-      if (isRowSelected) {
-        // Deselect this row and keep other selected rows
-        gridInstance.deselectRows([clickedRowKey]);
-      } else {
-        // Add this row to selection (keep others)
-        gridInstance.selectRows([clickedRowKey], true); // true = preserve existing selection
-      }
-      return;
-    }
-
-    // Handle SHIFT key - select range
-    if (e.event?.shiftKey && selectedRowKeys.length > 0) {
-      // Get the last selected row index
-      const lastSelectedKey = selectedRowKeys[selectedRowKeys.length - 1];
-      const lastSelectedIndex = gridInstance.getRowIndexByKey(lastSelectedKey);
-
-      if (lastSelectedIndex !== -1) {
-        // Select all rows between last selected and current
-        const startIndex = Math.min(lastSelectedIndex, rowIndex);
-        const endIndex = Math.max(lastSelectedIndex, rowIndex);
-        const keysToSelect = [];
-
-        for (let i = startIndex; i <= endIndex; i++) {
-          const key = gridInstance.getKeyByRowIndex(i);
-          if (key) {
-            keysToSelect.push(key);
-          }
-        }
-
-        gridInstance.selectRows(keysToSelect, false); // false = don't deselect others
-      }
-      return;
-    }
-
-    // Normal click (no CTRL, no SHIFT)
     if (isRowSelected) {
-      // Clicking on a selected row - deselect it and keep other selected rows
       gridInstance.deselectRows([clickedRowKey]);
+    } else if (selectedRowKeys.length <= 1) {
+      gridInstance.selectRows([clickedRowKey], false);
     } else {
-      // Clicking on a non-selected row
-      if (selectedRowKeys.length <= 1) {
-        // 0 or 1 row selected - replace selection (clear others)
-        gridInstance.selectRows([clickedRowKey], false); // false = clear existing selection
-      } else {
-        // Multiple rows (2+) selected - add to selection (keep others)
-        gridInstance.selectRows([clickedRowKey], true); // true = preserve existing selection
-      }
+      gridInstance.selectRows([clickedRowKey], true);
     }
   }
 
