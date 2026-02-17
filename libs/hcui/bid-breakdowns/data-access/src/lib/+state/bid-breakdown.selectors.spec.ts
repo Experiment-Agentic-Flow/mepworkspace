@@ -54,25 +54,4 @@ describe('BidBreakdown Selectors', () => {
       expect(result).toEqual(mockBidBreakdowns);
     });
   });
-
-  describe('getError', () => {
-    it('should return null when no error', () => {
-      const result = bidBreakdownQuery.getError(storeState);
-      expect(result).toBe(null);
-    });
-
-    it('should return error when present', () => {
-      initialState.error = { message: 'Test error' };
-      const result = bidBreakdownQuery.getError(storeState);
-      expect(result).toEqual({ message: 'Test error' });
-    });
-  });
-
-  describe('getStatus', () => {
-    it('should return isBusy status', () => {
-      initialState.isBusy = true;
-      const result = bidBreakdownQuery.getStatus(storeState);
-      expect(result).toBe(true);
-    });
-  });
 });
