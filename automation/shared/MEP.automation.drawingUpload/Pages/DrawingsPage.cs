@@ -25,8 +25,6 @@ namespace MEP.automation.drawingUpload.Pages
       _webDriverManager = WebDriverManager;
     }
 
-    #region By Locators
-
     public By _byScaleOptions = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byActivatedStatusCombobox = By.CssSelector("[class=\"dx-dropdowneditor-input-wrapper dx-selectbox-container\"]");
     private By _byAddDrawingsButton = By.Id("add-drawings-button");
@@ -83,12 +81,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byPreviousVersionSubDrawingName = By.CssSelector(".dx-master-detail-row input[name='drawingName']");
     private By _byPreviousVersionSubDrawingVersion = By.CssSelector(".dx-master-detail-row input[name='drawingVersionText']");
     private By _byDownloadDrawingWithOptionsButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
-
-
-    #endregion By Locators
-
-    #region Methods
-
+    
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
 
     // IWebElement elements
@@ -191,8 +184,6 @@ namespace MEP.automation.drawingUpload.Pages
     public bool IsVersionDrawingsContainerDisplayed() => ActionsHelper.IsElementDisplayed(_byVersionDrawingsContainer);
 
     public void MoveToFlyoutScaleByIndex(int index) => ActionsHelper.MoveToElementByIndex(_byScalesFlyout, index);
-
-    public void MoveToScaleDropdown() => ActionsHelper.MoveToLastElement(_byScalesCombobox);
 
     public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(_byScaleOptions);
 
@@ -337,6 +328,6 @@ namespace MEP.automation.drawingUpload.Pages
     public void ClickSubDrawingVersionNumber(int detailIndex) => ActionsHelper.DoubleClick(_byPreviousVersionSubDrawingVersion, index: detailIndex);
     public void SendKeysSubDrawingVersionNumber(string versionNumber) => ActionsHelper.SendKeys(_byPreviousVersionSubDrawingVersion, versionNumber + Keys.Enter);
     public void ClickDownloadDrawingWithOptionsButton() => ActionsHelper.Click(_byDownloadDrawingWithOptionsButton);
-    #endregion Methods
+    public void MoveToScaleValueInDropdown(string scaleValue) => ActionsHelper.MoveToElementWithEqualText(_byScaleOptions, scaleValue);
   }
 }

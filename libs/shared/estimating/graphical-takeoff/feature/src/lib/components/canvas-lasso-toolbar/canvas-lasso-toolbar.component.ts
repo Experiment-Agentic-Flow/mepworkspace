@@ -6,12 +6,10 @@ import { ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-take
   selector: 'mep-canvas-lasso-toolbar',
   templateUrl: './canvas-lasso-toolbar.component.html',
   styleUrls: ['./canvas-lasso-toolbar.component.scss'],
-  standalone: false, 
+  standalone: false,
 })
 export class CanvasLassoToolbarComponent {
-
   readonly lassoButtonsDataSource = computed(() => {
-
     const dataSource: ToolbarButtonData[] = [];
     dataSource.push(this.config.showHidePreviewPanel);
     dataSource.push(this.config.lasso);
@@ -20,11 +18,7 @@ export class CanvasLassoToolbarComponent {
     dataSource.push(this.config.zoomIn);
 
     return dataSource;
-
   });
 
-
   constructor(private config: LassoToolbarButtonsConfig) {}
-
- 
 }

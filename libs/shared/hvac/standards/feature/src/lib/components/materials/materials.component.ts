@@ -21,7 +21,7 @@ import { cloneDeep } from 'lodash';
 import { ManageDialogComponent } from '../manage-dialog/manage-dialog.component';
 import { DxTemplateModule } from 'devextreme-angular/core';
 import { MaterialDetailsComponent } from '../material-details/material-details.component';
-import { NgIf, AsyncPipe } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { AngularSplitModule } from 'angular-split';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
@@ -37,7 +37,6 @@ import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     AngularSplitModule,
     SharedUserInterfaceMepTreeModule,
-    NgIf,
     MaterialDetailsComponent,
     DxPopupModule,
     DxTemplateModule,

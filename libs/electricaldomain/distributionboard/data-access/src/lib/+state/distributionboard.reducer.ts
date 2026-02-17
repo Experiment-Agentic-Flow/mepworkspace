@@ -99,6 +99,19 @@ const reducer = createReducer(
     }
   })),
 
+  on(DistributionBoardActions.setInvalidNoOfWays, (state, { noOfWays }) => ({
+    ...state,
+    distributionBoardEntity:
+    {
+      ...state.distributionBoardEntity,
+      currentState:
+      {
+        ...state.distributionBoardEntity?.currentState,
+        noOfWays: noOfWays
+      }
+    }
+  })),
+
   on(DistributionBoardActions.setDiversityMode, (state, { diversityMode }) => ({
     ...state,
     distributionBoardEntity:

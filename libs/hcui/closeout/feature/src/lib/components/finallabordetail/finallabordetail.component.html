@@ -5,9 +5,18 @@
   <div class="row line-item grey-border-bottom">
     <div class="col-10">
       <div class="line-item-title">
-        <span>{{ t('laborTab.directLabor') }}
-          <span *ngIf="!isV2Estimate" class="clickable-text view-button" (click)="onViewDirectLabor()">({{ t('finalPricingTab.view') }})</span>
-          <span *ngIf="isV2Estimate" class="clickable-text view-button" [routerLink]="['/estimate-closeout/labor']">({{ t('finalPricingTab.view') }})</span>
+        <span
+          >{{ t('laborTab.directLabor') }}
+          @if (!isV2Estimate) {
+            <span class="clickable-text view-button" (click)="onViewDirectLabor()"
+              >({{ t('finalPricingTab.view') }})</span
+            >
+          }
+          @if (isV2Estimate) {
+            <span class="clickable-text view-button" [routerLink]="['/estimate-closeout/labor']"
+              >({{ t('finalPricingTab.view') }})</span
+            >
+          }
         </span>
       </div>
     </div>
@@ -15,7 +24,15 @@
     <div class="col-2">
       <div class="line-item-total">
         <div>{{ t('totalCost') }}</div>
-        <p> {{ (laborPricing | async)?.directLaborTotalCost | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}}</p>
+        <p>
+          {{
+            (laborPricing | async)?.directLaborTotalCost
+              | translocoCurrency
+                : 'symbol'
+                : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                : (currencySymbol$ | async)
+          }}
+        </p>
       </div>
     </div>
   </div>
@@ -23,9 +40,18 @@
   <div class="row line-item grey-border-bottom">
     <div class="col-10">
       <div class="line-item-title">
-        <span>{{ t('laborTab.breakdownFactoring') }}
-          <span *ngIf="!isV2Estimate" class="clickable-text view-button" (click)="onViewBreakdownFactoring()">({{ t('finalPricingTab.view') }})</span>
-          <span *ngIf="isV2Estimate" class="clickable-text view-button" [routerLink]="['/estimate-closeout/labor']">({{ t('finalPricingTab.view') }})</span>
+        <span
+          >{{ t('laborTab.breakdownFactoring') }}
+          @if (!isV2Estimate) {
+            <span class="clickable-text view-button" (click)="onViewBreakdownFactoring()"
+              >({{ t('finalPricingTab.view') }})</span
+            >
+          }
+          @if (isV2Estimate) {
+            <span class="clickable-text view-button" [routerLink]="['/estimate-closeout/labor']"
+              >({{ t('finalPricingTab.view') }})</span
+            >
+          }
         </span>
       </div>
     </div>
@@ -33,7 +59,15 @@
     <div class="col-2">
       <div class="line-item-total">
         <div>{{ t('totalCost') }}</div>
-        <p> {{ (laborPricing | async)?.breakdownFactoringTotalCost | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}}</p>
+        <p>
+          {{
+            (laborPricing | async)?.breakdownFactoringTotalCost
+              | translocoCurrency
+                : 'symbol'
+                : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                : (currencySymbol$ | async)
+          }}
+        </p>
       </div>
     </div>
   </div>
@@ -41,9 +75,18 @@
   <div class="row line-item">
     <div class="col-10">
       <div class="line-item-title">
-        <span>{{ t('laborTab.indirectLabor') }}
-          <span *ngIf="!isV2Estimate" class="clickable-text view-button" (click)="onViewIndirectLabor()">({{ t('finalPricingTab.view') }})</span>
-          <span *ngIf="isV2Estimate" class="clickable-text view-button" [routerLink]="['/estimate-closeout/labor']">({{ t('finalPricingTab.view') }})</span>
+        <span
+          >{{ t('laborTab.indirectLabor') }}
+          @if (!isV2Estimate) {
+            <span class="clickable-text view-button" (click)="onViewIndirectLabor()"
+              >({{ t('finalPricingTab.view') }})</span
+            >
+          }
+          @if (isV2Estimate) {
+            <span class="clickable-text view-button" [routerLink]="['/estimate-closeout/labor']"
+              >({{ t('finalPricingTab.view') }})</span
+            >
+          }
         </span>
       </div>
     </div>
@@ -51,9 +94,16 @@
     <div class="col-2">
       <div class="line-item-total">
         <div>{{ t('totalCost') }}</div>
-        <p> {{ (laborPricing | async)?.indirectLaborTotalCost | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}}</p>
+        <p>
+          {{
+            (laborPricing | async)?.indirectLaborTotalCost
+              | translocoCurrency
+                : 'symbol'
+                : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                : (currencySymbol$ | async)
+          }}
+        </p>
       </div>
     </div>
   </div>
-
 </div>

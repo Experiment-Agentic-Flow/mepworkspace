@@ -30,9 +30,11 @@
         [placeholder]="d('namePlaceholder')"
         [class.invalid]="label.errors && isFormSubmitted"
       />
-      <div class="theme-input-error-message" *ngIf="label.errors && isFormSubmitted && label.errors.required">
-        {{ d('nameRequired') }}
-      </div>
+      @if (label.errors && isFormSubmitted && label.errors.required) {
+        <div class="theme-input-error-message">
+          {{ d('nameRequired') }}
+        </div>
+      }
     </div>
     <div class="form-group">
       <label class="theme-input-label" for="createWorkspaceScaleInput">

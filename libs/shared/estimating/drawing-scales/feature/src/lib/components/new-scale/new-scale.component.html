@@ -14,15 +14,16 @@
             [mepUniqueItemName]="scaleName"
             [sourceListToCompare]="scales$"
           />
-          <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
-            {{ t('newScales.nameRequired') }}
-          </label>
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.name.errors?.duplicateName"
-          >
-            {{ t('newScales.duplicateName') }}
-          </label>
+          @if (this.submitted && this.formControls.name.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('newScales.nameRequired') }}
+            </label>
+          }
+          @if (this.submitted && this.formControls.name.errors?.duplicateName) {
+            <label class="theme-input-error-message">
+              {{ t('newScales.duplicateName') }}
+            </label>
+          }
         </div>
       </div>
       <div class="row">
@@ -37,15 +38,16 @@
             maxLength="999999999"
           />
 
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.screenLength.errors?.required"
-          >
-            {{ t('newScales.screenLengthRequired') }}
-          </label>
-          <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.screenLength.errors?.min">
-            {{ t('newScales.screenLengthMinMessage') }}
-          </label>
+          @if (this.submitted && this.formControls.screenLength.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('newScales.screenLengthRequired') }}
+            </label>
+          }
+          @if (this.submitted && this.formControls.screenLength.errors?.min) {
+            <label class="theme-input-error-message">
+              {{ t('newScales.screenLengthMinMessage') }}
+            </label>
+          }
         </div>
         <div class="form-group col-md-6">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('newScales.selectUnits') }}</label>
@@ -59,12 +61,11 @@
             [searchable]="false"
           >
           </ng-select>
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.screenLengthUoM.errors?.required"
-          >
-            {{ t('newScales.unitsRequired') }}
-          </label>
+          @if (this.submitted && this.formControls.screenLengthUoM.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('newScales.unitsRequired') }}
+            </label>
+          }
         </div>
         <div class="form-group col-md-6">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('newScales.drawingLength') }}</label>
@@ -77,18 +78,16 @@
             maxLength="999999999"
           />
 
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.drawingLength.errors?.required"
-          >
-            {{ t('newScales.drawingLengthRequired') }}
-          </label>
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.drawingLength.errors?.min"
-          >
-            {{ t('newScales.drawingLengthMinMessage') }}
-          </label>
+          @if (this.submitted && this.formControls.drawingLength.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('newScales.drawingLengthRequired') }}
+            </label>
+          }
+          @if (this.submitted && this.formControls.drawingLength.errors?.min) {
+            <label class="theme-input-error-message">
+              {{ t('newScales.drawingLengthMinMessage') }}
+            </label>
+          }
         </div>
 
         <div class="form-group col-md-6">
@@ -104,12 +103,11 @@
             [searchable]="false"
           >
           </ng-select>
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.drawingLengthUoM.errors?.required"
-          >
-            {{ t('newScales.unitsRequired') }}
-          </label>
+          @if (this.submitted && this.formControls.drawingLengthUoM.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('newScales.unitsRequired') }}
+            </label>
+          }
         </div>
       </div>
     </div>
