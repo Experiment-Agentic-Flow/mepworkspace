@@ -2,38 +2,41 @@
   <div class="filter-toolbar-main">
     <!-- View Toggle -->
     @if (showViewToggle()) {
-      <div class="view-toggle-group">
+      <modus-wc-button-group
+        class="view-toggle-group"
+        selection-type="single"
+        variant="outlined"
+        color="primary">
         <modus-wc-button
-          [variant]="viewMode() === 'grid' ? 'fill' : 'outlined'"
-          [color]="viewMode() === 'grid' ? 'primary' : 'tertiary'"
-          size="md"
+          [pressed]="viewMode() === 'grid'"
+          icon-only
           ariaLabel="Grid view"
           (buttonClick)="onViewModeChange('grid')">
           <modus-wc-icon name="view_grid" decorative></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
-          [variant]="viewMode() === 'list' ? 'fill' : 'outlined'"
-          [color]="viewMode() === 'list' ? 'primary' : 'tertiary'"
-          size="md"
+          [pressed]="viewMode() === 'list'"
+          icon-only
           ariaLabel="Compact list view"
           (buttonClick)="onViewModeChange('list')">
           <modus-wc-icon name="view_list" decorative></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
-          [variant]="viewMode() === 'table' ? 'fill' : 'outlined'"
-          [color]="viewMode() === 'table' ? 'primary' : 'tertiary'"
-          size="md"
+          [pressed]="viewMode() === 'table'"
+          icon-only
           ariaLabel="Table view"
           (buttonClick)="onViewModeChange('table')">
           <modus-wc-icon name="table" decorative></modus-wc-icon>
         </modus-wc-button>
-      </div>
+      </modus-wc-button-group>
     }
 
     <!-- Quick Search Input -->
     <div class="search-input-wrapper">
-      <modus-wc-icon name="search" decorative class="search-icon"></modus-wc-icon>
       <modus-wc-text-input
+        size="md"
+        include-search
+        include-clear
         placeholder="Search projects..."
         [value]="searchTerm()"
         (inputChange)="onSearchInputChange($event)">

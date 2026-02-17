@@ -1,13 +1,13 @@
 import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FSObject } from 'trimble-connect-sdk';
 import { isDemoFile } from '../demo-project';
 
 @Component({
   selector: 'fabui-models-tab',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcTextInputComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcIconComponent],
   template: `
     <div class="tab-content">
       <div class="content-header">
@@ -20,7 +20,7 @@ import { isDemoFile } from '../demo-project';
             attr.title="Refresh models"
             [disabled]="loadingTCFiles() || !selectedProjectName()"
             (buttonClick)="refreshRequested.emit()">
-            <i class="modus-icons" [class.spinning]="loadingTCFiles()">refresh</i>
+            <modus-wc-icon name="refresh" decorative size="sm" [class.spinning]="loadingTCFiles()"></modus-wc-icon>
           </modus-wc-button>
           <modus-wc-button
             variant="borderless"
@@ -28,7 +28,7 @@ import { isDemoFile } from '../demo-project';
             size="xs"
             attr.title="Upload model"
             (buttonClick)="uploadRequested.emit()">
-            <i class="modus-icons">upload</i>
+            <modus-wc-icon name="upload" decorative size="sm"></modus-wc-icon>
           </modus-wc-button>
         </div>
       </div>
@@ -91,7 +91,7 @@ import { isDemoFile } from '../demo-project';
                   size="xs"
                   [disabled]="true"
                   attr.title="File type not supported for 3D viewing">
-                  <i class="modus-icons">visibility_off</i>
+                  <modus-wc-icon name="visibility_off" decorative size="sm"></modus-wc-icon>
                 </modus-wc-button>
               } @else if (needsConversion(file) && !isFileConverted(file.id)) {
                 <!-- Conversion button for files that need conversion -->
@@ -105,7 +105,7 @@ import { isDemoFile } from '../demo-project';
                   @if (isFileConversionInProgress(file.id)) {
                     <div class="spinner-icon"></div>
                   } @else {
-                    <i class="modus-icons">update</i>
+                    <modus-wc-icon name="update" decorative size="sm"></modus-wc-icon>
                   }
                 </modus-wc-button>
               } @else {
@@ -121,9 +121,7 @@ import { isDemoFile } from '../demo-project';
                   @if (isModelLoading(file.id)) {
                     <div class="spinner-icon"></div>
                   } @else {
-                    <i class="modus-icons">
-                      {{ isModelVisible(file.id) ? 'visibility_on' : 'visibility_off' }}
-                    </i>
+                    <modus-wc-icon [name]="isModelVisible(file.id) ? 'visibility_on' : 'visibility_off'" decorative size="sm"></modus-wc-icon>
                   }
                 </modus-wc-button>
               }
@@ -135,7 +133,7 @@ import { isDemoFile } from '../demo-project';
                 [disabled]="!isValid3DModelFile(file)"
                 attr.title="More options"
                 (buttonClick)="moreOptionsRequested.emit(file)">
-                <i class="modus-icons">more_vertical</i>
+                <modus-wc-icon name="more_vertical" decorative size="sm"></modus-wc-icon>
               </modus-wc-button>
             </div>
           </div>
@@ -144,7 +142,7 @@ import { isDemoFile } from '../demo-project';
         <!-- Empty state -->
         @if (!loadingTCFiles() && filteredModelFiles().length === 0) {
           <div class="empty-state-compact">
-            <i class="modus-icons">cloud_upload</i>
+            <modus-wc-icon name="cloud_upload" decorative size="lg"></modus-wc-icon>
             <p>No models found</p>
             <span class="hint">Upload models to {{ selectedProjectName() || 'this project' }} in Trimble Connect</span>
           </div>

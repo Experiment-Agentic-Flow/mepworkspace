@@ -1,5 +1,6 @@
 import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
 type ChipStatus = 
   | 'complete' | 'completed' 
@@ -26,11 +27,11 @@ interface ChipConfig {
 @Component({
   selector: 'fabui-status-chip',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ModusWcIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span class="status-chip" [style.background-color]="config().bgColor" [style.color]="config().textColor">
-      <i class="modus-icons">{{ config().icon }}</i>
+      <modus-wc-icon [name]="config().icon" decorative size="sm"></modus-wc-icon>
       {{ displayLabel() }}
     </span>
   `,
@@ -49,14 +50,6 @@ interface ChipConfig {
       font-weight: 600;
       line-height: 1.33;
       white-space: nowrap;
-      
-      .modus-icons {
-        font-family: 'modus-icons' !important;
-        font-size: 0.875rem;
-        line-height: 1;
-        font-feature-settings: 'liga';
-        -webkit-font-smoothing: antialiased;
-      }
     }
   `]
 })

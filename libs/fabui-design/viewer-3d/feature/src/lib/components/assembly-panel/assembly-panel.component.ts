@@ -61,6 +61,7 @@ import {
     ModusWcIconComponent,
     ModusWcChipComponent,
     ModusWcInputLabelComponent,
+    ModusWcTabsComponent,
   ],
   templateUrl: './assembly-panel.component.html',
   styleUrl: './assembly-panel.component.scss',

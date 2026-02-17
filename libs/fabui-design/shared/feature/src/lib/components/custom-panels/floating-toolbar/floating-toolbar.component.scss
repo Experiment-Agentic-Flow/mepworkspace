@@ -1,5 +1,9 @@
 // Variables and dark-mode styles are handled via CSS custom properties
 // Original imports removed during migration to shared/feature
+//
+// Docked mode: When [docked]="true", the toolbar uses position: relative and
+// skips inline positioning styles, allowing it to participate in parent flex layouts
+// (e.g. docked-panel-container).
 
 .floating-toolbar {
   display: flex;
@@ -175,53 +179,84 @@
     }
   }
   
-  // Docked mode - attached to edge of container
+  // Docked mode - embedded in parent flex layout (no absolute positioning)
+  // When docked, the component skips inline positioning styles, so CSS custom properties
+  // and the parent's flex layout control placement.
+  //
+  // Connected-edge CSS custom properties:
+  //   --toolbar-border-top-left-radius, --toolbar-border-top-right-radius,
+  //   --toolbar-border-bottom-left-radius, --toolbar-border-bottom-right-radius,
+  //   --toolbar-border-top, --toolbar-border-right, --toolbar-border-bottom, --toolbar-border-left
+  //
+  // These allow parent containers (e.g. docked-panel-container) to override
+  // border-radius and border on the side connecting to a panel — no ::ng-deep needed.
+  // Each position uses the correct defaults as fallback values.
   &.docked {
-    position: absolute;
+    position: relative;
     border: none;
     border-radius: 0;
     box-shadow: none;
     z-index: 10;
     
     // Docked to LEFT edge (left-center or custom position with x=0)
+    // Default: rounds RIGHT side, borders on top/right/bottom
     &.position-left-center,
     &.position-custom.orientation-vertical {
-      border-radius: 0 8px 8px 0 !important; // Round only right side
-      padding: 6px 6px 6px 6px !important; // Add padding on left side for spacing from edge
-      border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-right: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-radius:
+        var(--toolbar-border-top-left-radius, 0)
+        var(--toolbar-border-top-right-radius, 8px)
+        var(--toolbar-border-bottom-right-radius, 8px)
+        var(--toolbar-border-bottom-left-radius, 0) !important;
+      padding: 6px !important;
+      border-top: var(--toolbar-border-top, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
+      border-right: var(--toolbar-border-right, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
+      border-bottom: var(--toolbar-border-bottom, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
     }
     
     // Docked to RIGHT edge
+    // Default: rounds LEFT side, borders on top/left/bottom
     &.position-right-center {
-      border-radius: 8px 0 0 8px !important; // Round only left side
-      padding: 6px 6px 6px 6px !important; // Add padding on right side for spacing from edge
-      border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-left: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-radius:
+        var(--toolbar-border-top-left-radius, 8px)
+        var(--toolbar-border-top-right-radius, 0)
+        var(--toolbar-border-bottom-right-radius, 0)
+        var(--toolbar-border-bottom-left-radius, 8px) !important;
+      padding: 6px !important;
+      border-top: var(--toolbar-border-top, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
+      border-left: var(--toolbar-border-left, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
+      border-bottom: var(--toolbar-border-bottom, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
     }
     
     // Docked to TOP edge (any top position)
+    // Default: rounds BOTTOM side, borders on left/right/bottom
     &.position-top-left,
     &.position-top-center,
     &.position-top-right {
-      border-radius: 0 0 8px 8px !important; // Round only bottom side
-      padding: 6px 6px 6px 6px !important; // Add padding on top for spacing from edge
-      border-left: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-right: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-radius:
+        var(--toolbar-border-top-left-radius, 0)
+        var(--toolbar-border-top-right-radius, 0)
+        var(--toolbar-border-bottom-right-radius, 8px)
+        var(--toolbar-border-bottom-left-radius, 8px) !important;
+      padding: 6px !important;
+      border-left: var(--toolbar-border-left, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
+      border-right: var(--toolbar-border-right, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
+      border-bottom: var(--toolbar-border-bottom, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
     }
     
     // Docked to BOTTOM edge
+    // Default: rounds TOP side, borders on top/left/right
     &.position-bottom-left,
     &.position-bottom-center,
     &.position-bottom-right {
-      border-radius: 8px 8px 0 0 !important; // Round only top side
-      padding: 6px 6px 6px 6px !important; // Add padding on bottom for spacing from edge
-      border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-left: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      border-right: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      border-radius:
+        var(--toolbar-border-top-left-radius, 8px)
+        var(--toolbar-border-top-right-radius, 8px)
+        var(--toolbar-border-bottom-right-radius, 0)
+        var(--toolbar-border-bottom-left-radius, 0) !important;
+      padding: 6px !important;
+      border-top: var(--toolbar-border-top, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
+      border-left: var(--toolbar-border-left, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
+      border-right: var(--toolbar-border-right, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
     }
   }
 }

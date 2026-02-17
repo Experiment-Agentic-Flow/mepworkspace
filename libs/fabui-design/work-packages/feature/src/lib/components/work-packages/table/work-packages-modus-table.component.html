@@ -15,11 +15,11 @@
         </th>
         <th class="col-package-id sortable" (click)="onSort('id')">
           PACKAGE ID
-          <i class="modus-icons sort-icon">{{ getSortIcon('id') }}</i>
+          <modus-wc-icon [name]="getSortIcon('id')" decorative size="sm" class="sort-icon"></modus-wc-icon>
         </th>
         <th class="col-project sortable" (click)="onSort('projectId')">
           PROJECT NAME
-          <i class="modus-icons sort-icon">{{ getSortIcon('projectId') }}</i>
+          <modus-wc-icon [name]="getSortIcon('projectId')" decorative size="sm" class="sort-icon"></modus-wc-icon>
         </th>
         <th class="col-status">
           STATUS
@@ -29,11 +29,11 @@
         </th>
         <th class="col-date sortable" (click)="onSort('dueDate')">
           NEED BY DATE
-          <i class="modus-icons sort-icon">{{ getSortIcon('dueDate') }}</i>
+          <modus-wc-icon [name]="getSortIcon('dueDate')" decorative size="sm" class="sort-icon"></modus-wc-icon>
         </th>
         <th class="col-progress sortable" (click)="onSort('progress')">
           PROGRESS
-          <i class="modus-icons sort-icon">{{ getSortIcon('progress') }}</i>
+          <modus-wc-icon [name]="getSortIcon('progress')" decorative size="sm" class="sort-icon"></modus-wc-icon>
         </th>
         <th class="col-material">
           MATERIAL
@@ -161,7 +161,7 @@
                 </button>
                 @if (wp.isReleasedToShop) {
                   <span class="released-icon" title="Released to Shop">
-                    <i class="modus-icons notranslate" aria-hidden="true">package_pickup</i>
+                    <modus-wc-icon name="package_pickup" decorative size="sm" class="notranslate"></modus-wc-icon>
                   </span>
                 }
                 
@@ -203,7 +203,7 @@
             <td class="col-date">
               <span class="date-text" [class.past-due]="isPastDue(wp.dueDate)">
                 @if (isPastDue(wp.dueDate)) {
-                  <i class="modus-icons date-icon">schedule</i>
+                  <modus-wc-icon name="schedule" decorative size="sm" class="date-icon"></modus-wc-icon>
                 }
                 {{ formatDate(wp.dueDate) }}
               </span>

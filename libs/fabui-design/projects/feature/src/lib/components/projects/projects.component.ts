@@ -27,7 +27,7 @@ import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/proje
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
 import { ProjectsFilterPanelComponent } from './projects-filter-panel/projects-filter-panel.component';
 import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent, ModusWcRadioComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcAccordionComponent, ModusWcButtonComponent, ModusWcCollapseComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent, ModusWcRadioComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
@@ -46,6 +46,8 @@ interface SelectOption {
     CommonModule,
     ModalComponent,
     CardComponent,
+    ModusWcAccordionComponent,
+    ModusWcCollapseComponent,
     ProjectsFilterComponent,
     ProjectsFilterPanelComponent,
     ProjectsToolbarPanelComponent,
@@ -1095,14 +1097,16 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.activeTab.set(tab);
   }
 
-  // Accordion handlers
-  toggleAccordion(sectionId: string): void {
+
+  // Accordion handlers (modus-wc-collapse expandedChange sync)
+  onAccordionChange(sectionId: string, event: CustomEvent<{ expanded: boolean }>): void {
+    const expanded = event?.detail?.expanded ?? false;
     const current = this.openAccordions();
     const newSet = new Set(current);
-    if (newSet.has(sectionId)) {
-      newSet.delete(sectionId);
-    } else {
+    if (expanded) {
       newSet.add(sectionId);
+    } else {
+      newSet.delete(sectionId);
     }
     this.openAccordions.set(newSet);
   }

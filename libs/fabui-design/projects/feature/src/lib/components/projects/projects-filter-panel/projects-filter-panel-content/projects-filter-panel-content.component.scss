@@ -19,10 +19,7 @@
   padding: 0.5rem 1rem 1rem 1rem;
   flex: 1;
   overflow-y: auto;
-
-  modus-wc-collapse {
-    margin-bottom: 0 !important;
-  }
+  // NOTE: modus-wc-collapse margin-bottom: 0 is now set globally in styles.scss
 }
 
 // Filter section header styling (matching filter-section component)
@@ -124,14 +121,11 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  
-  modus-wc-checkbox {
-    ::ng-deep {
-      label {
-        font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content, #252a2e);
-      }
-    }
+
+  // Use ::part(label) — crosses shadow DOM without ::ng-deep
+  modus-wc-checkbox::part(label) {
+    font-size: 0.875rem;
+    color: var(--modus-wc-color-base-content, #252a2e);
   }
 }
 
@@ -151,12 +145,8 @@
   // Filter section title styling is now handled in the header section above
   
   .filter-checkboxes {
-    modus-wc-checkbox {
-      ::ng-deep {
-        label {
-          color: var(--modus-wc-color-base-content, #e8eaed);
-        }
-      }
+    modus-wc-checkbox::part(label) {
+      color: var(--modus-wc-color-base-content, #e8eaed);
     }
   }
   

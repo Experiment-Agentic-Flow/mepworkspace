@@ -3,12 +3,7 @@
   width: 100%;
 }
 
-// Style the collapse component host element (no ::ng-deep needed for host)
-modus-wc-collapse {
-  width: 100%;
-  display: block;
-  margin-bottom: 0 !important;
-}
+// NOTE: modus-wc-collapse base styling (width, display, margin) is set globally in styles.scss
 
 // Filter section header styling - matches filter-section.component.scss
 .filter-section-header {
@@ -20,7 +15,7 @@ modus-wc-collapse {
 }
 
 .filter-section-title {
-  font-size: 13px;
+  font-size: var(--modus-wc-font-size-sm);
   font-weight: 600;
   color: var(--modus-wc-color-base-content, #474655);
   line-height: 1.4;
@@ -77,7 +72,7 @@ modus-wc-collapse {
   flex-direction: column;
   gap: 0.75rem;
   
-  // Hide increment/decrement buttons in feet-inches mode
+  /* TODO(modus-upstream): Need a hide-buttons or button-visibility attribute on modus-wc-number-input */
   ::ng-deep modus-wc-number-input {
     .modus-number-input-button,
     .modus-number-input-button--increment,
@@ -160,7 +155,7 @@ modus-wc-collapse {
   align-items: center;
   gap: 0.375rem;
   margin-top: 0.25rem;
-  color: var(--modus-wc-color-danger, #da212c);
+  color: var(--modus-wc-color-error);
   font-size: 0.75rem;
   line-height: 1.4;
 }
@@ -171,8 +166,8 @@ modus-wc-collapse {
   justify-content: center;
   width: 1rem;
   height: 1rem;
-  background-color: var(--modus-wc-color-danger, #da212c);
-  color: #fff;
+  background-color: var(--modus-wc-color-error);
+  color: var(--modus-wc-color-white);
   border-radius: 50%;
   font-size: 0.625rem;
   font-weight: 700;

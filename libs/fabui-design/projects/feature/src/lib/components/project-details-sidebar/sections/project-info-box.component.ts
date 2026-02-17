@@ -7,6 +7,7 @@ import { LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
   standalone: true,
   imports: [CommonModule, LabelBadgeComponent],
   templateUrl: './project-info-box.component.html',
+  styleUrls: ['./project-info-box.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectInfoBoxComponent {

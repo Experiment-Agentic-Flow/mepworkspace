@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
 export interface QuickFilter {
   id: string;
@@ -27,7 +27,7 @@ export interface QuickFilter {
             [ariaLabel]="filter.label"
             (buttonClick)="onQuickFilterClick(filter.id)">
             @if (filter.icon) {
-              <i class="modus-icons">{{ filter.icon }}</i>
+              <modus-wc-icon [name]="filter.icon" decorative size="sm"></modus-wc-icon>
             }
             {{ filter.label }}
           </modus-wc-button>

@@ -12,11 +12,12 @@ import {
   WorkPackageStatus,
   STATUS_CONFIG,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-work-package-status-cell',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ModusWcIconComponent],
   template: `
     <div class="status-cell" [class.editing]="isEditing">
       <div
@@ -24,9 +25,9 @@ import {
         [style.--status-bg]="getStatusConfig(status).bgColor"
         [style.--status-color]="getStatusConfig(status).textColor"
       >
-        <i class="modus-icons notranslate" aria-hidden="true">{{ getStatusConfig(status).icon }}</i>
+        <modus-wc-icon [name]="getStatusConfig(status).icon" decorative size="sm" class="notranslate"></modus-wc-icon>
         <span>{{ getStatusConfig(status).label }}</span>
-        <i class="modus-icons notranslate dropdown-icon" aria-hidden="true">expand_more</i>
+        <modus-wc-icon name="expand_more" decorative size="sm" class="notranslate dropdown-icon"></modus-wc-icon>
       </div>
 
       @if (isEditing) {
@@ -42,7 +43,7 @@ import {
                 [style.--status-bg]="option.bgColor"
                 [style.--status-color]="option.textColor"
               >
-                <i class="modus-icons notranslate" aria-hidden="true">{{ option.icon }}</i>
+                <modus-wc-icon [name]="option.icon" decorative size="sm" class="notranslate"></modus-wc-icon>
                 <span>{{ option.label }}</span>
               </div>
             </div>

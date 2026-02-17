@@ -3,7 +3,6 @@ import {
   Input,
   Output,
   EventEmitter,
-  CUSTOM_ELEMENTS_SCHEMA,
   OnChanges,
   SimpleChanges,
   signal,
@@ -14,6 +13,11 @@ import {
   input,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {
+  ModusWcCheckboxComponent,
+  ModusWcIconComponent,
+  ModusWcLoaderComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 import {
   WorkPackage,
   WorkPackageStatus,
@@ -26,8 +30,7 @@ import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-
 @Component({
   selector: 'fabui-work-packages-modus-table',
   standalone: true,
-  imports: [CommonModule],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [CommonModule, ModusWcCheckboxComponent, ModusWcIconComponent, ModusWcLoaderComponent],
   templateUrl: './work-packages-modus-table.component.html',
   styleUrls: ['./work-packages-modus-table.component.scss'],
 })

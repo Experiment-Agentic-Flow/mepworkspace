@@ -19,7 +19,7 @@
   }
 
   &.active {
-    background: #e8f4fd;
+    background: var(--modus-wc-color-primary-pale, #e8f4fd);
     border-color: var(--modus-primary, #0063a3);
 
     .assembly-name {
@@ -73,26 +73,11 @@
       align-items: center;
       gap: 4px;
       font-size: 11px;
-      color: #6a6e79;
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
 
       .modus-icons {
         font-size: 14px;
       }
-    }
-
-    .source-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 1px 6px;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-      text-transform: uppercase;
-      color: #6e4b00;
-      background: #fef3cd;
-      border: 1px solid #f0d77c;
-      border-radius: 4px;
-      line-height: 16px;
     }
   }
 }
@@ -103,20 +88,14 @@
   opacity: 0;
   transition: opacity 0.15s ease;
 
-  modus-wc-button {
-    --modus-wc-size-sm: 28px;
-
-    .modus-icons {
-      font-size: 16px !important;
-    }
-  }
+  // Buttons use size="xs" — no size token overrides needed
 }
 
 // Delete confirmation modal styles
 .delete-warning {
   margin-top: 8px;
   font-size: 13px;
-  color: #6a6e79;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
 }
 
 .modal-footer {
@@ -138,17 +117,17 @@
 
     &.active {
       background: rgba(77, 166, 255, 0.15);
-      border-color: #4da6ff;
+      border-color: var(--modus-wc-color-primary, #4da6ff);
 
       .assembly-name {
-        color: #4da6ff;
+        color: var(--modus-wc-color-primary, #4da6ff);
       }
     }
 
     &.colorized {
       .color-indicator {
         box-shadow: 0 0 0 2px var(--modus-wc-color-base-200, #2a2a2a), 
-                    0 0 0 4px #4da6ff;
+                    0 0 0 4px var(--modus-wc-color-primary, #4da6ff);
       }
     }
   }
@@ -166,12 +145,6 @@
   }
 
   .delete-warning {
-    color: #a0a0a0;
-  }
-
-  .source-badge {
-    color: #f0d77c;
-    background: rgba(254, 243, 205, 0.12);
-    border-color: rgba(240, 215, 124, 0.35);
+    color: var(--modus-wc-color-base-content-secondary, #a0a0a0);
   }
 }

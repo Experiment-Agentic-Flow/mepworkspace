@@ -71,20 +71,23 @@
           <div class="viewer-empty-state">
             <div class="empty-state-content">
               <div class="empty-state-icon">
-                <i class="modus-icons" aria-hidden="true">cube</i>
+                <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
               </div>
               <h3 class="empty-state-title">No Model Loaded</h3>
               <p class="empty-state-description">
                 Select a project, then click the eye icon next to a model to load it.
               </p>
-              <button 
+              <modus-wc-button
                 type="button"
-                class="panel-reference-button"
-                (click)="openProjectDataPanel()"
+                variant="outlined"
+                color="primary"
+                size="sm"
+                custom-class="panel-reference-button"
+                (buttonClick)="openProjectDataPanel()"
                 aria-label="Open Project Data panel">
-                <i class="modus-icons" aria-hidden="true">master_data</i>
+                <modus-wc-icon name="master_data" decorative size="sm"></modus-wc-icon>
                 Open Project Data
-              </button>
+              </modus-wc-button>
             </div>
           </div>
         }

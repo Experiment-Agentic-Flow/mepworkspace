@@ -36,6 +36,12 @@ export {
   ModusWcAutocomplete,
   ModusWcInputLabel,
   ModusWcInputFeedback,
+  ModusWcToast,
+  // Layout components
+  ModusWcNavbar,
+  ModusWcSideNavigation,
+  ModusWcMenu,
+  ModusWcMenuItem,
 } from '@trimble-oss/moduswebcomponents-angular';
 
 // Backward-compatible aliases (ModusWcXxxComponent)
@@ -63,6 +69,13 @@ export { ModusWcButtonGroup as ModusWcButtonGroupComponent } from '@trimble-oss/
 export { ModusWcAutocomplete as ModusWcAutocompleteComponent } from '@trimble-oss/moduswebcomponents-angular';
 export { ModusWcInputLabel as ModusWcInputLabelComponent } from '@trimble-oss/moduswebcomponents-angular';
 export { ModusWcInputFeedback as ModusWcInputFeedbackComponent } from '@trimble-oss/moduswebcomponents-angular';
+export { ModusWcToast as ModusWcToastComponent } from '@trimble-oss/moduswebcomponents-angular';
+
+// Layout components
+export { ModusWcNavbar as ModusWcNavbarComponent } from '@trimble-oss/moduswebcomponents-angular';
+export { ModusWcSideNavigation as ModusWcSideNavigationComponent } from '@trimble-oss/moduswebcomponents-angular';
+export { ModusWcMenu as ModusWcMenuComponent } from '@trimble-oss/moduswebcomponents-angular';
+export { ModusWcMenuItem as ModusWcMenuItemComponent } from '@trimble-oss/moduswebcomponents-angular';
 
 // Skeleton component
 export { ModusWcSkeleton as ModusWcSkeletonComponent } from '@trimble-oss/moduswebcomponents-angular';

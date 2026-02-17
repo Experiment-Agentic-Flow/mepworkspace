@@ -1,12 +1,6 @@
 // BOM Grid Component Styles
 // Using Modus Design System variables
 
-$primary-color: #0063a3;
-$secondary-color: #6a6e79;
-$success-color: #1e8e3e;
-$warning-color: #e49325;
-$danger-color: #da212c;
-
 .bom-grid-container {
   display: flex;
   flex-direction: column;
@@ -117,6 +111,7 @@ $danger-color: #da212c;
       flex: 0 0 auto;
       width: auto;
       
+      /* TODO(modus-upstream): Need ::part(select-container) or auto-width attribute on modus-wc-select */
       ::ng-deep {
         .modus-select-container {
           width: auto;
@@ -190,9 +185,9 @@ $danger-color: #da212c;
     }
     
     &:hover {
-      background: var(--modus-wc-color-base-200, #f9fafb);
-      border-color: var(--modus-wc-color-base-400, #cbcdd6);
-      color: $primary-color;
+      background: var(--modus-wc-color-base-200);
+      border-color: var(--modus-wc-color-base-400);
+      color: var(--modus-wc-color-primary);
     }
     
     &:active {
@@ -200,46 +195,11 @@ $danger-color: #da212c;
     }
   }
   
-  .search-input-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    
-    .search-icon {
-      position: absolute;
-      left: 10px;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-      font-size: 16px;
-      pointer-events: none;
-    }
-    
-    .search-input {
-      width: 100%;
-      height: 32px;
-      padding: 0 10px 0 32px;
-      border: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
-      border-radius: 4px;
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      background: var(--modus-wc-color-base-100, #fff);
-      color: var(--modus-wc-color-base-content, #252a2e);
-      
-      &:focus {
-        border-color: $primary-color;
-        box-shadow: 0 0 0 2px rgba($primary-color, 0.1);
-      }
-      
-      &::placeholder {
-        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-      }
-    }
-  }
+  // Search uses modus-wc-text-input with include-search — no custom wrapper needed
   
   .group-section {
     .group-label {
-      font-size: 13px;
+      font-size: var(--modus-wc-font-size-sm);
       color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       font-weight: 500;
       white-space: nowrap;
@@ -248,7 +208,7 @@ $danger-color: #da212c;
   
   .load-size-section {
     .load-size-label {
-      font-size: 13px;
+      font-size: var(--modus-wc-font-size-sm);
       color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       font-weight: 500;
       white-space: nowrap;
@@ -293,7 +253,7 @@ $danger-color: #da212c;
     border: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
     border-radius: 4px;
     background: var(--modus-wc-color-base-100, #fff);
-    font-size: 12px;
+    font-size: var(--modus-wc-font-size-xs);
     color: var(--modus-wc-color-base-content, #252a2e);
     cursor: pointer;
     transition: all 0.2s;
@@ -314,20 +274,20 @@ $danger-color: #da212c;
     
     // Primary variant for important actions like Import
     &.action-btn-primary {
-      background: $primary-color;
-      color: white;
-      border-color: $primary-color;
+      background: var(--modus-wc-color-primary);
+      color: var(--modus-wc-color-white);
+      border-color: var(--modus-wc-color-primary);
       font-weight: 500;
       
       &:hover {
-        background: darken($primary-color, 8%);
-        border-color: darken($primary-color, 8%);
-        color: white;
+        background: var(--modus-wc-color-primary-hover);
+        border-color: var(--modus-wc-color-primary-hover);
+        color: var(--modus-wc-color-white);
       }
       
       &:active {
-        background: darken($primary-color, 12%);
-        border-color: darken($primary-color, 12%);
+        background: var(--modus-wc-color-primary-active, #005a94);
+        border-color: var(--modus-wc-color-primary-active, #005a94);
       }
     }
   }
@@ -348,7 +308,7 @@ $danger-color: #da212c;
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--modus-wc-font-size-xs);
     font-weight: 600;
     color: var(--modus-wc-color-base-content-secondary, #6a6e79);
     white-space: nowrap;
@@ -394,19 +354,19 @@ $danger-color: #da212c;
     
     &.selected {
       .summary-value {
-        color: $primary-color;
+        color: var(--modus-wc-color-primary);
       }
     }
     
     .summary-value {
-      font-size: 14px;
+      font-size: var(--modus-wc-font-size-sm);
       font-weight: 600;
       color: var(--modus-wc-color-base-content, #252a2e);
       line-height: 1.1;
     }
     
     .summary-label {
-      font-size: 10px;
+      font-size: 10px; // Smaller than xs for compact summary
       color: var(--modus-wc-color-base-content-secondary, #6a6e79);
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -429,7 +389,7 @@ $danger-color: #da212c;
     align-items: center;
     gap: 8px;
     
-    .selected-action-btn {
+      .selected-action-btn {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -437,9 +397,9 @@ $danger-color: #da212c;
       padding: 0 10px;
       border: none;
       border-radius: 4px;
-      background: $primary-color;
-      font-size: 12px;
-      color: white;
+      background: var(--modus-wc-color-primary);
+      font-size: var(--modus-wc-font-size-xs);
+      color: var(--modus-wc-color-white);
       cursor: pointer;
       transition: background 0.2s;
       white-space: nowrap;
@@ -454,7 +414,7 @@ $danger-color: #da212c;
       }
       
       &:hover {
-        background: darken($primary-color, 8%);
+        background: var(--modus-wc-color-primary-hover);
       }
     }
   }
@@ -466,7 +426,7 @@ $danger-color: #da212c;
   min-height: 0;
   overflow: hidden;
   
-  // DevExtreme DataGrid overrides
+  /* TODO: fragile - DevExtreme DataGrid has no ::part(); requires ::ng-deep for styling */
   ::ng-deep {
     // Force compact row heights for all data rows
     .dx-datagrid-table .dx-row {
@@ -585,7 +545,7 @@ $danger-color: #da212c;
           font-family: 'modus-icons' !important;
           font-style: normal !important;
           font-weight: normal !important;
-          color: #ffffff !important;
+          color: var(--modus-wc-color-white) !important;
           font-size: 14px !important;
           line-height: 1 !important;
           display: flex !important;
@@ -631,7 +591,7 @@ $danger-color: #da212c;
           font-family: 'modus-icons' !important;
           font-style: normal !important;
           font-weight: normal !important;
-          color: #ffffff !important;
+          color: var(--modus-wc-color-white) !important;
           font-size: 14px !important;
           line-height: 1 !important;
           display: flex !important;
@@ -785,7 +745,7 @@ $danger-color: #da212c;
         background-color: var(--modus-wc-color-base-100, #fff) !important;
         
         .dx-row {
-          font-size: 12px;
+          font-size: var(--modus-wc-font-size-xs);
           height: 36px !important;
           max-height: 36px !important;
           min-height: 36px !important;
@@ -793,19 +753,19 @@ $danger-color: #da212c;
           color: var(--modus-wc-color-base-content, #252a2e) !important;
           
           &.dx-row-alt {
-            background-color: var(--modus-wc-color-base-200, rgba(249, 250, 251, 0.5)) !important;
+            background-color: rgba(249, 250, 251, 0.5) !important;
           }
           
           &.dx-selection {
-            background-color: rgba($primary-color, 0.08) !important;
+            background-color: rgba(0, 99, 163, 0.08) !important;
             
             &.dx-row-alt {
-              background-color: rgba($primary-color, 0.12) !important;
+              background-color: rgba(0, 99, 163, 0.12) !important;
             }
           }
           
           &:hover:not(.dx-selection) {
-            background-color: rgba($primary-color, 0.04) !important;
+            background-color: rgba(0, 99, 163, 0.04) !important;
           }
           
           td {
@@ -991,15 +951,15 @@ $danger-color: #da212c;
         
         // Hover effect for entire row
         &:hover {
-          background: var(--modus-wc-color-base-300, darken(#f9fafb, 5%)) !important;
+          background: var(--modus-wc-color-base-300) !important;
           
           td {
-            background-color: var(--modus-wc-color-base-300, darken(#f9fafb, 5%)) !important;
+            background-color: var(--modus-wc-color-base-300) !important;
           }
           
           .dx-datagrid-group-opened::before,
           .dx-datagrid-group-closed::before {
-            color: darken($primary-color, 10%) !important;
+            color: var(--modus-wc-color-primary-hover) !important;
           }
         }
       }
@@ -1090,8 +1050,8 @@ $danger-color: #da212c;
             line-height: 1.2;
             
             &.dx-selection {
-              background: $primary-color;
-              color: white;
+              background: var(--modus-wc-color-primary);
+              color: var(--modus-wc-color-white);
             }
           }
         }
@@ -1119,7 +1079,7 @@ $danger-color: #da212c;
         }
         
         .dx-texteditor-input {
-          font-size: 10px;
+          font-size: 10px; // Ultra-compact
           height: 18px !important;
           min-height: 18px !important;
           padding: 0px 4px !important;
@@ -1325,8 +1285,8 @@ $danger-color: #da212c;
           font-size: 11px;
           margin: 2px 4px;
           border-radius: 12px;
-          background-color: var(--modus-wc-color-primary, #0063a3);
-          color: white;
+          background-color: var(--modus-wc-color-primary);
+          color: var(--modus-wc-color-white);
           
           // Hide sort and filter indicators
           .dx-column-indicators,
@@ -1449,7 +1409,7 @@ $cell-content-height: 24px;
   align-items: center;
   padding: 2px 6px;
   border-radius: 3px;
-  font-size: 10px;
+  font-size: 10px; // Smaller than xs for compact badge
   font-weight: 600;
   text-transform: capitalize;
   line-height: 1.2;
@@ -1500,8 +1460,8 @@ $cell-content-height: 24px;
     }
     
     &:hover {
-      background: rgba($primary-color, 0.1);
-      color: $primary-color;
+      background: rgba(0, 99, 163, 0.1);
+      color: var(--modus-wc-color-primary);
     }
   }
 }
@@ -1527,11 +1487,11 @@ $cell-content-height: 24px;
     
     .group-label,
     .load-size-label {
-      font-size: 12px;
+      font-size: var(--modus-wc-font-size-xs);
     }
     
     .auto-select-toggle .toggle-label {
-      font-size: 12px;
+      font-size: var(--modus-wc-font-size-xs);
     }
     
     .toolbar-section {
@@ -1561,14 +1521,14 @@ $cell-content-height: 24px;
     
     .group-label,
     .load-size-label {
-      font-size: 11px;
+      font-size: var(--modus-wc-font-size-xs);
     }
     
     .auto-select-toggle {
       gap: 6px;
       
       .toggle-label {
-        font-size: 11px;
+        font-size: var(--modus-wc-font-size-xs);
       }
       
       .toggle-slider {
@@ -1593,11 +1553,11 @@ $cell-content-height: 24px;
     
     .summary-item {
       .summary-value {
-        font-size: 13px;
+        font-size: var(--modus-wc-font-size-sm);
       }
       
       .summary-label {
-        font-size: 9px;
+        font-size: 9px; // Ultra-compact for mobile
       }
     }
     
@@ -1610,7 +1570,7 @@ $cell-content-height: 24px;
       flex-wrap: wrap;
       
       .selected-action-btn {
-        font-size: 11px;
+        font-size: var(--modus-wc-font-size-xs);
         padding: 0 8px;
       }
     }
@@ -1632,7 +1592,7 @@ $cell-content-height: 24px;
       
       .selected-action-btn {
         padding: 0 6px;
-        font-size: 10px;
+        font-size: 10px; // Ultra-compact
         
         span {
           display: none; // Hide text on very small screens, show only icon
@@ -1663,18 +1623,7 @@ $cell-content-height: 24px;
       min-height: 28px;
     }
     
-    .search-input-wrapper {
-      .search-input {
-        height: 28px;
-        font-size: 12px;
-        padding: 0 8px 0 28px;
-      }
-      
-      .search-icon {
-        font-size: 14px;
-        left: 8px;
-      }
-    }
+    // Search uses include-search on modus-wc-text-input — no custom wrapper needed
     
     .collapse-toggle-btn {
       width: 28px;
@@ -1687,14 +1636,14 @@ $cell-content-height: 24px;
     
     .group-label,
     .load-size-label {
-      font-size: 12px;
+      font-size: var(--modus-wc-font-size-xs);
     }
     
     .auto-select-toggle {
       gap: 6px;
       
       .toggle-label {
-        font-size: 12px;
+        font-size: var(--modus-wc-font-size-xs);
       }
       
       .toggle-slider {
@@ -1715,7 +1664,7 @@ $cell-content-height: 24px;
     .action-btn {
       height: 28px;
       padding: 0 8px;
-      font-size: 12px;
+      font-size: var(--modus-wc-font-size-xs);
       
       .modus-icons {
         font-size: 14px;
@@ -1733,7 +1682,7 @@ $cell-content-height: 24px;
         min-height: 24px !important;
         
         .dx-group-panel-message {
-          font-size: 10px;
+          font-size: 10px; // Ultra-compact
           line-height: 1.1;
         }
         
@@ -1741,11 +1690,11 @@ $cell-content-height: 24px;
           display: inline-flex;
           align-items: center;
           padding: 2px 6px 2px 8px;
-          font-size: 10px;
+          font-size: 10px; // Ultra-compact
           margin: 1px 3px;
           
           .group-panel-close-btn {
-            font-size: 12px;
+            font-size: var(--modus-wc-font-size-xs);
             margin-left: 4px;
           }
         }

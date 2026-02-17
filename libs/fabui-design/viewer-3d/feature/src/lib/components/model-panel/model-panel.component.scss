@@ -37,14 +37,14 @@
     transform: translateY(-50%);
     width: 2px;
     height: 40px;
-    background: #e0e1e9;
+    background: var(--modus-wc-color-base-200);
     border-radius: 1px;
     transition: background 0.2s ease;
   }
   
   &:hover {
     &::after {
-      background: var(--modus-primary, #0063a3);
+      background: var(--modus-wc-color-primary);
     }
   }
   
@@ -52,7 +52,7 @@
     background: rgba(0, 99, 163, 0.05);
     
     &::after {
-      background: var(--modus-primary, #0063a3);
+      background: var(--modus-wc-color-primary);
     }
   }
 }
@@ -89,7 +89,7 @@ modus-wc-select.project-select {
   gap: 0.5rem;
   padding: 0 0.75rem;
   background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 0.375rem;
   font-size: 0.8125rem;
   color: var(--modus-wc-color-base-content-secondary, #6a6e79);
@@ -103,14 +103,14 @@ modus-wc-select.project-select {
   justify-content: space-between;
   padding: 0.625rem 0.75rem;
   background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 0.375rem;
   cursor: pointer;
   transition: all 0.2s ease;
   
   &:hover {
-    border-color: var(--modus-primary, #0063a3);
-    background: var(--modus-wc-color-base-200, #f3f4f6);
+    border-color: var(--modus-wc-color-primary);
+    background: var(--modus-wc-color-base-200);
   }
   
   &:active {
@@ -126,7 +126,7 @@ modus-wc-select.project-select {
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        color: #6a6e79;
+        color: var(--modus-wc-color-gray-6);
         
         .spinning {
           animation: spin 1s linear infinite;
@@ -139,7 +139,7 @@ modus-wc-select.project-select {
       
       &.placeholder {
         .project-name {
-          color: #9ca3af;
+          color: var(--modus-wc-color-gray-5);
           font-weight: 500;
         }
       }
@@ -159,7 +159,7 @@ modus-wc-select.project-select {
         align-items: center;
         gap: 0.25rem;
         font-size: 0.75rem;
-        color: #6a6e79;
+        color: var(--modus-wc-color-gray-6);
         margin-top: 0.25rem;
         
         .meta-icon {
@@ -177,7 +177,7 @@ modus-wc-select.project-select {
   
   .dropdown-icon {
     font-size: 1.25rem;
-    color: #6a6e79;
+    color: var(--modus-wc-color-gray-6);
     margin-left: 0.5rem;
     flex-shrink: 0;
     transition: transform 0.2s ease;
@@ -190,7 +190,7 @@ modus-wc-select.project-select {
   left: 1rem;
   right: 1rem;
   background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+  border: 1px solid var(--modus-wc-color-base-300);
   border-radius: 0.375rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   z-index: 1000;
@@ -216,10 +216,10 @@ modus-wc-select.project-select {
     }
     
     &.selected {
-      background: #eff6ff;
+      background: var(--modus-wc-color-primary-light, #eff6ff);
       
       .project-item-name {
-        color: var(--modus-primary, #0063a3);
+        color: var(--modus-wc-color-primary);
         font-weight: 600;
       }
     }
@@ -243,7 +243,7 @@ modus-wc-select.project-select {
         align-items: center;
         gap: 0.25rem;
         font-size: 0.75rem;
-        color: #6a6e79;
+        color: var(--modus-wc-color-gray-6);
         margin-top: 0.25rem;
         
         .meta-icon {
@@ -260,7 +260,7 @@ modus-wc-select.project-select {
       
       .project-item-description {
         font-size: 0.6875rem;
-        color: #9ca3af;
+        color: var(--modus-wc-color-gray-5);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -289,14 +289,14 @@ modus-wc-select.project-select {
     
     i {
       font-size: 2.5rem;
-      color: #d1d5db;
+      color: var(--modus-wc-color-base-300);
       margin-bottom: 0.5rem;
     }
     
     p {
       margin: 0;
       font-size: 0.875rem;
-      color: #6a6e79;
+      color: var(--modus-wc-color-gray-6);
     }
   }
 }
@@ -325,7 +325,7 @@ modus-wc-tabs {
   width: 100% !important;
   display: block !important;
   
-  // Use CSS to target the shadow DOM - try multiple selectors
+  /* TODO(modus-upstream): Need equal-width-tabs attribute or ::part(tablist)/::part(tab) on modus-wc-tabs */
   ::ng-deep {
     // Target tablist container - try all possible selectors
     [role="tablist"],
@@ -415,11 +415,7 @@ modus-wc-tabs {
       font-size: 16px;
     }
     
-    // Icon-only action buttons — use Modus size/variant props + CSS custom properties
-    modus-wc-button[variant="icon"],
-    modus-wc-button[variant="borderless"] {
-      --modus-wc-size-xs: 1.75rem;
-    }
+    // Icon-only action buttons use size="xs" attribute — no size token overrides needed
   }
 }
 
@@ -479,7 +475,7 @@ modus-wc-tabs {
     
     &.loaded {
       .model-icon {
-        color: var(--modus-primary, #0063a3);
+        color: var(--modus-wc-color-primary);
         background: var(--modus-wc-color-primary-light, #e6f2f9);
       }
     }
@@ -587,25 +583,22 @@ modus-wc-tabs {
         font-size: 16px;
       }
       
-      // Icon-only action buttons — use Modus size/variant props + CSS custom properties
-      modus-wc-button {
-        --modus-wc-size-xs: 1.75rem;
-      }
+      // Icon-only action buttons use size="xs" attribute — no size token overrides needed
       
       .visibility-toggle {
         &.active {
-          color: var(--modus-primary, #0063a3);
+          color: var(--modus-wc-color-primary);
           
           &:hover {
-            color: #004d7f;
+            color: var(--modus-wc-color-primary-hover);
           }
         }
         
         &:not(.active) {
-          color: #b7b9c3;
+          color: var(--modus-wc-color-gray-4);
           
           &:hover {
-            color: #6a6976;
+            color: var(--modus-wc-color-gray-6);
           }
         }
       }
@@ -621,7 +614,7 @@ modus-wc-tabs {
   justify-content: center;
   padding: 3rem 1rem;
   text-align: center;
-  color: #6a6976;
+  color: var(--modus-wc-color-gray-6);
   
   .modus-icons {
     font-size: 3rem;
@@ -649,7 +642,7 @@ modus-wc-tabs {
   align-items: center;
   padding: 2rem 1rem;
   text-align: center;
-  color: #6a6976;
+  color: var(--modus-wc-color-gray-6);
   background: var(--modus-wc-color-base-100, #fff);
   margin-top: 0.5rem;
   
@@ -772,8 +765,8 @@ modus-wc-tabs {
 .spinner-icon {
   width: 16px;
   height: 16px;
-  border: 2px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-top-color: var(--modus-wc-color-primary, #0063a3);
+  border: 2px solid var(--modus-wc-color-base-300);
+  border-top-color: var(--modus-wc-color-primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   display: inline-block;
@@ -788,7 +781,7 @@ modus-wc-tabs {
 
 // Convert button styling
 .convert-btn {
-  color: #0063a3 !important; // Modus primary blue
+  color: var(--modus-wc-color-primary) !important;
   
   &:hover:not(:disabled) {
     background-color: rgba(0, 99, 163, 0.1);
@@ -807,24 +800,24 @@ modus-wc-tabs {
   padding: 2px 6px;
   font-size: 0.625rem;
   font-weight: 600;
-  background-color: #ffc107; // Amber for needs-conversion
-  color: #000;
+  background-color: var(--modus-wc-color-warning);
+  color: var(--modus-wc-color-base-content);
   border-radius: 3px;
   vertical-align: middle;
   
   &.unsupported {
-    background-color: #e0e1e9; // Gray for unsupported
-    color: #6a6e79;
+    background-color: var(--modus-wc-color-base-300);
+    color: var(--modus-wc-color-gray-6);
   }
 }
 
 .converted-badge {
-  color: #217346; // Modus success green
+  color: var(--modus-wc-color-success);
   font-weight: 500;
 }
 
 .unsupported-text {
-  color: var(--modus-wc-color-danger, #e03c31);
+  color: var(--modus-wc-color-error);
   font-weight: 500;
 }
 
@@ -952,10 +945,10 @@ modus-wc-tabs {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  background: #e8f4fd;
+  background: var(--modus-wc-color-primary-light, #e8f4fd);
   border-radius: 8px;
-  color: #0063a3;
-  font-size: 13px;
+  color: var(--modus-wc-color-primary);
+  font-size: var(--modus-wc-font-size-sm);
   font-weight: 500;
 
   .modus-icons {
@@ -973,7 +966,7 @@ modus-wc-tabs {
     margin: 0 0 12px 0;
     font-size: 12px;
     font-weight: 600;
-    color: #6a6e79;
+    color: var(--modus-wc-color-gray-6);
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
@@ -989,7 +982,7 @@ modus-wc-tabs {
 
       .stat-label {
         font-size: 11px;
-        color: #6a6e79;
+        color: var(--modus-wc-color-gray-6);
       }
 
       .stat-value {
@@ -1015,7 +1008,7 @@ modus-wc-tabs {
     label {
       font-size: 12px;
       font-weight: 500;
-      color: #6a6e79;
+      color: var(--modus-wc-color-gray-6);
     }
   }
 
@@ -1027,12 +1020,12 @@ modus-wc-tabs {
       flex: 1;
       padding: 8px 12px;
       background: var(--modus-wc-color-base-200, #fafafa);
-      border: 1px solid var(--modus-wc-color-base-300, #d1d5db);
+      border: 1px solid var(--modus-wc-color-base-300);
       border-radius: 6px;
       cursor: pointer;
       font-size: 12px;
       font-weight: 500;
-      color: #6a6e79;
+      color: var(--modus-wc-color-gray-6);
       transition: all 0.15s ease;
 
       &:hover {
@@ -1042,7 +1035,7 @@ modus-wc-tabs {
       &.active {
         background: var(--modus-wc-color-primary, #0063a3);
         border-color: var(--modus-wc-color-primary, #0063a3);
-        color: var(--modus-wc-color-base-100, #fff);
+        color: var(--modus-wc-color-white);
       }
     }
   }
@@ -1078,13 +1071,13 @@ modus-wc-tabs {
 
   &:hover {
     background: var(--modus-wc-color-base-200, #f3f4f6);
-    border-color: #d1d5db;
+    border-color: var(--modus-wc-color-base-300);
   }
 
-  &.active {
-    background: var(--modus-wc-color-primary-light, #e8f4fc);
-    border-color: var(--modus-wc-color-primary, #0063a3);
-  }
+    &.active {
+      background: var(--modus-wc-color-primary-light, #e8f4fc);
+      border-color: var(--modus-wc-color-primary);
+    }
 
   .color-indicator {
     width: 8px;
@@ -1114,7 +1107,7 @@ modus-wc-tabs {
 
       .part-count {
         font-size: 11px;
-        color: #6a6e79;
+        color: var(--modus-wc-color-gray-6);
       }
     }
   }
@@ -1155,7 +1148,7 @@ modus-wc-tabs {
   justify-content: center;
   padding: 3rem 1rem;
   text-align: center;
-  color: #6a6976;
+  color: var(--modus-wc-color-gray-6);
   
   p {
     margin-top: 1rem;
@@ -1168,10 +1161,10 @@ modus-wc-tabs {
   display: flex;
   gap: 32px;
   padding: 16px 20px;
-  background: linear-gradient(to right, #f9fafb 0%, #ffffff 100%);
+  background: linear-gradient(to right, var(--modus-wc-color-base-page) 0%, var(--modus-wc-color-base-100) 100%);
   border-radius: 8px;
   margin-bottom: 16px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--modus-wc-color-base-300);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   
   .summary-item {
@@ -1181,7 +1174,7 @@ modus-wc-tabs {
     
     .summary-label {
       font-size: 11px;
-      color: #6b7280;
+      color: var(--modus-wc-color-gray-6);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       font-weight: 600;
@@ -1190,7 +1183,7 @@ modus-wc-tabs {
     .summary-value {
       font-size: 24px;
       font-weight: 700;
-      color: #111827;
+      color: var(--modus-wc-color-base-content);
       line-height: 1;
     }
   }
@@ -1201,7 +1194,7 @@ modus-wc-tabs {
   overflow-y: auto;
   max-height: calc(100vh - 400px);
   border-radius: 8px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--modus-wc-color-base-300);
   background: var(--modus-wc-color-base-100, #fff);
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
   
@@ -1217,11 +1210,11 @@ modus-wc-tabs {
   }
   
   &::-webkit-scrollbar-thumb {
-    background: #d1d5db;
+    background: var(--modus-wc-color-base-300);
     border-radius: 4px;
     
     &:hover {
-      background: #9ca3af;
+      background: var(--modus-wc-color-gray-5);
     }
   }
 }
@@ -1234,7 +1227,7 @@ modus-wc-tabs {
   font-size: 13px;
   
   thead {
-    background: linear-gradient(to bottom, #f9fafb 0%, #f3f4f6 100%);
+    background: linear-gradient(to bottom, var(--modus-wc-color-base-page) 0%, var(--modus-wc-color-base-200) 100%);
     position: sticky;
     top: 0;
     z-index: 10;
@@ -1245,10 +1238,10 @@ modus-wc-tabs {
       text-align: left;
       font-weight: 600;
       font-size: 11px;
-      color: #374151;
+      color: var(--modus-wc-color-base-content-secondary);
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      border-bottom: 2px solid #e5e7eb;
+      border-bottom: 2px solid var(--modus-wc-color-base-300);
       white-space: nowrap;
       position: relative;
       
@@ -1269,7 +1262,7 @@ modus-wc-tabs {
         top: 25%;
         height: 50%;
         width: 1px;
-        background: #e5e7eb;
+        background: var(--modus-wc-color-base-300);
       }
     }
   }
@@ -1301,7 +1294,7 @@ modus-wc-tabs {
     
     td {
       padding: 14px 16px;
-      color: #1f2937;
+      color: var(--modus-wc-color-base-content);
       vertical-align: middle;
       border-right: 1px solid #f3f4f6;
       
@@ -1322,17 +1315,17 @@ modus-wc-tabs {
     
     .part-number-value {
       font-weight: 600;
-      color: #0063a3;
+      color: var(--modus-wc-color-primary);
       font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
       font-size: 12px;
-      background: #e8f4fd;
+      background: var(--modus-wc-color-primary-light, #e8f4fd);
       padding: 4px 8px;
       border-radius: 4px;
       display: inline-block;
     }
     
     .part-number-empty {
-      color: #9ca3af;
+      color: var(--modus-wc-color-gray-5);
       font-style: italic;
       font-size: 12px;
     }
@@ -1344,7 +1337,7 @@ modus-wc-tabs {
     
     .part-name {
       font-weight: 500;
-      color: #111827;
+      color: var(--modus-wc-color-base-content);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1359,14 +1352,14 @@ modus-wc-tabs {
     
     .family-name {
       font-weight: 500;
-      color: #4b5563;
+      color: var(--modus-wc-color-gray-7);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       display: inline-block;
       padding: 4px 10px;
       background: var(--modus-wc-color-base-200, #f3f4f6);
-      border: 1px solid #e5e7eb;
+      border: 1px solid var(--modus-wc-color-base-300);
       border-radius: 12px;
       font-size: 11px;
       text-transform: uppercase;
@@ -1380,7 +1373,7 @@ modus-wc-tabs {
     text-align: left;
     
     .dimensions-value {
-      color: #374151;
+      color: var(--modus-wc-color-base-content-secondary);
       font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
       font-size: 12px;
       font-weight: 500;
@@ -1391,7 +1384,7 @@ modus-wc-tabs {
     }
     
     .dimensions-empty {
-      color: #9ca3af;
+      color: var(--modus-wc-color-gray-5);
       font-style: italic;
       font-size: 12px;
     }
@@ -1402,7 +1395,7 @@ modus-wc-tabs {
     min-width: 120px;
     
     .material-value {
-      color: #4b5563;
+      color: var(--modus-wc-color-gray-7);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1411,7 +1404,7 @@ modus-wc-tabs {
     }
     
     .material-empty {
-      color: #9ca3af;
+      color: var(--modus-wc-color-gray-5);
       font-style: italic;
       font-size: 12px;
     }

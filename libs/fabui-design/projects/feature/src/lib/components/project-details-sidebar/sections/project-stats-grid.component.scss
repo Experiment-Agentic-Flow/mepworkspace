@@ -94,8 +94,8 @@
     }
   }
   
-  // Progress bar dark mode styling
-  ::ng-deep modus-wc-progress.sidebar-progress {
+  // Progress bar dark mode styling (CSS var on host inherits into shadow DOM)
+  modus-wc-progress.sidebar-progress {
     --modus-progress-bg-color: var(--modus-wc-color-base-300, #3a3a3a);
   }
 }

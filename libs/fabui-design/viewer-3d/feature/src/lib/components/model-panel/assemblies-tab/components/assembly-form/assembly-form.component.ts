@@ -79,15 +79,16 @@ export interface AssemblyFormData {
         <modus-wc-input-label label-text="Domain" size="md"></modus-wc-input-label>
         <div class="domain-buttons">
           @for (option of domainOptions; track option.value) {
-            <button
+            <modus-wc-button
               type="button"
-              class="domain-btn"
-              [class.active]="selectedDomain() === option.value"
+              [variant]="selectedDomain() === option.value ? 'fill' : 'outlined'"
+              color="primary"
+              size="md"
+              custom-class="domain-btn"
               [disabled]="!canCreate()"
-              (click)="onDomainSelect(option.value)">
-              <modus-wc-icon [name]="option.icon" decorative size="md"></modus-wc-icon>
+              (buttonClick)="onDomainSelect(option.value)">
               {{ option.label }}
-            </button>
+            </modus-wc-button>
           }
         </div>
       </div>
@@ -249,9 +250,9 @@ export class AssemblyFormComponent implements OnInit {
 
   // Domain options
   readonly domainOptions = [
-    { value: DomainType.Pipe, label: 'Piping', icon: 'raindrop' },
-    { value: DomainType.Duct, label: 'Ductwork', icon: 'wind' },
-    { value: DomainType.Electrical, label: 'Electrical', icon: 'bolt' },
+    { value: DomainType.Pipe, label: 'Piping' },
+    { value: DomainType.Duct, label: 'Ductwork' },
+    { value: DomainType.Electrical, label: 'Electrical' },
   ];
 
   /** Tracks whether the user manually picked a WP — don't override their choice */

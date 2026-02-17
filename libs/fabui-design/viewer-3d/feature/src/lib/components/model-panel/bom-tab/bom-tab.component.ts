@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcProgressComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcProgressComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
 interface BOMPart {
   id: string;
@@ -14,7 +14,7 @@ interface BOMPart {
 @Component({
   selector: 'fabui-bom-tab',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcProgressComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcProgressComponent, ModusWcIconComponent],
   template: `
     <div class="tab-content">
       <div class="content-header">
@@ -26,7 +26,7 @@ interface BOMPart {
             size="sm"
             (buttonClick)="refreshRequested.emit()"
             [disabled]="loading()">
-            <i class="modus-icons">refresh</i>
+            <modus-wc-icon name="refresh" decorative size="sm"></modus-wc-icon>
             <span>Refresh</span>
           </modus-wc-button>
         </div>
@@ -40,13 +40,13 @@ interface BOMPart {
           </div>
         } @else if (error()) {
           <div class="empty-state">
-            <i class="modus-icons">error_outline</i>
+            <modus-wc-icon name="error_outline" decorative size="lg"></modus-wc-icon>
             <p>Error loading BOM</p>
             <span class="hint">{{ error() }}</span>
           </div>
         } @else if (parts().length === 0) {
           <div class="empty-state">
-            <i class="modus-icons">list_alt</i>
+            <modus-wc-icon name="list_alt" decorative size="lg"></modus-wc-icon>
             <p>No parts found</p>
             <span class="hint">Load models to see parts in the BOM</span>
           </div>

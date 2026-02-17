@@ -106,8 +106,9 @@
     flex: 1;
     min-width: 0;
 
+    // Text input uses size="sm" — Modus handles the font-size natively
     modus-wc-text-input {
-      --modus-wc-font-size-sm: 12px;
+      display: block;
     }
 
     .group-meta {

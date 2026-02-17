@@ -1,4 +1,4 @@
-import { Component, computed, HostListener, ElementRef, inject, input, output, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, computed, HostListener, ElementRef, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
 
@@ -6,7 +6,6 @@ import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcChipComponent
   selector: 'fabui-tags-section',
   standalone: true,
   imports: [CommonModule, ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './tags-section.component.html',
   styleUrl: '../../project-settings.component.scss', // Shared stylesheet
 })

@@ -5,7 +5,7 @@ import {
   ProjectPriority,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
 // Select options interface
 interface SelectOption {
@@ -38,6 +38,7 @@ export interface ProjectsFilterState {
   imports: [
     CommonModule,
     ModusWcButtonComponent,
+    ModusWcButtonGroupComponent,
     ModusWcTextInputComponent,
     ModusWcBadgeComponent,
     ModusWcSelectComponent,

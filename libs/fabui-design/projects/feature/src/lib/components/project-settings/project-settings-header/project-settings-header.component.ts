@@ -1,10 +1,10 @@
 import { Component, input, output } from '@angular/core';
-import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-project-settings-header',
   standalone: true,
-  imports: [ModusWcButtonComponent],
+  imports: [ModusWcButtonComponent, ModusWcIconComponent],
   templateUrl: './project-settings-header.component.html',
   styleUrl: '../project-settings.component.scss', // Shared stylesheet
 })

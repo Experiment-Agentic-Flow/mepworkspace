@@ -18,7 +18,7 @@
         aria-label="Close filters"
         (buttonClick)="onClose()"
       >
-        <i class="modus-icons notranslate" aria-hidden="true" slot="icon-only">close</i>
+        <modus-wc-icon name="close" decorative size="sm" class="notranslate" slot="icon-only"></modus-wc-icon>
       </modus-wc-button>
     </div>
   </div>
@@ -31,9 +31,7 @@
         (click)="toggleSection('status')"
       >
         <modus-wc-input-label label-text="Status" size="md" custom-class="section-header-label"></modus-wc-input-label>
-        <i class="modus-icons notranslate" aria-hidden="true">
-          {{ isSectionExpanded('status') ? 'expand_less' : 'expand_more' }}
-        </i>
+        <modus-wc-icon [name]="isSectionExpanded('status') ? 'expand_less' : 'expand_more'" decorative size="md" class="notranslate"></modus-wc-icon>
       </div>
       @if (isSectionExpanded('status')) {
         <div class="section-content">
@@ -45,7 +43,7 @@
                 (checkboxClick)="toggleStatus(option.value)"
               />
               <span class="option-label">
-                <i class="modus-icons notranslate" aria-hidden="true">{{ option.icon }}</i>
+                <modus-wc-icon [name]="option.icon" decorative size="sm" class="notranslate"></modus-wc-icon>
                 {{ option.label }}
               </span>
             </label>
@@ -61,9 +59,7 @@
         (click)="toggleSection('project')"
       >
         <modus-wc-input-label label-text="Project" size="md" custom-class="section-header-label"></modus-wc-input-label>
-        <i class="modus-icons notranslate" aria-hidden="true">
-          {{ isSectionExpanded('project') ? 'expand_less' : 'expand_more' }}
-        </i>
+        <modus-wc-icon [name]="isSectionExpanded('project') ? 'expand_less' : 'expand_more'" decorative size="md" class="notranslate"></modus-wc-icon>
       </div>
       @if (isSectionExpanded('project')) {
         <div class="section-content">
@@ -94,9 +90,7 @@
         (click)="toggleSection('workshop')"
       >
         <modus-wc-input-label label-text="Workshop" size="md" custom-class="section-header-label"></modus-wc-input-label>
-        <i class="modus-icons notranslate" aria-hidden="true">
-          {{ isSectionExpanded('workshop') ? 'expand_less' : 'expand_more' }}
-        </i>
+        <modus-wc-icon [name]="isSectionExpanded('workshop') ? 'expand_less' : 'expand_more'" decorative size="md" class="notranslate"></modus-wc-icon>
       </div>
       @if (isSectionExpanded('workshop')) {
         <div class="section-content">
@@ -121,9 +115,7 @@
         (click)="toggleSection('material')"
       >
         <modus-wc-input-label label-text="Material" size="md" custom-class="section-header-label"></modus-wc-input-label>
-        <i class="modus-icons notranslate" aria-hidden="true">
-          {{ isSectionExpanded('material') ? 'expand_less' : 'expand_more' }}
-        </i>
+        <modus-wc-icon [name]="isSectionExpanded('material') ? 'expand_less' : 'expand_more'" decorative size="md" class="notranslate"></modus-wc-icon>
       </div>
       @if (isSectionExpanded('material')) {
         <div class="section-content">
@@ -148,9 +140,7 @@
         (click)="toggleSection('tags')"
       >
         <modus-wc-input-label label-text="Tags" size="md" custom-class="section-header-label"></modus-wc-input-label>
-        <i class="modus-icons notranslate" aria-hidden="true">
-          {{ isSectionExpanded('tags') ? 'expand_less' : 'expand_more' }}
-        </i>
+        <modus-wc-icon [name]="isSectionExpanded('tags') ? 'expand_less' : 'expand_more'" decorative size="md" class="notranslate"></modus-wc-icon>
       </div>
       @if (isSectionExpanded('tags')) {
         <div class="section-content">

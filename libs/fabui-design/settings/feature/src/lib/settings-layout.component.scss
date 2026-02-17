@@ -22,8 +22,8 @@
   
   // Wrapper with border, padding and rounded corners
   .settings-menu-wrapper {
-    background: var(--modus-wc-color-base-100, #fff);
-    border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+    background: var(--modus-wc-color-base-100);
+    border: 1px solid var(--modus-wc-color-base-200);
     border-radius: 0.5rem;
     padding: 1rem;
     overflow: hidden;
@@ -40,6 +40,14 @@
   flex: 1;
   min-width: 0;
   overflow: visible; // Allow dropdowns to overflow
+}
+
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .settings-nav .settings-menu-wrapper {
+    background: var(--modus-wc-color-base-100);
+    border-color: var(--modus-wc-color-base-200);
+  }
 }
 
 // Mobile Responsive

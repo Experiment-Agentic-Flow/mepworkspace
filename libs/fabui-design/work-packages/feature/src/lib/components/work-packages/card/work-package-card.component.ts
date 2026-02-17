@@ -7,9 +7,11 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
+  ModusWcButtonComponent,
   ModusWcCheckboxComponent,
   ModusWcProgressComponent,
   ModusWcIconComponent,
+  ModusWcTooltipComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   WorkPackage,
@@ -28,9 +30,11 @@ const WORKSHOP_TAGS = ['Threaded', 'Welded', 'Solvent Weld', 'Pro Press', 'Solde
   standalone: true,
   imports: [
     CommonModule,
+    ModusWcButtonComponent,
     ModusWcCheckboxComponent,
     ModusWcProgressComponent,
     ModusWcIconComponent,
+    ModusWcTooltipComponent,
   ],
   templateUrl: './work-package-card.component.html',
   styleUrls: ['./work-package-card.component.scss'],

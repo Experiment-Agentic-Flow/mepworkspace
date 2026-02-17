@@ -112,20 +112,32 @@
       @if (isInUnassignedColumn) {
         <div class="card-actions">
           @if (canSplit) {
-            <button 
-              class="action-btn split-btn" 
-              (click)="onSplitClick($event)"
-              title="Split this work package into multiple portions">
-              <i class="modus-icons notranslate" aria-hidden="true">call_split</i>
-            </button>
+            <modus-wc-button
+              variant="borderless"
+              size="sm"
+              shape="square"
+              iconOnly="true"
+              ariaLabel="Split this work package into multiple portions"
+              custom-class="action-btn split-btn"
+              title="Split this work package into multiple portions"
+              (buttonClick)="onSplitClick($event)"
+            >
+              <modus-wc-icon name="call_split" decorative size="sm" class="notranslate"></modus-wc-icon>
+            </modus-wc-button>
           }
           @if (canMerge && isSplitWP) {
-            <button 
-              class="action-btn merge-btn" 
-              (click)="onMergeClick($event)"
-              title="Merge split portions back together">
-              <i class="modus-icons notranslate" aria-hidden="true">merge</i>
-            </button>
+            <modus-wc-button
+              variant="borderless"
+              size="sm"
+              shape="square"
+              iconOnly="true"
+              ariaLabel="Merge split portions back together"
+              custom-class="action-btn merge-btn"
+              title="Merge split portions back together"
+              (buttonClick)="onMergeClick($event)"
+            >
+              <modus-wc-icon name="merge" decorative size="sm" class="notranslate"></modus-wc-icon>
+            </modus-wc-button>
           }
         </div>
       }
@@ -133,20 +145,25 @@
     
     <!-- Split indicator badge -->
     @if (isSplitWP) {
-      <div class="split-indicator" title="This is a split portion of {{ workPackage.splitFromId }}">
-        <i class="modus-icons notranslate" aria-hidden="true">content_copy</i>
-        <span>Split</span>
-      </div>
+      <modus-wc-tooltip [content]="'This is a split portion of ' + workPackage.splitFromId">
+        <div class="split-indicator">
+          <modus-wc-icon name="content_copy" decorative size="sm" class="notranslate"></modus-wc-icon>
+          <span>Split</span>
+        </div>
+      </modus-wc-tooltip>
     }
   </div>
   
   <!-- Multi-workshop badge (bottom right) -->
   @if (isMultiWorkshop) {
-    <button 
-      class="multi-workshop-badge" 
-      (click)="onMultiWorkshopBadgeClick($event)"
-      title="This package appears in {{ totalInstances }} workshops. Click to highlight all.">
+    <modus-wc-button
+      variant="borderless"
+      size="sm"
+      custom-class="multi-workshop-badge"
+      [title]="'This package appears in ' + totalInstances + ' workshops. Click to highlight all.'"
+      (buttonClick)="onMultiWorkshopBadgeClick($event)"
+    >
       {{ multiWorkshopBadge }}
-    </button>
+    </modus-wc-button>
   }
 </div>

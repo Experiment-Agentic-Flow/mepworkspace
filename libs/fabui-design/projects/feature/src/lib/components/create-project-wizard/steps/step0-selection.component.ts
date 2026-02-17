@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
 @Component({
   selector: 'fabui-wizard-step0-selection',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ModusWcIconComponent],
   templateUrl: './step0-selection.component.html',
   styleUrl: '../create-project-wizard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

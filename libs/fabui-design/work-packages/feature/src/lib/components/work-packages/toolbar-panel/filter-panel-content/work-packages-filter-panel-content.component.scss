@@ -18,10 +18,7 @@
   padding: 0.5rem 1rem 1rem 1rem;
   flex: 1;
   overflow-y: auto;
-
-  modus-wc-collapse {
-    margin-bottom: 0 !important;
-  }
+  // NOTE: modus-wc-collapse margin-bottom: 0 is now set globally in styles.scss
 }
 
 // Filter section header styling (matching filter-section component)
@@ -69,13 +66,9 @@
   flex-direction: column;
   gap: 0.5rem;
   
-  modus-wc-checkbox {
-    ::ng-deep {
-      label {
-        font-size: 0.875rem;
-        color: var(--modus-wc-color-base-content, #252a2e);
-      }
-    }
+  modus-wc-checkbox::part(label) {
+    font-size: 0.875rem;
+    color: var(--modus-wc-color-base-content, #252a2e);
   }
 }
 
@@ -113,20 +106,6 @@
   
   &.selected {
     background-color: var(--modus-wc-color-primary-light, #dcedf9);
-  }
-  
-  input[type="radio"] {
-    width: 1rem;
-    height: 1rem;
-    accent-color: var(--modus-wc-color-primary, #0063a3);
-    cursor: pointer;
-    margin: 0;
-  }
-  
-  .radio-label {
-    font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content, #252a2e);
-    line-height: 1.4;
   }
 }
 
@@ -190,12 +169,8 @@
   }
   
   .filter-checkboxes {
-    modus-wc-checkbox {
-      ::ng-deep {
-        label {
-          color: var(--modus-wc-color-base-content, #e8eaed);
-        }
-      }
+    modus-wc-checkbox::part(label) {
+      color: var(--modus-wc-color-base-content, #e8eaed);
     }
   }
   
@@ -210,10 +185,6 @@
     
     &.selected {
       background-color: rgba(0, 99, 163, 0.2);
-    }
-    
-    .radio-label {
-      color: var(--modus-wc-color-base-content, #e8eaed);
     }
   }
 }

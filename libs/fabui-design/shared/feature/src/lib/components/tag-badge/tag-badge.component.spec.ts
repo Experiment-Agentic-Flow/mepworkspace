@@ -89,7 +89,7 @@ describe('TagBadgeComponent', () => {
     });
 
     it('should render map marker icon', () => {
-      const icon = fixture.nativeElement.querySelector('.department-tag .modus-icons');
+      const icon = fixture.nativeElement.querySelector('.department-tag modus-wc-icon');
       expect(icon).toBeTruthy();
       expect(icon.textContent.trim()).toBe('map_marker');
     });

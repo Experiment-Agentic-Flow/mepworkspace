@@ -37,15 +37,7 @@ locale(navigator.language);
 
 // =============================================================================
 // MODUS 2.0 WEB COMPONENTS REGISTRATION
-// =============================================================================
-// Always register Modus 2.0 web components because the main app layout
-// (navbar, side-navigation) requires them regardless of component system toggle.
-// The toggle only affects individual page content components.
-// =============================================================================
 defineCustomElements();
-
-const componentSystem = localStorage.getItem('fabui-design-component-system');
-const useModus2 = componentSystem === 'modus2';
 
 platformBrowserDynamic()
   .bootstrapModule(AppModule)

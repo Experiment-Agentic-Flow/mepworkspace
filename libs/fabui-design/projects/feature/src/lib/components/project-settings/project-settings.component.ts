@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject, HostListener, ElementRef, AfterViewInit, effect, input, OnInit } from '@angular/core';
+import { Component, signal, computed, inject, HostListener, ElementRef, effect, input, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project as ProjectModel } from '@hcworkspace/fabui-design/shared/data-access';
@@ -11,7 +11,7 @@ import {
   MODUS_SEMANTIC_COLORS 
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { TagBadgeComponent, UsageCountBadgeComponent, CountBadgeComponent, StatusBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
-import { MiniSidenavComponent, type NavItem } from '@hcworkspace/fabui-design/shared/feature';
+import { MiniSidenavComponent, type NavItem, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectSettingsHeaderComponent } from './project-settings-header/project-settings-header.component';
 import { GeneralSectionComponent } from './sections/general-section/general-section.component';
 import { LocationSectionComponent } from './sections/location-section/location-section.component';
@@ -20,6 +20,7 @@ import { IntegrationsSectionComponent } from './sections/integrations-section/in
 import { TagsSectionComponent } from './sections/tags-section/tags-section.component';
 import { NotificationsSectionComponent } from './sections/notifications-section/notifications-section.component';
 import { MoreDetailsSectionComponent } from './sections/more-details-section/more-details-section.component';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 // Use the standard TagCategory enum for consistency
 type TagCategory = StandardTagCategory;
@@ -240,13 +241,14 @@ interface Project {
   templateUrl: './project-settings.component.html',
   styleUrls: ['./project-settings.component.scss'],
 })
-export class ProjectSettingsComponent implements OnInit {
+export class ProjectSettingsComponent implements OnInit, OnDestroy {
   // Inject services
   private tagStandardsService = inject(TagStandardsService);
   private elementRef = inject(ElementRef);
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
   private dataAccessFacade = inject(DataAccessFacade);
+  private toastService = inject(MepToastService);
   
   // Input: Project data from parent (optional - for embedded use)
   projectInput = input<ProjectModel>();
@@ -425,7 +427,13 @@ export class ProjectSettingsComponent implements OnInit {
     });
   }
 
+  // Mobile viewport detection (for full-width buttons on mobile)
+  isMobileViewport = signal<boolean>(false);
+  private mediaQuery: MediaQueryList | null = null;
+  private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
+
   ngOnInit(): void {
+    this.initMobileDetection();
     // Load saved contacts for autocomplete
     this.loadSavedContacts();
     
@@ -436,6 +444,22 @@ export class ProjectSettingsComponent implements OnInit {
       this.loading.set(true);
       this.dataAccessFacade.getProjects(); // Trigger loading of projects
     }
+  }
+
+  ngOnDestroy(): void {
+    if (this.mediaQuery && this.mediaQueryHandler) {
+      this.mediaQuery.removeEventListener('change', this.mediaQueryHandler);
+      this.mediaQuery = null;
+      this.mediaQueryHandler = null;
+    }
+  }
+
+  private initMobileDetection(): void {
+    if (typeof window === 'undefined') return;
+    this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+    this.isMobileViewport.set(this.mediaQuery.matches);
+    this.mediaQueryHandler = (e: MediaQueryListEvent) => this.isMobileViewport.set(e.matches);
+    this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
   }
 
   // Public readonly computed for template
@@ -1337,7 +1361,7 @@ export class ProjectSettingsComponent implements OnInit {
     // Clear validation errors
     this.validationErrors.set({});
     
-    alert('Project settings saved successfully!');
+    this.toastService.success('Project settings saved successfully!');
   }
 
   onCancel(): void {

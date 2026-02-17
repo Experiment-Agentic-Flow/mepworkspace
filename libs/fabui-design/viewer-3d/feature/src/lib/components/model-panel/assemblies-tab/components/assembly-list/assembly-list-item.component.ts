@@ -31,7 +31,7 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
             {{ assembly().itemIds?.length || 0 }} parts
           </span>
           @if (isModelSourced()) {
-            <span class="source-badge">Revit</span>
+            <modus-wc-badge variant="text" color="tertiary" size="sm">Revit</modus-wc-badge>
           }
           <modus-wc-badge 
             [color]="getStatusBadgeColor()" 
@@ -47,8 +47,9 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
           <modus-wc-button
             variant="borderless"
             color="tertiary"
-            size="sm"
-            shape="square"
+            size="xs"
+            icon-only
+            aria-label="Edit assembly"
             title="Edit assembly"
             (buttonClick)="onEdit($event)">
             <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
@@ -56,8 +57,9 @@ import { IFabItem, AssemblyStatusType } from '@hcworkspace/fabui-design/shared/d
           <modus-wc-button
             variant="borderless"
             color="danger"
-            size="sm"
-            shape="square"
+            size="xs"
+            icon-only
+            aria-label="Delete assembly"
             title="Delete assembly"
             (buttonClick)="onDeleteClick($event)">
             <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>

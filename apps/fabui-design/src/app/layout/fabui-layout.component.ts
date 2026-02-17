@@ -9,12 +9,12 @@ import { Subject } from 'rxjs';
 
 // Modus 2.0 Components
 import {
-  ModusWcNavbar,
-  ModusWcSideNavigation,
-  ModusWcMenu,
-  ModusWcMenuItem,
-  ModusWcIcon
-} from '@trimble-oss/moduswebcomponents-angular';
+  ModusWcNavbarComponent,
+  ModusWcSideNavigationComponent,
+  ModusWcMenuComponent,
+  ModusWcMenuItemComponent,
+  ModusWcIconComponent,
+} from '@hcworkspace/fabui-design/ui-components';
 
 interface MenuItem {
   id: string;
@@ -35,11 +35,11 @@ interface MenuItem {
   imports: [
     CommonModule,
     RouterModule,
-    ModusWcNavbar,
-    ModusWcSideNavigation,
-    ModusWcMenu,
-    ModusWcMenuItem,
-    ModusWcIcon
+    ModusWcNavbarComponent,
+    ModusWcSideNavigationComponent,
+    ModusWcMenuComponent,
+    ModusWcMenuItemComponent,
+    ModusWcIconComponent,
   ],
   templateUrl: './fabui-layout.component.html',
   styleUrls: ['./fabui-layout.component.scss']
@@ -113,7 +113,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     this.navStateService.menuOptions$
       .pipe(takeUntilDestroyed())
       .subscribe(menuOptions => {
-        // Transform menu format for Modus 1.0 side navigation with sub-menus
+        // Transform menu format for side navigation with sub-menus
         const transformMenuItem = (item: any): MenuItem => ({
             id: item.id,
             label: item.text,

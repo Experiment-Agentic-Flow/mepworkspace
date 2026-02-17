@@ -246,7 +246,7 @@ import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 - Dark mode support
 - Accessible close button
 
-**Note:** This is different from `modus-wc-modal` (Modusy component). Use `fabui-modal` for full-featured modals with body-level rendering, and `modus-wc-modal` for simpler inline modals.
+**Note:** `fabui-modal` is a declarative wrapper around `modus-wc-modal` that preserves the `[visible]`/`(closed)` API. It uses the native `<dialog>` element (via modus-wc-modal) for top-layer rendering, custom sizing, and accessibility.
 
 ---
 

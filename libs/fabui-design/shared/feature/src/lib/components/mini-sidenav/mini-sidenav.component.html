@@ -17,11 +17,12 @@
               class="nav-icon">
             </modus-wc-icon>
             <span class="nav-label">{{ item.label }}</span>
-            <i 
-              class="modus-icons submenu-icon"
-              [attr.aria-hidden]="true">
-              {{ isMenuExpanded()(item.id) ? 'caret_up' : 'caret_down' }}
-            </i>
+            <modus-wc-icon
+              [name]="isMenuExpanded()(item.id) ? 'caret_up' : 'caret_down'"
+              size="sm"
+              decorative
+              class="submenu-icon">
+            </modus-wc-icon>
           </button>
 
           @if (isMenuExpanded()(item.id)) {

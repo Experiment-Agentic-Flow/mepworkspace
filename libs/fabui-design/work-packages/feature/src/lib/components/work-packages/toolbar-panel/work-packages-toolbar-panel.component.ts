@@ -1,5 +1,6 @@
 import { Component, signal, output, input, computed, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { 
   ModusWcSidePanelComponent, 
   ModusWcFloatingToolbarComponent, 
@@ -25,6 +26,7 @@ export type WorkPackagesToolbarView = 'filters' | 'settings';
   standalone: true,
   imports: [
     CommonModule,
+    ModusWcIconComponent,
     ModusWcSidePanelComponent,
     ModusWcFloatingToolbarComponent,
     ModusWcStaticToolbarComponent,
@@ -68,7 +70,7 @@ export type WorkPackagesToolbarView = 'filters' | 'settings';
           } @else if (activeView() === 'settings') {
             <div class="coming-soon-content">
               <div class="coming-soon-icon">
-                <i class="modus-icons">tune</i>
+                <modus-wc-icon name="tune" decorative size="md"></modus-wc-icon>
               </div>
               <h3>Coming Soon</h3>
               <p>Work package settings and configuration options will be available in a future update.</p>
@@ -126,7 +128,7 @@ export type WorkPackagesToolbarView = 'filters' | 'settings';
                 } @else if (activeView() === 'settings') {
                   <div class="coming-soon-content">
                     <div class="coming-soon-icon">
-                      <i class="modus-icons">tune</i>
+                      <modus-wc-icon name="tune" decorative size="md"></modus-wc-icon>
                     </div>
                     <h3>Coming Soon</h3>
                     <p>Work package settings and configuration options will be available in a future update.</p>

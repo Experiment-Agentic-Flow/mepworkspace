@@ -35,6 +35,7 @@ import {
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ColorByMode, TagsSettings, MeasurementsSettings, TransparencySettings } from '../appearance-tab/appearance.models';
 import { DEMO_PROJECT, DEMO_PROJECT_ID, DEMO_MODEL_FILES, isDemoProject, isDemoFile } from '../demo-project';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'fabui-model-panel-content',
@@ -145,6 +146,7 @@ export class ModelPanelContentComponent {
   private fabUi3DViewerService = inject(FabUi3DViewerService);
   private assemblyFacade = inject(AssemblyFacade);
   private viewerIntegration = inject(ViewerIntegrationService);
+  private toastService = inject(MepToastService);
   
   // Assembly-related state
   allAssemblies = signal<IFabItem[]>([]);
@@ -909,7 +911,7 @@ export class ModelPanelContentComponent {
 
     const project = this.selectedProject();
     if (!project) {
-      alert('No project selected. Please select a project first.');
+      this.toastService.warning('No project selected. Please select a project first.');
       return;
     }
 
@@ -936,12 +938,10 @@ export class ModelPanelContentComponent {
       newStatus.set(file.id, true);
       this.fileConversionStatus.set(newStatus);
       
-      alert(`Conversion complete!\n\n${file.nm} is now ready to view in 3D.`);
+      this.toastService.success(`${file.nm || 'File'} is now ready to view in 3D.`);
     } catch (error: any) {
-      alert(
-        `Conversion failed.\n\n` +
-        `Error: ${error.message || 'Unknown error'}\n\n` +
-        `Please try opening this file in Trimble Connect Web first.`
+      this.toastService.error(
+        `Conversion failed. ${error.message || 'Unknown error'}. Please try opening this file in Trimble Connect Web first.`
       );
     } finally {
       const newInProgress = new Map(this.fileConversionInProgress());

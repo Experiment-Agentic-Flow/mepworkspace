@@ -11,11 +11,6 @@
   display: flex;
   justify-content: center;
   padding: 12px;
-
-  modus-wc-button {
-    width: 100%;
-    display: block;
-  }
 }
 
 .creation-mode-header {
@@ -48,7 +43,7 @@
   p {
     margin: 0;
     font-size: 13px;
-    color: #6a6e79;
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   }
 }
 

@@ -71,7 +71,7 @@
   @if (hasActiveFilters()) {
     <div class="active-filters-bar">
       <div class="filters-label">
-        <i class="modus-icons active-filter-icon">filter_list</i>
+        <modus-wc-icon name="filter_list" decorative size="sm" class="active-filter-icon"></modus-wc-icon>
         <span>Active Filters:</span>
       </div>
       <div class="filter-chips">
@@ -122,7 +122,7 @@
         size="xs"
         [attr.aria-label]="'Clear All Filters'"
         (buttonClick)="clearFilters()">
-        <i class="modus-icons">close</i>
+        <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
     </div>
   }
@@ -517,7 +517,7 @@
       
       <!-- Cell Templates -->
       <div *dxTemplate="let cell of 'categoryTemplate'" class="category-cell">
-        <i class="modus-icons category-icon">{{ getCategoryIcon(cell.data.category) }}</i>
+        <modus-wc-icon [name]="getCategoryIcon(cell.data.category)" decorative size="sm" class="category-icon"></modus-wc-icon>
         <span>{{ cell.data.category }}</span>
       </div>
       
@@ -568,6 +568,7 @@
             color="tertiary"
             size="xs"
             shape="square"
+            aria-label="View Drawing"
             title="View Drawing"
             (buttonClick)="$event.stopPropagation()">
             <modus-wc-icon name="description" size="sm"></modus-wc-icon>
@@ -578,6 +579,7 @@
           color="tertiary"
           size="xs"
           shape="square"
+          aria-label="View in 3D"
           title="View in 3D"
           (buttonClick)="$event.stopPropagation()">
           <modus-wc-icon name="visibility" size="sm"></modus-wc-icon>

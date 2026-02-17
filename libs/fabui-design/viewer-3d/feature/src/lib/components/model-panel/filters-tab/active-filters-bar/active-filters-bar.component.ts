@@ -1,12 +1,12 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcChipComponent, ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcChipComponent, ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ActiveFilterChip } from '../filter.models';
 
 @Component({
   selector: 'fabui-active-filters-bar',
   standalone: true,
-  imports: [CommonModule, ModusWcChipComponent, ModusWcButtonComponent],
+  imports: [CommonModule, ModusWcChipComponent, ModusWcButtonComponent, ModusWcIconComponent],
   templateUrl: './active-filters-bar.component.html',
   styleUrls: ['./active-filters-bar.component.scss']
 })

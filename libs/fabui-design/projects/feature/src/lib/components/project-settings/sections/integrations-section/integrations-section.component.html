@@ -44,7 +44,7 @@
 
     @if (showTrimbleConnectWarning()) {
       <div class="integration-warning">
-        <i class="modus-icons">warning</i>
+        <modus-wc-icon name="warning" decorative size="sm"></modus-wc-icon>
         <div class="warning-content">
           <strong>Warning:</strong> Changing the Trimble Connect project could delete existing data, assemblies, and work packages in Corsa. This action cannot be undone.
           <div class="warning-actions">
@@ -91,7 +91,7 @@
     <div class="integration-details">
       @if (showProjectSightDisconnectWarning()) {
         <div class="integration-warning">
-          <i class="modus-icons">warning</i>
+          <modus-wc-icon name="warning" decorative size="sm"></modus-wc-icon>
           <div class="warning-content">
             <strong>Warning:</strong> Disconnecting from ProjectSight will delete existing data, assemblies, and work packages in Corsa. This action cannot be undone.
             <div class="warning-actions">
@@ -153,15 +153,13 @@
         <modus-wc-radio
           label="Create new ProjectSight project"
           name="projectSightConnectionMode"
-          value="create"
-          [checked]="projectSightConnectionMode() === 'create'"
+          [value]="projectSightConnectionMode() === 'create'"
           (radioClick)="projectSightModeChange.emit('create')">
         </modus-wc-radio>
         <modus-wc-radio
           label="Link to existing ProjectSight project"
           name="projectSightConnectionMode"
-          value="link"
-          [checked]="projectSightConnectionMode() === 'link'"
+          [value]="projectSightConnectionMode() === 'link'"
           (radioClick)="projectSightModeChange.emit('link')">
         </modus-wc-radio>
       </div>
@@ -183,7 +181,7 @@
             color="primary"
             size="sm"
             (buttonClick)="projectSightCreateProject.emit()">
-            <i class="modus-icons button-icon">add</i>
+            <modus-wc-icon name="add" decorative size="sm" class="button-icon"></modus-wc-icon>
             Create Project
           </modus-wc-button>
         </div>

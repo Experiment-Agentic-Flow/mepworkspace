@@ -5,26 +5,15 @@
  * with a modern, clean look using Modus design tokens.
  */
 
-// Design tokens
-$panel-bg: #ffffff;
-$panel-border: #d1d5db;
-$panel-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-$header-bg: linear-gradient(135deg, #0063a3 0%, #004d7a 100%);
-$active-bg: #f0f7ff;
-$hover-bg: #f3f4f6;
-$text-primary: #1b2029;
-$text-secondary: #6a6e79;
-$accent-primary: #0063a3;
-
 .assembly-panel {
   position: absolute;
   top: 16px;
   right: 16px;
   width: 340px;
   max-height: calc(100vh - 150px);
-  background: $panel-bg;
+  background: var(--modus-wc-color-base-100);
   border-radius: 12px;
-  box-shadow: $panel-shadow;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -49,25 +38,25 @@ $accent-primary: #0063a3;
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: $header-bg;
-  color: white;
+  background: linear-gradient(135deg, var(--modus-wc-color-primary) 0%, var(--modus-wc-color-primary-dark, #004d7a) 100%);
+  color: var(--modus-wc-color-white);
 
   .header-title {
     display: flex;
     align-items: center;
     gap: 8px;
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--modus-wc-font-size-sm);
 
     .modus-icons {
-      font-size: 18px;
+      font-size: var(--modus-wc-font-size-lg);
     }
   }
 
   .close-button {
     background: none;
     border: none;
-    color: white;
+    color: var(--modus-wc-color-white);
     cursor: pointer;
     padding: 4px;
     border-radius: 4px;
@@ -81,46 +70,7 @@ $accent-primary: #0063a3;
     }
 
     .modus-icons {
-      font-size: 18px;
-    }
-  }
-}
-
-// Tab navigation
-.tab-nav {
-  display: flex;
-  border-bottom: 1px solid $panel-border;
-  background: #fafafa;
-
-  .tab-button {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 10px 12px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: $text-secondary;
-    font-size: 13px;
-    font-weight: 500;
-    border-bottom: 2px solid transparent;
-    transition: all 0.15s ease;
-
-    .modus-icons {
-      font-size: 16px;
-    }
-
-    &:hover {
-      color: $text-primary;
-      background: $hover-bg;
-    }
-
-    &.active {
-      color: $accent-primary;
-      border-bottom-color: $accent-primary;
-      background: white;
+      font-size: var(--modus-wc-font-size-lg);
     }
   }
 }
@@ -140,7 +90,7 @@ $accent-primary: #0063a3;
   justify-content: center;
   padding: 32px 16px;
   text-align: center;
-  color: $text-secondary;
+  color: var(--modus-wc-color-gray-6);
 
   .modus-icons {
     font-size: 48px;
@@ -150,10 +100,10 @@ $accent-primary: #0063a3;
 
   p {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--modus-wc-font-size-sm);
 
     &.hint {
-      font-size: 12px;
+      font-size: var(--modus-wc-font-size-xs);
       margin-top: 8px;
       opacity: 0.8;
     }
@@ -177,20 +127,20 @@ $accent-primary: #0063a3;
     align-items: center;
     gap: 12px;
     padding: 10px 12px;
-    background: #fafafa;
+    background: var(--modus-wc-color-base-100);
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.15s ease;
     border: 1px solid transparent;
 
     &:hover {
-      background: $hover-bg;
-      border-color: $panel-border;
+      background: var(--modus-wc-color-base-200);
+      border-color: var(--modus-wc-color-base-300);
     }
 
     &.active {
-      background: $active-bg;
-      border-color: $accent-primary;
+      background: var(--modus-wc-color-primary-light, #f0f7ff);
+      border-color: var(--modus-wc-color-primary);
     }
 
     .color-indicator {
@@ -206,8 +156,8 @@ $accent-primary: #0063a3;
 
       .assembly-name {
         font-weight: 500;
-        font-size: 13px;
-        color: $text-primary;
+        font-size: var(--modus-wc-font-size-sm);
+        color: var(--modus-wc-color-base-content);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -220,8 +170,8 @@ $accent-primary: #0063a3;
         margin-top: 4px;
 
         .part-count {
-          font-size: 11px;
-          color: $text-secondary;
+          font-size: var(--modus-wc-font-size-xs);
+          color: var(--modus-wc-color-gray-6);
         }
       }
     }
@@ -238,16 +188,16 @@ $accent-primary: #0063a3;
         padding: 4px;
         border-radius: 4px;
         cursor: pointer;
-        color: $text-secondary;
+        color: var(--modus-wc-color-gray-6);
         transition: all 0.15s ease;
 
         &:hover {
-          background: $panel-border;
-          color: $accent-primary;
+          background: var(--modus-wc-color-base-300);
+          color: var(--modus-wc-color-primary);
         }
 
         .modus-icons {
-          font-size: 16px;
+          font-size: var(--modus-wc-font-size-md);
         }
       }
     }
@@ -265,29 +215,29 @@ $accent-primary: #0063a3;
     align-items: center;
     gap: 8px;
     padding: 10px 12px;
-    background: #e8f4fd;
+    background: var(--modus-wc-color-primary-light, #e8f4fd);
     border-radius: 8px;
-    color: $accent-primary;
-    font-size: 13px;
+    color: var(--modus-wc-color-primary);
+    font-size: var(--modus-wc-font-size-sm);
     font-weight: 500;
     margin-bottom: 16px;
 
     .modus-icons {
-      font-size: 18px;
+      font-size: var(--modus-wc-font-size-lg);
     }
   }
 
   .preview-section {
     margin-bottom: 16px;
     padding: 12px;
-    background: #fafafa;
+    background: var(--modus-wc-color-base-100);
     border-radius: 8px;
 
     h4 {
       margin: 0 0 12px 0;
-      font-size: 12px;
+      font-size: var(--modus-wc-font-size-xs);
       font-weight: 600;
-      color: $text-secondary;
+      color: var(--modus-wc-color-gray-6);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -302,14 +252,14 @@ $accent-primary: #0063a3;
         flex-direction: column;
 
         .stat-label {
-          font-size: 11px;
-          color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+          font-size: var(--modus-wc-font-size-xs);
+          color: var(--modus-wc-color-base-content-secondary, var(--modus-wc-color-gray-6));
         }
 
         .stat-value {
-          font-size: 14px;
+          font-size: var(--modus-wc-font-size-sm);
           font-weight: 600;
-          color: $text-primary;
+          color: var(--modus-wc-color-base-content);
           margin-top: 2px;
         }
       }
@@ -364,23 +314,23 @@ $accent-primary: #0063a3;
       .domain-btn {
         flex: 1;
         padding: 8px 12px;
-        background: #fafafa;
-        border: 1px solid $panel-border;
+        background: var(--modus-wc-color-base-100);
+        border: 1px solid var(--modus-wc-color-base-300);
         border-radius: 6px;
         cursor: pointer;
-        font-size: 12px;
+        font-size: var(--modus-wc-font-size-xs);
         font-weight: 500;
-        color: $text-secondary;
+        color: var(--modus-wc-color-gray-6);
         transition: all 0.15s ease;
 
         &:hover {
-          background: $hover-bg;
+          background: var(--modus-wc-color-base-200);
         }
 
         &.active {
-          background: $accent-primary;
-          border-color: $accent-primary;
-          color: white;
+          background: var(--modus-wc-color-primary);
+          border-color: var(--modus-wc-color-primary);
+          color: var(--modus-wc-color-white);
         }
       }
     }
@@ -392,7 +342,7 @@ $accent-primary: #0063a3;
     gap: 8px;
     margin-top: 20px;
     padding-top: 16px;
-    border-top: 1px solid $panel-border;
+    border-top: 1px solid var(--modus-wc-color-base-300);
   }
 }
 
@@ -407,11 +357,11 @@ $accent-primary: #0063a3;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #d1d5db;
+    background: var(--modus-wc-color-base-300);
     border-radius: 3px;
 
     &:hover {
-      background: #9ca3af;
+      background: var(--modus-wc-color-gray-5);
     }
   }
 }
@@ -427,3 +377,62 @@ $accent-primary: #0063a3;
   }
 }
 
+// Dark mode support
+:host-context([data-theme='modus-modern-dark']) {
+  .assembly-panel {
+    background: var(--modus-wc-color-base-100);
+  }
+
+  .panel-header {
+    background: linear-gradient(135deg, var(--modus-wc-color-primary) 0%, var(--modus-wc-color-primary-dark) 100%);
+  }
+
+  .assembly-list-tab .assembly-item {
+    background: var(--modus-wc-color-base-100);
+
+    &:hover {
+      background: var(--modus-wc-color-base-200);
+      border-color: var(--modus-wc-color-base-300);
+    }
+
+    &.active {
+      background: var(--modus-wc-color-primary-dark);
+      border-color: var(--modus-wc-color-primary);
+    }
+  }
+
+  .assembly-create-tab {
+    .selection-info {
+      background: var(--modus-wc-color-primary-dark);
+      color: var(--modus-wc-color-primary-light);
+    }
+
+    .preview-section {
+      background: var(--modus-wc-color-base-100);
+    }
+
+    .domain-buttons .domain-btn {
+      background: var(--modus-wc-color-base-100);
+      border-color: var(--modus-wc-color-base-300);
+      color: var(--modus-wc-color-base-content-secondary);
+
+      &:hover {
+        background: var(--modus-wc-color-base-200);
+      }
+
+      &.active {
+        background: var(--modus-wc-color-primary);
+        border-color: var(--modus-wc-color-primary);
+        color: var(--modus-wc-color-white);
+      }
+    }
+  }
+
+  .panel-content::-webkit-scrollbar-thumb {
+    background: var(--modus-wc-color-base-300);
+
+    &:hover {
+      background: var(--modus-wc-color-base-400);
+    }
+  }
+}
