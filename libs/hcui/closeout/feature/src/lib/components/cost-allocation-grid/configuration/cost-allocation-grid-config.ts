@@ -26,7 +26,7 @@ export class CostAllocationGridConfig {
       },
       selection: createSelectionOptions({
         mode: 'multiple',
-        showCheckBoxesMode: 'always'
+        showCheckBoxesMode: 'onClick'
       }),
       sorting: {
         mode: 'multiple'
