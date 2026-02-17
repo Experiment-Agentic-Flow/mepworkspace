@@ -1,25 +1,21 @@
 import { HttpClient } from '@angular/common/http';
-import {
-  Translation,
-  TranslocoLoader,
-  translocoConfig,
-  getBrowserCultureLang,
-} from '@jsverse/transloco';
+import { Translation, TranslocoLoader, translocoConfig, getBrowserCultureLang } from '@jsverse/transloco';
 import { Injectable } from '@angular/core';
 
 import { environment } from '../environments/environment';
-import { EMPTY, Observable, of } from 'rxjs';
+import { catchError, EMPTY, Observable, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class TranslocoHttpLoader implements TranslocoLoader {
-  constructor(private readonly http: HttpClient) { }
+  constructor(private readonly http: HttpClient) {}
 
-  getTranslation(lang: string) : Observable<Translation> {
-    try {
-      return this.http.get<Translation>(`/assets/i18n/${lang}.json`);
-    } catch (error) {
-      return of(EMPTY);
-    }
+  getTranslation(lang: string): Observable<Translation> {
+    return this.http.get<Translation>(`/assets/i18n/${lang}.json`).pipe(
+      catchError(() => {
+        console.error(`Failed to load translation for language ${lang}`);
+        return of(EMPTY);
+      })
+    );
   }
 }
 
@@ -32,10 +28,9 @@ switch (browserLang) {
     break;
 }
 
-const availableLanguages = ['en-US', 'en-GB','fr'];
+const availableLanguages = ['en-US', 'en-GB', 'fr'];
 
-export function getTranslocoConfig()
-{
+export function getTranslocoConfig() {
   return translocoConfig({
     availableLangs: availableLanguages,
     defaultLang: availableLanguages.some((language) => language === browserLang) ? browserLang : 'en-US',

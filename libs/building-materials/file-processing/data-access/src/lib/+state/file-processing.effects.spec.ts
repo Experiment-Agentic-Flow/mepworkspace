@@ -23,7 +23,7 @@ describe('FileProcessingEffects', () => {
 
   describe('init$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: FileProcessingActions.initFileProcessing() });
+      actions = hot('-a-|', { a: FileProcessingActions.fileProcessingInit() });
 
       const expected = hot('-a-|', { a: FileProcessingActions.loadFileProcessingSuccess({ fileProcessing: [] }) });
 

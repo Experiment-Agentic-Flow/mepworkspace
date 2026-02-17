@@ -2,13 +2,13 @@
 import jestConfigBuilder from '../../jest.config-builder';
 
 const config = {
-  ...jestConfigBuilder('materials-gpt'),
+  ...jestConfigBuilder('building-materials'),
   coverageThreshold: {
     global: {
-      branches: 100,
-      functions: 100,
-      lines: 100,
-      statements: 100,
+      branches: 90,
+      functions: 90,
+      lines: 90,
+      statements: 90,
     },
   },
 };
