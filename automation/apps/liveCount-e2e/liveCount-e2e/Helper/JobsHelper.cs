@@ -89,22 +89,14 @@ namespace liveCount_e2e.Helper
         }
 
         _jobsPage.ClickFirstJobDisplayed();
-        //_waitHelper.PowerNap();
-        // above line commented out as all corresponding features are ignored pending refactoring
         _jobsPage.ClickDeleteJobButton();
         _deleteJobPopUpPage.ClickConfirmJobDelete();
-        // _waitHelper.PowerNap("large");
-        // above line commented out as all corresponding features are ignored pending refactoring
-
-        //_waitHelper.PowerNap("large"); --- To be removed when all jobs page is cleared of all jobs, these were added to allow mass deletion without failures
-        //_jobsPage.WaitForCountOfJobsToBe(--internalCount); --- To be re-enabled when the all jobs page has been cleared of all jobs
+        
       }
     }
 
     public void DeleteAllJobsFromProject()
     {
-      //_waitHelper.PowerNap("medium");
-      // above line commented out as all corresponding features are ignored pending refactoring
       var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
       if (firstJobDisplayed == true)
       {
@@ -113,8 +105,6 @@ namespace liveCount_e2e.Helper
         for (var i = 0; i < count; i++)
         {
           _jobsPage.ClickFirstJobDisplayed();
-          //_waitHelper.PowerNap();
-          // above line commented out as all corresponding features are ignored pending refactoring
           _jobsPage.ClickDeleteJobButton();
           _deleteJobPopUpPage.ClickConfirmJobDelete();
           _jobsPage.WaitForCountOfJobsToBe(--internalCount);

@@ -27,7 +27,7 @@ describe('AssemblyMapperService', () => {
       catalog: 'catalog',
       itemDescription: 'description',
       children: [mockAssemblyItemContent()],
-      measureType: ItemMeasureType.Count,    
+      measureType: ItemMeasureType.Count,
     } as ContentItem;
 
     return assemblyContent;
@@ -162,7 +162,7 @@ describe('AssemblyMapperService', () => {
       description: assemblyContent.itemDescription,
       itemId: assemblyContent.itemId,
       items: expect.anything(),
-      measureType: assemblyContent.measureType,            
+      measureType: assemblyContent.measureType,
     } as Assembly);
 
     expect(subject.mapContentItemToAssemblyItem).toHaveBeenCalled();
@@ -487,6 +487,7 @@ describe('AssemblyMapperService', () => {
         installationType: 'installation-type',
         color: 'color',
         upc: 'upc',
+        tsi: 'tsi',
       },
       itemDescription: 'description',
       itemId: 'item-id',
@@ -540,6 +541,8 @@ describe('AssemblyMapperService', () => {
       priceQuantity: assemblyItem.priceQuantity,
       sizeString: assemblyItem.size,
       unitPrice: assemblyItem.unitPrice,
+      upc: assemblyItem.componentProperties.upc,
+      tsi: assemblyItem.componentProperties.tsi,
     });
   });
 

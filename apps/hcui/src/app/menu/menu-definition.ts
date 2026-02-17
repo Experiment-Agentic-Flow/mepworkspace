@@ -12,6 +12,7 @@ export class MenuDefinition {
   readonly costAllocationEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_CostAllocation
   );
+  readonly bidBreakdownEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_BidBreakdown);
 
   constructor(
     private translocoService: TranslocoService,
@@ -260,12 +261,27 @@ export class MenuDefinition {
     };
   }
 
+  bidBreakdown(): Menu {
+    return {
+      id: 'menuBidBreakdown',
+      text: this.translocoService.translate('leftNavigation.bidBreakdowns'),
+      link: '/estimate-closeout/bid-breakdowns',
+      icon: 'icon-submenu.svg',
+      items: [],
+      dataProductId: 'bidBreakdownTab',
+    };
+  }
+
   closeout(): Menu {
     const baseMenuItems: Menu[] = [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors()];
 
     const menuItems: Menu[] = this.quotesEnabled()
       ? [...baseMenuItems, this.quotes(), this.finalPricing()]
       : [...baseMenuItems, this.finalPricing()];
+
+    if (this.bidBreakdownEnabled()) {
+      menuItems.push(this.bidBreakdown());
+    }
 
     if (this.costAllocationEnabled()) {
       menuItems.push(this.costAllocation());

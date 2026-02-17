@@ -4,27 +4,27 @@
     {{ description }}
   </div>
   <div class="selection-content">
-    <div class="image-container-green-border" *ngIf="!!snapshotImageURL; else seletionBoxImage">
-      <img [src]="snapshotImageURL" class="image-content" />
-      <img
-        src="/assets/estimation/images/auto-rename-selection-box-green-circle-check.svg"
-        class="green-circle-check"
-      />
-    </div>
-    <ng-template #seletionBoxImage>
-      <div *ngIf="isSnapshotAreaSelected">
+    @if (!!snapshotImageURL) {
+      <div class="image-container-green-border">
+        <img [src]="snapshotImageURL" class="image-content" />
         <img
-          [src]="ACTIVE_SELECTION_BOX_IMAGE"
-          class="image-content"
+          src="/assets/estimation/images/auto-rename-selection-box-green-circle-check.svg"
+          class="green-circle-check"
         />
       </div>
-      <div *ngIf="!isSnapshotAreaSelected" (click)="onSelectSnapshotBoxArea()">
-        <img
-          [src]="NON_ACTIVE_SELECTION_BOX_IMAGE"
-          class="image-content clickable"
-        />
-      </div>
-    </ng-template>
+    } @else {
+      @if (isSnapshotAreaSelected) {
+        <div>
+          <img [src]="ACTIVE_SELECTION_BOX_IMAGE" class="image-content" />
+        </div>
+      }
+      @if (!isSnapshotAreaSelected) {
+        <div (click)="onSelectSnapshotBoxArea()">
+          <img [src]="NON_ACTIVE_SELECTION_BOX_IMAGE" class="image-content clickable" />
+        </div>
+      }
+    }
+
     <div class="edit-container">
       <button class="theme-button-outline" [disabled]="!snapshotImageURL" (click)="onEditSelectionClicked()">
         {{ t('edit') }}

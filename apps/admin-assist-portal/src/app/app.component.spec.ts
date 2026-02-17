@@ -6,6 +6,8 @@ import { of, Subject } from 'rxjs';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import jwt_decode from 'jwt-decode';
 import { AdminAssistPortalRoutes } from '../settings/admin-assist-portal-routes';
+import { SpinnerFacade } from './+state/spinner/spinner.facade';
+import { ToastMessageFacade } from './+state/toast-message/toast-message.facade';
 
 jest.mock('jwt-decode', () => ({
   __esModule: true,
@@ -40,6 +42,15 @@ describe('AppComponent', () => {
     logout: jest.fn()
   };
 
+  const spinnerFacadeStub = {
+    showSpinner$: of(false),
+  };
+
+  const toastMessageFacadeStub = {
+    toastMessage$: of(undefined),
+    resetToastMessageConfig: jest.fn()
+  };
+
   //#endregion
 
   beforeEach(async () => {
@@ -48,6 +59,8 @@ describe('AppComponent', () => {
       providers: [
         { provide: Router, useFactory: () => routerStub },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: SpinnerFacade, useValue: spinnerFacadeStub },
+        { provide: ToastMessageFacade, useValue: toastMessageFacadeStub },
         { provide: LoginOrchestrationStateService, useValue: stateServiceStub },
         provideZoneChangeDetection()
       ]
@@ -69,6 +82,31 @@ describe('AppComponent', () => {
 
   it(`should have as title 'Admin Assist Portal'`, () => {
     expect(component.title).toEqual('Admin Assist Portal');
+  });
+
+  [true, false].forEach((showSpinnerValue) => {
+    it(`should set showSpinner property based on SpinnerFacade observable: ${showSpinnerValue}`, () => {
+      const spinnerFacade = TestBed.inject(SpinnerFacade) as any;
+      spinnerFacade.showSpinner$ = of(showSpinnerValue);
+
+      const fixture = TestBed.createComponent(AppComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges()
+
+      expect(component.showSpinner).toBe(showSpinnerValue);
+    });
+  });
+
+  it('should display toastMessages based on ToastMessageFacade observable', () => {
+    const toastMessageFacade = TestBed.inject(ToastMessageFacade) as any;
+    toastMessageFacade.toastMessage$ = of([{ message: 'Test message', type: 'info' }]);
+
+    const fixture = TestBed.createComponent(AppComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges()
+
+    expect(component.toastMessageConfig).toEqual([{ message: 'Test message', type: 'info' }]);
+    expect(toastMessageFacade.resetToastMessageConfig).toHaveBeenCalled();
   });
 
   it('should initialize subscriptions in constructor and update showLayout', () => {

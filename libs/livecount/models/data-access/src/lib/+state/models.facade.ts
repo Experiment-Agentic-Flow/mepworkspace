@@ -112,4 +112,12 @@ export class ModelsFacade {
   handleModelConversionFailure(jobModelId: string) {
     this.store.dispatch(ModelsActions.handleModelConversionFailure({ jobModelId }));
   }
+
+  createDeleteModelsSignalRConnection() {
+    this.store.dispatch(ModelsActions.createDeleteModelsSignalRConnection());
+  }
+
+  disconnectDeleteModelsSignalR() {
+    this.store.dispatch(ModelsActions.disconnectDeleteModelsSignalR());
+  }
 }

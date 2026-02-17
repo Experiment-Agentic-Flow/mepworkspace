@@ -1,5 +1,5 @@
 import { Action } from "@ngrx/store";
-import { UserProfile } from "../../models/responses/user-profile.model";
+import { UserProfile } from "../../models/admin-assist-service/responses/user-profile.model";
 
 export enum LoginOrchestrationActionTypes {
   LoadUserProfile = '[Login Orchestration] Load User Profile',

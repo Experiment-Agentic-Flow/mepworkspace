@@ -1,5 +1,6 @@
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 import { defineCustomElements } from '@trimble-oss/moduswebcomponents/loader';
+import '@trimble/fab-3d-viewer'; // Import fab-3d-viewer - it auto-registers the web component on import
 import { locale } from 'devextreme/localization';
 import { AppModule } from './app/app.module';
 

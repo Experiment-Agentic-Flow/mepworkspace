@@ -7,6 +7,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import {
+  getItemTypesByIndustry,
   ItemType,
   OriginType,
   OriginTypeTranslated,
@@ -16,7 +17,6 @@ import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import {
-  QuantityTakeoffService,
   loadTakeoffManager,
   QuantityTakeoffManagerState,
   getUnitForPropertyType,
@@ -25,12 +25,14 @@ import {
 import { distinctUntilChanged, filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { invisibleUnicodeText } from '../../../constants/constants';
+import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { ActivePropertiesInfo, Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 import { cloneDeep } from 'lodash';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -59,11 +61,11 @@ export class TakeoffItemGridConfig {
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private quantityTakeoffService: QuantityTakeoffService,
     private store: Store<QuantityTakeoffManagerState>,
     private takeoffItemDataSourceConfig: TakeoffItemDataSourceConfig,
     private modelsApi: ModelsApi,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -76,11 +78,18 @@ export class TakeoffItemGridConfig {
       displayExpr: 'translation',
     };
 
-    // Initialize item types with translated display names for dropdown
-    this.itemTypes = this.quantityTakeoffService.getItemTypes().map((item) => ({
-      id: item.id,
-      name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${item.name}`),
-    }));
+    this.estimatesApi.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => {
+      const hasExtendedItemTypesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
+
+      // Initialize item types with translated display names for dropdown
+      this.itemTypes = getItemTypesByIndustry(hasExtendedItemTypesEnabled ? estimate.industry : undefined, true).map(
+        (itemType) => ({
+          id: itemType,
+          name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${itemType}`),
+        })
+      );
+    });
+
     this.quantityTakeoffItemDetailColumns = [
       this.rowSelector,
       this.takeoffItemGridColumnDefinition.itemDescription.name,
