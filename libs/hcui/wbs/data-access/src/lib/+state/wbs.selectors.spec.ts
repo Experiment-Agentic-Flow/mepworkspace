@@ -52,7 +52,6 @@ describe('Wbs Selectors', () => {
         suggestedTags: [],
         selectedTags: [],
         additionalTreesToCreate: [],
-        isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
         selectedCategory: <any>{},
       },
@@ -197,6 +196,12 @@ describe('Wbs Selectors', () => {
   it('getAdditionalTreesToCreate should return the additional trees to create', () => {
     const result = wbsQuery.getAdditionalTreesToCreate(storeState);
     expect(result).toEqual([]);
+  });
+
+  it('getLastCreatedNode should return the last created node from state', () => {
+    const result = wbsQuery.getLastCreatedNode(storeState);
+
+    expect(result).toEqual(wbsNode);
   });
 
   it('getDeletedNodes should return the deleted nodes from state', () => {
