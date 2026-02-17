@@ -17,7 +17,7 @@ import { Guid } from 'guid-typescript';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { EcuiGraphicalTakeoffAdditionalWorkflowToggler } from '../../application-services/ecui-graphical-takeoff-additional-workflow-toggler';
+import { GraphicalTakeoffCalculatorToggler } from '../../application-services/graphical-takeoff-calculator-toggler';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -42,7 +42,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedEstimateItem: EstimateItemModel;
 
   private readonly multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
-  private readonly toggler = inject(EcuiGraphicalTakeoffAdditionalWorkflowToggler);
+  private readonly toggler = inject(GraphicalTakeoffCalculatorToggler);
 
   customPanelTitle: WritableSignal<string> = signal('canvasSidePanel.itemCalculator'); // Will be translated in ngOnInit
 
@@ -58,8 +58,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translation: TranslocoService,
     public readonly unitRepository: UnitRepository
   ) {
-    console.log('EcuiGraphicalTakeoffComponent: constructor');
-
     this.userAppSettingManager
       .getSettings()
       .pipe(take(1))
@@ -98,23 +96,19 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
      effect(() => {
-      const ecuiTakeoffCalculatorCanvasPanelId = "ecuiTakeoffCalculator";
-      console.log('EcuiTakeoffCalculatorComponent: takeoffCalculatorPanelIsActive changed to', this.toggler.isTakeoffCalculatorPanelOpen());
-
       const isTakeoffCalculatorPanelOpen = this.toggler.isTakeoffCalculatorPanelOpen();
       if (isTakeoffCalculatorPanelOpen) {
         this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
-          id: ecuiTakeoffCalculatorCanvasPanelId,
+          id: GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId,
           title: this.translation.translate('canvasSidePanel.itemCalculator'),
           templateRef: this.rightCanvasPanelTemplate,
           headerTemplateRef: this.rightCanvasPanelHeaderTemplate,
           onClose: () => {
-            console.log('ECUI Takeoff Calculator Panel closed');
-            untracked(() => this.toggler.setTakeoffCalculatorPanelState(false));
+            untracked(() => this.toggler.closeTakeoffCalculatorPanel());
           },
         });
       } else {
-        this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(ecuiTakeoffCalculatorCanvasPanelId);
+        this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId);
       }
     });
   }

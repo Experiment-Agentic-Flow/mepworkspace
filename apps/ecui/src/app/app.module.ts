@@ -90,7 +90,6 @@ import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimatin
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
-import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
@@ -222,7 +221,7 @@ const env = browserWindow['__environment'] || {};
       useClass: HttpInterceptService,
       multi: true,
     },
-    provideSharedGraphicalTakeoffConfig(provideEcuiSharedGraphicalTakeoffConfig),
+    provideEcuiSharedGraphicalTakeoffConfig(),
     { provide: WindowToken, useFactory: windowProvider },
     provideTransloco({
       config: getTranslocoConfig(),
