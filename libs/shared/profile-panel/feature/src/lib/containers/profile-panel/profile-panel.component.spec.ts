@@ -14,7 +14,7 @@ describe('ProfilePanelComponent', () => {
     error: WritableSignal<string | null>;
     loadUserProfile: jest.Mock;
   };
-  let mockToastService: jest.Mocked<MepToastService>;
+  let mockToastService: { error: jest.Mock };
   let consoleErrorSpy: jest.SpyInstance;
 
   const mockProfile: UserProfile = {
@@ -36,7 +36,7 @@ describe('ProfilePanelComponent', () => {
 
     mockToastService = {
       error: jest.fn(),
-    } as unknown as jest.Mocked<MepToastService>;
+    };
 
     await TestBed.configureTestingModule({
       imports: [

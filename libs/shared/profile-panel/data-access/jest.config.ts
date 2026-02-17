@@ -5,15 +5,7 @@ const baseConfig = jestConfigBuilder('shared/profile-panel/data-access');
 
 export default {
   ...baseConfig,
-  testPathIgnorePatterns: ['user-profile.service.spec.ts'],
-  collectCoverageFrom: [
-    'src/**/*.ts',
-    '!src/**/*.spec.ts',
-    '!src/test.ts',
-    '!src/index.ts',
-    '!src/**/__mocks__/**',
-    '!**/user-profile.service.ts',
-  ],
+  collectCoverageFrom: ['src/**/*.ts', '!src/**/*.spec.ts', '!src/test.ts', '!src/index.ts'],
   coverageThreshold: {
     global: {
       branches: 100,
