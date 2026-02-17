@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -32,7 +31,7 @@ import { TakeoffSelectedReplacementAssemblyGridConfig } from './configuration/ta
   templateUrl: './takeoff-selected-replacement-assembly-grid.component.html',
   styleUrls: ['./takeoff-selected-replacement-assembly-grid.component.scss'],
   standalone: true,
-  imports: [CommonModule, SharedUserInterfaceMepGridModule],
+  imports: [SharedUserInterfaceMepGridModule],
   providers: [TakeoffSelectedReplacementAssemblyGridConfig, TakeoffSelectedReplacementAssemblyGridColumnDefinition],
 })
 export class TakeoffSelectedReplacementAssemblyGridComponent implements OnInit, OnChanges {

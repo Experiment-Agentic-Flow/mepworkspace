@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed, effect, ElementRef, ViewChild } from '@angular/core';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { NewRelicService } from '@hcworkspace/fabui/shared/util';
@@ -10,7 +9,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
   selector: 'fabui-api-errors',
   templateUrl: './api-errors.component.html',
   styleUrl: './api-errors.component.scss',
-  imports: [CommonModule, TranslocoDirective],
+  imports: [TranslocoDirective],
   // providers: [
   //     {
   //         provide: TRANSLOCO_SCOPE,

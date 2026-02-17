@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE, PLATFORM_SERVICES_URI } from '@hcworkspace/shared/platform/tokens';
 import { API_SERVICE_BASE_URI, FEATURE_FLAGS_BASE_URI } from './tokens';
 
-describe('Fabui Projects Data Access Tokens', () => {
+describe('Fabui Data Access Tokens', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
   });

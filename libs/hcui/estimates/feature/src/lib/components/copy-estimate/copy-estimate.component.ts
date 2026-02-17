@@ -1,7 +1,7 @@
 import { Component, ElementRef, inject, input, Input, output, Signal, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CommonModule } from '@angular/common';
+
 import { ReactiveFormsModule } from '@angular/forms';
 import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -19,7 +19,6 @@ import { DuplicateOptions } from '@hcworkspace/hcui/estimates/model';
   styleUrls: ['./copy-estimate.component.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     FormsModule,
     DxPopupModule,

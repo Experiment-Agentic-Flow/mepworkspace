@@ -52,25 +52,31 @@
             mepClearButton
             (clearButtonClicked)="onResetError($event)"
           />
-          <label class="theme-input-error-message" *ngIf="showWarningForInvalidListName">
-            {{ t('assemblies.manageList.listNameRequired') }}
-          </label>
-          <label class="theme-input-error-message" *ngIf="errorKey && !showWarningForInvalidListName">
-            {{ t(errorKey) }}
-          </label>
+          @if (showWarningForInvalidListName) {
+            <label class="theme-input-error-message">
+              {{ t('assemblies.manageList.listNameRequired') }}
+            </label>
+          }
+          @if (errorKey && !showWarningForInvalidListName) {
+            <label class="theme-input-error-message">
+              {{ t(errorKey) }}
+            </label>
+          }
         </div>
 
         <div class="form-group">
-          <label class="checkbox-container" *ngIf="!isEditList">
-            <input
-              type="checkbox"
-              #addTopLevelList
-              id="addTopLevelList"
-              name="addTopLevelList"
-              formControlName="addTopLevelList"
-            />
-            <span> {{ t('assemblies.manageList.addTopLevelList') }}</span>
-          </label>
+          @if (!isEditList) {
+            <label class="checkbox-container">
+              <input
+                type="checkbox"
+                #addTopLevelList
+                id="addTopLevelList"
+                name="addTopLevelList"
+                formControlName="addTopLevelList"
+              />
+              <span> {{ t('assemblies.manageList.addTopLevelList') }}</span>
+            </label>
+          }
         </div>
       </form>
     </div>

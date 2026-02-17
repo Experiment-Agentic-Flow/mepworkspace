@@ -1,6 +1,6 @@
 import { Component, DestroyRef, OnInit } from '@angular/core';
 import { SidebarFacade } from '@hcworkspace/materials-gpt/shared/data-access';
-import { CommonModule } from '@angular/common';
+
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DxContextMenuModule, DxTooltipModule } from 'devextreme-angular';
 import { Router } from '@angular/router';
@@ -11,7 +11,7 @@ import { DxContextMenuTypes } from 'devextreme-angular/ui/context-menu';
   templateUrl: './conversations.component.html',
   styleUrls: ['./conversations.component.scss'],
   standalone: true,
-  imports: [CommonModule, DxContextMenuModule, DxTooltipModule],
+  imports: [DxContextMenuModule, DxTooltipModule],
 })
 export class ConversationsComponent implements OnInit {
   threads: Array<{ id: string; name: string }> = [];
