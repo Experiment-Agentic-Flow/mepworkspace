@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { BidBreakdownsComponent, featureScopeName as bidBreakdownScope } from '@hcworkspace/hcui/bid-breakdowns/feature';
+import { BidBreakdownsComponent, featureScopeName as bidBreakdownScope, BidBreakdownViewComponent } from '@hcworkspace/hcui/bid-breakdowns/feature';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesBreadcrumbResolver,
@@ -787,8 +787,8 @@ export const appRoutes: Routes = [
           return activatedRouteSnapshot.data.breadcrumbData;
         },
       },
-      routeTranslationKey: 'bidBreakdown',
-      breadcrumbScopeName: 'leftNavigation',
+      breadcrumbScopeName: bidBreakdownScope,
+      routeTranslationKey: 'bidBreakdowns',
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       menuType: menuType.estimates,
       menuItemIds: ['menuBidBreakdown', 'menuCloseout'],
@@ -799,7 +799,7 @@ export const appRoutes: Routes = [
       },
     },
     resolve: {
-      breadcrumbData: BidBreakdownBreadcrumbResolver,
+      breadcrumbData: BreadcrumbRoutingResolver,
     },
   },
    {
@@ -817,8 +817,11 @@ export const appRoutes: Routes = [
           return activatedRouteSnapshot.data.breadcrumbData;
         },
       },
-      breadcrumbScopeName: bidBreakdownScope,
-      routeTranslationKey: 'bidBreakdowns',
+
+      breadcrumbInformation: [
+        { key: 'bidBreakdowns', path: 'bidBreakdowns' },
+        { key: 'bidBreakdowns', path: 'bid-breakdown-view' },
+      ],
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       menuType: menuType.estimates,
       menuItemIds: ['menuBidBreakdown', 'menuCloseout'],

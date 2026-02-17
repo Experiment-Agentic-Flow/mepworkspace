@@ -233,7 +233,6 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { BidBreakdownsComponent, BidBreakdownViewComponent } from '@hcworkspace/hcui/bid-breakdown/feature';
 
 function provideTranslocoScope(scopeFactory: () => TranslocoScope): Provider {
   return {
@@ -584,10 +583,7 @@ if (env.environment.type === 'dev') {
     ReportsComponent,
     ManageTypicalsComponent,
     SharedEstimatingUserInterfaceDirectivesModule,
-    ConnectionInterruptedComponent,
-    BidBreakdownsComponent,
-    BidBreakdownViewComponent
-
+    ConnectionInterruptedComponent
   ],
   bootstrap: [AppComponent],
 })
