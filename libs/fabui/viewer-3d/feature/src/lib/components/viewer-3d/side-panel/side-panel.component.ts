@@ -1,13 +1,13 @@
-import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, signal, ViewChild, inject } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output, signal, ViewChild } from '@angular/core';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcProgress } from '@trimble-oss/moduswebcomponents-angular';
+import DevExpress from 'devextreme';
 import { DxDataGridModule, DxResizableModule } from 'devextreme-angular';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
-import DevExpress from 'devextreme';
 
 import StateStoring = DevExpress.common.grids.StateStoring;
 
@@ -43,7 +43,6 @@ export class SidePanelComponent implements OnInit {
   };
 
   constructor() {
-    // Dependency injection - belongs in constructor
     this.destroyRef = inject(DestroyRef);
   }
 
@@ -74,7 +73,7 @@ export class SidePanelComponent implements OnInit {
   }
 
   loadBOM(): void {
-    // Reload is handled by parent component via facade
+    // Reload/refresh is handled by parent component via facade
     // This method is called from the error state retry button
     this.retry.emit();
   }
