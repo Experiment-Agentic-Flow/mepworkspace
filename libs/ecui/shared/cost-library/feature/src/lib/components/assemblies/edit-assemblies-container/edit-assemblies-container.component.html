@@ -216,17 +216,10 @@
 
       @if (showCalculatorPanel && toggle.formula) {
         <div class="container">
-          <twineworkspace-takeoff-calculator
-            #takeoffCalculator
-            [isActive]="true"
-            [showAddSubButtons]="false"
-            [showPassControls]="false"
+          <twineworkspace-assemblies-calculator
             [unitByCodeRepository]="unitByCodeRepository"
             [formula]="formulaForCalculator"
-            [containerHeight]="sidePanelHeight()"
-            [heightWithoutVariables]="160"
-            [titleHeight]="0"
-          ></twineworkspace-takeoff-calculator>
+          ></twineworkspace-assemblies-calculator>
         </div>
       }
 

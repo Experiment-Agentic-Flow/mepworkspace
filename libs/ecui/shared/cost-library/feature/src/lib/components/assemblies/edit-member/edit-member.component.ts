@@ -8,7 +8,6 @@ import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 
 @Component({
@@ -19,7 +18,6 @@ import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-acc
 })
 export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild("changeMemberBrowserPopup") changeMemberBrowserPopup: BsComponentModalComponent;
-  @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;  
   @Input() id: string;
   @Input("assemblyMember") set setAssemblyMember(event: AssemblyMember) {
     this.initializeFromAssemblyMember(event);
