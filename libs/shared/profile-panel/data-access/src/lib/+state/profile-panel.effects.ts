@@ -15,7 +15,19 @@ export class ProfilePanelEffects {
       ofType(ProfilePanelActions.loadUserProfile),
       switchMap(() =>
         this.userProfileService.getUserProfile().pipe(
-          map((profile) => ProfilePanelActions.loadUserProfileSuccess({ profile })),
+          switchMap((profile) =>
+            this.userProfileService.getAccountName(profile.accountId).pipe(
+              map((accountName) =>
+                ProfilePanelActions.loadUserProfileSuccess({
+                  profile: { ...profile, accountName },
+                })
+              ),
+              catchError(() => {
+                console.error('Failed to fetch account name for user profile');
+                return of(ProfilePanelActions.loadUserProfileSuccess({ profile }));
+              })
+            )
+          ),
           catchError((error) =>
             of(
               ProfilePanelActions.loadUserProfileFailure({

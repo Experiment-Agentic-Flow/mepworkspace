@@ -7,5 +7,12 @@ export interface UserProfileApiResponse {
   lastName: string;
   email: string;
   picture?: string;
-  accountName?: string;
+  _relation: {
+    accountId: string;
+  };
+}
+
+export interface AccountApiResponse {
+  name: string;
+  id: string;
 }
