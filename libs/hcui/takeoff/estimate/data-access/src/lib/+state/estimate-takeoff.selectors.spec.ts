@@ -49,20 +49,6 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
-  it("getAvailableLineItemSizes() should return the available size name'", () => {
-    const storeState = { estimateTakeoff: { availableLineItemSizes: [{ size: 'size', laborHours: 1, unitPrice: 2 }] } };
-    const result = estimateTakeoffQuery.getAvailableLineItemSizes(storeState);
-
-    expect(result).toEqual(['size']);
-  });
-
-  it("getIsLineItemDescriptionUniqueError() should return the value for isLineItemDescriptionUniqueError'", () => {
-    const storeState = { estimateTakeoff: { isLineItemDescriptionUniqueError: true } };
-    const result = estimateTakeoffQuery.getIsLineItemDescriptionUniqueError(storeState);
-
-    expect(result).toEqual(true);
-  });
-
   it("getIsAuditTrailLoaded() should return the current 'isAuditTrailLoaded' status", () => {
     const storeState = { estimateTakeoff: { isAuditTrailLoaded: true } };
 
