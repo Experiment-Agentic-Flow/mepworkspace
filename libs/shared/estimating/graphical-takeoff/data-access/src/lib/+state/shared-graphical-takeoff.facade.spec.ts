@@ -514,30 +514,28 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('highlightMeasurementOnHover', () => {
-    it('should dispatch action to highlight measurement on hover', () => {
+  describe('highlightAnnotationGroupOnHover', () => {
+    it('should dispatch action to highlight annotation group on hover', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      const measurementId = 'test-measurement-id';
+      const id = 'test-id';
 
-      subject.highlightMeasurementOnHover(measurementId);
+      subject.highlightAnnotationGroupOnHover(id);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.highlightMeasurementOnHover({ measurementId })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.highlightAnnotationGroupOnHover({ id }));
     });
   });
 
-  describe('clearMeasurementHighlight', () => {
-    it('should dispatch action to clear measurement highlight', () => {
+  describe('clearAnnotationGroupHighlight', () => {
+    it('should dispatch action to clear annotation group highlight', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.clearMeasurementHighlight();
+      subject.clearAnnotationGroupHighlight();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearMeasurementHighlight());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearAnnotationGroupHighlight());
     });
   });
 

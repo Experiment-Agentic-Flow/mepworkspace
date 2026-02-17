@@ -355,7 +355,7 @@ describe('AnnotationSelectionManager', () => {
       const isExternal = false;
 
       const selectorGetObjectsByMeasurementIdSpy = jest
-        .spyOn(Selector, 'getObjectsByMeasurementId')
+        .spyOn(Selector, 'getObjectsByGroupOrMultiPageId')
         .mockImplementation((measurementId) => {
           return [{ id: measurementId, selectable: true } as FabricObjectWith<'multiPageId'>];
         });
@@ -400,7 +400,7 @@ describe('AnnotationSelectionManager', () => {
       const isExternal = false;
 
       const selectorGetObjectsByMeasurementIdSpy = jest
-        .spyOn(Selector, 'getObjectsByMeasurementId')
+        .spyOn(Selector, 'getObjectsByGroupOrMultiPageId')
         .mockImplementation((measurementId) => {
           return [{ id: measurementId, selectable: true } as FabricObjectWith<'multiPageId'>];
         });
