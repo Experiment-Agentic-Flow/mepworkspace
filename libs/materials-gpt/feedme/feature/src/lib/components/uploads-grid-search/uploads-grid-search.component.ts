@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DxTextBoxModule } from 'devextreme-angular';
 
@@ -7,7 +6,7 @@ import { DxTextBoxModule } from 'devextreme-angular';
   templateUrl: './uploads-grid-search.component.html',
   styleUrl: './uploads-grid-search.component.scss',
   standalone: true,
-  imports: [CommonModule, DxTextBoxModule],
+  imports: [DxTextBoxModule],
 })
 export class UploadsGridSearchComponent {
   @Input() searchText: string = '';

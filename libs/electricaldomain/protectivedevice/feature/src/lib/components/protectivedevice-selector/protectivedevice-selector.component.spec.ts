@@ -1,18 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { languageEnglish } from '../../../../../../common/data-access/src/lib/common.constants';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { languageEnglish } from '../../../../../../common/data-access/src/lib/common.constants';
 import { DeviceDataId, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
+import { LocaleService } from '../../../../../../common/data-access/src/lib/i18n/locale.service';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { PdSelectorAction, SelectionDevice } from '../../../../../data-access/src/lib/+state/protectivedevice.models';
 import { ProtectivedeviceSelectorComponent } from './protectivedevice-selector.component';
-import { LocaleService } from '../../../../../../common/data-access/src/lib/i18n/locale.service';
-import { AptrinsicService } from '../../../../../../../shared/platform/gainsight/util/src';
 
 // Create a mock for the LocaleService
 const mockLocaleService = {
@@ -20,7 +20,7 @@ const mockLocaleService = {
   registerAllLocales: () => {}
 };
 
-jest.mock('../../../../../../../shared/platform/gainsight/util/src', () => ({
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
     AptrinsicService: jest.fn().mockImplementation(() => ({}))
 }));
 

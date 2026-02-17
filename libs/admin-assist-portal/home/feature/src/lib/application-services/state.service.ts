@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { DistributorSummary } from '@hcworkspace/admin-assist-portal/app';
+import { DistributorSummary, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 
 export abstract class StateService {
   abstract sourcingReportsUrl: string;
@@ -8,4 +8,5 @@ export abstract class StateService {
   abstract distributorSummary$: Observable<DistributorSummary>;
 
   abstract getDistributorSummary();
+  abstract showToastMessage(toastMessageConfig: ToastMessageConfig);
 }

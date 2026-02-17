@@ -3,23 +3,21 @@
     <div class="snackbar-content">
       <div>
         <span id="featureLabel">{{ config.label }}</span>
-        <div *ngIf="config.icon" class="icon">
-          <i class="modus-icons" aria-hidden="true">{{ config.icon }}</i>
-        </div>
+        @if (config.icon) {
+          <div class="icon">
+            <i class="modus-icons" aria-hidden="true">{{ config.icon }}</i>
+          </div>
+        }
       </div>
       <ng-content></ng-content>
     </div>
 
     <div class="snackbar-buttons">
-      <button
-        id="featureSnackbarOkButton"
-        *ngIf="config.okBtnText"
-        type="button"
-        [disabled]="isOkBtnDisabled"
-        (click)="onOkClicked()"
-      >
-        {{ config.okBtnText }}
-      </button>
+      @if (config.okBtnText) {
+        <button id="featureSnackbarOkButton" type="button" [disabled]="isOkBtnDisabled" (click)="onOkClicked()">
+          {{ config.okBtnText }}
+        </button>
+      }
       <button
         id="featureSnackbarCancelButton"
         class="modus-icons"

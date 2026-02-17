@@ -272,6 +272,14 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       line1: { specialType: 'crossPoint', x: x + 1, y: y + 1, radius, strokeDashArray: style } as any,
       line2: { specialType: 'crossPoint', x: x - 1, y: y - 1, radius, strokeDashArray: style } as any,
     }));
+    jest
+      .spyOn(Decoration, 'drawLink')
+      .mockImplementation((options: any) =>
+        Object.assign(
+          { specialType: DecorationSpecialTypes.linkDecoration, setCoords: jest.fn().mockName('decoration.setCoords') },
+          options
+        )
+      );
 
     jest
       .spyOn(DisconnectUtils, 'isDisconnectActive')
@@ -285,7 +293,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     );
 
     jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('newTestGuid');
-    jest.spyOn(ObjectUtils, 'destroy');
+    jest.spyOn(ObjectUtils, 'destroy').mockImplementation();
 
     jest
       .spyOn(PolarUtils, 'getPointerOrPolarCoords')
@@ -919,7 +927,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         });
       });
 
-      it('should build multi-page circle on continuedRun', () => {
+      it('should build multi-page circle on continuedRun and display multi-page link', () => {
         const mockDrawingCounts: DrawingCount[] = [];
 
         const mockRunInfo: MultiPageRunInfo = {
@@ -938,7 +946,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
             description: 'description',
             takeoffId: 'takeoffId',
           },
-          multiPageId: 'multipagerunId',
+          multiPageId: 'multiPageRunId',
           groupId: 'mockGroupId',
           groupType: AnnotationGroupType.lengthTakeoff,
           drawingCounts: mockDrawingCounts,
@@ -984,6 +992,25 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         });
 
         expect(addedCircle.multiPageId).toEqual(mockRunInfo.multiPageId);
+        expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
+
+        expect(Decoration.drawLink).toHaveBeenCalledWith({
+          position: 'left',
+          multiDrawingLink: addedCircle.multiDrawingLink,
+        });
+
+        const resultsFromDrawLink = (Decoration.drawLink as jest.Mock).mock.results;
+        const linkDecoration = resultsFromDrawLink[0].value;
+        expect(linkDecoration).toEqual(
+          expect.objectContaining({
+            specialType: DecorationSpecialTypes.linkDecoration,
+            position: 'left',
+            multiDrawingLink: addedCircle.multiDrawingLink,
+          })
+        );
+        expect(linkDecoration.setCoords).toHaveBeenCalled();
+
+        expect(decoration.attach).toHaveBeenCalledWith(addedCircle, linkDecoration, true);
       });
 
       it('should build a circle with new elevation and display crossPoint lines', () => {

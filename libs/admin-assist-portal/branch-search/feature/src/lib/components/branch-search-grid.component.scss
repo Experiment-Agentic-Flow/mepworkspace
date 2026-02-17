@@ -5,10 +5,29 @@
   max-width: 93vw;
 }
 
+.display-column {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .grid-wrapper {
   position: relative;
   width: 100%;
   height: 100%;
+}
+
+.no-data-container {
+  position: absolute;
+  top: 25px;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
 }
 
 .spinner-container {
@@ -32,11 +51,24 @@
 }
 
 .title {
-  font-family: 'Open Sans', 'Segoe UI', 'Noto Sans', 'San Francisco', 'Helvetica', 'Arial', sans-serif;
   font-weight: 400;
   color: #171c1e;
   font-size: 24px;
   line-height: 36px;
+}
+
+.message-title {
+  font-weight: 400;
+  color: #6A6E79;
+  font-size: 20px;
+  line-height: 32px;
+}
+
+.message-subtitle {
+  font-weight: 400;
+  color: #6A6E79;
+  font-size: 16px;
+  line-height: 24px;
 }
 
 .toolbar-icon {

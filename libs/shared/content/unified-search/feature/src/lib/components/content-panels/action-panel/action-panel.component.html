@@ -5,63 +5,60 @@
       (mouseenter)="toggleFilterTooltipVisibility()"
       (mouseleave)="toggleFilterTooltipVisibility()"
     >
-      <button
-        *ngIf="(isFilterIconVisible || isResultFilterApplied) && options.resultsFilterIcon.isVisible"
-        id="filterSearch"
-        type="button"
-        class="btn btn-light"
-        [class.filter-panel-open]="isResultFilteringActive"
-        [class.result-filter-applied]="isResultFilterApplied"
-        (click)="onFilterIconClick()"
-      >
-        <i class="ticons ticons-filter"></i>
-      </button>
+      @if ((isFilterIconVisible || isResultFilterApplied) && options.resultsFilterIcon.isVisible) {
+        <button
+          id="filterSearch"
+          type="button"
+          class="btn btn-light"
+          [class.filter-panel-open]="isResultFilteringActive"
+          [class.result-filter-applied]="isResultFilterApplied"
+          (click)="onFilterIconClick()"
+        >
+          <i class="ticons ticons-filter"></i>
+        </button>
+      }
     </div>
     <dx-tooltip [visible]="isFilterTooltipVisible" target="#filterSearchContainer" position="bottom">
       <div *dxTemplate="let data of 'content'">
         <p>{{ t('filterIconTooltip') }}</p>
       </div>
     </dx-tooltip>
-    <div
-      *ngIf="showSelectedSearchResultsCount"
-      id="showSelectedSearchResultsCount"
-      class="show-selected-search-results-count"
-    >
-      {{ selectedSearchResultsCount }} {{ t('itemsSelected') }}
-    </div>
+    @if (showSelectedSearchResultsCount) {
+      <div id="showSelectedSearchResultsCount" class="show-selected-search-results-count">
+        {{ selectedSearchResultsCount }} {{ t('itemsSelected') }}
+      </div>
+    }
     <div id="addSearchItemContainer">
-      <button
-        type="button"
-        id="buttonAddItem"
-        class="theme-button-primary action-item"
-        (click)="addSearchItemClicked()"
-        [ngClass]="{ 'btn-disabled': !(enableAddSearchItemButton$ | async) }"
-        [disabled]="!(enableAddSearchItemButton$ | async)"
-        *ngIf="options?.addSearchItem.isVisible"
-      >
-        {{ options?.addSearchItem.text || t('addSearchItem') }}
-      </button>
+      @if (options?.addSearchItem.isVisible) {
+        <button
+          type="button"
+          id="buttonAddItem"
+          class="theme-button-primary action-item"
+          (click)="addSearchItemClicked()"
+          [ngClass]="{ 'btn-disabled': !(enableAddSearchItemButton$ | async) }"
+          [disabled]="!(enableAddSearchItemButton$ | async)"
+        >
+          {{ options?.addSearchItem.text || t('addSearchItem') }}
+        </button>
+      }
 
-      <dx-tooltip
-        *ngIf="options?.addSearchItem.isTooltipVisible"
-        target="#addSearchItemContainer"
-        position="bottom"
-        showEvent="dxhoverstart"
-        hideEvent="dxhoverend"
-      >
-        <div *dxTemplate="let data of 'content'">
-          <p *ngIf="(enableAddSearchItemButton$ | async) === false">{{ options?.addSearchItem.tooltipDisabledText }}</p>
-          <p *ngIf="enableAddSearchItemButton$ | async">{{ options?.addSearchItem.tooltipEnabledText }}</p>
-        </div>
-      </dx-tooltip>
+      @if (options?.addSearchItem.isTooltipVisible) {
+        <dx-tooltip target="#addSearchItemContainer" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'">
+            @if ((enableAddSearchItemButton$ | async) === false) {
+              <p>{{ options?.addSearchItem.tooltipDisabledText }}</p>
+            }
+            @if (enableAddSearchItemButton$ | async) {
+              <p>{{ options?.addSearchItem.tooltipEnabledText }}</p>
+            }
+          </div>
+        </dx-tooltip>
+      }
     </div>
-    <button
-      id="buttonCreateNewItem"
-      class="t-button specialty-color action-item"
-      (click)="createNewItemClicked()"
-      *ngIf="options?.createNewItem.isVisible"
-    >
-      {{ t('createNewItem') }}
-    </button>
+    @if (options?.createNewItem.isVisible) {
+      <button id="buttonCreateNewItem" class="t-button specialty-color action-item" (click)="createNewItemClicked()">
+        {{ t('createNewItem') }}
+      </button>
+    }
   </div>
 </div>

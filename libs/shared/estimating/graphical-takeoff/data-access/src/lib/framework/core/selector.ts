@@ -28,8 +28,7 @@ export default class Selector {
       return 'groupId' in obj && obj.groupId === groupId;
     });
 
-    group = sortBy(group, 'ordinal'); //always return groups in an ordinal order
-    return group;
+    return sortBy(group, 'ordinal'); //always return groups in an ordinal order
   }
 
   /**
@@ -41,7 +40,7 @@ export default class Selector {
     const group = objects.filter((obj): obj is FabricObjectWith<'takeoffId'> => {
       return 'takeoffId' in obj && obj.takeoffId === takeoffId;
     });
-    return group;
+    return sortBy(group, 'ordinal'); //always return groups in an ordinal order;
   }
 
   static getObjectsByMeasurementId(measurementId: string) {
@@ -52,7 +51,7 @@ export default class Selector {
         ('groupId' in obj && obj.groupId === measurementId)
       );
     });
-    return group;
+    return sortBy(group, 'ordinal'); //always return groups in an ordinal order;
   }
 
   static getAnnotationsByWorkspaceId(workspaceId: string) {
@@ -60,6 +59,6 @@ export default class Selector {
     const annotations = allObjects.filter((a): a is FabricObjectWith<'workspaceId'> => {
       return 'workspaceId' in a && a.workspaceId === workspaceId;
     });
-    return annotations;
+    return sortBy(annotations, 'ordinal'); //always return groups in an ordinal order;
   }
 }

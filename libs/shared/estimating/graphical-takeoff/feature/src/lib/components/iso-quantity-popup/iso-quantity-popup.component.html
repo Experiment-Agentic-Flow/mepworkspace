@@ -28,10 +28,14 @@
           onKeyPress="if(this.value.length==10) return false;"
           placeholder="{{ t('enterQuantity') }}"
         />
-        <div *ngIf="submitted && quantityForm.get('quantity').errors" class="invalid">
-          {{ t('quantityRequired') }}
-        </div>
-        <label *ngIf="previousQuantity() as previousQuantity">{{ t('previousValue') + " " + previousQuantity + " " + (annotationLengthUom$ | async) }}</label>
+        @if (submitted && quantityForm.get('quantity').errors) {
+          <div class="invalid">
+            {{ t('quantityRequired') }}
+          </div>
+        }
+        @if (previousQuantity(); as previousQuantity) {
+          <label>{{ t('previousValue') + ' ' + previousQuantity + ' ' + (annotationLengthUom$ | async) }}</label>
+        }
       </div>
       <div class="buttons-section">
         <button type="button" class="btn btn-secondary" (click)="cancel()">

@@ -13,7 +13,7 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
 import { cloneDeep } from 'lodash';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { CommonModule } from '@angular/common';
+
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 
@@ -21,12 +21,7 @@ import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
   selector: 'mep-ai-schedules-preview-grid',
   templateUrl: './ai-schedules-preview-grid.component.html',
   styleUrls: ['./ai-schedules-preview-grid.component.scss'],
-  imports: [
-    CommonModule,
-    SharedUserInterfaceMepSpinnerModule,
-    SharedUserInterfaceMepToolbarModule,
-    SharedUserInterfaceMepGridModule,
-  ],
+  imports: [SharedUserInterfaceMepSpinnerModule, SharedUserInterfaceMepToolbarModule, SharedUserInterfaceMepGridModule],
   standalone: true,
   providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }],
 })

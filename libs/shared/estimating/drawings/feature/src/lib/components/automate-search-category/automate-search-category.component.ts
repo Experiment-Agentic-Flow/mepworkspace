@@ -30,7 +30,7 @@ export class AutomateSearchCategoryComponent {
     {
       id: AutocountAICategory.OutletsAndReceptacles,
       name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.outletsAndReceptacles`),
-      checked: true,
+      checked: this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() || this.sharedGraphicalTakeoffFeatures.aiTakeoffAll(),
     },
   ];
 

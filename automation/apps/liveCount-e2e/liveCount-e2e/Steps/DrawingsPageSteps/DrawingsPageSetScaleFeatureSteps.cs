@@ -64,7 +64,6 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"Scale assigned to multiple drawings is retained for (.*)")]
     public void ThenScaleAssignedToMultipleDrawingsIsRetainedFor(string unitOfMeasure)
     {
-      _waitHelper.PowerNap("large");
       string scaleText = UnitOfMeasureUtils.IsMetric(unitOfMeasure)
         ? metricScales.oneTo500
         : imperialScales.oneEighthToOne;
@@ -86,7 +85,6 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"The default list of (.*) scales is present")]
     public void ThenTheDefaultListOfScalesIsPresent(string unitOfMeasure)
     {
-      _waitHelper.PowerNap("large");
       _drawingsPage.ClickDrawingScaleDropdownByIndex(0);
 
       var expectedScales = UnitOfMeasureUtils.IsMetric(unitOfMeasure)

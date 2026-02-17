@@ -132,10 +132,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
 
-  private readonly isUpdateFaultToleranceEnabled = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
-  );
-
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
   private itemUpdates$: Observable<string | void> = inject(
     EstimateItemUpdateNotificationsService
@@ -601,8 +597,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.takeoffOrchestratorApi.updateTakeoffSuccess$
       .pipe(
         withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
-        takeUntil(this.unsubscribe$),
-        filter(() => this.isUpdateFaultToleranceEnabled())
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(([result, auditTrailExpandedRowDetails]) => {
         auditTrailExpandedRowDetails.forEach((item) => {

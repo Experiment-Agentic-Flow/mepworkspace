@@ -14,7 +14,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
-import { TextOptions } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import Config from '../config/config';
 import Calculate from './calculate';
@@ -662,11 +661,16 @@ describe('Decoration', () => {
           )
         );
 
-      jest
-        .spyOn(Decoration, 'drawLink')
-        .mockImplementation((options) =>
-          Object.assign({ specialType: 'textDecoration', set: jest.fn().mockName('decoration.set') }, options)
-        );
+      jest.spyOn(Decoration, 'drawLink').mockImplementation((options) =>
+        Object.assign(
+          {
+            specialType: 'textDecoration',
+            set: jest.fn().mockName('decoration.set'),
+            setCoords: jest.fn().mockName('decoration.setCoords'),
+          },
+          options
+        )
+      );
 
       jest.spyOn(Decoration, 'drawElevationText').mockImplementation((value: number, uom: string) => {
         return {
@@ -916,6 +920,10 @@ describe('Decoration', () => {
         expect(Decoration.drawLink).toHaveBeenCalled();
         expect(decoration.attach).toHaveBeenCalled();
         expect(annotationObject.showDecorations).toHaveBeenCalledWith(true);
+
+        const resultsForDrawLink = (Decoration.drawLink as jest.Mock).mock.results;
+        const linkDecoration = resultsForDrawLink[0].value;
+        expect(linkDecoration.setCoords).toHaveBeenCalled();
       });
 
       it('should not call drawLink decoration when linkRevisionId is "PENDING"', () => {
