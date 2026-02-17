@@ -55,7 +55,7 @@
           @for (skeleton of [1,2,3]; track skeleton) {
             <div class="stat-card-wrapper">
               <div class="stat-card">
-                <modus-wc-skeleton shape="circle" height="2.5rem" width="2.5rem" aria-label="Loading stat icon" style="flex-shrink: 0;"></modus-wc-skeleton>
+                <modus-wc-skeleton class="skeleton-stat-icon-fixed" shape="circle" height="2.5rem" width="2.5rem" aria-label="Loading stat icon"></modus-wc-skeleton>
                 <div class="stat-content">
                   <modus-wc-skeleton height="1.75rem" width="4rem" aria-label="Loading stat value"></modus-wc-skeleton>
                   <modus-wc-skeleton height="0.875rem" width="6rem" aria-label="Loading stat label"></modus-wc-skeleton>
@@ -134,16 +134,16 @@
     @if (viewMode() === 'grid') {
       <div class="projects-grid">
         @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
-          <div class="enhanced-card" style="display: flex; flex-direction: column;">
+          <div class="enhanced-card skeleton-card-shell">
             <!-- Thumbnail Skeleton -->
             <modus-wc-skeleton height="5rem" width="100%" aria-label="Loading card thumbnail"></modus-wc-skeleton>
             
             <!-- Card Content Skeleton -->
-            <div style="padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+            <div class="skeleton-card-content-shell">
               <!-- Header: Title and Badges -->
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+              <div class="skeleton-row-between-top">
                 <modus-wc-skeleton height="1.5rem" width="60%" aria-label="Loading card title"></modus-wc-skeleton>
-                <div style="display: flex; gap: 0.375rem;">
+                <div class="skeleton-badge-row">
                   <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
                   <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
                 </div>
@@ -154,22 +154,22 @@
               <modus-wc-skeleton height="0.875rem" width="80%" aria-label="Loading description"></modus-wc-skeleton>
               
               <!-- Details Section -->
-              <div style="padding: 0.75rem; border: 1px solid var(--modus-wc-color-base-300); border-radius: 0.25rem; display: flex; flex-direction: column; gap: 0.375rem;">
+              <div class="skeleton-details-shell">
                 <modus-wc-skeleton height="1rem" width="70%" aria-label="Loading detail"></modus-wc-skeleton>
                 <modus-wc-skeleton height="1rem" width="60%" aria-label="Loading detail"></modus-wc-skeleton>
                 <modus-wc-skeleton height="1rem" width="50%" aria-label="Loading detail"></modus-wc-skeleton>
               </div>
               
               <!-- Tags -->
-              <div style="display: flex; gap: 0.375rem; flex-wrap: wrap;">
+              <div class="skeleton-tags-row">
                 <modus-wc-skeleton height="1.25rem" width="4rem" aria-label="Loading tag"></modus-wc-skeleton>
                 <modus-wc-skeleton height="1.25rem" width="5rem" aria-label="Loading tag"></modus-wc-skeleton>
                 <modus-wc-skeleton height="1.25rem" width="3.5rem" aria-label="Loading tag"></modus-wc-skeleton>
               </div>
               
               <!-- Progress Section -->
-              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                <div style="display: flex; justify-content: space-between;">
+              <div class="skeleton-progress-shell">
+                <div class="skeleton-row-between">
                   <modus-wc-skeleton height="0.875rem" width="4rem" aria-label="Loading progress label"></modus-wc-skeleton>
                   <modus-wc-skeleton height="0.875rem" width="3rem" aria-label="Loading progress percentage"></modus-wc-skeleton>
                 </div>
@@ -185,16 +185,16 @@
     @if (viewMode() === 'list') {
       <div class="projects-grid list-view">
         @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
-          <div class="project-card" style="display: flex; flex-direction: row;">
+          <div class="project-card skeleton-list-shell">
             <!-- Thumbnail Skeleton -->
             <modus-wc-skeleton height="100%" width="120px" aria-label="Loading list thumbnail"></modus-wc-skeleton>
             
             <!-- Content Skeleton -->
-            <div style="flex: 1; padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
+            <div class="skeleton-list-content-shell">
               <!-- Header with title and badges -->
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+              <div class="skeleton-row-between-top">
                 <modus-wc-skeleton height="1.25rem" width="40%" aria-label="Loading list title"></modus-wc-skeleton>
-                <div style="display: flex; gap: 0.375rem;">
+                <div class="skeleton-badge-row">
                   <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
                   <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
                 </div>
@@ -211,9 +211,9 @@
 
     <!-- Table View Skeleton -->
     @if (viewMode() === 'table') {
-      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+      <div class="skeleton-table-shell">
         @for (skeleton of [1,2,3,4,5,6,7,8,9,10]; track skeleton) {
-          <div style="display: flex; gap: 1rem; padding: 0.75rem; border-bottom: 1px solid var(--modus-wc-color-base-300);">
+          <div class="skeleton-table-row-shell">
             <modus-wc-skeleton height="1rem" width="60px" aria-label="Loading table cell"></modus-wc-skeleton>
             <modus-wc-skeleton height="1rem" width="120px" aria-label="Loading table cell"></modus-wc-skeleton>
             <modus-wc-skeleton height="1rem" width="200px" aria-label="Loading table cell"></modus-wc-skeleton>
@@ -229,7 +229,7 @@
   <!-- Projects Grid/List/Table -->
   @if (!initialLoad()) {
     <div class="{{viewMode() === 'table' ? '' : 'projects-grid'}}" [class.list-view]="viewMode() === 'list'">
-      <fabui-card style="display: contents;" [cards]="cards()" [viewMode]="viewMode()" [showEnhancedCards]="showEnhancedCards"
+      <fabui-card class="display-contents-host" [cards]="cards()" [viewMode]="viewMode()" [showEnhancedCards]="showEnhancedCards"
         [projectSummaries]="projectSummaries()"
         tableTitle="Project" (cardClicked)="onCardClick($event)" (settingsClicked)="onSettingsClick($event)" (quickViewClicked)="onQuickViewClick($event)" (imageError)="onImageError($event)" (imageLoad)="onImageLoad($event)">
       </fabui-card>
@@ -259,16 +259,16 @@
       @if (viewMode() === 'grid') {
         <div class="projects-grid">
           @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
-            <div class="enhanced-card" style="display: flex; flex-direction: column;">
+            <div class="enhanced-card skeleton-card-shell">
               <!-- Thumbnail Skeleton -->
               <modus-wc-skeleton height="5rem" width="100%" aria-label="Loading card thumbnail"></modus-wc-skeleton>
               
               <!-- Card Content Skeleton -->
-              <div style="padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+              <div class="skeleton-card-content-shell">
                 <!-- Header: Title and Badges -->
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+                <div class="skeleton-row-between-top">
                   <modus-wc-skeleton height="1.5rem" width="60%" aria-label="Loading card title"></modus-wc-skeleton>
-                  <div style="display: flex; gap: 0.375rem;">
+                  <div class="skeleton-badge-row">
                     <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
                     <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
                   </div>
@@ -279,22 +279,22 @@
                 <modus-wc-skeleton height="0.875rem" width="80%" aria-label="Loading description"></modus-wc-skeleton>
                 
                 <!-- Details Section -->
-                <div style="padding: 0.75rem; border: 1px solid var(--modus-wc-color-base-300); border-radius: 0.25rem; display: flex; flex-direction: column; gap: 0.375rem;">
+                <div class="skeleton-details-shell">
                   <modus-wc-skeleton height="1rem" width="70%" aria-label="Loading detail"></modus-wc-skeleton>
                   <modus-wc-skeleton height="1rem" width="60%" aria-label="Loading detail"></modus-wc-skeleton>
                   <modus-wc-skeleton height="1rem" width="50%" aria-label="Loading detail"></modus-wc-skeleton>
                 </div>
                 
                 <!-- Tags -->
-                <div style="display: flex; gap: 0.375rem; flex-wrap: wrap;">
+                <div class="skeleton-tags-row">
                   <modus-wc-skeleton height="1.25rem" width="4rem" aria-label="Loading tag"></modus-wc-skeleton>
                   <modus-wc-skeleton height="1.25rem" width="5rem" aria-label="Loading tag"></modus-wc-skeleton>
                   <modus-wc-skeleton height="1.25rem" width="3.5rem" aria-label="Loading tag"></modus-wc-skeleton>
                 </div>
                 
                 <!-- Progress Section -->
-                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                  <div style="display: flex; justify-content: space-between;">
+                <div class="skeleton-progress-shell">
+                  <div class="skeleton-row-between">
                     <modus-wc-skeleton height="0.875rem" width="4rem" aria-label="Loading progress label"></modus-wc-skeleton>
                     <modus-wc-skeleton height="0.875rem" width="3rem" aria-label="Loading progress percentage"></modus-wc-skeleton>
                   </div>
@@ -310,16 +310,16 @@
       @if (viewMode() === 'list') {
         <div class="projects-grid list-view">
           @for (skeleton of [1,2,3,4,5,6,7,8]; track skeleton) {
-            <div class="project-card" style="display: flex; flex-direction: row;">
+            <div class="project-card skeleton-list-shell">
               <!-- Thumbnail Skeleton -->
               <modus-wc-skeleton height="100%" width="120px" aria-label="Loading list thumbnail"></modus-wc-skeleton>
               
               <!-- Content Skeleton -->
-              <div style="flex: 1; padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
+              <div class="skeleton-list-content-shell">
                 <!-- Header with title and badges -->
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+                <div class="skeleton-row-between-top">
                   <modus-wc-skeleton height="1.25rem" width="40%" aria-label="Loading list title"></modus-wc-skeleton>
-                  <div style="display: flex; gap: 0.375rem;">
+                  <div class="skeleton-badge-row">
                     <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
                     <modus-wc-skeleton height="1.5rem" width="3rem" aria-label="Loading badge"></modus-wc-skeleton>
                   </div>
@@ -336,9 +336,9 @@
 
       <!-- Table View Skeleton -->
       @if (viewMode() === 'table') {
-        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <div class="skeleton-table-shell">
           @for (skeleton of [1,2,3,4,5,6,7,8,9,10]; track skeleton) {
-            <div style="display: flex; gap: 1rem; padding: 0.75rem; border-bottom: 1px solid var(--modus-wc-color-base-300);">
+            <div class="skeleton-table-row-shell">
               <modus-wc-skeleton height="1rem" width="60px" aria-label="Loading table cell"></modus-wc-skeleton>
               <modus-wc-skeleton height="1rem" width="120px" aria-label="Loading table cell"></modus-wc-skeleton>
               <modus-wc-skeleton height="1rem" width="200px" aria-label="Loading table cell"></modus-wc-skeleton>
@@ -476,7 +476,7 @@
                       #photoFileInput
                       type="file"
                       accept="image/*"
-                      style="display: none"
+                      class="hidden-file-input"
                       (change)="onPhotoSelected($event)" />
                     <modus-wc-button
                       type="button"

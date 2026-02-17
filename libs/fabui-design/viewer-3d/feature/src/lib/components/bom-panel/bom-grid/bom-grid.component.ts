@@ -5,6 +5,7 @@ import { ModusWcButtonComponent, ModusWcSelectComponent, ModusWcCheckboxComponen
 import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPackage, Spool, MaterialTotalBySize } from '../bom.models';
 import { ModelFilterState, DISCIPLINE_CATEGORIES } from '../../model-panel/filters-tab/filter.models';
 import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
+import { STORAGE_KEYS, UI_TIMING } from '@hcworkspace/fabui-design/shared/util';
 
 @Component({
   selector: 'fabui-bom-grid',
@@ -393,7 +394,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
   
   ngOnInit(): void {
     // Load toolbar collapsed state from localStorage
-    const saved = localStorage.getItem('bom-toolbar-collapsed');
+    const saved = localStorage.getItem(STORAGE_KEYS.bomToolbarCollapsed);
     if (saved !== null) {
       this.toolbarCollapsed.set(saved === 'true');
     }
@@ -406,7 +407,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
   private applyExternalSelection(items: BOMItem[]): void {
     if (!this.dataGrid?.instance) {
       // Grid not ready yet, try again after a short delay
-      setTimeout(() => this.applyExternalSelection(items), 100);
+      setTimeout(() => this.applyExternalSelection(items), UI_TIMING.short);
       return;
     }
     
@@ -444,7 +445,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
     // Reset guard after DevExtreme events settle
     setTimeout(() => {
       this.isApplyingExternalSelection = false;
-    }, 50);
+    }, UI_TIMING.tiny);
   }
   
   /**
@@ -497,7 +498,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
       // Small delay to ensure all signal updates have propagated
       setTimeout(() => {
         this.isApplyingExternalState = false;
-      }, 0);
+      }, UI_TIMING.immediate);
     }
   }
   
@@ -505,7 +506,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
   toggleToolbarCollapse(): void {
     const newState = !this.toolbarCollapsed();
     this.toolbarCollapsed.set(newState);
-    localStorage.setItem('bom-toolbar-collapsed', newState.toString());
+    localStorage.setItem(STORAGE_KEYS.bomToolbarCollapsed, newState.toString());
   }
   
   // Event handlers
@@ -917,7 +918,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
       this.dataGrid.instance.showColumnChooser();
       
       // Add close button after a small delay to ensure DOM is ready
-      setTimeout(() => this.addCloseButtonToColumnChooser(), 150);
+      setTimeout(() => this.addCloseButtonToColumnChooser(), UI_TIMING.medium);
     }
   }
   
@@ -940,7 +941,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
                     document.querySelector('.dx-overlay-wrapper.dx-popup-wrapper');
       
       if (!popup) {
-        setTimeout(() => tryReplaceIcon(attempt + 1), 50);
+        setTimeout(() => tryReplaceIcon(attempt + 1), UI_TIMING.tiny);
         return;
       }
       
@@ -957,7 +958,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
       }
       
       if (!closeIcon) {
-        setTimeout(() => tryReplaceIcon(attempt + 1), 50);
+        setTimeout(() => tryReplaceIcon(attempt + 1), UI_TIMING.tiny);
         return;
       }
       
@@ -978,7 +979,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
     // Wait a bit for DOM to be ready, then replace the icon
     setTimeout(() => {
       this.addCloseButtonToColumnChooser();
-    }, 100);
+    }, UI_TIMING.short);
   }
   
   // Grouping
@@ -1005,7 +1006,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
     }
     
     // Add close buttons to group panel items after a small delay
-    setTimeout(() => this.addCloseButtonsToGroupPanelItems(), 100);
+    setTimeout(() => this.addCloseButtonsToGroupPanelItems(), UI_TIMING.short);
   }
   
   /**
@@ -1069,7 +1070,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
    */
   onContentReady(e: any): void {
     // Add close buttons to any existing group panel items
-    setTimeout(() => this.addCloseButtonsToGroupPanelItems(), 50);
+    setTimeout(() => this.addCloseButtonsToGroupPanelItems(), UI_TIMING.tiny);
   }
   
   // Get all child row keys for a group

@@ -5,7 +5,7 @@
   height: 100%;
   padding: 0;
   overflow: hidden;
-  background: var(--modus-wc-color-base-100, #fff);
+  background: var(--fab-color-surface-primary);
 }
 
 .main-search {
@@ -34,7 +34,7 @@
 .filter-section-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--modus-wc-color-base-content, #474655);
+  color: var(--fab-color-text-primary);
   line-height: 1.4;
 }
 
@@ -43,17 +43,6 @@
   font-size: 0.75rem;
   line-height: 1;
   flex-shrink: 0;
-}
-
-// Dark mode support for header
-:host-context([data-theme='modus-modern-dark']) {
-  .filter-section-title {
-    color: var(--modus-wc-color-base-content, #e5e7eb);
-  }
-  
-  .filter-section-indicator {
-    color: var(--modus-wc-color-success, #1e8a44);
-  }
 }
 
 .date-range-section {
@@ -125,32 +114,14 @@
   // Use ::part(label) — crosses shadow DOM without ::ng-deep
   modus-wc-checkbox::part(label) {
     font-size: 0.875rem;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--fab-color-text-primary);
   }
 }
 
 .filter-actions {
   padding-top: 1rem;
-  border-top: 1px solid var(--modus-wc-color-base-300, #e5e7eb);
+  border-top: 1px solid var(--fab-color-border-default);
   margin-top: auto;
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']),
-:host-context([data-theme='modus-classic-dark']) {
-  .filter-panel-content {
-    background: var(--modus-wc-color-base-page, #1e1e1e);
-  }
-  
-  // Filter section title styling is now handled in the header section above
-  
-  .filter-checkboxes {
-    modus-wc-checkbox::part(label) {
-      color: var(--modus-wc-color-base-content, #e8eaed);
-    }
-  }
-  
-  .filter-actions {
-    border-top-color: var(--modus-wc-color-base-300, #3a3f47);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables

@@ -10,8 +10,8 @@
   align-items: center;
   gap: 4px;
   padding: 6px;
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
   position: absolute;
   z-index: 100;
   box-sizing: border-box;
@@ -27,12 +27,12 @@
   
   // Rounded corners
   &.rounded {
-    border-radius: 8px;
+    border-radius: var(--fab-radius-lg);
   }
   
   // Elevation/shadow
   &.elevated {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--fab-shadow-card-hover);
   }
   
   // Compact mode
@@ -66,7 +66,7 @@
     .item-label {
       font-size: 10px;
       line-height: 1.2;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
       white-space: nowrap;
     }
   }
@@ -84,32 +84,32 @@
   // Dragging state
   &.dragging {
     opacity: 0.9;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--fab-shadow-panel-floating);
   }
   
   // Background variants
   &.variant-white {
-    background: var(--modus-wc-color-base-100, #fff);
+    background: var(--fab-color-surface-primary);
   }
   
   &.variant-light-gray {
-    background: var(--modus-wc-color-base-100, #fff); // Same as stat-card-wrapper
-    border-color: var(--modus-wc-color-base-300, #b7b9c3);
+    background: var(--fab-color-surface-primary); // Same as stat-card-wrapper
+    border-color: var(--fab-color-border-strong);
     
     .toolbar-item {
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--fab-color-text-primary);
       
       &:hover:not(.disabled) {
-        background-color: var(--modus-wc-color-base-200, #f1f1f6);
+        background-color: var(--fab-color-surface-secondary);
       }
       
       &:active:not(.disabled) {
-        background-color: var(--modus-wc-color-base-300, #e0e1e9);
+        background-color: var(--fab-color-border-default);
       }
       
       &.active {
         background-color: var(--modus-wc-color-primary-light, #e8f4fc);
-        color: var(--modus-wc-color-primary, #0063a3);
+        color: var(--fab-color-interactive-primary);
         
         &:hover {
           background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
@@ -117,22 +117,22 @@
       }
       
       &.disabled {
-        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        color: var(--fab-color-text-secondary);
         opacity: 0.5;
       }
     }
     
     .toolbar-divider {
-      background-color: var(--modus-wc-color-base-300, #e0e1e9);
+      background-color: var(--fab-color-border-default);
     }
     
     .item-label {
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
     }
   }
   
   &.variant-gray {
-    background: var(--modus-wc-color-base-200, #f1f1f6);
+    background: var(--fab-color-surface-secondary);
   }
   
   &.variant-light-blue {
@@ -141,23 +141,23 @@
   }
   
   &.variant-blue {
-    background: #fff; // White in light mode
-    border-color: var(--modus-wc-color-base-300, #e0e1e9);
+    background: var(--fab-color-surface-primary); // White in light mode
+    border-color: var(--fab-color-border-default);
     
     .toolbar-item {
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--fab-color-text-primary);
       
       &:hover:not(.disabled) {
-        background-color: var(--modus-wc-color-base-200, #f1f1f6);
+        background-color: var(--fab-color-surface-secondary);
       }
       
       &:active:not(.disabled) {
-        background-color: var(--modus-wc-color-base-300, #e0e1e9);
+        background-color: var(--fab-color-border-default);
       }
       
       &.active {
         background-color: var(--modus-wc-color-primary-light, #e8f4fc);
-        color: var(--modus-wc-color-primary, #0063a3);
+        color: var(--fab-color-interactive-primary);
         
         &:hover {
           background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
@@ -165,17 +165,17 @@
       }
       
       &.disabled {
-        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+        color: var(--fab-color-text-secondary);
         opacity: 0.5;
       }
     }
     
     .toolbar-divider {
-      background-color: var(--modus-wc-color-base-300, #e0e1e9);
+      background-color: var(--fab-color-border-default);
     }
     
     .item-label {
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
     }
   }
   
@@ -208,9 +208,9 @@
         var(--toolbar-border-bottom-right-radius, 8px)
         var(--toolbar-border-bottom-left-radius, 0) !important;
       padding: 6px !important;
-      border-top: var(--toolbar-border-top, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
-      border-right: var(--toolbar-border-right, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
-      border-bottom: var(--toolbar-border-bottom, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
+      border-top: var(--toolbar-border-top, 1px solid var(--fab-color-border-default));
+      border-right: var(--toolbar-border-right, 1px solid var(--fab-color-border-default));
+      border-bottom: var(--toolbar-border-bottom, 1px solid var(--fab-color-border-default));
     }
     
     // Docked to RIGHT edge
@@ -222,9 +222,9 @@
         var(--toolbar-border-bottom-right-radius, 0)
         var(--toolbar-border-bottom-left-radius, 8px) !important;
       padding: 6px !important;
-      border-top: var(--toolbar-border-top, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
-      border-left: var(--toolbar-border-left, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
-      border-bottom: var(--toolbar-border-bottom, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
+      border-top: var(--toolbar-border-top, 1px solid var(--fab-color-border-default));
+      border-left: var(--toolbar-border-left, 1px solid var(--fab-color-border-default));
+      border-bottom: var(--toolbar-border-bottom, 1px solid var(--fab-color-border-default));
     }
     
     // Docked to TOP edge (any top position)
@@ -238,9 +238,9 @@
         var(--toolbar-border-bottom-right-radius, 8px)
         var(--toolbar-border-bottom-left-radius, 8px) !important;
       padding: 6px !important;
-      border-left: var(--toolbar-border-left, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
-      border-right: var(--toolbar-border-right, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
-      border-bottom: var(--toolbar-border-bottom, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
+      border-left: var(--toolbar-border-left, 1px solid var(--fab-color-border-default));
+      border-right: var(--toolbar-border-right, 1px solid var(--fab-color-border-default));
+      border-bottom: var(--toolbar-border-bottom, 1px solid var(--fab-color-border-default));
     }
     
     // Docked to BOTTOM edge
@@ -254,9 +254,9 @@
         var(--toolbar-border-bottom-right-radius, 0)
         var(--toolbar-border-bottom-left-radius, 0) !important;
       padding: 6px !important;
-      border-top: var(--toolbar-border-top, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
-      border-left: var(--toolbar-border-left, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
-      border-right: var(--toolbar-border-right, 1px solid var(--modus-wc-color-base-300, #e0e1e9));
+      border-top: var(--toolbar-border-top, 1px solid var(--fab-color-border-default));
+      border-left: var(--toolbar-border-left, 1px solid var(--fab-color-border-default));
+      border-right: var(--toolbar-border-right, 1px solid var(--fab-color-border-default));
     }
   }
 }
@@ -269,16 +269,16 @@
   padding: 6px;
   min-width: 32px;
   min-height: 32px;
-  border-radius: 4px;
+  border-radius: var(--fab-radius-sm);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
-  color: var(--modus-wc-color-base-content, #252a2e);
+  color: var(--fab-color-text-primary);
   background: transparent;
   border: none;
   outline: none;
   
   &:hover:not(.disabled) {
-    background-color: var(--modus-wc-color-base-200, #f1f1f6);
+    background-color: var(--fab-color-surface-secondary);
   }
   
   &:focus-visible {
@@ -286,12 +286,12 @@
   }
   
   &:active:not(.disabled) {
-    background-color: var(--modus-wc-color-base-300, #e0e1e9);
+    background-color: var(--fab-color-border-default);
   }
   
   &.active {
     background-color: var(--modus-wc-color-primary-light, #e8f4fc);
-    color: var(--modus-wc-color-primary, #0063a3);
+    color: var(--fab-color-interactive-primary);
     
     &:hover {
       background-color: var(--modus-wc-color-primary-light-hover, #d1e9f7);
@@ -329,7 +329,7 @@
       height: 8px;
       background-color: var(--modus-wc-color-success, #1e8e5e);
       border-radius: 50%;
-      border: 0.5px solid var(--modus-wc-color-base-100, #fff);
+      border: 0.5px solid var(--fab-color-surface-primary);
       z-index: 2;
       pointer-events: none;
     }
@@ -342,9 +342,9 @@
     min-width: 16px;
     height: 16px;
     padding: 0 4px;
-    background-color: var(--modus-wc-color-primary, #0063a3);
-    color: var(--modus-wc-color-base-100, #fff);
-    border-radius: 8px;
+    background-color: var(--fab-color-interactive-primary);
+    color: var(--fab-color-text-inverse);
+    border-radius: var(--fab-radius-lg);
     font-size: 10px;
     font-weight: 600;
     line-height: 16px;
@@ -352,7 +352,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--fab-shadow-card);
     z-index: 1;
     
     // Ensure badge is visible even when item is active
@@ -374,7 +374,7 @@
       height: 8px;
       background-color: var(--modus-wc-color-success, #1e8e5e);
       border-radius: 50%;
-      border: 0.5px solid var(--modus-wc-color-base-100, #fff);
+      border: 0.5px solid var(--fab-color-surface-primary);
       z-index: 2;
     }
   }
@@ -383,7 +383,7 @@
 .toolbar-divider {
   width: 1px;
   height: 20px;
-  background-color: var(--modus-wc-color-base-300, #e0e1e9);
+  background-color: var(--fab-color-border-default);
   margin: 0 4px;
   flex-shrink: 0;
 }
@@ -405,11 +405,11 @@
 // ============================================
 .floating-toolbar.fab-mode {
   position: fixed !important;
-  z-index: 1061 !important; // Above sheet panel (1060) and backdrop (1049)
+  z-index: var(--fab-z-fab) !important; // Above sheet panel (1060) and backdrop (1049)
   border-radius: 999px !important; // Full pill shape - override .rounded class
   padding: 6px !important;
   gap: 2px !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
+  box-shadow: var(--fab-shadow-panel-floating) !important;
   transition: transform 0.2s ease, opacity 0.2s ease;
   pointer-events: auto; // Ensure clicks work
   border: none !important; // Remove border for cleaner FAB look
@@ -430,11 +430,11 @@
     pointer-events: auto; // Ensure clicks work on items
     
     &:hover:not(.disabled) {
-      background-color: var(--modus-wc-color-base-200, #f1f1f6);
+      background-color: var(--fab-color-surface-secondary);
     }
     
     &:active:not(.disabled) {
-      background-color: var(--modus-wc-color-base-300, #e0e1e9);
+      background-color: var(--fab-color-border-default);
       transform: scale(0.95);
     }
     
@@ -476,7 +476,7 @@
   
   // Dividers in FAB mode
   .toolbar-divider {
-    background-color: var(--modus-wc-color-base-300, #e0e1e9);
+    background-color: var(--fab-color-border-default);
     opacity: 0.5;
   }
   
@@ -486,184 +486,4 @@
   }
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .floating-toolbar {
-    background: var(--modus-wc-color-base-100, #1e1e1e);
-    border-color: var(--modus-wc-color-base-300, #3a3a3a);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    
-    &.elevated {
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-    }
-    
-    &.dragging {
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-    }
-  }
-  
-  // Dark mode for toolbar items
-  .toolbar-item {
-    color: var(--modus-wc-color-base-content, #e8e8e8);
-    
-    &:hover:not(.disabled) {
-      background-color: var(--modus-wc-color-base-200, #2a2a2a);
-    }
-    
-    &:active:not(.disabled) {
-      background-color: var(--modus-wc-color-base-300, #3a3a3a);
-    }
-    
-    &.active {
-      background-color: var(--modus-wc-color-primary-dark, #1a4d73);
-      color: var(--modus-wc-color-primary-light, #4da6ff);
-      
-      &:hover {
-        background-color: var(--modus-wc-color-primary-dark-hover, #1f5a85);
-      }
-    }
-  }
-  
-  .toolbar-divider {
-    background-color: var(--modus-wc-color-base-300, #3a3a3a);
-  }
-  
-  .item-label {
-    color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
-  }
-  
-  .toolbar-badge {
-    background-color: var(--modus-wc-color-primary-light, #4da6ff);
-    color: var(--modus-wc-color-base-100, #fff);
-    
-    .toolbar-item.active & {
-      background-color: var(--modus-wc-color-primary, #0063a3);
-    }
-  }
-  
-  .icon-wrapper.filter-has-active::after {
-    .toolbar-item.active & {
-      border-color: var(--modus-wc-color-base-page, #f9fafb);
-    }
-  }
-  
-  .floating-toolbar.docked {
-    box-shadow: none;
-  }
-  
-  // Background variants for dark mode
-  .floating-toolbar.variant-white {
-    background: var(--modus-wc-color-base-100, #1e1e1e);
-  }
-  
-  .floating-toolbar.variant-light-gray {
-    background: var(--modus-wc-color-base-100, #1e293b); // Same as stat-card-wrapper in dark mode
-    border-color: var(--modus-wc-color-base-300, #3a3a3a);
-    
-    .toolbar-item {
-      color: var(--modus-wc-color-base-content, #e8e8e8);
-      
-      &:hover:not(.disabled) {
-        background-color: var(--modus-wc-color-base-200, #2a2a2a);
-      }
-      
-      &:active:not(.disabled) {
-        background-color: var(--modus-wc-color-base-300, #3a3a3a);
-      }
-      
-      &.active {
-        // Dark mode: use semi-transparent primary light blue for better visibility on dark background
-        background-color: rgba(77, 166, 255, 0.2);
-        color: var(--modus-wc-color-primary-light, #4da6ff);
-        
-        &:hover {
-          background-color: rgba(77, 166, 255, 0.3);
-        }
-      }
-      
-      &.disabled {
-        color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
-        opacity: 0.5;
-      }
-    }
-    
-    .toolbar-divider {
-      background-color: var(--modus-wc-color-base-300, #3a3a3a);
-    }
-    
-    .item-label {
-      color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
-    }
-  }
-  
-  .floating-toolbar.variant-gray {
-    background: var(--modus-wc-color-base-200, #2a2a2a);
-  }
-  
-  .floating-toolbar.variant-light-blue {
-    background: var(--modus-wc-color-primary-dark, #1a4d73);
-    border-color: var(--modus-wc-color-primary, #0063a3);
-  }
-  
-  .floating-toolbar.variant-blue {
-    background: var(--modus-wc-color-base-100, #1e293b); // Same as stat-card-wrapper in dark mode
-    border-color: var(--modus-wc-color-base-300, #3a3a3a);
-    
-    .toolbar-item {
-      color: var(--modus-wc-color-base-content, #e8e8e8);
-      
-      &:hover:not(.disabled) {
-        background-color: var(--modus-wc-color-base-200, #2a2a2a);
-      }
-      
-      &:active:not(.disabled) {
-        background-color: var(--modus-wc-color-base-300, #3a3a3a);
-      }
-      
-      &.active {
-        // Dark mode: use semi-transparent primary light blue for better visibility on dark background
-        background-color: rgba(77, 166, 255, 0.2);
-        color: var(--modus-wc-color-primary-light, #4da6ff);
-        
-        &:hover {
-          background-color: rgba(77, 166, 255, 0.3);
-        }
-      }
-      
-      &.disabled {
-        color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
-        opacity: 0.5;
-      }
-    }
-    
-    .toolbar-divider {
-      background-color: var(--modus-wc-color-base-300, #3a3a3a);
-    }
-    
-    .item-label {
-      color: var(--modus-wc-color-base-content-secondary, #b0b0b0);
-    }
-    
-  }
-  
-  // FAB mode dark mode - use glow effect instead of drop shadow
-  .floating-toolbar.fab-mode {
-    // Subtle white glow effect for dark mode
-    box-shadow: 
-      0 0 16px rgba(255, 255, 255, 0.15),
-      0 0 32px rgba(255, 255, 255, 0.08),
-      0 4px 12px rgba(0, 0, 0, 0.3) !important;
-    
-    .toolbar-divider {
-      background-color: var(--modus-wc-color-base-300, #3a3a3a);
-    }
-    
-    // Enhanced glow on hover
-    &:hover {
-      box-shadow: 
-        0 0 20px rgba(255, 255, 255, 0.2),
-        0 0 40px rgba(255, 255, 255, 0.1),
-        0 4px 16px rgba(0, 0, 0, 0.4) !important;
-    }
-  }
-}
+// Dark mode handled automatically via --fab-* global variables in _global-variables.scss

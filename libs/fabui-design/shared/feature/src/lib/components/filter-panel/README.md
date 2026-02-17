@@ -428,11 +428,12 @@ Emitted when "Clear All" button is clicked. No payload.
 
 ## Styling
 
-The component uses CSS custom properties for theming and supports dark mode automatically. All colors use Modus design tokens:
+The component uses CSS custom properties for theming and supports dark mode automatically via `--fab-*` global variables. No `:host-context` dark mode blocks are needed.
 
-- `--modus-wc-color-base-*` - Base colors
-- `--modus-primary` - Primary accent color
-- `--modus-border-color` - Border colors
+- `--fab-color-surface-*` - Surface/background colors
+- `--fab-color-text-*` - Text and icon colors
+- `--fab-color-border-*` - Border and divider colors
+- `--fab-shadow-*` - Elevation and depth shadows
 
 ## Examples
 

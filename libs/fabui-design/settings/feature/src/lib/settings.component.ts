@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcChipComponent, ModusWcRadioComponent, ModusWcInputLabelComponent, ModusWcNumberInputComponent, ModusWcTooltipComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModalComponent, TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent, MiniSidenavComponent, type NavItem, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
-import { ThemeService, ThemePreference } from '@hcworkspace/fabui-design/shared/util';
+import { ThemeService, ThemePreference, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
@@ -354,7 +354,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.theme.set(this.themeService.getThemePreference());
     
     // Initialize mock data mode from localStorage
-    const savedMockMode = localStorage.getItem('fabui-sandbox-mock-data-mode');
+    const savedMockMode = localStorage.getItem(STORAGE_KEYS.mockDataMode);
     if (savedMockMode !== null) {
       const mockDataEnabled = savedMockMode === 'true';
       this.useMockData.set(mockDataEnabled);
@@ -366,7 +366,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     }
     
     // Initialize viewer mode from localStorage
-    const savedViewerMode = localStorage.getItem('fabui-viewer-mode');
+    const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
     if (savedViewerMode !== null) {
       this.useIframeViewer.set(savedViewerMode === 'iframe');
     } else {
@@ -1717,7 +1717,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.useMockData.set(enabled);
     
     // Persist to localStorage
-    localStorage.setItem('fabui-sandbox-mock-data-mode', String(enabled));
+    localStorage.setItem(STORAGE_KEYS.mockDataMode, String(enabled));
     
     // Update the facade
     this.dataAccessFacade.setMockDataMode(enabled);
@@ -1732,7 +1732,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.useIframeViewer.set(newValue);
     
     // Persist to localStorage
-    localStorage.setItem('fabui-viewer-mode', newValue ? 'iframe' : 'tarball');
+    localStorage.setItem(STORAGE_KEYS.viewerMode, newValue ? 'iframe' : 'tarball');
     
     // Reload to reinitialize the viewer with the new mode
     window.location.reload();

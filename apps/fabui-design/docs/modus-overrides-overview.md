@@ -2,6 +2,11 @@
 
 > **Purpose**: fabui-design is the design guideline that developers reference when rebuilding fabui. This document catalogs every CSS override currently applied to Modus Web Components so developers know exactly what deviates from Modus defaults and why.
 
+> **Decision table**: For implementation planning and removal feasibility, see:
+> `apps/fabui-design/docs/modus-overrides-decision-table.md`
+
+> **Last audited**: 2026-02-17 (inventory + keep/simplify/remove classification pass)
+
 ---
 
 ## Override Techniques (preferred → last resort)
@@ -290,8 +295,8 @@ These `:root` overrides establish the fabui-design theme. This is the **correct 
 |---------|----------|---------|
 | `_page-header.scss` | `apps/fabui-design/src/styles/` | Consistent page title, subtitle, actions layout |
 | `_modal-form-alignment.scss` | `apps/fabui-design/src/styles/` | Form field alignment in modals (simplified — `width/display` now global) |
-| `_disabled-state.scss` | `apps/fabui-design/src/styles/` | Reusable mixin for `opacity + pointer-events: none` (used in 11+ files) |
-| `_dx-datebox-theme.scss` | `apps/fabui-design/src/styles/` | DX DateBox Modus theme: `dx-datebox-modus-light`, `dx-datebox-modus-dark`, `dx-datebox-calendar-popup` mixins |
+| `_mixins.scss` (`disabled-state`) | `apps/fabui-design/src/styles/` | Canonical reusable mixin for `opacity + pointer-events: none` |
+| `_dx-datebox-theme.scss` | `apps/fabui-design/src/styles/` | DX DateBox Modus field theme: `dx-datebox-modus-light`, `dx-datebox-modus-dark` mixins |
 | `_sidebar-detail-item.scss` | `libs/.../project-details-sidebar/sections/` | Shared `.detail-item` styles for sidebar detail/metadata sections |
 
 ---
@@ -427,7 +432,7 @@ These upstream features would eliminate the remaining `::ng-deep` overrides targ
 - Replaced generic `TODO: fragile` comments with actionable upstream requests
 
 **New shared utilities:**
-- Created `_disabled-state.scss` mixin for the `opacity: 0.5; pointer-events: none` pattern used in 11+ files
+- Added canonical `disabled-state` mixin to `_mixins.scss` for the `opacity + pointer-events` pattern and removed duplicate standalone partial
 
 ### 2026-02-16 — Override Reduction Pass 2
 
@@ -481,12 +486,11 @@ These upstream features would eliminate the remaining `::ng-deep` overrides targ
 - `settings.component.scss` — removed 5 dead chip status classes (`chip-complete`, `chip-in-progress`, `chip-in-review`, `chip-not-started`, `chip-on-hold`) that were never referenced in any HTML or TS file. Kept only `.chip-action` (used via `custom-class="chip-action"`) and `.chip-pill` (used for pill shape).
 
 **Extracted DX DateBox theme into shared SCSS partial (~460 lines deduplicated):**
-- Created `apps/fabui-design/src/styles/_dx-datebox-theme.scss` with three mixins:
+- Created `apps/fabui-design/src/styles/_dx-datebox-theme.scss` with two mixins:
   - `dx-datebox-modus-light` — light mode input, button, state styling
   - `dx-datebox-modus-dark` — dark mode overrides
-  - `dx-datebox-calendar-popup` — calendar dropdown popup styling
 - `create-project-wizard.component.scss` — replaced ~560 lines of inline DX DateBox CSS (light + dark) with `@include dx-datebox-modus-light` + `@include dx-datebox-modus-dark`
-- `project-settings.component.scss` — replaced ~460 lines of inline DX DateBox CSS (light + calendar popup) with `@include dx-datebox-modus-light` + `@include dx-datebox-calendar-popup`
+- `project-settings.component.scss` — replaced inline DX DateBox CSS with `@include dx-datebox-modus-light` (calendar popup styling owned globally in `_dx-calendar-overrides.scss`)
 - Both files now import `_dx-datebox-theme.scss` via `@import 'dx-datebox-theme'`
 
 **Analysis: DX DataGrid duplication identified for future extraction:**

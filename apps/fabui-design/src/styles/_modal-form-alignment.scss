@@ -24,20 +24,7 @@
     margin-left: 0; // Ensure left alignment
     margin-right: 0; // Ensure right alignment
   }
-  
-  // Modal-specific alignment for Modus form controls
-  // NOTE: width: 100% and display: block are set globally in styles.scss
-  modus-wc-text-input,
-  modus-wc-select,
-  modus-wc-date,
-  modus-wc-number-input,
-  modus-wc-textarea {
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-  
+
   // Checkboxes and radios have inline labels, need different alignment
   modus-wc-checkbox,
   modus-wc-radio {
@@ -65,17 +52,7 @@
 @mixin modal-form-grid-alignment {
   // Ensure the grid itself doesn't add extra spacing
   align-items: start;
-  
-  // Grid-specific alignment for Modus form controls
-  // NOTE: width: 100% and display: block are set globally in styles.scss
-  modus-wc-text-input,
-  modus-wc-select,
-  modus-wc-date,
-  modus-wc-number-input {
-    box-sizing: border-box;
-    margin: 0;
-  }
-  
+
   // Ensure consistent alignment in grid cells
   .form-field {
     display: flex;

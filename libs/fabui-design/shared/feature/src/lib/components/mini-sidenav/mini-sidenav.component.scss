@@ -1,7 +1,7 @@
 .mini-sidenav {
-  background-color: var(--modus-wc-color-base-100);
-  border: 1px solid var(--modus-wc-color-base-200);
-  border-radius: 0.5rem;
+  background-color: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-surface-secondary);
+  border-radius: var(--fab-radius-lg);
   overflow: visible;
   padding: 0.5rem;
 }
@@ -26,7 +26,7 @@
   padding: 0.625rem 1rem;
   font-weight: 400;
   font-size: var(--modus-wc-font-size-sm);
-  color: var(--modus-wc-color-base-content);
+  color: var(--fab-color-text-primary);
   cursor: pointer;
   text-align: left;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -34,27 +34,27 @@
   position: relative;
 
   &:hover {
-    background-color: var(--modus-wc-color-base-200);
-    color: var(--modus-wc-color-base-content);
+    background-color: var(--fab-color-surface-secondary);
+    color: var(--fab-color-text-primary);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--modus-wc-color-primary);
+    outline: 2px solid var(--fab-color-interactive-primary);
     outline-offset: -2px;
   }
 }
 
 .mini-nav-link.active {
-  background-color: var(--modus-wc-color-primary-pale, #e8f2ff);
-  border-left-color: var(--modus-wc-color-primary, #0063a3);
+  background-color: var(--fab-color-interactive-pale);
+  border-left-color: var(--fab-color-interactive-primary);
   font-weight: 600;
 
   .nav-icon {
-    color: var(--modus-wc-color-primary, #0063a3);
+    color: var(--fab-color-interactive-primary);
   }
 
   .nav-label {
-    color: var(--modus-wc-color-primary, #0063a3);
+    color: var(--fab-color-interactive-primary);
   }
 }
 
@@ -64,12 +64,12 @@
   font-size: var(--modus-wc-font-size-sm);
   
   &.active {
-    background-color: var(--modus-wc-color-primary-pale, #e8f2ff) !important;
-    border-left-color: var(--modus-wc-color-primary, #0063a3) !important;
+    background-color: var(--fab-color-interactive-pale) !important;
+    border-left-color: var(--fab-color-interactive-primary) !important;
     font-weight: 600;
     
     .nav-label {
-      color: var(--modus-wc-color-primary, #0063a3) !important;
+      color: var(--fab-color-interactive-primary) !important;
       font-weight: 600;
     }
   }
@@ -81,38 +81,38 @@
   font-weight: 600;
 
   &.expanded {
-    background-color: var(--modus-wc-color-base-200);
+    background-color: var(--fab-color-surface-secondary);
   }
 
   .submenu-icon {
     margin-left: auto;
-    --modus-wc-icon-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    --modus-wc-icon-color: var(--fab-color-text-secondary);
     transition: color 0.15s ease;
     flex-shrink: 0;
   }
 
   &:hover .submenu-icon {
-    --modus-wc-icon-color: var(--modus-wc-color-base-content, #252a2e);
+    --modus-wc-icon-color: var(--fab-color-text-primary);
   }
 
   &.expanded .submenu-icon {
-    --modus-wc-icon-color: var(--modus-wc-color-base-content, #252a2e);
+    --modus-wc-icon-color: var(--fab-color-text-primary);
   }
 }
 
 .nav-icon {
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   font-style: normal;
   transition: color 0.15s ease;
   flex-shrink: 0;
 }
 
 .mini-nav-link:hover .nav-icon {
-  color: var(--modus-wc-color-base-content, #252a2e);
+  color: var(--fab-color-text-primary);
 }
 
 .mini-nav-link.active .nav-icon {
-  color: var(--modus-wc-color-primary, #0063a3);
+  color: var(--fab-color-interactive-primary);
 }
 
 .nav-label {
@@ -124,10 +124,10 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  background-color: var(--modus-wc-color-base-100);
+  background-color: var(--fab-color-surface-primary);
   
   .mini-nav-item {
-    border-top: 1px solid var(--modus-wc-color-base-200);
+    border-top: 1px solid var(--fab-color-surface-secondary);
     
     &:first-child {
       border-top: none;
@@ -135,17 +135,7 @@
   }
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .mini-sidenav {
-    background-color: var(--modus-wc-color-base-100);
-    border-color: var(--modus-wc-color-base-200);
-  }
-
-  .mini-nav-submenu {
-    background-color: var(--modus-wc-color-base-100);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables in _global-variables.scss
 
 @media (max-width: 768px) {
   .mini-nav-link {

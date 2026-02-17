@@ -1,5 +1,5 @@
-@import 'trimbleThemes/theme.scss';
-@import 'page-header';
+@use 'trimbleThemes/theme.scss' as *;
+@use 'page-header' as *;
 
 .page-container {
   background-color: var(--modus-wc-color-base-page, #f9fafb);

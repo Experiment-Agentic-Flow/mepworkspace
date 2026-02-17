@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 .wp-list-container {
   display: flex;
@@ -16,7 +16,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 0;
-  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  border-bottom: 1px solid var(--fab-color-border-default);
   margin-bottom: 12px;
 
   .header-left {
@@ -28,7 +28,7 @@
       margin: 0;
       font-size: 12px;
       font-weight: 600;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -56,37 +56,23 @@
   justify-content: center;
   padding: 32px 16px;
   text-align: center;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 8px;
-  border: 1px dashed var(--modus-wc-color-base-300, #d1d5db);
+  color: var(--fab-color-text-secondary);
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
+  border: 1px dashed var(--fab-color-border-default);
 
   p {
     margin: 0 0 4px 0;
     font-size: 14px;
     font-weight: 500;
-    color: var(--modus-wc-color-base-content, #474655);
+    color: var(--fab-color-text-primary);
   }
 
   .hint {
     font-size: 12px;
-    color: var(--modus-wc-color-base-content-secondary, #90939f);
+    color: var(--fab-color-text-tertiary);
     line-height: 1.4;
   }
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .list-header {
-    border-bottom-color: var(--modus-wc-color-base-300, #3a3a3a);
-  }
-
-  .empty-state {
-    background: var(--modus-wc-color-base-200, #2a2a2a);
-    border-color: var(--modus-wc-color-base-300, #3a3a3a);
-
-    p {
-      color: var(--modus-wc-color-base-content, #e0e0e0);
-    }
-  }
-}
+// Dark mode handled automatically via --fab-* global variables

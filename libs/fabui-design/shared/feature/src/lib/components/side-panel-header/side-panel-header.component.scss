@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--panel-header-padding, 12px 16px);
-  background: var(--modus-wc-color-base-100);
+  background: var(--fab-color-surface-primary);
   border-bottom: none;
   flex-shrink: 0;
   gap: 16px;
@@ -29,7 +29,7 @@
       margin: 0;
       font-size: var(--panel-header-title-font-size, var(--modus-wc-font-size-md));
       font-weight: 600;
-      color: var(--modus-wc-color-base-content, #252a2e);
+      color: var(--fab-color-text-primary);
       white-space: nowrap;
     }
     
@@ -59,26 +59,7 @@
   }
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .side-panel-header {
-    background: var(--modus-wc-color-base-page, #1e1e1e);
-    border-bottom: none;
-    
-    .header-left {
-      .panel-title {
-        color: var(--modus-wc-color-base-content, #e8e8e8);
-      }
-      
-      .item-count-badge {
-        background: var(--modus-wc-color-primary);
-        color: var(--modus-wc-color-primary-content);
-      }
-    }
-    
-    // Buttons use native variant="borderless" + color="primary" — no overrides needed
-  }
-}
+// Dark mode handled automatically via --fab-* global variables in _global-variables.scss
 
 // Responsive header for narrow windows
 @media (max-width: 700px) {

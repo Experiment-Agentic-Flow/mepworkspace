@@ -124,7 +124,7 @@
             <span class="count-text">{{ filteredFilesCount() }} of {{ totalFilesCount() }} files</span>
 
             <!-- Spacer -->
-            <div style="flex: 1;"></div>
+            <div class="toolbar-spacer"></div>
             
             <!-- Selection actions (shown when files are selected) -->
             @if (selectedFilesInFilesTab() > 0) {
@@ -343,7 +343,7 @@
                     </div>
                     
                     <!-- Spacer -->
-                    <div style="flex: 1;"></div>
+                    <div class="toolbar-spacer"></div>
                     
                     <!-- View Toggle (always visible when feature flag enabled) -->
                     @if (showViewToggle()) {
@@ -759,8 +759,8 @@
                         <dxo-header-filter [visible]="true"></dxo-header-filter>
                       </dxi-column>
                       <div *dxTemplate="let data of 'assemblyHeaderTemplate'">
-                        <modus-wc-icon name="tag" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                        <span style="vertical-align: middle;">Assembly #</span>
+                        <modus-wc-icon name="tag" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Assembly #</span>
                       </div>
                       <dxi-column 
                         dataField="name" 
@@ -769,8 +769,8 @@
                         <dxo-header-filter [visible]="true"></dxo-header-filter>
                       </dxi-column>
                       <div *dxTemplate="let data of 'nameHeaderTemplate'">
-                        <modus-wc-icon name="description" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                        <span style="vertical-align: middle;">Name</span>
+                        <modus-wc-icon name="description" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Name</span>
                       </div>
                       
                       <dxi-column 
@@ -780,8 +780,8 @@
                         <dxo-header-filter [visible]="true"></dxo-header-filter>
                       </dxi-column>
                       <div *dxTemplate="let data of 'typeHeaderTemplate'">
-                        <modus-wc-icon name="category" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                        <span style="vertical-align: middle;">Type</span>
+                        <modus-wc-icon name="category" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Type</span>
                       </div>
                       
                       <dxi-column 
@@ -792,8 +792,8 @@
                         <dxo-header-filter [visible]="true"></dxo-header-filter>
                       </dxi-column>
                       <div *dxTemplate="let data of 'quantityHeaderTemplate'">
-                        <modus-wc-icon name="format_list_numbered" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                        <span style="vertical-align: middle;"># of Parts</span>
+                        <modus-wc-icon name="format_list_numbered" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label"># of Parts</span>
                       </div>
                       
                       <dxi-column 
@@ -804,8 +804,8 @@
                         <dxo-header-filter [visible]="true"></dxo-header-filter>
                       </dxi-column>
                       <div *dxTemplate="let data of 'nominalSizeHeaderTemplate'">
-                        <modus-wc-icon name="straighten" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                        <span style="vertical-align: middle;">Nominal Size</span>
+                        <modus-wc-icon name="straighten" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Nominal Size</span>
                       </div>
                       
                       <dxi-column 
@@ -816,8 +816,8 @@
                         <dxo-header-filter [visible]="true"></dxo-header-filter>
                       </dxi-column>
                       <div *dxTemplate="let data of 'lengthHeaderTemplate'">
-                        <modus-wc-icon name="height" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                        <span style="vertical-align: middle;">Length</span>
+                        <modus-wc-icon name="height" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Length</span>
                       </div>
                       
                       <dxi-column 
@@ -827,8 +827,8 @@
                         <dxo-header-filter [visible]="true"></dxo-header-filter>
                       </dxi-column>
                       <div *dxTemplate="let data of 'pieceNumberHeaderTemplate'">
-                        <modus-wc-icon name="inventory" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                        <span style="vertical-align: middle;">Piece #</span>
+                        <modus-wc-icon name="inventory" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Piece #</span>
                       </div>
                       
                       <!-- Status Column -->
@@ -840,8 +840,8 @@
                         <dxo-header-filter [visible]="true"></dxo-header-filter>
                       </dxi-column>
                       <div *dxTemplate="let data of 'statusHeaderTemplate'">
-                        <modus-wc-icon name="speed" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                        <span style="vertical-align: middle;">Status</span>
+                        <modus-wc-icon name="speed" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Status</span>
                       </div>
                       <div *dxTemplate="let assembly of 'statusCellTemplate'">
                         <fabui-label-badge 
@@ -858,8 +858,8 @@
                         <dxo-header-filter [visible]="true"></dxo-header-filter>
                       </dxi-column>
                       <div *dxTemplate="let data of 'materialHeaderTemplate'">
-                        <modus-wc-icon name="texture" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                        <span style="vertical-align: middle;">Material</span>
+                        <modus-wc-icon name="texture" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Material</span>
                       </div>
                       
                       <!-- Weight Column -->
@@ -871,8 +871,8 @@
                         <dxo-header-filter [visible]="true"></dxo-header-filter>
                       </dxi-column>
                       <div *dxTemplate="let data of 'weightHeaderTemplate'">
-                        <modus-wc-icon name="scale" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                        <span style="vertical-align: middle;">Weight (lbs)</span>
+                        <modus-wc-icon name="scale" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Weight (lbs)</span>
                       </div>
                       
                       <!-- Location Column -->
@@ -883,8 +883,8 @@
                         <dxo-header-filter [visible]="true"></dxo-header-filter>
                       </dxi-column>
                       <div *dxTemplate="let data of 'locationHeaderTemplate'">
-                        <modus-wc-icon name="place" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                        <span style="vertical-align: middle;">Location</span>
+                        <modus-wc-icon name="place" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Location</span>
                       </div>
                       
                       <!-- Priority Column -->
@@ -896,8 +896,8 @@
                         <dxo-header-filter [visible]="true"></dxo-header-filter>
                       </dxi-column>
                       <div *dxTemplate="let data of 'priorityHeaderTemplate'">
-                        <modus-wc-icon name="priority_high" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                        <span style="vertical-align: middle;">Priority</span>
+                        <modus-wc-icon name="priority_high" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Priority</span>
                       </div>
                       <div *dxTemplate="let assembly of 'priorityCellTemplate'">
                         <modus-wc-badge
@@ -916,7 +916,7 @@
                         headerCellTemplate="viewModelHeaderTemplate">
                       </dxi-column>
                       <div *dxTemplate="let data of 'viewModelHeaderTemplate'">
-                        <span style="vertical-align: middle;">View</span>
+                        <span class="table-header-label">View</span>
                       </div>
                       <div *dxTemplate="let assembly of 'viewModelTemplate'">
                         <modus-wc-button
@@ -984,8 +984,8 @@
                       <dxo-header-filter [visible]="true"></dxo-header-filter>
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedAssemblyHeaderTemplate'">
-                      <modus-wc-icon name="tag" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                      <span style="vertical-align: middle;">Assembly #</span>
+                      <modus-wc-icon name="tag" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Assembly #</span>
                     </div>
                     
                     <dxi-column 
@@ -995,8 +995,8 @@
                       <dxo-header-filter [visible]="true"></dxo-header-filter>
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedNameHeaderTemplate'">
-                      <modus-wc-icon name="description" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                      <span style="vertical-align: middle;">Name</span>
+                      <modus-wc-icon name="description" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Name</span>
                     </div>
                     
                     <dxi-column 
@@ -1006,8 +1006,8 @@
                       <dxo-header-filter [visible]="true"></dxo-header-filter>
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedTypeHeaderTemplate'">
-                      <modus-wc-icon name="category" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                      <span style="vertical-align: middle;">Type</span>
+                      <modus-wc-icon name="category" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Type</span>
                     </div>
                     
                     <dxi-column 
@@ -1018,8 +1018,8 @@
                       <dxo-header-filter [visible]="true"></dxo-header-filter>
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedQuantityHeaderTemplate'">
-                      <modus-wc-icon name="format_list_numbered" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                      <span style="vertical-align: middle;"># of Parts</span>
+                      <modus-wc-icon name="format_list_numbered" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label"># of Parts</span>
                     </div>
                     
                     <dxi-column 
@@ -1030,8 +1030,8 @@
                       <dxo-header-filter [visible]="true"></dxo-header-filter>
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedNominalSizeHeaderTemplate'">
-                      <modus-wc-icon name="straighten" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                      <span style="vertical-align: middle;">Nominal Size</span>
+                      <modus-wc-icon name="straighten" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Nominal Size</span>
                     </div>
                     
                     <dxi-column 
@@ -1042,8 +1042,8 @@
                       <dxo-header-filter [visible]="true"></dxo-header-filter>
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedLengthHeaderTemplate'">
-                      <modus-wc-icon name="height" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                      <span style="vertical-align: middle;">Length</span>
+                      <modus-wc-icon name="height" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Length</span>
                     </div>
                     
                     <dxi-column 
@@ -1053,8 +1053,8 @@
                       <dxo-header-filter [visible]="true"></dxo-header-filter>
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedPieceNumberHeaderTemplate'">
-                      <modus-wc-icon name="inventory" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                      <span style="vertical-align: middle;">Piece #</span>
+                      <modus-wc-icon name="inventory" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Piece #</span>
                     </div>
                     
                     <!-- Status Column -->
@@ -1066,8 +1066,8 @@
                       <dxo-header-filter [visible]="true"></dxo-header-filter>
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedStatusHeaderTemplate'">
-                      <modus-wc-icon name="speed" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                      <span style="vertical-align: middle;">Status</span>
+                      <modus-wc-icon name="speed" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Status</span>
                     </div>
                     <div *dxTemplate="let assembly of 'unassignedStatusCellTemplate'">
                       <fabui-label-badge 
@@ -1084,8 +1084,8 @@
                       <dxo-header-filter [visible]="true"></dxo-header-filter>
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedMaterialHeaderTemplate'">
-                      <modus-wc-icon name="texture" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                      <span style="vertical-align: middle;">Material</span>
+                      <modus-wc-icon name="texture" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Material</span>
                     </div>
                     
                     <!-- Weight Column -->
@@ -1097,8 +1097,8 @@
                       <dxo-header-filter [visible]="true"></dxo-header-filter>
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedWeightHeaderTemplate'">
-                      <modus-wc-icon name="scale" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                      <span style="vertical-align: middle;">Weight (lbs)</span>
+                      <modus-wc-icon name="scale" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Weight (lbs)</span>
                     </div>
                     
                     <!-- Location Column -->
@@ -1109,8 +1109,8 @@
                       <dxo-header-filter [visible]="true"></dxo-header-filter>
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedLocationHeaderTemplate'">
-                      <modus-wc-icon name="place" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                      <span style="vertical-align: middle;">Location</span>
+                      <modus-wc-icon name="place" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Location</span>
                     </div>
                     
                     <!-- Priority Column -->
@@ -1122,8 +1122,8 @@
                       <dxo-header-filter [visible]="true"></dxo-header-filter>
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedPriorityHeaderTemplate'">
-                      <modus-wc-icon name="priority_high" decorative size="sm" style="font-size: 18px; margin-right: 4px; vertical-align: middle;"></modus-wc-icon>
-                      <span style="vertical-align: middle;">Priority</span>
+                      <modus-wc-icon name="priority_high" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Priority</span>
                     </div>
                     <div *dxTemplate="let assembly of 'unassignedPriorityCellTemplate'">
                       <modus-wc-badge
@@ -1142,7 +1142,7 @@
                       headerCellTemplate="unassignedViewModelHeaderTemplate">
                     </dxi-column>
                     <div *dxTemplate="let data of 'unassignedViewModelHeaderTemplate'">
-                      <span style="vertical-align: middle;">View</span>
+                      <span class="table-header-label">View</span>
                     </div>
                     <div *dxTemplate="let assembly of 'unassignedViewModelTemplate'">
                       <modus-wc-button

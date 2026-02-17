@@ -9,6 +9,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import {
   DataAccessFacade,
   Project,
@@ -1304,7 +1305,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
   // Contact Management Methods
   loadSavedContacts(): void {
-    const saved = localStorage.getItem('fabui_saved_contacts');
+    const saved = localStorage.getItem(STORAGE_KEYS.savedContacts);
     if (saved) {
       try {
         const contacts = JSON.parse(saved);
@@ -1318,7 +1319,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
             initials: this.generateInitials(name)
           }));
           this.savedContacts.set(migrated);
-          localStorage.setItem('fabui_saved_contacts', JSON.stringify(migrated));
+          localStorage.setItem(STORAGE_KEYS.savedContacts, JSON.stringify(migrated));
         } else {
           this.savedContacts.set(contacts);
         }
@@ -1369,7 +1370,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       this.savedContacts.set(updated);
     }
     
-    localStorage.setItem('fabui_saved_contacts', JSON.stringify(this.savedContacts()));
+    localStorage.setItem(STORAGE_KEYS.savedContacts, JSON.stringify(this.savedContacts()));
   }
   
   generateInitials(name: string): string {

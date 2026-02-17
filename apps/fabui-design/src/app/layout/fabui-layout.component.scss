@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 // ===== Main Layout =====
 .fabui-layout {
@@ -14,12 +14,12 @@
 // ===== Modus Navbar Customizations =====
 modus-wc-navbar {
   // Override background to white (navbar uses --modus-wc-color-base-page internally)
-  --modus-wc-color-base-page: var(--modus-wc-color-base-100, #fff);
+  --modus-wc-color-base-page: var(--fab-color-surface-primary);
   
   // Add subtle bottom drop shadow
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--fab-shadow-navbar);
   position: relative;
-  z-index: 1002; // Above side navigation
+  z-index: var(--fab-z-navbar);
 }
 
 /* TODO(modus-upstream): Requires visibility.mainMenu to hide dropdown only (keep hamburger) or slot-only mode - we use side nav instead of navbar dropdown */
@@ -47,20 +47,20 @@ modus-wc-side-navigation {
   display: block;
   flex-shrink: 0;
   height: 100%;
-  z-index: 999;
+  z-index: var(--fab-z-sidenav);
   
-  // Drop shadow for visual separation from main content (matching navbar style)
-  box-shadow: 1px 0 4px rgba(0, 0, 0, 0.08);
+  // Drop shadow for visual separation from main content
+  box-shadow: var(--fab-shadow-panel-docked);
   
   // Collapsed width
-  width: 4rem;
+  width: var(--fab-sidenav-collapsed-width);
   
   // Smooth width transition
   transition: width 0.2s ease-out;
   
   // Expanded state
   &.is-expanded {
-    width: 256px;
+    width: var(--fab-sidenav-width);
   }
   
   // Ensure menu and items are clickable
@@ -88,18 +88,18 @@ modus-wc-side-navigation {
   }
 }
 
-// ===== Mobile Side Navigation - Overlay Layout (≤768px) =====
+// ===== Mobile Side Navigation - Overlay Layout (<=768px) =====
 modus-wc-side-navigation.is-mobile {
   // Switch to fixed overlay positioning on mobile
   position: fixed !important;
-  top: 56px; // Below navbar (standard navbar height)
+  top: var(--fab-navbar-height);
   left: 0;
   bottom: 0;
   height: auto;
-  z-index: 1001; // Above backdrop (1000)
+  z-index: var(--fab-z-panel);
   
   // Default: hidden off-screen
-  width: 256px; // Full width when visible
+  width: var(--fab-sidenav-width);
   transform: translateX(-100%);
   
   // Smooth slide animation
@@ -108,8 +108,8 @@ modus-wc-side-navigation.is-mobile {
   // Expanded state: slide into view
   &.is-expanded {
     transform: translateX(0);
-    width: 256px;
-    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.15);
+    width: var(--fab-sidenav-width);
+    box-shadow: var(--fab-shadow-panel-floating);
   }
 }
 
@@ -117,7 +117,7 @@ modus-wc-side-navigation.is-mobile {
 @media (max-width: 768px) {
   .main-content {
     width: 100%;
-    margin-left: 0 !important; // Override component's margin on mobile
+    margin-left: 0 !important;
   }
 }
 
@@ -130,7 +130,7 @@ modus-wc-side-navigation.is-mobile {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
+  background-color: var(--fab-color-surface-page);
   position: relative;
   z-index: 1;
 
@@ -157,14 +157,14 @@ modus-wc-side-navigation.is-mobile {
   .app-name {
     font-size: 1.125rem;
     font-weight: 600;
-    color: var(--modus-wc-color-base-content, #252a2e);
+    color: var(--fab-color-text-primary);
   }
 }
 
 // ===== Menu Divider =====
 .menu-divider {
   height: 1px;
-  background-color: var(--modus-wc-color-base-300, #e0e1e9);
+  background-color: var(--fab-color-border-default);
   margin: 0.75rem 0;
   width: 100%;
 }
@@ -172,12 +172,12 @@ modus-wc-side-navigation.is-mobile {
 // ===== Mobile Navigation Backdrop =====
 .mobile-nav-backdrop {
   position: fixed;
-  top: 56px; // Below navbar (standard navbar height)
+  top: var(--fab-navbar-height);
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  z-index: 1000; // Below side-navigation (1001) but above content
+  background-color: var(--fab-overlay-backdrop);
+  z-index: var(--fab-z-overlay);
   animation: fadeIn 0.3s ease;
 }
 
@@ -190,21 +190,4 @@ modus-wc-side-navigation.is-mobile {
   }
 }
 
-// ===== Dark Mode Adjustments =====
-:host-context([data-theme='modus-modern-dark']),
-:host-context([data-theme='modus-classic-dark']) {
-  .navbar-brand {
-    .app-name {
-      color: var(--modus-wc-color-base-content, #f1f1f6);
-    }
-  }
-  
-  modus-wc-navbar {
-    // Dark mode navbar uses the dark surface color
-    --modus-wc-color-base-page: var(--modus-wc-color-base-100, #252a2e);
-  }
-  
-  .menu-divider {
-    background-color: var(--modus-wc-color-base-300, #464b52);
-  }
-}
+// Dark mode handled automatically via --fab-* global variables

@@ -40,7 +40,7 @@
       justify-content: center;
       padding: 3rem 1.5rem;
       text-align: center;
-      color: var(--modus-text-secondary, #6b7280);
+      color: var(--fab-color-text-secondary);
       
       p {
         margin: 0 0 0.5rem 0;
@@ -50,7 +50,7 @@
       
       .hint {
         font-size: 0.75rem;
-        color: var(--modus-text-tertiary, #9ca3af);
+        color: var(--fab-color-text-tertiary);
       }
     }
   }
@@ -61,29 +61,11 @@
     display: flex;
     gap: 0.5rem;
     padding: 1rem;
-    background: var(--modus-wc-color-base-100, #fff);
-    border-top: 1px solid var(--modus-border-color, #e5e7eb);
+    background: var(--fab-color-surface-primary);
+    border-top: 1px solid var(--fab-color-border-default);
     justify-content: flex-end;
     z-index: 10;
   }
 }
 
-// Dark mode support
-:host-context([data-theme='modus-modern-dark']) {
-  .filter-panel {
-    .filter-sections {
-      .empty-state {
-        color: var(--modus-text-secondary, #a0a5ab);
-        
-        .hint {
-          color: var(--modus-text-tertiary, #6b7280);
-        }
-      }
-    }
-    
-    .filter-panel-footer {
-      background: var(--modus-wc-color-base-page, #1e293b);
-      border-top-color: var(--modus-border-color, #334155);
-    }
-  }
-}
+// Dark mode handled automatically via --fab-* global variables in _global-variables.scss

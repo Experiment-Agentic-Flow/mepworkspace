@@ -96,7 +96,7 @@
               padding: 0.25rem 0.625rem;
               font-size: 0.75rem;
               font-weight: 600;
-              border-radius: 0.25rem;
+              border-radius: var(--fab-radius-sm);
               line-height: 1;
               white-space: nowrap;
             }
@@ -117,7 +117,7 @@
           display: block !important;
           font-size: 0.875rem;
           line-height: 1.4;
-          color: var(--modus-wc-color-gray-6, #90939e);
+          color: var(--fab-color-text-secondary);
           margin: 0;
           -webkit-line-clamp: 2;
           line-clamp: 2; // Standard property for compatibility
@@ -152,7 +152,7 @@
 
                 .detail-icon {
                   font-size: 1rem;
-                  color: var(--modus-wc-color-gray-6, #6a6e79);
+                  color: var(--fab-color-text-secondary);
                   flex-shrink: 0;
                 }
 
@@ -162,7 +162,7 @@
                 }
 
                 .detail-value {
-                  color: var(--modus-wc-color-gray-7, #585c65);
+                  color: var(--fab-color-text-secondary);
                   overflow: hidden;
                   text-overflow: ellipsis;
                   white-space: nowrap;
@@ -191,9 +191,9 @@
                 padding: 0.25rem 0.625rem;
                 font-size: 0.75rem;
                 font-weight: 500;
-                background-color: var(--modus-wc-color-gray-0, #e0e1e9);
-                color: var(--modus-wc-color-gray-8, #464b52);
-                border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+                background-color: var(--fab-color-surface-secondary);
+                color: var(--fab-color-text-primary);
+                border: 1px solid var(--fab-color-border-default);
                 border-radius: 1rem; // Pill shape (fully rounded)
                 line-height: 1;
                 white-space: nowrap;
@@ -223,10 +223,10 @@
 }
 
 .enhanced-card {
-  background: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-  border-radius: 0.5rem; // 8px
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg); // 8px
+  box-shadow: var(--fab-shadow-card);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   overflow: hidden;
   display: flex;
@@ -235,7 +235,7 @@
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--fab-shadow-card-hover);
 
     .card-thumbnail {
       &::before {
@@ -273,9 +273,9 @@ modus-wc-button.card-quick-view-btn {
   height: 32px;
   
   // Visual styles - hidden by default, shown on card hover
-  background: var(--modus-wc-color-base-100, rgba(255, 255, 255, 0.9));
-  border-radius: 0.25rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-sm);
+  box-shadow: var(--fab-shadow-card);
   opacity: 0;
   cursor: pointer;
   transition: opacity 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
@@ -283,13 +283,13 @@ modus-wc-button.card-quick-view-btn {
   // Button uses variant="borderless" — override its colors via CSS custom properties
   --modus-wc-button-background-color: transparent;
   --modus-wc-button-border-color: transparent;
-  --modus-wc-button-color: var(--modus-wc-color-base-content, #252a2e);
-  --modus-wc-button-icon-color: var(--modus-wc-color-base-content, #252a2e);
-  --modus-wc-icon-color: var(--modus-wc-color-base-content, #252a2e);
+  --modus-wc-button-color: var(--fab-color-text-primary);
+  --modus-wc-button-icon-color: var(--fab-color-text-primary);
+  --modus-wc-icon-color: var(--fab-color-text-primary);
 
   &:hover {
-    background: var(--modus-wc-color-base-100, #fff);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    background: var(--fab-color-surface-primary);
+    box-shadow: var(--fab-shadow-card-hover);
     opacity: 1;
     --modus-wc-button-color: var(--modus-wc-color-primary, #0063a3);
     --modus-wc-button-icon-color: var(--modus-wc-color-primary, #0063a3);
@@ -305,19 +305,7 @@ modus-wc-button.card-quick-view-btn {
   right: 3rem;
 }
 
-// Dark mode overrides for card buttons — uses CSS custom properties (no ::ng-deep)
-:host-context([data-theme='modus-modern-dark']),
-:host-context([data-theme='modus-classic-dark']) {
-  modus-wc-button.card-settings-btn,
-  modus-wc-button.card-quick-view-btn {
-    background: var(--modus-wc-color-base-200, #353a40);
-    --modus-wc-button-background-color: transparent;
-
-    &:hover {
-      background: var(--modus-wc-color-gray-8, #464b52);
-    }
-  }
-}
+// Dark mode handled automatically via --fab-* global variables
 
 
 .card-color-bar {
@@ -374,8 +362,8 @@ modus-wc-button.card-quick-view-btn {
     font-size: 0.75rem;
     color: white;
     padding: 0.25rem 0.625rem;
-    border-radius: 0.25rem;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    border-radius: var(--fab-radius-sm);
+    box-shadow: var(--fab-shadow-card);
     line-height: 1.4;
   }
 
@@ -390,13 +378,13 @@ modus-wc-button.card-quick-view-btn {
 }
 
 .card-id {
-  background: var(--modus-wc-color-base-100, rgba(255, 255, 255, 0.95));
+  background: var(--fab-color-surface-primary);
   padding: 0.375rem 0.75rem;
-  border-radius: 0.25rem; // 4px
+  border-radius: var(--fab-radius-sm); // 4px
   font-weight: 600;
   font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content, #0e416c);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  color: var(--fab-color-text-primary);
+  box-shadow: var(--fab-shadow-card);
   position: relative;
   z-index: 1;
 }
@@ -428,7 +416,7 @@ modus-wc-button.card-quick-view-btn {
   font-size: 1.25rem;
   font-weight: 600;
   margin: 0;
-  color: var(--modus-wc-color-base-content, #0e416c);
+  color: var(--fab-color-text-primary);
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -449,7 +437,7 @@ modus-wc-button.card-quick-view-btn {
     padding: 0.25rem 0.625rem;
     font-size: 0.75rem;
     font-weight: 600;
-    border-radius: 0.25rem;
+    border-radius: var(--fab-radius-sm);
     line-height: 1;
     white-space: nowrap;
   }
@@ -468,7 +456,7 @@ modus-wc-button.card-quick-view-btn {
 
 .card-description {
   font-size: 0.8125rem;
-  color: var(--modus-wc-color-gray-5, #90939e);
+  color: var(--fab-color-text-secondary);
   line-height: 1.4;
   margin: 0;
   display: -webkit-box;
@@ -484,8 +472,8 @@ modus-wc-button.card-quick-view-btn {
   gap: 0.375rem;
   padding: 0.75rem;
   background-color: transparent;
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 0.25rem;
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-sm);
 }
 
 .detail-row {
@@ -498,7 +486,7 @@ modus-wc-button.card-quick-view-btn {
 // Detail icons - supports both modus-wc-icon and raw i elements
 .detail-icon {
   font-size: 1.125rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -506,18 +494,18 @@ modus-wc-button.card-quick-view-btn {
 }
 
 modus-wc-icon.detail-icon {
-  --modus-wc-icon-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  --modus-wc-icon-color: var(--fab-color-text-secondary);
 }
 
 .detail-label {
   font-weight: 500;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+  color: var(--fab-color-text-secondary);
   font-size: 0.75rem;
   white-space: nowrap;
 }
 
 .detail-value {
-  color: var(--modus-wc-color-base-content, #464b52);
+  color: var(--fab-color-text-primary);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.4;
@@ -535,9 +523,9 @@ modus-wc-icon.detail-icon {
     padding: 0.25rem 0.625rem;
     font-size: 0.75rem;
     font-weight: 500;
-    background-color: var(--modus-wc-color-base-200, #e0e1e9);
-    color: var(--modus-wc-color-base-content, #464b52);
-    border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+    background-color: var(--fab-color-surface-secondary);
+    color: var(--fab-color-text-primary);
+    border: 1px solid var(--fab-color-border-default);
     border-radius: 1rem; // Pill shape (fully rounded)
     line-height: 1;
     white-space: nowrap;
@@ -572,7 +560,7 @@ modus-wc-icon.detail-icon {
   padding: 0.75rem;
   background-color: transparent;
   border: 1px solid #1e8e5e;
-  border-radius: 0.25rem;
+  border-radius: var(--fab-radius-sm);
   color: #1e8e5e;
   font-size: 0.875rem;
   font-weight: 500;
@@ -600,13 +588,13 @@ modus-wc-icon.detail-icon {
 
 .progress-label {
   font-weight: 500;
-  color: var(--modus-wc-color-gray-6, #6a6e79);
+  color: var(--fab-color-text-secondary);
   font-size: 0.75rem;
 }
 
 .progress-percentage {
   font-weight: 700;
-  color: var(--modus-wc-color-base-content, #0e416c);
+  color: var(--fab-color-text-primary);
   font-size: 0.875rem;
 }
 
@@ -633,9 +621,9 @@ modus-wc-icon.detail-icon {
 // ============================================================================
 
 .table-view-container {
-  background: var(--modus-wc-color-base-100, #fff);
-  border-radius: 0.375rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-md);
+  box-shadow: var(--fab-shadow-card);
   padding: 0;
   width: 100%;
   overflow-x: auto; // Enable horizontal scrolling
@@ -644,7 +632,7 @@ modus-wc-icon.detail-icon {
   // Style the DataGrid to match FAB UI theme
   ::ng-deep {
     .dx-datagrid {
-      border-radius: 0.375rem;
+      border-radius: var(--fab-radius-md);
       overflow: visible !important;
       width: 100% !important;
       min-width: 1000px; // Minimum width before horizontal scroll kicks in
@@ -671,7 +659,7 @@ modus-wc-icon.detail-icon {
         border-left: none !important;
         border-right: none !important;
         background-color: var(--modus-wc-color-base-200, #e8eaed);
-        border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+        border-bottom: 1px solid var(--fab-color-border-default);
         position: -webkit-sticky !important;
         position: sticky !important;
         top: 0 !important; // Stick to top of its scroll container (scrollable-content)
@@ -740,7 +728,7 @@ modus-wc-icon.detail-icon {
         background-color: var(--modus-wc-color-base-100, #fff);
         
         .dx-row {
-          border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+          border-bottom: 1px solid var(--fab-color-border-default);
           cursor: pointer;
           transition: background-color 0.15s ease;
           background-color: var(--modus-wc-color-base-100, #fff);
@@ -772,7 +760,7 @@ modus-wc-icon.detail-icon {
       .dx-datagrid-pager {
         padding: 0.75rem 1rem;
         background-color: var(--modus-wc-color-base-200, #f5f6f8);
-        border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+        border-top: 1px solid var(--fab-color-border-default);
 
         .dx-page-sizes {
           .dx-selection {
@@ -840,7 +828,7 @@ modus-wc-icon.detail-icon {
 
       // Border styling
       .dx-datagrid-borders > .dx-datagrid-total-footer {
-        border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e3);
+        border-top: 1px solid var(--fab-color-border-default);
       }
     }
   }
@@ -870,7 +858,7 @@ modus-wc-icon.detail-icon {
     font-weight: 600;
     background-color: transparent !important;
     border: 1.5px solid;
-    border-radius: 0.25rem;
+    border-radius: var(--fab-radius-sm);
     line-height: 1.2;
     white-space: nowrap;
     text-align: center;
@@ -883,7 +871,7 @@ modus-wc-icon.detail-icon {
     min-width: 24px;
     min-height: 24px;
     border-radius: 50%;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--fab-shadow-card);
     flex-shrink: 0;
     background-color: inherit;
   }
@@ -903,9 +891,9 @@ modus-wc-icon.detail-icon {
     padding: 0.25rem 0.5rem;
     font-size: 0.7rem;
     font-weight: 500;
-    background-color: var(--modus-wc-color-base-200, #e0e1e9) !important;
-    color: var(--modus-wc-color-base-content, #464b52);
-    border: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
+    background-color: var(--fab-color-surface-secondary) !important;
+    color: var(--fab-color-text-primary);
+    border: 1px solid var(--fab-color-border-default);
     border-radius: 1rem; // Pill shape (fully rounded)
     line-height: 1.2;
     white-space: nowrap;
@@ -923,20 +911,20 @@ modus-wc-icon.detail-icon {
 .quick-view-dropdown-container {
   position: relative;
   pointer-events: none;
-  z-index: 10050 !important;
+  z-index: var(--fab-z-modal) !important;
   isolation: isolate; // Create new stacking context
 }
 
 .quick-view-dropdown {
   position: fixed !important;
-  background: var(--modus-wc-color-base-100, #ffffff);
-  border: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-  border-radius: 0.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
+  box-shadow: var(--fab-shadow-card-hover);
   min-width: 200px;
   padding: 0.5rem;
   pointer-events: auto;
-  z-index: 10050 !important;
+  z-index: var(--fab-z-modal) !important;
   isolation: isolate; // Create new stacking context
   transform: translateZ(0); // Force hardware acceleration and new stacking context
   display: flex;
@@ -945,10 +933,10 @@ modus-wc-icon.detail-icon {
   
   .dropdown-item {
     // Match sidebar-stat-card-wrapper styling but more compact
-    background: var(--modus-wc-color-base-100, #fff);
-    border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
-    border-radius: 0.5rem;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    background: var(--fab-color-surface-primary);
+    border: 1px solid var(--fab-color-border-default);
+    border-radius: var(--fab-radius-lg);
+    box-shadow: var(--fab-shadow-card);
     padding: 0.5rem 0.625rem; // More compact than sidebar (0.75rem)
     transition: box-shadow 0.2s ease;
     display: flex;
@@ -961,7 +949,7 @@ modus-wc-icon.detail-icon {
     }
     
     &:hover {
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      box-shadow: var(--fab-shadow-card-hover);
     }
     
     // Icon wrapper - similar to detail-icon-wrapper but more compact
@@ -971,7 +959,7 @@ modus-wc-icon.detail-icon {
       justify-content: center;
       width: 1.5rem;
       height: 1.5rem;
-      border-radius: 0.375rem;
+      border-radius: var(--fab-radius-md);
       background-color: var(--modus-wc-color-blue-pale, #dcedf9);
       flex-shrink: 0;
       
@@ -996,7 +984,7 @@ modus-wc-icon.detail-icon {
     .dropdown-label {
       font-size: 0.6875rem;
       font-weight: 500;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+      color: var(--fab-color-text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.4px;
       line-height: 1.2;
@@ -1005,7 +993,7 @@ modus-wc-icon.detail-icon {
     .dropdown-value {
       font-size: 1rem; // Slightly smaller than sidebar (1.25rem) for compactness
       font-weight: 700;
-      color: var(--modus-wc-color-gray-10, #171c1e);
+      color: var(--fab-color-text-primary);
       line-height: 1.2;
     }
   }
@@ -1013,8 +1001,8 @@ modus-wc-icon.detail-icon {
 
 // Active state for quick view button when dropdown is open
 modus-wc-button.card-quick-view-btn.active {
-  --modus-wc-button-background-color: var(--modus-wc-color-primary, #0063a3);
-  --modus-wc-button-text-color: var(--modus-wc-color-base-100, #ffffff);
+  --modus-wc-button-background-color: var(--modus-wc-color-primary);
+  --modus-wc-button-text-color: var(--fab-color-text-inverse);
   opacity: 1;
   
   &:hover {
