@@ -1,4 +1,4 @@
-import { FileProcessingEntity } from './file-processing.models';
+import { FileProcessingEntity } from '@hcworkspace/building-materials/file-processing/model';
 import {
   fileProcessingAdapter,
   FileProcessingPartialState,

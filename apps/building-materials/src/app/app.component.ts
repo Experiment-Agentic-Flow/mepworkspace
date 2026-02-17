@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   imports: [RouterModule],
@@ -11,18 +10,11 @@ import { Subject, takeUntil } from 'rxjs';
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
-  private unsubscribe$ = new Subject<void>();
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
-
-  ngOnInit(): void {
-    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {
+    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed()).subscribe((sessionToken) => {
       if (sessionToken) {
         this.mepAuthenticateFacade.authenticatedLogin();
       }
     });
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 }

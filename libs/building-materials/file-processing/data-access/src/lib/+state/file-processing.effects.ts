@@ -10,7 +10,7 @@ export class FileProcessingEffects {
 
   init$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FileProcessingActions.initFileProcessing),
+      ofType(FileProcessingActions.fileProcessingInit),
       switchMap(() => of(FileProcessingActions.loadFileProcessingSuccess({ fileProcessing: [] }))),
       catchError((error) => {
         console.error('Error', error);

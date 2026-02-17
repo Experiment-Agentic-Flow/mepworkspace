@@ -1,7 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { FILE_PROCESSING_FEATURE_KEY, FileProcessingState, fileProcessingAdapter } from './file-processing.reducer';
 
-// Lookup the 'FileProcessing' feature state managed by NgRx
 export const selectFileProcessingState = createFeatureSelector<FileProcessingState>(FILE_PROCESSING_FEATURE_KEY);
 
 const { selectAll, selectEntities } = fileProcessingAdapter.getSelectors();

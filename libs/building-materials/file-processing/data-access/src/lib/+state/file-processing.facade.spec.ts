@@ -7,7 +7,7 @@ import { readFirst } from '@nx/angular/testing';
 import * as FileProcessingActions from './file-processing.actions';
 import { FileProcessingEffects } from './file-processing.effects';
 import { FileProcessingFacade } from './file-processing.facade';
-import { FileProcessingEntity } from './file-processing.models';
+import { FileProcessingEntity } from '@hcworkspace/building-materials/file-processing/model';
 import {
   FILE_PROCESSING_FEATURE_KEY,
   FileProcessingState,
@@ -49,9 +49,6 @@ describe('FileProcessingFacade', () => {
       facade = TestBed.inject(FileProcessingFacade);
     });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
     it('loadAll() should return empty list with loaded == true', async () => {
       let list = await readFirst(facade.allFileProcessing$);
       let isLoaded = await readFirst(facade.loaded$);
@@ -68,9 +65,6 @@ describe('FileProcessingFacade', () => {
       expect(isLoaded).toBe(true);
     });
 
-    /**
-     * Use `loadFileProcessingSuccess` to manually update list
-     */
     it('allFileProcessing$ should return the loaded list; and loaded flag == true', async () => {
       let list = await readFirst(facade.allFileProcessing$);
       let isLoaded = await readFirst(facade.loaded$);
