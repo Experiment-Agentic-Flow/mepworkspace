@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   Component,
@@ -27,28 +26,27 @@ import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-
 import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
 
 @Component({
-    selector: 'mep-work-breakdown-quantity-grid',
-    templateUrl: './work-breakdown-quantity-grid.component.html',
-    styleUrls: ['./work-breakdown-quantity-grid.component.scss'],
-    imports: [
-        CommonModule,
-        SharedUserInterfaceMepGridModule,
-        TranslocoDirective,
-        HcuiSharedLegacyUiModule,
-        TranslocoModule,
-        NgSelectModule,
-        FormsModule,
-    ],
-    providers: [
-        TypicalWbsGridConfig,
-        WorkBreakdownQuantityGridColumnDefinition,
-        {
-            provide: TRANSLOCO_SCOPE,
-            useFactory: featureScopeFactory,
-            multi: true,
-        },
-    ],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'mep-work-breakdown-quantity-grid',
+  templateUrl: './work-breakdown-quantity-grid.component.html',
+  styleUrls: ['./work-breakdown-quantity-grid.component.scss'],
+  imports: [
+    SharedUserInterfaceMepGridModule,
+    TranslocoDirective,
+    HcuiSharedLegacyUiModule,
+    TranslocoModule,
+    NgSelectModule,
+    FormsModule,
+  ],
+  providers: [
+    TypicalWbsGridConfig,
+    WorkBreakdownQuantityGridColumnDefinition,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, OnDestroy {
   @Output() onCategoryChanged: EventEmitter<{ id: string; name: string }> = new EventEmitter<{

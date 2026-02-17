@@ -74,6 +74,9 @@
       ],
       "@hcworkspace/ecui/shared/formulas/feature": ["libs/ecui/shared/formulas/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/model": ["libs/ecui/shared/formulas/model/src/index.ts"],
+      "@hcworkspace/ecui/shared/formulas-calculator/data-access": ["libs/ecui/shared/formulas-calculator/data-access/src/index.ts"],
+      "@hcworkspace/ecui/shared/formulas-calculator/feature": ["libs/ecui/shared/formulas-calculator/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/formulas-calculator/model": ["libs/ecui/shared/formulas-calculator/model/src/index.ts"],
       "@hcworkspace/ecui/shared/keyquantitytypes/data-access": [
         "libs/ecui/shared/keyquantitytypes/data-access/src/index.ts"
       ],
@@ -866,9 +869,6 @@
       ],
       "@hcworkspace/admin-assist-portal/branch-config/feature": [
         "libs/admin-assist-portal/branch-config/feature/src/index.ts"
-      ],
-      "@hcworkspace/admin-assist-portal/developer-branch-config/feature": [
-        "libs/admin-assist-portal/developer-branch-config/feature/src/index.ts"
       ],
       "@hcworkspace/admin-assist-portal/branch-search/feature": [
         "libs/admin-assist-portal/branch-search/feature/src/index.ts"

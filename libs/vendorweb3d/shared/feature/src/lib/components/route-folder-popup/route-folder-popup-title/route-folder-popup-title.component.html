@@ -1,24 +1,33 @@
 <div class="route-folder-popup-title">
   <div class="header">
     <div class="title">Choose Route Folder</div>
-    <dx-button icon="/assets/images/icons/close-bold-outline.svg" class="btn" text="" type="outline" (click)="close()"></dx-button>
+    <dx-button
+      icon="/assets/images/icons/close-bold-outline.svg"
+      class="btn"
+      text=""
+      type="outline"
+      (click)="close()"
+    ></dx-button>
   </div>
   <div class="description" [innerHTML]="folderPopupDescription"></div>
   <div class="structure-example">
     <div>
-      <ng-container *ngIf="!isStructureImageLoaded">
+      @if (!isStructureImageLoaded) {
         <mep-skeleton-image-loader
-          [loaderType]=skeletonImageLoaderTypesEnum.FolderStructureLoader
+          [loaderType]="skeletonImageLoaderTypesEnum.FolderStructureLoader"
           [width]="width"
-          [height]="height">
+          [height]="height"
+        >
         </mep-skeleton-image-loader>
-      </ng-container>
+      }
 
       <ng-container>
-        <img [src]="imageSource"
-             alt="Files Structure"
-             [ngClass]="{ 'hide-image': !isStructureImageLoaded }"
-             (load)="isStructureImageLoaded = true" />
+        <img
+          [src]="imageSource"
+          alt="Files Structure"
+          [ngClass]="{ 'hide-image': !isStructureImageLoaded }"
+          (load)="isStructureImageLoaded = true"
+        />
       </ng-container>
     </div>
   </div>

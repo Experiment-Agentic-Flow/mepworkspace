@@ -33,10 +33,10 @@ namespace MEP.automation.settings.Helper
       {
         _keyboardShortcutPage.ClickKeyboardShortcutsTextField(i);
         _keyboardShortcutPage.SendKeysKeyboardShortcutsTextField(customShortcuts[i], i);
-        _waitHelper.PowerNap();
       }
       _keyboardShortcutPage.ClickSaveButton();
-      _waitHelper.PowerNap("large");
+      _keyboardShortcutPage.WaitForVisibilityOfToastMessage();
+      _keyboardShortcutPage.WaitForInvisibilityOfToastMessage();
     }
 
     public string[] ReturnTextOfAllCanvasKeyboardShortCuts()
@@ -50,7 +50,6 @@ namespace MEP.automation.settings.Helper
       }
       _keyboardShortcutPage.ClickCanvasKeyboardShortcutListCloseButton();
 
-      _waitHelper.PowerNap("large");
       return keyboardShortcut;
     }
 
@@ -63,7 +62,6 @@ namespace MEP.automation.settings.Helper
       {
         keyboardShortcut[i] = _keyboardShortcutPage.ReturnTextKeyboardShortcutsTextField(i).ToString();
       }
-      _waitHelper.PowerNap("large");
       return keyboardShortcut;
     }
   }

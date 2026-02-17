@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@jsverse/transloco';
 import { DxListModule, DxTooltipModule } from 'devextreme-angular';
@@ -15,7 +14,7 @@ import { ItemClickEvent } from 'devextreme/ui/list';
   templateUrl: './typical-selection-base.component.html',
   styleUrls: ['./typical-selection-base.component.scss'],
   standalone: true,
-  imports: [CommonModule, DxListModule, DxTooltipModule, TranslocoDirective, TranslocoModule],
+  imports: [DxListModule, DxTooltipModule, TranslocoDirective, TranslocoModule],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

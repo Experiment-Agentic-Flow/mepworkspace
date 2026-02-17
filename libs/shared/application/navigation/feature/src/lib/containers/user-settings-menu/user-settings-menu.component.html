@@ -1,111 +1,111 @@
 <ng-container *transloco="let t; read: 'settingsMenu'">
-  <div *ngIf="isAuthenticated$ | async" class="nav-settings">
-    <ng-container *ngIf="navSettingsIconsVisible">
-      <ng-container *ngFor="let icon of navSettingsIcons">
-        <div class="user-settings-wrapper user-settings-icons-wrapper">
-          <img [id]="icon.name" [src]="icon.path" (click)="iconClick(icon.name)" />
-        </div>
-      </ng-container>
-    </ng-container>
-    @if (isTrimbleAssistantIconsVisible()) {
-      <ng-container>
-        <button
-          type="button"
-          id="trimbleAssistant"
-          class="trimble-assistant-icons"
-          [ngClass]="{ 'trimble-assistant-active': isTrimbleAssistantPopUpVisible }"
-          (click)="onClickTrimbleAssistant()"
-        ></button>
-        <dx-tooltip
-          target="#trimbleAssistant"
-          position="bottom"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-        >
-          <div *dxTemplate="let data of 'content'">
-            <p>{{ t('tooltip.trimbleAssistant') }}</p>
+  @if (isAuthenticated$ | async) {
+    <div class="nav-settings">
+      @if (navSettingsIconsVisible) {
+        @for (icon of navSettingsIcons; track icon) {
+          <div class="user-settings-wrapper user-settings-icons-wrapper">
+            <img [id]="icon.name" [src]="icon.path" (click)="iconClick(icon.name)" />
           </div>
-        </dx-tooltip>
-        <mep-ai-assistant
-          [visible]="isTrimbleAssistantPopUpVisible"
-          (canDestroyPopup)="closeTrimbleAssistantPopUp()"
-          [applicationName]="applicationName()"
-        ></mep-ai-assistant>
-      </ng-container>
-    }
-    <ng-container *ngIf="!navSettingsIconsVisible">
-      <mep-gainsight-help-center *ngIf="!(isGainsightHidden$ | async)"></mep-gainsight-help-center>
-    </ng-container>
+        }
+      }
+      @if (isTrimbleAssistantIconsVisible()) {
+        <ng-container>
+          <button
+            type="button"
+            id="trimbleAssistant"
+            class="trimble-assistant-icons"
+            [ngClass]="{ 'trimble-assistant-active': isTrimbleAssistantPopUpVisible }"
+            (click)="onClickTrimbleAssistant()"
+          ></button>
+          <dx-tooltip target="#trimbleAssistant" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            <div *dxTemplate="let data of 'content'">
+              <p>{{ t('tooltip.trimbleAssistant') }}</p>
+            </div>
+          </dx-tooltip>
+          <mep-ai-assistant
+            [visible]="isTrimbleAssistantPopUpVisible"
+            (canDestroyPopup)="closeTrimbleAssistantPopUp()"
+            [applicationName]="applicationName()"
+          ></mep-ai-assistant>
+        </ng-container>
+      }
+      @if (!navSettingsIconsVisible) {
+        @if (!(isGainsightHidden$ | async)) {
+          <mep-gainsight-help-center></mep-gainsight-help-center>
+        }
+      }
 
-    <div class="user-settings-wrapper" *ngIf="!(isUserSettingsHidden$ | async)">
-      <button
-        type="button"
-        id="userSettings"
-        class="t-input-icon ticons ticons-account_circle"
-        [ngClass]="{ 'menu-active': isUserSettingsPopoverVisible$ | async }"
-        (click)="togglePopover()"
-      ></button>
-      <dx-tooltip target="#userSettings" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-        <div *dxTemplate="let data of 'content'">
-          <p>{{ t('tooltip.profile') }}</p>
+      @if (!(isUserSettingsHidden$ | async)) {
+        <div class="user-settings-wrapper">
+          <button
+            type="button"
+            id="userSettings"
+            class="t-input-icon ticons ticons-account_circle"
+            [ngClass]="{ 'menu-active': isUserSettingsPopoverVisible$ | async }"
+            (click)="togglePopover()"
+          ></button>
+          <dx-tooltip target="#userSettings" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            <div *dxTemplate="let data of 'content'">
+              <p>{{ t('tooltip.profile') }}</p>
+            </div>
+          </dx-tooltip>
         </div>
-      </dx-tooltip>
+      }
+      @if (showNewProfilePanel()) {
+        <mep-profile-panel [isOpen]="isProfilePanelOpen()"></mep-profile-panel>
+      } @else {
+        <div id="userSettingsPopover" class="settings-popover" [hidden]="!(isUserSettingsPopoverVisible$ | async)">
+          <div class="user-settings">
+            <i class="ticons ticons-account_circle user-photo"></i>
+            <div class="user-details">
+              <div class="user-name" title="{{ userName$ | async }}">
+                {{ userName$ | async }}
+              </div>
+              <div class="company-name">
+                {{ companyName$ | async }}
+              </div>
+
+              <router-outlet name="mep-user-settings-menu-custom-content"></router-outlet>
+            </div>
+          </div>
+
+          <div class="settings-menu">
+            @for (setting of userSettings$ | async; track setting) {
+              @if (setting.isVisible) {
+                <div>
+                  @if (setting.link) {
+                    <a
+                      id="{{ setting.id }}"
+                      class="text-truncate"
+                      [routerLink]="[setting.link]"
+                      (click)="closeAllPopups()"
+                    >
+                      {{ setting.description }}
+                    </a>
+                  }
+                  @if (!setting.link && setting.onClick) {
+                    <a id="{{ setting.id }}" class="text-truncate" (click)="closeAllPopups(); setting.onClick()">
+                      {{ setting.description }}
+                    </a>
+                  }
+                </div>
+              }
+            }
+          </div>
+
+          @if (canSignOut$ | async) {
+            <div class="settings-logout">
+              <button id="signOut" class="theme-button-ghost" data-test="sign-out-button" (click)="logout()">
+                {{ t('signOut') }}
+              </button>
+            </div>
+          }
+
+          <div class="privacy-terms">
+            <a id="termsMenuLink" target="_blank" [routerLink]="['/eula/download']">{{ t('termsOfService') }}</a>
+          </div>
+        </div>
+      }
     </div>
-
-    @if (showNewProfilePanel()) {
-      <mep-profile-panel
-        [isOpen]="isProfilePanelOpen()"
-      ></mep-profile-panel>
-    } @else {
-      <div id="userSettingsPopover" class="settings-popover" [hidden]="!(isUserSettingsPopoverVisible$ | async)">
-        <div class="user-settings">
-          <i class="ticons ticons-account_circle user-photo"></i>
-          <div class="user-details">
-            <div class="user-name" title="{{ userName$ | async }}">
-              {{ userName$ | async }}
-            </div>
-            <div class="company-name">
-              {{ companyName$ | async }}
-            </div>
-
-            <router-outlet name="mep-user-settings-menu-custom-content"></router-outlet>
-          </div>
-        </div>
-
-        <div class="settings-menu">
-          <ng-container *ngFor="let setting of userSettings$ | async">
-            <div *ngIf="setting.isVisible">
-              <a
-                *ngIf="setting.link"
-                id="{{ setting.id }}"
-                class="text-truncate"
-                [routerLink]="[setting.link]"
-                (click)="closeAllPopups()"
-              >
-                {{ setting.description }}
-              </a>
-              <a
-                *ngIf="!setting.link && setting.onClick"
-                id="{{ setting.id }}"
-                class="text-truncate"
-                (click)="closeAllPopups(); setting.onClick()"
-              >
-                {{ setting.description }}
-              </a>
-            </div>
-          </ng-container>
-        </div>
-
-        <div class="settings-logout" *ngIf="canSignOut$ | async">
-          <button id="signOut" class="theme-button-ghost" data-test="sign-out-button" (click)="logout()">
-            {{ t('signOut') }}
-          </button>
-        </div>
-
-        <div class="privacy-terms">
-          <a id="termsMenuLink" target="_blank" [routerLink]="['/eula/download']">{{ t('termsOfService') }}</a>
-        </div>
-      </div>
-    }
-  </div>
+  }
 </ng-container>

@@ -1,57 +1,54 @@
-<div class="project-details-container" [mepSpinner]="showSpinner"
-     mepSpinnerSize="large">
-  <ng-container *ngIf="!showSpinner">
-    <mep-subheader [data]="selectedProject"
-                   [displaySearchInput]="displaySearchInput"
-                   [nameProperty]="'projectName'"
-                   (searchValueChanged)="onSearchClick($event)"
-                   [displaySearchCancelButton]="true"
-                   (infoBtnClick)="openPopup()"
-                   [searchString]="searchString"
-                   [resetSearchField]="resetSearchField"
+<div class="project-details-container" [mepSpinner]="showSpinner" mepSpinnerSize="large">
+  @if (!showSpinner) {
+    <mep-subheader
+      [data]="selectedProject"
+      [displaySearchInput]="displaySearchInput"
+      [nameProperty]="'projectName'"
+      (searchValueChanged)="onSearchClick($event)"
+      [displaySearchCancelButton]="true"
+      (infoBtnClick)="openPopup()"
+      [searchString]="searchString"
+      [resetSearchField]="resetSearchField"
     ></mep-subheader>
-  </ng-container>
+  }
 </div>
 
 <div class="purchase-list-container" #purchaseListContainer [ngClass]="displaySearchInput ? 'regular' : 'narrower'">
-  <ng-container *ngIf="purchaseLists?.length && !showSpinner">
+  @if (purchaseLists?.length && !showSpinner) {
     <h4 class="list-title">Purchase Lists</h4>
-    <mep-purchase-list-item *ngFor="let list of purchaseLists"
-                            [item]="list"
-                            [type]="PurchaseListItemType.Purchase"
-                            (click)="handleListItemClick(list)"
-    ></mep-purchase-list-item>
-  </ng-container>
-  <ng-container *ngIf="presetLists?.length && !showSpinner">
+    @for (list of purchaseLists; track list) {
+      <mep-purchase-list-item
+        [item]="list"
+        [type]="PurchaseListItemType.Purchase"
+        (click)="handleListItemClick(list)"
+      ></mep-purchase-list-item>
+    }
+  }
+  @if (presetLists?.length && !showSpinner) {
     <h4 class="list-title">Trimble Preset Lists</h4>
-    <mep-purchase-list-item *ngFor="let list of presetLists"
-                            [item]="list"
-                            [isPresetList]="true"
-                            [type]="PurchaseListItemType.Preset"
-                            (click)="handleListItemClick(list)"
-    ></mep-purchase-list-item>
-  </ng-container>
-  <ng-container *ngIf="!purchaseLists?.length && !showSpinner">
-    <div class="no-data-text text-center">
-      Your Purchase lists have not been added yet
-    </div>
-  </ng-container>
+    @for (list of presetLists; track list) {
+      <mep-purchase-list-item
+        [item]="list"
+        [isPresetList]="true"
+        [type]="PurchaseListItemType.Preset"
+        (click)="handleListItemClick(list)"
+      ></mep-purchase-list-item>
+    }
+  }
+  @if (!purchaseLists?.length && !showSpinner) {
+    <div class="no-data-text text-center">Your Purchase lists have not been added yet</div>
+  }
 </div>
 
-<ng-container *ngIf="popupVisible$ | async">
-  <mep-default-popup
-    [type]="PopupTypes.Project"
-    [title]="selectedProject.projectName"
-  >
+@if (popupVisible$ | async) {
+  <mep-default-popup [type]="PopupTypes.Project" [title]="selectedProject.projectName">
     <div popup-body>
-      <mep-project-details-popup-content
-        [project]="selectedProject"
-      ></mep-project-details-popup-content>
+      <mep-project-details-popup-content [project]="selectedProject"></mep-project-details-popup-content>
     </div>
   </mep-default-popup>
-</ng-container>
+}
 
-<ng-container *ngIf="quickSearchPopupVisible$ | async">
+@if (quickSearchPopupVisible$ | async) {
   <mep-default-popup
     [type]="PopupTypes.QuickSearch"
     [fullScreen]="true"
@@ -60,8 +57,10 @@
     [noPadding]="true"
   >
     <div popup-body>
-      <mep-quick-search-popup [searchString]="searchString"
-                              (closePopupHandler)="onQuickSearchClose()"></mep-quick-search-popup>
+      <mep-quick-search-popup
+        [searchString]="searchString"
+        (closePopupHandler)="onQuickSearchClose()"
+      ></mep-quick-search-popup>
     </div>
   </mep-default-popup>
-</ng-container>
+}

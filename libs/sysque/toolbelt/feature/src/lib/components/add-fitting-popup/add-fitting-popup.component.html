@@ -1,5 +1,9 @@
 <sysque-frame [componentTitle]="componentTitle">
-  <sysque-add-fitting-mode (notifyDoneClick)="onDoneClick()" *ngIf="!isManageMode"></sysque-add-fitting-mode>
+  @if (!isManageMode) {
+    <sysque-add-fitting-mode (notifyDoneClick)="onDoneClick()"></sysque-add-fitting-mode>
+  }
 
-  <sysque-manage-mode (notifyDoneClick)="onManageModeDoneClick()" *ngIf="isManageMode"></sysque-manage-mode>
+  @if (isManageMode) {
+    <sysque-manage-mode (notifyDoneClick)="onManageModeDoneClick()"></sysque-manage-mode>
+  }
 </sysque-frame>

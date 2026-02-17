@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, input, InputSignal } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -6,7 +5,7 @@ import { featureScopeFactory } from '../../transloco.scope';
 @Component({
   selector: 'fabui-project-list-stats',
   standalone: true,
-  imports: [CommonModule, TranslocoModule],
+  imports: [TranslocoModule],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

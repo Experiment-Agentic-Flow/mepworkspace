@@ -7,7 +7,9 @@
       </div>
     </div>
     <div class="alert-div">
-      <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+      @if (isAlertVisible) {
+        <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+      }
     </div>
   </div>
 
