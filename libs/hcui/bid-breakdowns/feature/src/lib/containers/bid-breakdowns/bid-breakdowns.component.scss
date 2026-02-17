@@ -4,7 +4,7 @@
   background-color: $col_neutral_white;
   overflow: hidden;
   height: 100%;
-  padding: $spacing-03;
+  padding: $spacing-03 $spacing-03 0;
 
   &.hasBreadcrumbs {
     height: calc(100% - 35px);
