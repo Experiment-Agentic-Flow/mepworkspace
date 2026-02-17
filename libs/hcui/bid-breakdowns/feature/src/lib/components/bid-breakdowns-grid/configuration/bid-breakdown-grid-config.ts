@@ -9,7 +9,6 @@ import { RegionService } from '@hcworkspace/shared/utilities/region';
 import DataSource from 'devextreme/data/data_source';
 import { BidBreakdownGridColumnDefinition } from './bid-breakdown-grid-column-definition';
 
-
 @Injectable()
 export class BidBreakdownGridConfig {
   private readonly columnDefinitions = inject(BidBreakdownGridColumnDefinition);

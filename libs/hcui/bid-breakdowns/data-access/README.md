@@ -80,7 +80,7 @@ export class BidBreakdownsComponent implements OnInit {
 - `loaded: Signal<boolean>` - Loading state
 - `bidBreakdowns: Signal<BidBreakdownItem[]>` - Bid breakdown data
 - `error: Signal<any>` - Error state
-- `isBusy$: Observable<boolean>` - Busy state (for spinners)
+- `isBusy: Signal<boolean>` - Busy state (for spinners)
 
 ### Methods
 
