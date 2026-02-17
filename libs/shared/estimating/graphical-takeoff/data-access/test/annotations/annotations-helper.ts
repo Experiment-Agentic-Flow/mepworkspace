@@ -1,6 +1,7 @@
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricLengthTakeoffAnnotation,
+  FabricPathwayAnnotation,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import FabricCanvasMock from '../mocks/fabric-canvas-mock';
@@ -159,7 +160,7 @@ export default class AnnotationsHelper {
       options.lineExtension,
       options.idPrefix
     );
-    return result as FabricLengthTakeoffAnnotation[];
+    return result as FabricPathwayAnnotation[];
   }
 
   private static generateAnnotationObjects_circlesAndLines(
