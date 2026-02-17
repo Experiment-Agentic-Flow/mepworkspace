@@ -1,7 +1,8 @@
 import { Inject, Injectable, InjectionToken, Optional, signal, Signal } from '@angular/core';
 
 export interface UserCompanySettingsConfig {
-  readonly feature_companyDetails ?: Signal<boolean>;
+  readonly feature_companyDetails?: Signal<boolean>;
+  readonly feature_aiSymbolLibrary?: Signal<boolean>;
 }
 
 export const USER_COMPANY_SETTINGS_CONFIG = new InjectionToken<UserCompanySettingsConfig>(
@@ -18,5 +19,6 @@ export function provideUserCompanySettingsConfig(configFactory: () => UserCompan
 export class UserCompanySettingsFeatures {
   constructor(@Optional() @Inject(USER_COMPANY_SETTINGS_CONFIG) private config: UserCompanySettingsConfig) {}
 
-  readonly companyDetails  = this.config?.feature_companyDetails   || signal(false);
+  readonly companyDetails = this.config?.feature_companyDetails || signal(false);
+  readonly aiSymbolLibrary = this.config?.feature_aiSymbolLibrary || signal(false);
 }
