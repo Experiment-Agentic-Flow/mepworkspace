@@ -136,12 +136,12 @@ export class CostAllocationGridColumnDefinition {
           dataType: 'string',
           allowSorting: true,
           allowFiltering: true,
+          width: 140,
           lookup: {
             dataSource: this.allocationStatusFilterOptions,
             valueExpr: 'value',
             displayExpr: 'text'
-          },
-          width: 140          
+          }
         });
         return { ...columnOptions, cellTemplate: 'allocationStatusChipTemplate' };
       });

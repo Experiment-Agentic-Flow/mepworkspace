@@ -11,9 +11,9 @@ import {
   input,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule } from '@angular/common';
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { take } from 'rxjs';
+import { take, filter } from 'rxjs';
 import {
   MEPGridComponent,
   MEPGridOptions,
@@ -47,7 +47,7 @@ interface TabChangeEvent extends CustomEvent {
   templateUrl: './cost-allocation-wbs-tabs.component.html',
   styleUrls: ['./cost-allocation-wbs-tabs.component.scss'],
   standalone: true,
-  imports: [CommonModule, TranslocoModule, DxToolbarModule, SharedUserInterfaceMepGridModule],
+  imports: [TranslocoModule, DxToolbarModule, SharedUserInterfaceMepGridModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [CostAllocationWbsGridConfig, CostAllocationWbsGridColumnDefinition],
 })
@@ -84,7 +84,7 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     });
 
     effect(() => {
-      const shouldShowAmountColumn = this.selectedCostsCount() === 1;
+      const shouldShowAmountColumn = this.selectedCostsCount() <= 1;
 
       setTimeout(() => {
         if (this.mepGrid?.dxGrid?.instance) {
@@ -101,39 +101,64 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     this.tabs.set(this.tabs().map((tab) => ({ ...tab, active: tab.id === tabId })));
     this.activeTabId.set(tabId);
     this.loadBreakdownItems();
-    this.refreshGrid();
   }
 
   ngOnInit(): void {
     this.loadTabs();
     this.initializeDataSource();
-    this.loadBreakdownItems();
     this.initializeGridOptions();
+
+    this.loadWbsNodesAndRefresh();
   }
 
   ngAfterViewInit(): void {}
 
-  private initializeDataSource(): void {
-    if (this.estimateLineItemService.auditTrailDataSource) {
-      return;
+  private loadWbsNodesAndRefresh(): void {
+    const currentTrees = this.estimatesApi.estimateWbsTreeList();
+    const forestId = this.wbsApi.customerForestId();
+
+    if (currentTrees && currentTrees.length > 0 && forestId) {
+      const treesInformation = currentTrees.map((tree) => ({
+        forestId: forestId,
+        treeId: tree.id,
+        deletedNodes: true,
+      }));
+
+      this.wbsApi.loadNodes(treesInformation);
+
+      this.wbsApi.nodesLoaded$
+        .pipe(
+          filter((loaded) => loaded === true),
+          take(1),
+          takeUntilDestroyed(this.destroyRef)
+        )
+        .subscribe(() => {
+          this.loadTabs();
+          this.loadBreakdownItems();
+        });
+    } else {
+      this.loadBreakdownItems();
     }
+  }
 
-    this.estimatesFacade.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
-      if (!selectedEstimate?.id) {
-        return;
-      }
+  private initializeDataSource(): void {
+    this.estimatesFacade.selectedEstimate$
+      .pipe(
+        filter((estimate) => !!estimate?.id),
+        take(1)
+      )
+      .subscribe((selectedEstimate) => {
+        const dataSource = this.estimateLineItemService.getDataSourceConfiguration(null as any, {
+          filterOptions: {
+            estimateId: selectedEstimate.id,
+          },
+          distinctBy: undefined,
+        });
 
-      const dataSource = this.estimateLineItemService.getDataSourceConfiguration(null as any, {
-        filterOptions: {
-          estimateId: selectedEstimate.id,
-        },
-        distinctBy: undefined,
+        dataSource.load().then(() => {
+          this.loadBreakdownItems();
+        });
       });
-
-      dataSource.load().then(() => {
-        this.loadBreakdownItems();
-      });
-    });
   }
 
   private initializeGridOptions(): void {
@@ -191,15 +216,6 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
     this.tabs.set(this.tabs().map((tab) => ({ ...tab, active: tab.id === event.detail })));
     this.activeTabId.set(event.detail);
     this.loadBreakdownItems();
-    this.refreshGrid();
-  }
-
-  private refreshGrid(): void {
-    setTimeout(() => {
-      if (this.mepGrid?.dxGrid?.instance) {
-        this.mepGrid.dxGrid.instance.repaint();
-      }
-    }, 0);
   }
 
   private loadBreakdownItems(): void {

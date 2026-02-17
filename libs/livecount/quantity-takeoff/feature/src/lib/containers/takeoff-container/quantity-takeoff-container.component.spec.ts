@@ -1,7 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -25,14 +24,6 @@ describe('TakeoffContainerComponent', () => {
   let fixture: ComponentFixture<TakeoffContainerComponent>;
 
   beforeEach(async () => {
-    const newItem = {
-      id: '1',
-      itemDescription: 'desc',
-      itemType: QuantityTakeoffItemType.other,
-      estimateId: '1',
-      origin: OriginType.manual,
-    };
-
     autocountFacade = MockService(AutocountFacade, {
       activeContextRequiresCanvas$: of(false),
     });

@@ -6,6 +6,8 @@
 >
   <div *transloco="let t; read: 'estimateTakeoffFeature'">
     {{ t('grid.size') }}
-    <span *ngIf="checkIsRequiredField(cell)" class="dx-field-item-required-mark">&nbsp;*</span>
+    @if (checkIsRequiredField(cell)) {
+      <span class="dx-field-item-required-mark">&nbsp;*</span>
+    }
   </div>
 </div>

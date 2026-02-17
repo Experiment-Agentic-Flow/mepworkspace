@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, input, InputSignal, output, ViewChild } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ModusWcButton, ModusWcCheckbox, ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
@@ -12,7 +11,7 @@ interface SelectOption {
 @Component({
   selector: 'fabui-project-list-filter',
   standalone: true,
-  imports: [CommonModule, TranslocoModule, ModusWcButton, ModusWcCheckbox, ModusWcTextInput],
+  imports: [TranslocoModule, ModusWcButton, ModusWcCheckbox, ModusWcTextInput],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -50,7 +49,7 @@ export class ProjectListFilterComponent {
   // Get label for sort dropdown
   getDropdownSortLabel(): string {
     const option = this.sortOptions().find((opt) => opt.value === this.sortBy());
-      return option ? option.label : this.translocoService.translate('projects.picklists.sortOptions.number') ;
+    return option ? option.label : this.translocoService.translate('projects.picklists.sortOptions.number');
   }
 
   // Event handlers
