@@ -42,18 +42,18 @@ describe('LoginOrchestrationEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  it('should navigate to the homepage on setToken action', () => {
+  it('should navigate to the file-processing page on setToken action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
     const effects = TestBed.inject(LoginOrchestrationEffects);
     actions$ = hot('-a-', { a: MepAuthenticateActionTypes.SetToken });
 
     effects.setToken$.subscribe(() => {
-      expect(routerSpy).toHaveBeenCalledWith(['home']);
+      expect(routerSpy).toHaveBeenCalledWith(['file-processing']);
     });
   });
 
-  it('should redirect to the homepage after the token has been set', () => {
+  it('should redirect to the file-processing page after the token has been set', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -62,7 +62,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.setToken$).toSatisfyOnFlush(() => {
       expect(subject.setToken$).toBeObservable(actions$ as ObservableWithSubscriptions);
-      expect(routerSpy).toHaveBeenCalledWith(['home']);
+      expect(routerSpy).toHaveBeenCalledWith(['file-processing']);
     });
   });
 
