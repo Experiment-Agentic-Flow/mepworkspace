@@ -41,6 +41,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   navigationBar: boolean = false;
   search: boolean = false;
   isSidebarExpanded: boolean = false;
+  windowRef = window;
 
   constructor(
     private router: Router,
@@ -173,7 +174,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.swUpdate.versionUpdates.subscribe((event) => {
       if (event.type === 'VERSION_READY') {
         alert('A new version is available. The page will now reload.');
-        window.location.reload();
+        this.windowRef.location.reload();
       }
     });
   }

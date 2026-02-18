@@ -263,13 +263,14 @@ describe('Breadcrumb Label Functions', () => {
     { path: 'contacts', breadcrumbData: 'Contacts Breadcrumb' },
     { path: 'all-estimates', breadcrumbData: 'All Estimates Breadcrumb' },
     { path: 'quotation', breadcrumbData: 'Quotation Breadcrumb' },
+    { path: 'bid-breakdowns', breadcrumbData: 'Bid Breakdown Breadcrumb' },
   ];
 
   it.each(breadcrumbLabelRoutes)(
     'should return breadcrumbData for $path route label',
     ({ path, breadcrumbData }) => {
       const route = appRoutes.find((r) => r.path === path);
-      
+
       const mockSnapshot = {
         data: { breadcrumbData },
       };

@@ -1,0 +1,17 @@
+{
+  "name": "ecui-shared-formulas-calculator-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ecui/shared/formulas-calculator/feature/src",
+  "prefix": "twineworkspace",
+  "projectType": "library",
+  "tags": ["scope:ecui-shared", "type:feature"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/ecui/shared/formulas-calculator/feature/jest.config.ts"
+      }
+    }
+  }
+}

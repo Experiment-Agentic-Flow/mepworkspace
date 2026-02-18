@@ -1,3 +1,4 @@
+import { CommonAnnotationGroupProps, CommonMaybeInWorkspaceGroupProps } from '../annotation-group';
 import { AnnotationGroupType } from '../enums/annotation-group-type';
 import { CommonCircleAnnotationProps } from './common-annotation-props';
 
@@ -10,3 +11,5 @@ export type CircleAnnotation = CommonCircleAnnotationProps & {
   /** circumference of the circle in pixels (2π * radius) */
   rawLength: number;
 };
+
+export type CircleAnnotationGroup = CommonAnnotationGroupProps<CircleAnnotation> & CommonMaybeInWorkspaceGroupProps;

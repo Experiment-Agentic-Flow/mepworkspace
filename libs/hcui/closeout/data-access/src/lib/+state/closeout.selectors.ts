@@ -233,5 +233,5 @@ export const closeoutQuery = {
   getCloseoutState,
   getStatus,
   getLineItemBreakdowns,
-  getLineItemTotalLaborAndPrice
+  getLineItemTotalLaborAndPrice,
 };
