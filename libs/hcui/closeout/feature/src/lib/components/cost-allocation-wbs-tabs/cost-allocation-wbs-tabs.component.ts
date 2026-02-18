@@ -254,17 +254,17 @@ export class CostAllocationWbsTabsComponent implements OnInit {
 
     this.breakdownItems.set(items);
 
-    this.gridOptions = this.gridConfig.getGridOptions(
-      items,
-      this.currencySymbol,
-      () => this.calculateToBeDistributed(),
-      () => this.onCreateNewTagClick()
-    );
-
     if (this.mepGrid?.dxGrid?.instance) {
       const instance = this.mepGrid.dxGrid.instance;
       instance.option('dataSource', items);
       instance.refresh();
+    } else {
+      this.gridOptions = this.gridConfig.getGridOptions(
+        items,
+        this.currencySymbol,
+        () => this.calculateToBeDistributed(),
+        () => this.onCreateNewTagClick()
+      );
     }
   }
 
