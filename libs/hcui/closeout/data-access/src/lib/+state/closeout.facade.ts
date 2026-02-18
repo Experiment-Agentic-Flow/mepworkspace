@@ -67,10 +67,7 @@ export class CloseoutFacade {
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
   isBusy$ = this.store.select(closeoutQuery.getStatus);
 
-
-  constructor(
-    private store: Store<CloseoutPartialState>
-  ) {}
+  constructor(private store: Store<CloseoutPartialState>) {}
 
   private showLaborLanding: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowLaborLanding = this.showLaborLanding.asObservable();
@@ -104,7 +101,7 @@ export class CloseoutFacade {
   //BEGIN LABOR
   loadLabor() {
     this.store.dispatch(new CloseoutActions.LoadLabor());
-  } 
+  }
 
   loadTotalLabor() {
     this.store.dispatch(new CloseoutActions.LoadTotalLabor());
@@ -118,7 +115,6 @@ export class CloseoutFacade {
     this.store.dispatch(new CloseoutActions.CreateLaborPayloadModel(laborPayloadModel));
   }
   //END LABOR
-
 
   //BEGIN EQUIPMENT
   loadEquipment(estimateId: string) {

@@ -8,13 +8,14 @@ import { Component } from '@angular/core';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <ng-container *ngIf="getDisplayStatus(cell.column.dataField); else elseBlock">
+      @if (getDisplayStatus(cell.column.dataField)) {
         {{ cell.data[cell.column.dataField] }}
-      </ng-container>
-      <ng-template #elseBlock>{{ cell.data[cell.column.dataField] }}</ng-template>
+      } @else {
+        {{ cell.data[cell.column.dataField] }}
+      }
     </div>
   `,
-  standalone: false
+  standalone: false,
 })
 export class QuotesAndOrdersDetailsCustomCellTemplateComponent {
   constructor() {}

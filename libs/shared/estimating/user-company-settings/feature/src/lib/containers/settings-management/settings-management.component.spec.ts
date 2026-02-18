@@ -118,6 +118,7 @@ describe('SettingsManagementComponent', () => {
     });
     userCompanySettingsFeatures = MockService(UserCompanySettingsFeatures, {
       companyDetails: signal(false),
+      aiSymbolLibrary: signal(false),
     });
     activatedRoute = MockService(ActivatedRoute);
     activatedRoute.queryParams = of({ section: 'takeoff' });
@@ -161,7 +162,7 @@ describe('SettingsManagementComponent', () => {
           provide: ActivatedRoute,
           useValue: activatedRoute,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -316,6 +317,36 @@ describe('SettingsManagementComponent', () => {
     const companyLinks = companySettingsSection.links;
     expect(companyLinks.find((link) => link.template === 'companyDetails')).toBeUndefined();
     expect(companyLinks.length).toBe(4);
+  });
+
+  describe('AI Symbol Library settings link', () => {
+    it('aiSymbolLibrary feature is enabled', () => {
+      const userCompanySettingsFeatures = TestBed.inject(UserCompanySettingsFeatures);
+      jest.spyOn(userCompanySettingsFeatures, 'aiSymbolLibrary').mockReturnValue(true);
+
+      createComponent();
+
+      const companySettingsSection = component.settingsToolbarSections[1];
+      const aiLink = companySettingsSection.links.find((link) => link.template === 'aiSymbolLibrary');
+
+      expect(aiLink).toEqual({
+        template: 'aiSymbolLibrary',
+        name: 'aiSymbolLibrary',
+        dataProductId: 'companySettingsAiSymbolLibraryLink',
+      });
+    });
+
+    it('aiSymbolLibrary feature is disabled', () => {
+      const userCompanySettingsFeatures = TestBed.inject(UserCompanySettingsFeatures);
+      jest.spyOn(userCompanySettingsFeatures, 'aiSymbolLibrary').mockReturnValue(false);
+
+      createComponent();
+
+      const companySettingsSection = component.settingsToolbarSections[1];
+      const aiLink = companySettingsSection.links.find((link) => link.template === 'aiSymbolLibrary');
+
+      expect(aiLink).toBeUndefined();
+    });
   });
 
   describe('user settings form changes', () => {

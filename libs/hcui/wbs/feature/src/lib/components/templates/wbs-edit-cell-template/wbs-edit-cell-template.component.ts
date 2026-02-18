@@ -3,7 +3,7 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { DxTemplateModule } from 'devextreme-angular';
 import { upperFirst } from 'lodash';
-import { CommonModule } from '@angular/common';
+
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsTagSelectComponent } from '../../wbs-tag-select/wbs-tag-select.component';
 import { GridColumnWidthDirective } from '../../../directives/grid-column-width.directive';
@@ -13,7 +13,7 @@ import { GridColumnWidthDirective } from '../../../directives/grid-column-width.
   templateUrl: './wbs-edit-cell-template.component.html',
   styleUrl: './wbs-edit-cell-template.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [WbsTagSelectComponent, CommonModule, DxTemplateModule, GridColumnWidthDirective],
+  imports: [WbsTagSelectComponent, DxTemplateModule, GridColumnWidthDirective],
 })
 export class WbsEditCellTemplateComponent {
   static templateName = 'wbsEditCellTemplate';

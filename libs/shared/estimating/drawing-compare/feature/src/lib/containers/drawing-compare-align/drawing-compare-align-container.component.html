@@ -25,30 +25,25 @@
 <ng-container>
   <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource"></mep-gt-keyboard-shortcuts>
 
-  <mep-snackbar
-    *ngIf="snackbarService.autoAlignSuccessConfig"
-    [config]="snackbarService.autoAlignSuccessConfig"
-  ></mep-snackbar>
+  @if (snackbarService.autoAlignSuccessConfig) {
+    <mep-snackbar [config]="snackbarService.autoAlignSuccessConfig"></mep-snackbar>
+  }
 
-  <mep-snackbar
-    *ngIf="snackbarService.manualAlignSuccessConfig"
-    [config]="snackbarService.manualAlignSuccessConfig"
-  ></mep-snackbar>
+  @if (snackbarService.manualAlignSuccessConfig) {
+    <mep-snackbar [config]="snackbarService.manualAlignSuccessConfig"></mep-snackbar>
+  }
 
-  <mep-snackbar
-    *ngIf="snackbarService.manualAlignStepOneConfig"
-    [config]="snackbarService.manualAlignStepOneConfig"
-  ></mep-snackbar>
+  @if (snackbarService.manualAlignStepOneConfig) {
+    <mep-snackbar [config]="snackbarService.manualAlignStepOneConfig"></mep-snackbar>
+  }
 
-  <mep-snackbar
-    *ngIf="snackbarService.manualAlignStepTwoConfig"
-    [config]="snackbarService.manualAlignStepTwoConfig"
-  ></mep-snackbar>
+  @if (snackbarService.manualAlignStepTwoConfig) {
+    <mep-snackbar [config]="snackbarService.manualAlignStepTwoConfig"></mep-snackbar>
+  }
 
-  <mep-snackbar
-    *ngIf="snackbarService.realignSuccessConfig"
-    [config]="snackbarService.realignSuccessConfig"
-  ></mep-snackbar>
+  @if (snackbarService.realignSuccessConfig) {
+    <mep-snackbar [config]="snackbarService.realignSuccessConfig"></mep-snackbar>
+  }
 
   <dx-popup
     #saveOverlayModal

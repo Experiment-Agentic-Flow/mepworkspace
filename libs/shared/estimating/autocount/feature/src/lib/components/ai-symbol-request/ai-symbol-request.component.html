@@ -19,12 +19,11 @@
               [searchable]="false"
               placeholder="{{ t('categoryPlaceholder') }}"
             ></ng-select>
-            <label
-              class="theme-input-error-message"
-              *ngIf="submitForm && aiSymbolRequestForm.controls.category.errors?.required"
-            >
-              {{ t('categoryRequired') }}
-            </label>
+            @if (submitForm && aiSymbolRequestForm.controls.category.errors?.required) {
+              <label class="theme-input-error-message">
+                {{ t('categoryRequired') }}
+              </label>
+            }
           </div>
           <div class="form-group">
             <label for="aiSymbolRequestDescription" class="theme-input-required-asterisk">{{
@@ -36,12 +35,11 @@
               formControlName="description"
               placeholder="{{ t('categoryDescriptionPlaceholder') }}"
             ></textarea>
-            <label
-              class="theme-input-error-message"
-              *ngIf="submitForm && aiSymbolRequestForm.controls.description.errors?.required"
-            >
-              {{ t('categoryDescriptionRequired') }}
-            </label>
+            @if (submitForm && aiSymbolRequestForm.controls.description.errors?.required) {
+              <label class="theme-input-error-message">
+                {{ t('categoryDescriptionRequired') }}
+              </label>
+            }
           </div>
         </form>
       </div>

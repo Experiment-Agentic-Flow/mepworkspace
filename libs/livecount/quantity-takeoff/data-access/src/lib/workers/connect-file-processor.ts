@@ -13,7 +13,12 @@ import {
   SegregatedConnectFileItems,
 } from '../models/data-processor';
 import { getCovertedPropertyValue, getUnitForPropertyType } from '../utils/unit-conversion.util';
-import { OriginType, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  getIfcClassNamesMapByItemTypes,
+  getItemTypesByIndustry,
+  OriginType,
+  PsetDefinition,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
@@ -69,7 +74,7 @@ export class ConnectFileProcessor {
     let groups = new Map<string, ConnectFileItem[]>();
     const manualElements: ConnectFileItem[] = [];
 
-    // Process only 3D elements 
+    // Process only 3D elements
     for (const item of processingRequest.Items) {
       if (item.origin === OriginType.manual) {
         // Collect manual elements
@@ -77,7 +82,13 @@ export class ConnectFileProcessor {
       } else {
         // Convert and group 3D elements
         const convertedItem = this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
-        groups = this.addItemToGroup(convertedItem, processingRequest.groupBy, processingRequest.modelId, processingRequest.estimateId, groups);
+        groups = this.addItemToGroup(
+          convertedItem,
+          processingRequest.groupBy,
+          processingRequest.modelId,
+          processingRequest.estimateId,
+          groups
+        );
       }
     }
 
@@ -152,16 +163,16 @@ export class ConnectFileProcessor {
   ): Map<string, ConnectFileItem[]> {
     // Create composite key from all groupBy fields
     const compositeKey = groupBy
-    .map((field) => {
-      const fieldValue = item[field]?.value;
-      
-      if (fieldValue === undefined || fieldValue === '') {
-        return invisibleUnicodeText;
-      }
-      
-      return fieldValue;
-    })
-    .join(' - ');
+      .map((field) => {
+        const fieldValue = item[field]?.value;
+
+        if (fieldValue === undefined || fieldValue === '') {
+          return invisibleUnicodeText;
+        }
+
+        return fieldValue;
+      })
+      .join(' - ');
     // Set the group in the map
     if (!groups.has(compositeKey)) {
       groups.set(compositeKey, []);
@@ -171,7 +182,7 @@ export class ConnectFileProcessor {
     const itemWithIds = {
       ...item,
       ...(modelId && { jobModelId: modelId }),
-      ...(estimateId && { estimateId: estimateId })
+      ...(estimateId && { estimateId: estimateId }),
     };
 
     // Add to group
@@ -203,9 +214,7 @@ export class ConnectFileProcessor {
     let compositeKey: string;
     if (modelId) {
       const prefix = `${modelId}_`;
-      compositeKey = expectedParentId.startsWith(prefix) 
-        ? expectedParentId.slice(prefix.length)
-        : expectedParentId;
+      compositeKey = expectedParentId.startsWith(prefix) ? expectedParentId.slice(prefix.length) : expectedParentId;
     } else {
       compositeKey = expectedParentId;
     }
@@ -265,7 +274,7 @@ export class ConnectFileProcessor {
           // Manual elements retain their original ID and description; 3D elements get modelId prefix and auto-generated description
           let childId: string;
           let childDescription: string;
-          
+
           if (item.origin === OriginType.manual) {
             childId = item.id;
             childDescription = item.itemDescription;
@@ -273,11 +282,11 @@ export class ConnectFileProcessor {
             childId = modelId ? `${modelId}_${item.id}` : item.id;
             childDescription = `${groupKey} (${index + 1})`;
           }
-          
+
           if (deletedItemIds.has(childId)) {
             return null; // Skip processing if this child item is marked as deleted
           }
-          
+
           const childItem = {
             ...item,
             id: childId,
@@ -354,10 +363,11 @@ export class ConnectFileProcessor {
     const aggregatedResult = this.aggregateItemProperties(childItems);
 
     // Determine referenceId: prioritize 3D elements over manual elements (manual elements have null referenceId)
-    const referenceId = childItems.find(item => item.origin !== OriginType.manual)?.referenceId || firstItem.referenceId;
-    
+    const referenceId =
+      childItems.find((item) => item.origin !== OriginType.manual)?.referenceId || firstItem.referenceId;
+
     // Check if all child items have the same origin
-    const hasMixedOrigins = childItems.some(item => item.origin !== firstItem.origin);
+    const hasMixedOrigins = childItems.some((item) => item.origin !== firstItem.origin);
     const origin = hasMixedOrigins ? OriginType.varies : firstItem.origin;
 
     // Create the base header record with aggregated properties
@@ -406,12 +416,12 @@ export class ConnectFileProcessor {
       if (!change) continue;
 
       const fieldName = change.fieldName;
-      
+
       // Determine if this field is quantitative based on property type
       const psetDefinition = psetDefMap.get(fieldName);
       const propertyType = psetDefinition?.propertyType;
       const isQuantitative = this.isQuantitativeProperty(fieldName, propertyType);
-      
+
       // Only convert to number if it's a quantitative property AND the value is not empty
       let value: string | number = change.value;
       if (isQuantitative && change.value !== '' && change.value != null && !isNaN(Number(change.value))) {
@@ -457,7 +467,7 @@ export class ConnectFileProcessor {
    */
   aggregateItemProperties(items: ConnectFileItem[]): AggregatedPropertyDetails {
     const totalRowCount = items.length;
-    
+
     // Collect property values from all items
     const defaultFieldsToInclude = ['count'];
     const propertyValuesMap = this.collectPropertyValues(items, defaultFieldsToInclude);
@@ -493,7 +503,7 @@ export class ConnectFileProcessor {
     // Step 2: For each discovered field, collect values from items that have it
     for (const key of fieldsToProcess) {
       propertyValuesMap[key] = [];
-      
+
       for (const item of items) {
         const value = item[key];
 
@@ -516,7 +526,7 @@ export class ConnectFileProcessor {
             });
           }
         }
-        // Note: If the field doesn't exist in this item (value === undefined), 
+        // Note: If the field doesn't exist in this item (value === undefined),
         // we intentionally don't add anything. This is how we track "missing" fields.
       }
     }
@@ -600,32 +610,32 @@ export class ConnectFileProcessor {
    */
   private aggregateDescriptiveProperty(values: PropertyDetail[], totalRowCount: number): PropertyDetail {
     const existingValueCount = values.length;
-    
+
     // Check if all rows in the group have this field
     const allRowsHadField = existingValueCount === totalRowCount;
-    
+
     // If not all rows have this field, result is "Varies"
     // This handles the case: ["Level 1", missing] -> "Varies"
     if (!allRowsHadField) {
       return { ...values[0], value: 'Varies' };
     }
-    
+
     // Get unique values
-    const uniqueValues = new Set(values.map(v => v.value));
+    const uniqueValues = new Set(values.map((v) => v.value));
     const uniqueValueCount = uniqueValues.size;
-    
+
     // If multiple unique values exist, result is "Varies"
     // This handles the case: ["Level 1", "Level 2"] -> "Varies"
     if (uniqueValueCount > 1) {
       return { ...values[0], value: 'Varies' };
     }
-    
+
     // If exactly one unique value and all rows have the field, return that value
     // This handles the case: ["Level 1", "Level 1", "Level 1"] -> "Level 1"
     if (uniqueValueCount === 1) {
       return { ...values[0], value: values[0].value };
     }
-    
+
     // No values exist at all (shouldn't happen if values.length > 0, but defensive)
     return { ...values[0], value: null };
   }
@@ -674,22 +684,71 @@ export class ConnectFileProcessor {
     return { parentItems, childItems };
   }
   /**
-   * Filters ConnectFileItems based on their itemType property
-   * @param items Array of ConnectFileItems to filter
-   * @param selectedItemTypes Array of itemType values to include in results
-   * @returns Filtered array of ConnectFileItems matching the selected types
-   * @description Returns all items if no filter types are specified
+   * Filters ConnectFileItems by IFC class name and assigns itemType based on industry mappings
+   * @param items Array of ConnectFileItems to filter and classify
+   * @param estimateIndustry The industry type used to determine applicable item type mappings
+   * @param selectedItemTypes Array of itemType values to include in results (optional filter)
+   * @returns Filtered array of ConnectFileItems with itemType assigned based on IFC class classification
+   * @description Classifies items by their ifcClassName using industry-specific mappings and optionally
+   * filters to only include items matching the selected types. Items with unrecognized IFC classes
+   * are classified as 'other'.
    */
-  filterItemsByType(items: ConnectFileItem[], selectedItemTypes: string[] | null | undefined): ConnectFileItem[] {
-    // Early return if no items
+  filterAndClassifyItemsByIfcClass(
+    items: ConnectFileItem[],
+    estimateIndustry: string,
+    selectedItemTypes: string[] | null | undefined
+  ): ConnectFileItem[] {
     if (!items?.length) return [];
 
-    // Return all items if no filter types specified
-    if (!selectedItemTypes?.length) return items;
+    const applicableItemTypes = getItemTypesByIndustry(estimateIndustry);
+    const ifcClassToItemTypesMap = getIfcClassNamesMapByItemTypes(applicableItemTypes);
 
-    const typeSet = new Set(selectedItemTypes);
+    return items.reduce<ConnectFileItem[]>((result, item) => {
+      const ifcClassName = this.resolveIfcClassName(item);
+      const matchedTypes = this.getMatchingItemTypes(ifcClassName, ifcClassToItemTypesMap, selectedItemTypes);
 
-    return items.filter((item) => typeSet.has(item.itemType));
+      if (matchedTypes.length > 0) {
+        result.push({ ...item, itemType: matchedTypes[0] });
+      }
+
+      return result;
+    }, []);
+  }
+
+  /**
+   * Resolves the IFC class name for an item, falling back to constructed name from Common Type and File Format
+   * @param item The ConnectFileItem to resolve the IFC class name for
+   * @returns Lowercased IFC class name or undefined if not resolvable
+   */
+  private resolveIfcClassName(item: ConnectFileItem): string | undefined {
+    if (item.ifcClassName) {
+      return item.ifcClassName.toLowerCase();
+    }
+
+    const commonType = item['Common Type,Reference Object'];
+    const fileFormat = item['File Format,Reference Object'];
+
+    return commonType && fileFormat ? `${fileFormat}${commonType}`.toLowerCase() : undefined;
+  }
+
+  /**
+   * Gets matching item types for an IFC class name, filtered by selected types
+   * @param ifcClassName The resolved IFC class name to look up
+   * @param ifcClassToItemTypesMap Map of IFC class names to their corresponding item types
+   * @param selectedItemTypes Optional filter for specific item types
+   * @returns Array of matching item types (may be empty if filtered out)
+   */
+  private getMatchingItemTypes(
+    ifcClassName: string | undefined,
+    ifcClassToItemTypesMap: Map<string, string[]>,
+    selectedItemTypes: string[] | null | undefined
+  ): string[] {
+    const itemTypes =
+      ifcClassName && ifcClassToItemTypesMap.has(ifcClassName)
+        ? ifcClassToItemTypesMap.get(ifcClassName)!
+        : ['other'];
+
+    return selectedItemTypes?.length ? itemTypes.filter((type) => selectedItemTypes.includes(type)) : itemTypes;
   }
 
   /**

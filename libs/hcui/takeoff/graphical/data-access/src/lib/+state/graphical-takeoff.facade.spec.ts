@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType, Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { Annotation, CrudOperation, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -21,7 +22,10 @@ describe('ItemManagerFacade', () => {
 
   describe('updateLineItemsAnnotationGroups', () => {
     it('should dispatch an action to update annotations', () => {
-      const annotationGroup = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
+      const annotationGroup = <TakeoffAnnotationGroup>{
+        id: '1',
+        annotations: [<Annotation>{ id: '123', type: 'circle' }],
+      };
 
       const updateLineItemsBatch = [
         {
@@ -53,7 +57,10 @@ describe('ItemManagerFacade', () => {
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
 
-      const annotationGroup = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
+      const annotationGroup = <TakeoffAnnotationGroup>{
+        id: '1',
+        annotations: [<Annotation>{ id: '123', type: 'circle' }],
+      };
 
       const batchToSend = [
         {
@@ -92,21 +99,24 @@ describe('ItemManagerFacade', () => {
         ],
         annotationGroups: [
           {
-            id: 'test-group-id',
-            annotations: [],
-            drawingId: 'test-drawing-id',
-            estimateId: 'test-estimate-id',
-            estimateLineItemId: 'test-line-item-id',
-            order: 1,
+            annotationGroup: {
+              id: 'test-group-id',
+              annotations: [],
+              drawingId: 'test-drawing-id',
+              estimateId: 'test-estimate-id',
+              estimateLineItemId: 'test-line-item-id',
+              order: 1,
+            },
+            crudOperation: CrudOperation.save,
           },
         ],
-      };
+      } as UpdateTakeoffSagaRequest;
 
       subject.updateTakeoff(updateTakeoffInformation);
 
       expect(dispatchSpy.mock.calls[0][0]).toEqual(
         GraphicalTakeoffActions.updateTakeoff({
-          updateTakeoffInformation
+          updateTakeoffInformation,
         })
       );
     });
