@@ -2,11 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import {
   PROFILE_API_URL,
   MY_TRIMBLE_PROFILE_URL,
+  TRIMBLE_PRIVACY_NOTICE_URL,
+  TRIMBLE_TERMS_OF_USE_URL,
+  TRIMBLE_CA_NOTICE_URL,
+  TRIMBLE_PRIVACY_CHOICES_URL,
 } from './profile-api.tokens';
-import {
-  ENVIRONMENT_TYPE,
-  ENVIRONMENT_REGION,
-} from '@hcworkspace/shared/platform/tokens';
+import { ENVIRONMENT_TYPE, ENVIRONMENT_REGION } from '@hcworkspace/shared/platform/tokens';
 
 describe('Profile API Tokens', () => {
   describe('PROFILE_API_URL', () => {
@@ -85,6 +86,44 @@ describe('Profile API Tokens', () => {
       const token = TestBed.inject(MY_TRIMBLE_PROFILE_URL);
 
       expect(token).toBe('https://myprofile.trimble.com');
+    });
+  });
+
+  describe('TRIMBLE_PRIVACY_NOTICE_URL', () => {
+    it('should resolve to Trimble privacy notice URL', () => {
+      const token = TestBed.inject(TRIMBLE_PRIVACY_NOTICE_URL);
+
+      expect(token).toBe(
+        'https://www.trimble.com/en/our-commitment/responsible-business/data-privacy-and-security/data-privacy-center/privacy-notice'
+      );
+    });
+  });
+
+  describe('TRIMBLE_TERMS_OF_USE_URL', () => {
+    it('should resolve to Trimble terms of use URL', () => {
+      const token = TestBed.inject(TRIMBLE_TERMS_OF_USE_URL);
+
+      expect(token).toBe('https://www.trimble.com/en/legal/terms-and-conditions/terms-of-use');
+    });
+  });
+
+  describe('TRIMBLE_CA_NOTICE_URL', () => {
+    it('should resolve to Trimble California notice URL', () => {
+      const token = TestBed.inject(TRIMBLE_CA_NOTICE_URL);
+
+      expect(token).toBe(
+        'https://www.trimble.com/en/our-commitment/responsible-business/data-privacy-and-security/data-privacy-center/ca-residents-notice-at-Collection'
+      );
+    });
+  });
+
+  describe('TRIMBLE_PRIVACY_CHOICES_URL', () => {
+    it('should resolve to Trimble privacy choices URL', () => {
+      const token = TestBed.inject(TRIMBLE_PRIVACY_CHOICES_URL);
+
+      expect(token).toBe(
+        'https://www.trimble.com/en/our-commitment/responsible-business/data-privacy-and-security/data-privacy-center/your-privacy-choices'
+      );
     });
   });
 });

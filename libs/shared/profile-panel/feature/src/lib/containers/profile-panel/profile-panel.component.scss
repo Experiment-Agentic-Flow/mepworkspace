@@ -27,6 +27,7 @@
 .profile-menu-item-button {
   display: flex;
   flex-direction: row;
+  align-items: center;
   gap: $spacing-02;
   background: transparent;
   padding: 0;
@@ -73,22 +74,8 @@
   }
 }
 
-.error-container {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: $spacing-02;
-  margin-bottom: $spacing-03;
-
-  .error-icon {
-    font-size: 32px;
-    font-weight: $font-weight-semi-bold;
-    color: $col_red_dark;
-  }
-
-  .error-message {
-    color: $col_red_dark;
-    font-size: $font-size-14;
-    font-weight: $font-weight-regular;
-  }
+.legal-icon {
+  width: $spacing-03;
+  height: $spacing-03;
+  padding-top: 1px;
 }
