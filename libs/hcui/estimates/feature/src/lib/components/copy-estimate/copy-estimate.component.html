@@ -40,9 +40,11 @@
               [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
               mepClearButton
             />
-            <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidEstimateName">
-              {{ t('mepEstimates.estimates.nameRequired') }}
-            </label>
+            @if (showErrorForWhitespaceInvalidEstimateName) {
+              <label class="theme-input-error-message">
+                {{ t('mepEstimates.estimates.nameRequired') }}
+              </label>
+            }
           </div>
           @if (isTruEst_DuplicateEstimateWithOptions()) {
             <div class="duplicate-options">

@@ -19,7 +19,6 @@ describe('styles Reducer', () => {
       lineColor: '#084a91',
       highlighterColor: '#ffff00',
       transparency: 0,
-      opacity: 1,
     },
   ];
   const DEFAULT_COMPANY_STYLE_MOCK: Style = {
@@ -35,7 +34,6 @@ describe('styles Reducer', () => {
     lineColor: '#084a91',
     highlighterColor: '#ffff00',
     transparency: 0,
-    opacity: 1,
     industries: [],
   };
   const COMPANY_STYLE_WITH_DEFAULT_NAME_MOCK: Style = {
@@ -51,7 +49,6 @@ describe('styles Reducer', () => {
     lineColor: '#084a91',
     highlighterColor: '#ffff00',
     transparency: 0,
-    opacity: 1,
   };
   const COMPANY_STYLES_MOCK_UNORDERED: Style[] = [
     {
@@ -137,7 +134,6 @@ describe('styles Reducer', () => {
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
-      opacity: 1,
       fillColor: 'fill-color',
       pointColor: 'point-color',
       transparency: 0,
@@ -152,7 +148,6 @@ describe('styles Reducer', () => {
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
-      opacity: 1,
       fillColor: 'fill-color',
       pointColor: 'point-color',
       transparency: 0,
@@ -167,7 +162,6 @@ describe('styles Reducer', () => {
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
-      opacity: 1,
       fillColor: 'fill-color',
       pointColor: 'point-color',
       transparency: 0,
@@ -182,7 +176,6 @@ describe('styles Reducer', () => {
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
-      opacity: 1,
       fillColor: 'fill-color',
       pointColor: 'point-color',
       transparency: 0,
@@ -197,7 +190,6 @@ describe('styles Reducer', () => {
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
-      opacity: 1,
       fillColor: 'fill-color',
       pointColor: 'point-color',
       transparency: 0,
@@ -219,7 +211,6 @@ describe('styles Reducer', () => {
       lineColor: '#084a91',
       highlighterColor: '#ffff00',
       transparency: 0,
-      opacity: 1,
     },
   ];
   const DEFAULT_JOB_STYLE_MOCK: Style = {
@@ -236,7 +227,6 @@ describe('styles Reducer', () => {
     lineColor: '#084a91',
     highlighterColor: '#ffff00',
     transparency: 0,
-    opacity: 1,
     industries: [],
   };
   const JOB_STYLE_WITH_DEFAULT_NAME_MOCK: Style = {
@@ -253,7 +243,6 @@ describe('styles Reducer', () => {
     lineColor: '#084a91',
     highlighterColor: '#ffff00',
     transparency: 0,
-    opacity: 1,
   };
   const JOB_STYLES_MOCK_UNORDERED: Style[] = [
     {
@@ -345,7 +334,6 @@ describe('styles Reducer', () => {
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
-      opacity: 1,
       fillColor: 'fill-color',
       pointColor: 'point-color',
       transparency: 0,
@@ -361,7 +349,6 @@ describe('styles Reducer', () => {
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
-      opacity: 1,
       fillColor: 'fill-color',
       pointColor: 'point-color',
       transparency: 0,
@@ -377,7 +364,6 @@ describe('styles Reducer', () => {
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
-      opacity: 1,
       fillColor: 'fill-color',
       pointColor: 'point-color',
       transparency: 0,
@@ -393,7 +379,6 @@ describe('styles Reducer', () => {
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
-      opacity: 1,
       fillColor: 'fill-color',
       pointColor: 'point-color',
       transparency: 0,
@@ -409,29 +394,9 @@ describe('styles Reducer', () => {
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
-      opacity: 1,
       fillColor: 'fill-color',
       pointColor: 'point-color',
       transparency: 0,
-    },
-  ];
-
-  const TRANSPARENCY_TO_OPACITY_TEST_CASES = [
-    {
-      transparencyValue: null,
-      expectedOpacity: 1,
-    },
-    {
-      transparencyValue: 110,
-      expectedOpacity: 1,
-    },
-    {
-      transparencyValue: -50,
-      expectedOpacity: 1,
-    },
-    {
-      transparencyValue: 60,
-      expectedOpacity: 0.4,
     },
   ];
 
@@ -509,54 +474,6 @@ describe('styles Reducer', () => {
       expect(result.companyStyles).toEqual(companyStylesIncludingDefaultStyle);
     });
 
-    TRANSPARENCY_TO_OPACITY_TEST_CASES.forEach((testCase) => {
-      it('should set the correct opacity value', () => {
-        const COMPANY_STYLES_WITH_CUSTOM_TRANSPARENCY_MOCK: Style[] = <any>[
-          {
-            id: 'some-id',
-            jobId: null,
-            name: 'Default',
-            pointStyle: CircleStyle.circle,
-            linePattern: LinePatternType.Solid,
-            pointSize: 3,
-            strokeWidth: 3,
-            highlighterWidth: 20,
-            pointColor: '#084a91',
-            fillColor: '#084a91',
-            lineColor: '#084a91',
-            highlighterColor: '#ffff00',
-            transparency: testCase.transparencyValue,
-          },
-        ];
-        const COMPANY_STYLES_WITH_CUSTOM_OPACITY_MOCK: Style[] = <any>[
-          {
-            id: 'some-id',
-            jobId: null,
-            name: 'Default',
-            pointStyle: CircleStyle.circle,
-            linePattern: LinePatternType.Solid,
-            pointSize: 3,
-            strokeWidth: 3,
-            highlighterWidth: 20,
-            pointColor: '#084a91',
-            fillColor: '#084a91',
-            lineColor: '#084a91',
-            highlighterColor: '#ffff00',
-            transparency: testCase.transparencyValue,
-            opacity: testCase.expectedOpacity,
-          },
-        ];
-        const action = stylesActions.loadCompanyStylesSuccess({
-          payload: COMPANY_STYLES_WITH_CUSTOM_TRANSPARENCY_MOCK,
-        });
-        const result: StylesState = reducer(initialState, action);
-
-        expect(result).toBeDefined();
-        expect(result.companyStyles).toEqual(COMPANY_STYLES_WITH_CUSTOM_OPACITY_MOCK);
-        expect(result.companyStyles[0].opacity).toEqual(testCase.expectedOpacity);
-      });
-    });
-
     it('should order company styles based on the style name', () => {
       const action = stylesActions.loadCompanyStylesSuccess({ payload: COMPANY_STYLES_MOCK_UNORDERED });
 
@@ -600,58 +517,6 @@ describe('styles Reducer', () => {
       expect(result).toBeDefined();
       expect(result.jobStyles).not.toEqual(jobStylesIncludingDoubleDefaultStyle);
       expect(result.jobStyles).toEqual(jobStylesIncludingDefaultStyle);
-    });
-
-    TRANSPARENCY_TO_OPACITY_TEST_CASES.forEach((testCase) => {
-      it('should set the correct opacity value', () => {
-        const JOB_STYLES_WITH_CUSTOM_TRANSPARENCY_MOCK: Style[] = <any>[
-          {
-            id: 'some-id',
-            jobId: 'job-id',
-            name: 'Default',
-            pointStyle: CircleStyle.circle,
-            linePattern: LinePatternType.Solid,
-            pointSize: 3,
-            strokeWidth: 3,
-            highlighterWidth: 20,
-            pointColor: '#084a91',
-            fillColor: '#084a91',
-            lineColor: '#084a91',
-            highlighterColor: '#ffff00',
-            transparency: testCase.transparencyValue,
-          },
-        ];
-        const JOB_STYLES_WITH_CUSTOM_OPACITY_MOCK: Style[] = <any>[
-          {
-            id: 'some-id',
-            jobId: 'job-id',
-            name: 'Default',
-            pointStyle: CircleStyle.circle,
-            linePattern: LinePatternType.Solid,
-            pointSize: 3,
-            strokeWidth: 3,
-            highlighterWidth: 20,
-            pointColor: '#084a91',
-            fillColor: '#084a91',
-            lineColor: '#084a91',
-            highlighterColor: '#ffff00',
-            transparency: testCase.transparencyValue,
-            opacity: testCase.expectedOpacity,
-          },
-        ];
-        const JOB_ID = 'job-id';
-
-        const action = stylesActions.loadJobStylesSuccess({
-          payload: JOB_STYLES_WITH_CUSTOM_TRANSPARENCY_MOCK,
-          jobId: JOB_ID,
-          industry: Industry.Electrical,
-        });
-        const result: StylesState = reducer(initialState, action);
-
-        expect(result).toBeDefined();
-        expect(result.jobStyles).toEqual(JOB_STYLES_WITH_CUSTOM_OPACITY_MOCK);
-        expect(result.jobStyles[0].opacity).toEqual(testCase.expectedOpacity);
-      });
     });
 
     it('should order job styles based on the style name', () => {
@@ -805,21 +670,6 @@ describe('styles Reducer', () => {
       expect(result.activePopupType).toBe(PopupType.None);
       expect(result.isStyleSaving).toBeFalsy();
     });
-
-    it('should set opacity for new company style', () => {
-      const mockPayload: Style = <any>{
-        id: 'style-id',
-        name: 'name',
-        transparency: 20,
-        opacity: 0.8,
-      };
-      const action = stylesActions.createCompanyStyleSuccess({ style: mockPayload });
-      const result: StylesState = reducer(initialState, action);
-
-      expect(result).toBeDefined();
-      expect(result.companyStyles).toEqual([mockPayload]);
-      expect(result.jobStyles).toEqual([]);
-    });
   });
 
   describe('createJobStyleSuccess', () => {
@@ -833,22 +683,6 @@ describe('styles Reducer', () => {
       expect(result.companyStyles).toEqual([]);
       expect(result.activePopupType).toBe(PopupType.None);
       expect(result.isStyleSaving).toBeFalsy();
-    });
-
-    it('should set opacity for new job style', () => {
-      const mockPayload: Style = <any>{
-        id: 'style-id',
-        jobId: 'job-id',
-        name: 'name',
-        transparency: 20,
-        opacity: 0.8,
-      };
-      const action = stylesActions.createJobStyleSuccess({ style: mockPayload });
-      const result: StylesState = reducer(initialState, action);
-
-      expect(result).toBeDefined();
-      expect(result.jobStyles).toEqual([mockPayload]);
-      expect(result.companyStyles).toEqual([]);
     });
   });
 
@@ -876,8 +710,8 @@ describe('styles Reducer', () => {
 
   describe('createCompanyStyleForNewLayerSuccess', () => {
     it('should set company styles payload and isStyleSaving to true, reset layerId and layerName', () => {
-      const mockPayload: Style = <any>{ id: 132557, name: '1/39 = 1' };
-      const expectedPayload: Style = <any>{ id: 132557, name: '1/39 = 1', opacity: 1 };
+      const mockPayload = { id: '132557', name: '1/39 = 1' } as Style;
+      const expectedPayload = { id: '132557', name: '1/39 = 1' } as Style;
 
       const action = stylesActions.createCompanyStyleForNewLayerSuccess({
         style: mockPayload,
@@ -893,26 +727,12 @@ describe('styles Reducer', () => {
       expect(result.layerIdForNewStyle).toBe(null);
       expect(result.layerNameForNewStyle).toBe(null);
     });
-
-    it('should set opacity for new company style', () => {
-      const mockPayload: Style = <any>{ id: 132557, name: 'test', transparency: 20 };
-      const expectedResult: Style = <any>{ id: 132557, name: 'test', transparency: 20, opacity: 0.8 };
-      const action = stylesActions.createCompanyStyleForNewLayerSuccess({
-        style: mockPayload,
-        layerId: 'layer-id',
-        layerName: 'layer-name',
-      });
-      const result: StylesState = reducer(initialState, action);
-
-      expect(result).toBeDefined();
-      expect(result.companyStyles).toEqual([expectedResult]);
-    });
   });
 
   describe('createJobStyleForNewLayerSuccess', () => {
     it('should set job styles payload and isStyleSaving to true, reset layerId and layerName', () => {
-      const mockPayload: Style = <any>{ id: 132557, name: '1/39 = 1', jobId: 'job-id' };
-      const expectedPayload: Style = <any>{ id: 132557, name: '1/39 = 1', opacity: 1, jobId: 'job-id' };
+      const mockPayload = { id: '132557', name: '1/39 = 1', jobId: 'job-id' } as Style;
+      const expectedPayload = { id: '132557', name: '1/39 = 1', jobId: 'job-id' } as Style;
 
       const action = stylesActions.createJobStyleForNewLayerSuccess({
         style: mockPayload,
@@ -927,20 +747,6 @@ describe('styles Reducer', () => {
       expect(result.isStyleSaving).toBeFalsy();
       expect(result.layerIdForNewStyle).toBe(null);
       expect(result.layerNameForNewStyle).toBe(null);
-    });
-
-    it('should set opacity for new job style', () => {
-      const mockPayload: Style = <any>{ id: 132557, name: 'test', transparency: 20, jobId: 'job-id' };
-      const expectedResult: Style = <any>{ id: 132557, name: 'test', transparency: 20, opacity: 0.8, jobId: 'job-id' };
-      const action = stylesActions.createJobStyleForNewLayerSuccess({
-        style: mockPayload,
-        layerId: 'layer-id',
-        layerName: 'layer-name',
-      });
-      const result: StylesState = reducer(initialState, action);
-
-      expect(result).toBeDefined();
-      expect(result.jobStyles).toEqual([expectedResult]);
     });
   });
 
@@ -986,7 +792,7 @@ describe('styles Reducer', () => {
 
   describe('editCompanyStyle', () => {
     it('should set isStyleSaving to true', () => {
-      const mockPayload: Style = <any>{ id: 'Test12', name: 'Test' };
+      const mockPayload = { id: 'Test12', name: 'Test' } as Style;
       const action = stylesActions.editCompanyStyle({ style: mockPayload });
       const result: StylesState = reducer(initialState, action);
 
@@ -997,7 +803,7 @@ describe('styles Reducer', () => {
 
   describe('editJobStyle', () => {
     it('should set isStyleSaving to true', () => {
-      const mockPayload: Style = <any>{ id: 'id', jobId: 'job-id', name: 'Test' };
+      const mockPayload = { id: 'id', jobId: 'job-id', name: 'Test' } as Style;
       const action = stylesActions.editJobStyle({ style: mockPayload });
       const result: StylesState = reducer(initialState, action);
 
@@ -1014,24 +820,12 @@ describe('styles Reducer', () => {
           { id: 'Test123', name: 'style2' },
         ],
       };
-      const mockPayload: Style = <any>{ style: { id: 132557, name: 'Test' } };
+      const mockPayload = { id: '132557', name: 'Test' } as Style;
       const result = reducer(<any>state, stylesActions.editCompanyStyleSuccess({ style: mockPayload }));
 
       expect(result).toBeDefined();
       expect(result.activePopupType).toBe(PopupType.None);
       expect(result.isStyleSaving).toBeFalsy();
-    });
-
-    it('should set opacity when editing style', () => {
-      const state = {
-        companyStyles: [{ id: 12345, name: 'style', transparency: 50, opacity: 0.5 }],
-      };
-      const mockPayload: Style = <any>{ id: 12345, name: 'Test edit', transparency: 70 };
-      const expectedResult: Style = <any>{ id: 12345, name: 'Test edit', transparency: 70, opacity: 0.3 };
-      const result = reducer(<any>state, stylesActions.editCompanyStyleSuccess({ style: mockPayload }));
-
-      expect(result).toBeDefined();
-      expect(result.companyStyles).toEqual([expectedResult]);
     });
   });
 
@@ -1043,30 +837,12 @@ describe('styles Reducer', () => {
           { id: 'Test123', jobId: 'job-id-2', name: 'style2' },
         ],
       };
-      const mockPayload: Style = <any>{ style: { id: 132557, name: 'Test' } };
+      const mockPayload = { id: '132557', name: 'Test' } as Style;
       const result = reducer(<any>state, stylesActions.editJobStyleSuccess({ style: mockPayload }));
 
       expect(result).toBeDefined();
       expect(result.activePopupType).toBe(PopupType.None);
       expect(result.isStyleSaving).toBeFalsy();
-    });
-
-    it('should set opacity when editing style', () => {
-      const state = {
-        jobStyles: [{ id: 12345, jobId: 'job-id', name: 'style', transparency: 50, opacity: 0.5 }],
-      };
-      const mockPayload: Style = <any>{ id: 12345, jobId: 'job-id', name: 'Test edit', transparency: 70 };
-      const expectedResult: Style = <any>{
-        id: 12345,
-        jobId: 'job-id',
-        name: 'Test edit',
-        transparency: 70,
-        opacity: 0.3,
-      };
-      const result = reducer(<any>state, stylesActions.editJobStyleSuccess({ style: mockPayload }));
-
-      expect(result).toBeDefined();
-      expect(result.jobStyles).toEqual([expectedResult]);
     });
   });
 
@@ -1220,21 +996,6 @@ describe('styles Reducer', () => {
       expect(result.jobStyles).toEqual(JOB_STYLES_MOCK);
       expect(result.activePopupType).toBe(PopupType.None);
       expect(result.stylesLoaded).toBeTruthy();
-    });
-
-    it('should set opacity for new job styles', () => {
-      const mockPayload: Style = <any>{
-        id: 'style-id',
-        jobId: 'job-id',
-        name: 'name',
-        transparency: 20,
-        opacity: 0.8,
-      };
-      const action = stylesActions.addCompanyStylesToJobSuccess({ styles: [mockPayload] });
-      const result: StylesState = reducer(initialState, action);
-
-      expect(result).toBeDefined();
-      expect(result.jobStyles).toEqual([mockPayload]);
     });
   });
 });

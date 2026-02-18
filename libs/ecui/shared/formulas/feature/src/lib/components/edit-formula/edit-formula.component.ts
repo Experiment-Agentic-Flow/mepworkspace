@@ -22,7 +22,6 @@ import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Formula, FormulaDto, FormulaMetaData, Variable, VariableChoice, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
-import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 
 @Component({
   selector: 'twineworkspace-edit-formula',
@@ -34,7 +33,6 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   @ViewChild("nameInput") nameInput: TextInputComponent;
   @ViewChild("formulaUnitsCombo") formulaUnitsCombo: AutoCompleteComponent;
   @ViewChild('formulaVariableDeleteConfirmModal') formulaVariableDeleteConfirmModal: BsConfirmModalComponent;
-  @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;
   @ViewChild("rightPanelContainer", { static: false }) rightPanelContainer: ElementRef;
 
   focusHelper: FocusHelper;
@@ -68,8 +66,6 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   private variableUtilities: VariableUtilities;
   showTitleInTitleBar = true;
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>("code");
-  private testCalculationLabel = "";  
-
   private rightPanelHeight = signal(800);
   
   constructor(
@@ -133,7 +129,6 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   languageChanged() {
-    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
     this.createColumnInfos();
     this.loadVariableMoreMenuItems();
     this.setBreadcrumbs();
@@ -163,7 +158,6 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     Object.assign(formulaForCalculator, this.formula);
     formulaForCalculator.variables = [...this.variables];
     
-    formulaForCalculator.name = this.testCalculationLabel;
     return formulaForCalculator;
   }
 

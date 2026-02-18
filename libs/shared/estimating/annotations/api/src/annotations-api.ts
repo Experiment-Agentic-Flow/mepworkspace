@@ -4,6 +4,7 @@ import {
   AnnotationGroup,
   DescriptionByTakeoffIds,
   OrderDirection,
+  TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationUpdateHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -98,7 +99,7 @@ export abstract class AnnotationsApi {
    * - Estimation MEP prompt the user to confirm that they are deleting and then delete the annotation group together with the estimate line item.
    * - LiveCount does not allow deleting linked annotations (they can only be deleted from Accubid/CM) and it shows a warning to explain this to the user.
    */
-  readonly linkedAnnotationGroupsDeletionRequiresHandling$: Observable<AnnotationGroup>;
+  readonly linkedAnnotationGroupsDeletionRequiresHandling$: Observable<TakeoffAnnotationGroup>;
 
   /**
    * Emits the current adder or elevation value shown in the adder or elevation pane.

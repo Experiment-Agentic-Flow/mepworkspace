@@ -7,7 +7,9 @@
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-create-custom-item-detail [takeoffForm]="form"></mep-create-custom-item-detail>
-    <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
+    @if (isAutoFittingsEnabled) {
+      <mep-auto-fittings></mep-auto-fittings>
+    }
 
     <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>
 

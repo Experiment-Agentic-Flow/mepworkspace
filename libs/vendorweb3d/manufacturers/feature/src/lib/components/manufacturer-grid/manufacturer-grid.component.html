@@ -1,5 +1,5 @@
 <div class="manufacturer-grid">
-  <ng-container *ngFor="let manufacturer of manufacturers">
+  @for (manufacturer of manufacturers; track manufacturer) {
     <mep-manufacturer-tile [manufacturer]="manufacturer" [redirectLink]="redirectLink"> </mep-manufacturer-tile>
-  </ng-container>
+  }
 </div>

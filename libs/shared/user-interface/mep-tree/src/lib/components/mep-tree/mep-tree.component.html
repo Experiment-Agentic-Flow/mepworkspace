@@ -1,13 +1,12 @@
 <div class="mep-tree-container">
-
-  <ng-container *ngIf="toolbarItems?.length">
+  @if (toolbarItems?.length) {
     <mep-toolbar
       class="tree-toolbar"
       [id]="idPrefix ? idPrefix + 'TreeToolbar' : 'treeToolbar'"
       [toolbarItems]="toolbarItems"
       [toolbarHeight]="toolbarHeight"
     ></mep-toolbar>
-  </ng-container>
+  }
 
   <!--
     For additional properties, see: https://js.devexpress.com/Documentation/ApiReference/UI_Components/dxTreeView/
@@ -42,5 +41,4 @@
     <!-- A list of pre-defined templates to handle specific implementations -->
     <mep-tree-templates></mep-tree-templates>
   </dx-tree-view>
-
 </div>

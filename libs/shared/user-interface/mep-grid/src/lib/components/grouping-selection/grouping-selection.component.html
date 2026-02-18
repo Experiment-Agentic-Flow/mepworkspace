@@ -4,54 +4,58 @@
   </div>
 
   <div class="grouping-details">
-    <dx-list
-      id="groupingList"
-      *ngIf="selectedIds.length > 0"
-      data-test="grouping-list"
-      [dataSource]="selectedIds"
-      [focusStateEnabled]="false"
-      [activeStateEnabled]="false"
-      [hoverStateEnabled]="false"
-      [pageLoadMode]="scrollBottom"
-    >
-      <div *dxTemplate="let item of 'item'; let i = index">
-        <mep-group-item-selector
-          id="itemSelector-{{ i }}"
-          data-test="item-selector"
-          class="item-selector"
-          [index]="i"
-          [dropdownList]="dropdownLists[item]"
-          [selectedId]="item"
-          (selectionChanged)="onItemSelectionChanged($event)"
-          (deleteItem)="onDeleteItem($event)"
+    @if (selectedIds.length > 0) {
+      <dx-list
+        id="groupingList"
+        data-test="grouping-list"
+        [dataSource]="selectedIds"
+        [focusStateEnabled]="false"
+        [activeStateEnabled]="false"
+        [hoverStateEnabled]="false"
+        [pageLoadMode]="scrollBottom"
+      >
+        <div *dxTemplate="let item of 'item'; let i = index">
+          <mep-group-item-selector
+            id="itemSelector-{{ i }}"
+            data-test="item-selector"
+            class="item-selector"
+            [index]="i"
+            [dropdownList]="dropdownLists[item]"
+            [selectedId]="item"
+            (selectionChanged)="onItemSelectionChanged($event)"
+            (deleteItem)="onDeleteItem($event)"
+          >
+          </mep-group-item-selector>
+        </div>
+      </dx-list>
+    }
+
+    @if (addGroupingList.length > 0) {
+      <div
+        id="addGroupingContainer"
+        class="grouping-item"
+        [ngClass]="{ 'no-selected-group': selectedIds.length === 0 }"
+      >
+        <dx-select-box
+          #addGrouping
+          id="addGroupingSelector"
+          data-test="add-grouping-selector"
+          [dataSource]="addGroupingList"
+          valueExpr="id"
+          displayExpr="name"
+          [placeholder]="addGroupingPlaceholder"
+          (onValueChanged)="onAddGroupingValueChanged($event)"
         >
-        </mep-group-item-selector>
+        </dx-select-box>
       </div>
-    </dx-list>
+    }
 
-    <div id="addGroupingContainer" class="grouping-item" [ngClass]="{ 'no-selected-group': selectedIds.length === 0 }" *ngIf="addGroupingList.length > 0">
-      <dx-select-box
-        #addGrouping
-        id="addGroupingSelector"
-        data-test="add-grouping-selector"
-        [dataSource]="addGroupingList"
-        valueExpr="id"
-        displayExpr="name"
-        [placeholder]="addGroupingPlaceholder"
-        (onValueChanged)="onAddGroupingValueChanged($event)"
-      >
-      </dx-select-box>
-    </div>
-
-    <div id="buttonContainer" class="text-right grouping-item" *ngIf="selectedIds.length > 0">
-      <button
-        id="clearAllButton"
-        class="btn theme-button-ghost"
-        data-test="clear-all-button"
-        (click)="onClearAll()"
-      >
-        {{ clearAllButtonLabel }}
-      </button>
-    </div>
+    @if (selectedIds.length > 0) {
+      <div id="buttonContainer" class="text-right grouping-item">
+        <button id="clearAllButton" class="btn theme-button-ghost" data-test="clear-all-button" (click)="onClearAll()">
+          {{ clearAllButtonLabel }}
+        </button>
+      </div>
+    }
   </div>
 </div>

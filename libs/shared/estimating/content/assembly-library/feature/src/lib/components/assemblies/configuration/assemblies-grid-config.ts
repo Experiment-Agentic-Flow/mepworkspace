@@ -23,6 +23,7 @@ export class AssembliesGridConfig {
 
   private getGridColumnsDesignation() {
     return [
+      this.columnDefinitions.key,
       this.columnDefinitions.designationDescription,
       this.columnDefinitions.assemblyTakeoffType,
       this.columnDefinitions.creationDate,

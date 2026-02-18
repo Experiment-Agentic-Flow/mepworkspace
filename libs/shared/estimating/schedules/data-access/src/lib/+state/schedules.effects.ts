@@ -353,7 +353,6 @@ export class SchedulesEffects {
     schedule.designations = schedule.designations.map((d) => {
       return {
         ...d,
-        description: !!d.id ? d.id + ' - ' + d.description : d.description,
         key: d.id
       };
     });

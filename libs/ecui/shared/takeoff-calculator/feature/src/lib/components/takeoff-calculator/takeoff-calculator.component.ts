@@ -2078,7 +2078,7 @@ export class GraphicalTakeoffUtils {
         // find annotations that are in the before list but not in the after list
         change.annotationsBefore.forEach(before => {
           if (!change.annotationsAfter.includes(before)) {
-            unlinkTakeoffIds.push({ takeoffId: change.takeoffId, groupId: before});
+            unlinkTakeoffIds.push({ takeoffId: change.takeoffId, measurementId: before});
           }
         });
   
