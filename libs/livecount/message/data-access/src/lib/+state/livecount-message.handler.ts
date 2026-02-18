@@ -144,11 +144,10 @@ export class LiveCountMessageHandler {
         break;
       }
       case LiveCountMessageName.unlinkTakeoff: {
-        const takeoffId = message.actionParams.takeoffId,
-          groupId = message.actionParams.measurementId;
+        const { takeoffId, measurementId } = message.actionParams;
 
         this.canvasManager.cancelRun(!Boolean(this.sharedGraphicalTakeoffApi.takeoffInProgress()?.takeoffId));
-        this.annotationsFacade.unlinkTakeoffs([{ takeoffId, groupId }]);
+        this.annotationsFacade.unlinkTakeoffs([{ takeoffId, measurementId }]);
         break;
       }
       case LiveCountMessageName.selectTakeoff: {

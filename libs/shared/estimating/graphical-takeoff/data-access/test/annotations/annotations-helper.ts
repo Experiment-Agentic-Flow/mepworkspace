@@ -1,6 +1,7 @@
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricLengthTakeoffAnnotation,
+  FabricPathwayAnnotation,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import FabricCanvasMock from '../mocks/fabric-canvas-mock';
@@ -105,8 +106,9 @@ export default class AnnotationsHelper {
     }
   ) {
     options ||= {};
-    const result = this.generateAnnotationObjects_connectedLine(
+    const result = this.generateAnnotationObjects_circlesAndLines(
       numberOfCircles,
+      AnnotationGroupType.lengthTakeoff,
       options.groupId,
       options.extension,
       options.circleExtension,
@@ -127,6 +129,49 @@ export default class AnnotationsHelper {
     lineExtension?,
     idPrefix?: string
   ) {
+    return this.generateAnnotationObjects_circlesAndLines(
+      numberOfCircles,
+      AnnotationGroupType.lengthTakeoff,
+      groupId,
+      extension,
+      circleExtension,
+      lineExtension,
+      idPrefix
+    );
+  }
+
+  static generateFabricAnnotations_pathway(
+    numberOfCircles: number,
+    options?: {
+      groupId?: string;
+      extension?;
+      circleExtension?;
+      lineExtension?;
+      idPrefix?: string;
+    }
+  ) {
+    options ||= {};
+    const result = this.generateAnnotationObjects_circlesAndLines(
+      numberOfCircles,
+      AnnotationGroupType.pathway,
+      options.groupId,
+      options.extension,
+      options.circleExtension,
+      options.lineExtension,
+      options.idPrefix
+    );
+    return result as FabricPathwayAnnotation[];
+  }
+
+  private static generateAnnotationObjects_circlesAndLines(
+    numberOfCircles: number,
+    groupType: AnnotationGroupType,
+    groupId?: string,
+    extension?,
+    circleExtension?,
+    lineExtension?,
+    idPrefix?: string
+  ) {
     idPrefix ||= '';
     groupId ||= 'gid';
 
@@ -138,7 +183,7 @@ export default class AnnotationsHelper {
       )[0];
       circleObj.id = `${idPrefix}circle-id-${i}`;
       circleObj.groupId = groupId;
-      circleObj.groupType = 'connectedLine';
+      circleObj.groupType = groupType;
       circleObj.counted = true;
       circleObj.ordinal = result.length + 1;
       circleObj.left = getRandomInt();
@@ -170,7 +215,7 @@ export default class AnnotationsHelper {
         )[0];
         lineObj.id = `${idPrefix}line-id-${i}`;
         lineObj.groupId = groupId;
-        lineObj.groupType = 'connectedLine';
+        lineObj.groupType = groupType;
         lineObj.counted = true;
 
         circleObj.connections.push({

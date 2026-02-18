@@ -1,9 +1,9 @@
 import {
   Annotation,
+  AnnotationGroupWith,
   AnnotationWith,
   DrawingCount,
   MultiDrawingLink,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 
 export interface MultiPageRunInfo {
@@ -13,7 +13,7 @@ export interface MultiPageRunInfo {
   groupType: Annotation['groupType'];
   isNew: boolean;
   linkPointId: MultiDrawingLink['linkPointId'];
-  multiPageId: UngroupedAnnotation['multiPageId'];
+  multiPageId: AnnotationGroupWith<'multiPageId'>['multiPageId'];
   revisionId: MultiDrawingLink['linkRevisionId'];
   additionOptions: Partial<{
     baseFill: AnnotationWith<'baseFill'>['baseFill'];
@@ -21,10 +21,10 @@ export interface MultiPageRunInfo {
     baseStrokeDashArray: AnnotationWith<'baseStrokeDashArray'>['baseStrokeDashArray'];
     baseVertexStroke: AnnotationWith<'baseVertexStroke'>['baseVertexStroke'];
     circleStyle: AnnotationWith<'circleStyle'>['circleStyle'];
-    customDescription: UngroupedAnnotation['customDescription'];
-    sourceName: UngroupedAnnotation['sourceName'];
-    description: UngroupedAnnotation['description'];
-    detailScaleMultiplier: UngroupedAnnotation['detailScaleMultiplier'];
+    customDescription: AnnotationGroupWith<'customDescription'>['customDescription'];
+    sourceName: AnnotationGroupWith<'sourceName'>['sourceName'];
+    description: AnnotationGroupWith<'description'>['description'];
+    detailScaleMultiplier: AnnotationGroupWith<'detailScaleMultiplier'>['detailScaleMultiplier'];
     elevation: AnnotationWith<'elevation'>['elevation'];
     fill: AnnotationWith<'baseFill'>['baseFill'];
     layerId: Annotation['layerId'];
@@ -42,6 +42,6 @@ export interface MultiPageRunInfo {
     symbolPointId: AnnotationWith<'symbolPointId'>['symbolPointId'];
     takeoffId: AnnotationWith<'takeoffId'>['takeoffId'];
     vertexStroke: AnnotationWith<'baseVertexStroke'>['baseVertexStroke'];
-    workspaceId: UngroupedAnnotation['workspaceId'];
+    workspaceId: AnnotationGroupWith<'workspaceId'>['workspaceId'];
   }>;
 }

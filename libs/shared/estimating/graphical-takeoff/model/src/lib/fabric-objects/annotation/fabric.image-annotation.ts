@@ -1,8 +1,4 @@
-import {
-  AnnotationGroupType,
-  AnnotationType,
-  ImageAnnotation,
-  UngroupedAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ImageAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { FabricAnnotationProperties } from '../common/fabric.common-group-props';
 
-export type FabricImageAnnotation = UngroupedAnnotation<ImageAnnotation> & fabric.ConnectImage;
+export type FabricImageAnnotation = FabricAnnotationProperties<ImageAnnotation> & fabric.ConnectImage;
