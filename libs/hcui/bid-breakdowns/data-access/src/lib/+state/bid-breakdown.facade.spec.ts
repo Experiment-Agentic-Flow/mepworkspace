@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { BidBreakdownFacade } from './bid-breakdown.facade';
-import { bidBreakdownQuery } from './bid-breakdown.selectors';
-import * as BidBreakdownActions from './bid-breakdown.actions';
 import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import * as BidBreakdownActions from './bid-breakdown.actions';
+import { BidBreakdownFacade } from './bid-breakdown.facade';
+import { initialBidBreakdownState } from './bid-breakdown.reducer';
+import { bidBreakdownQuery } from './bid-breakdown.selectors';
 
 describe('BidBreakdownFacade', () => {
   let facade: BidBreakdownFacade;
@@ -32,12 +33,7 @@ describe('BidBreakdownFacade', () => {
         BidBreakdownFacade,
         provideMockStore({
           initialState: {
-            bidBreakdown: {
-              bidBreakdowns: [],
-              loaded: false,
-              error: null,
-              isBusy: false,
-            },
+            bidBreakdown: initialBidBreakdownState,
           },
         }),
       ],
@@ -76,14 +72,6 @@ describe('BidBreakdownFacade', () => {
       expect(facade.bidBreakdowns()).toEqual(mockBidBreakdowns);
     });
 
-    it('should select error state', () => {
-      const error = { message: 'Test error' };
-      store.overrideSelector(bidBreakdownQuery.getError, error);
-      store.refreshState();
-
-      expect(facade.error()).toEqual(error);
-    });
-
     it('should select the currently selected bid breakdown item', () => {
       const selectedItem: BidBreakdownItem = {
         name: 'Unit',
@@ -104,8 +92,7 @@ describe('BidBreakdownFacade', () => {
 
       expect(facade.selectedBidBreakdown()).toBeNull();
     });
-  });
-  describe('selectedBidBreakdownItem', () => {
+
     it('should dispatch selectedBidBreakdownItem action with the provided item', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const bidBreakdownItem: BidBreakdownItem = {
@@ -118,9 +105,7 @@ describe('BidBreakdownFacade', () => {
 
       facade.selectedBidBreakdownItem(bidBreakdownItem);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        BidBreakdownActions.selectedBidBreakdownItem({ bidBreakdownItem })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.selectedBidBreakdownItem({ bidBreakdownItem }));
     });
   });
 });

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions } from '@ngrx/effects';
 import { ScannedActionsSubject, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -282,14 +282,14 @@ describe('Service: TakeoffOrchestrator', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jest.fn();
       const subject = TestBed.inject(TakeoffOrchestratorFacade);
-      const annotationGroups: AnnotationGroup[] = [
+      const annotationGroups = [
         {
           id: 'group-1',
-        } as AnnotationGroup,
+        },
         {
           id: 'group-2',
-        } as AnnotationGroup,
-      ];
+        },
+      ] as TakeoffAnnotationGroup[];
 
       subject.setTakeoffAnnotationGroups(annotationGroups);
 

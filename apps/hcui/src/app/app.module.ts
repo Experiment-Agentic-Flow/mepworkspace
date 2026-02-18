@@ -32,7 +32,7 @@ import {
   HcuiTakeoffSplitWindowFeatureModule,
 } from '@hcworkspace/hcui/takeoff/split-window/feature';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
+import { ManageTypicalsComponent } from '@hcworkspace/hcui/takeoff/typicals/feature';
 import { HcuiWbsOrchestrationDataAccessModule } from '@hcworkspace/hcui/wbs/orchestration/data-access';
 import {
   HttpInterceptService,
@@ -343,8 +343,19 @@ const providers: EnvironmentProviders | Provider = [
   }),
 
   provideUserCompanySettingsConfig(() => {
+    const featureFlagsApi = inject(FeatureFlagsApi);
+    const licenseApi = inject(LicenseApi);
+
+    const disableAiSymbolLibrary = computed(() =>
+      ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
+        licenseApi.productSku()
+      )
+    );
+
+    const aiSymbolLibraryFlag = featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary');
     return {
       feature_companyDetails: signal(env.environment.featureCompanyDetails),
+      feature_aiSymbolLibrary: computed(() => !disableAiSymbolLibrary() && aiSymbolLibraryFlag()),
     };
   }),
   {

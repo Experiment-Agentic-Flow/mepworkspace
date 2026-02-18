@@ -18,6 +18,7 @@ export class RequisitionDetailsComponent implements OnInit, OnDestroy {
   productImageLoadStateMap = {};
   loadFailure: boolean = false;
   requisitionItems$: Observable<RequisitionDetails[]>;
+  windowRef = window;
 
   constructor(
     private requisitionsFacade: SxmobileRequisitionsFacade,
@@ -77,7 +78,7 @@ export class RequisitionDetailsComponent implements OnInit, OnDestroy {
   }
 
   reloadPage() {
-    window.location.reload();
+    this.windowRef.location.reload();
   }
 
   ngOnDestroy() {
