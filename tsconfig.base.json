@@ -173,10 +173,13 @@
       "@hcworkspace/fabui/shared/data-access": ["libs/fabui/shared/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/util": ["libs/fabui/shared/util/src/index.ts"],
-
+      "@hcworkspace/fabui/shared/common/model": ["libs/fabui/shared/common/model/src/index.ts"],
+      "@hcworkspace/fabui/shared/new-relic/data-access": ["libs/fabui/shared/new-relic/data-access/src/index.ts"],
+      "@hcworkspace/fabui/shared/api-messages/data-access": ["libs/fabui/shared/api-messages/data-access/src/index.ts"],
+      "@hcworkspace/fabui/shared/api-messages/feature": ["libs/fabui/shared/api-messages/feature/src/index.ts"],
+      "@hcworkspace/fabui/shared/api-messages/model": ["libs/fabui/shared/api-messages/model/src/index.ts"],
       "@hcworkspace/fabui/projects/data-access": ["libs/fabui/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui/projects/models": ["libs/fabui/projects/model/src/index.ts"],
-
       "@hcworkspace/fabui/viewer3D/data-access": ["libs/fabui/viewer-3d/data-access/src/index.ts"],
       "@hcworkspace/fabui/viewer3D/models": ["libs/fabui/viewer-3d/model/src/index.ts"],
 
