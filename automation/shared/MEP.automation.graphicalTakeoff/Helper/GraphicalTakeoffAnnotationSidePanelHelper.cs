@@ -230,11 +230,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void UpdateWorkspaceScaleAnnotationSidePanel(string unitOfMeasure)
     {
-      //Thread.Sleep(2000);
-      _graphicalTakeoffWorkspacePage.WaitForUpdateWorkspaceScaleDropdownClick();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _graphicalTakeoffWorkspacePage.ClickUpdateWorkspaceScaleDropdown();
-      _graphicalTakeoffWorkspacePage.WaitForExpandedWsScaleDropdown();
-      //Thread.Sleep(2000);
 
       if (unitOfMeasure == "Imperial (feet, inches)")
       {
