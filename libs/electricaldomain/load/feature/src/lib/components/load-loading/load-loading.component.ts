@@ -118,7 +118,7 @@ export class LoadLoadingComponent implements OnInit {
         : this.translocoService.translate("load.general.notApplicable");
 
       this.loadFacade.updateDetailsValidationErrors(
-        true,
+        this.isValidTruePower,
         LoadLoadingComponent.validationGroup,
         this.truePowerInputName
       );        
