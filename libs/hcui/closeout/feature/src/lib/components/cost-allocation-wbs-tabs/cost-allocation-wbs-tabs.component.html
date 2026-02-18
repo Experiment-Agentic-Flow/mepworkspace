@@ -25,4 +25,12 @@
       </mep-grid>
     </div>
   </div>
+
+  @if (isCreateWbsPopupVisible()) {
+    <mep-create-wbs-tag
+      [visible]="isCreateWbsPopupVisible()"
+      (canDestroyPopup)="closeCreateNewTagPopUp()"
+      [isSimpleMode]="false"
+    ></mep-create-wbs-tag>
+  }
 </div>
