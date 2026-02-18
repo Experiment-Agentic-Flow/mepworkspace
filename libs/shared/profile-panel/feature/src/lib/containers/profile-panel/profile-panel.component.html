@@ -17,6 +17,9 @@
             @for (link of legalLinks; track link.url) {
               <button class="profile-menu-item-button" (click)="openLegalLink(link.url)" data-test="legal-link">
                 {{ t(link.labelKey) }}
+                @if (link.icon) {
+                  <img [src]="link.icon" alt="" aria-hidden="true" class="legal-icon" />
+                }
               </button>
             }
           </div>

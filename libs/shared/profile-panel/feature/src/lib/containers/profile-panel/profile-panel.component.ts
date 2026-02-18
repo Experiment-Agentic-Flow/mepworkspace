@@ -4,7 +4,6 @@ import {
   inject,
   OnInit,
   input,
-  output,
   effect,
   DestroyRef,
   Signal,
@@ -26,6 +25,12 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { featureScopeFactory } from '../../transloco.scope';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+
+interface LegalLink {
+  labelKey: string;
+  url: string;
+  icon?: string;
+}
 
 /**
  * Container component for the profile panel
@@ -67,7 +72,7 @@ export class ProfilePanelComponent implements OnInit {
   readonly currentYear = new Date().getFullYear();
   readonly isLegalExpanded = signal(false);
 
-  readonly legalLinks = [
+  readonly legalLinks: LegalLink[] = [
     {
       labelKey: 'legal.privacyNotice',
       url: this.privacyNoticeUrl,
@@ -83,6 +88,7 @@ export class ProfilePanelComponent implements OnInit {
     {
       labelKey: 'legal.privacyChoices',
       url: this.privacyChoicesUrl,
+      icon: '/assets/shared/images/privacy_icon.svg',
     },
   ];
 

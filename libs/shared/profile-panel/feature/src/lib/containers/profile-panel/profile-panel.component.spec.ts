@@ -181,6 +181,39 @@ describe('ProfilePanelComponent', () => {
   });
 
   describe('Legal section', () => {
+    it('should have legalLinks array with correct structure', () => {
+      expect(component.legalLinks).toHaveLength(4);
+      expect(component.legalLinks).toEqual([
+        {
+          labelKey: 'legal.privacyNotice',
+          url: 'https://test.trimble.com/privacy',
+        },
+        {
+          labelKey: 'legal.termsOfUse',
+          url: 'https://test.trimble.com/terms',
+        },
+        {
+          labelKey: 'legal.caNotice',
+          url: 'https://test.trimble.com/ca-notice',
+        },
+        {
+          labelKey: 'legal.privacyChoices',
+          url: 'https://test.trimble.com/privacy-choices',
+          icon: '/assets/shared/images/privacy_icon.svg',
+        },
+      ]);
+    });
+
+    it('should have icon only for privacyChoices legal link', () => {
+      const privacyChoicesLink = component.legalLinks.find((link) => link.labelKey === 'legal.privacyChoices');
+      const otherLinks = component.legalLinks.filter((link) => link.labelKey !== 'legal.privacyChoices');
+
+      expect(privacyChoicesLink?.icon).toBe('/assets/shared/images/privacy_icon.svg');
+      otherLinks.forEach((link) => {
+        expect(link.icon).toBeUndefined();
+      });
+    });
+
     it('should toggle legal section when clicked', () => {
       fixture.componentRef.setInput('isOpen', true);
       fixture.detectChanges();
