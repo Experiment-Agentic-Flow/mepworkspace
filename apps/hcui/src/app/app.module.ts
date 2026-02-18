@@ -465,8 +465,8 @@ const providers: EnvironmentProviders | Provider = [
       },
     };
   }),
-    provideAssembliesListDeletionHandler(),
-  ];
+  provideAssembliesListDeletionHandler(),
+];
 if (env.environment.type === 'dev') {
   providers.push(
     provideStoreDevtools({
