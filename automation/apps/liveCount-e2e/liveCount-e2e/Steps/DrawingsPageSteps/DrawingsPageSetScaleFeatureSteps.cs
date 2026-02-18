@@ -119,8 +119,10 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [When(@"the estimator sets scale for all drawings for (.*)")]
     public void WhenTheEstimatorSetsScaleForAllDrawingsFor(string unitOfMeasure)
     {
-      int index = UnitOfMeasureUtils.IsMetric(unitOfMeasure) ? 13 : 26;
-      _drawingsHelper.SetSingleScaleMultipleDrawings(index);
+      string scale = UnitOfMeasureUtils.IsMetric(unitOfMeasure)
+        ? metricScales.oneTo500
+        : imperialScales.oneEighthToOne;
+      _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
     }
   }
 }

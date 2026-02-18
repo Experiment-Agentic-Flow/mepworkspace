@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ReplaceAssemblyRequest } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateLineItemMapper } from '@hcworkspace/takeoff/estimate/util';

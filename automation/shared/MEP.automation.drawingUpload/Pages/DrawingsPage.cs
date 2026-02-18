@@ -148,6 +148,8 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickNonActivatedStatusComboBox(int index) => ActionsHelper.Click(_byNonActivatedStatusComboBox, index: index);
 
+    public void ClickOnEqualScaleText(string scale) => ActionsHelper.ClickOnEqualText(_byScalesFlyout, scale);
+
     public void ClickPreviousVersionedDrawingName() => ActionsHelper.Click(_bySelectPreviousVersionedDrawingName, 1);
 
     public void ClickRootFolder(int index) => ActionsHelper.Click(_byDocumentManagerRootFolder, index: index);

@@ -39,15 +39,6 @@
     <button id="version-drawings-cancel" class="theme-button-outline" (click)="cancelClicked()">
       {{ t('batchDrawingVersioning.cancel') }}
     </button>
-    @if (featureDrawingCompareServiceChange()) {
-      <button
-        id="version-drawings-copy-annotations"
-        class="theme-button-primary btn-primary"
-        (click)="copyAnnotationsToNewVersions(true)"
-      >
-        Copy Annotations (New Service)
-      </button>
-    }
     <button
       id="version-drawings-copy-annotations"
       data-product-id="copyAnnotationsToNewVersionsButton"
