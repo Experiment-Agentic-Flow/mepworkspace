@@ -6,6 +6,7 @@ import {
   Inject,
   OnDestroy,
   OnInit,
+  Signal,
   signal,
   ViewChild,
 } from '@angular/core';
@@ -52,6 +53,8 @@ import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../drawings-flags';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -72,6 +75,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   AddDrawingMode = AddDrawingsMode;
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
+
+  readonly featureDrawingCompareServiceChange: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DrawingCompareServiceChange
+  );
 
   private readonly allDrawings = computed(() => {
     return [
@@ -185,7 +192,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private versionDrawingsFacade: VersionDrawingsFacade
+    private versionDrawingsFacade: VersionDrawingsFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
@@ -877,6 +885,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         transformMatrix: null,
         estimateId: result.estimateId,
         status: null,
+        useServiceEndpoint: this.featureDrawingCompareServiceChange(),
       };
     });
 
