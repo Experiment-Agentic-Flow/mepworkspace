@@ -28,6 +28,11 @@
           },
           {
             "glob": "**/*",
+            "input": "node_modules/devextreme/dist/css/",
+            "output": "assets/styles/"
+          },
+          {
+            "glob": "**/*",
             "input": "apps/fabui/public/assets/web3d",
             "output": "/assets/web3d"
           },
@@ -58,8 +63,6 @@
           }
         ],
         "styles": [
-          "node_modules/devextreme/dist/css/dx.common.css",
-          "node_modules/devextreme/dist/css/dx.light.css",
           "apps/fabui/src/styles.scss"
         ],
         "scripts": [],
