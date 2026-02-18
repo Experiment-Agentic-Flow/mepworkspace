@@ -184,7 +184,7 @@
       "@hcworkspace/hcui/closeout/api": ["libs/hcui/closeout/api/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
-      "@hcworkspace/hcui/closeout/tokens": ["libs/hcui/closeout/tokens.ts"],      
+      "@hcworkspace/hcui/closeout/tokens": ["libs/hcui/closeout/tokens.ts"],
       "@hcworkspace/hcui/closeout/model": ["libs/hcui/closeout/model/src/index.ts"],
       "@hcworkspace/hcui/content-providers/assemblies/data-access": [
         "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
@@ -880,6 +880,9 @@
       "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants": [
         "apps/admin-assist-portal/src/settings/admin-assist-portal-constants.ts"
       ],
+      "@hcworkspace/hcui/bid-breakdowns/data-access": ["libs/hcui/bid-breakdowns/data-access/src/index.ts"],
+      "@hcworkspace/hcui/bid-breakdowns/feature": ["libs/hcui/bid-breakdowns/feature/src/index.ts"],
+      "@hcworkspace/hcui/bid-breakdowns/model": ["libs/hcui/bid-breakdowns/model/src/index.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "data-access": ["libs/hcui/drawings/data-access/src/index.ts"],
       "devextreme-validator": ["devextreme-license-validator.ts"],

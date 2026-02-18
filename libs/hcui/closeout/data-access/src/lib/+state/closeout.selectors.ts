@@ -239,5 +239,5 @@ export const closeoutQuery = {
   getStatus,
   getLineItemBreakdowns,
   getLineItemTotalLaborAndPrice,
-  getCostAllocation: getCostAllocations
+  getCostAllocations
 };

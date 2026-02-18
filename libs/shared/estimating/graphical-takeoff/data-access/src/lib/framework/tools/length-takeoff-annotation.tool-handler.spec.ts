@@ -351,7 +351,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       { propName: 'angle', expected: undefined },
       { propName: 'flipX', expected: undefined },
       { propName: 'flipY', expected: undefined },
-      { propName: 'detailScaleMultiplier', expected: null },
+      { propName: 'detailScaleMultiplier', expected: 1 },
       { propName: 'workspaceId', expected: '' },
     ].forEach((testCase) =>
       it(`should reset options.${testCase.propName} to ${testCase.expected}`, function () {

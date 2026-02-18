@@ -2,6 +2,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { EnvironmentProviders, NgModule, Provider, computed, inject, signal } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { HcuiBidBreakdownDataAccessModule } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -97,9 +98,9 @@ import {
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { provideIndustriesConfig } from '@hcworkspace/shared/estimating/industries/api';
 import { SharedSchedulesDataAccessModule } from '@hcworkspace/shared/estimating/schedules/data-access';
+import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 
 import {
   StateService as FavoriteListsFeatureStateServiceInterface,
@@ -144,13 +145,14 @@ import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
 
+import { featureScopeFactory as bidBreakdownFeatureScopeFactory } from '@hcworkspace/hcui/bid-breakdowns/feature';
 import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
 import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
 import { provideDrawingsConfig } from '@hcworkspace/shared/estimating/drawings/api';
-import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedEstimatingUserInterfaceDirectivesModule } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/data-access';
@@ -158,7 +160,7 @@ import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
 } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoScope, provideTransloco } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -232,6 +234,14 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 
+function provideTranslocoScope(scopeFactory: () => TranslocoScope): Provider {
+  return {
+    provide: TRANSLOCO_SCOPE,
+    useFactory: scopeFactory,
+    multi: true,
+  };
+}
+
 const providers: EnvironmentProviders | Provider = [
   {
     provide: ENVIRONMENT_TYPE,
@@ -288,6 +298,7 @@ const providers: EnvironmentProviders | Provider = [
     provide: DrawingsNavigationService,
     useExisting: NavigationService,
   },
+  provideTranslocoScope(bidBreakdownFeatureScopeFactory),
   provideTransloco({
     config: getTranslocoConfig(),
     loader: TranslocoHttpLoader,
@@ -341,8 +352,19 @@ const providers: EnvironmentProviders | Provider = [
   }),
 
   provideUserCompanySettingsConfig(() => {
+    const featureFlagsApi = inject(FeatureFlagsApi);
+    const licenseApi = inject(LicenseApi);
+
+    const disableAiSymbolLibrary = computed(() =>
+      ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
+        licenseApi.productSku()
+      )
+    );
+
+    const aiSymbolLibraryFlag = featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary');
     return {
       feature_companyDetails: signal(env.environment.featureCompanyDetails),
+      feature_aiSymbolLibrary: computed(() => !disableAiSymbolLibrary() && aiSymbolLibraryFlag()),
     };
   }),
   {
@@ -487,6 +509,7 @@ if (env.environment.type === 'dev') {
     SharedDrawingsDataAccessModule,
     SharedEstimatingContentTopazDataAccessModule,
     SharedUserCompanySettingsDataAccessModule,
+    HcuiBidBreakdownDataAccessModule,
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiEstimatesDataAccessModule,
