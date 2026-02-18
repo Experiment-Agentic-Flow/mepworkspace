@@ -25,8 +25,6 @@ export const getShowAddImageNoProjectPopup = createSelector(
   (state) => state.showAddImageNoProjectPopup
 );
 
-export const getCanvasMode = createSelector(getSharedGraphicalTakeoffState, (state) => state.canvasMode);
-
 export const getCanvasTool = createSelector(getSharedGraphicalTakeoffState, (state) => state.canvasTool);
 
 export const getVerticalLengthEnabled = createSelector(
