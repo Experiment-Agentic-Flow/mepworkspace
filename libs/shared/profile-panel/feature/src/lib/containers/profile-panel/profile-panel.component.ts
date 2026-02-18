@@ -60,7 +60,6 @@ export class ProfilePanelComponent implements OnInit {
   private readonly privacyChoicesUrl = inject(TRIMBLE_PRIVACY_CHOICES_URL);
 
   readonly isOpen = input.required<boolean>();
-  readonly closeOnError = output<void>();
 
   readonly profile = this.profileFacade.profile;
   readonly error = this.profileFacade.error;
@@ -93,8 +92,6 @@ export class ProfilePanelComponent implements OnInit {
         const translatedError = this.translocoService.translate('profilePanel.profile.error');
 
         this.toastService.error(translatedError);
-
-        this.closeOnError.emit();
       }
     });
   }

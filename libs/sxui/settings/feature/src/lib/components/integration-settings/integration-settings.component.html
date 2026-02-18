@@ -65,8 +65,11 @@
         </div>
         <div class="xRef-match">
           <label id="xRefMatchTitle"
-            >{{ t('xRefMatch')}}<span class="dx-field-item-required-mark" *ngIf="!checkParentForSxItemMatchControl.value">&nbsp;*</span></label
-          >
+            >{{ t('xRefMatch') }}
+            @if (!checkParentForSxItemMatchControl.value) {
+              <span class="dx-field-item-required-mark">&nbsp;*</span>
+            }
+          </label>
           <div>
             <dx-select-box
               id="xRefMatchValue"
@@ -175,7 +178,7 @@
               [ngClass]="getStatusColorClass(pricingIntegrationStatusText)"
               [showClearButton]="false"
             ></mep-chip>
-          </div> 
+          </div>
         </div>
         <div class="fx-flex-70">
           <label id="stockQuantityIntegrationStatusTitle">{{ t('stockQuantityStatus') }}</label>
@@ -213,9 +216,11 @@
       <div class="fx-layout-row">
         <div class="fx-flex-50 margin-right-10">
           <label id="ordersIsaQualifiersTitle"
-            >{{ t('isaQualifiers')
-            }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
-          >
+            >{{ t('isaQualifiers') }}
+            @if (isQuotesEnabled || isOrdersEnabled) {
+              <span class="dx-field-item-required-mark">&nbsp;*</span>
+            }
+          </label>
           <input
             id="ordersIsaQualifiersValue"
             type="text"
@@ -228,9 +233,11 @@
         </div>
         <div class="fx-flex-50">
           <label id="ordersGsApplicationCodeTitle"
-            >{{ t('gsApplicationCode')
-            }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
-          >
+            >{{ t('gsApplicationCode') }}
+            @if (isQuotesEnabled || isOrdersEnabled) {
+              <span class="dx-field-item-required-mark">&nbsp;*</span>
+            }
+          </label>
           <input
             id="ordersGsApplicationCodeValue"
             type="text"
@@ -245,9 +252,11 @@
       <div class="fx-layout-row margin-top-15">
         <div class="fx-flex-50 margin-right-10">
           <label id="ordersInterchangedQualifierTitle"
-            >{{ t('interchangedQualifier')
-            }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
-          >
+            >{{ t('interchangedQualifier') }}
+            @if (isQuotesEnabled || isOrdersEnabled) {
+              <span class="dx-field-item-required-mark">&nbsp;*</span>
+            }
+          </label>
           <input
             id="ordersInterchangedQualifierValue"
             type="text"
@@ -260,9 +269,11 @@
         </div>
         <div class="fx-flex-50">
           <label id="ordersInterchangeIdTitle"
-            >{{ t('interchangeId')
-            }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
-          >
+            >{{ t('interchangeId') }}
+            @if (isQuotesEnabled || isOrdersEnabled) {
+              <span class="dx-field-item-required-mark">&nbsp;*</span>
+            }
+          </label>
           <input
             id="ordersInterchangeIdValue"
             type="text"
@@ -280,9 +291,11 @@
       <div class="fx-layout-row">
         <div class="fx-flex-50 margin-right-10">
           <label id="ordersErpLoginUsernameTitle"
-            >{{ t('username')
-            }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
-          >
+            >{{ t('username') }}
+            @if (isQuotesEnabled || isOrdersEnabled) {
+              <span class="dx-field-item-required-mark">&nbsp;*</span>
+            }
+          </label>
           <input
             id="ordersErpLoginUsernameValue"
             type="text"
@@ -295,9 +308,11 @@
         </div>
         <div class="fx-flex-50">
           <label id="ordersErpLoginPasswordTitle"
-            >{{ t('password')
-            }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
-          >
+            >{{ t('password') }}
+            @if (isQuotesEnabled || isOrdersEnabled) {
+              <span class="dx-field-item-required-mark">&nbsp;*</span>
+            }
+          </label>
           <input
             id="ordersErpLoginPasswordValue"
             type="text"
@@ -316,9 +331,11 @@
         <div class="fx-flex-50">
           <div class="account-number-container">
             <label id="ordersAccountNumberTitle"
-              >{{ t('accountNumber')
-              }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
-            >
+              >{{ t('accountNumber') }}
+              @if (isQuotesEnabled || isOrdersEnabled) {
+                <span class="dx-field-item-required-mark">&nbsp;*</span>
+              }
+            </label>
             <input
               id="ordersAccountNumberValue"
               type="text"
@@ -375,35 +392,39 @@
     </dxi-item>
   </dx-toolbar>
 
-  <mep-settings-confirmation-popup
-    id="disablePricingPopup"
-    [popUpData]="confirmationPopUpData"
-    (cancel)="onPricingCancel()"
-    (confirm)="onPricingDisable()"
-    *ngIf="isDisablePricingPopUpVisible"
-  ></mep-settings-confirmation-popup>
+  @if (isDisablePricingPopUpVisible) {
+    <mep-settings-confirmation-popup
+      id="disablePricingPopup"
+      [popUpData]="confirmationPopUpData"
+      (cancel)="onPricingCancel()"
+      (confirm)="onPricingDisable()"
+    ></mep-settings-confirmation-popup>
+  }
 
-  <mep-settings-confirmation-popup
-    id="disableOrderingPopup"
-    [popUpData]="confirmationPopUpData"
-    (cancel)="onOrderingCancel()"
-    (confirm)="onOrderingDisable()"
-    *ngIf="isDisableOrderingPopUpVisible"
-  ></mep-settings-confirmation-popup>
+  @if (isDisableOrderingPopUpVisible) {
+    <mep-settings-confirmation-popup
+      id="disableOrderingPopup"
+      [popUpData]="confirmationPopUpData"
+      (cancel)="onOrderingCancel()"
+      (confirm)="onOrderingDisable()"
+    ></mep-settings-confirmation-popup>
+  }
 
-  <mep-settings-confirmation-popup
-    id="disableStockQuantityPopup"
-    [popUpData]="confirmationPopUpData"
-    (cancel)="onStockQuantityCancel()"
-    (confirm)="onStockQuantityDisable()"
-    *ngIf="isDisableStockQuantityPopUpVisible"
-  ></mep-settings-confirmation-popup>
+  @if (isDisableStockQuantityPopUpVisible) {
+    <mep-settings-confirmation-popup
+      id="disableStockQuantityPopup"
+      [popUpData]="confirmationPopUpData"
+      (cancel)="onStockQuantityCancel()"
+      (confirm)="onStockQuantityDisable()"
+    ></mep-settings-confirmation-popup>
+  }
 
-  <mep-settings-confirmation-popup
-    id="disableQuotesPopup"
-    [popUpData]="confirmationPopUpData"
-    (cancel)="onQuotesCancel()"
-    (confirm)="onQuotesDisable()"
-    *ngIf="isDisableQuotesPopUpVisible"
-  ></mep-settings-confirmation-popup>
+  @if (isDisableQuotesPopUpVisible) {
+    <mep-settings-confirmation-popup
+      id="disableQuotesPopup"
+      [popUpData]="confirmationPopUpData"
+      (cancel)="onQuotesCancel()"
+      (confirm)="onQuotesDisable()"
+    ></mep-settings-confirmation-popup>
+  }
 </div>

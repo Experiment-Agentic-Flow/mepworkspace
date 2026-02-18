@@ -236,7 +236,7 @@ export class AutomateSearchCategoryComponent {
     const estimateId = this.estimatesApi.selectedEstimateId();
 
     const batchSchedules = schedules.map(schedule => ({
-      designations: schedule.designations.map(designation => ({ ...designation, scheduleCategory: schedule.category, key: designation.id })),
+      designations: schedule.designations.map(designation => ({ ...designation, scheduleCategory: schedule.category, key: designation.key })),
       contentList: {
         description: schedule.name,
         parentId: null,
@@ -286,7 +286,7 @@ export class AutomateSearchCategoryComponent {
     selectedSchedules.forEach(schedule => {
       schedule.designations.forEach(designation => {
         this.selectedScheduleItems.push({
-          key: designation.id,
+          key: designation.key,
           category: schedule.category
         });
       });

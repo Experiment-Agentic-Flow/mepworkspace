@@ -9,22 +9,22 @@
     <div class="custom-card-body">
       <div class="card-main">
         <div>
-          <ng-container *ngIf="type === PurchaseListItemType.Purchase">
+          @if (type === PurchaseListItemType.Purchase) {
             <i class="icon icon-list-bulleted"></i>
-          </ng-container>
-          <ng-container *ngIf="type === PurchaseListItemType.Preset">
+          }
+          @if (type === PurchaseListItemType.Preset) {
             <i class="icon icon-trimble-logo"></i>
-          </ng-container>
+          }
         </div>
         <div class="card-info">
-          <div class="card-name">{{ item.name }} ({{item.itemCount}})</div>
+          <div class="card-name">{{ item.name }} ({{ item.itemCount }})</div>
           <div class="card-detail">
-            <ng-container *ngIf="item.updatedAt">
+            @if (item.updatedAt) {
               Updated: {{ item.updatedAt | date: 'MM/dd/yyyy' }}
-            </ng-container>
-            <ng-container *ngIf="item.ownerName">
-              | Owner: {{item.ownerName}}
-            </ng-container>
+            }
+            @if (item.ownerName) {
+              | Owner: {{ item.ownerName }}
+            }
           </div>
         </div>
       </div>

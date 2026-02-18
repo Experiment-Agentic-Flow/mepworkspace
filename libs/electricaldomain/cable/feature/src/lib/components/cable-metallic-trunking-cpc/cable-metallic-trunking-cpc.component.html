@@ -1,12 +1,15 @@
-<ng-container *ngIf="{val: metallicTrunkingCpc$ | async, opts: metallicTrunkingCpcOpts$ | async } as mttCpc">
-    <ng-container *ngIf="mttCpc.val && mttCpc.opts && mttCpc.opts.isUsed.available">
-        <div *transloco="let t" class="cpc-switch">
-            <modus-switch id="metallicTrunkingCpcId" #metallicTrunkingCpcVar
-                [label]="t('cable.cpc.metallicTrunkingConductor')"
-                [checked]="mttCpc.val.isUsed"
-                (switchClick)="updateMetallicTrunkingCpc(mttCpc.val, metallicTrunkingCpcVar.checked)"
-                [disabled]="!isInputEnabledSignal()">
-            </modus-switch>
-        </div>
-    </ng-container>
-</ng-container>
+@if ({ val: metallicTrunkingCpc$ | async, opts: metallicTrunkingCpcOpts$ | async }; as mttCpc) {
+  @if (mttCpc.val && mttCpc.opts && mttCpc.opts.isUsed.available) {
+    <div *transloco="let t" class="cpc-switch">
+      <modus-switch
+        id="metallicTrunkingCpcId"
+        #metallicTrunkingCpcVar
+        [label]="t('cable.cpc.metallicTrunkingConductor')"
+        [checked]="mttCpc.val.isUsed"
+        (switchClick)="updateMetallicTrunkingCpc(mttCpc.val, metallicTrunkingCpcVar.checked)"
+        [disabled]="!isInputEnabledSignal()"
+      >
+      </modus-switch>
+    </div>
+  }
+}
