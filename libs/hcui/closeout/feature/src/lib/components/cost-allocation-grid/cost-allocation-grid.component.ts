@@ -1,14 +1,12 @@
 import { Component, OnInit, AfterViewInit, ViewChild, inject, Output, EventEmitter, OnDestroy, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 import {
   MEPGridComponent,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
 import { AllocationStatus, CostAllocation, CostAllocationSource } from '@hcworkspace/hcui/closeout/model';
@@ -25,7 +23,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @Output() itemCountChanged = new EventEmitter<number>();
   @Output() selectionChanged = new EventEmitter<number>();
-  @Output() filterCountChanged = new EventEmitter<number>();
   costAllocations = input<CostAllocation[]>([]);
 
   private readonly gridConfig = inject(CostAllocationGridConfig);
@@ -58,11 +55,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       this.selectionChanged.emit(selectedCount);
     };
     this.itemCountChanged.emit(costAllocationsSource.length);
-    this.gridOptions.onContentReady = (e: any) => {
-      setTimeout(() => {
-        this.updateFilterCount();
-      }, 0);
-    };
   }
 
   ngAfterViewInit(): void {
@@ -145,24 +137,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     } else {
       this.mepGrid?.dxGrid?.instance?.clearFilter();
     }
-  }
-
-  private updateFilterCount(): void {
-    if (!this.mepGrid?.dxGrid?.instance) return;
-
-    const visibleColumns = this.mepGrid.dxGrid.instance.getVisibleColumns();
-    if (!visibleColumns?.length) {
-      this.filterCountChanged.emit(0);
-      return;
-    }
-
-    const activeFiltersCount = visibleColumns.filter((column) => {
-      const hasFilterValue = column.filterValue !== null && column.filterValue !== undefined && column.filterValue !== '';
-      const hasFilterValues = Array.isArray(column.filterValues) && column.filterValues.length > 0;
-      return hasFilterValue || hasFilterValues;
-    }).length;
-
-    this.filterCountChanged.emit(activeFiltersCount);
   }
 
   ngOnDestroy(): void {

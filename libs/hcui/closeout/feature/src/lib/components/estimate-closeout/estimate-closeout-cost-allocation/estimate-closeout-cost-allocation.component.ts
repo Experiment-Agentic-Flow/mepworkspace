@@ -1,5 +1,4 @@
 import { Component, inject, signal, computed, input } from '@angular/core';
-
 import { TranslocoModule } from '@jsverse/transloco';
 import { CostAllocationGridComponent } from '../../cost-allocation-grid/cost-allocation-grid.component';
 import { CostAllocationWbsTabsComponent } from '../../cost-allocation-wbs-tabs/cost-allocation-wbs-tabs.component';
@@ -27,7 +26,6 @@ export class EstimateCloseoutCostAllocationComponent {
 
   gridItemCount = signal<number>(0);
   selectedItems = signal<number>(0);
-  filterCount = signal<number>(0);
   showBottomPanel = computed(() => this.gridItemCount() > 0);
   hasSelection = computed(() => this.selectedItems() > 0);
 
