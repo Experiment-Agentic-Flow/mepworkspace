@@ -1,3 +1,4 @@
+import { CommonAnnotationGroupProps, CommonMaybeInWorkspaceGroupProps } from '../annotation-group';
 import { AnnotationGroupType } from '../enums/annotation-group-type';
 import {
   CommonAnnotationProps,
@@ -18,3 +19,6 @@ export type LineHighlighterCircleAnnotation = CommonLineHighlighterAnnotationPro
 export type LineHighlighterLineAnnotation = CommonLineHighlighterAnnotationProps & CommonLineAnnotationProps;
 
 export type LineHighlighterAnnotation = LineHighlighterCircleAnnotation | LineHighlighterLineAnnotation;
+
+export type LineHighlighterAnnotationGroup = CommonAnnotationGroupProps<LineHighlighterAnnotation> &
+  CommonMaybeInWorkspaceGroupProps;

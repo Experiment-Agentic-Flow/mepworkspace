@@ -5,7 +5,7 @@ import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/
 import { EstimateLineItemMapperService } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffAnnotation, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -61,7 +61,11 @@ export class GenerateLineItemOrchestratorEffects {
               takeoffAnnotationGroups,
             ]) => {
               const firstAnnotationGroup = takeoffAnnotationGroups?.[0];
-              const measurementId = firstAnnotationGroup?.multiPageId || firstAnnotationGroup?.id;
+              const measurementId = firstAnnotationGroup
+                ? ('multiPageId' in firstAnnotationGroup && firstAnnotationGroup.multiPageId) || firstAnnotationGroup.id
+                : undefined;
+              const annotationSourceName =
+                firstAnnotationGroup && 'sourceName' in firstAnnotationGroup && firstAnnotationGroup.sourceName;
 
               action.estimateLineItem.drawingId = firstAnnotationGroup?.drawingId; // In MPR we give the line item the drawingId of the first annotation group
 
@@ -73,10 +77,8 @@ export class GenerateLineItemOrchestratorEffects {
                   estimateId,
                   action.estimateLineItem
                 ),
-                annotationGroupId: firstAnnotationGroup?.annotations.length > 0 ? measurementId : undefined,
-                annotationProperties: {
-                  annotationSourceName: firstAnnotationGroup?.sourceName,
-                },
+                annotationGroupId: measurementId,
+                annotationProperties: { annotationSourceName },
               };
 
               //cant map assembly children wbs data until the child assembly items have been mapped.
@@ -96,7 +98,7 @@ export class GenerateLineItemOrchestratorEffects {
 
                 const lineItemsFittings = fittingSolutionsCopy as EstimateLineItem[];
                 const annotationGroupsCopy = takeoffAnnotationGroups.map((group) => {
-                  const copy = cloneDeep(group) as AnnotationGroup<TakeoffAnnotation>;
+                  const copy = cloneDeep(group) as TakeoffAnnotationGroup;
                   copy.description = estimateLineItem.itemDescription;
                   return copy;
                 });
@@ -118,7 +120,7 @@ export class GenerateLineItemOrchestratorEffects {
               //Dispatch an action to save the takeoff using the existing "createComponentLineItemsAnnotations" action or "createAssemblyLineItemsAnnotations" action
               else if (estimateLineItem.annotationGroupId) {
                 const annotationGroupsCopy = takeoffAnnotationGroups.map((group) => {
-                  const copy = cloneDeep(group) as AnnotationGroup<TakeoffAnnotation>;
+                  const copy = cloneDeep(group) as TakeoffAnnotationGroup;
                   copy.description = estimateLineItem.itemDescription;
                   return copy;
                 });
