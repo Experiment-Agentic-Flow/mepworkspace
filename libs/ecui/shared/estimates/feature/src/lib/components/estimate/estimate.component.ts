@@ -486,7 +486,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public readonly unitRepository: UnitRepository,
     public readonly unitService: UnitService,
     public projectViewService: ProjectViewService,
-    private formulaEngineService: FormulaEngineService,
     public commandRouter: CommandRouter,
     private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
@@ -500,6 +499,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private userAppSettingManager: UserAppSettingManager,
     private featureFlagsApi: FeatureFlagsApi
   ) {
+    const formulaEngineService = inject(FormulaEngineService);
+
     this.chipHelper = new ChipHelper(this.viewState);
     this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
@@ -578,10 +579,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.wbsLoadSave.wbsHierarchyCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(wbsHierarchy => {
       if (wbsHierarchy) {
-        // let parts = new EstimateDataSourceParts();
-        // parts.wbsHierarchies = [wbsHierarchy];
-        // EstimateDataSource.connectWbsParts(this.estimate, parts);
-
         this.wbsHierarchiesChanged();
         this.setupWbsTypesForWbsItemGrid();
       }
