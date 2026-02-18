@@ -170,9 +170,18 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
  Calling this method from elsewhere could lead to unintended behavior or system instability.
  Ensure that all initialization logic on isTakeoffManagerLoaded subscription is contained within this method. */
   initializeOnTakeoffManagerLoaded() {
-    this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
+    this.quantityTakeoffManagerFacade.loadTakeoffManager$
       .pipe(
-        filter((loaded) => loaded),
+        filter(({ parentId }) => !parentId),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.beginCustomLoading();
+      });
+
+    this.quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess$
+      .pipe(
+        filter(({ parentId }) => !parentId),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
@@ -183,11 +192,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.viewInactiveColumnInfo.emit({
             inactiveColumnInfo: this.inactiveColumnsList ? this.inactiveColumnsList.map((col) => col.id) : [],
           });
-          this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
         } else if (this.loaderEnabled) {
           this.endCustomLoading();
         } else {
-          this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
           this.isGridLoaded = true;
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
         }
@@ -695,7 +702,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'));
           this.endCustomLoading();
         }
-        
+
         this.quantityTakeoffManagerFacade.resetIsTakeoffItemDeleted();
       });
 
@@ -836,10 +843,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         if (response.isSuccess) {
           this.takeoffItems.reload().then(() => {
             this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
-            
+
             // Force grid state re-application to trigger onSelectionChanged
             this.refreshGridSelectionState();
-            
+
             this.toastService.success(
               this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntrySuccessMessage')
             );
@@ -1031,6 +1038,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.editing.trimValues = true;
+    this.gridOptions.editing.newRowHasExclusivity = false;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.stateStoring.customLoad = () => this.mepGridViewsApiService.loadSelectedViewGridConfig();
     this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
@@ -1122,7 +1130,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private onCellPrepared(e: CellPreparedEvent) {
     if (!!e.row && e.row.isExpanded && !this.ExpandedRowKeys.includes(e.row.key)) {
       this.ExpandedRowKeys.push(e.row.key);
-      this.beginCustomLoading();
     }
 
     this.quantityTakeoffGridsCoordinatorService.makeCellsReadOnlyIfAnnotated(e);
@@ -1545,7 +1552,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
 
     const gridInstance = this.mepGrid.dxGrid.instance;
-    
+
     requestAnimationFrame(() => {
       // Re-apply current grid state to force re-render and selection re-evaluation
       // This mimics what happens during column configuration changes

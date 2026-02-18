@@ -288,6 +288,10 @@ export class QuantityTakeoffGridsNewRowManagementService {
 
   private setupQuantityUpdateEffect(): void {
     effect(() => {
+      if (!this.currentAnnotationLinkingInfo) {
+        return;
+      }
+
       const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
 
       // Determine which quantity value to update based on annotation type
