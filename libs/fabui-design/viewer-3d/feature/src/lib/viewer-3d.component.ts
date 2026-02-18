@@ -7,6 +7,7 @@ import { ModelPanelComponent } from './components/model-panel/model-panel.compon
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
 import { ColorByOverlayComponent } from './components/color-by-overlay/color-by-overlay.component';
+import { ElementSuggestionOverlayComponent } from './components/element-suggestion-overlay/element-suggestion-overlay.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { FEATURE_FLAGS, STORAGE_KEYS, VIEWER_TIMING } from '@hcworkspace/fabui-design/shared/util';
@@ -26,7 +27,7 @@ import { environment } from 'apps/fabui-design/src/environments/environment';
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent, FabViewerIframeComponent, ColorByOverlayComponent, ModusWcButtonComponent, ModusWcIconComponent],
+  imports: [CommonModule, ModelPanelComponent, FabViewerIframeComponent, ColorByOverlayComponent, ModusWcButtonComponent, ModusWcIconComponent, ElementSuggestionOverlayComponent],
   // CUSTOM_ELEMENTS_SCHEMA required: <tc-fab-viewer-3d> is a native web component with no Angular wrapper
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
@@ -99,6 +100,15 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Track currently selected elements (for keyboard shortcuts)
   selectedElements = signal<string[]>([]);
   
+  // Path selection mode: press P to set start element, then click end element
+  pathSelectionMode = signal<boolean>(false);
+  private pathSelectionStart = signal<string | null>(null);
+  
+  // Inline status for the auto-select overlay (replaces toasts for selection feedback)
+  overlayStatusMessage = signal<string>('');
+  overlayStatusType = signal<'info' | 'success' | 'error'>('info');
+  private overlayStatusTimer: any = null;
+
   // Track if we're currently selecting connected elements (loading state)
   isSelectingConnected = signal<boolean>(false);
   
@@ -335,7 +345,15 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.assemblyFacade.selectedElementIds$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((elements) => {
+        const previousElements = this.selectedElements();
         this.selectedElements.set(elements);
+
+        if (this.pathSelectionMode() && elements.length > 0) {
+          const isNewSelection = elements.some(e => !previousElements.includes(e));
+          if (isNewSelection) {
+            this.handlePathSelection(elements);
+          }
+        }
       });
   }
   
@@ -537,6 +555,22 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * Show a transient status message in the auto-select overlay.
+   * The message auto-clears after the given duration.
+   */
+  private setOverlayStatus(message: string, type: 'info' | 'success' | 'error' = 'info', durationMs = 3000): void {
+    if (this.overlayStatusTimer) {
+      clearTimeout(this.overlayStatusTimer);
+    }
+    this.overlayStatusMessage.set(message);
+    this.overlayStatusType.set(type);
+    this.overlayStatusTimer = setTimeout(() => {
+      this.overlayStatusMessage.set('');
+      this.overlayStatusTimer = null;
+    }, durationMs);
+  }
+
   // ============================================
   // KEYBOARD SHORTCUTS
   // ============================================
@@ -576,6 +610,14 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       // Grow selection backward (direction 2)
       event.preventDefault();
       this.growSelection('backward');
+    } else if (key === 'p') {
+      event.preventDefault();
+      this.togglePathSelectionMode();
+    } else if (key === 'escape') {
+      if (this.pathSelectionMode()) {
+        event.preventDefault();
+        this.cancelPathSelectionMode();
+      }
     } else if (key === 'd') {
       // Debug: log properties of selected elements
       event.preventDefault();
@@ -618,7 +660,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       
       if (nextElements.length === 0) {
         console.log(`[Viewer3D] No more elements to add in ${direction} direction`);
-        this.toastService.info(`End of run (${direction})`, 'grow-selection-end', 2000);
+        this.setOverlayStatus(`End of run (${direction})`, 'info', 2000);
         return;
       }
       
@@ -635,10 +677,86 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       
       console.log(`[Viewer3D] Added ${nextElements.length} element(s), total: ${this.selectionChain.length}`);
       console.log(`[Viewer3D] New chain: [${this.selectionChain.map(id => id.split('-')[1]).join(' -> ')}]`);
-      this.toastService.success(`+${nextElements.length} element (${this.selectionChain.length} total)`, 'grow-selection', 1500);
+      this.setOverlayStatus(`+${nextElements.length} element (${this.selectionChain.length} total)`, 'success', 2000);
       
     } catch (error) {
       console.error('[Viewer3D] Error growing selection:', error);
+    }
+  }
+
+  // ============================================
+  // PATH SELECTION MODE (P key)
+  // ============================================
+
+  togglePathSelectionMode(): void {
+    const selected = this.selectedElements();
+
+    if (this.pathSelectionMode()) {
+      this.cancelPathSelectionMode();
+      return;
+    }
+
+    if (selected.length === 0) {
+      this.setOverlayStatus('Select an element first', 'error', 2000);
+      return;
+    }
+
+    this.pathSelectionMode.set(true);
+    this.pathSelectionStart.set(selected[0]);
+    this.setOverlayStatus('Click end element (Esc to cancel)', 'info', 5000);
+    console.log('[Viewer3D] Path selection mode enabled, start:', selected[0]);
+  }
+
+  cancelPathSelectionMode(): void {
+    this.pathSelectionMode.set(false);
+    this.pathSelectionStart.set(null);
+    this.setOverlayStatus('Path mode cancelled', 'info', 1500);
+    console.log('[Viewer3D] Path selection mode cancelled');
+  }
+
+  async handlePathSelection(newSelection: string[]): Promise<void> {
+    if (!this.pathSelectionMode() || newSelection.length === 0) {
+      return;
+    }
+
+    const startElement = this.pathSelectionStart();
+    if (!startElement) {
+      this.cancelPathSelectionMode();
+      return;
+    }
+
+    const endElement = newSelection[0];
+
+    this.pathSelectionMode.set(false);
+    this.pathSelectionStart.set(null);
+
+    if (startElement === endElement) {
+      this.setOverlayStatus('Start and end are the same element', 'error', 2000);
+      return;
+    }
+
+    console.log('[Viewer3D] Calculating path from', startElement, 'to', endElement);
+    this.setOverlayStatus('Finding path...', 'info', 3000);
+
+    try {
+      const result = await this.connectedElementSelection.selectPath(startElement, endElement);
+
+      if (!result.success) {
+        this.setOverlayStatus(result.message, 'error', 3000);
+        return;
+      }
+
+      const pathChain = this.connectedElementSelection.getChain();
+
+      await this.viewerIntegration.selectElementsInViewer(pathChain);
+      await new Promise(resolve => setTimeout(resolve, 100));
+      this.assemblyFacade.setSelectedElements([...pathChain]);
+
+      this.selectionChain = [...pathChain];
+      this.setOverlayStatus(result.message, 'success', 3000);
+    } catch (error) {
+      console.error('[Viewer3D] Error finding path:', error);
+      this.setOverlayStatus('Error finding path', 'error', 2000);
     }
   }
 
