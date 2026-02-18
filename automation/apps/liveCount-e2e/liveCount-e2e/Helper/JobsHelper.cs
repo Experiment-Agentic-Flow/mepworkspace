@@ -11,6 +11,7 @@ using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 
 namespace liveCount_e2e.Helper
 {
@@ -57,6 +58,12 @@ namespace liveCount_e2e.Helper
     public void CreateJob(string unitOfMeasure)
     {
       _jobsPage.IsCreateJobButtonDisplayed();
+
+      if (_jobsPage.IsFirstJobDisplayed())
+      {
+        DeleteAllJobs();
+      }
+
       try
       {
         _jobsPage.ClickCreateJobButton();
@@ -78,20 +85,32 @@ namespace liveCount_e2e.Helper
       _jobsPage.ClickAllJobsButton();
       _spinners.WaitForBigBlueSpinnerToBeVisible();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
-      
-      while(true)
+
+      _jobsPage.WaitUntilJobRowsVisible();
+      var count = _jobsPage.CountClickableJobRows();
+
+      var waitForRowToBeInvisible = true;
+
+      for (var i = count - 1; i >= 0; i--)
       {
-
-        var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
-        if (!firstJobDisplayed)
-        {
-          break;
-        }
-
-        _jobsPage.ClickFirstJobDisplayed();
+        _jobsPage.ClickNthJob(i);
         _jobsPage.ClickDeleteJobButton();
         _deleteJobPopUpPage.ClickConfirmJobDelete();
-        
+        if (waitForRowToBeInvisible)
+        {
+          try
+          {
+            _jobsPage.WaitForNthJobRowToBeInvisible(i, 5_000);
+          }
+          catch
+          {
+            waitForRowToBeInvisible = false;
+          }
+        }
+        else
+        {
+          Thread.Sleep(1_000);
+        }
       }
     }
 
