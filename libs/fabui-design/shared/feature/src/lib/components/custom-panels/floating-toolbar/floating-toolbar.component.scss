@@ -223,7 +223,8 @@
         var(--toolbar-border-bottom-left-radius, 8px) !important;
       padding: 6px !important;
       border-top: var(--toolbar-border-top, 1px solid var(--fab-color-border-default));
-      border-left: var(--toolbar-border-left, 1px solid var(--fab-color-border-default));
+      // Side toolbars should not render a left edge stroke.
+      border-left: var(--toolbar-border-left, none);
       border-bottom: var(--toolbar-border-bottom, 1px solid var(--fab-color-border-default));
     }
     
