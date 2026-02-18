@@ -1403,9 +1403,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
       this.labEqDataLoader.loadAll()
     ])
-      .subscribe(([ct, kqt, wh, wei, ei, projectViews, et, le]) => {
-        CostType.cleanupCostTypes(ct);
-        this.gotEstimateData(ct, kqt, wh, wei, ei, projectViews, et, le);
+      .subscribe(([costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData]) => {
+        CostType.cleanupCostTypes(costTypes);
+        this.gotEstimateData(costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData);
 
         setTimeout(() => {
           this.estimateIsLoading.set(false);
@@ -1501,7 +1501,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
     wbsHierarchies: WbsHierarchyVM[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
-    takeoffServiceResults: any,
+    estimateItemDtos: any,
     projectViews: ProjectViewDto[],
     totalsPageItemDtos: TotalsPageItemDto[],
     labEqAllData: LabEqAllData
@@ -1542,7 +1542,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.transition.setEstimate(this.estimate, this.estimateDataAccess);
 
     if (this.estimate.projectId) {
-      this.estimatesFacade.loadAll();
+      this.estimatesFacade.loadAll(); // TODOSS- this seems inefficient to load all estimates for the project just to get the names for the title bar, but we need the estimate names to show in the title bar dropdown. We can optimize this later by having an API that just returns the estimate names and ids for a project.
     }
 
     this.takeoffQuantityChange = new TakeoffQuantityChange(
@@ -1569,11 +1569,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.transition.setTotalsPageItems(totalsPageItemDtos);
 
     // Check against UT w/ null
-    if (takeoffServiceResults) {
-      this.estimateItemsLoaded(takeoffServiceResults);
+    if (estimateItemDtos) {
+      this.estimateItemsLoaded(estimateItemDtos);
     }
 
-    this.loadCombineLikeItemsInfo();
+    this.loadCombineLikeItemsInfo(); // TODOSS - duplicated in wbsHierarchiesChanged
 
     this.repriceItemDisplayCategories = this.transition.getRepriceFieldDisplayCategories(
       this.estimate.costTypes.getAll(),

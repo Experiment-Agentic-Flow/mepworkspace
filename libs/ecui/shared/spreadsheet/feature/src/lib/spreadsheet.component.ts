@@ -1517,7 +1517,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   unitEditEnded(event: {dataItem: {id: string}, fieldName: string, value: string, method: ChangeMethod, rectypeId: string}, row: number, col: number) {
-    this.viewState.applyUserChange(event.dataItem, event.fieldName, event.value, event.method, event.rectypeId);
+    this.viewState.applyUserChange(event.dataItem, event.fieldName, event.value, event.method);
     this.customEditEnded(row, col);
   }
 
