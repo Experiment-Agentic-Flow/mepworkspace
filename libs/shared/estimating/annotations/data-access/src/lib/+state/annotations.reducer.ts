@@ -826,8 +826,7 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteAnnotationGroupsByItemIdsSuccess.type:
-    case AnnotationCommands.syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess.type: {
+    case deleteAnnotationGroupsByItemIdsSuccess.type: {
       let drawingId: string;
 
       const listWithDeletedGroupRemoved = state.annotationGroups.filter((group) => {

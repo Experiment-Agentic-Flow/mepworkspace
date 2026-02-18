@@ -167,11 +167,6 @@ export const broadcastDeleteTakeoffSuccess = createAction(
   props<{ annotationGroupIdList: string[] }>()
 );
 
-export const broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
-  '[Split Window Drawing Broadcast] Delete Annotation Groups By Item Ids From Typical Success',
-  (deletedLineItemIdsWithLinkedAnnotations: string[]) => ({ deletedLineItemIdsWithLinkedAnnotations })
-);
-
 export const broadcastUpdateTakeoffByScaleChange = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff By Scale Change',
   props<{ estimateId: string; scale: Scale; drawingId: string; scaleMultiplier: number }>()
@@ -228,7 +223,6 @@ export const SplitWindowBroadcastActions = {
   broadcastUnlinkLineItemAnnotationSuccess,
   broadcastLinkLineItemAnnotationSuccess,
   broadcastDeleteTakeoffSuccess,
-  broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   broadcastUpdateTakeoffByScaleChange,
   broadcastUpdateTakeoffSuccess,
   broadcastUpdateTakeoffByScaleChangeSuccess,
