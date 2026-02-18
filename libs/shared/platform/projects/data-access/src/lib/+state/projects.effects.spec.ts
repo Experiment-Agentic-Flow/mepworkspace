@@ -800,11 +800,11 @@ describe('ProjectsEffects', () => {
 
   describe('getFilesAndFolders$', () => {
     it('should get files and folders for current project', (done) => {
-      projectsFacade.selectedProject$ = of(<ProjectResponse>{
+      projectsFacade.selectedProject$ = of({
         name: 'test-project',
         id: 'selected-project-id',
         access: FULL_ACCESS,
-      });
+      } as ProjectResponse);
 
       projectsService.getFilesAndFolders = jest.fn().mockReturnValue(
         of({
@@ -819,6 +819,7 @@ describe('ProjectsEffects', () => {
         expect(projectsService.getFilesAndFolders).toHaveBeenCalledTimes(1);
         expect(result).toEqual(
           ProjectsActions.getFilesAndFoldersSuccess({
+            selectedProjectId: 'selected-project-id',
             filesAndFolders: [
               { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
               { id: 'file1-id', nm: 'file1', tp: 'FILE' },
