@@ -3,7 +3,6 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { catchError, concatMap, debounceTime, exhaustMap, filter, groupBy, map, mergeMap, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { asyncScheduler, firstValueFrom, Observable, of, timer, merge } from 'rxjs';
-import { toObservable } from '@angular/core/rxjs-interop';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -17,7 +16,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupSaveObjectRequest, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import {
@@ -237,12 +236,11 @@ export class QuantityTakeoffManagerEffects {
 
         const pendingGroups = this.annotationsApi.pendingAnnotationGroups();
 
-        // Transform pending annotation groups to AnnotationGroupSaveObject[]
+        // Transform pending annotation groups to AnnotationGroupSaveObjectRequest[]
         const annotationGroupsToSave = Object.values(pendingGroups).map(group => ({
           annotationGroup: group,
-          actionType: undefined,
           crudOperation: CrudOperation.save
-        }));
+        } as AnnotationGroupSaveObjectRequest));
 
         const hasAnnotations = annotationGroupsToSave.length > 0;
 
@@ -292,6 +290,37 @@ export class QuantityTakeoffManagerEffects {
       })
     )
   );
+
+  /**
+   * Persists takeoff entries to OPFS after successful API save.
+   * Handles both elements (with parentId) and new parent items.
+   * Performs parallel persistence of elements, new parents, and parent updates.
+   * @param manualTakeoffEntries - Array of takeoff entries to persist
+   * @param parentToUpdate - Optional parent item to update (when adding elements)
+   * @returns Promise resolving to true if all OPFS operations succeed, false otherwise
+   */
+  private async persistTakeoffEntriesToOPFS(
+    manualTakeoffEntries: ConnectFileItem[],
+    parentToUpdate?: ConnectFileItem
+  ): Promise<boolean> {
+    // Separate entries by type: elements (with parentId) and new parents (without parentId or jobModelId)
+    const elements = manualTakeoffEntries.filter(entry => !!entry.parentId);
+    const newParents = manualTakeoffEntries.filter(entry => !entry.parentId && !entry.jobModelId && !parentToUpdate);
+    
+    // Persist elements and new parents in parallel
+    const [elementsSuccess, newParentsSuccess, parentUpdateSuccess] = await Promise.all([
+      firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(elements)),
+      newParents.length > 0 
+        ? firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(newParents))
+        : Promise.resolve(true),
+      parentToUpdate 
+        ? this.quantityTakeoffOPFSService.replaceEstimateItem(parentToUpdate)
+        : Promise.resolve(true)
+    ]);
+    
+    // Return true only if all operations succeeded
+    return elementsSuccess && newParentsSuccess && parentUpdateSuccess;
+  }
 
   deleteTakeoffEntry$ = createEffect(() =>
     this.actions$.pipe(
@@ -585,37 +614,6 @@ export class QuantityTakeoffManagerEffects {
         item[propertyName]
       );
     }
-  }
-
-  /**
-   * Persists takeoff entries to OPFS after successful API save.
-   * Handles both elements (with parentId) and new parent items.
-   * Performs parallel persistence of elements, new parents, and parent updates.
-   * @param manualTakeoffEntries - Array of takeoff entries to persist
-   * @param parentToUpdate - Optional parent item to update (when adding elements)
-   * @returns Promise resolving to true if all OPFS operations succeed, false otherwise
-   */
-  private async persistTakeoffEntriesToOPFS(
-    manualTakeoffEntries: ConnectFileItem[],
-    parentToUpdate?: ConnectFileItem
-  ): Promise<boolean> {
-    // Separate entries by type: elements (with parentId) and new parents (without parentId or jobModelId)
-    const elements = manualTakeoffEntries.filter(entry => !!entry.parentId);
-    const newParents = manualTakeoffEntries.filter(entry => !entry.parentId && !entry.jobModelId && !parentToUpdate);
-    
-    // Persist elements and new parents in parallel
-    const [elementsSuccess, newParentsSuccess, parentUpdateSuccess] = await Promise.all([
-      firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(elements)),
-      newParents.length > 0 
-        ? firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(newParents))
-        : Promise.resolve(true),
-      parentToUpdate 
-        ? this.quantityTakeoffOPFSService.replaceEstimateItem(parentToUpdate)
-        : Promise.resolve(true)
-    ]);
-    
-    // Return true only if all operations succeeded
-    return elementsSuccess && newParentsSuccess && parentUpdateSuccess;
   }
 
   /**
