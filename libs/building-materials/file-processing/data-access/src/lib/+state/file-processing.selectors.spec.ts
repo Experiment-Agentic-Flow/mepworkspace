@@ -62,5 +62,59 @@ describe('FileProcessing Selectors', () => {
 
       expect(result).toBe(ERROR_MSG);
     });
+
+    it('selectFileProcessingEntities() should return the entities dictionary', () => {
+      const result = FileProcessingSelectors.selectFileProcessingEntities(state);
+
+      expect(result['PRODUCT-AAA']).toBeDefined();
+      expect(result['PRODUCT-BBB']).toBeDefined();
+      expect(result['PRODUCT-CCC']).toBeDefined();
+      expect(result['PRODUCT-AAA']?.name).toBe('name-PRODUCT-AAA');
+    });
+
+    it('selectSelectedId() should return the selected ID', () => {
+      const result = FileProcessingSelectors.selectSelectedId(state);
+
+      expect(result).toBe('PRODUCT-BBB');
+    });
+
+    it('selectEntity() should return undefined when no entity is selected', () => {
+      const stateWithoutSelection: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          selectedId: undefined,
+        },
+      };
+
+      const result = FileProcessingSelectors.selectEntity(stateWithoutSelection);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('selectSelectedId() should return undefined when no entity is selected', () => {
+      const stateWithoutSelection: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          selectedId: undefined,
+        },
+      };
+
+      const result = FileProcessingSelectors.selectSelectedId(stateWithoutSelection);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('selectFileProcessingError() should return null when no error exists', () => {
+      const stateWithoutError: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          error: null,
+        },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingError(stateWithoutError);
+
+      expect(result).toBeNull();
+    });
   });
 });
