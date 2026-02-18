@@ -66,6 +66,16 @@
           </div>
         }
         
+        <!-- AI Suggestion overlay - shown when elements are selected (prototype) -->
+        <fabui-element-suggestion-overlay
+          [selectedCount]="selectedElements().length"
+          [chainLength]="selectedElements().length"
+          [isCompact]="isOverlayCompact()"
+          [statusMessage]="overlayStatusMessage()"
+          [statusType]="overlayStatusType()"
+          [pathSelectionMode]="pathSelectionMode()">
+        </fabui-element-suggestion-overlay>
+
         <!-- Empty state overlay - shown when no model is loaded and not loading -->
         @if (!hasLoadedModel() && !isModelLoading()) {
           <div class="viewer-empty-state">
