@@ -144,9 +144,6 @@ export const reducer = createReducer(
     customerTrees: [...state.customerTrees, ...action.existingTrees],
     additionalTreesToCreate: [...state.additionalTreesToCreate, ...action.additionalTreeIdNameList],
   })),
-  on(WbsActions.bulkUpdateNodes, (state) => ({
-    ...state,
-  })),
   //Add or update multiple nodes for the active nodes, deleted nodes and default node copies lists in state
   //The steps to update the active nodes, deleted nodes and default node copies are:
   //1. clone the current list in state and store it as an old version of the list;

@@ -373,13 +373,6 @@ describe('Wbs Reducer', () => {
     expect(newState.additionalTreesToCreate).toEqual(expectedAdditionalTreesToCreate);
   });
 
-  it('bulkUpdateNodes action should return state with the same values', () => {
-    const action = WbsActions.bulkUpdateNodes({ nodes: [], forestId: 'testForestId', treeId: 'testTreeId' });
-    const newState = wbsReducer(initialState, action);
-
-    expect(newState).toEqual(initialState);
-  });
-
   describe('bulkUpdateNodesSuccess', () => {
     it('bulkUpdateNodesSuccess action should update activeNodes, deletedNodes and suggestedTags in state ', () => {
       const forestId = 'testForestId';
