@@ -264,6 +264,7 @@ describe('Breadcrumb Label Functions', () => {
     { path: 'all-estimates', breadcrumbData: 'All Estimates Breadcrumb' },
     { path: 'quotation', breadcrumbData: 'Quotation Breadcrumb' },
     { path: 'bid-breakdowns', breadcrumbData: 'Bid Breakdown Breadcrumb' },
+    { path: 'bid-breakdown-view', breadcrumbData: 'Bid Breakdown View Breadcrumb' },
   ];
 
   it.each(breadcrumbLabelRoutes)(

@@ -1,18 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { BidBreakdownViewBreadcrumbResolver } from './bid-breakdown-view-breadcrumb.resolver';
-import { ActivatedRouteSnapshot } from '@angular/router';
+import { bidBreakdownBreadcrumbResolver } from './bid-breakdown-breadcrumb.resolver';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { MainPageBreadcrumbResolver, EstimateNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
 
-describe('BidBreakdownViewBreadcrumbResolver', () => {
-  let resolver: BidBreakdownViewBreadcrumbResolver;
+describe('BidBreakdownBreadcrumbResolver', () => {
   let mainPageBreadcrumbResolver: MainPageBreadcrumbResolver;
   let estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver;
   let translocoService: TranslocoService;
@@ -28,18 +27,16 @@ describe('BidBreakdownViewBreadcrumbResolver', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        BidBreakdownViewBreadcrumbResolver,
         { provide: TranslocoService, useValue: translocoService },
         { provide: MainPageBreadcrumbResolver, useValue: mainPageBreadcrumbResolver },
         { provide: EstimateNameBreadcrumbResolver, useValue: estimateNameBreadcrumbResolver },
         { provide: BidBreakdownFacade, useValue: bidBreakdownFacade },
       ],
     });
-    resolver = TestBed.inject(BidBreakdownViewBreadcrumbResolver);
   });
 
   it('should be created', () => {
-    expect(resolver).toBeTruthy();
+    expect(bidBreakdownBreadcrumbResolver).toBeTruthy();
   });
 
   it('should resolve breadcrumb data for bid breakdown view without selected item', (done) => {
@@ -62,24 +59,30 @@ describe('BidBreakdownViewBreadcrumbResolver', () => {
 
     jest.spyOn(mainPageBreadcrumbResolver, 'resolve').mockReturnValue(of([projectsBreadCrumb, projectNameBreadCrumb]));
     jest.spyOn(estimateNameBreadcrumbResolver, 'resolve').mockReturnValue(of([estimateBreadcrumb]));
-    jest.spyOn(translocoService, 'translate').mockReturnValueOnce('Bid Breakdowns');
+    jest.spyOn(translocoService, 'selectTranslate').mockReturnValue(of('Bid Breakdowns'));
 
-    let expectedBreadcrumbs;
-    resolver.resolve({} as ActivatedRouteSnapshot).subscribe((breadcrumbsData) => {
-      expectedBreadcrumbs = breadcrumbsData;
+    const dummyRoute = {} as ActivatedRouteSnapshot;
+    const dummyState = {} as RouterStateSnapshot;
+
+    TestBed.runInInjectionContext(
+      () => bidBreakdownBreadcrumbResolver(dummyRoute, dummyState) as Observable<BreadcrumbData[]>
+    ).subscribe((breadcrumbsData) => {
+      expect(mainPageBreadcrumbResolver.resolve).toHaveBeenCalled();
+      expect(estimateNameBreadcrumbResolver.resolve).toHaveBeenCalled();
+      expect(translocoService.selectTranslate).toHaveBeenCalledTimes(1);
+      expect(translocoService.selectTranslate).toHaveBeenCalledWith(
+        'bidBreakdowns',
+        {},
+        expect.objectContaining({ scope: featureScopeName })
+      );
+      expect(breadcrumbsData).toEqual([
+        projectsBreadCrumb,
+        projectNameBreadCrumb,
+        estimateBreadcrumb,
+        expectedBidBreakdownsBreadcrumb,
+      ]);
       done();
     });
-
-    expect(mainPageBreadcrumbResolver.resolve).toHaveBeenCalled();
-    expect(estimateNameBreadcrumbResolver.resolve).toHaveBeenCalled();
-    expect(translocoService.translate).toHaveBeenCalledTimes(1);
-    expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.bidBreakdowns`);
-    expect(expectedBreadcrumbs).toEqual([
-      projectsBreadCrumb,
-      projectNameBreadCrumb,
-      estimateBreadcrumb,
-      expectedBidBreakdownsBreadcrumb,
-    ]);
   });
 
   it('should resolve breadcrumb data showing selected bid breakdown name like "System - Unit"', (done) => {
@@ -117,24 +120,30 @@ describe('BidBreakdownViewBreadcrumbResolver', () => {
 
     jest.spyOn(mainPageBreadcrumbResolver, 'resolve').mockReturnValue(of([projectsBreadCrumb, projectNameBreadCrumb]));
     jest.spyOn(estimateNameBreadcrumbResolver, 'resolve').mockReturnValue(of([estimateBreadcrumb]));
-    jest.spyOn(translocoService, 'translate').mockReturnValueOnce('Bid Breakdowns');
+    jest.spyOn(translocoService, 'selectTranslate').mockReturnValue(of('Bid Breakdowns'));
 
-    let expectedBreadcrumbs;
-    resolver.resolve({} as ActivatedRouteSnapshot).subscribe((breadcrumbsData) => {
-      expectedBreadcrumbs = breadcrumbsData;
+    const dummyRoute = {} as ActivatedRouteSnapshot;
+    const dummyState = {} as RouterStateSnapshot;
+
+    TestBed.runInInjectionContext(
+      () => bidBreakdownBreadcrumbResolver(dummyRoute, dummyState) as Observable<BreadcrumbData[]>
+    ).subscribe((breadcrumbsData) => {
+      expect(mainPageBreadcrumbResolver.resolve).toHaveBeenCalled();
+      expect(estimateNameBreadcrumbResolver.resolve).toHaveBeenCalled();
+      expect(translocoService.selectTranslate).toHaveBeenCalledTimes(1);
+      expect(translocoService.selectTranslate).toHaveBeenCalledWith(
+        'bidBreakdowns',
+        {},
+        expect.objectContaining({ scope: featureScopeName })
+      );
+      expect(breadcrumbsData).toEqual([
+        projectsBreadCrumb,
+        projectNameBreadCrumb,
+        estimateBreadcrumb,
+        expectedBidBreakdownsBreadcrumb,
+        expectedSelectedBreadcrumb,
+      ]);
       done();
     });
-
-    expect(mainPageBreadcrumbResolver.resolve).toHaveBeenCalled();
-    expect(estimateNameBreadcrumbResolver.resolve).toHaveBeenCalled();
-    expect(translocoService.translate).toHaveBeenCalledTimes(1);
-    expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.bidBreakdowns`);
-    expect(expectedBreadcrumbs).toEqual([
-      projectsBreadCrumb,
-      projectNameBreadCrumb,
-      estimateBreadcrumb,
-      expectedBidBreakdownsBreadcrumb,
-      expectedSelectedBreadcrumb,
-    ]);
   });
 });

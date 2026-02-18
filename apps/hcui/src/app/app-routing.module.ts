@@ -1,7 +1,12 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { BidBreakdownsComponent, featureScopeName as bidBreakdownScope, BidBreakdownViewComponent, BidBreakdownViewBreadcrumbResolver } from '@hcworkspace/hcui/bid-breakdowns/feature';
+import {
+  BidBreakdownsComponent,
+  featureScopeName as bidBreakdownScope,
+  BidBreakdownViewComponent,
+  bidBreakdownBreadcrumbResolver,
+} from '@hcworkspace/hcui/bid-breakdowns/feature';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesBreadcrumbResolver,
@@ -32,7 +37,10 @@ import {
   canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
 } from '@hcworkspace/shared/application/guard/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { MyDistributorsBreadcrumbResolver, distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
+import {
+  MyDistributorsBreadcrumbResolver,
+  distributorsFeatureRoutes,
+} from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
@@ -727,7 +735,12 @@ export const appRoutes: Routes = [
     component: AllEstimatesComponent,
     canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     canDeactivate: [canDeactivate],
-    resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService, breadcrumbData: AllEstimatesBreadcrumbResolver },
+    resolve: {
+      ProjectsResolverService,
+      AllEstimatesResolverService,
+      user: UserResolverService,
+      breadcrumbData: AllEstimatesBreadcrumbResolver,
+    },
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -787,8 +800,6 @@ export const appRoutes: Routes = [
           return activatedRouteSnapshot.data.breadcrumbData;
         },
       },
-      breadcrumbScopeName: bidBreakdownScope,
-      routeTranslationKey: 'bidBreakdowns',
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       menuType: menuType.estimates,
       menuItemIds: ['menuBidBreakdown', 'menuCloseout'],
@@ -799,10 +810,10 @@ export const appRoutes: Routes = [
       },
     },
     resolve: {
-      breadcrumbData: BreadcrumbRoutingResolver,
+      breadcrumbData: bidBreakdownBreadcrumbResolver,
     },
   },
-   {
+  {
     path: 'bid-breakdown-view',
     component: BidBreakdownViewComponent,
     canActivate: [
@@ -827,9 +838,9 @@ export const appRoutes: Routes = [
       },
     },
     resolve: {
-      breadcrumbData: BidBreakdownViewBreadcrumbResolver,
+      breadcrumbData: bidBreakdownBreadcrumbResolver,
     },
-  }
+  },
 ];
 
 @NgModule({
