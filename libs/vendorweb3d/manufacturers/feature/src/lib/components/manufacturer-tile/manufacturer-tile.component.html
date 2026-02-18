@@ -1,23 +1,23 @@
 <a routerLink="{{ redirectLink }}" [queryParams]="{ manufacturers: manufacturer.id }" class="manufacturer-link">
   <div class="manufacturer-tile">
     <div class="manufacturer-logo">
-      <ng-container *ngIf="manufacturer.image; else emptyImage">
-        <ng-container *ngIf="!isLogoLoaded">
+      @if (manufacturer.image) {
+        @if (!isLogoLoaded) {
           <mep-skeleton-image-loader width="80px" height="80px"></mep-skeleton-image-loader>
-        </ng-container>
+        }
 
         <ng-container>
-          <img [src]="manufacturer.image"
-               mepImageFallback="{{ DEFAULT_IMAGE }}"
-               alt="{{ manufacturer.name }}"
-               [ngClass]="{'hide-logo': !isLogoLoaded}"
-               (load)="isLogoLoaded = true" />
+          <img
+            [src]="manufacturer.image"
+            mepImageFallback="{{ DEFAULT_IMAGE }}"
+            alt="{{ manufacturer.name }}"
+            [ngClass]="{ 'hide-logo': !isLogoLoaded }"
+            (load)="isLogoLoaded = true"
+          />
         </ng-container>
-      </ng-container>
-
-      <ng-template #emptyImage>
+      } @else {
         <img [src]="DEFAULT_IMAGE" alt="{{ manufacturer.name }}" />
-      </ng-template>
+      }
     </div>
     <div class="manufacturer-name" title="{{ manufacturer.name }}">{{ manufacturer.name }}</div>
   </div>

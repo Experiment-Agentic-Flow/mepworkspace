@@ -1,10 +1,14 @@
 <div id="createSearchContainer" *transloco="let t; read: 'autoCount.search'">
   <div id="createSearchLeftSide">
     <h2>{{ t('autoCountLabel') }}</h2>
-    <h3 *ngIf="!isEditSearch" id="createSearchLabel">
-      {{ t(isSecondary() ? 'secondarySearchLabel' : 'primarySearchLabel') }}
-    </h3>
-    <h3 *ngIf="isEditSearch" id="editSearchLabel">{{ t('editPrimarySearchLabel') }}</h3>
+    @if (!isEditSearch) {
+      <h3 id="createSearchLabel">
+        {{ t(isSecondary() ? 'secondarySearchLabel' : 'primarySearchLabel') }}
+      </h3>
+    }
+    @if (isEditSearch) {
+      <h3 id="editSearchLabel">{{ t('editPrimarySearchLabel') }}</h3>
+    }
 
     <div class="form-group">
       <label for="createSearchNameInput" class="theme-input-label"> {{ t('nameLabel') }} </label>
@@ -20,28 +24,34 @@
       />
     </div>
 
-    <div class="form-group" *ngIf="showSearchInWorkspace">
-      <div class="theme-radio-input-large">
-        <input
-          id="searchInWorkspaceRadioButton"
-          type="radio"
-          name="searchPlaceItem"
-          [checked]="searchInWorkspace"
-          (change)="searchInWorkspace = true"
-        />
-        <label class="theme-radio-label" for="searchInWorkspaceRadioButton"> {{ t('searchInWorkspaceLabel') }} </label>
+    @if (showSearchInWorkspace) {
+      <div class="form-group">
+        <div class="theme-radio-input-large">
+          <input
+            id="searchInWorkspaceRadioButton"
+            type="radio"
+            name="searchPlaceItem"
+            [checked]="searchInWorkspace"
+            (change)="searchInWorkspace = true"
+          />
+          <label class="theme-radio-label" for="searchInWorkspaceRadioButton">
+            {{ t('searchInWorkspaceLabel') }}
+          </label>
+        </div>
+        <div class="theme-radio-input-large">
+          <input
+            id="searchOnDrawingRadioButton"
+            type="radio"
+            name="searchPlaceItem"
+            [checked]="!searchInWorkspace"
+            (change)="searchInWorkspace = false"
+          />
+          <label class="theme-radio-label" for="searchOnDrawingRadioButton">
+            {{ t('searchEntireDrawingLabel') }}
+          </label>
+        </div>
       </div>
-      <div class="theme-radio-input-large">
-        <input
-          id="searchOnDrawingRadioButton"
-          type="radio"
-          name="searchPlaceItem"
-          [checked]="!searchInWorkspace"
-          (change)="searchInWorkspace = false"
-        />
-        <label class="theme-radio-label" for="searchOnDrawingRadioButton"> {{ t('searchEntireDrawingLabel') }} </label>
-      </div>
-    </div>
+    }
 
     <div class="form-group">
       <label for="createSearchConfidence" class="theme-input-label">
@@ -68,72 +78,74 @@
       </ng-select>
     </div>
 
-    <div class="form-group" *ngIf="selectedRotation?.value == CUSTOM_ROTATION">
-      <label class="theme-input-label">
-        <strong> {{ t('customRotationLabel') }}:</strong>
-      </label>
-      <br />
-      <label id="customRotationResultsLabel" class="theme-input-label">
-        {{ t('customRotationResultsLabel') }}: <span>{{ customRotationResults }} </span></label
-      >
-      <div>
-        <label for="createSearchCustomRotationStart" class="theme-input-label">
-          {{ t('customRotationStartLabel') }}
+    @if (selectedRotation?.value == CUSTOM_ROTATION) {
+      <div class="form-group">
+        <label class="theme-input-label">
+          <strong> {{ t('customRotationLabel') }}:</strong>
         </label>
-        <div class="custom-rotatior-start-slider-container slider-container">
-          <input
-            id="createSearchCustomRotationStart"
-            type="range"
-            class="theme-input p-0"
-            [min]="0"
-            [max]="customRotationEnd"
-            [(ngModel)]="customRotationStart"
-            (change)="onChangedInterval()"
-          />
-          <div class="label-font">{{ customRotationStart }}°</div>
+        <br />
+        <label id="customRotationResultsLabel" class="theme-input-label">
+          {{ t('customRotationResultsLabel') }}: <span>{{ customRotationResults }} </span></label
+        >
+        <div>
+          <label for="createSearchCustomRotationStart" class="theme-input-label">
+            {{ t('customRotationStartLabel') }}
+          </label>
+          <div class="custom-rotatior-start-slider-container slider-container">
+            <input
+              id="createSearchCustomRotationStart"
+              type="range"
+              class="theme-input p-0"
+              [min]="0"
+              [max]="customRotationEnd"
+              [(ngModel)]="customRotationStart"
+              (change)="onChangedInterval()"
+            />
+            <div class="label-font">{{ customRotationStart }}°</div>
+          </div>
+        </div>
+
+        <div>
+          <label for="createSearchCustomRotationEnd" class="theme-input-label">
+            {{ t('customRotationEndLabel') }}
+          </label>
+          <div class="custom-rotatior-end-slider-container slider-container">
+            <input
+              id="createSearchCustomRotationEnd"
+              type="range"
+              class="theme-input p-0"
+              [min]="0"
+              [max]="360"
+              [(ngModel)]="customRotationEnd"
+              (change)="onChangedInterval()"
+            />
+            <div class="label-font">{{ customRotationEnd }}°</div>
+          </div>
+        </div>
+
+        <div>
+          <label for="createSearchCustomRotationInterval" class="theme-input-label">
+            {{ t('customRotationIntervalLabel') }}
+          </label>
+          <div class="custom-interval-slider-container slider-container">
+            <input
+              id="createSearchCustomRotationInterval"
+              type="range"
+              class="theme-input p-0"
+              [min]="1"
+              [max]="100"
+              [(ngModel)]="customRotationInterval"
+              (change)="onChangedInterval()"
+            />
+            <div class="label-font">{{ customRotationInterval }}°</div>
+          </div>
+        </div>
+
+        <div id="customRotationWarning" class="text-warning">
+          {{ t('customRotationWarning') }}
         </div>
       </div>
-
-      <div>
-        <label for="createSearchCustomRotationEnd" class="theme-input-label">
-          {{ t('customRotationEndLabel') }}
-        </label>
-        <div class="custom-rotatior-end-slider-container slider-container">
-          <input
-            id="createSearchCustomRotationEnd"
-            type="range"
-            class="theme-input p-0"
-            [min]="0"
-            [max]="360"
-            [(ngModel)]="customRotationEnd"
-            (change)="onChangedInterval()"
-          />
-          <div class="label-font">{{ customRotationEnd }}°</div>
-        </div>
-      </div>
-
-      <div>
-        <label for="createSearchCustomRotationInterval" class="theme-input-label">
-          {{ t('customRotationIntervalLabel') }}
-        </label>
-        <div class="custom-interval-slider-container slider-container">
-          <input
-            id="createSearchCustomRotationInterval"
-            type="range"
-            class="theme-input p-0"
-            [min]="1"
-            [max]="100"
-            [(ngModel)]="customRotationInterval"
-            (change)="onChangedInterval()"
-          />
-          <div class="label-font">{{ customRotationInterval }}°</div>
-        </div>
-      </div>
-
-      <div id="customRotationWarning" class="text-warning">
-        {{ t('customRotationWarning') }}
-      </div>
-    </div>
+    }
 
     <div class="dialog-buttons">
       <button id="createSearchCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">

@@ -51,6 +51,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   displayHeaderContent = true;
   isDropDownOpen = false;
   hasFailed = false;
+  windowRef = window;
 
   constructor(
     private requisitionsFacade: SxmobileRequisitionsFacade,
@@ -203,7 +204,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   }
   
   reloadPage(){
-    window.location.reload();
+    this.windowRef.location.reload();
   }
 
   ngOnDestroy() {

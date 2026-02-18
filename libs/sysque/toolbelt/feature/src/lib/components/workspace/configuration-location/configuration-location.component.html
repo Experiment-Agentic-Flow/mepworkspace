@@ -2,12 +2,7 @@
   <div class="content-container">
     <div class="folder-label">
       <label class="path-label">{{ data.pathLabel }}</label>
-      <input
-        #input
-        type="text"
-        [(ngModel)]="folderName"
-        class="path-file"
-      />
+      <input #input type="text" [(ngModel)]="folderName" class="path-file" />
       <button class="icon-button" (click)="onFileSelected()">
         <img class="icon" src="assets/img/Save Search.png" alt="Save Search" />
       </button>
@@ -25,7 +20,9 @@
       </div>
     </div>
     <div style="margin-top: 10px; width: 100%">
-      <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+      @if (isAlertVisible) {
+        <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+      }
     </div>
   </div>
 

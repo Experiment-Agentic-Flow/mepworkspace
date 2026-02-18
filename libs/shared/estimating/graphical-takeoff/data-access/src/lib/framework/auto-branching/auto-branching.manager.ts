@@ -3,7 +3,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroupType,
   AnnotationType,
-  AvoidanceAreaAnnotation,
+  AvoidanceAreaAnnotationGroup,
   PathwayAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Point } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -21,7 +21,7 @@ export type AutoBranchingRoutesInfo = {
   }[][];
   endpointCoords: Point;
   pointer: Point;
-  defaultRouteType: { pathwayId: string } | 'orthogonal' | 'mix';
+  defaultRouteType: { pathwayId: string } | 'orthogonal' | 'direct' | 'mix';
 };
 
 @Injectable({
@@ -52,10 +52,7 @@ export class AutoBranchingManager {
       avoidanceAreas
     );
 
-    this.lengthTakeoffProcessor.createGroup(
-      smallestDistanceRoutes.map((x) => x.points),
-      'pending'
-    );
+    this.lengthTakeoffProcessor.createGroup(smallestDistanceRoutes.map((x) => x.points));
 
     if (pointer) {
       this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({
@@ -123,7 +120,7 @@ export class AutoBranchingManager {
         }
 
         case AnnotationGroupType.avoidanceArea: {
-          group.annotations.forEach((annotation: AvoidanceAreaAnnotation) => {
+          (group as AvoidanceAreaAnnotationGroup).annotations.forEach((annotation) => {
             avoidanceAreas.push(annotation.points);
           });
           break;

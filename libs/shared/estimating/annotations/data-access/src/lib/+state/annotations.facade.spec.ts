@@ -8,8 +8,10 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
+  AnnotationGroupWith,
   CrudOperation,
   DescriptionByTakeoffIds,
+  TakeoffAnnotationGroup,
   TakeOffIdsByDrawingId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -17,6 +19,7 @@ import {
   AnnotationQuantityProcessor,
   AnnotationUpdateHelper,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
@@ -369,7 +372,7 @@ describe('AnnotationsFacade', () => {
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const emits = [];
+      const emits: boolean[] = [];
       subject.isAnnotationScaleUpdated$.subscribe((result) => emits.push(result));
       expect(emits[0]).toBeTruthy();
     });
@@ -381,7 +384,7 @@ describe('AnnotationsFacade', () => {
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const emits = [];
+      const emits: (TransformMatrix | {})[] = [];
       subject.drawingCompareMatrix$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual({ a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 });
     });
@@ -393,7 +396,7 @@ describe('AnnotationsFacade', () => {
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const emits = [];
+      const emits: number[] = [];
       subject.currentAdderOrElevationValue$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(789.12);
     });
@@ -488,8 +491,11 @@ describe('AnnotationsFacade', () => {
         const savedGroup0 = {
           id: 'testGroupId0',
           estimateLineItemId: 'testTakeoffId0',
-        } as AnnotationGroup;
-        const replacedGroup0 = { ...savedGroup0, estimateLineItemId: null };
+        } as AnnotationGroupWith<'estimateLineItemId'>;
+        const replacedGroup0 = {
+          ...savedGroup0,
+          estimateLineItemId: null,
+        } as AnnotationGroupWith<'estimateLineItemId'>;
         fakeSelectors([
           [
             annotationsSelectors.getAnnotationsSaved,
@@ -824,7 +830,7 @@ describe('AnnotationsFacade', () => {
       // @0
       // update 1 (expect commit @1000)
       // => nothing committed yet
-      facade.scheduleAnnotationGroupUpdate('test-group-id1', (group) => {
+      facade.scheduleAnnotationGroupUpdate('test-group-id1', (group: AnnotationGroupWith<'description'>) => {
         group.description = 'update1for1';
       });
       expect(group1).toEqual({ id: 'test-group-id1' }); // it should not update reference to state
@@ -841,7 +847,7 @@ describe('AnnotationsFacade', () => {
       // @500
       // update 2 (expect commit @1500)
       // => nothing committed yet
-      facade.scheduleAnnotationGroupUpdate('test-group-id2', (group) => {
+      facade.scheduleAnnotationGroupUpdate('test-group-id2', (group: AnnotationGroupWith<'description'>) => {
         group.description = 'update1for2';
       });
       expect(facade.setPendingAnnotationGroup).toHaveBeenCalledWith({
@@ -856,7 +862,7 @@ describe('AnnotationsFacade', () => {
       // @750
       // update 1 again (delay commit by another 1000, expected @1750)
       // => nothing committed yet
-      facade.scheduleAnnotationGroupUpdate('test-group-id1', (group) => {
+      facade.scheduleAnnotationGroupUpdate('test-group-id1', (group: AnnotationGroupWith<'description'>) => {
         group.description = 'update2for1';
       });
       expect(facade.setPendingAnnotationGroup).toHaveBeenCalledWith({
@@ -890,13 +896,15 @@ describe('AnnotationsFacade', () => {
       jest.spyOn(facade, 'setPendingAnnotationGroup');
       jest.spyOn(facade, 'commitPendingAnnotationGroupById');
 
-      jest.spyOn(annotationUpdateHelper, 'afterUpdateGroup_updateMultiDrawingLink').mockImplementation((group) => {
-        expect(group.id).toBe('test-group-id1');
-        expect(group.description).toBe('updated'); // it's important that multi drawing link update runs after
-        group.customDescription = 'multi drawing link updated';
-      });
+      jest
+        .spyOn(annotationUpdateHelper, 'afterUpdateGroup_updateMultiDrawingLink')
+        .mockImplementation((group: AnnotationGroupWith<'description'>) => {
+          expect(group.id).toBe('test-group-id1');
+          expect(group.description).toBe('updated'); // it's important that multi drawing link update runs after
+          group.customDescription = 'multi drawing link updated';
+        });
 
-      facade.scheduleAnnotationGroupUpdate('test-group-id1', (group) => {
+      facade.scheduleAnnotationGroupUpdate('test-group-id1', (group: AnnotationGroupWith<'description'>) => {
         group.description = 'updated';
       });
 
@@ -920,8 +928,8 @@ describe('AnnotationsFacade', () => {
       jest.spyOn(facade, 'setPendingAnnotationGroup');
       jest.spyOn(facade, 'commitPendingAnnotationGroupById');
 
-      facade.scheduleAnnotationGroupUpdate('test-group-id3', (group) => {
-        group.description = 'update';
+      facade.scheduleAnnotationGroupUpdate('test-group-id3', () => {
+        throw new Error('Should not be called');
       });
 
       expect(TestBed.inject(Logger).error).toHaveBeenCalled();
@@ -949,7 +957,7 @@ describe('AnnotationsFacade', () => {
     fakeSelector(annotationsSelectors.getSelectedAnnotationLayerId, of(expectedLayerId));
 
     const subject = TestBed.inject(AnnotationsFacade);
-    const emits = [];
+    const emits: string[] = [];
     subject.selectedAnnotationLayerId$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expectedLayerId);
   });
@@ -1153,10 +1161,10 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
-      subject.unlinkTakeoffs([{ takeoffId: 'takeoffId', groupId: 'groupId' }]);
+      subject.unlinkTakeoffs([{ takeoffId: 'takeoffId', measurementId: 'groupId' }]);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        annotationsActions.unlinkTakeoffs({ unlinkTakeoffIds: [{ takeoffId: 'takeoffId', groupId: 'groupId' }] })
+        annotationsActions.unlinkTakeoffs({ unlinkTakeoffIds: [{ takeoffId: 'takeoffId', measurementId: 'groupId' }] })
       );
     });
   });
@@ -1285,14 +1293,13 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       const groupId = 'groupId';
-      const group: AnnotationGroup = {
+      const group = {
         id: 'groupId',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
-        estimateLineItemId: null,
-        annotations: [{ id: 'test' } as Annotation],
+        annotations: [{ id: 'test' }],
         order: 1,
-      };
+      } as AnnotationGroup;
       subject.annotationGroups = signal([group]);
 
       subject.handleGroupDeletion(groupId);
@@ -1306,20 +1313,20 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       const groupId = 'groupId';
-      const linkedView: AnnotationGroup = {
+      const linkedGroup = {
         id: 'groupId',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
-        estimateLineItemId: null,
-        annotations: [{ id: 'test', takeoffId: 'takeoffId' } as Annotation],
+        estimateLineItemId: 'takeoffId',
+        annotations: [{ id: 'test', takeoffId: 'takeoffId' }],
         order: 1,
-      };
-      subject.annotationGroups = signal([linkedView]);
+      } as TakeoffAnnotationGroup;
+      subject.annotationGroups = signal([linkedGroup]);
 
       subject.handleGroupDeletion(groupId);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        annotationsActions.linkedAnnotationGroupsDeletionRequiresHandling(linkedView)
+        annotationsActions.linkedAnnotationGroupsDeletionRequiresHandling(linkedGroup)
       );
     });
   });
@@ -1342,7 +1349,7 @@ describe('AnnotationsFacade', () => {
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const emits = [];
+      const emits: boolean[] = [];
       subject.selectionFromExternal$.subscribe((result) => emits.push(result));
       expect(emits[0]).toBeTruthy();
     });

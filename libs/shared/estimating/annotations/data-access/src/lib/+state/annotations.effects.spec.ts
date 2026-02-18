@@ -8,9 +8,11 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationGroupWith,
   AnnotationType,
   CrudOperation,
   DescriptionByTakeoffIds,
+  TakeoffAnnotationGroup,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -201,8 +203,7 @@ describe('AnnotationsEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
-            annotations: [<any>{ id: 'test' }],
+            annotations: [{ id: 'test' }],
           },
           crudOperation: CrudOperation.delete,
         },
@@ -212,13 +213,12 @@ describe('AnnotationsEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
-            annotations: [<any>{ id: 'test' }],
+            annotations: [{ id: 'test' }],
           },
           crudOperation: CrudOperation.delete,
         },
-      ];
-      actions$ = of(AnnotationsActions.deleteLinkedViewAnnotations(<any>annotationGroupSaveObjects));
+      ] as AnnotationGroupSaveObject[];
+      actions$ = of(AnnotationsActions.deleteLinkedViewAnnotations(annotationGroupSaveObjects));
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(true));
 
@@ -238,8 +238,7 @@ describe('AnnotationsEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
-            annotations: [<any>{ id: 'test' }],
+            annotations: [{ id: 'test' }],
           },
           crudOperation: CrudOperation.delete,
         },
@@ -249,13 +248,12 @@ describe('AnnotationsEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
-            annotations: [<any>{ id: 'test' }],
+            annotations: [{ id: 'test' }],
           },
           crudOperation: CrudOperation.delete,
         },
-      ];
-      actions$ = of(AnnotationsActions.deleteLinkedViewAnnotations(<any>annotationGroupSaveObjects));
+      ] as AnnotationGroupSaveObject[];
+      actions$ = of(AnnotationsActions.deleteLinkedViewAnnotations(annotationGroupSaveObjects));
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest
         .spyOn(annotationsService, 'saveAnnotationGroups')
@@ -278,8 +276,7 @@ describe('AnnotationsEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
-            annotations: [<any>{ id: 'test' }],
+            annotations: [{ id: 'test' }],
             order: 1,
           },
           crudOperation: CrudOperation.save,
@@ -290,13 +287,12 @@ describe('AnnotationsEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
-            annotations: [<any>{ id: 'test' }],
+            annotations: [{ id: 'test' }],
             order: 2,
           },
           crudOperation: CrudOperation.save,
         },
-      ];
+      ] as AnnotationGroupSaveObject[];
 
       const expected = [
         {
@@ -335,8 +331,7 @@ describe('AnnotationsEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
-            annotations: [<any>{ id: 'test' }],
+            annotations: [{ id: 'test' }],
             order: 1,
           },
           crudOperation: CrudOperation.save,
@@ -347,13 +342,12 @@ describe('AnnotationsEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
-            annotations: [<any>{ id: 'test' }],
+            annotations: [{ id: 'test' }],
             order: 2,
           },
           crudOperation: CrudOperation.save,
         },
-      ];
+      ] as AnnotationGroupSaveObject[];
 
       const expected = [
         {
@@ -1004,11 +998,7 @@ describe('AnnotationsEffects', () => {
     });
 
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action but not success toast when service result is valid and payload is empty', async () => {
-      const annotationGroupSaveObjects = [];
-
-      const expected = [];
-
-      actions$ = of(AnnotationsActions.splitSaveAnnotationGroups(annotationGroupSaveObjects));
+      actions$ = of(AnnotationsActions.splitSaveAnnotationGroups([]));
       annotationsService = TestBed.inject(AnnotationsService);
       jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
 
@@ -1016,8 +1006,8 @@ describe('AnnotationsEffects', () => {
 
       const result = await firstValueFrom(annotationsEffects.splitSaveAnnotationGroups$);
       expect(result.type).toEqual(AnnotationsActions.splitSaveAnnotationGroupsSuccess.type);
-      expect((result as any).payload).toEqual(expected);
-      expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith(expected);
+      expect((result as any).payload).toEqual([]);
+      expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith([]);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
       expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.success');
     });
@@ -1220,11 +1210,7 @@ describe('AnnotationsEffects', () => {
     });
 
     it('should call saveAnnotationGroups() and dispatch mergeSaveAnnotationGroupsSuccess action but not success toast when service result is valid and payload is empty', async () => {
-      const annotationGroupSaveObjects = [];
-
-      const expected = [];
-
-      actions$ = of(AnnotationsActions.mergeSaveAnnotationGroups(annotationGroupSaveObjects));
+      actions$ = of(AnnotationsActions.mergeSaveAnnotationGroups([]));
       annotationsService = TestBed.inject(AnnotationsService);
       jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
 
@@ -1232,8 +1218,8 @@ describe('AnnotationsEffects', () => {
 
       const result = await firstValueFrom(annotationsEffects.mergeSaveAnnotationGroups$);
       expect(result.type).toEqual(AnnotationsActions.mergeSaveAnnotationGroupsSuccess.type);
-      expect((result as any).payload).toEqual(expected);
-      expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith(expected);
+      expect((result as any).payload).toEqual([]);
+      expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith([]);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
       expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.success');
       expect(toastService.success).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.success');
@@ -2027,7 +2013,7 @@ describe('AnnotationsEffects', () => {
             takeoffId: null,
           },
         ],
-      } as AnnotationGroup;
+      } as TakeoffAnnotationGroup;
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       annotationFacade.annotationGroups$ = of([existingGroup]);
 
@@ -2062,8 +2048,8 @@ describe('AnnotationsEffects', () => {
   describe('unlinkTakeoff$', () => {
     it('should dispatch unlinkTakeoffsSuccess action on success', async () => {
       const unlinkTakeoffIds: UnlinkTakeoffId[] = [
-        { takeoffId: 'takeoff_Id1', groupId: 'group_Id1' },
-        { takeoffId: 'takeoff_Id2', groupId: 'group_Id2' },
+        { takeoffId: 'takeoff_Id1', measurementId: 'group_Id1' },
+        { takeoffId: 'takeoff_Id2', measurementId: 'group_Id2' },
       ];
 
       const payload = {
@@ -2091,8 +2077,8 @@ describe('AnnotationsEffects', () => {
 
       const serviceSpy = jest.spyOn(annotationsService, 'unlinkTakeoffs').mockReturnValue(throwError(() => 'error'));
       const unlinkTakeoffIds: UnlinkTakeoffId[] = [
-        { takeoffId: 'takeoff_Id1', groupId: 'group_Id1' },
-        { takeoffId: 'takeoff_Id2', groupId: 'group_Id2' },
+        { takeoffId: 'takeoff_Id1', measurementId: 'group_Id1' },
+        { takeoffId: 'takeoff_Id2', measurementId: 'group_Id2' },
       ];
 
       const payload = {
@@ -2488,16 +2474,16 @@ describe('AnnotationsEffects', () => {
   describe('commitPendingAnnotationGroupById$', () => {
     it('should call patch function and dispatch commitPendingAnnotationGroups when pending group exists', async () => {
       const groupId = 'test-group-id';
-      const pendingGroup: AnnotationGroup = {
+      const pendingGroup = {
         id: groupId,
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: null,
-        annotations: [<any>{ id: 'test-annotation' }],
+        annotations: [{ id: 'test-annotation' }],
         order: 1,
-      };
+      } as TakeoffAnnotationGroup;
 
-      const patchFn = jest.fn((group: AnnotationGroup) => {
+      const patchFn = jest.fn((group: TakeoffAnnotationGroup) => {
         group.estimateLineItemId = 'new-line-item';
       });
 
@@ -2576,10 +2562,12 @@ describe('AnnotationsEffects', () => {
       const result = await firstValueFrom(annotationsEffects.commitPendingAnnotationGroupsByMultiPageId$);
 
       expect(result.type).toEqual(AnnotationsActions.commitPendingAnnotationGroups.type);
-      expect(result.groups).toEqual(expectedGroups);
-      expect(result.groups.length).toEqual(2);
-      expect(result.groups.every((group) => group.multiPageId === multiPageId)).toBe(true);
+      const groups = result.groups as AnnotationGroupWith<'multiPageId'>[];
+      expect(groups).toEqual(expectedGroups);
+      expect(groups.length).toEqual(2);
+      expect(groups.every((group) => group.multiPageId === multiPageId)).toBe(true);
     });
+
     it('should return EMPTY when no groups with matching multiPageId exist', () => {
       const multiPageId = 'non-existent-multipage-id';
       const pendingGroups: { [id: string]: AnnotationGroup } = {

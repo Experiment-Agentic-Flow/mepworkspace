@@ -48,7 +48,9 @@
       </div>
       <div class="alert-c">
         <div class="sysque-alert">
-          <alert *ngIf="warningMessage" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+          @if (warningMessage) {
+            <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+          }
         </div>
       </div>
       <div class="h-line"></div>

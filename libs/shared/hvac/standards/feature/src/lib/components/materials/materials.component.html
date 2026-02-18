@@ -1,7 +1,9 @@
-<div class="materials" *transloco="let t; read: 'hvacStandards.materials'"
+<div
+  class="materials"
+  *transloco="let t; read: 'hvacStandards.materials'"
   [mepSpinner]="hvacStandardsFacade.isSpinnerVisible$ | async"
-  mepSpinnerSize="medium">
-
+  mepSpinnerSize="medium"
+>
   <div class="breadcrumb-container">
     <mep-breadcrumb [breadcrumbList]="breadcrumbs"></mep-breadcrumb>
   </div>
@@ -17,14 +19,14 @@
         [keyExpr]="'materialId'"
         [width]="284"
         (itemClickEvent)="onItemClick($event)"
-        >
+      >
       </mep-tree>
     </as-split-area>
 
     <as-split-area size="*">
-      <hvac-standards-material-details #materialDetails id="materialDetails" *ngIf="selectedMaterialItem; else noSelectedMaterial"></hvac-standards-material-details>
-
-      <ng-template #noSelectedMaterial>
+      @if (selectedMaterialItem) {
+        <hvac-standards-material-details #materialDetails id="materialDetails"></hvac-standards-material-details>
+      } @else {
         <div id="noItemsCardContainer">
           <div id="noItemsCard">
             <div id="noItemsMessage">
@@ -33,7 +35,7 @@
             </div>
           </div>
         </div>
-      </ng-template>
+      }
     </as-split-area>
   </as-split>
 

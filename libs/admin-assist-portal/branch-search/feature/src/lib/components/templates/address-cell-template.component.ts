@@ -12,11 +12,7 @@ import { Component } from "@angular/core";
       <span [ngClass]="{ 'grey-text': !cell.data.billingAddress && !cell.data.shippingAddress }" id="address">{{ (cell.data.billingAddress ?? cell.data.shippingAddress) | addressFormat }}</span>
     </div>
   `,
-  styles: [`
-    #address {
-      font-size: 16px;
-    }
-      
+  styles: [`      
     .address-container {
       display: flex;
       align-items: center;
