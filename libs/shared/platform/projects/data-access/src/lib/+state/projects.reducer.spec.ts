@@ -477,7 +477,7 @@ describe('Projects Reducer', () => {
     it('should do nothing if the files and folders are for a different project than the selected one', () => {
       // Act
       const action = ProjectsActions.getFilesAndFoldersSuccess({
-        selectedProjectId: 'different-project-id',
+        projectId: 'different-project-id',
         filesAndFolders: [
           { id: 'different-folder-id', nm: 'different-folder', tp: 'FOLDER' },
           { id: 'different-file-id', nm: 'different-file', tp: 'FILE' },
@@ -506,7 +506,7 @@ describe('Projects Reducer', () => {
     it('should set the files and folders', () => {
       // Act
       const action = ProjectsActions.getFilesAndFoldersSuccess({
-        selectedProjectId: 'selected-project-id',
+        projectId: 'selected-project-id',
         filesAndFolders: [
           { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
           { id: 'file1-id', nm: 'file1', tp: 'FILE' },
@@ -535,7 +535,7 @@ describe('Projects Reducer', () => {
     it('should reset permission denied for selected project', () => {
       // Act
       const action = ProjectsActions.getFilesAndFoldersSuccess({
-        selectedProjectId: 'selected-project-id',
+        projectId: 'selected-project-id',
         filesAndFolders: [
           { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
           { id: 'file1-id', nm: 'file1', tp: 'FILE' },

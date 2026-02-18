@@ -819,7 +819,7 @@ describe('ProjectsEffects', () => {
         expect(projectsService.getFilesAndFolders).toHaveBeenCalledTimes(1);
         expect(result).toEqual(
           ProjectsActions.getFilesAndFoldersSuccess({
-            selectedProjectId: 'selected-project-id',
+            projectId: 'selected-project-id',
             filesAndFolders: [
               { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
               { id: 'file1-id', nm: 'file1', tp: 'FILE' },
