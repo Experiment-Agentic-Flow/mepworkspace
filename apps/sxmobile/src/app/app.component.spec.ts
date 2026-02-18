@@ -109,13 +109,6 @@ describe('AppComponent', () => {
       },
     };
 
-    Object.defineProperty(window, 'location', {
-      writable: true,
-      value: {
-        reload: jest.fn(),
-      },
-    });
-
     mockMepAuthenticateFacade = {
       sessionToken$: new Subject<SessionToken>(),
       authenticatedLogin: jest.fn(),
@@ -282,14 +275,17 @@ describe('AppComponent', () => {
   describe('handleVersionUpdates', () => {
     it('should show an alert and reload the page when a new version is ready', async () => {
       jest.spyOn(window, 'alert').mockImplementation(() => {});
-      Object.defineProperty(window, 'location', {
-        value: { reload: jest.fn() },
-        writable: true,
-      });
+      const reloadMock = jest.fn();
+      component.windowRef = {
+        location: {
+          reload: reloadMock,
+        },
+        alert: jest.fn(),
+      } as any;
 
       await fixture.componentInstance.handleVersionUpdates();
       expect(window.alert).toHaveBeenCalledWith('A new version is available. The page will now reload.');
-      expect(window.location.reload).toHaveBeenCalled();
+      expect(reloadMock).toHaveBeenCalled();
     });
   });
 
