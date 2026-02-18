@@ -69,8 +69,6 @@ declare global {
     }
 
     interface Rect {
-      detailScaleMultiplier?: number;
-      workspaceId?: string;
       isValidSize(): boolean;
     }
 

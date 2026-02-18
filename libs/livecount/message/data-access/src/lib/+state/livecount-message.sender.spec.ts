@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -200,6 +200,62 @@ describe('LiveCountMessageSender', () => {
         });
       });
 
+      it('should be sent when a linked multi-page measurement is saved', () => {
+        const takeoffQtyOrLinkChangedSubject = new Subject<{
+          takeoffIds: string[];
+        }>();
+
+        jest
+          .spyOn(graphicalTakeoffApi, 'takeoffQtyOrLinkChanged$', 'get')
+          .mockReturnValue(takeoffQtyOrLinkChangedSubject);
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        (annotationQuantityProcessor.getMeasurementQuantities as jest.Mock).mockReturnValue({
+          countedSegments: 1,
+          countedCount: 2,
+          countedLength: 12.34,
+          totalArea: 32.45,
+        });
+        annotationsFacade.annotationGroups$ = of([
+          {
+            id: 'test-group-id',
+            multiPageId: 'test-multi-page-id',
+            estimateLineItemId: 'test-takeoff-id',
+            annotations: [],
+          } as AnnotationGroup,
+        ]);
+        drawingsFacade.activeDrawingScale$ = of({
+          drawingUoM: {
+            abbreviation: 'ft',
+          },
+        } as Scale);
+
+        takeoffQtyOrLinkChangedSubject.next({
+          takeoffIds: ['test-takeoff-id'],
+        });
+
+        expect(sendMessage).toHaveBeenCalledWith({
+          action: LiveCountMessageName.updateTakeoffData,
+          actionParams: [
+            {
+              takeoffId: 'test-takeoff-id',
+              measurements: [
+                {
+                  measurementId: 'test-multi-page-id',
+                  pointCount: 2,
+                  segmentCount: 1,
+                  length: 12.34,
+                  uom: 'ft',
+                  area: 32.45,
+                },
+              ],
+            },
+          ],
+        });
+      });
+
       it('should not be sent when an unlinked group is saved', () => {
         const takeoffQtyOrLinkChangedSubject = new Subject<{
           takeoffIds: string[];
@@ -240,7 +296,7 @@ describe('LiveCountMessageSender', () => {
     describe('selectTakeoff', () => {
       it('should be sent when a linked annotation is selected and selection is not from external', () => {
         const takeoffId = 'takeoffId';
-        const annotationGroup: AnnotationGroup = { estimateLineItemId: takeoffId } as AnnotationGroup;
+        const annotationGroup = { estimateLineItemId: takeoffId } as TakeoffAnnotationGroup;
         const selectedAnnotationGroupSubject = new Subject<AnnotationGroup>();
         annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroupSubject;
         annotationsFacade.selectionFromExternal$ = of(false);
@@ -257,7 +313,7 @@ describe('LiveCountMessageSender', () => {
 
       it('should not be sent when a linked annotation is selected and selection is from external', () => {
         const takeoffId = 'takeoffId';
-        const annotationGroup: AnnotationGroup = { estimateLineItemId: takeoffId } as AnnotationGroup;
+        const annotationGroup = { estimateLineItemId: takeoffId } as TakeoffAnnotationGroup;
         const selectedAnnotationGroupSubject = new Subject<AnnotationGroup>();
         annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroupSubject;
         annotationsFacade.selectionFromExternal$ = of(true);

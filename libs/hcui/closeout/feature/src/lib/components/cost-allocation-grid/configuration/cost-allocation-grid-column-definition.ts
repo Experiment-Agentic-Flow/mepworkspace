@@ -137,11 +137,11 @@ export class CostAllocationGridColumnDefinition {
           allowSorting: true,
           allowFiltering: true,
           width: 140,
-          filterValues: [
-            AllocationStatus.Allocated,
-            AllocationStatus.PartlyAllocated,
-            AllocationStatus.NotAllocated
-          ]
+          lookup: {
+            dataSource: this.allocationStatusFilterOptions,
+            valueExpr: 'value',
+            displayExpr: 'text'
+          }
         });
         return { ...columnOptions, cellTemplate: 'allocationStatusChipTemplate' };
       });

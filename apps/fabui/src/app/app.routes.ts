@@ -6,6 +6,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { menuType } from './menu/menu-type';
+import { canCaptureReturnUrl } from './guards/return-url.guard';
 
 export const appRoutes: Route[] = [
   {
@@ -86,7 +87,7 @@ export const appRoutes: Route[] = [
   {
     path: 'home',
     loadComponent: () => import('./home-page.component').then((m) => m.HomePageComponent),
-    canActivate: [canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -104,7 +105,7 @@ export const appRoutes: Route[] = [
       import('libs/fabui/projects/feature/src/lib/components/projects/projects-page.component').then(
         (m) => m.ProjectsPageComponent
       ),
-    canActivate: [canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -122,7 +123,7 @@ export const appRoutes: Route[] = [
       import('libs/fabui/projects/feature/src/lib/components/project-details/project-details.component').then(
         (m) => m.ProjectDetailsComponent
       ),
-    canActivate: [canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -140,7 +141,7 @@ export const appRoutes: Route[] = [
       import('libs/fabui/projects/feature/src/lib/components/project-wizard/project-wizard-page.component').then(
         (m) => m.ProjectWizardPageComponent
       ),
-    canActivate: [canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -159,7 +160,7 @@ export const appRoutes: Route[] = [
       import('libs/fabui/viewer-3d/feature/src/lib/components/viewer-3d/viewer-3d.component').then(
         (m) => m.Viewer3DComponent
       ),
-    canActivate: [canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -177,7 +178,7 @@ export const appRoutes: Route[] = [
       import('libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d-page.component').then(
         (m) => m.Viewer3dPageComponent
       ),
-    canActivate: [canActivateWithValidAuthentication],
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,

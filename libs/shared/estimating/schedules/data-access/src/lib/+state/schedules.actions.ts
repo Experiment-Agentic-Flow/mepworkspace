@@ -34,6 +34,11 @@ export const getAiDesignationsFailed = createAction(
   props<{ aiSchedule: AISchedule }>()
 );
 
+export const aiDesignationKeyChanged = createAction(
+  '[AI Designations] Key Changed',
+  props<{ scheduleId: string; designationId: string; newKey: string }>()
+);
+
 export const aiDesignationDescriptionChanged = createAction(
   '[AI Designations] Description Changed',
   props<{ scheduleId: string; designationId: string; newDescription: string }>()

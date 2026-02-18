@@ -1,16 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, throwError } from 'rxjs';
-import { BidBreakdownEffects } from './bid-breakdown.effects';
-import * as BidBreakdownActions from './bid-breakdown.actions';
-import { BidBreakdownService } from '../services/bid-breakdown.service';
 import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
+import { MockService } from 'ng-mocks';
+import { Observable, of, throwError } from 'rxjs';
+import { BidBreakdownService } from '../services/bid-breakdown.service';
+import * as BidBreakdownActions from './bid-breakdown.actions';
+import { BidBreakdownEffects } from './bid-breakdown.effects';
 
 describe('BidBreakdownEffects', () => {
   let actions$: Observable<Action>;
   let effects: BidBreakdownEffects;
-  let bidBreakdownService: jest.Mocked<BidBreakdownService>;
+  let bidBreakdownService: BidBreakdownService;
 
   const mockBidBreakdowns: BidBreakdownItem[] = [
     {
@@ -23,31 +24,25 @@ describe('BidBreakdownEffects', () => {
   ];
 
   beforeEach(() => {
-    const bidBreakdownServiceMock = {
-      getBidBreakdowns: jest.fn(),
-    };
+    bidBreakdownService = MockService(BidBreakdownService);
 
     TestBed.configureTestingModule({
       providers: [
         BidBreakdownEffects,
         provideMockActions(() => actions$),
-        { provide: BidBreakdownService, useValue: bidBreakdownServiceMock },
+        { provide: BidBreakdownService, useValue: bidBreakdownService },
       ],
     });
 
     effects = TestBed.inject(BidBreakdownEffects);
-    bidBreakdownService = TestBed.inject(BidBreakdownService) as jest.Mocked<BidBreakdownService>;
   });
 
   describe('loadBidBreakdowns$', () => {
     it('should dispatch bidBreakdownsLoaded on success', (done) => {
-      bidBreakdownService.getBidBreakdowns.mockReturnValue(of(mockBidBreakdowns));
       actions$ = of(BidBreakdownActions.loadBidBreakdowns());
-
+      jest.spyOn(bidBreakdownService, 'getBidBreakdowns').mockReturnValue(of(mockBidBreakdowns));
       effects.loadBidBreakdowns$.subscribe((action) => {
-        expect(action).toEqual(
-          BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdowns })
-        );
+        expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdowns }));
         expect(bidBreakdownService.getBidBreakdowns).toHaveBeenCalled();
         done();
       });
@@ -55,7 +50,7 @@ describe('BidBreakdownEffects', () => {
 
     it('should dispatch bidBreakdownsLoadError on failure', (done) => {
       const error = { message: 'Network error' };
-      bidBreakdownService.getBidBreakdowns.mockReturnValue(throwError(() => error));
+      jest.spyOn(bidBreakdownService, 'getBidBreakdowns').mockReturnValue(throwError(() => error));
       actions$ = of(BidBreakdownActions.loadBidBreakdowns());
 
       effects.loadBidBreakdowns$.subscribe((action) => {

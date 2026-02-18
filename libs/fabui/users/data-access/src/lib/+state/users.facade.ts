@@ -1,5 +1,4 @@
-import { Injectable, signal } from '@angular/core';
-import { Actions, ofType } from '@ngrx/effects';
+import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { User } from './users.models';
@@ -11,11 +10,9 @@ export class UsersFacade {
   public readonly users$: Observable<User[]>;
   public readonly loading$: Observable<boolean>;
   public readonly error$: Observable<any>;
+  private readonly store = inject(Store);
 
-  constructor(
-    private store: Store,
-    private actions$: Actions
-  ) {
+  constructor() {
     this.users$ = this.store.pipe(select(usersQuery.getUsers));
     this.loading$ = this.store.pipe(select(usersQuery.getLoading));
     this.error$ = this.store.pipe(select(usersQuery.getError));

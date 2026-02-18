@@ -1,3 +1,4 @@
+import { CommonAnnotationGroupProps, CommonMaybeInWorkspaceGroupProps } from '../annotation-group';
 import { AnnotationGroupType } from '../enums/annotation-group-type';
 import { AnnotationType } from '../enums/annotation-type';
 import { CommonAnnotationProps } from './common-annotation-props';
@@ -36,3 +37,6 @@ export interface LinkedViewTransformMatrix {
   /** (dy) (f) Vertical translation (moving). */
   ty: number;
 }
+
+export type LinkedViewAnnotationGroup = CommonAnnotationGroupProps<LinkedViewAnnotation> &
+  CommonMaybeInWorkspaceGroupProps;

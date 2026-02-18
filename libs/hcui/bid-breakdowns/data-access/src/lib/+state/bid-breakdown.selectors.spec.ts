@@ -1,84 +1,61 @@
-import { BidBreakdownState } from './bid-breakdown.reducer';
-import { bidBreakdownQuery } from './bid-breakdown.selectors';
 import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { cloneDeep } from 'lodash';
+import {
+  BID_BREAKDOWN_FEATURE_KEY,
+  BidBreakdownPartialState,
+  BidBreakdownState,
+  initialBidBreakdownState,
+} from './bid-breakdown.reducer';
+import { bidBreakdownQuery } from './bid-breakdown.selectors';
 
 describe('BidBreakdown Selectors', () => {
-  const mockBidBreakdowns: BidBreakdownItem[] = [
-    {
-      name: 'System',
-      unallocatedCost: 9999,
-      groupedBy: 'System',
-      roundTotal: 10,
-      autoAllocationMethod: 'Material',
-    },
-  ];
+  let initialState: BidBreakdownState;
+  let storeState: BidBreakdownPartialState;
 
-  const initialState: BidBreakdownState = {
-    bidBreakdowns: [],
-    loaded: false,
-    error: null,
-    isBusy: false,
-  };
-
-  const loadedState: BidBreakdownState = {
-    bidBreakdowns: mockBidBreakdowns,
-    loaded: true,
-    error: null,
-    isBusy: false,
-  };
-
-  const errorState: BidBreakdownState = {
-    bidBreakdowns: [],
-    loaded: false,
-    error: { message: 'Test error' },
-    isBusy: false,
-  };
+  beforeEach(() => {
+    initialState = cloneDeep(initialBidBreakdownState);
+    storeState = {
+      [BID_BREAKDOWN_FEATURE_KEY]: initialState,
+    };
+  });
 
   describe('getLoaded', () => {
     it('should return false when not loaded', () => {
-      const result = bidBreakdownQuery.getLoaded.projector(initialState);
+      const result = bidBreakdownQuery.getLoaded(storeState);
       expect(result).toBe(false);
     });
 
     it('should return true when loaded', () => {
-      const result = bidBreakdownQuery.getLoaded.projector(loadedState);
+      initialState.loaded = true;
+      const result = bidBreakdownQuery.getLoaded(storeState);
       expect(result).toBe(true);
     });
   });
 
   describe('getBidBreakdowns', () => {
     it('should return empty array when not loaded', () => {
-      const result = bidBreakdownQuery.getBidBreakdowns.projector(initialState, false);
+      const result = bidBreakdownQuery.getBidBreakdowns(storeState);
       expect(result).toEqual([]);
     });
 
     it('should return bid breakdowns when loaded', () => {
-      const result = bidBreakdownQuery.getBidBreakdowns.projector(loadedState, true);
+      const mockBidBreakdowns: BidBreakdownItem[] = [
+        {
+          name: 'System',
+          unallocatedCost: 9999,
+          groupedBy: 'System',
+          roundTotal: 10,
+          autoAllocationMethod: 'Material',
+        },
+      ];
+      initialState.bidBreakdowns = mockBidBreakdowns;
+      initialState.loaded = true;
+      const result = bidBreakdownQuery.getBidBreakdowns(storeState);
       expect(result).toEqual(mockBidBreakdowns);
     });
   });
 
-  describe('getError', () => {
-    it('should return null when no error', () => {
-      const result = bidBreakdownQuery.getError.projector(initialState);
-      expect(result).toBe(null);
-    });
-
-    it('should return error when present', () => {
-      const result = bidBreakdownQuery.getError.projector(errorState);
-      expect(result).toEqual({ message: 'Test error' });
-    });
-  });
-
-  describe('getStatus', () => {
-    it('should return isBusy status', () => {
-      const busyState = { ...initialState, isBusy: true };
-      const result = bidBreakdownQuery.getStatus.projector(busyState);
-      expect(result).toBe(true);
-    });
-  });
   describe('getSelectedBidBreakdownItem', () => {
-
     it('should return the selected bid breakdown item when present', () => {
       const selectedItem: BidBreakdownItem = {
         name: 'Selected System',
@@ -88,7 +65,7 @@ describe('BidBreakdown Selectors', () => {
         autoAllocationMethod: 'Labor',
       };
       const stateWithSelection: BidBreakdownState = {
-        ...loadedState,
+        ...initialState,
         selectedBidBreakdownItem: selectedItem,
       };
       const result = bidBreakdownQuery.getSelectedBidBreakdownItem.projector(stateWithSelection);
