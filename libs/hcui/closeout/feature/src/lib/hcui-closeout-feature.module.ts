@@ -4,12 +4,16 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRouteSnapshot, RouterModule } from '@angular/router';
 import { SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { canActivateWithFeatureFlag, SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { BidBreakdownsComponent } from '@hcworkspace/hcui/closeout/feature';
+import { NgSelectModule } from '@ng-select/ng-select';
 import {
   DxButtonModule,
   DxDataGridModule,
@@ -23,6 +27,7 @@ import {
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { BlendedrateComponent } from './components/blendedrate/blendedrate.component';
 import { BreakWorkBreakdownStructureComponent } from './components/break-work-breakdown-structure/break-work-breakdown-structure.component';
+import { WorkBreakdownCategoryColorDirective } from './components/break-work-breakdown-structure/work-breakdown-category-color.directive';
 import { BreakdrawingComponent } from './components/breakdrawing/breakdrawing.component';
 import { BreakglobalComponent } from './components/breakglobal/breakglobal.component';
 import { BreakmasterComponent } from './components/breakmaster/breakmaster.component';
@@ -32,12 +37,13 @@ import { BreaksystemComponent } from './components/breaksystem/breaksystem.compo
 import { CrewrateComponent } from './components/crewrate/crewrate.component';
 import { DirectlaborComponent } from './components/directlabor/directlabor.component';
 import { EquipmenttabComponent } from './components/equipmenttab/equipmenttab.component';
+import { EstimateCloseoutCostAllocationComponent } from './components/estimate-closeout/estimate-closeout-cost-allocation/estimate-closeout-cost-allocation.component';
 import { EstimateCloseoutFinalPricingComponent } from './components/estimate-closeout/estimate-closeout-final-pricing/estimate-closeout-final-pricing.component';
 import { EstimateCloseoutGeneralExpensesComponent } from './components/estimate-closeout/estimate-closeout-general-expenses/estimate-closeout-general-expenses.component';
 import { EstimateCloseoutLaborComponent } from './components/estimate-closeout/estimate-closeout-labor/estimate-closeout-labor.component';
+import { EstimateCloseoutQuotesComponent } from './components/estimate-closeout/estimate-closeout-quotes/estimate-closeout-quotes.component';
 import { EstimateCloseoutRentalEquipmentComponent } from './components/estimate-closeout/estimate-closeout-rental-equipment/estimate-closeout-rental-equipment.component';
 import { EstimateCloseoutSubContractorsComponent } from './components/estimate-closeout/estimate-closeout-sub-contractors/estimate-closeout-sub-contractors.component';
-import { EstimateCloseoutCostAllocationComponent } from './components/estimate-closeout/estimate-closeout-cost-allocation/estimate-closeout-cost-allocation.component';
 import { FinalgeneralexpenseComponent } from './components/finalgeneralexpense/finalgeneralexpense.component';
 import { FinallaborComponent } from './components/finallabor/finallabor.component';
 import { FinallaborcalculatorComponent } from './components/finallaborcalculator/finallaborcalculator.component';
@@ -46,9 +52,11 @@ import { FinalmasterComponent } from './components/finalmaster/finalmaster.compo
 import { FinalmaterialComponent } from './components/finalmaterial/finalmaterial.component';
 import { FinalmaterialcalculatorComponent } from './components/finalmaterialcalculator/finalmaterialcalculator.component';
 import { FinalmaterialdetailComponent } from './components/finalmaterialdetail/finalmaterialdetail.component';
+import { FinalquotesComponent } from './components/finalquotes/finalquotes.component';
 import { FinalrentalequipmentComponent } from './components/finalrentalequipment/finalrentalequipment.component';
 import { FinalsubcontractorComponent } from './components/finalsubcontractor/finalsubcontractor.component';
 import { GetabComponent } from './components/getab/getab.component';
+import { HeaderButtonsComponent } from './components/header-buttons/header-buttons.component';
 import { IndirectlaborComponent } from './components/indirectlabor/indirectlabor.component';
 import { LaborComponent } from './components/labor/labor.component';
 import { SubaddgroupComponent } from './components/subaddgroup/subaddgroup.component';
@@ -59,22 +67,13 @@ import { SubgrouplistComponent } from './components/subgrouplist/subgrouplist.co
 import { SubquoteComponent } from './components/subquote/subquote.component';
 import { SubquotelistComponent } from './components/subquotelist/subquotelist.component';
 import { SwitchRateComponent } from './components/switch-rate/switch-rate.component';
-import { WorkBreakdownCategoryColorDirective } from './components/break-work-breakdown-structure/work-breakdown-category-color.directive';
 import { EstimateCloseoutComponent } from './containers/estimate-closeout/estimate-closeout.component';
-import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
-import { featureScopeFactory } from './transloco.scope';
 import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resolver';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { EstimateCloseoutQuotesComponent } from './components/estimate-closeout/estimate-closeout-quotes/estimate-closeout-quotes.component';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
 import { EquipmentResolverService } from './services/equipment-resolver.service';
-import { SubContractorsResolverService } from './services/sub-contractors-resolver.service';
 import { GeneralExpensesResolverService } from './services/general-expenses-resolver.service';
 import { LaborResolverService } from './services/labor-resolver.service';
-import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
-import { FinalquotesComponent } from './components/finalquotes/finalquotes.component';
-import { HeaderButtonsComponent } from './components/header-buttons/header-buttons.component';
+import { SubContractorsResolverService } from './services/sub-contractors-resolver.service';
+import { featureScopeFactory } from './transloco.scope';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -263,40 +262,7 @@ export const estimateCloseoutRoutes = (menuType) => [
         resolve: {
           breadcrumbData: CloseoutBreadcrumbResolver,
         },
-      },
-
-       {
-        path: 'bid-breakdowns',
-         children: [
-          {
-            path: '',
-            component: BidBreakdownsComponent,
-          },
-        ],
-        canActivate: [
-          canActivateWithFeatureFlag,
-        ],
-        data: {
-          breadcrumb: {
-            label: (_breadcrumb, activatedRouteSnapshot) => {
-              return activatedRouteSnapshot.data.breadcrumbData;
-            },
-          },
-          routeTranslationKey: 'bidBreakdowns',
-          breadcrumbScopeName: 'leftNavigation',
-          estimatesGuard: { redirectTo:'' },
-          menuType: menuType.estimates,
-          menuItemIds: ['menuBidBreakdown', 'menuCloseout'],
-          featureFlagGuard: {
-            name: 'TruEst_BidBreakdown',
-            redirectTo: '',
-            useDefaultRedirect: false,
-          },
-        },
-        resolve: {
-          breadcrumbData: CloseoutBreadcrumbResolver,
-        },
-      },
+      }
     ],
   },
 ];
