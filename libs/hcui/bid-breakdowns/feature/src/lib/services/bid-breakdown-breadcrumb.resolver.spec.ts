@@ -9,7 +9,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 
 describe('BidBreakdownBreadcrumbResolver', () => {
   let mainPageBreadcrumbResolver: MainPageBreadcrumbResolver;
@@ -103,7 +103,7 @@ describe('BidBreakdownBreadcrumbResolver', () => {
       path: '/bid-breakdowns',
     };
 
-    const mockBidBreakdownItem: BidBreakdownItem = {
+    const mockBidBreakdownDefinition: BidBreakdownDefinition = {
       name: 'System - Unit',
       unallocatedCost: 1000,
       groupedBy: 'System',
@@ -116,7 +116,7 @@ describe('BidBreakdownBreadcrumbResolver', () => {
       parentUrl: '/bid-breakdowns',
     };
 
-    bidBreakdownFacade.selectedBidBreakdown = signal(mockBidBreakdownItem);
+    bidBreakdownFacade.selectedBidBreakdown = signal(mockBidBreakdownDefinition);
 
     jest.spyOn(mainPageBreadcrumbResolver, 'resolve').mockReturnValue(of([projectsBreadCrumb, projectNameBreadCrumb]));
     jest.spyOn(estimateNameBreadcrumbResolver, 'resolve').mockReturnValue(of([estimateBreadcrumb]));

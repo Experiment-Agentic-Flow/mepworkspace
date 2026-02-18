@@ -1,9 +1,9 @@
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { bidBreakdownReducer, BidBreakdownState, initialBidBreakdownState } from './bid-breakdown.reducer';
 
 describe('BidBreakdown Reducer', () => {
-  const mockBidBreakdowns: BidBreakdownItem[] = [
+  const mockBidBreakdowns: BidBreakdownDefinition[] = [
     {
       name: 'System',
       unallocatedCost: 9999,
@@ -30,22 +30,22 @@ describe('BidBreakdown Reducer', () => {
   });
 
   describe('bidBreakdownsLoaded action', () => {
-    it('should set bidBreakdowns and loaded to true', () => {
-      const action = BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdowns });
+    it('should set bidBreakdownDefinitions and loaded to true', () => {
+      const action = BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdownDefinitions: mockBidBreakdowns });
       const result = bidBreakdownReducer(initialBidBreakdownState, action);
 
-      expect(result.bidBreakdowns).toEqual(mockBidBreakdowns);
+      expect(result.bidBreakdownDefinitions).toEqual(mockBidBreakdowns);
       expect(result.loaded).toBe(true);
     });
   });
 
   describe('bidBreakdownsLoadError action', () => {
-    it('should clear bidBreakdowns and set loaded to false', () => {
+    it('should clear bidBreakdownDefinitions and set loaded to false', () => {
       const error = { message: 'Test error' };
       const action = BidBreakdownActions.bidBreakdownsLoadError({ error });
       const result = bidBreakdownReducer(initialBidBreakdownState, action);
 
-      expect(result.bidBreakdowns).toEqual([]);
+      expect(result.bidBreakdownDefinitions).toEqual([]);
       expect(result.loaded).toBe(false);
     });
   });
@@ -55,9 +55,9 @@ describe('BidBreakdown Reducer', () => {
       let state = bidBreakdownReducer(initialBidBreakdownState, BidBreakdownActions.loadBidBreakdowns());
       expect(state.loaded).toBe(false);
 
-      state = bidBreakdownReducer(state, BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdowns }));
+      state = bidBreakdownReducer(state, BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdownDefinitions: mockBidBreakdowns }));
       expect(state.loaded).toBe(true);
-      expect(state.bidBreakdowns).toEqual(mockBidBreakdowns);
+      expect(state.bidBreakdownDefinitions).toEqual(mockBidBreakdowns);
     });
 
     it('should handle loading then error', () => {
@@ -69,33 +69,33 @@ describe('BidBreakdown Reducer', () => {
       expect(state.loaded).toBe(false);
     });
   });
-  describe('selectedBidBreakdownItem action', () => {
-    it('should set selectedBidBreakdownItem', () => {
-      const selectedItem: BidBreakdownItem = {
+  describe('selectedBidBreakdownDefinition action', () => {
+    it('should set selectedBidBreakdownDefinition', () => {
+      const selectedItem: BidBreakdownDefinition = {
         name: 'System',
         unallocatedCost: 9999,
         groupedBy: 'System',
         roundTotal: 10,
         autoAllocationMethod: 'Material',
       };
-      const action = BidBreakdownActions.selectedBidBreakdownItem({ bidBreakdownItem: selectedItem });
+      const action = BidBreakdownActions.selectedBidBreakdownDefinition({ bidBreakdownDefinition: selectedItem });
       const result = bidBreakdownReducer(initialBidBreakdownState, action);
 
-      expect(result.selectedBidBreakdownItem).toEqual(selectedItem);
+      expect(result.selectedBidBreakdownDefinition).toEqual(selectedItem);
     });
 
     it('should not affect other state properties when selecting an item', () => {
       const stateWithData: BidBreakdownState = {
         ...initialBidBreakdownState,
-        bidBreakdowns: mockBidBreakdowns,
+        bidBreakdownDefinitions: mockBidBreakdowns,
         loaded: true,
       };
       const selectedItem = mockBidBreakdowns[1];
-      const action = BidBreakdownActions.selectedBidBreakdownItem({ bidBreakdownItem: selectedItem });
+      const action = BidBreakdownActions.selectedBidBreakdownDefinition({ bidBreakdownDefinition: selectedItem });
       const result = bidBreakdownReducer(stateWithData, action);
 
-      expect(result.selectedBidBreakdownItem).toEqual(selectedItem);
-      expect(result.bidBreakdowns).toEqual(mockBidBreakdowns);
+      expect(result.selectedBidBreakdownDefinition).toEqual(selectedItem);
+      expect(result.bidBreakdownDefinitions).toEqual(mockBidBreakdowns);
       expect(result.loaded).toBe(true);
     });
   });

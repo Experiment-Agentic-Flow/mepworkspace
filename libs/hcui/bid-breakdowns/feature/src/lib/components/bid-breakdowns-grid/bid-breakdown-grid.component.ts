@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
   MEPGridOptions,
@@ -26,7 +26,7 @@ import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-confi
   ],
 })
 export class BidBreakdownGridComponent implements OnInit {
-  data = input<BidBreakdownItem[]>([]);
+  data = input<BidBreakdownDefinition[]>([]);
 
   private readonly gridConfig = inject(BidBreakdownGridConfig);
   private readonly authenticateApi = inject(AuthenticateApi);
@@ -43,8 +43,8 @@ export class BidBreakdownGridComponent implements OnInit {
   }
 
   private onRowDblClick = (e) => {
-    const bidBreakdownItem = e.data as BidBreakdownItem;
-    this.bidBreakdownFacade.selectedBidBreakdownItem(bidBreakdownItem);
+    const bidBreakdownDefinition = e.data as BidBreakdownDefinition;
+    this.bidBreakdownFacade.selectedBidBreakdownDefinition(bidBreakdownDefinition);
     this.router.navigate(['/bid-breakdown-view']);
   };
 }

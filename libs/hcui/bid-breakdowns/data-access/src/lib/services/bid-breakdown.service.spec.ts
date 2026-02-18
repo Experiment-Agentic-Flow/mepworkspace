@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { BidBreakdownService } from './bid-breakdown.service';
 
 describe('BidBreakdownService', () => {
@@ -19,7 +19,7 @@ describe('BidBreakdownService', () => {
 
   describe('getBidBreakdowns()', () => {
     it('should return an observable of bid breakdown items', (done) => {
-      service.getBidBreakdowns().subscribe((items: BidBreakdownItem[]) => {
+      service.getBidBreakdowns().subscribe((items: BidBreakdownDefinition[]) => {
         expect(items).toBeDefined();
         expect(Array.isArray(items)).toBe(true);
         expect(items.length).toBe(3);

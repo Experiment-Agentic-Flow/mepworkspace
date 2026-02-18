@@ -1,4 +1,4 @@
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { cloneDeep } from 'lodash';
 import {
   BID_BREAKDOWN_FEATURE_KEY,
@@ -32,14 +32,14 @@ describe('BidBreakdown Selectors', () => {
     });
   });
 
-  describe('getBidBreakdowns', () => {
+  describe('getBidBreakdownDefinitions', () => {
     it('should return empty array when not loaded', () => {
-      const result = bidBreakdownQuery.getBidBreakdowns(storeState);
+      const result = bidBreakdownQuery.getBidBreakdownDefinitions(storeState);
       expect(result).toEqual([]);
     });
 
     it('should return bid breakdowns when loaded', () => {
-      const mockBidBreakdowns: BidBreakdownItem[] = [
+      const mockBidBreakdowns: BidBreakdownDefinition[] = [
         {
           name: 'System',
           unallocatedCost: 9999,
@@ -48,16 +48,16 @@ describe('BidBreakdown Selectors', () => {
           autoAllocationMethod: 'Material',
         },
       ];
-      initialState.bidBreakdowns = mockBidBreakdowns;
+      initialState.bidBreakdownDefinitions = mockBidBreakdowns;
       initialState.loaded = true;
-      const result = bidBreakdownQuery.getBidBreakdowns(storeState);
+      const result = bidBreakdownQuery.getBidBreakdownDefinitions(storeState);
       expect(result).toEqual(mockBidBreakdowns);
     });
   });
 
-  describe('getSelectedBidBreakdownItem', () => {
+  describe('getSelectedBidBreakdownDefinition', () => {
     it('should return the selected bid breakdown item when present', () => {
-      const selectedItem: BidBreakdownItem = {
+      const selectedItem: BidBreakdownDefinition = {
         name: 'Selected System',
         unallocatedCost: 5000,
         groupedBy: 'Category',
@@ -66,9 +66,9 @@ describe('BidBreakdown Selectors', () => {
       };
       const stateWithSelection: BidBreakdownState = {
         ...initialState,
-        selectedBidBreakdownItem: selectedItem,
+        selectedBidBreakdownDefinition: selectedItem,
       };
-      const result = bidBreakdownQuery.getSelectedBidBreakdownItem.projector(stateWithSelection);
+      const result = bidBreakdownQuery.getSelectedBidBreakdownDefinition.projector(stateWithSelection);
       expect(result).toEqual(selectedItem);
     });
   });

@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
   createGridOptions,
@@ -15,7 +15,7 @@ export class BidBreakdownGridConfig {
   private readonly regionService = inject(RegionService);
   private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
 
-  getGridOptions(dataSource: DataSource | BidBreakdownItem[]): MEPGridOptions {
+  getGridOptions(dataSource: DataSource | BidBreakdownDefinition[]): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,
       height: '100%',

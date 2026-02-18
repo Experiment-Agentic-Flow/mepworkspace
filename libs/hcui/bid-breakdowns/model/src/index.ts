@@ -1,1 +1,1 @@
-export * from './lib/models/bid-breakdown-item.model';
+export * from './lib/models/bid-breakdown-definition.model';
