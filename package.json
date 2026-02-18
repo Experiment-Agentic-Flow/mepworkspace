@@ -109,7 +109,7 @@
     "ng-busy": "11.0.0",
     "ngrx-signalr-core": "15.1.2",
     "ngrx-store-localstorage": "8.0.0",
-    "ngx-bootstrap": "10.2.0",
+    "ngx-bootstrap": "21.0.1",
     "ngx-color-picker": "14.0.0",
     "ngx-cookie-service": "16.0.0",
     "ngx-extended-pdf-viewer": "15.2.0",
