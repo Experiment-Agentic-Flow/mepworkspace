@@ -1,6 +1,6 @@
 import { ConnectFileItem } from './connect-file-data.interface';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupSaveObjectRequest } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Represents a partial update to a specific field on a takeoff item.
@@ -61,5 +61,5 @@ export interface ManualTakeoffBatchModificationRequest {
    * Annotation groups to save atomically with takeoff items.
    * Used for new row insertions that include graphical annotations.
    */
-  annotationGroupsToSave?: AnnotationGroupSaveObject[];
+  annotationGroupsToSave?: AnnotationGroupSaveObjectRequest[];
 }
