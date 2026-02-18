@@ -110,6 +110,7 @@ namespace MEP.automation.settings.Pages
     public void SendKeysLayerTextField(string layer, int index) => ActionsHelper.SendKeys(_byLayerTextField, layer, index: index);
 
     public bool WaitUntilNamedLayerTemplateVisible(string layerTemplate) => ActionsHelper.IsElementVisible(_byLayerTemplateName(layerTemplate), 500);
+    public bool WaitUntilNamedLayerTemplateInvisible(string layerTemplate) => ActionsHelper.IsElementInvisible(_byLayerTemplateName(layerTemplate), 500);
 
     #endregion Methods
   }

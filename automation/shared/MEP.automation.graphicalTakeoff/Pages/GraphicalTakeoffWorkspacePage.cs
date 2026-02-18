@@ -29,6 +29,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byUpdateWorkspaceImperialScale = By.CssSelector("div:nth-of-type(19) > span");
     private By _byUpdateWorkspaceMetricScale = By.CssSelector(".scroll-host div:nth-of-type(13) > span");
     private By _byUpdateWorkspaceScaleDropdown = By.Id("updateWorkspaceScaleInput");
+    private By _byExpandedWsScaleDropdown = By.CssSelector("class=\"ng-dropdown-panel-items scroll-host\"");
 
     #endregion By Locators
 
@@ -75,6 +76,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void WaitForVisibilityOfCreateWorkspaceModal() => WaitHelper.WaitUntilElementIsVisible(_byCreateWorkspaceModalDialog);
 
     public void WaitForVisibilityOfCreateWorkspaceSaveButton() => WaitHelper.WaitUntilElementIsVisible(_byCreateWorkspaceSaveButton);
+
+    public void WaitForUpdateWorkspaceScaleDropdownClick() => WaitHelper.WaitUntilElementIsClickable(_byUpdateWorkspaceScaleDropdown);
+
+    public void WaitForExpandedWsScaleDropdown() => WaitHelper.WaitUntilElementIsVisible(_byExpandedWsScaleDropdown);
 
     #endregion Methods
   }
