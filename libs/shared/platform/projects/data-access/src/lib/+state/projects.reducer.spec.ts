@@ -274,19 +274,6 @@ describe('Projects Reducer', () => {
       expect(newState.selectedProject).toEqual({ name: 'test', id: '123456' } as ProjectResponse);
     });
 
-    it('should reset selected project', () => {
-      initialState.selectedProjectId = '123456';
-      initialState.selectedProject = { name: 'test', id: '123456' } as ProjectResponse;
-
-      // Act
-      const action = ProjectsActions.resetSelectedProject();
-      const newState = projectsReducer(initialState, action);
-
-      // Assert
-      expect(newState.selectedProjectId).toEqual(undefined);
-      expect(newState.selectedProject).toEqual(undefined);
-    });
-
     it('should reset the files and folders', () => {
       // Act
       const action = ProjectsActions.selectProject('123456');
@@ -303,6 +290,22 @@ describe('Projects Reducer', () => {
       );
 
       // Assert
+      expect(newState.filesAndFolders).toEqual([]);
+    });
+  });
+
+  describe('resetSelectedProject', () => {
+    it('should reset selected project and files and folders', () => {
+      initialState.selectedProjectId = '123456';
+      initialState.selectedProject = { name: 'test', id: '123456' } as ProjectResponse;
+
+      // Act
+      const action = ProjectsActions.resetSelectedProject();
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.selectedProjectId).toEqual(undefined);
+      expect(newState.selectedProject).toEqual(undefined);
       expect(newState.filesAndFolders).toEqual([]);
     });
   });
@@ -471,9 +474,39 @@ describe('Projects Reducer', () => {
   });
 
   describe('getFilesAndFoldersSuccess', () => {
+    it('should do nothing if the files and folders are for a different project than the selected one', () => {
+      // Act
+      const action = ProjectsActions.getFilesAndFoldersSuccess({
+        selectedProjectId: 'different-project-id',
+        filesAndFolders: [
+          { id: 'different-folder-id', nm: 'different-folder', tp: 'FOLDER' },
+          { id: 'different-file-id', nm: 'different-file', tp: 'FILE' },
+        ] as FSObject[],
+      });
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          selectedProjectId: 'selected-project-id',
+          permissionDeniedProjectsIds: ['other-project-id'],
+          filesAndFolders: [
+            { id: 'selected-project-folder-id', nm: 'selected-project-folder', tp: 'FOLDER' },
+            { id: 'selected-project-file-id', nm: 'selected-project-file', tp: 'FILE' },
+          ] as FSObject[],
+        },
+        action
+      );
+
+      // Assert
+      expect(newState.filesAndFolders).toEqual([
+        { id: 'selected-project-folder-id', nm: 'selected-project-folder', tp: 'FOLDER' },
+        { id: 'selected-project-file-id', nm: 'selected-project-file', tp: 'FILE' },
+      ] as FSObject[]);
+    });
+
     it('should set the files and folders', () => {
       // Act
       const action = ProjectsActions.getFilesAndFoldersSuccess({
+        selectedProjectId: 'selected-project-id',
         filesAndFolders: [
           { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
           { id: 'file1-id', nm: 'file1', tp: 'FILE' },
@@ -499,9 +532,10 @@ describe('Projects Reducer', () => {
       expect(newState.permissionDeniedProjectsIds).toEqual(['other-project-id']);
     });
 
-    it('should reset permission denied for selecterd project', () => {
+    it('should reset permission denied for selected project', () => {
       // Act
       const action = ProjectsActions.getFilesAndFoldersSuccess({
+        selectedProjectId: 'selected-project-id',
         filesAndFolders: [
           { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
           { id: 'file1-id', nm: 'file1', tp: 'FILE' },
