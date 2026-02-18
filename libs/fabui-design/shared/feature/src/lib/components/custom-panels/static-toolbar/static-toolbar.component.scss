@@ -53,7 +53,8 @@
     border-right: none;
     border-top: none;
     border-bottom: none;
-    border-left: 1px solid var(--fab-color-border-default);
+    // Side toolbars should not render a left edge stroke.
+    border-left: none;
     border-radius: 0;
   }
 
