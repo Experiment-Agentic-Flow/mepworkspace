@@ -874,7 +874,9 @@ describe('LiveCountMessageHandler', () => {
         });
 
         expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
-        expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledWith([{ takeoffId: 'takeoffId', groupId: 'groupId' }]);
+        expect(annotationsFacade.unlinkTakeoffs).toHaveBeenCalledWith([
+          { takeoffId: 'takeoffId', measurementId: 'groupId' },
+        ]);
       });
 
       ['next_takeoffId', null].forEach((takeoffId) => {

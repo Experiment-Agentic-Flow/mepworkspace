@@ -43,13 +43,10 @@ export default class Selector {
     return sortBy(group, 'ordinal'); //always return groups in an ordinal order;
   }
 
-  static getObjectsByMeasurementId(measurementId: string) {
+  static getObjectsByGroupOrMultiPageId(id: string) {
     const objects = ActiveCanvas.canvas.getObjects();
     const group = objects.filter((obj): obj is FabricObjectWith<'multiPageId'> => {
-      return (
-        ('multiPageId' in obj && obj.multiPageId === measurementId) ||
-        ('groupId' in obj && obj.groupId === measurementId)
-      );
+      return ('multiPageId' in obj && obj.multiPageId === id) || ('groupId' in obj && obj.groupId === id);
     });
     return sortBy(group, 'ordinal'); //always return groups in an ordinal order;
   }

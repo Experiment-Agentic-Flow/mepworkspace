@@ -1,10 +1,11 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { BidBreakdownsComponent, featureScopeName as bidBreakdownScope } from '@hcworkspace/hcui/bid-breakdowns/feature';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
-  AllEstimatesComponent,
   AllEstimatesBreadcrumbResolver,
+  AllEstimatesComponent,
   CreateEstimateResolverService,
   EstimatesComponent,
   UserResolverService,
@@ -12,7 +13,7 @@ import {
   canActivateWithSelectedProject,
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
-import { ProjectsComponent, ProjectsBreadcrumbResolver } from '@hcworkspace/hcui/projects/feature';
+import { ProjectsBreadcrumbResolver, ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
 import {
   DesignationsBreadcrumbResolver,
@@ -31,7 +32,7 @@ import {
   canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
 } from '@hcworkspace/shared/application/guard/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { distributorsFeatureRoutes, MyDistributorsBreadcrumbResolver } from '@hcworkspace/shared/content/distributor/management/feature';
+import { MyDistributorsBreadcrumbResolver, distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
@@ -771,6 +772,36 @@ export const appRoutes: Routes = [
     },
     resolve: { breadcrumbData: QuotationBreadcrumbResolver },
   },
+  {
+    path: 'bid-breakdowns',
+    component: BidBreakdownsComponent,
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithSelectedEstimate,
+      canActivateWithFeatureFlag,
+    ],
+    data: {
+      breadcrumb: {
+        label: (_breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
+      breadcrumbScopeName: bidBreakdownScope,
+      routeTranslationKey: 'bidBreakdowns',
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
+      menuType: menuType.estimates,
+      menuItemIds: ['menuBidBreakdown', 'menuCloseout'],
+      featureFlagGuard: {
+        name: 'TruEst_BidBreakdown',
+        redirectTo: '',
+        useDefaultRedirect: false,
+      },
+    },
+    resolve: {
+      breadcrumbData: BreadcrumbRoutingResolver,
+    },
+  }
 ];
 
 @NgModule({
