@@ -85,7 +85,7 @@ export const getFilesAndFolders = createAction('[Files And Folders] Get Files An
 
 export const getFilesAndFoldersSuccess = createAction(
   '[Files And Folders] Get Files And Folders Success',
-  props<{ selectedProjectId: string; filesAndFolders: FSObject[] }>()
+  props<{ projectId: string; filesAndFolders: FSObject[] }>()
 );
 
 export const getFilesAndFoldersFailure = createAction(

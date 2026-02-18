@@ -157,7 +157,7 @@ export const reducer = createReducer(
     filesAndFolders: [],
   })),
   on(ProjectsActions.getFilesAndFoldersSuccess, (state, action) => {
-    if (state.selectedProjectId !== action.selectedProjectId) {
+    if (state.selectedProjectId !== action.projectId) {
       return state;
     }
 

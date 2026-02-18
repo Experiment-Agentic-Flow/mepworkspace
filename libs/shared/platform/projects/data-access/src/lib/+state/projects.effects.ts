@@ -325,7 +325,10 @@ export class ProjectsEffects implements OnInitEffects {
             const selectedProjectId = selectedProject.id;
             return this.projectsService.getFilesAndFolders(selectedProjectId).pipe(
               map((result) => {
-                return ProjectsActions.getFilesAndFoldersSuccess({ selectedProjectId, filesAndFolders: result.items });
+                return ProjectsActions.getFilesAndFoldersSuccess({
+                  projectId: selectedProjectId,
+                  filesAndFolders: result.items,
+                });
               }),
               catchError((error) => {
                 return of(ProjectsActions.getFilesAndFoldersFailure({ error }));
