@@ -80,12 +80,45 @@ body {
    🎨 MODUS COMPONENT GLOBAL OVERRIDES
    ======================================== */
 
-// Collapse: remove default bottom margin, ensure block layout
-// (repeated in 5+ filter panel and section components)
+// Collapse: full-width layout with block display
+// The default component uses inline-flex which causes the header to not
+// stretch the full width.  These overrides make the summary and title
+// span 100% so slotted header content fills the available space.
 modus-wc-collapse {
   width: 100%;
   display: block;
   margin-bottom: 0 !important;
+}
+
+modus-wc-collapse details.modus-wc-collapse > summary {
+  display: flex !important;
+  width: 100% !important;
+  position: relative !important;
+}
+
+modus-wc-collapse .modus-wc-collapse .modus-wc-collapse-title {
+  width: 100% !important;
+  padding: var(--modus-wc-spacing-md) var(--modus-wc-spacing-lg) !important;
+}
+
+// Menu items: rounded corners and inset spacing for a modern look.
+// Keep generic so all menus pick this up; component-specific overrides
+// (e.g. .settings-nav) can narrow the values via higher specificity.
+modus-wc-menu-item .modus-wc-menu-item {
+  margin: 4px 8px;
+  border-radius: 8px;
+}
+
+modus-wc-menu-item .modus-wc-menu-item button {
+  border-radius: 8px;
+}
+
+modus-wc-menu-item .modus-wc-menu-item.modus-wc-menu-item-selected {
+  border-radius: 8px;
+}
+
+modus-wc-menu-item .modus-wc-menu-item:not(.modus-wc-menu-item-disabled):not(:has(.modus-wc-menu-dropdown)):hover {
+  border-radius: 8px;
 }
 
 // Form controls: ensure full-width block layout by default
