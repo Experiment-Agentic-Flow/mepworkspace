@@ -10,7 +10,6 @@
         [costAllocations]="costAllocations()"
         (itemCountChanged)="gridItemCount.set($event)"
         (selectionChanged)="selectedItems.set($event)"
-        (filterCountChanged)="filterCount.set($event)"
       ></mep-cost-allocation-grid>
     </as-split-area>
     @if (showBottomPanel()) {
