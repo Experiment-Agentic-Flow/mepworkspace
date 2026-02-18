@@ -195,15 +195,17 @@
     <div>
       <label>{{ t('adders') }}: </label>
       <ul>
-        <li *ngFor="let adder of adderInfo.adders">
-          {{ adder.count | translocoDecimal }}
-          &#64;
-          {{ adder.value | translocoDecimal }}
-          {{ annotationLengthUom() }}
-          =
-          {{ adder.count * adder.value | translocoDecimal }}
-          {{ annotationLengthUom() }}
-        </li>
+        @for (adder of adderInfo.adders; track adder) {
+          <li>
+            {{ adder.count | translocoDecimal }}
+            &#64;
+            {{ adder.value | translocoDecimal }}
+            {{ annotationLengthUom() }}
+            =
+            {{ adder.count * adder.value | translocoDecimal }}
+            {{ annotationLengthUom() }}
+          </li>
+        }
       </ul>
     </div>
     <div>
@@ -325,9 +327,11 @@
           [searchable]="false"
           [readonly]="isIsometricDrawingScale$ | async"
         >
-          <ng-option *ngFor="let scale of scales$ | async" [value]="scale">
-            {{ scale.name }}
-          </ng-option>
+          @for (scale of scales$ | async; track scale) {
+            <ng-option [value]="scale">
+              {{ scale.name }}
+            </ng-option>
+          }
           <ng-template ng-footer-tmp *transloco="let t; read: 'sharedGraphicalTakeoffFeature.drawings.calibrate'">
             <div
               id="annotationDetailsCalibrateDrawing"

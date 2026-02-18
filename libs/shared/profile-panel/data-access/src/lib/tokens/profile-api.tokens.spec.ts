@@ -19,7 +19,7 @@ describe('Profile API Tokens', () => {
       });
       const token = TestBed.inject(PROFILE_API_URL);
 
-      expect(token).toBe('https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0');
+      expect(token).toBe('https://cloud.stage.api.trimblecloud.com/platform/iam/1.0');
     });
 
     it('should resolve stg environment URL', () => {
@@ -31,7 +31,7 @@ describe('Profile API Tokens', () => {
       });
       const token = TestBed.inject(PROFILE_API_URL);
 
-      expect(token).toBe('https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0');
+      expect(token).toBe('https://cloud.stage.api.trimblecloud.com/platform/iam/1.0');
     });
 
     it('should resolve prod NA environment URL', () => {
@@ -43,7 +43,7 @@ describe('Profile API Tokens', () => {
       });
       const token = TestBed.inject(PROFILE_API_URL);
 
-      expect(token).toBe('https://cloud.api.trimble.com/access-management/1.0');
+      expect(token).toBe('https://cloud.api.trimble.com/platform/iam/1.0');
     });
 
     it('should resolve prod EU environment URL', () => {
@@ -55,7 +55,7 @@ describe('Profile API Tokens', () => {
       });
       const token = TestBed.inject(PROFILE_API_URL);
 
-      expect(token).toBe('https://eu1.api.trimble.com/access-management/1.0');
+      expect(token).toBe('https://eu1.api.trimble.com/platform/iam-eu/1.0');
     });
   });
 

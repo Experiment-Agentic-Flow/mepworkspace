@@ -14,32 +14,27 @@
   align-items: center;
 }
 
-.account-name {
-  font-size: $font-size-14;
-  color: $col_neutral_gray_10;
+.xxs-semibold {
+  font-size: $font-size-10;
   font-weight: $font-weight-semi-bold;
+  line-height: $tb_button_line_height;
+  color: $col_neutral_gray_10;
   opacity: 0.7;
 }
 
 .full-name {
-  font-size: $font-size-18;
-  font-weight: $font-weight-semi-bold;
-  color: $col_neutral_gray_10;
-}
-
-.email {
   font-size: $font-size-14;
-  opacity: 0.7;
-  color: $col_neutral_gray_10;
   font-weight: $font-weight-semi-bold;
+  line-height: $tb_button_small_height;
+  color: $col_neutral_gray_10;
 }
 
 .manage-tid-link {
   display: inline-flex;
   align-items: center;
   color: $col_blue;
-  font-size: $font-size-16;
+  font-size: $font-size-12;
+  font-weight: $font-weight-regular;
+  line-height: 20px;
   text-decoration: underline;
 }
-
-

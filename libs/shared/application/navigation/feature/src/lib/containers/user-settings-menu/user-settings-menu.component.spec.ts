@@ -399,15 +399,6 @@ describe('UserSettingsMenuComponent', () => {
         expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
         expect(navigationFacade.toggleUserSettingsPopover).toHaveBeenCalled();
       });
-
-      it('should not close profile panel in closeAllPopups when flag is disabled', () => {
-        initComponent();
-        const closeProfilePanelSpy = jest.spyOn(component, 'closeProfilePanel');
-
-        component.closeAllPopups();
-
-        expect(closeProfilePanelSpy).not.toHaveBeenCalled();
-      });
     });
   });
 });

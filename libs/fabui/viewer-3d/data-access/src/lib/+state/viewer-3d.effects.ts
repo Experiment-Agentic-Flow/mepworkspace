@@ -1,10 +1,8 @@
 import { Injectable } from '@angular/core';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@jsverse/transloco';
+import { Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, of } from 'rxjs';
 import * as Viewer3DAction from './viewer-3d.actions';
-import { Viewer3DService } from '@hcworkspace/fabui/viewer3D/data-access';
 
 @Injectable()
 export class Viewer3DEffects {
@@ -15,7 +13,7 @@ export class Viewer3DEffects {
         this.viewer3DService.getBillOfMaterials().pipe(
           map((response) => {
             return Viewer3DAction.getBillOfMaterialsSuccess({
-              billOfMaterials: response
+              billOfMaterials: response,
             });
           }),
           catchError((error) => {
@@ -28,8 +26,6 @@ export class Viewer3DEffects {
 
   constructor(
     private actions$: Actions,
-    private viewer3DService: Viewer3DService,
-    private mepToastService: MepToastService,
-    private translocoService: TranslocoService
+    private viewer3DService: Viewer3DService
   ) {}
 }

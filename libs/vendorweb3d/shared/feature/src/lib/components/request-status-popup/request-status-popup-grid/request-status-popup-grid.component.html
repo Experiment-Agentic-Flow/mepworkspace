@@ -85,22 +85,23 @@
           >
             {{ mkc.data.manufacturer }}
           </div>
-          <dx-tooltip
-            *ngIf="isTooltipVisible(mkc.data.id, 'manufacturer')"
-            target="#manufacturer-{{ mkc.data.id }}"
-            showEvent="mouseenter"
-            hideEvent="mouseleave"
-            [position]="{
-              my: 'center',
-              at: 'bottom',
-              offset: '0 5',
-            }"
-            [hideOnOutsideClick]="false"
-          >
-            <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
-              {{ mkc.data.manufacturer }}
-            </div>
-          </dx-tooltip>
+          @if (isTooltipVisible(mkc.data.id, 'manufacturer')) {
+            <dx-tooltip
+              target="#manufacturer-{{ mkc.data.id }}"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              [position]="{
+                my: 'center',
+                at: 'bottom',
+                offset: '0 5',
+              }"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
+                {{ mkc.data.manufacturer }}
+              </div>
+            </dx-tooltip>
+          }
         </div>
       </dxi-column>
       <dxi-column
@@ -122,22 +123,23 @@
           >
             {{ mkc.data.userEmail }}
           </div>
-          <dx-tooltip
-            *ngIf="isTooltipVisible(mkc.data.id, 'userEmail')"
-            target="#user-email-{{ mkc.data.id }}"
-            showEvent="mouseenter"
-            hideEvent="mouseleave"
-            [position]="{
-              my: 'center',
-              at: 'bottom',
-              offset: '0 5',
-            }"
-            [hideOnOutsideClick]="false"
-          >
-            <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
-              {{ mkc.data.userEmail }}
-            </div>
-          </dx-tooltip>
+          @if (isTooltipVisible(mkc.data.id, 'userEmail')) {
+            <dx-tooltip
+              target="#user-email-{{ mkc.data.id }}"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              [position]="{
+                my: 'center',
+                at: 'bottom',
+                offset: '0 5',
+              }"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
+                {{ mkc.data.userEmail }}
+              </div>
+            </dx-tooltip>
+          }
         </div>
       </dxi-column>
       <dxi-column
@@ -155,9 +157,9 @@
         <div *dxTemplate="let mkc of 'issueTypes'">
           <div class="issue-type">
             <span class="issue-type-chips">{{ mkc.data.issueTypes[0] | fittingIssueTypes }}</span>
-            <span *ngIf="mkc.data.issueTypes.length > 1" id="issue-types-count-{{ mkc.data.id }}">
-              + {{ mkc.data.issueTypes.length - 1 }}
-            </span>
+            @if (mkc.data.issueTypes.length > 1) {
+              <span id="issue-types-count-{{ mkc.data.id }}"> + {{ mkc.data.issueTypes.length - 1 }} </span>
+            }
           </div>
           <dx-tooltip
             target="#issue-types-count-{{ mkc.data.id }}"
@@ -196,22 +198,23 @@
           >
             {{ mkc.data.description }}
           </div>
-          <dx-tooltip
-            *ngIf="isTooltipVisible(mkc.data.id, 'description')"
-            target="#description-{{ mkc.data.id }}"
-            showEvent="mouseenter"
-            hideEvent="mouseleave"
-            [position]="{
-              my: 'center',
-              at: 'bottom',
-              offset: '0 5',
-            }"
-            [hideOnOutsideClick]="false"
-          >
-            <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
-              {{ mkc.data.description }}
-            </div>
-          </dx-tooltip>
+          @if (isTooltipVisible(mkc.data.id, 'description')) {
+            <dx-tooltip
+              target="#description-{{ mkc.data.id }}"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              [position]="{
+                my: 'center',
+                at: 'bottom',
+                offset: '0 5',
+              }"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">
+                {{ mkc.data.description }}
+              </div>
+            </dx-tooltip>
+          }
         </div>
       </dxi-column>
       <dxo-pager [showNavigationButtons]="true"></dxo-pager>

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError, delay, map } from 'rxjs/operators';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { UserProfile, UserProfileApiResponse } from 'profile-panel-model';
 import { PROFILE_API_URL } from '../tokens/profile-api.tokens';
 
@@ -11,9 +11,9 @@ export class UserProfileService {
   private readonly userProfileApiUrl = inject(PROFILE_API_URL);
 
   getUserProfile(): Observable<UserProfile> {
-    return of(this.getMockedData());
+    const params = new HttpParams().set('pictureSize', 'thumbnail');
 
-    return this.httpClient.get<UserProfileApiResponse>(`${this.userProfileApiUrl}/profiles/users/me`).pipe(
+    return this.httpClient.get<UserProfileApiResponse>(`${this.userProfileApiUrl}/users/me`, { params }).pipe(
       map((response) => this.mapToUserProfile(response)),
       catchError((error) => {
         console.error('Failed to fetch user profile:', error);
@@ -22,14 +22,14 @@ export class UserProfileService {
     );
   }
 
-  private getMockedData(): UserProfile {
-    const mockedResponse: UserProfileApiResponse = {
-      firstName: 'Monika',
-      lastName: 'Tutunea',
-      email: 'monika_tutunea@trimble.com',
-      picture: null,
-    };
-    return this.mapToUserProfile(mockedResponse);
+  getAccountName(accountId: string): Observable<string> {
+    return this.httpClient.get<{ name: string }>(`${this.userProfileApiUrl}/accounts/${accountId}`).pipe(
+      map((response) => response.name),
+      catchError((error) => {
+        console.error('Failed to fetch account name:', error);
+        throw error;
+      })
+    );
   }
 
   private mapToUserProfile(response: UserProfileApiResponse): UserProfile {
@@ -38,8 +38,7 @@ export class UserProfileService {
       lastName: response.lastName,
       email: response.email,
       profilePictureUrl: response.picture || null,
-      //seems not provided by API
-      accountName: 'Trimble Inc.',
+      accountId: response._relation.accountId,
     };
   }
 }

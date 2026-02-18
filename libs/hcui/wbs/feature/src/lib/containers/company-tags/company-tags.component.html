@@ -1,3 +1,5 @@
-<div *ngIf="isTranslationLoaded$ | async" id="companyWbsTagsContainer" class="company-wbs-tags-container hasBreadcrumbs mep-grid mep-grid-compact">
-  <mep-wbs-tags-grid id="companyWbsTagsGrid" [gridOptions]="gridOptions"></mep-wbs-tags-grid>
-</div>
+@if (isTranslationLoaded$ | async) {
+  <div id="companyWbsTagsContainer" class="company-wbs-tags-container hasBreadcrumbs mep-grid mep-grid-compact">
+    <mep-wbs-tags-grid id="companyWbsTagsGrid" [gridOptions]="gridOptions"></mep-wbs-tags-grid>
+  </div>
+}

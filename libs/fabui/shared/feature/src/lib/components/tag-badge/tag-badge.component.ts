@@ -1,5 +1,5 @@
 import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
 import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui/shared/data-access';
 
@@ -13,7 +13,7 @@ import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui/sh
 @Component({
   selector: 'fabui-tag-badge',
   standalone: true,
-  imports: [CommonModule, ModusWcBadge],
+  imports: [ModusWcBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (tagType()) {
@@ -43,45 +43,46 @@ import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui/sh
       }
     }
   `,
-  styles: [`
-    :host {
-      display: inline-flex;
-    }
-
-    .department-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      font-size: 0.75rem;
-      font-weight: 500;
-      background-color: color-mix(in srgb, var(--dept-color, #6a6e79) 15%, transparent);
-      color: var(--dept-color, #6a6e79);
-      border-radius: 9999px;
-      border: 1px solid color-mix(in srgb, var(--dept-color, #6a6e79) 30%, transparent);
-
-      .modus-icons {
-        font-family: 'modus-icons' !important;
-        font-size: 12px;
-        line-height: 1;
-        font-feature-settings: 'liga';
-        -webkit-font-smoothing: antialiased;
+  styles: [
+    `
+      :host {
+        display: inline-flex;
       }
-    }
 
-    .scope-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      font-size: 0.75rem;
-      font-weight: 500;
-      background-color: transparent;
-      border: 1px solid currentColor;
-      border-radius: 9999px;
-    }
-  `]
+      .department-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        background-color: color-mix(in srgb, var(--dept-color, #6a6e79) 15%, transparent);
+        color: var(--dept-color, #6a6e79);
+        border-radius: 9999px;
+        border: 1px solid color-mix(in srgb, var(--dept-color, #6a6e79) 30%, transparent);
+
+        .modus-icons {
+          font-family: 'modus-icons' !important;
+          font-size: 12px;
+          line-height: 1;
+          font-feature-settings: 'liga';
+          -webkit-font-smoothing: antialiased;
+        }
+      }
+
+      .scope-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        background-color: transparent;
+        border: 1px solid currentColor;
+        border-radius: 9999px;
+      }
+    `,
+  ],
 })
-
 export class TagBadgeComponent {
   // Input signals
   name = input.required<string>();

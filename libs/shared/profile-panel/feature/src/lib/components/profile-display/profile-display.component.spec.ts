@@ -7,13 +7,13 @@ describe('ProfileDisplayComponent', () => {
   let component: ProfileDisplayComponent;
   let fixture: ComponentFixture<ProfileDisplayComponent>;
 
-  const mockProfile: UserProfile = {
+  const mockProfile = {
     firstName: 'John',
     lastName: 'Doe',
     email: 'john.doe@example.com',
     profilePictureUrl: 'https://example.com/picture.jpg',
     accountName: 'Trimble Inc.',
-  };
+  } as UserProfile;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

@@ -26,7 +26,6 @@ import { ProfilePanelComponent } from '@hcworkspace/shared/profile-panel/feature
 
 <mep-profile-panel 
   [isOpen]="isPanelOpen()" 
-  (closeOnError)="handlePanelClose()">
 </mep-profile-panel>
 ```
 

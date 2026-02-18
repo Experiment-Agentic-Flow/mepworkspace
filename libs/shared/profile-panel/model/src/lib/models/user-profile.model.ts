@@ -7,5 +7,6 @@ export interface UserProfile {
   lastName: string;
   email: string;
   profilePictureUrl: string | null;
-  accountName: string;
+  accountId: string;
+  accountName?: string;
 }

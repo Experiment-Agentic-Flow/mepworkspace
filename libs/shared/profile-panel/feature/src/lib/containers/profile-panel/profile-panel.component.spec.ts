@@ -25,7 +25,7 @@ describe('ProfilePanelComponent', () => {
     error: WritableSignal<string | null>;
     loadUserProfile: jest.Mock;
   };
-  let mockToastService: jest.Mocked<MepToastService>;
+  let mockToastService: { error: jest.Mock };
   let mockAuthenticateApi: jest.Mocked<AuthenticateApi>;
   let mockDialogService: jest.Mocked<MepDialogService>;
   let consoleErrorSpy: jest.SpyInstance;
@@ -35,7 +35,7 @@ describe('ProfilePanelComponent', () => {
     lastName: 'Doe',
     email: 'john.doe@example.com',
     profilePictureUrl: 'https://example.com/picture.jpg',
-    accountName: 'Trimble Inc.',
+    accountId: 'account-123',
   };
 
   beforeEach(async () => {
@@ -49,7 +49,7 @@ describe('ProfilePanelComponent', () => {
 
     mockToastService = {
       error: jest.fn(),
-    } as unknown as jest.Mocked<MepToastService>;
+    };
 
     mockAuthenticateApi = {
       hasIdToken: signal(true),
@@ -109,10 +109,7 @@ describe('ProfilePanelComponent', () => {
   });
 
   describe('error handling', () => {
-    it('should show toast and emit closeOnError when error occurs and panel is open', () => {
-      const closeOnErrorSpy = jest.fn();
-      component.closeOnError.subscribe(closeOnErrorSpy);
-
+    it('should show toast when error occurs and panel is open', () => {
       fixture.componentRef.setInput('isOpen', true);
       fixture.detectChanges();
 
@@ -121,13 +118,9 @@ describe('ProfilePanelComponent', () => {
       fixture.detectChanges();
 
       expect(mockToastService.error).toHaveBeenCalledWith('profilePanel.profile.error');
-      expect(closeOnErrorSpy).toHaveBeenCalled();
     });
 
     it('should not show toast when error occurs but panel is closed', () => {
-      const closeOnErrorSpy = jest.fn();
-      component.closeOnError.subscribe(closeOnErrorSpy);
-
       fixture.componentRef.setInput('isOpen', false);
       fixture.detectChanges();
 
@@ -158,16 +151,7 @@ describe('ProfilePanelComponent', () => {
       expect(profileDisplay).toBeNull();
     });
 
-    it('should not render profile display when error exists', () => {
-      fixture.componentRef.setInput('isOpen', true);
-      mockProfileFacade.error.set('API Error');
-      fixture.detectChanges();
-
-      const profileDisplay = fixture.nativeElement.querySelector('mep-profile-display');
-      expect(profileDisplay).toBeNull();
-    });
-
-    it('should render profile display when panel is open and no error', async () => {
+    it('should render profile display when panel is open', async () => {
       fixture.componentRef.setInput('isOpen', true);
       mockProfileFacade.profile.set(mockProfile);
       mockProfileFacade.error.set(null);
