@@ -80,8 +80,8 @@
     "@trimble-oss/modus-web-components": "0.20.0",
     "@trimble-oss/moduswebcomponents": "1.0.6",
     "@trimble-oss/moduswebcomponents-angular": "1.0.6-ng19",
-    "@trimble/fab-3d-viewer": "file:apps/fabui/src/packages/trimble-fab-3d-viewer.tgz",
     "@trimbleinc/modus-bootstrap": "1.4.0",
+    "@trimble/fab-3d-viewer": "file:apps/fabui/src/packages/trimble-fab-3d-viewer.tgz",
     "altcha": "1.0.7",
     "angular-oauth2-oidc": "13.0.1",
     "angular-split": "17.1.1",
@@ -130,8 +130,7 @@
     "tslib": "2.6.2",
     "vectortracer": "0.1.2",
     "vis-network": "10.0.2",
-    "zone.js": "0.15.1",
-    "@nx/angular": "21.2.1"
+    "zone.js": "0.15.1"
   },
   "devDependencies": {
     "@angular-builders/jest": "20.0.0",
@@ -147,6 +146,7 @@
     "@angular/language-service": "20.3.15",
     "@ngrx/schematics": "19.2.1",
     "@ngrx/store-devtools": "19.2.1",
+    "@nx/angular": "21.2.1",
     "@nx/devkit": "21.2.1",
     "@nx/eslint-plugin": "21.2.1",
     "@nx/jest": "21.2.1",
@@ -216,7 +216,6 @@
       "eventsource": "2.0.2"
     },
     "cross-spawn": "7.0.5",
-    "fast-xml-parser": "4.4.1",
-    "@rspack/core": "1.4.1"
+    "fast-xml-parser": "4.4.1"
   }
 }
