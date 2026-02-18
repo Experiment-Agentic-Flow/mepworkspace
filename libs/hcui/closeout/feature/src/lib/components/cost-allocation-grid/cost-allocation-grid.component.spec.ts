@@ -123,7 +123,6 @@ describe('CostAllocationGridComponent', () => {
     it('should setup MutationObserver for noDataInfographic', (done) => {
       jest.spyOn(component as any, 'addNoDataText');
 
-      // Create the infographic element before calling ngAfterViewInit
       const infographic = document.createElement('div');
       infographic.id = 'noDataInfographic';
       const messageElement = document.createElement('div');
@@ -132,17 +131,32 @@ describe('CostAllocationGridComponent', () => {
 
       component.ngAfterViewInit();
 
-      // Add element to DOM after a short delay to trigger observer
       setTimeout(() => {
-        document.body.appendChild(infographic);
+        // Append inside fixture.nativeElement (scoped), not document.body
+        fixture.nativeElement.appendChild(infographic);
 
-        // Give observer time to fire
         setTimeout(() => {
           expect((component as any).addNoDataText).toHaveBeenCalled();
-          document.body.removeChild(infographic);
+          fixture.nativeElement.removeChild(infographic);
           done();
         }, 150);
       }, 50);
+    });
+
+    it('should call addNoDataText immediately when #noDataInfographic already exists', (done) => {
+      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
+
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      fixture.nativeElement.appendChild(infographic);
+
+      component.ngAfterViewInit();
+
+      setTimeout(() => {
+        expect(addNoDataTextSpy).toHaveBeenCalled();
+        fixture.nativeElement.removeChild(infographic);
+        done();
+      }, 150);
     });
   });
 
@@ -162,13 +176,10 @@ describe('CostAllocationGridComponent', () => {
     it('should emit filterCountChanged after timeout', (done) => {
       component.ngOnInit();
 
-      // Setup mock grid
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getVisibleColumns: jest.fn().mockReturnValue([
-              { filterValue: 'test', filterValues: null },
-            ]),
+            getVisibleColumns: jest.fn().mockReturnValue([{ filterValue: 'test', filterValues: null }]),
           },
         },
       } as any;
@@ -345,9 +356,7 @@ describe('CostAllocationGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getVisibleColumns: jest.fn().mockReturnValue([
-              { filterValue: 'test', filterValues: null },
-            ]),
+            getVisibleColumns: jest.fn().mockReturnValue([{ filterValue: 'test', filterValues: null }]),
           },
         },
       } as any;
@@ -367,9 +376,7 @@ describe('CostAllocationGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getVisibleColumns: jest.fn().mockReturnValue([
-              { filterValue: null, filterValues: null },
-            ]),
+            getVisibleColumns: jest.fn().mockReturnValue([{ filterValue: null, filterValues: null }]),
           },
         },
       } as any;
@@ -593,7 +600,7 @@ describe('CostAllocationGridComponent', () => {
       infographicElement.id = 'noDataInfographic';
       infographicElement.appendChild(mockMessageElement);
 
-      document.body.appendChild(infographicElement);
+      fixture.nativeElement.appendChild(infographicElement);
 
       mockTranslocoService = TestBed.inject(TranslocoService) as unknown as MockTranslocoService;
       mockTranslocoService.translate.mockClear();
@@ -614,12 +621,12 @@ describe('CostAllocationGridComponent', () => {
     afterEach(() => {
       const infographicElement = document.getElementById('noDataInfographic');
       if (infographicElement) {
-        document.body.removeChild(infographicElement);
+        fixture.nativeElement.removeChild(infographicElement);
       }
     });
 
     it('should not add text if message element does not exist', () => {
-      document.querySelector('#noDataInfographic')?.remove();
+      fixture.nativeElement.querySelector('#noDataInfographic')?.remove();
       const addNoDataTextMethod = (component as any).addNoDataText.bind(component);
       expect(() => addNoDataTextMethod()).not.toThrow();
     });
@@ -845,7 +852,7 @@ describe('CostAllocationGridComponent', () => {
       const infographicElement = document.createElement('div');
       infographicElement.id = 'noDataInfographic';
       infographicElement.appendChild(mockMessageElement);
-      document.body.appendChild(infographicElement);
+      fixture.nativeElement.appendChild(infographicElement);
 
       (component as any).addNoDataText();
 
@@ -855,7 +862,7 @@ describe('CostAllocationGridComponent', () => {
       expect(removeEventListenerSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
       expect(mockMessageElement.innerHTML).toBe('');
 
-      document.body.removeChild(infographicElement);
+      fixture.nativeElement.removeChild(infographicElement);
     });
 
     it('should handle null observer gracefully', () => {
