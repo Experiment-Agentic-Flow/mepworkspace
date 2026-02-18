@@ -170,21 +170,20 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
  Calling this method from elsewhere could lead to unintended behavior or system instability.
  Ensure that all initialization logic on isTakeoffManagerLoaded subscription is contained within this method. */
   initializeOnTakeoffManagerLoaded() {
-    this.quantityTakeoffManagerFacade.loadTakeoffManager$
-      .pipe(
-        filter(({ parentId }) => !parentId),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.beginCustomLoading();
-      });
-
     this.quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess$
-      .pipe(
-        filter(({ parentId }) => !parentId),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(({ parentId }) => {
+        // Handle detail row (element grid) load completion.
+        // When expanding a master row, onCellPrepared shows a loader because the detail row
+        // (element grid) loading takes time. Once the detail row data is successfully loaded,
+        // parentId will be present, and we remove the loader here.
+        if (parentId) {
+          if (this.loaderEnabled) {
+            this.endCustomLoading();
+          }
+          return;
+        }
+        
         // When columns are added/removed/reordered through the Manage Properties feature,
         // this flag is set to true, and we need to apply those changes before continuing
         if (this.areManagePropertyChangesPending) {
@@ -1130,6 +1129,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private onCellPrepared(e: CellPreparedEvent) {
     if (!!e.row && e.row.isExpanded && !this.ExpandedRowKeys.includes(e.row.key)) {
       this.ExpandedRowKeys.push(e.row.key);
+      this.beginCustomLoading();
     }
 
     this.quantityTakeoffGridsCoordinatorService.makeCellsReadOnlyIfAnnotated(e);
