@@ -1,0 +1,12 @@
+{
+  "bidBreakdowns": "Répartition des offres",
+  "bidBreakdownsGrid": {
+    "columns": {
+      "name": "Nom",
+      "unallocatedCost": "Coût non attribué",
+      "groupedBy": "Regroupé par",
+      "roundTotal": "Total arrondi",
+      "autoAllocationMethod": "Méthode d'attribution automatique"
+    }
+  }
+}
