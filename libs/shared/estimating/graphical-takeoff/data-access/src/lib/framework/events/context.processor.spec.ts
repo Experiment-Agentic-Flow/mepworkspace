@@ -155,7 +155,7 @@ describe('ContextProcessor', () => {
       describe('findSelectionObj()', () => {
         it('should call search possible target for each canvas object', () => {
           ActiveCanvas.canvas.searchPossibleTarget = jest.fn().mockReturnValue(true);
-          const testObject = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[2];
+          const testObject = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2)[2];
           jest.spyOn(ActiveCanvas.canvas, 'forEachObject').mockImplementation(function (callback) {
             callback(testObject);
           } as any);

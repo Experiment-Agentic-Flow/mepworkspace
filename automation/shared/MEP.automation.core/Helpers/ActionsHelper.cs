@@ -392,19 +392,6 @@ namespace MEP.automation.core.Helpers
       _actions.MoveToElement(lastElement).Perform();
     }
 
-    public void MoveToElementWithEqualText(By locator, string text, double maxWaitMs = Times.MINUTE)
-    {
-      var element = _waitHelper.WaitUntil(driver =>
-      {
-        var elements = driver.FindElements(locator);
-        return elements.FirstOrDefault(el => el.Text.Equals(text));
-      }, maxWaitMs);
-
-      _actions.Reset();
-      _actions.MoveToElement(element).Perform();
-    }
-
-
     public void PressDisconnectedShortcutKey()
     {
       _actions.Reset();

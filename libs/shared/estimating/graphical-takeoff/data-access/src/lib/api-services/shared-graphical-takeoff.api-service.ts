@@ -51,7 +51,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     } else if (this.isMultiPageRunInProgress()) {
       const { multiPageId } = this.multiPageRunInfo();
       const pendingGroups = Object.values(this.pendingGroups());
-      group = pendingGroups.find((g) => g.multiPageId === multiPageId);
+      group = pendingGroups.find((g) => 'multiPageId' in g && g.multiPageId === multiPageId);
     }
 
     if (!group?.annotations) {
@@ -153,12 +153,12 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.selectAnnotationsByMeasurementIdsOnDrawing(measurementIds, drawingId, isExternal);
   }
 
-  highlightMeasurementOnHover(measurementId: string): void {
-    this.sharedGraphicalTakeoffFacade.highlightMeasurementOnHover(measurementId);
+  highlightAnnotationGroupOnHover(id: string): void {
+    this.sharedGraphicalTakeoffFacade.highlightAnnotationGroupOnHover(id);
   }
 
-  clearMeasurementHighlight(): void {
-    this.sharedGraphicalTakeoffFacade.clearMeasurementHighlight();
+  clearAnnotationGroupHighlight(): void {
+    this.sharedGraphicalTakeoffFacade.clearAnnotationGroupHighlight();
   }
 
   setMergeMode(mergeMode: boolean): void {
