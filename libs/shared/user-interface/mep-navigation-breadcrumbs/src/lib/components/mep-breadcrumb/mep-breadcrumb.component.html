@@ -1,56 +1,71 @@
 <!-- Case where we show all items -->
-<div *ngIf="breadcrumbList && maxItemsShown >= breadcrumbList.length" class="navigation-breadcrumbs">
-  <div class="breadcrumb" *ngFor="let crumb of breadcrumbList; let i = index">
-    <div *ngIf="i < breadcrumbList.length - 1" class="breadcrumb-inactive">
-      <a id="{{ crumb.id }}" (click)="itemClicked(i)">{{ crumb.name }}</a>
-      <div class="breadcrumb-separator">
-        <i class="ticons ticons-chevron_right"></i>
-      </div>
-    </div>
+@if (breadcrumbList && maxItemsShown >= breadcrumbList.length) {
+  <div class="navigation-breadcrumbs">
+    @for (crumb of breadcrumbList; track crumb; let i = $index) {
+      <div class="breadcrumb">
+        @if (i < breadcrumbList.length - 1) {
+          <div class="breadcrumb-inactive">
+            <a id="{{ crumb.id }}" (click)="itemClicked(i)">{{ crumb.name }}</a>
+            <div class="breadcrumb-separator">
+              <i class="ticons ticons-chevron_right"></i>
+            </div>
+          </div>
+        }
 
-    <div *ngIf="i === breadcrumbList.length - 1" class="breadcrumb-active">
-      <span id="{{ crumb.id }}">{{ crumb.name }}</span>
-    </div>
+        @if (i === breadcrumbList.length - 1) {
+          <div class="breadcrumb-active">
+            <span id="{{ crumb.id }}">{{ crumb.name }}</span>
+          </div>
+        }
+      </div>
+    }
   </div>
-</div>
+}
 
 <!-- Case where we have too many items to show -->
-<div *ngIf="breadcrumbList && maxItemsShown < breadcrumbList.length" class="navigation-breadcrumbs">
-  <div class="breadcrumb" *ngFor="let crumb of breadcrumbList; let i = index">
-    <div
-      *ngIf="i === 0 || (i > breadcrumbList.length - maxItemsShown && i != breadcrumbList.length - 1)"
-      class="breadcrumb-inactive"
-    >
-      <a id="{{ crumb.id }}" (click)="itemClicked(i)">{{ crumb.name }}</a>
-      <div class="breadcrumb-separator">
-        <i class="ticons ticons-chevron_right"></i>
-      </div>
-    </div>
-
-    <div *ngIf="i === breadcrumbList.length - maxItemsShown" class="breadcrumb-ellipsis">
-      <div class="breadcrumb-ellipsis-content">
-        ...
-        <div class="breadcrumb-ellipsis-dropdown" id="breadcrumbDropdown">
-          <!-- Slice and dice! Cool angular default pipe https://angular.io/api/common/SlicePipe -->
-          <div
-            class="breadcrumb-ellipsis-item"
-            *ngFor="
-              let hiddenItem of breadcrumbList | slice: 1:breadcrumbList.length - maxItemsShown + 1;
-              let j = index
-            "
-          >
-            <a (click)="itemClicked(j + 1)">{{ hiddenItem.name }}</a>
+@if (breadcrumbList && maxItemsShown < breadcrumbList.length) {
+  <div class="navigation-breadcrumbs">
+    @for (crumb of breadcrumbList; track crumb; let i = $index) {
+      <div class="breadcrumb">
+        @if (i === 0 || (i > breadcrumbList.length - maxItemsShown && i != breadcrumbList.length - 1)) {
+          <div class="breadcrumb-inactive">
+            <a id="{{ crumb.id }}" (click)="itemClicked(i)">{{ crumb.name }}</a>
+            <div class="breadcrumb-separator">
+              <i class="ticons ticons-chevron_right"></i>
+            </div>
           </div>
-        </div>
-      </div>
+        }
 
-      <div class="breadcrumb-separator">
-        <i class="ticons ticons-chevron_right"></i>
-      </div>
-    </div>
+        @if (i === breadcrumbList.length - maxItemsShown) {
+          <div class="breadcrumb-ellipsis">
+            <div class="breadcrumb-ellipsis-content">
+              ...
+              <div class="breadcrumb-ellipsis-dropdown" id="breadcrumbDropdown">
+                <!-- Slice and dice! Cool angular default pipe https://angular.io/api/common/SlicePipe -->
+                @for (
+                  hiddenItem of breadcrumbList | slice: 1 : breadcrumbList.length - maxItemsShown + 1;
+                  track hiddenItem;
+                  let j = $index
+                ) {
+                  <div class="breadcrumb-ellipsis-item">
+                    <a (click)="itemClicked(j + 1)">{{ hiddenItem.name }}</a>
+                  </div>
+                }
+              </div>
+            </div>
 
-    <div *ngIf="i === breadcrumbList.length - 1" class="breadcrumb-active">
-      <span id="{{ crumb.id }}">{{ crumb.name }}</span>
-    </div>
+            <div class="breadcrumb-separator">
+              <i class="ticons ticons-chevron_right"></i>
+            </div>
+          </div>
+        }
+
+        @if (i === breadcrumbList.length - 1) {
+          <div class="breadcrumb-active">
+            <span id="{{ crumb.id }}">{{ crumb.name }}</span>
+          </div>
+        }
+      </div>
+    }
   </div>
-</div>
+}

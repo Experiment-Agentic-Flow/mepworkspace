@@ -1,77 +1,128 @@
-<div class="standards" *transloco="let t; read: 'hvacStandards.standards'" [mepSpinner]="isSpinnerVisible"
-  mepSpinnerSize="medium">
-
+<div
+  class="standards"
+  *transloco="let t; read: 'hvacStandards.standards'"
+  [mepSpinner]="isSpinnerVisible"
+  mepSpinnerSize="medium"
+>
   <div class="breadcrumb-container">
-    <mep-breadcrumb [breadcrumbList]="breadcrumbs" (itemSelected)="onBreadcrumbSelected($event)">
-    </mep-breadcrumb>
+    <mep-breadcrumb [breadcrumbList]="breadcrumbs" (itemSelected)="onBreadcrumbSelected($event)"> </mep-breadcrumb>
   </div>
 
   <as-split direction="horizontal" unit="pixel" gutterSize="0" class="split-container">
     <as-split-area size="284" id="standardsTreeArea">
-      <create-popover-menu *ngIf="isAddTreeItemPopoverVisible" (onOutsideClick)="isAddTreeItemPopoverVisible=false"
-        (onAddStandardClick)="openAddStandardDialog()" (onAddPressureClick)="openAddPressureDialog()"
-        [isAddPressureDisabled]="!selectedStandardItem && !selectedPressureClassItem">
-      </create-popover-menu>
+      @if (isAddTreeItemPopoverVisible) {
+        <create-popover-menu
+          (onOutsideClick)="isAddTreeItemPopoverVisible = false"
+          (onAddStandardClick)="openAddStandardDialog()"
+          (onAddPressureClick)="openAddPressureDialog()"
+          [isAddPressureDisabled]="!selectedStandardItem && !selectedPressureClassItem"
+        >
+        </create-popover-menu>
+      }
 
-      <mep-tree #mepTree [toolbarItems]="toolbarItems" [dataSource]="standardsDataSource" [idPrefix]="'standards'"
-        [displayExpr]="'name'" [keyExpr]="'id'" [itemsExpr]="'pressureClasses'" [width]="284"
-        [selectNodesRecursive]="false" [selectionMode]="'single'" [animationEnabled]="false"
-        (itemClickEvent)="onItemClick($event)" (itemCollapsedEvent)="onItemCollapsed($event)"
-        (itemExpandedEvent)="onItemExpanded($event)">
+      <mep-tree
+        #mepTree
+        [toolbarItems]="toolbarItems"
+        [dataSource]="standardsDataSource"
+        [idPrefix]="'standards'"
+        [displayExpr]="'name'"
+        [keyExpr]="'id'"
+        [itemsExpr]="'pressureClasses'"
+        [width]="284"
+        [selectNodesRecursive]="false"
+        [selectionMode]="'single'"
+        [animationEnabled]="false"
+        (itemClickEvent)="onItemClick($event)"
+        (itemCollapsedEvent)="onItemCollapsed($event)"
+        (itemExpandedEvent)="onItemExpanded($event)"
+      >
       </mep-tree>
     </as-split-area>
 
     <as-split-area size="*">
-      <div class="details-container" *ngIf="selectedStandardItem || selectedPressureClassItem; else noSelectedStandard">
-
-        <div *ngIf="isPressureClassSelected$ | async; else standardSelected">
-          <mep-hvac-standards-pressure-classes id="pressureClasses"
-            #pressureClasses></mep-hvac-standards-pressure-classes>
-        </div>
-        <ng-template #standardSelected>
-          <hvac-standards-standard-properties></hvac-standards-standard-properties>
-        </ng-template>
-
-      </div>
-
-      <ng-template #noSelectedStandard>
-        <div id="noItemsCardContainer" *ngIf="!isSpinnerVisible">
-          <div id="noItemsCard" [ngClass]="getHelperGraphicHeight()">
-            <div id="noItemsMessage">
-              <div id="noItemsTitle">{{t(getHelperGraphicTitle()) }}</div>
-              <div id="noItemsBody">
-                <span *ngIf="noProjectStandards()" class="span-import-image"></span>
-                <span class="import-body-text">{{t(getHelperGraphicBody()) }}</span>
-
-              </div>
-
+      @if (selectedStandardItem || selectedPressureClassItem) {
+        <div class="details-container">
+          @if (isPressureClassSelected$ | async) {
+            <div>
+              <mep-hvac-standards-pressure-classes
+                id="pressureClasses"
+                #pressureClasses
+              ></mep-hvac-standards-pressure-classes>
             </div>
-            <button *ngIf="noProjectStandards()"
-              [disabled]="!shopStandardDataSource || shopStandardDataSource.length === 0" id="importButton"
-              type="button" class="btn btn-secondary" (click)="openImpportStandardDialog()">
-              <span class="span-import-image"></span>
-              <span class="span-import-text">{{t('projectStandard.importButton')}}</span>
-            </button>
-          </div>
+          } @else {
+            <hvac-standards-standard-properties></hvac-standards-standard-properties>
+          }
         </div>
-      </ng-template>
+      } @else {
+        @if (!isSpinnerVisible) {
+          <div id="noItemsCardContainer">
+            <div id="noItemsCard" [ngClass]="getHelperGraphicHeight()">
+              <div id="noItemsMessage">
+                <div id="noItemsTitle">{{ t(getHelperGraphicTitle()) }}</div>
+                <div id="noItemsBody">
+                  @if (noProjectStandards()) {
+                    <span class="span-import-image"></span>
+                  }
+                  <span class="import-body-text">{{ t(getHelperGraphicBody()) }}</span>
+                </div>
+              </div>
+              @if (noProjectStandards()) {
+                <button
+                  [disabled]="!shopStandardDataSource || shopStandardDataSource.length === 0"
+                  id="importButton"
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="openImpportStandardDialog()"
+                >
+                  <span class="span-import-image"></span>
+                  <span class="span-import-text">{{ t('projectStandard.importButton') }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      }
     </as-split-area>
   </as-split>
 
-  <dx-popup #importDialog id="importStandardDialog" [width]="358" [height]="'auto'" [showTitle]="true"
-    [title]="importDialogParameters?.title" [dragEnabled]="false" [shading]="true" [hideOnOutsideClick]="false"
-    [showCloseButton]="true" [visible]="isImportDialogVisible$ | async" [wrapperAttr]="{ class: 'dx-edit-dialog' }">
+  <dx-popup
+    #importDialog
+    id="importStandardDialog"
+    [width]="358"
+    [height]="'auto'"
+    [showTitle]="true"
+    [title]="importDialogParameters?.title"
+    [dragEnabled]="false"
+    [shading]="true"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    [visible]="isImportDialogVisible$ | async"
+    [wrapperAttr]="{ class: 'dx-edit-dialog' }"
+  >
     <div>
       <div *dxTemplate="let data of 'content'">
-        <mep-import-dialog [importData]="importDialogParameters"
-          [isDialogVisible$]="isImportDialogVisible$"></mep-import-dialog>
+        <mep-import-dialog
+          [importData]="importDialogParameters"
+          [isDialogVisible$]="isImportDialogVisible$"
+        ></mep-import-dialog>
       </div>
     </div>
   </dx-popup>
 
-  <dx-popup #manageDialog id="editStandardDialog" [width]="308" [height]="'auto'" [showTitle]="true"
-    [title]="dialogParameters?.title" [dragEnabled]="false" [shading]="true" [hideOnOutsideClick]="false"
-    [showCloseButton]="true" [visible]="isDialogVisible$ | async" [wrapperAttr]="{ class: 'dx-edit-dialog' }">
+  <dx-popup
+    #manageDialog
+    id="editStandardDialog"
+    [width]="308"
+    [height]="'auto'"
+    [showTitle]="true"
+    [title]="dialogParameters?.title"
+    [dragEnabled]="false"
+    [shading]="true"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    [visible]="isDialogVisible$ | async"
+    [wrapperAttr]="{ class: 'dx-edit-dialog' }"
+  >
     <div *dxTemplate="let data of 'content'">
       <mep-hvac-manage-dialog [data]="dialogParameters"></mep-hvac-manage-dialog>
     </div>

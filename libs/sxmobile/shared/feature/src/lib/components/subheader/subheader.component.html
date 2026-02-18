@@ -1,38 +1,49 @@
 <div class="subheader-container">
-  <div class="info" [ngClass]="{'display-search-input': displaySearchInput}" *ngIf="displayInfoContainer">
-    <span><i class="icon icon-chevron-left" *ngIf="displayBackArrowButton" (click)="navigateBack()"></i></span>
-    <div class="info-name">{{ infoName }}</div>
-    <div class="info-actions">
-      <ng-container *ngIf="!displaySearchInput">
-        <img src="/assets/icons/icon-search.svg" alt="search" />
-      </ng-container>
-      <span><i class="icon icon-info-rounded" *ngIf="displayInfoButton" (click)="handleInfoBtnClick()"></i></span>
+  @if (displayInfoContainer) {
+    <div class="info" [ngClass]="{ 'display-search-input': displaySearchInput }">
+      <span>
+        @if (displayBackArrowButton) {
+          <i class="icon icon-chevron-left" (click)="navigateBack()"></i>
+        }
+      </span>
+      <div class="info-name">{{ infoName }}</div>
+      <div class="info-actions">
+        @if (!displaySearchInput) {
+          <img src="/assets/icons/icon-search.svg" alt="search" />
+        }
+        <span>
+          @if (displayInfoButton) {
+            <i class="icon icon-info-rounded" (click)="handleInfoBtnClick()"></i>
+          }
+        </span>
+      </div>
     </div>
-  </div>
+  }
 
-  <ng-container *ngIf="displaySearchInput">
+  @if (displaySearchInput) {
     <div class="search-box d-flex align-items-center position-relative">
       <div class="search-input-container position-relative w-100">
         <img src="/assets/icons/icon-search.svg" alt="search" />
-        <input [placeholder]="placeholderText" [formControl]="searchControl"
-               #searchInput
-               (keydown)="onEnterSearch($event)"
-               (focus)="showCancelBtn = true" />
-        <span class="clear-btn position-absolute" *ngIf="searchControl.value" (click)="clearSearch()"></span>
+        <input
+          [placeholder]="placeholderText"
+          [formControl]="searchControl"
+          #searchInput
+          (keydown)="onEnterSearch($event)"
+          (focus)="showCancelBtn = true"
+        />
+        @if (searchControl.value) {
+          <span class="clear-btn position-absolute" (click)="clearSearch()"></span>
+        }
       </div>
-      <div class="cancel-button-container" *ngIf="displaySearchCancelButton && showCancelBtn">
-        <button
-          id="cancelButton"
-          class="link-btn"
-          (click)="onCancelClick()"
-        >
-          Cancel
-        </button>
-      </div>
+      @if (displaySearchCancelButton && showCancelBtn) {
+        <div class="cancel-button-container">
+          <button id="cancelButton" class="link-btn" (click)="onCancelClick()">Cancel</button>
+        </div>
+      }
     </div>
-  </ng-container>
+  }
 </div>
 
-<ng-container *ngIf="displaySearchInput">
+@if (displaySearchInput) {
   <ng-content select="[subheader-content]"></ng-content>
-</ng-container>
+}

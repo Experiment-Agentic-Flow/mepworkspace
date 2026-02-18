@@ -24,24 +24,26 @@
         [isProjectSelectionEnabled]="!isNewEstimate"
       ></mep-manage-estimate>
 
-       <mep-copy-estimate
-      copyEstimateComponent
-      (close)="onCloseCopyEstimatePopup()"
-      [isPopUpVisible]="isCopyEstimatePopUpVisible"
-      [duplicateEstimate]="duplicateEstimate"
+      <mep-copy-estimate
+        copyEstimateComponent
+        (close)="onCloseCopyEstimatePopup()"
+        [isPopUpVisible]="isCopyEstimatePopUpVisible"
+        [duplicateEstimate]="duplicateEstimate"
       ></mep-copy-estimate>
 
-      <ng-template #displayMessage *ngIf="noValidGuidForQueryParamId">
-        <ng-container *transloco="let t; read: 'mepEstimates.estimates'">
-          <div class="centeredMessageCardContainer">
-            <div class="centeredSadFaceMessageCard">
-              <div class="centeredMessage">
-                {{ t('grid.externalInvokeNoValidGuidMessage') }}
+      @if (noValidGuidForQueryParamId) {
+        <ng-template #displayMessage>
+          <ng-container *transloco="let t; read: 'mepEstimates.estimates'">
+            <div class="centeredMessageCardContainer">
+              <div class="centeredSadFaceMessageCard">
+                <div class="centeredMessage">
+                  {{ t('grid.externalInvokeNoValidGuidMessage') }}
+                </div>
               </div>
             </div>
-          </div>
-        </ng-container>
-      </ng-template>
+          </ng-container>
+        </ng-template>
+      }
     </mep-estimate-grid>
 
     @if (isInvalidMcaaSnackbarVisible()) {

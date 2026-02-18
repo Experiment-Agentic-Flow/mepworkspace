@@ -1,6 +1,8 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { BOMItem } from '@hcworkspace/fabui/viewer3D/models';
-import { Observable, of } from 'rxjs';
+import { delay, map, Observable, of } from 'rxjs';
+import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
 
 // Mock data
 const MOCK_BILL_OF_MATERIALS: BOMItem[] = [
@@ -78,7 +80,7 @@ const MOCK_BILL_OF_MATERIALS: BOMItem[] = [
     status: 'installed',
     weight: 12.0,
   },
-{
+  {
     id: '8',
     partNumber: 'VENT-008',
     name: 'Industrial Ventilation Ductwork',
@@ -110,16 +112,27 @@ const MOCK_BILL_OF_MATERIALS: BOMItem[] = [
     status: 'installed',
     weight: 12.0,
   },
-
 ];
 
 @Injectable({ providedIn: 'root' })
-
 export class Viewer3DService {
-  constructor() {}
+  private readonly API_SERVICE_BASE_URI = inject(API_SERVICE_BASE_URI);
+
+  constructor(private httpClient: HttpClient) {}
 
   getBillOfMaterials(): Observable<BOMItem[]> {
-
-    return of(MOCK_BILL_OF_MATERIALS);
+    // TODO: Drop after development...
+    if (confirm('Simulate API error?\nClick "OK" to simulate an error, or "Cancel" to return mock data.')) {
+      const searchParams = {
+        search: {
+          keyword: 'noSuchField',
+          fields: [],
+        },
+      };
+      return this.httpClient
+        .post<any>(`${this.API_SERVICE_BASE_URI}/bom/search`, searchParams)
+        .pipe(map((_) => []));
+    }
+    return of(MOCK_BILL_OF_MATERIALS).pipe(delay(3000));
   }
 }

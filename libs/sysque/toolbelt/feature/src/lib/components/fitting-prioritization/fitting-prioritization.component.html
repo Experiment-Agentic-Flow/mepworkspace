@@ -25,9 +25,11 @@
 
     <div class="fittings-list">
       <div class="list-container">
-        <div *ngFor="let column of columnsNames; let i = index">
-          {{ column }}
-        </div>
+        @for (column of columnsNames; track column; let i = $index) {
+          <div>
+            {{ column }}
+          </div>
+        }
       </div>
 
       <dx-list
@@ -54,7 +56,9 @@
   </div>
 
   <div class="alert-container">
-    <alert *ngIf="showWarning" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+    @if (showWarning) {
+      <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+    }
   </div>
 
   <div class="bottom-container">

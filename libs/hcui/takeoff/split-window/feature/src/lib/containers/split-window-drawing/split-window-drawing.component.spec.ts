@@ -13,7 +13,10 @@ import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
+  CountTakeoffAnnotationGroup,
   CrudOperation,
+  ManualCountTakeoffAnnotationGroup,
+  TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
@@ -130,7 +133,7 @@ describe('SplitWindowDrawingComponent', () => {
 
     annotationsApi = MockService(AnnotationsApi, {
       persistGroups: jest.fn(),
-      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
+      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<TakeoffAnnotationGroup>(),
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
     });
 
@@ -160,7 +163,7 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
         { provide: EstimatesApi, useValue: estimatesApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(SplitWindowDrawingComponent, {
@@ -986,7 +989,7 @@ describe('SplitWindowDrawingComponent', () => {
             annotations: [],
             sourceName: 'receptacle',
             multiPageId: null,
-          } as AnnotationGroup;
+          } as ManualCountTakeoffAnnotationGroup;
 
           const selectedLineItemToBeLinked = {
             payload: {
@@ -1041,7 +1044,7 @@ describe('SplitWindowDrawingComponent', () => {
             annotations: [{ multiDrawingLink: { allCounts: [{ revisionId: 'first-drawing-id' }] } }],
             sourceName: 'receptacle',
             multiPageId: 'multiPage123',
-          } as AnnotationGroup;
+          } as ManualCountTakeoffAnnotationGroup;
 
           const selectedLineItemToBeLinked = {
             payload: {
@@ -1263,7 +1266,7 @@ describe('SplitWindowDrawingComponent', () => {
             estimateId: 'estimateId',
             estimateLineItemId: 'estimateLineItemId',
             drawingId: 'drawingId',
-          } as AnnotationGroup;
+          } as ManualCountTakeoffAnnotationGroup;
 
           const groupQuantities = {
             countedCount: 3,
@@ -1402,7 +1405,7 @@ describe('SplitWindowDrawingComponent', () => {
         id: 'annotationGroupId',
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
-      } as AnnotationGroup;
+      } as ManualCountTakeoffAnnotationGroup;
 
       const linkedAnnotationGroupsDeletionRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;

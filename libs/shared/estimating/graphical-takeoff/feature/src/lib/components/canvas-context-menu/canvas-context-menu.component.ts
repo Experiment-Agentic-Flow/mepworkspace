@@ -460,7 +460,9 @@ export class CanvasContextMenuComponent {
       text: this.translocoService.translate(`${featureScopeName}.contextMenu.findInMeasurementSummary`),
       disabled: !this.measurementsApi.isSummaryOpen(),
       callback: () => {
-        this.measurementsApi.findInSummary(selectedObject.multiPageId || selectedObject.groupId);
+        this.measurementsApi.findInSummary(
+          ('multiPageId' in selectedObject && selectedObject.multiPageId) || selectedObject.groupId
+        );
       },
     });
   }

@@ -1,5 +1,9 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  TakeoffAnnotationGroup,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -120,7 +124,7 @@ export class SplitWindowDrawingFacade {
 
   updateLineItemsByChangingAnnotationGroups(
     batchToSend: {
-      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      annotationDetails: { annotationGroup: TakeoffAnnotationGroup; countedCount: number; countedLength: number };
     }[]
   ) {
     this.store.dispatch(SplitWindowActions.updateLineItemsByChangingAnnotationGroups({ batchToSend }));
@@ -130,7 +134,7 @@ export class SplitWindowDrawingFacade {
     this.store.dispatch(SplitWindowActions.updateTakeoffWithSaga({ updateTakeoffInformation }));
   }
 
-  commitTakeoff(annotationGroups: AnnotationGroup[] | null) {
+  commitTakeoff(annotationGroups: TakeoffAnnotationGroup[] | null) {
     this.store.dispatch(SplitWindowActions.commitTakeoff({ annotationGroups }));
   }
 
