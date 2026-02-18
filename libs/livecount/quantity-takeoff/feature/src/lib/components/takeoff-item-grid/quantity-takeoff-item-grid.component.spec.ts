@@ -1746,6 +1746,34 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(component.loaderEnabled).toBeFalse();
         });
 
+        it('should end custom loading when details grid is loaded', () => {
+          const endLoadingSpy = jest.fn();
+          (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
+            endCustomLoading: endLoadingSpy,
+          } as any);
+          component.areManagePropertyChangesPending = false;
+          component.loaderEnabled = true;
+
+          (quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess$ as Subject<any>).next({ parentId: '1' });
+
+          expect(endLoadingSpy).toHaveBeenCalled();
+          expect(component.loaderEnabled).toBeFalse();
+        });
+
+         it('should not call end custom loading when loader is not enabled', () => {
+          const endLoadingSpy = jest.fn();
+          (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
+            endCustomLoading: endLoadingSpy,
+          } as any);
+          component.areManagePropertyChangesPending = false;
+          component.loaderEnabled = false;
+
+          (quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess$ as Subject<any>).next({ parentId: '1' });
+
+          expect(endLoadingSpy).not.toHaveBeenCalled();
+          expect(component.loaderEnabled).toBeFalse();
+        });
+
         describe('ngOnDestroy', () => {
           it('should call clearRowSelection and trigger unsubscribe', () => {
             // Arrange
@@ -3494,7 +3522,7 @@ describe(TakeoffItemGridComponent.name, () => {
   });
 
   describe('handleManagePropertiesChanges', () => {
-    let mockIsTakeoffManagerLoadedSubject: Subject<any>;
+    let takeoffManagerLoadedSuccessSubject: Subject<any>;
 
     const mockDxGridInstance = () => {
       component.mepGrid = {
@@ -3519,9 +3547,9 @@ describe(TakeoffItemGridComponent.name, () => {
       gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
       gridConfig.getDataSourceConfiguration.mockReturnValue(dataSource);
       quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
-      mockIsTakeoffManagerLoadedSubject = new Subject<any>();
+      takeoffManagerLoadedSuccessSubject = new Subject<any>();
       (quantityTakeoffManagerFacade.takeoffManagerLoadedSuccess$ as any) =
-        mockIsTakeoffManagerLoadedSubject.asObservable();
+        takeoffManagerLoadedSuccessSubject.asObservable();
 
       fixture = TestBed.createComponent(TakeoffItemGridComponent);
       component = fixture.componentInstance;
@@ -3547,7 +3575,7 @@ describe(TakeoffItemGridComponent.name, () => {
         { id: 'newColumn2', activatedDate: pastTime },
       ] as PropertyInfo[];
 
-      mockIsTakeoffManagerLoadedSubject.next({});
+      takeoffManagerLoadedSuccessSubject.next({});
 
       requestAnimationFrame(() => {
         expect(component.gridOptions.columns).toHaveLength(3);
@@ -3577,7 +3605,7 @@ describe(TakeoffItemGridComponent.name, () => {
         { id: 'another3DColumn2,model1', activatedDate: futureTime },
       ] as PropertyInfo[];
 
-      mockIsTakeoffManagerLoadedSubject.next({});
+      takeoffManagerLoadedSuccessSubject.next({});
 
       requestAnimationFrame(() => {
         const defaultView = spySetDefaultView.mock.calls[1][0];
@@ -3632,7 +3660,7 @@ describe(TakeoffItemGridComponent.name, () => {
         ],
       };
 
-      mockIsTakeoffManagerLoadedSubject.next(true);
+      takeoffManagerLoadedSuccessSubject.next(true);
 
       requestAnimationFrame(() => {
         const currentGridState = spySetCurrentGridState.mock.calls[0][0];
@@ -3695,7 +3723,7 @@ describe(TakeoffItemGridComponent.name, () => {
         ],
       };
 
-      mockIsTakeoffManagerLoadedSubject.next(true);
+      takeoffManagerLoadedSuccessSubject.next(true);
 
       requestAnimationFrame(() => {
         const currentGridState = spyGridState.mock.calls[0][0];
