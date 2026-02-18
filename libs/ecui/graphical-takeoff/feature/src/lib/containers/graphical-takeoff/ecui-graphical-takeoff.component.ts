@@ -141,7 +141,12 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.currentAnnotation$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroup) => {
       if (annotationGroup) {
         const existingAnnotationGroup = this.annotationGroups.find((ag) => ag.id === annotationGroup.id);
-        if (this.autoUpdateEnabled && existingAnnotationGroup?.estimateLineItemId) {
+        if (
+          this.autoUpdateEnabled &&
+          existingAnnotationGroup &&
+          'estimateLineItemId' in existingAnnotationGroup &&
+          existingAnnotationGroup.estimateLineItemId
+        ) {
           this.linkedAnnotationQuantitiesChanged(annotationGroup);
         }
       }
@@ -153,7 +158,12 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
           (annotationGroup) => annotationGroup.id === result.annotationGroupIds[0]
         );
 
-        if (this.autoUpdateEnabled && annotationGroup && annotationGroup.estimateLineItemId) {
+        if (
+          this.autoUpdateEnabled &&
+          annotationGroup &&
+          'estimateLineItemId' in annotationGroup &&
+          annotationGroup.estimateLineItemId
+        ) {
           this.linkedAnnotationQuantitiesChanged(annotationGroup);
         }
       }
