@@ -239,7 +239,7 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
     ConnectionInterruptedComponent,
     SharedSchedulesDataAccessModule,
     SharedMepChatBotDataAccessModule.forRoot(mepChatBotDataAccessConfig),
-    SharedMepChatBotFeatureModule
+    SharedMepChatBotFeatureModule,
   ],
   providers: [
     {
