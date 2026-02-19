@@ -4,13 +4,11 @@ using MEP.automation.drawingUpload.Pages;
 using OpenQA.Selenium.Interactions;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 
 namespace MEP.automation.drawingUpload.Helper
 {
   public class DrawingsHelper
   {
-    private ActionsHelper _actionsHelper;
     private DrawingsPage _drawingsPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
@@ -18,16 +16,13 @@ namespace MEP.automation.drawingUpload.Helper
     public DrawingsHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _actionsHelper = new ActionsHelper(_webDriverManager);
       _drawingsPage = new DrawingsPage(webDriverManager);
       _waitHelper = new WaitHelper(webDriverManager);
     }
 
     public void ClickScaleDropdownSelectScale(int index, string drawingScale)
     {
-      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
-      _drawingsPage.MoveToScaleValueInDropdown(drawingScale);
-      _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
+      _drawingsPage.SelectScaleByNameInNthDropdown(drawingScale, index);
     }
 
     public void ClickScaleDropdownUpdateScale(int index, string drawingScale)
@@ -93,17 +88,11 @@ namespace MEP.automation.drawingUpload.Helper
       return scaleOptionTexts;
     }
 
-    public void SetSingleScaleMultipleDrawings(int index)
+    public void SetSingleScaleMultipleDrawings(string scale)
     {
-      Thread.Sleep(3000);
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
-      _waitHelper.PowerNap();
       _drawingsPage.ClickSetMultipleDrawingScaleButton();
-      _waitHelper.PowerNap("large");
-      _drawingsPage.MoveToFlyoutScaleByIndex(index);
-      _waitHelper.PowerNap("large");
-      _drawingsPage.ClickFlyoutScaleByIndex(index);
-      _waitHelper.PowerNap("medium");
+      _drawingsPage.ClickOnEqualScaleText(scale);
     }
 
     public void UploadAnyDrawing(string drawingFileName, FileExtension fileExtension)

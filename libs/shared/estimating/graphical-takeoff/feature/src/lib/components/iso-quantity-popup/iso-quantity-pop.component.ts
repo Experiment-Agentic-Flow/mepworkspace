@@ -2,7 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup, LengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { LengthTakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { map } from 'rxjs/operators';
@@ -20,7 +20,7 @@ export class IsoQuantityPopupComponent {
     map((selectedDrawing) => selectedDrawing?.scale?.drawingUoM?.abbreviation)
   );
 
-  readonly annotationGroup = signal<AnnotationGroup<LengthTakeoffAnnotation>>(undefined);
+  readonly annotationGroup = signal<LengthTakeoffAnnotationGroup>(undefined);
 
   readonly showQuantityPopup = computed(() => Boolean(this.annotationGroup()));
 
@@ -53,7 +53,7 @@ export class IsoQuantityPopupComponent {
       return;
     }
 
-    const group: AnnotationGroup<LengthTakeoffAnnotation> = {
+    const group: LengthTakeoffAnnotationGroup = {
       ...this.annotationGroup(),
       totalIsoLength: this.quantityForm.value.quantity,
     };

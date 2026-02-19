@@ -2,17 +2,17 @@ import {
   ArrowCircleAnnotation,
   ArrowLineAnnotation,
   ArrowTriangleAnnotation,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ConnectableLine, ConnectedObject } from '../common/fabric.common-connection-props';
+import { FabricAnnotationProperties } from '../common/fabric.common-group-props';
 
-export type FabricArrowTriangleAnnotation = UngroupedAnnotation<ArrowTriangleAnnotation> &
+export type FabricArrowTriangleAnnotation = FabricAnnotationProperties<ArrowTriangleAnnotation> &
   ConnectedObject<FabricArrowLineAnnotation> &
   fabric.Triangle;
 
-export type FabricArrowLineAnnotation = UngroupedAnnotation<ArrowLineAnnotation> & ConnectableLine;
+export type FabricArrowLineAnnotation = FabricAnnotationProperties<ArrowLineAnnotation> & ConnectableLine;
 
-export type FabricArrowCircleAnnotation = UngroupedAnnotation<ArrowCircleAnnotation> &
+export type FabricArrowCircleAnnotation = FabricAnnotationProperties<ArrowCircleAnnotation> &
   ConnectedObject<FabricArrowLineAnnotation> &
   fabric.Circle;
 
