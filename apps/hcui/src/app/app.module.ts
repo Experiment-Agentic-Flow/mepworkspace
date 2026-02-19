@@ -234,14 +234,6 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 
-function provideTranslocoScope(scopeFactory: () => TranslocoScope): Provider {
-  return {
-    provide: TRANSLOCO_SCOPE,
-    useFactory: scopeFactory,
-    multi: true,
-  };
-}
-
 const providers: EnvironmentProviders | Provider = [
   {
     provide: ENVIRONMENT_TYPE,
@@ -298,7 +290,6 @@ const providers: EnvironmentProviders | Provider = [
     provide: DrawingsNavigationService,
     useExisting: NavigationService,
   },
-  provideTranslocoScope(bidBreakdownFeatureScopeFactory),
   provideTransloco({
     config: getTranslocoConfig(),
     loader: TranslocoHttpLoader,
