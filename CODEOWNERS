@@ -37,6 +37,7 @@ apps/ecui/                                          @@Atom
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
 apps/fabui/                                         @@Corsa
+apps/fabui-design/                                  @@Corsa
 apps/fmsconnect/                                    @@A-Team
 apps/hangers-e2e/                                   @@Pulsar
 apps/hangers/                                       @@Pulsar
@@ -65,6 +66,7 @@ libs/admin-assist-portal/                           @@ConArtist
 libs/analytics-portal/data-sharing/                 @@Analytics
 libs/ctui/                                          @@Beethoven
 libs/fabui/                                         @@Corsa
+libs/fabui-design/                                  @@Corsa
 libs/hangers/                                       @@Pulsar
 libs/data-models/                                   @@EstimationMepGroup
 libs/ecui/                                          @@Atom
