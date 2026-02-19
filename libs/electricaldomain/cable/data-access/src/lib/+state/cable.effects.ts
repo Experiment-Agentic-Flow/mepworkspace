@@ -85,7 +85,7 @@ this.actions$.pipe(
             const aptrinsicParams = {
               AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
               ComponentId: action.cableId,
-              Type: "Cable"
+              ComponentType: "Cable"
             };
             this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
             return CableActions.applyCableChangesSuccess({applyResponse: response});

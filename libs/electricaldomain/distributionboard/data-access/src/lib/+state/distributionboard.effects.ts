@@ -72,7 +72,7 @@ export class DistributionBoardEffects {
                   AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
                   ProjectId: action.projectId,
                   ComponentId: action.dbId,
-                  Type: "Distribution Board"
+                  ComponentType: "Distribution Board"
                 };
                 this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
                 return DistributionBoardActions.applyDbChangesSuccess({ applyResponse: response })}
