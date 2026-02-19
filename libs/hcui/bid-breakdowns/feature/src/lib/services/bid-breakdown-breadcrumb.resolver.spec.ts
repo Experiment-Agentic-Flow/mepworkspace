@@ -22,7 +22,7 @@ describe('BidBreakdownBreadcrumbResolver', () => {
     estimateNameBreadcrumbResolver = MockService(EstimateNameBreadcrumbResolver);
     translocoService = MockService(TranslocoService);
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
-      selectedBidBreakdown: signal(null),
+      selectedBidBreakdownDefinition: signal(null),
     });
 
     TestBed.configureTestingModule({
@@ -116,7 +116,7 @@ describe('BidBreakdownBreadcrumbResolver', () => {
       parentUrl: '/bid-breakdowns',
     };
 
-    bidBreakdownFacade.selectedBidBreakdown = signal(mockBidBreakdownDefinition);
+    bidBreakdownFacade.selectedBidBreakdownDefinition = signal(mockBidBreakdownDefinition);
 
     jest.spyOn(mainPageBreadcrumbResolver, 'resolve').mockReturnValue(of([projectsBreadCrumb, projectNameBreadCrumb]));
     jest.spyOn(estimateNameBreadcrumbResolver, 'resolve').mockReturnValue(of([estimateBreadcrumb]));

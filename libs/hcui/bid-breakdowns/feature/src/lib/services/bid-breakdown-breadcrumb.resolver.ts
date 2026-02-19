@@ -23,15 +23,15 @@ export const bidBreakdownBreadcrumbResolver: ResolveFn<BreadcrumbData[]> = (rout
     translocoService.selectTranslate(ROUTE_TRANSLATION_KEY, {}, featureScopeFactory()),
   ]).pipe(
     map(([projectBreadcrumb, estimateBreadcrumb, bidBreakdownsLabel]) => {
-      const selectedBidBreakdown = bidBreakdownFacade.selectedBidBreakdown();
+      const selectedBidBreakdownDefinition = bidBreakdownFacade.selectedBidBreakdownDefinition();
       const breadcrumbData: BreadcrumbData[] = [
         ...projectBreadcrumb,
         ...estimateBreadcrumb,
         { name: bidBreakdownsLabel, path: BID_BREAKDOWNS_PATH },
       ];
 
-      if (selectedBidBreakdown?.name) {
-        breadcrumbData.push({ name: selectedBidBreakdown.name, parentUrl: BID_BREAKDOWNS_PATH });
+      if (selectedBidBreakdownDefinition?.name) {
+        breadcrumbData.push({ name: selectedBidBreakdownDefinition.name, parentUrl: BID_BREAKDOWNS_PATH });
       }
 
       return breadcrumbData;

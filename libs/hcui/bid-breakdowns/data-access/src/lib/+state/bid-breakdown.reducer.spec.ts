@@ -21,21 +21,33 @@ describe('BidBreakdown Reducer', () => {
   ];
 
   describe('loadBidBreakdowns action', () => {
-    it('should set loaded to false', () => {
+    it('should set loaded to false and reset the selected bid breakdown definition', () => {
+      const state = {
+        ...initialBidBreakdownState,
+        bidBreakdownDefinitions: mockBidBreakdowns,
+        loaded: true,
+        selectedBidBreakdownDefinition: mockBidBreakdowns[0],
+      };
       const action = BidBreakdownActions.loadBidBreakdowns();
-      const result = bidBreakdownReducer(initialBidBreakdownState, action);
+      const result = bidBreakdownReducer(state, action);
 
       expect(result.loaded).toBe(false);
+      expect(result.bidBreakdownDefinitions).toEqual([]);
+      expect(result.selectedBidBreakdownDefinition).toBeNull();
     });
   });
 
   describe('bidBreakdownsLoaded action', () => {
     it('should set bidBreakdownDefinitions and loaded to true', () => {
-      const action = BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdownDefinitions: mockBidBreakdowns });
-      const result = bidBreakdownReducer(initialBidBreakdownState, action);
+      let state = bidBreakdownReducer(initialBidBreakdownState, BidBreakdownActions.loadBidBreakdowns());
+      expect(state.loaded).toBe(false);
 
-      expect(result.bidBreakdownDefinitions).toEqual(mockBidBreakdowns);
-      expect(result.loaded).toBe(true);
+      state = bidBreakdownReducer(
+        state,
+        BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdownDefinitions: mockBidBreakdowns })
+      );
+      expect(state.loaded).toBe(true);
+      expect(state.bidBreakdownDefinitions).toEqual(mockBidBreakdowns);
     });
   });
 
@@ -50,53 +62,32 @@ describe('BidBreakdown Reducer', () => {
     });
   });
 
-  describe('state transitions', () => {
-    it('should handle loading then success', () => {
-      let state = bidBreakdownReducer(initialBidBreakdownState, BidBreakdownActions.loadBidBreakdowns());
-      expect(state.loaded).toBe(false);
-
-      state = bidBreakdownReducer(state, BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdownDefinitions: mockBidBreakdowns }));
-      expect(state.loaded).toBe(true);
-      expect(state.bidBreakdownDefinitions).toEqual(mockBidBreakdowns);
-    });
-
-    it('should handle loading then error', () => {
-      let state = bidBreakdownReducer(initialBidBreakdownState, BidBreakdownActions.loadBidBreakdowns());
-      expect(state.loaded).toBe(false);
-
-      const error = { message: 'Network error' };
-      state = bidBreakdownReducer(state, BidBreakdownActions.bidBreakdownsLoadError({ error }));
-      expect(state.loaded).toBe(false);
-    });
-  });
-  describe('selectedBidBreakdownDefinition action', () => {
+  describe('selectBidBreakdownDefinition action', () => {
     it('should set selectedBidBreakdownDefinition', () => {
-      const selectedItem: BidBreakdownDefinition = {
-        name: 'System',
-        unallocatedCost: 9999,
-        groupedBy: 'System',
-        roundTotal: 10,
-        autoAllocationMethod: 'Material',
-      };
-      const action = BidBreakdownActions.selectedBidBreakdownDefinition({ bidBreakdownDefinition: selectedItem });
-      const result = bidBreakdownReducer(initialBidBreakdownState, action);
-
-      expect(result.selectedBidBreakdownDefinition).toEqual(selectedItem);
-    });
-
-    it('should not affect other state properties when selecting an item', () => {
       const stateWithData: BidBreakdownState = {
         ...initialBidBreakdownState,
         bidBreakdownDefinitions: mockBidBreakdowns,
         loaded: true,
       };
       const selectedItem = mockBidBreakdowns[1];
-      const action = BidBreakdownActions.selectedBidBreakdownDefinition({ bidBreakdownDefinition: selectedItem });
+      const action = BidBreakdownActions.selectBidBreakdownDefinition({ bidBreakdownDefinition: selectedItem });
       const result = bidBreakdownReducer(stateWithData, action);
 
       expect(result.selectedBidBreakdownDefinition).toEqual(selectedItem);
       expect(result.bidBreakdownDefinitions).toEqual(mockBidBreakdowns);
       expect(result.loaded).toBe(true);
+    });
+  });
+
+  describe('clearSelectedBidBreakdownDefinition action', () => {
+    it('should clear selectedBidBreakdownDefinition', () => {
+      const stateWithSelection: BidBreakdownState = {
+        ...initialBidBreakdownState,
+        selectedBidBreakdownDefinition: mockBidBreakdowns[0],
+      };
+      const action = BidBreakdownActions.clearSelectedBidBreakdownDefinition();
+      const result = bidBreakdownReducer(stateWithSelection, action);
+      expect(result.selectedBidBreakdownDefinition).toBeNull();
     });
   });
 });
