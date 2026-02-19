@@ -16,6 +16,15 @@
     "module": "esnext",
     "paths": {
       "@hcworkspace/analytics-portal/data-sharing": ["libs/analytics-portal/data-sharing/src/index.ts"],
+      "@hcworkspace/building-materials/file-processing/data-access": [
+        "libs/building-materials/file-processing/data-access/src/index.ts"
+      ],
+      "@hcworkspace/building-materials/file-processing/feature": [
+        "libs/building-materials/file-processing/feature/src/index.ts"
+      ],
+      "@hcworkspace/building-materials/file-processing/model": [
+        "libs/building-materials/file-processing/model/src/index.ts"
+      ],
       "@hcworkspace/construction-content-portal/content-enhancement-request/feature": [
         "libs/construction-content-portal/content-enhancement-request/feature/src/index.ts"
       ],
@@ -173,10 +182,13 @@
       "@hcworkspace/fabui/shared/data-access": ["libs/fabui/shared/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/util": ["libs/fabui/shared/util/src/index.ts"],
-
+      "@hcworkspace/fabui/shared/common/model": ["libs/fabui/shared/common/model/src/index.ts"],
+      "@hcworkspace/fabui/shared/new-relic/data-access": ["libs/fabui/shared/new-relic/data-access/src/index.ts"],
+      "@hcworkspace/fabui/shared/api-messages/data-access": ["libs/fabui/shared/api-messages/data-access/src/index.ts"],
+      "@hcworkspace/fabui/shared/api-messages/feature": ["libs/fabui/shared/api-messages/feature/src/index.ts"],
+      "@hcworkspace/fabui/shared/api-messages/model": ["libs/fabui/shared/api-messages/model/src/index.ts"],
       "@hcworkspace/fabui/projects/data-access": ["libs/fabui/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui/projects/models": ["libs/fabui/projects/model/src/index.ts"],
-
       "@hcworkspace/fabui/viewer3D/data-access": ["libs/fabui/viewer-3d/data-access/src/index.ts"],
       "@hcworkspace/fabui/viewer3D/models": ["libs/fabui/viewer-3d/model/src/index.ts"],
 
@@ -257,10 +269,10 @@
       "@hcworkspace/hcui/takeoff/summary/tokens": ["libs/hcui/takeoff/summary/tokens.ts"],
       "@hcworkspace/hcui/takeoff/tokens": ["libs/hcui/takeoff/tokens.ts"],
       "@hcworkspace/hcui/takeoff/util": ["libs/hcui/takeoff/util/src/index.ts"],
-      "@hcworkspace/hcui/typicals/api": ["libs/hcui/typicals/api/src/index.ts"],
-      "@hcworkspace/hcui/typicals/data-access": ["libs/hcui/typicals/data-access/src/index.ts"],
-      "@hcworkspace/hcui/typicals/feature": ["libs/hcui/typicals/feature/src/index.ts"],
-      "@hcworkspace/hcui/typicals/model": ["libs/hcui/typicals/model/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/typicals/api": ["libs/hcui/takeoff/typicals/api/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/typicals/data-access": ["libs/hcui/takeoff/typicals/data-access/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/typicals/feature": ["libs/hcui/takeoff/typicals/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/typicals/model": ["libs/hcui/takeoff/typicals/model/src/index.ts"],
       "@hcworkspace/hcui/wbs/api": ["libs/hcui/wbs/api/src/index.ts"],
       "@hcworkspace/hcui/wbs/data-access": ["libs/hcui/wbs/data-access/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
@@ -546,6 +558,7 @@
       "@hcworkspace/shared/estimating/drawing-compare/model": [
         "libs/shared/estimating/drawing-compare/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/drawing-compare/tokens": ["libs/shared/estimating/drawing-compare/tokens.ts"],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
       ],

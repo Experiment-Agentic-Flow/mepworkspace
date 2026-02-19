@@ -5,9 +5,10 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SvgIconComponent } from 'angular-svg-icon';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
+import { ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
 import { CanvasNavigationToolbarComponent } from './canvas-navigation-toolbar.component';
 import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.config';
+import { ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('CanvasNavigationToolbarComponent', () => {
   let component: CanvasNavigationToolbarComponent;

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
+import { TypicalDefinition } from '@hcworkspace/hcui/takeoff/typicals/model';
 import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { provideMockActions } from '@ngrx/effects/testing';
