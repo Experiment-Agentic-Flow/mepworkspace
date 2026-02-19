@@ -74,7 +74,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.DeleteTakeoffItem
       _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.SelectFirstItemInTheTakeoffManagerTable(0);
     }
 
@@ -84,7 +84,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.DeleteTakeoffItem
       _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("xlarge");
+      //_waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.SelectFirstElementInTheTakeoffManagerTable(0);
     }
   }

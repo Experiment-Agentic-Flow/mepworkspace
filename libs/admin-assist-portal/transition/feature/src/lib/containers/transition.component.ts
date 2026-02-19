@@ -22,7 +22,7 @@ export class TransitionComponent {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private mepCredentialService: MepCredentialService
   ) {
-    const prevUrl = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
+    const prevUrl = this.router.currentNavigation()?.previousNavigation?.finalUrl?.toString();
 
     this.mepAuthenticateFacade.token$.pipe(take(1)).subscribe((token) => {
       if (token) {

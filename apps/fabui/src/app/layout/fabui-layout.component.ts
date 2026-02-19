@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, signal, HostListener } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal, HostListener, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -7,6 +6,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { NavigationStateService } from '../module-services/navigation-state.service';
 import { Subject } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
+import { isNavLinkActive } from './navigation-helpers';
 
 interface MenuItem {
   id: string;
@@ -23,16 +23,17 @@ interface MenuItem {
 @Component({
   selector: 'fabui-layout',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule,
-    TranslocoModule
-  ],
+  imports: [RouterModule, TranslocoModule],
   templateUrl: './fabui-layout.component.html',
-  styleUrls: ['./fabui-layout.component.scss']
+  styleUrls: ['./fabui-layout.component.scss'],
 })
 export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
+
+  private readonly navigationFacade = inject(NavigationFacade);
+  private readonly authFacade = inject(MepAuthenticateFacade);
+  private readonly navStateService = inject(NavigationStateService);
+  private readonly router = inject(Router);
 
   // Responsive state
   isMobileView = signal(false);
@@ -53,52 +54,47 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   // Profile dropdown state
   showProfileDropdown = signal(false);
 
-  constructor(
-    private navigationFacade: NavigationFacade,
-    private authFacade: MepAuthenticateFacade,
-    private navStateService: NavigationStateService,
-    private router: Router
-  ) {
+  constructor() {
     // Subscribe to user name
-    this.authFacade.userName$
-      .pipe(takeUntilDestroyed())
-      .subscribe(name => {
-        this.userName.set(name || 'User');
-        // Generate initials from name
-        const initials = name
-          ? name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
-          : 'U';
-        this.userInitials.set(initials);
-      });
+    this.authFacade.userName$.pipe(takeUntilDestroyed()).subscribe((name) => {
+      this.userName.set(name || 'User');
+      // Generate initials from name
+      const initials = name
+        ? name
+            .split(' ')
+            .map((n) => n[0])
+            .join('')
+            .toUpperCase()
+            .slice(0, 2)
+        : 'U';
+      this.userInitials.set(initials);
+    });
 
     // Subscribe to sidebar expanded state
-    this.navigationFacade.isSidebarExpanded$
-      .pipe(takeUntilDestroyed())
-      .subscribe(expanded => {
-        this.sideNavExpanded.set(expanded);
-      });
+    this.navigationFacade.isSidebarExpanded$.pipe(takeUntilDestroyed()).subscribe((expanded) => {
+      this.sideNavExpanded.set(expanded);
+    });
 
     // Subscribe to menu options - now separate top and bottom menus
-    this.navStateService.menuOptions$
-      .pipe(takeUntilDestroyed())
-      .subscribe(menuOptions => {
-        // Transform menu format for Modus 1.0 side navigation with sub-menus
-        const transformMenuItem = (item: any): MenuItem => ({
-            id: item.id,
-            label: item.text,
-            href: item.link || '#',
-          icon: this.getModusIconName(item.icon),
-          items: item.items && item.items.length > 0
+    this.navStateService.menuOptions$.pipe(takeUntilDestroyed()).subscribe((menuOptions) => {
+      // Transform menu format for Modus 1.0 side navigation with sub-menus
+      const transformMenuItem = (item: any): MenuItem => ({
+        id: item.id,
+        label: item.text,
+        href: item.link || '#',
+        icon: this.getModusIconName(item.icon),
+        items:
+          item.items && item.items.length > 0
             ? item.items.map((subItem: any) => transformMenuItem(subItem))
-            : undefined
-        });
-
-        const topItems = menuOptions.menuTop.map(transformMenuItem);
-        const bottomItems = menuOptions.menuBottom.map(transformMenuItem);
-
-        this.topMenuItems.set(topItems);
-        this.bottomMenuItems.set(bottomItems);
+            : undefined,
       });
+
+      const topItems = menuOptions.menuTop.map(transformMenuItem);
+      const bottomItems = menuOptions.menuBottom.map(transformMenuItem);
+
+      this.topMenuItems.set(topItems);
+      this.bottomMenuItems.set(bottomItems);
+    });
   }
 
   ngOnInit(): void {
@@ -193,7 +189,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
    * Handle user profile menu click
    */
   onProfileClick(): void {
-    this.showProfileDropdown.update(show => !show);
+    this.showProfileDropdown.update((show) => !show);
   }
 
   /**
@@ -245,7 +241,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
 
     // Check if any sub-item is active
     if (item.items && item.items.length > 0) {
-      return item.items.some(subItem => this.isMenuItemActive(subItem));
+      return item.items.some((subItem) => this.isMenuItemActive(subItem));
     }
 
     return false;
@@ -256,27 +252,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
    * For example, /projects/:id should keep the /projects tab active
    */
   isLinkActive(href: string): boolean {
-    if (!href || href === '#') return false;
-
-    const currentUrl = this.router.url;
-
-    // Special handling for root route "/" to prevent it from matching everything
-    if (href === '/' || href === '/home') {
-      // Only match exactly / or /home (with optional query params)
-      const urlWithoutQuery = currentUrl.split('?')[0];
-      return urlWithoutQuery === '/' || urlWithoutQuery === '/home';
-    }
-
-    // Exact match
-    if (currentUrl === href) return true;
-
-    // Child route match: /projects should be active for /projects/123
-    // Remove trailing slashes for comparison
-    const normalizedHref = href.replace(/\/$/, '');
-    const normalizedUrl = currentUrl.split('?')[0].replace(/\/$/, ''); // Remove query params and trailing slash
-
-    // Check if current URL starts with the href (child route)
-    return normalizedUrl.startsWith(normalizedHref + '/');
+    return isNavLinkActive(this.router.url, href);
   }
 
   /**
@@ -308,4 +284,3 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     return iconMap[svgIcon] || 'circle';
   }
 }
-

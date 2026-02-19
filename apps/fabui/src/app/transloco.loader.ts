@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   getBrowserCultureLang,
   Translation,
@@ -12,7 +12,10 @@ import { environment } from '../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class TranslocoHttpLoader implements TranslocoLoader {
-  constructor(private readonly http: HttpClient) {}
+
+  private readonly http = inject(HttpClient);
+
+  constructor() {}
 
   getTranslation(lang: string): Observable<Translation> {
     try {

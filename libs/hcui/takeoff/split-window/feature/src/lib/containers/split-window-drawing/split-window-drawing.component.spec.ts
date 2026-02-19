@@ -13,7 +13,10 @@ import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
+  CountTakeoffAnnotationGroup,
   CrudOperation,
+  ManualCountTakeoffAnnotationGroup,
+  TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
@@ -27,7 +30,6 @@ import {
   TakeoffInProgress,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -35,7 +37,6 @@ import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/da
 import { Action } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
-import { FeatureFlags } from '../../../../../split-window-flags';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
 
@@ -54,8 +55,6 @@ describe('SplitWindowDrawingComponent', () => {
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
   let annotationPersistencePreparationService: AnnotationPersistencePreparationService;
   let estimatesApi: EstimatesApi;
-  let featureFlagsApi: FeatureFlagsApi;
-  let flagStatusMap: { [key in keyof typeof FeatureFlags]?: boolean };
 
   beforeEach(() => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade, {
@@ -134,7 +133,7 @@ describe('SplitWindowDrawingComponent', () => {
 
     annotationsApi = MockService(AnnotationsApi, {
       persistGroups: jest.fn(),
-      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
+      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<TakeoffAnnotationGroup>(),
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
     });
 
@@ -146,14 +145,6 @@ describe('SplitWindowDrawingComponent', () => {
     spyOnAllFunctions(annotationPersistencePreparationService);
 
     estimatesApi = MockService(EstimatesApi);
-
-    flagStatusMap = {
-      [FeatureFlags.TruEst_DEV_FaultToleranceUpdate]: false,
-    };
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      featureFlagData$: EMPTY,
-      getFlagStatus: jest.fn((flag) => signal(!!flagStatusMap[flag])),
-    });
 
     TestBed.configureTestingModule({
       declarations: [
@@ -172,8 +163,7 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(SplitWindowDrawingComponent, {
@@ -999,7 +989,7 @@ describe('SplitWindowDrawingComponent', () => {
             annotations: [],
             sourceName: 'receptacle',
             multiPageId: null,
-          } as AnnotationGroup;
+          } as ManualCountTakeoffAnnotationGroup;
 
           const selectedLineItemToBeLinked = {
             payload: {
@@ -1054,7 +1044,7 @@ describe('SplitWindowDrawingComponent', () => {
             annotations: [{ multiDrawingLink: { allCounts: [{ revisionId: 'first-drawing-id' }] } }],
             sourceName: 'receptacle',
             multiPageId: 'multiPage123',
-          } as AnnotationGroup;
+          } as ManualCountTakeoffAnnotationGroup;
 
           const selectedLineItemToBeLinked = {
             payload: {
@@ -1276,7 +1266,7 @@ describe('SplitWindowDrawingComponent', () => {
             estimateId: 'estimateId',
             estimateLineItemId: 'estimateLineItemId',
             drawingId: 'drawingId',
-          } as AnnotationGroup;
+          } as ManualCountTakeoffAnnotationGroup;
 
           const groupQuantities = {
             countedCount: 3,
@@ -1357,8 +1347,7 @@ describe('SplitWindowDrawingComponent', () => {
         expect(splitWindowDrawingFacade.commitTakeoff).not.toHaveBeenCalled();
       });
 
-      it('should call updateTakeoffWithSaga when isUpdateFaultToleranceEnabled is true', () => {
-        flagStatusMap[FeatureFlags.TruEst_DEV_FaultToleranceUpdate] = true;
+      it('should call updateTakeoffWithSaga', () => {
         initComponent();
         const annotationGroupToUpdate = {
           id: 'annotationGroupId',
@@ -1407,56 +1396,6 @@ describe('SplitWindowDrawingComponent', () => {
         );
         expect(updateTakeoffWithSagaSpy).toHaveBeenCalledWith(updateTakeoffSagaRequest);
       });
-
-      it('should call updateLineItemsByChangingAnnotationGroups and persistGroups when isUpdateFaultToleranceEnabled is false', () => {
-        initComponent();
-        const annotationGroupToUpdate = {
-          id: 'annotationGroupId',
-          estimateId: 'estimateId',
-          estimateLineItemId: 'estimateLineItemId',
-        } as AnnotationGroup;
-
-        const actionType = ActionType.addToRun;
-        const allData: AnnotationGroupPersistenceData = {
-          groupsToSave: [annotationGroupToUpdate],
-          groupIdsToDelete: [],
-          annotationsToDeleteInfo: [],
-          actionType,
-        };
-        const linkageResult = {
-          unlinkedPersistenceData: {
-            groupsToSave: [],
-            groupIdsToDelete: [],
-            annotationsToDeleteInfo: [],
-            actionType,
-          } as AnnotationGroupPersistenceData,
-          linkedPersistenceData: [
-            {
-              itemIds: ['estimateLineItemId'],
-              annotationDetails: {
-                annotationGroup: annotationGroupToUpdate,
-                countedCount: 10,
-                countedLength: 0,
-              },
-              actionType: actionType,
-            },
-          ],
-        };
-        jest
-          .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsByLinkage')
-          .mockReturnValue(linkageResult);
-        const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
-
-        const updateLineItemsSpy = jest.spyOn(splitWindowDrawingFacade, 'updateLineItemsByChangingAnnotationGroups');
-        const persistGroupsSpy = jest.spyOn(annotationsApi, 'persistGroups');
-        estimatesApi.selectedEstimateId = signal('estimateId');
-
-        linkedAnnotationGroupsPersistenceRequiresHandling$.next(allData as AnnotationGroupPersistenceData);
-        expect(annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage).toHaveBeenCalledWith(allData);
-        expect(updateLineItemsSpy).toHaveBeenCalledWith(linkageResult.linkedPersistenceData);
-        expect(persistGroupsSpy).toHaveBeenCalledWith(linkageResult.unlinkedPersistenceData);
-      });
     });
   });
 
@@ -1466,7 +1405,7 @@ describe('SplitWindowDrawingComponent', () => {
         id: 'annotationGroupId',
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
-      } as AnnotationGroup;
+      } as ManualCountTakeoffAnnotationGroup;
 
       const linkedAnnotationGroupsDeletionRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;

@@ -1,0 +1,31 @@
+{
+  "name": "building-materials-file-processing-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/building-materials/file-processing/data-access/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:building-materials", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/building-materials/file-processing/data-access/**/*.ts",
+          "libs/building-materials/file-processing/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/building-materials/file-processing/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/building-materials-file-processing-data-access"]
+    }
+  }
+}

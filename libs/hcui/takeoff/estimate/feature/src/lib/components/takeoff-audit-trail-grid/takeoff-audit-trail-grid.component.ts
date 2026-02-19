@@ -37,7 +37,7 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { WbsCellTemplateComponent, WbsCellTemplateExtensions } from '@hcworkspace/hcui/wbs/feature';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -131,10 +131,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   disableTypicalButton$ = this.selectedRows
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
-
-  private readonly isUpdateFaultToleranceEnabled = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
-  );
 
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
   private itemUpdates$: Observable<string | void> = inject(
@@ -601,8 +597,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.takeoffOrchestratorApi.updateTakeoffSuccess$
       .pipe(
         withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
-        takeUntil(this.unsubscribe$),
-        filter(() => this.isUpdateFaultToleranceEnabled())
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(([result, auditTrailExpandedRowDetails]) => {
         auditTrailExpandedRowDetails.forEach((item) => {

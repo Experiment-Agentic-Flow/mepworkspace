@@ -3,7 +3,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroupType,
   AnnotationType,
-  AvoidanceAreaAnnotation,
+  AvoidanceAreaAnnotationGroup,
   PathwayAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Point } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -21,7 +21,7 @@ export type AutoBranchingRoutesInfo = {
   }[][];
   endpointCoords: Point;
   pointer: Point;
-  defaultRouteType: { pathwayId: string } | 'orthogonal' | 'mix';
+  defaultRouteType: { pathwayId: string } | 'orthogonal' | 'direct' | 'mix';
 };
 
 @Injectable({
@@ -39,23 +39,20 @@ export class AutoBranchingManager {
    * @param endpointId - ID of the endpoint annotation
    * @param pointer - Optional pointer coordinates for UI auto routing branching display, if the pointer is not set then the connection is finalized immediately.
    */
-  connectPointsToEndpoint(startPointIds: string[], endpointId: string, pointer?: Point) {
+  async connectPointsToEndpoint(startPointIds: string[], endpointId: string, pointer?: Point) {
     const { startPointsCoords, endpointCoords, pathways, avoidanceAreas } = this.getGeometryDataFromAnnotations(
       endpointId,
       startPointIds
     );
 
-    const { allRoutes, smallestDistanceRoutes } = this.autoBranchingProcessor.generateRoutesPerStartPoints(
+    const { allRoutes, smallestDistanceRoutes } = await this.autoBranchingProcessor.generateRoutesPerStartPoints(
       startPointsCoords,
       endpointCoords,
       pathways,
       avoidanceAreas
     );
 
-    this.lengthTakeoffProcessor.createGroup(
-      smallestDistanceRoutes.map((x) => x.points),
-      'pending'
-    );
+    this.lengthTakeoffProcessor.createGroup(smallestDistanceRoutes.map((x) => x.points));
 
     if (pointer) {
       this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({
@@ -123,7 +120,7 @@ export class AutoBranchingManager {
         }
 
         case AnnotationGroupType.avoidanceArea: {
-          group.annotations.forEach((annotation: AvoidanceAreaAnnotation) => {
+          (group as AvoidanceAreaAnnotationGroup).annotations.forEach((annotation) => {
             avoidanceAreas.push(annotation.points);
           });
           break;

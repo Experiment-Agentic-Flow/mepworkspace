@@ -90,8 +90,6 @@ namespace liveCount_e2e.Steps.SymbolPoints
     public void ThenTheEstimatorValidatesASampleOfTheDefaultSymbolPoints()
     {
       _symbolPointsPage.ClickDefaultSymbolPointsTab();
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
       Assert.Equal("GFI", _symbolPointsPage.ReturnTextSymbolName(0));
       Assert.Equal("Box", _symbolPointsPage.ReturnTextSymbolName(3));
       Assert.Equal("Box, Floor", _symbolPointsPage.ReturnTextSymbolName(4));
@@ -113,10 +111,8 @@ namespace liveCount_e2e.Steps.SymbolPoints
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
       _symbolPointsPage.ClickSymbolPointsLink(3);
-      _waitHelper.PowerNap("large");
       Assert.True(_symbolPointsPage.IsSymbolPointEnabled());
       Assert.Equal("_TestSymbolPoint", _symbolPointsPage.ReturnTextSymbolName(0));
-      _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator creates a new company symbol point")]

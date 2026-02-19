@@ -129,7 +129,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     public void ThenTheEstimatorExportsTheSavedOverlay()
     {
       _drawingComparePage.ClickExportOverlayButton();
-      _waitHelper.PowerNap("large");
+      _drawingComparePage.IsOverlayDialogDisplayed();
       _drawingComparePage.ClickOverlayListItem(0);
       _drawingComparePage.ClickExportOverlayConfirmButton();
 
@@ -173,10 +173,8 @@ namespace liveCount_e2e.Steps.DrawingCompare
     [Then(@"the estimator validates the saved overlay is created")]
     public void ThenTheEstimatorValidatesTheSavedOverlayIsCreated()
     {
-      _waitHelper.PowerNap("large");
       _drawingComparePage.ClickCanvasDrawingCompareButton();
       _drawingComparePage.ClickViewSavedOverlayButton(1);
-      _waitHelper.PowerNap("large");
       Assert.Equal("MultiPageDrawing1 vs. MultiPageDrawing2", _drawingComparePage.ReturnTextSavedOverlayName());
     }
 
@@ -194,9 +192,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
       // Switch to drawing 2
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("large");
 
       // draw annotation on Drawing 2
       PointCoords[] xyPointCoords1 = { new(85, 85), new(100, 100), new(200, 200), new(250, 250) };
@@ -206,7 +202,6 @@ namespace liveCount_e2e.Steps.DrawingCompare
       // Swith back to Drawing 1
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(0);
-      _waitHelper.PowerNap("large");
 
       // create Saved Overlay
       _drawingCompareHelper.CreateSavedOverlayNoCompare();
@@ -246,7 +241,6 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _drawingComparePage.MoveTransparencySlider(1, 25);
       _drawingComparePage.ClickSavedOverlayHeaderText();
       _drawingComparePage.MoveTransparencySlider(2, 20);
-      _waitHelper.PowerNap("large");
       _drawingComparePage.ClickSavedOverlayHeaderText();
       _drawingComparePage.ClickViewSavedOverlayButton(1);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();

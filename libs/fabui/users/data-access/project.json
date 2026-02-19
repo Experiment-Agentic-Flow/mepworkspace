@@ -2,10 +2,16 @@
   "name": "fabui-users-data-access",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/fabui/users/data-access/src",
-  "prefix": "mep",
+  "prefix": "fabui",
   "projectType": "library",
-  "tags": ["scope:fabui", "type:data-access"],
+  "tags": ["domain:fabui", "type:data-access", "scope:fabui-users"],
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui/users/data-access/**/*.ts", "libs/fabui/users/data-access/**/*.html"]
+      }
+    },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {

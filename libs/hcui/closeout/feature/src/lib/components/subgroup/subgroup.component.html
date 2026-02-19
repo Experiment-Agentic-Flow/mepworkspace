@@ -1,24 +1,39 @@
-
-
 <div [attr.id]="'subContractor_' + index" class="row" *transloco="let t; read: 'closeout'">
   <div class="col subGroup-values">
     <div class="row">
       <div class="col subGroup-name">
-        <div *ngIf="!isEditing" (click)="beginEdit.emit(subGroup)">
-          <strong>
-            <h4>
-              {{subGroup.name}}
-              <div class="trimble-button trimble-pencil" id="iconEditSubGroup" [ngClass]="{'trimble-button-disabled': isEditing }"
-                (click)="beginEdit.emit(subGroup)"></div>
-            </h4>
-          </strong>
-
-        </div>
-        <div *ngIf="isEditing">
-          <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid" data-save="false" required
-            pattern=".*\S+.*" mepAutoSelect [(ngModel)]="subGroup.name" #nameEdit="ngModel">
-        <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">{{ t('subcontractorsTab.nameRequired') }}</div>
-        </div>
+        @if (!isEditing) {
+          <div (click)="beginEdit.emit(subGroup)">
+            <strong>
+              <h4>
+                {{ subGroup.name }}
+                <div
+                  class="trimble-button trimble-pencil"
+                  id="iconEditSubGroup"
+                  [ngClass]="{ 'trimble-button-disabled': isEditing }"
+                  (click)="beginEdit.emit(subGroup)"
+                ></div>
+              </h4>
+            </strong>
+          </div>
+        }
+        @if (isEditing) {
+          <div>
+            <input
+              type="text"
+              [class.error]="!nameEdit.pristine && nameEdit.invalid"
+              data-save="false"
+              required
+              pattern=".*\S+.*"
+              mepAutoSelect
+              [(ngModel)]="subGroup.name"
+              #nameEdit="ngModel"
+            />
+            <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">
+              {{ t('subcontractorsTab.nameRequired') }}
+            </div>
+          </div>
+        }
       </div>
     </div>
   </div>

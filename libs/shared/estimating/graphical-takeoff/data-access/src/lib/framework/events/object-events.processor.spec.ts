@@ -13,7 +13,9 @@ import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/esti
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   FabricAvoidanceAreaAnnotation,
+  FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
+  FabricLengthTakeoffLineAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricObject,
   FabricPolygonAnnotation,
@@ -153,6 +155,12 @@ describe('ObjectEventsProcessor', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
     jest.spyOn(Utilities, 'clearCanvasTextObjects').mockImplementation();
+    jest.spyOn(utilities, 'selectObjectsByGroup').mockReturnValue([
+      {
+        groupId: 'length-takeoff-group-id',
+        groupType: AnnotationGroupType.lengthTakeoff,
+      } as FabricLengthTakeoffAnnotation,
+    ]);
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
@@ -755,39 +763,74 @@ describe('ObjectEventsProcessor', () => {
       });
     });
 
-    [
-      { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle },
-      { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line },
-    ].forEach((testCase) => {
-      it(`should call annotationOutlineManager.create() for groupType: ${testCase.groupType} and type: ${testCase.type}`, () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
+    it('should call annotationOutlineManager.create() only with length takeoffs', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
+      jest
+        .spyOn(utilities, 'selectObjectsByGroup')
+        .mockReturnValueOnce([
+          {
+            groupId: 'length-takeoff-group-id',
+            groupType: AnnotationGroupType.lengthTakeoff,
+          } as FabricLengthTakeoffAnnotation,
+        ])
+        .mockReturnValueOnce([
+          {
+            groupId: 'manual-count-takeoff-group-id',
+            groupType: AnnotationGroupType.manualCountTakeoff,
+          } as FabricManualCountTakeoffAnnotation,
+        ]);
 
-        utilities.selectObjectsByGroup = jest.fn().mockReturnValue({ groupId: 'testGroupId' });
+      const lengthTakeoffLine = {
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.line,
+        groupId: 'length-takeoff-group-id',
+      } as FabricLengthTakeoffLineAnnotation;
+      lengthTakeoffLine.canvas = {
+        getActiveObjects() {
+          return [lengthTakeoffLine, lengthTakeoffCircle, manualCountTakeoffCircle];
+        },
+      } as MepCanvas;
 
-        const object = {
-          groupType: testCase.groupType,
-          type: testCase.type,
-          groupId: 'testGroupId',
-          length: 10.596,
-          area: 45.785,
-        } as FabricObject;
-        object.canvas = {
-          getActiveObjects() {
-            return [object];
-          },
-        } as MepCanvas;
+      const lengthTakeoffCircle = {
+        groupType: AnnotationGroupType.lengthTakeoff,
+        type: AnnotationType.circle,
+        groupId: 'length-takeoff-group-id',
+      } as FabricLengthTakeoffCircleAnnotation;
+      lengthTakeoffCircle.canvas = {
+        getActiveObjects() {
+          return [lengthTakeoffLine, lengthTakeoffCircle, manualCountTakeoffCircle];
+        },
+      } as MepCanvas;
 
-        const event = {
-          selected: [object],
-          e: {
-            offsetX: 10,
-            offsetY: 10,
-          },
-        };
-        objectEventsProcessor.onObjectSelected(event);
+      const manualCountTakeoffCircle = {
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        type: AnnotationType.circle,
+        groupId: 'manual-count-takeoff-group-id',
+      } as FabricManualCountTakeoffAnnotation;
+      manualCountTakeoffCircle.canvas = {
+        getActiveObjects() {
+          return [lengthTakeoffLine, lengthTakeoffCircle, manualCountTakeoffCircle];
+        },
+      } as MepCanvas;
 
-        expect(annotationOutlineManager.create).toHaveBeenCalled();
-      });
+      const event = {
+        selected: [lengthTakeoffLine, lengthTakeoffCircle, manualCountTakeoffCircle],
+        e: {
+          offsetX: 10,
+          offsetY: 10,
+        },
+      };
+
+      objectEventsProcessor.onObjectSelected(event);
+
+      expect(annotationOutlineManager.create).toHaveBeenCalledWith([
+        [
+          {
+            groupId: 'length-takeoff-group-id',
+            groupType: AnnotationGroupType.lengthTakeoff,
+          } as FabricLengthTakeoffAnnotation,
+        ],
+      ]);
     });
 
     it('should create circles for each point of connectedPolygon and add its on canvas ', () => {

@@ -6,16 +6,13 @@
       [isMultiLine]="true"
       [isRequired]="true"
     ></mep-item-description>
-    <div
-      class="theme-input-error-message"
-      data-test-error="notUniqueDescription"
-      *ngIf="takeoffForm.controls.description.errors?.notUniqueDescription"
-    >
-      {{ t('assemblyDescriptionNotUnique') }}
-    </div>
+    @if (takeoffForm.controls.description.errors?.notUniqueDescription) {
+      <div class="theme-input-error-message" data-test-error="notUniqueDescription">
+        {{ t('assemblyDescriptionNotUnique') }}
+      </div>
+    }
 
-    <input type="hidden" id="allAbsoluteInput" formControlName="allAbsolute">
-
+    <input type="hidden" id="allAbsoluteInput" formControlName="allAbsolute" />
   </div>
 
   <div class="theme-form-group">

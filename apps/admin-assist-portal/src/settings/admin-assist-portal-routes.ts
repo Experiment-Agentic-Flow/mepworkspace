@@ -3,6 +3,5 @@ export const AdminAssistPortalRoutes = {
   Home: 'home',
   Transition: 'transition',
   BranchSearch: 'branch-search',
-  BranchConfig: 'branch-config',
-  DeveloperBranchConfig: 'developer-branch-config',
+  BranchConfig: 'branch-config'
 };
