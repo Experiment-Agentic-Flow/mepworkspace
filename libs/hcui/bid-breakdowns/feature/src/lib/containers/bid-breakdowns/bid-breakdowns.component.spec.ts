@@ -1,7 +1,7 @@
 import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownsComponent } from './bid-breakdowns.component';
@@ -11,7 +11,7 @@ describe('BidBreakdownsComponent', () => {
   let fixture: ComponentFixture<BidBreakdownsComponent>;
   let bidBreakdownFacade: BidBreakdownFacade;
 
-  const mockBidBreakdownData: BidBreakdownItem[] = [
+  const mockBidBreakdownData: BidBreakdownDefinition[] = [
     {
       name: 'System',
       unallocatedCost: 9999,
@@ -30,7 +30,7 @@ describe('BidBreakdownsComponent', () => {
 
   beforeEach(async () => {
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
-      bidBreakdowns: signal(mockBidBreakdownData),
+      bidBreakdownDefinitions: signal(mockBidBreakdownData),
       loadBidBreakdowns: jest.fn(),
     });
     spyOnAllFunctions(bidBreakdownFacade);
