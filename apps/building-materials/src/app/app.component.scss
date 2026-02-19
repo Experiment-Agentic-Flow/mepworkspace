@@ -1,0 +1,126 @@
+// .layout-with-navbar {
+//   display: flex;
+//   flex-direction: column;
+//   height: 100%;
+// }
+
+// .main-content-row {
+//   display: flex;
+//   flex: 1;
+// }
+
+// .page-content {
+//   width: 100%;
+//   height: 100%;
+//   display: flex;
+//   flex-direction: column;
+//   margin-left: 4rem;
+//   padding: 80px 25px 25px 25px;
+// }
+
+// .spinner-container {
+//   display: flex;
+//   justify-content: center;
+//   align-items: center;
+//   height: 100%;
+//   width: 100%;
+// }
+
+// .logo {
+//   right: 10px;
+//   position: relative;
+// }
+
+// .custom-width {
+//   display: block;
+//   width: 65px;
+// }
+
+// #custom-user-menu {
+//   position: absolute;
+//   right: 0px;
+//   top: 32px;
+//   z-index: 1000;
+// }
+
+// #custom-user-menu.hidden {
+//   display: none;
+// }
+
+// .user-email {
+//   font-family: "Open Sans", sans-serif;
+//   font-size: 14px;
+//   font-weight: 400;
+//   color: #7d808d;
+//   line-height: 16px;
+// }
+
+// .user-name {
+//   font-family: "Open Sans", sans-serif;
+//   font-size: 16px;
+//   font-weight: 600;
+//   color: #171C1E;
+//   line-height: 24px;
+// }
+
+// .underline-text {
+//   &:hover {
+//     text-decoration: underline;
+//   }
+// }
+
+// .truncate-text {
+//   white-space: nowrap;       
+//   overflow: hidden;         
+//   text-overflow: ellipsis;    
+//   max-width: 200px;   
+// }
+
+// .custom-user-menu-header {
+//   padding: 8px 16px;
+//   display: flex;
+//   align-items: center;
+//   flex-direction: column;
+//   gap: 6px;
+// }
+
+// .menu-item {
+//   align-items: center;
+//   display: flex;
+//   padding: 8px;
+//   gap: 10px;
+// }
+
+// .avatar-container, .footer-container {
+//   display: flex;
+//   flex-direction: row;
+//   justify-content: center;
+// }
+
+// label {
+//   margin-bottom: 0px;
+// }
+
+// :host ::ng-deep {
+//   .modus-wc-side-navigation {
+//     top: 56px;
+//     position: fixed;
+//   }
+
+//   .modus-wc-navbar {
+//     z-index: 100;
+//     position: fixed;
+//   }
+
+//   .modus-wc-card-body {
+//     padding: 5px 25px 0px 25px;
+//   }
+
+//   .modus-wc-side-navigation {
+//     box-shadow: none;
+//   }
+
+//   .modus-wc-card {
+//     background-color: white;
+//   }
+// }
