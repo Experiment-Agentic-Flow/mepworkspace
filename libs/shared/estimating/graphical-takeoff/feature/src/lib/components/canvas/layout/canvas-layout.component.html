@@ -11,14 +11,11 @@
       <aside>
         <header>
           <h3>{{ leftPanelTitle }}</h3>
-          <i
-            *ngIf="leftPanelClose.observers.length > 0"
-            id="closeLeftCanvasPanelBtn"
-            class="modus-icons"
-            role="button"
-            (click)="onLeftPanelCloseClick()"
-            >close</i
-          >
+          @if (leftPanelClose.observers.length > 0) {
+            <i id="closeLeftCanvasPanelBtn" class="modus-icons" role="button" (click)="onLeftPanelCloseClick()"
+              >close</i
+            >
+          }
         </header>
         <div>
           <ng-content select="[leftCanvasPanel]"></ng-content>
@@ -50,14 +47,11 @@
         <header class="right">
           <h3>{{ rightPanelTitle }}</h3>
           <ng-content select="[rightCanvasPanelHeader]"></ng-content>
-          <i
-            *ngIf="rightPanelClose.observers.length > 0"
-            id="closeRightCanvasPanelBtn"
-            class="modus-icons"
-            role="button"
-            (click)="onRightPanelCloseClick()"
-            >close</i
-          >
+          @if (rightPanelClose.observers.length > 0) {
+            <i id="closeRightCanvasPanelBtn" class="modus-icons" role="button" (click)="onRightPanelCloseClick()"
+              >close</i
+            >
+          }
         </header>
         <div id="rightCanvasPanelContent">
           <ng-content select="[rightCanvasPanel]"></ng-content>

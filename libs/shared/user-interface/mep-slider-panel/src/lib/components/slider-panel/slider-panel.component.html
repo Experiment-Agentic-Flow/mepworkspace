@@ -1,4 +1,6 @@
-<div *ngIf="isOpen && grayBackground" class="gray-background"></div>
+@if (isOpen && grayBackground) {
+  <div class="gray-background"></div>
+}
 <div
   id="additional-button-area"
   #additionalButton
@@ -23,18 +25,20 @@
     <div class="side-panel-title">
       <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
     </div>
-    <div class="d-flex h-100 align-item-center" *ngIf="showCloseBtn">
-      <button
-        #closePanelButton
-        id="closePanel"
-        type="button"
-        class="btn close-icon-holder"
-        (click)="closePanel()"
-        [attr.title]="closePanelTitle"
-      >
-        &times;
-      </button>
-    </div>
+    @if (showCloseBtn) {
+      <div class="d-flex h-100 align-item-center">
+        <button
+          #closePanelButton
+          id="closePanel"
+          type="button"
+          class="btn close-icon-holder"
+          (click)="closePanel()"
+          [attr.title]="closePanelTitle"
+        >
+          &times;
+        </button>
+      </div>
+    }
   </div>
   <div
     class="panel-content"
@@ -45,7 +49,9 @@
     <ng-template [ngTemplateOutlet]="panelContent"></ng-template>
   </div>
 
-  <div [style.width]="panelWidth + 'px'" class="panel-footer" *ngIf="panelFooter" [hidden]="isFooterHidden">
-    <ng-template [ngTemplateOutlet]="panelFooter"></ng-template>
-  </div>
+  @if (panelFooter) {
+    <div [style.width]="panelWidth + 'px'" class="panel-footer" [hidden]="isFooterHidden">
+      <ng-template [ngTemplateOutlet]="panelFooter"></ng-template>
+    </div>
+  }
 </div>

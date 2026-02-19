@@ -1,5 +1,5 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ModusWcBadge } from '@trimble-oss/moduswebcomponents-angular';
 
 type BadgeColor = 'success' | 'primary' | 'secondary' | 'warning' | 'danger' | 'tertiary';
@@ -17,7 +17,7 @@ type BadgeVariant = 'filled' | 'counter' | 'outlined';
 @Component({
   selector: 'fabui-label-badge',
   standalone: true,
-  imports: [CommonModule, ModusWcBadge],
+  imports: [ModusWcBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (variant()) {
@@ -26,7 +26,13 @@ type BadgeVariant = 'filled' | 'counter' | 'outlined';
       <modus-wc-badge [color]="color()" size="md">{{ label() }}</modus-wc-badge>
     }
   `,
-  styles: [`:host { display: inline-flex; }`]
+  styles: [
+    `
+      :host {
+        display: inline-flex;
+      }
+    `,
+  ],
 })
 export class LabelBadgeComponent {
   label = input.required<string>();

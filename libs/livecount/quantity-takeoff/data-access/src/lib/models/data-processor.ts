@@ -53,6 +53,7 @@ export interface ProcessConnectFileDataRequest {
   connectFileIds: string[]; // IDs of connect files to process
   modelsList: Model3D[]; // Model metadata with grouping configuration
   estimateId: string; // Current estimate ID for OPFS access
+  estimateIndustry: string | undefined; // Industry of the estimate
   isMetricJob: boolean; // Whether the job uses metric units
 }
 
@@ -136,6 +137,7 @@ export interface ConnectFileDataProcessingRequest {
   modelsList: Model3D[]; // Model metadata with grouping configuration
   isMetricJob: boolean; // Whether the job uses metric units
   estimateId: string; // Estimate ID for the processing request
+  estimateIndustry: string | undefined; // Industry of the estimate
   connectFilesData: Record<string, ConnectFileItem[]>; // Connect files data mapped by connect file ID
   psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[]; // PSet definitions for all connect files
   changeSetDetails: ChangeSetDetails[]; // Change set details for the estimate

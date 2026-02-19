@@ -1,9 +1,24 @@
 <div class="row" *transloco="let t; read: 'closeout'">
   <div class="col-4 grey-border-right">
     <div>
-      <div class="final-pricing-title"> {{ t('finalPricingTab.rental') }} <br>
-        <div *ngIf="!isV2Estimate">{{ t('finalPricingTab.equipment') }} <span class="clickable-text view-button" (click)="onViewRentalEquipment()">({{ t('finalPricingTab.view') }})</span></div>
-        <div *ngIf="isV2Estimate">{{ t('finalPricingTab.equipment') }} <span class="clickable-text view-button" [routerLink]="['/estimate-closeout/rental-equipment']">({{ t('finalPricingTab.view') }})</span></div>
+      <div class="final-pricing-title">
+        {{ t('finalPricingTab.rental') }} <br />
+        @if (!isV2Estimate) {
+          <div>
+            {{ t('finalPricingTab.equipment') }}
+            <span class="clickable-text view-button" (click)="onViewRentalEquipment()"
+              >({{ t('finalPricingTab.view') }})</span
+            >
+          </div>
+        }
+        @if (isV2Estimate) {
+          <div>
+            {{ t('finalPricingTab.equipment') }}
+            <span class="clickable-text view-button" [routerLink]="['/estimate-closeout/rental-equipment']"
+              >({{ t('finalPricingTab.view') }})</span
+            >
+          </div>
+        }
       </div>
     </div>
   </div>
@@ -11,7 +26,15 @@
   <div class="col-2">
     <div class="final-pricing-subtotal">
       <div>{{ t('subTotal') }}</div>
-      <p> {{ rentalEquipmentPricingModel.subtotal | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}} </p>
+      <p>
+        {{
+          rentalEquipmentPricingModel.subtotal
+            | translocoCurrency
+              : 'symbol'
+              : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              : (currencySymbol$ | async)
+        }}
+      </p>
     </div>
   </div>
 
@@ -21,16 +44,31 @@
       <!-- <dx-number-box id="adjustment" [(value)]="rentalEquipmentPricingModel.adjustment" format="#0.##%"
         (onValueChanged)="onDataChange($event)" valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
       </dx-number-box> -->
-      <dx-number-box id="adjustment" [(value)]="rentalEquipmentPricingModel.adjustment" format="#0.##%"
-      (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-    </dx-number-box>
+      <dx-number-box
+        id="adjustment"
+        [(value)]="rentalEquipmentPricingModel.adjustment"
+        format="#0.##%"
+        (change)="onDataChange($event)"
+        [step]="0"
+        (onFocusIn)="onFocusInAction($event)"
+        class="numberAlign"
+      >
+      </dx-number-box>
     </div>
   </div>
 
   <div class="col-3">
     <div class="final-pricing-total">
       <div>{{ 'total' | transloco }}</div>
-      <p> {{ rentalEquipmentPricingModel.total | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}} </p>
+      <p>
+        {{
+          rentalEquipmentPricingModel.total
+            | translocoCurrency
+              : 'symbol'
+              : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              : (currencySymbol$ | async)
+        }}
+      </p>
     </div>
   </div>
 </div>

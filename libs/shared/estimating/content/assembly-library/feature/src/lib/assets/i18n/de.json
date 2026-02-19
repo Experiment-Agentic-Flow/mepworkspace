@@ -1,5 +1,6 @@
 ﻿{
   "assembliesGrid": {
+    "key": "[Key]",
     "assemblyDescription": "Beschreibung der Baugruppe",
     "designationDescription": "[Designation Description]",
     "takeoffType": "[Takeoff Type]",

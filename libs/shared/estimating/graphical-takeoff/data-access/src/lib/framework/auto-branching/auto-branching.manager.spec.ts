@@ -414,36 +414,33 @@ describe('AutoBranchingManager', () => {
             ],
           ]
         );
-        expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith(
+        expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([
           [
-            [
-              { x: -1288.640549318752, y: -283.4860546743887 },
-              { x: -993.6617602153678, y: -283.4860546743887 },
-              { x: -993.6617602153678, y: 283.2638689255192 },
-              { x: -642.0390421626296, y: 283.2638689255192 },
-              { x: -642.0390421626296, y: 134.1610041491411 },
-              { x: -99.0313391007885, y: 134.1610041491411 },
-              { x: -99.03133910078847, y: 553.5133636084427 },
-              { x: 369.46375408586607, y: 553.5133636084427 },
-              { x: 369.46375408586607, y: 80.11250072766245 },
-              { x: 1761.585208108646, y: 80.11250072766245 },
-              { x: 1761.585208108646, y: 614.2321643519974 },
-            ],
-            [
-              { x: -1008.1489691164006, y: -192.32465004985585 },
-              { x: -1008.1489691164006, y: 283.2638689255192 },
-              { x: -642.0390421626296, y: 283.2638689255192 },
-              { x: -642.0390421626296, y: 134.1610041491411 },
-              { x: -99.0313391007885, y: 134.1610041491411 },
-              { x: -99.03133910078847, y: 553.5133636084427 },
-              { x: 369.46375408586607, y: 553.5133636084427 },
-              { x: 369.46375408586607, y: 80.11250072766245 },
-              { x: 1761.585208108646, y: 80.11250072766245 },
-              { x: 1761.585208108646, y: 614.2321643519974 },
-            ],
+            { x: -1288.640549318752, y: -283.4860546743887 },
+            { x: -993.6617602153678, y: -283.4860546743887 },
+            { x: -993.6617602153678, y: 283.2638689255192 },
+            { x: -642.0390421626296, y: 283.2638689255192 },
+            { x: -642.0390421626296, y: 134.1610041491411 },
+            { x: -99.0313391007885, y: 134.1610041491411 },
+            { x: -99.03133910078847, y: 553.5133636084427 },
+            { x: 369.46375408586607, y: 553.5133636084427 },
+            { x: 369.46375408586607, y: 80.11250072766245 },
+            { x: 1761.585208108646, y: 80.11250072766245 },
+            { x: 1761.585208108646, y: 614.2321643519974 },
           ],
-          'pending'
-        );
+          [
+            { x: -1008.1489691164006, y: -192.32465004985585 },
+            { x: -1008.1489691164006, y: 283.2638689255192 },
+            { x: -642.0390421626296, y: 283.2638689255192 },
+            { x: -642.0390421626296, y: 134.1610041491411 },
+            { x: -99.0313391007885, y: 134.1610041491411 },
+            { x: -99.03133910078847, y: 553.5133636084427 },
+            { x: 369.46375408586607, y: 553.5133636084427 },
+            { x: 369.46375408586607, y: 80.11250072766245 },
+            { x: 1761.585208108646, y: 80.11250072766245 },
+            { x: 1761.585208108646, y: 614.2321643519974 },
+          ],
+        ]);
       });
     });
 
@@ -499,7 +496,7 @@ describe('AutoBranchingManager', () => {
       await TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([pathwayPoints], 'pending');
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([pathwayPoints]);
     });
 
     it('should prefer orthogonal route when endpoint is closer to start than pathway', async () => {
@@ -554,7 +551,7 @@ describe('AutoBranchingManager', () => {
       await TestBed.inject(AutoBranchingManager).connectPointsToEndpoint(['start'], 'endpoint', { x: 0, y: 0 });
 
       expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledTimes(1);
-      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([orthogonalPoints], 'pending');
+      expect(lengthTakeoffProcessor.createGroup).toHaveBeenCalledWith([orthogonalPoints]);
     });
 
     describe('when pointer is not provided', () => {

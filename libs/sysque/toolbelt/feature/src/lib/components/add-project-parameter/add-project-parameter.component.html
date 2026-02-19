@@ -61,17 +61,19 @@
               <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" /></div
           ></dx-select-box>
         </div>
-        <div class="item-container" *ngIf="isProjectParameter">
-          <div class="t-label">Grouping</div>
-          <dx-select-box
-            [items]="groupings"
-            (onValueChanged)="onGroupingValueChanged($event)"
-            [value]="selectedParameterGrouping ?? ''"
-          >
-            <div *dxTemplate="let data of 'dropDownButton'">
-              <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" /></div
-          ></dx-select-box>
-        </div>
+        @if (isProjectParameter) {
+          <div class="item-container">
+            <div class="t-label">Grouping</div>
+            <dx-select-box
+              [items]="groupings"
+              (onValueChanged)="onGroupingValueChanged($event)"
+              [value]="selectedParameterGrouping ?? ''"
+            >
+              <div *dxTemplate="let data of 'dropDownButton'">
+                <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" /></div
+            ></dx-select-box>
+          </div>
+        }
       </div>
       <div class="c-list-container">
         <dx-list
@@ -89,13 +91,15 @@
       </div>
     </div>
   </div>
-  <div class="alert-c" *ngIf="warningMessage">
-    <div class="alert-inner-c">
-      <div class="sysque-alert">
-        <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+  @if (warningMessage) {
+    <div class="alert-c">
+      <div class="alert-inner-c">
+        <div class="sysque-alert">
+          <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+        </div>
       </div>
     </div>
-  </div>
+  }
   <div class="b-line"></div>
   <div class="b-inner-container">
     <div class="action-container">

@@ -17,9 +17,11 @@
           <span class="dx-field-item-required-mark">&nbsp;*</span>
         </div>
         <ng-select id="distanceSelect" formControlName="distanceFormControl" [clearable]="false" [searchable]="false">
-          <ng-option *ngFor="let distance of distances" [value]="distance">
-            {{ distance.description }}
-          </ng-option>
+          @for (distance of distances; track distance) {
+            <ng-option [value]="distance">
+              {{ distance.description }}
+            </ng-option>
+          }
         </ng-select>
       </div>
 
@@ -29,9 +31,11 @@
           <span class="dx-field-item-required-mark">&nbsp;*</span>
         </div>
         <ng-select id="industrySelect" formControlName="industryFormControl" [clearable]="false" [searchable]="false">
-          <ng-option *ngFor="let industry of industries" [value]="industry">
-            {{ industry.industryValue }}
-          </ng-option>
+          @for (industry of industries; track industry) {
+            <ng-option [value]="industry">
+              {{ industry.industryValue }}
+            </ng-option>
+          }
         </ng-select>
       </div>
 
