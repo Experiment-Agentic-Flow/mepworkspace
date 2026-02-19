@@ -1,3 +1,4 @@
-import { RectangleAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { RectangleAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { FabricAnnotationProperties } from '../common/fabric.common-group-props';
 
-export type FabricRectangleAnnotation = UngroupedAnnotation<RectangleAnnotation> & fabric.Rect;
+export type FabricRectangleAnnotation = FabricAnnotationProperties<RectangleAnnotation> & fabric.Rect;

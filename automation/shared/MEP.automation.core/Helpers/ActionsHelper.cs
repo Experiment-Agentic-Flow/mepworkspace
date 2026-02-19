@@ -392,19 +392,6 @@ namespace MEP.automation.core.Helpers
       _actions.MoveToElement(lastElement).Perform();
     }
 
-    public void MoveToElementWithEqualText(By locator, string text, double maxWaitMs = Times.MINUTE)
-    {
-      var element = _waitHelper.WaitUntil(driver =>
-      {
-        var elements = driver.FindElements(locator);
-        return elements.FirstOrDefault(el => el.Text.Equals(text));
-      }, maxWaitMs);
-
-      _actions.Reset();
-      _actions.MoveToElement(element).Perform();
-    }
-
-
     public void PressDisconnectedShortcutKey()
     {
       _actions.Reset();
@@ -477,6 +464,27 @@ namespace MEP.automation.core.Helpers
         result.Add(element.GetAttribute(attributeName));
       }
       return result;
+    }
+
+    public int ReturnCountOfClickableElements(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      try
+      {
+        IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+        int count = 0;
+        foreach (var ele in elements)
+        {
+          if (ExpectedConditions.ElementToBeClickable(ele)(_webDriverManager.WebDriver) != null)
+          {
+            count++;
+          }
+        }
+        return count;
+      }
+      catch (Exception)
+      {
+        return 0;
+      }
     }
 
     public int ReturnCount(By locator, double maxWaitMs = Times.MINUTE)

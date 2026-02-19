@@ -3,11 +3,9 @@
     @if (groupType(); as groupType) {
       <div class="annotation-type">
         <span>{{ t(groupType) }}</span>
-        @if (canShowAnnotationBadge()) {
-          <span
-            class="annotation-badge"
-            [ngClass]="selectedAnnotationGroup().estimateLineItemId ? 'linked-item' : 'unlinked-item'"
-            >{{ selectedAnnotationGroup().estimateLineItemId ? t('linked') : t('unlinked') }}
+        @if (isTakeoff()) {
+          <span class="annotation-badge" [ngClass]="isLinked() ? 'linked-item' : 'unlinked-item'"
+            >{{ isLinked() ? t('linked') : t('unlinked') }}
           </span>
         }
       </div>

@@ -6,15 +6,14 @@ import {
   AnnotationEndpoint,
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationGroupWith,
   AnnotationType,
   CountTakeoffAnnotation,
-  LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   CancelRunData,
   TakeoffInProgress,
@@ -37,6 +36,8 @@ import {
   SelectionRectangleStatus,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
@@ -148,10 +149,11 @@ export class SharedGraphicalTakeoffFacade {
 
       const takeoffIds = annotationGroups
         .filter(
-          (group) =>
+          (group): group is AnnotationGroupWith<'estimateLineItemId'> =>
             annotationQtyOrLinkChanged.changedAnnotationGroupIds.includes(group.id) &&
+            'estimateLineItemId' in group &&
             group.estimateLineItemId &&
-            (!group.multiPageId || group.multiPageId !== newMultiPageId)
+            (!('multiPageId' in group && group.multiPageId) || group.multiPageId !== newMultiPageId)
         )
         .map((group) => group.estimateLineItemId);
 
@@ -248,12 +250,12 @@ export class SharedGraphicalTakeoffFacade {
     );
   }
 
-  highlightMeasurementOnHover(measurementId: string) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.highlightMeasurementOnHover({ measurementId }));
+  highlightAnnotationGroupOnHover(id: string) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.highlightAnnotationGroupOnHover({ id }));
   }
 
-  clearMeasurementHighlight() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.clearMeasurementHighlight());
+  clearAnnotationGroupHighlight() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.clearAnnotationGroupHighlight());
   }
 
   drawSearchResults(resultsToDraw: ResultsToDraw) {
@@ -579,7 +581,7 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleDisconnect());
   }
 
-  requestIsoInput(group: AnnotationGroup<LengthTakeoffAnnotation>) {
+  requestIsoInput(group: LengthTakeoffAnnotationGroup) {
     this.store.dispatch(SharedGraphicalTakeoffActions.requestIsoInput({ group }));
   }
 

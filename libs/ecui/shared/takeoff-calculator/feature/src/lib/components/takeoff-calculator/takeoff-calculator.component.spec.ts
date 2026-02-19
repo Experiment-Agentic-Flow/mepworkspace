@@ -9,7 +9,7 @@ import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { SnackbarService, SuggestionSelection, TextInputComponent, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType, AreaTakeoffAnnotationGroup, LengthTakeoffAnnotationGroup, ManualCountTakeoffAnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
 import { EstimateItem, EstimateItemGroupRow } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -1097,8 +1097,11 @@ describe('TakeoffCalculatorComponent', () => {
     //takeoffVariable.linked = false;
     component.canLinkVariables = true;
 
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ takeoffId: 'takeoff-id' } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ takeoffId: 'takeoff-id' }],
+    } as TakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
     component.allUnits = [unitWithCode, unitWithCodeNumber];
@@ -1128,8 +1131,11 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.variable = variable;
     //takeoffVariable.linked = false;
     component.canLinkVariables = true;
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ takeoffId: null }],
+    } as TakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
@@ -1161,14 +1167,17 @@ describe('TakeoffCalculatorComponent', () => {
     component.canLinkVariables = true;
 
     const annotationLength = 10.34;
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [
       {
         length: annotationLength,
         area: undefined,
         groupType: AnnotationGroupType.areaTakeoff,
-      } as Annotation,
-    ] as Annotation[];
+        },
+      ],
+    } as AreaTakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
@@ -1199,10 +1208,11 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.variable = variable;
     //takeoffVariable.linked = false;
     component.canLinkVariables = true;
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [
-      { takeoffId: null, groupType: AnnotationGroupType.manualCountTakeoff } as Annotation,
-    ] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ takeoffId: null, groupType: AnnotationGroupType.manualCountTakeoff }],
+    } as ManualCountTakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
@@ -1236,10 +1246,11 @@ describe('TakeoffCalculatorComponent', () => {
     component.canLinkVariables = true;
 
     const annotationArea = 10.34;
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [
-      { area: annotationArea, groupType: AnnotationGroupType.areaTakeoff } as Annotation,
-    ] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ area: annotationArea, groupType: AnnotationGroupType.areaTakeoff }],
+    } as AreaTakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
@@ -1275,8 +1286,11 @@ describe('TakeoffCalculatorComponent', () => {
     component.allUnits = [unitWithCode, unitWithCodeNumber];
 
     const annotationCount = 10;
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{takeoffId: null }],
+    } as LengthTakeoffAnnotationGroup;
     //component.annotationCount = { counted: annotationCount, totalCount: annotationCount + 1 };
     //component.annotationLength = undefined;
 
@@ -1303,8 +1317,11 @@ describe('TakeoffCalculatorComponent', () => {
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
     component.allUnits = [unitWithCode, unitWithCodeNumber];
 
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{takeoffId: null }],
+    } as LengthTakeoffAnnotationGroup;
     //component.annotationLength = undefined;
     //component.annotationCount = undefined;
 
@@ -1329,8 +1346,11 @@ describe('TakeoffCalculatorComponent', () => {
     //takeoffVariable.linked = false;
     component.canLinkVariables = true;
     const annotationLength = 10.34;
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ length: annotationLength } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{length: annotationLength }],
+    } as LengthTakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
 
     //component.annotationLength = undefined;
@@ -1361,8 +1381,11 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.drawingId = 'd1';
     component.canLinkVariables = true;
 
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ takeoffId: 'takeoff-id' } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ takeoffId: 'linked-takeoff-id' }],
+    } as TakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem.id = 'est-id';
     component.takeoffCalculatorEstimateItem.takeoffId = 'takeoff-id';
 
@@ -1457,8 +1480,11 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.annotationId = 'a1';
     component.variablesList = [takeoffVariable];
 
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ takeoffId: 'linked-takeoff-id' } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ takeoffId: 'linked-takeoff-id' }],
+    } as TakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem.id = 'est-id';
     component.takeoffCalculatorEstimateItem.takeoffId = 'takeoff-id';
 

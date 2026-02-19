@@ -1,3 +1,4 @@
-import { CircleAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { CircleAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { FabricAnnotationProperties } from '../common/fabric.common-group-props';
 
-export type FabricCircleAnnotation = UngroupedAnnotation<CircleAnnotation> & fabric.Circle;
+export type FabricCircleAnnotation = FabricAnnotationProperties<CircleAnnotation> & fabric.Circle;
