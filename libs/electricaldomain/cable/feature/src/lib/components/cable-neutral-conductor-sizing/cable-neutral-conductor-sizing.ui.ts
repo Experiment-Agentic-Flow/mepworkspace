@@ -10,7 +10,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 import { NumberWithUnitsPipe } from '../../../../../../common/pipes/numberWithUnits.pipe';
 import { SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_METHOD_SELECTED, EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Component({
     selector: 'mep-cable-neutral-conductor-sizing-ui',
@@ -40,7 +40,7 @@ export class CableNeutralConductorSizingUi {
   onUpdateReducedNeutral(event: MatSelectChange<ReducedNeutral>) {
     console.log(event);
     if (event.value === ReducedNeutral.Auto || event.value === ReducedNeutral.Double) {
-      this.aptrinsicService.aptrinsicTrack(EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_METHOD_SELECTED, {
+      this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
         ComponentId: this.cableFacade.cableIdSignal(),
         NewNeutralSize: '',
         OldNeutralSize: '',
@@ -68,7 +68,7 @@ export class CableNeutralConductorSizingUi {
         : undefined;
 
       if (userSelectedOption && currentStateOption && event.value !== currentStateNeutralSizeId) {
-        this.aptrinsicService.aptrinsicTrack(EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED, {
+        this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
           ComponentId: this.cableFacade.cableIdSignal(),
           NewNeutralSize: userSelectedOption.displayValue,
           OldNeutralSize: currentStateOption.displayValue,

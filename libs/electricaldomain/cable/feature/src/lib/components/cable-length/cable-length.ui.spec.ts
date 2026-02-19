@@ -7,7 +7,7 @@ import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { defNumberOptions, designAllowancePercentageNumberOptions, designAllowanceMeterNumberOptions } from '../../../test-setup';
 import { AptrinsicService } from 'libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
-import { EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_OVERRIDE_TOGGLED, EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_TYPE_CHANGED, EVENT_ED_DESIGN_ALLOWANCE_WAS_CHANGED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableLengthUi', () => {
   let component: CableLengthUi;
@@ -182,7 +182,7 @@ describe('CableLengthUi', () => {
       component.onOverrideDesignAllowanceEditComplete(cableLength, designAllowanceMeterNumberOptions);
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
-        EVENT_ED_DESIGN_ALLOWANCE_WAS_CHANGED,
+        EVENT_ED_COMPONENT_CHANGE_CABLE,
         { ProjectId: 'test-project-id', CableId: 'test-cable-id', PreviousValue: 10, CurrentValue: 20 }
       );
       expect(component.previousDesignAllowanceSignal()).toBe(20);
@@ -235,7 +235,7 @@ describe('CableLengthUi', () => {
       
       // Verify calculateLengths is always called
       expect(spyCalculateLengths).toHaveBeenCalledWith(cableLength);
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_OVERRIDE_TOGGLED, { ComponentId: 'test-cable-id', ShouldOverride: overrideVal });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { ComponentId: 'test-cable-id', ShouldOverride: overrideVal });
       
     });
   });
@@ -258,7 +258,7 @@ describe('CableLengthUi', () => {
       
       // Verify calculateLengths is called to recalculate based on new type
       expect(spyCalculateLengths).toHaveBeenCalledWith(cableLength);
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_LENGTH_DESIGN_ALLOWANCE_TYPE_CHANGED, { ComponentId: 'test-cable-id', AllowanceType: AllowanceType[allowanceType] });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { ComponentId: 'test-cable-id', AllowanceType: AllowanceType[allowanceType] });
     });
   });
 });

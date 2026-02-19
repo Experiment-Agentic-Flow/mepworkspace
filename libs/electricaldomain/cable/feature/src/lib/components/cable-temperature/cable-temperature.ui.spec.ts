@@ -3,11 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableFacade, CableThermalProperties, CableThermalPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { ElectableNumberWithOptions, NumberOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { defNumberOptions } from '../../../test-setup';
 import { CableTemperatureUi } from './cable-temperature.ui';
-import { EVENT_ED_SET_SHOULD_OVERRIDE_CA } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableTemperatureUi', () => {
   let component: CableTemperatureUi;
@@ -104,7 +104,7 @@ describe('CableTemperatureUi', () => {
     
       component.onUpdateShouldOverrideCa(true);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CA, { 
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
         ComponentId: 'test-cable-id',
         IsAmbientTemperatureManual: true });
       expect(cableFacade.updateShouldOverrideCa).toHaveBeenCalledWith(true);
@@ -113,7 +113,7 @@ describe('CableTemperatureUi', () => {
     it('should send Gainsight event and update details validation errors when onUpdateShouldOverrideCa is called with false parameter', () => {
       component.onUpdateShouldOverrideCa(false);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CA, { 
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
         ComponentId: 'test-cable-id',
         IsAmbientTemperatureManual: false });
       expect(cableFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(true, temperatureInputName, caInputName);

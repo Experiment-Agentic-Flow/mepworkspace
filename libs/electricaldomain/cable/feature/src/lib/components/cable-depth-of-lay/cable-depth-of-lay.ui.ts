@@ -6,7 +6,7 @@ import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcw
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { EVENT_ED_SET_SHOULD_OVERRIDE_CD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
@@ -143,7 +143,7 @@ export class CableDepthOfLayUi implements OnInit {
     if (!shouldOverrideCd) {
       this.cableFacade.updateDetailsValidationErrors(true, CableDepthOfLayUi.validationGroup, this.cdInputName);
     }
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_SET_SHOULD_OVERRIDE_CD, {
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
       ComponentId: this.cableFacade.cableIdSignal(),
       IsDepthOfLayManual: shouldOverrideCd });
   }

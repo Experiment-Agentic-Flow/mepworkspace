@@ -18,6 +18,7 @@ import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { ProtectivedeviceFacade } from './protectivedevice.facade';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
+import { EVENT_ED_APPLY_BUTTON_PRESSED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Injectable()
 export class ProtectivedeviceEffects {
@@ -98,13 +99,11 @@ export class ProtectivedeviceEffects {
               (response: ApplyResponse) => {
                 const aptrinsicParams = {
                   AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-                  Activity: "Apply command has been called for protective device combination",
-                  Level: "Item",
                   ProjectId: action.projectId,
                   ComponentId: action.ownerId,
                   Type: "Protective Device Combination"
                 };
-                this.aptrinsicService.aptrinsicTrack("ED_ProtectiveDeviceCombination_Changes_Applied", aptrinsicParams);
+                this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
                 return ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response }) 
               }),
             catchError((error) => {

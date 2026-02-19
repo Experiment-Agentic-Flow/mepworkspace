@@ -21,7 +21,7 @@
         id="sizerating"
         class="dropdown-input-text dropdown-icon-16"
         [ngModel]="getDisplayedSelectedSizeId(cableSize.setting, cableSize.opts)"
-        (selectionChange)="onUpdateSizeId($event)"
+        (selectionChange)="onUpdateSizeId($event, cableSize.setting, cableSize.opts)"
         [ngClass]="{'disabled' : cableSize.setting.isAuto}"
         [disabled]="isDisabled"
       >

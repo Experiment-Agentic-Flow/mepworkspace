@@ -5,7 +5,7 @@ import { CableFacade, CableNeutral, NeutralSizeConductorOptions, ReducedNeutral 
 import { of } from 'rxjs';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { AptrinsicService } from 'libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
-import { EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_METHOD_SELECTED, EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableNeutralConductorSizingUi', () => {
   let component: CableNeutralConductorSizingUi;
@@ -182,7 +182,7 @@ describe('CableNeutralConductorSizingUi', () => {
       component.onUpdateReducedNeutralSize(event, setting, opts);
 
       // Assert
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_SELECTED, {
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, {
         ComponentId: 'cable1',
         NewNeutralSize: '70 mm²',
         OldNeutralSize: '50 mm²',
@@ -243,7 +243,7 @@ describe('CableNeutralConductorSizingUi', () => {
       // Assert
       if (shouldTrack) {
         expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
-          EVENT_ED_NEUTRAL_CONDUCTOR_SIZE_METHOD_SELECTED,
+          EVENT_ED_COMPONENT_CHANGE_CABLE,
           expect.objectContaining({
             ComponentId: 'cable1',
             NewNeutralSize: '',
