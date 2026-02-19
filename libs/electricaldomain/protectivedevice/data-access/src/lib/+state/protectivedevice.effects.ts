@@ -101,7 +101,7 @@ export class ProtectivedeviceEffects {
                   AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
                   ProjectId: action.projectId,
                   ComponentId: action.ownerId,
-                  Type: "Protective Device Combination"
+                  ComponentType: "Protective Device Combination"
                 };
                 this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
                 return ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response }) 

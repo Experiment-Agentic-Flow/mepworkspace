@@ -75,7 +75,7 @@ export class LoadEffects {
               Activity: "Apply command has been called for load",
               ProjectId: action.projectId,
               ComponentId: action.loadId,
-              Type: "Load"
+              ComponentType: "Load"
             };
             this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
             return LoadActions.applyLoadChangesSuccess({ applyResponse: response })

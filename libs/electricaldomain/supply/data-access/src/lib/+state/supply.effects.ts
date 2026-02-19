@@ -78,7 +78,7 @@ export class SupplyEffects {
               AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
               ProjectId: action.projectId,
               ComponentId: action.supplyId,
-              Type: "Supply"
+              ComponentType: "Supply"
             };
             this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
             return SupplyActions.updateSupplySuccess({ applyResponse: response }) 
