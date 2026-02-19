@@ -1,0 +1,5 @@
+@if (variant()) {
+  <modus-wc-badge [color]="color()" size="md" [variant]="variant()">{{ label() }}</modus-wc-badge>
+} @else {
+  <modus-wc-badge [color]="color()" size="md">{{ label() }}</modus-wc-badge>
+}

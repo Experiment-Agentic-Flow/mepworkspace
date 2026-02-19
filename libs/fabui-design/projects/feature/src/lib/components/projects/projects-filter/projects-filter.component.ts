@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, input, output, signal, Signal } from '@angular/core';
+import { Component, computed, input, output, signal, AfterViewInit } from '@angular/core';
 import {
   Project,
   ProjectPriority,
@@ -46,7 +46,7 @@ export interface ProjectsFilterState {
   templateUrl: './projects-filter.component.html',
   styleUrl: './projects-filter.component.scss',
 })
-export class ProjectsFilterComponent {
+export class ProjectsFilterComponent implements AfterViewInit {
   // Inputs from parent
   readonly projects = input.required<Project[]>();
   readonly totalProjects = input.required<number>();
@@ -60,6 +60,15 @@ export class ProjectsFilterComponent {
   readonly filterChange = output<ProjectsFilterState>();
   readonly viewModeChange = output<'grid' | 'list' | 'table'>();
   readonly sortChange = output<string>();
+  
+  // View transitions
+  transitionsEnabled = signal(false);
+  
+  ngAfterViewInit(): void {
+    // Enable transitions after initial render to prevent flicker
+    // Slightly longer delay to ensure web components are fully initialized
+    setTimeout(() => this.transitionsEnabled.set(true), 150);
+  }
   
   // Filter state signals
   searchTerm = signal<string>('');

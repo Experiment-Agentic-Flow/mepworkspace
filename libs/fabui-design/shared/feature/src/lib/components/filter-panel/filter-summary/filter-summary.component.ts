@@ -11,35 +11,8 @@ import { ActiveFilterChip } from '../filter-panel.models';
   selector: 'fabui-filter-summary',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    @if (summaryText()) {
-      <div class="filter-summary">
-        <span class="summary-label">Showing:</span>
-        <span class="summary-text">{{ summaryText() }}</span>
-      </div>
-    }
-  `,
-  styles: [`
-    .filter-summary {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.75rem 1rem;
-      background-color: var(--modus-wc-color-base-200, #e0e1e9);
-      border-bottom: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-      font-size: 0.875rem;
-      color: var(--modus-wc-color-base-content, #252a2e);
-    }
-    
-    .summary-label {
-      font-weight: 600;
-      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-    }
-    
-    .summary-text {
-      color: var(--modus-wc-color-base-content, #252a2e);
-    }
-  `]
+  templateUrl: './filter-summary.component.html',
+  styleUrl: './filter-summary.component.scss',
 })
 export class FilterSummaryComponent {
   readonly activeChips = input<ActiveFilterChip[]>([]);

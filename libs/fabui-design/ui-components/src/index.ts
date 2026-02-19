@@ -42,6 +42,7 @@ export {
   ModusWcSideNavigation,
   ModusWcMenu,
   ModusWcMenuItem,
+  ModusWcDropdownMenu,
 } from '@trimble-oss/moduswebcomponents-angular';
 
 // Backward-compatible aliases (ModusWcXxxComponent)
@@ -76,6 +77,7 @@ export { ModusWcNavbar as ModusWcNavbarComponent } from '@trimble-oss/moduswebco
 export { ModusWcSideNavigation as ModusWcSideNavigationComponent } from '@trimble-oss/moduswebcomponents-angular';
 export { ModusWcMenu as ModusWcMenuComponent } from '@trimble-oss/moduswebcomponents-angular';
 export { ModusWcMenuItem as ModusWcMenuItemComponent } from '@trimble-oss/moduswebcomponents-angular';
+export { ModusWcDropdownMenu as ModusWcDropdownMenuComponent } from '@trimble-oss/moduswebcomponents-angular';
 
 // Skeleton component
 export { ModusWcSkeleton as ModusWcSkeletonComponent } from '@trimble-oss/moduswebcomponents-angular';
