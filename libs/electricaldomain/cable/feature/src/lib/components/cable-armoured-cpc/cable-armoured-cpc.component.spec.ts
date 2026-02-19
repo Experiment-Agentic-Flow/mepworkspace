@@ -6,7 +6,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { CableArmouredCpcComponent } from './cable-armoured-cpc.component';
-import { EVENT_ED_ARMOURED_CPC_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableArmouredCpcComponent', () => {
   let component: CableArmouredCpcComponent;
@@ -56,7 +56,7 @@ describe('CableArmouredCpcComponent', () => {
     
       component.updateArmouredCpc(armCpc, true);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_ARMOURED_CPC_TOGGLED, {
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, {
         ComponentId: 'test-cable-id',
         IsArmouredSelected : true });
       expect(cableFacade.updateArmouredCpc).toHaveBeenCalledWith(armCpc);

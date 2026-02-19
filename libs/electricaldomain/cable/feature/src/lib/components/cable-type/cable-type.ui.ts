@@ -1,7 +1,7 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, inject, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { CableFacade, CableType, CableTypeOptions, CableTypeSelectionOption } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableFacade, CableTypeOptions, CableTypeSelectionOption } from '@hcworkspace/electricaldomain/cable/data-access';
 import {MatSelectChange, MatSelectModule} from '@angular/material/select';
 import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { HighlightPipe } from '../../../../../../common/pipes/highlight.pipe';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { EVENT_ED_CABLE_TYPE_SELECTED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 defineCustomElements();
 @Component({
@@ -113,7 +113,7 @@ export class CableTypeUi {
       : undefined;
 
     if (userSelectedOption && currentStateOption && event.value !== currentStateCableTypeId) {
-      this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_TYPE_SELECTED, {
+      this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
         ComponentId: this.cableFacade.cableIdSignal(),
         NewTypeId: userSelectedOption.value,
         OldTypeId: currentStateOption.value,

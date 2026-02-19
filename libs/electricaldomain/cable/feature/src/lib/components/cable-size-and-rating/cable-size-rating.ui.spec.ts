@@ -5,7 +5,7 @@ import { CableFacade, CableSize, CableSizeOptions, CableSizeSelectionOptions } f
 import { of } from 'rxjs';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { AptrinsicService } from 'libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
-import { EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableSizeRatingUi', () => {
   let component: CableSizeRatingUi;
@@ -36,6 +36,8 @@ describe('CableSizeRatingUi', () => {
     updateSizeIsAuto: jest.fn(),
     projectIdSignal: signal<string | undefined>('test-project-id'),
     cableIdSignal: signal<string | undefined>('test-cable-id'),
+    updateSizeId: jest.fn(),
+    sizeIdSignal: signal<number | undefined>(undefined),
   }
   let aptrinsicService : jest.Mocked<AptrinsicService>;
 
@@ -59,6 +61,10 @@ describe('CableSizeRatingUi', () => {
     fixture = TestBed.createComponent(CableSizeRatingUi);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
@@ -146,7 +152,96 @@ describe('CableSizeRatingUi', () => {
     
     component.onUpdateAuto(true);
 
-    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_SIZE_AND_RATING_TOGGLED, { ComponentId: 'test-cable-id', IsSizingManual: true });
+    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { ComponentId: 'test-cable-id', IsSizingManual: true });
     expect(updateSizeIsAutoSpy).toHaveBeenCalledWith(false);
+  });
+
+  describe('onUpdateSizeId', () => {
+    it('should send Gainsight event when user selects a new size in Manual mode', () => {
+
+      // Arrange
+      const event = { value: 10 } as any;
+      const setting: CableSize = { isAuto: false } as any;
+      const opts: CableSizeOptions = {
+        id: {
+          availableOptions: [
+            { value: 9, size: '50', available: true, rating: '50' },
+            { value: 10, size: '70', available: true, rating: '70' }
+          ]
+        }
+      } as any;
+
+      // Set current state to 9 (old value)
+      component.currentStateSizeIdSignal = signal<number | undefined>(9);
+
+      // Act
+      component.onUpdateSizeId(event, setting, opts);
+
+      // Assert
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, {
+        ComponentId: 'test-cable-id',
+        NewRating: '70 A',
+        NewSize: '70 mm²',
+        OldRating: '50 A',
+        OldSize: '50 mm²',
+      });
+      expect(cableFacade.updateSizeId).toHaveBeenCalledWith(10);
+    });
+
+    it('should early return if setting or opts are undefined', () => {
+
+      component.onUpdateSizeId({} as any, undefined, undefined);
+      component.onUpdateSizeId({} as any, null, null);
+      component.onUpdateSizeId({} as any, {} as any, undefined);
+      expect(aptrinsicService.aptrinsicTrack).not.toHaveBeenCalled();
+      expect(cableFacade.updateSizeId).not.toHaveBeenCalled();
+    });
+
+    it('should not send Gainsight event when mode is not Manual', () => {
+
+      // Arrange
+      const event = { value: 10 } as any;
+      const setting: CableSize = { isAuto: true } as any;
+      const opts: CableSizeOptions = {
+        id: {
+          availableOptions: [
+            { value: 9, size: '50', available: true, rating: '50' },
+            { value: 10, size: '70', available: true, rating: '70' }
+          ]
+        }
+      } as any;
+
+      // Set current state to 9 (old value)
+      component.currentStateSizeIdSignal = signal<number | undefined>(9);
+
+      // Act
+      component.onUpdateSizeId(event, setting, opts);
+
+      // Assert
+      expect(aptrinsicService.aptrinsicTrack).not.toHaveBeenCalled();
+      expect(cableFacade.updateSizeId).not.toHaveBeenCalled();
+    });
+
+    it('should not send Gainsight event when there is no current state', () => {
+      // Arrange
+      const event = { value: 123 } as any;
+      const setting: CableSize = { isAuto: false } as any;
+      const opts: CableSizeOptions = {
+        id: {
+          availableOptions: [
+            { value: 9, size: '50', available: true, rating: '50' },
+            { value: 10, size: '70', available: true, rating: '70' }
+          ]
+        }
+      } as any;
+      jest.spyOn(component, 'currentStateSizeIdSignal').mockReturnValue(undefined);
+
+      // Act
+      component.onUpdateSizeId(event, setting, opts);
+      
+      // Assert
+      expect(aptrinsicService.aptrinsicTrack).not.toHaveBeenCalled();
+      expect(cableFacade.updateSizeId).not.toHaveBeenCalled();
+    });
   });
 });

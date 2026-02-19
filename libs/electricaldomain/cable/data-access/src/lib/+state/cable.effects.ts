@@ -14,7 +14,7 @@ import { convertRegulationToRegAuth, getClientApplicationName } from 'libs/elect
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
-import { EVENT_ED_CABLE_CHANGES_APPLIED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_APPLY_BUTTON_PRESSED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Injectable()
 export class CableEffects {
@@ -84,11 +84,10 @@ this.actions$.pipe(
           (response: ApplyResponse) => {
             const aptrinsicParams = {
               AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-              Activity: "Apply command has been called for cable",
               ComponentId: action.cableId,
               Type: "Cable"
             };
-            this.aptrinsicService.aptrinsicTrack(EVENT_ED_CABLE_CHANGES_APPLIED, aptrinsicParams);
+            this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
             return CableActions.applyCableChangesSuccess({applyResponse: response});
           }  
         ),

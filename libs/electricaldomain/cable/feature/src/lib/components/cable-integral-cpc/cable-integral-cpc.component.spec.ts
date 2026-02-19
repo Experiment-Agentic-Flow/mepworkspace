@@ -6,7 +6,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { CableIntegralCpcComponent } from './cable-integral-cpc.component';
-import { EVENT_ED_INTEGRAL_CPC_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableIntegralCpcComponent', () => {
   let component: CableIntegralCpcComponent;
@@ -59,7 +59,7 @@ describe('CableIntegralCpcComponent', () => {
     
       component.updateIntegralCpc(intCpc, true);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_INTEGRAL_CPC_TOGGLED, {
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, {
         ComponentId: 'test-cable-id',
         IsChecked: true });
       expect(cableFacade.updateIntegralCpc).toHaveBeenCalledWith(intCpc);

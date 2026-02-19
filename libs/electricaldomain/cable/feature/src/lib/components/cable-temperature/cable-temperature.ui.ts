@@ -13,7 +13,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
-import { EVENT_ED_SET_SHOULD_OVERRIDE_CA } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 defineCustomElements();
 
@@ -157,7 +157,7 @@ export class CableTemperatureUi implements OnInit {
     if (!shouldOverrideCa) {
       this.cableFacade.updateDetailsValidationErrors(true, CableTemperatureUi.validationGroup, this.caInputName);
     }
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_SET_SHOULD_OVERRIDE_CA, { 
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
       ComponentId: this.cableFacade.cableIdSignal(),
       IsAmbientTemperatureManual: shouldOverrideCa });
   }
