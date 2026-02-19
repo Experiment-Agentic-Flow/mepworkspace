@@ -1,5 +1,8 @@
 export * from './lib/fabui-data-access.module';
 
+// Tokens
+export * from './tokens';
+
 // NgRx State
 export * from './lib/+state/actions';
 export * from './lib/+state/effects';

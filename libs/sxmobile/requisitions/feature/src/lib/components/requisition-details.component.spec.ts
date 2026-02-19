@@ -147,10 +147,11 @@ describe('RequisitionDetailsComponent', () => {
 
   it('should reload the page', () => {
     const reloadMock = jest.fn();
-    Object.defineProperty(window, 'location', {
-      value: { reload: reloadMock },
-      writable: true,
-    });
+    component.windowRef = {
+      location: {
+        reload: reloadMock,
+      },
+    } as any;
 
     component.reloadPage();
 

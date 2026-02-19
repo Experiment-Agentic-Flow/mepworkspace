@@ -1,82 +1,153 @@
 <div class="page-container" *transloco="let t; read: 'home'">
   <div class="welcome-section">
     <modus-wc-card layout="vertical" class="welcome-card-container">
-      <div *ngIf="!showSkeleton; else skeletonTemplate1" class="card-container">
-        <div class="flex-column">
-          <div class="flex-row">
-            <span id="welcomeMessage" class="welcome-text">{{ t('welcome', { firstName: firstName }) }}</span>
-            <img src="./assets/images/waving-hand.png" alt="Hand" width="24" height="24"/>
+      @if (!showSkeleton) {
+        <div class="card-container">
+          <div class="flex-column">
+            <div class="flex-row">
+              <span id="welcomeMessage" class="welcome-text">{{ t('welcome', { firstName: firstName }) }}</span>
+              <img src="./assets/images/waving-hand.png" alt="Hand" width="24" height="24" />
+            </div>
+
+            <span id="pageUseCase" class="title-text">{{ t('title') }}</span>
+
+            @if (distributorSummary) {
+              <span id="lastUpdate" class="subtitle-text">{{ t('subtitle', { lastUpdate: lastUpdate }) }}</span>
+            } @else {
+              <span *transloco="let t; read: 'home'" class="no-data">
+                {{ t('noData') }}
+              </span>
+            }
           </div>
 
-          <span id="pageUseCase" class="title-text">{{ t('title') }}</span>
-
-          <span *ngIf="distributorSummary; else noData" id="lastUpdate" class="subtitle-text">{{ t('subtitle', { lastUpdate: lastUpdate }) }}</span>
+          <img src="assets/images/customer-support.svg" alt="Customer Support" width="auto" height="auto" />
         </div>
+      } @else {
+        <div class="flex-row gap-15">
+          <div class="flex-column gap-15 w-100">
+            <modus-wc-skeleton width="20%" height="16px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="100%" height="40px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="60%" height="40px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="50%" height="16px"></modus-wc-skeleton>
+          </div>
 
-        <img src="assets/images/customer-support.svg" alt="Customer Support" width="auto" height="auto"/>
-      </div>
+          <modus-wc-skeleton height="235px" width="235px"></modus-wc-skeleton>
+        </div>
+      }
     </modus-wc-card>
 
     <div class="distributors-stats-container">
       <modus-wc-card layout="vertical">
-        <div *ngIf="!showSkeleton; else skeletonTemplate2" class="flex-column">
-          <div class="flex-row">
-            <i class="modus-icons" aria-hidden="true">briefcase</i>
-            <span id="activeDistributorsHQLabel" class="card-title">{{ t('activeDistributors') }}</span>
-          </div>
-
-          <div class="flex-row align-items-baseline">
-            <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="distributorHqsCount | number:'1.0-0'" position="bottom">
-              <span id="activeDistributorsHQCounter" class="count">{{ distributorHqsCount | number:'1.0-0'}}</span>
-            </modus-wc-tooltip>
-
-            <div *ngIf="distributorHqsPercentage !== 0" id="activeDistributorsHQDifferencePercentage" class="percentage-container">
-              <i class="modus-icons" [ngClass]="distributorHqsPercentage > 0 ? 'green' : 'red'" aria-hidden="true">
-                {{ distributorHqsPercentage > 0 ? 'sort_arrow_up' : 'sort_arrow_down' }}
-              </i>
-
-              <span class="percentage" [ngClass]="distributorHqsPercentage > 0 ? 'green' : 'red'"> {{ abs(distributorHqsPercentage) }}%</span>
+        @if (!showSkeleton) {
+          <div class="flex-column">
+            <div class="flex-row">
+              <i class="modus-icons" aria-hidden="true">briefcase</i>
+              <span id="activeDistributorsHQLabel" class="card-title">{{ t('activeDistributors') }}</span>
             </div>
-          </div>
 
-          <span id="activeDistributorsHQLastWeekChanges" class="weekly-comparison">{{ distributorHqsPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
-        </div>
+            <div class="flex-row align-items-baseline">
+              @if (distributorSummary) {
+                <modus-wc-tooltip [content]="distributorHqsCount | number: '1.0-0'" position="bottom">
+                  <span id="activeDistributorsHQCounter" class="count">{{
+                    distributorHqsCount | number: '1.0-0'
+                  }}</span>
+                </modus-wc-tooltip>
+              } @else {
+                <span *transloco="let t; read: 'home'" class="no-data">
+                  {{ t('noData') }}
+                </span>
+              }
+
+              @if (distributorHqsPercentage !== 0) {
+                <div id="activeDistributorsHQDifferencePercentage" class="percentage-container">
+                  <i class="modus-icons" [ngClass]="distributorHqsPercentage > 0 ? 'green' : 'red'" aria-hidden="true">
+                    {{ distributorHqsPercentage > 0 ? 'sort_arrow_up' : 'sort_arrow_down' }}
+                  </i>
+
+                  <span class="percentage" [ngClass]="distributorHqsPercentage > 0 ? 'green' : 'red'">
+                    {{ abs(distributorHqsPercentage) }}%</span
+                  >
+                </div>
+              }
+            </div>
+
+            <span id="activeDistributorsHQLastWeekChanges" class="weekly-comparison">{{
+              distributorHqsPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek')
+            }}</span>
+          </div>
+        } @else {
+          <div class="flex-column gap-15">
+            <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="50%" height="24px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="25%" height="16px"></modus-wc-skeleton>
+          </div>
+        }
       </modus-wc-card>
 
       <modus-wc-card layout="vertical">
-        <div *ngIf="!showSkeleton; else skeletonTemplate2" class="flex-column">
-          <div class="flex-row">
-            <i class="modus-icons" aria-hidden="true">tree_structure</i>
-            <span id="activeDistributorBranchesLabel" class="card-title">{{ t('activeDistributorBranches') }}</span>
-          </div>
-
-          <div class="flex-row align-items-baseline">
-            <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="distributorBranchesCount | number:'1.0-0'" position="bottom">
-              <span id="activeDistributorBranchesCounter" class="count">{{ distributorBranchesCount | number:'1.0-0' }}</span>
-            </modus-wc-tooltip>
-
-            <div *ngIf="distributorBranchesPercentage !== 0" id="activeDistributorBranchesDifferencePercentage" class="percentage-container">
-              <i class="modus-icons" [ngClass]="distributorBranchesPercentage > 0 ? 'green' : 'red'" aria-hidden="true">
-                {{ distributorBranchesPercentage > 0 ? 'sort_arrow_up' : 'sort_arrow_down' }}
-              </i>
-
-              <span class="percentage" [ngClass]="distributorBranchesPercentage > 0 ? 'green' : 'red'"> {{ abs(distributorBranchesPercentage) }}%</span>
+        @if (!showSkeleton) {
+          <div class="flex-column">
+            <div class="flex-row">
+              <i class="modus-icons" aria-hidden="true">tree_structure</i>
+              <span id="activeDistributorBranchesLabel" class="card-title">{{ t('activeDistributorBranches') }}</span>
             </div>
-          </div>
 
-          <span id="activeDistributorBranchesLastWeekChanges" class="weekly-comparison">{{ distributorBranchesPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
-        </div>
+            <div class="flex-row align-items-baseline">
+              @if (distributorSummary) {
+                <modus-wc-tooltip [content]="distributorBranchesCount | number: '1.0-0'" position="bottom">
+                  <span id="activeDistributorBranchesCounter" class="count">{{
+                    distributorBranchesCount | number: '1.0-0'
+                  }}</span>
+                </modus-wc-tooltip>
+              } @else {
+                <span *transloco="let t; read: 'home'" class="no-data">
+                  {{ t('noData') }}
+                </span>
+              }
+
+              @if (distributorBranchesPercentage !== 0) {
+                <div id="activeDistributorBranchesDifferencePercentage" class="percentage-container">
+                  <i
+                    class="modus-icons"
+                    [ngClass]="distributorBranchesPercentage > 0 ? 'green' : 'red'"
+                    aria-hidden="true"
+                  >
+                    {{ distributorBranchesPercentage > 0 ? 'sort_arrow_up' : 'sort_arrow_down' }}
+                  </i>
+
+                  <span class="percentage" [ngClass]="distributorBranchesPercentage > 0 ? 'green' : 'red'">
+                    {{ abs(distributorBranchesPercentage) }}%</span
+                  >
+                </div>
+              }
+            </div>
+
+            <span id="activeDistributorBranchesLastWeekChanges" class="weekly-comparison">{{
+              distributorBranchesPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek')
+            }}</span>
+          </div>
+        } @else {
+          <div class="flex-column gap-15">
+            <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="50%" height="24px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="25%" height="16px"></modus-wc-skeleton>
+          </div>
+        }
       </modus-wc-card>
     </div>
   </div>
 
   <div class="explore-services-section">
-    <modus-wc-skeleton *ngIf="showSkeleton" width="15%" height="40px"></modus-wc-skeleton>
-    <span *ngIf="!showSkeleton" id="exploreServicesTitle" class="section-title">{{ t('exploreService') }}</span>
+    @if (showSkeleton) {
+      <modus-wc-skeleton width="15%" height="40px"></modus-wc-skeleton>
+    }
+    @if (!showSkeleton) {
+      <span id="exploreServicesTitle" class="section-title">{{ t('exploreService') }}</span>
+    }
 
     <div class="explore-services-container">
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
-        <ng-container *ngIf="!showSkeleton; else skeletonTemplate3">
+        @if (!showSkeleton) {
           <span class="w-100">
             <div class="flex-row flex-space-between">
               <span id="branchConfigurationTitle" class="bold-text">{{ t('viewAndEdit') }}</span>
@@ -87,13 +158,27 @@
           <span id="branchConfigurationMessage">{{ t('searchFor') }}</span>
 
           <div class="modus-wc-justify-end margin-top-10">
-            <modus-wc-button id="searchForDistributorBranch" aria-label="Search" (click)="onSearchClick()" size="sm">{{ t('searchBtn') }}</modus-wc-button>
+            <modus-wc-button id="searchForDistributorBranch" aria-label="Search" (click)="onSearchClick()" size="sm">{{
+              t('searchBtn')
+            }}</modus-wc-button>
           </div>
-        </ng-container>
+        } @else {
+          <div class="flex-column gap-15">
+            <div class="skeleton-container">
+              <modus-wc-skeleton class="flex-1" height="64px"></modus-wc-skeleton>
+              <modus-wc-skeleton width="40px" height="40px"></modus-wc-skeleton>
+            </div>
+
+            <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="65%" height="40px"></modus-wc-skeleton>
+          </div>
+        }
       </modus-wc-card>
 
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
-        <ng-container *ngIf="!showSkeleton; else skeletonTemplate3">
+        @if (!showSkeleton) {
           <span class="w-100">
             <div class="flex-row flex-space-between">
               <span id="distributorIntegrationInProgressTitle" class="bold-text">{{ t('trackDistributor') }}</span>
@@ -104,13 +189,27 @@
           <span id="distributorIntegrationInProgressMessage">{{ t('monitorStatus') }}</span>
 
           <div class="modus-wc-justify-end margin-top-10">
-            <modus-wc-badge id="distributorIntegrationInProgressBadge" color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
+            <modus-wc-badge id="distributorIntegrationInProgressBadge" color="secondary" size="md" variant="counter">{{
+              t('comingSoon')
+            }}</modus-wc-badge>
           </div>
-        </ng-container>
+        } @else {
+          <div class="flex-column gap-15">
+            <div class="skeleton-container">
+              <modus-wc-skeleton class="flex-1" height="64px"></modus-wc-skeleton>
+              <modus-wc-skeleton width="40px" height="40px"></modus-wc-skeleton>
+            </div>
+
+            <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="65%" height="40px"></modus-wc-skeleton>
+          </div>
+        }
       </modus-wc-card>
 
       <modus-wc-card layout="vertical" custom-class="custom-card-padding">
-        <ng-container *ngIf="!showSkeleton; else skeletonTemplate3">
+        @if (!showSkeleton) {
           <span class="w-100">
             <div class="flex-row flex-space-between">
               <span id="viewIntegratedDistributorsTitle" class="bold-text">{{ t('viewIntegrated') }}</span>
@@ -121,111 +220,227 @@
           <span id="viewIntegratedDistributorsMessage">{{ t('seeAllDistributors') }}</span>
 
           <div class="modus-wc-justify-end margin-top-10">
-            <modus-wc-badge id="viewIntegratedDistributorsBadge" color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
+            <modus-wc-badge id="viewIntegratedDistributorsBadge" color="secondary" size="md" variant="counter">{{
+              t('comingSoon')
+            }}</modus-wc-badge>
           </div>
-        </ng-container>
+        } @else {
+          <div class="flex-column gap-15">
+            <div class="skeleton-container">
+              <modus-wc-skeleton class="flex-1" height="64px"></modus-wc-skeleton>
+              <modus-wc-skeleton width="40px" height="40px"></modus-wc-skeleton>
+            </div>
+
+            <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="65%" height="40px"></modus-wc-skeleton>
+          </div>
+        }
       </modus-wc-card>
     </div>
   </div>
 
   <div class="learn-more-section">
-    <div *ngIf="showSkeleton" class="flex-row gap-15 w-100">
-      <modus-wc-skeleton style="flex: 0 0 60%;" height="40px"></modus-wc-skeleton>
-      <modus-wc-skeleton style="flex: 0 0 15%;" height="40px"></modus-wc-skeleton>
-    </div>
+    @if (showSkeleton) {
+      <div class="flex-row gap-15 w-100">
+        <modus-wc-skeleton style="flex: 0 0 60%" height="40px"></modus-wc-skeleton>
+        <modus-wc-skeleton style="flex: 0 0 15%" height="40px"></modus-wc-skeleton>
+      </div>
+    }
 
-    <div *ngIf="!showSkeleton" class="flex-row gap-15">
-      <span id="contractorRelationshipsAndPriceFilesTitle" class="section-title">{{ t('learnMore') }}</span>
+    @if (!showSkeleton) {
+      <div class="flex-row gap-15">
+        <span id="contractorRelationshipsAndPriceFilesTitle" class="section-title">{{ t('learnMore') }}</span>
 
-      <modus-wc-button id="goToSourcingReports" variant="outlined" size="sm" (click)="onGoToSourcingClick()" custom-class="height-auto">
-        {{ t('goToSourcing') }}
-        <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
-      </modus-wc-button>
-    </div>
+        <modus-wc-button
+          id="goToSourcingReports"
+          variant="outlined"
+          size="sm"
+          (click)="onGoToSourcingClick()"
+          custom-class="height-auto"
+        >
+          {{ t('goToSourcing') }}
+          <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
+        </modus-wc-button>
+      </div>
+    }
 
     <div class="learn-more-container">
       <div class="stats-cards-container">
         <modus-wc-card layout="vertical">
-          <div *ngIf="!showSkeleton; else skeletonTemplate2" class="flex-column">
-            <div class="flex-row">
-              <i class="modus-icons" aria-hidden="true">people_couple</i>
-              <span id="totalApprovedRelationshipsLabel" class="card-title">{{ t('totalApproved') }}</span>
-            </div>
-
-            <div class="flex-row align-items-baseline">
-              <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="relationshipsApprovedCount | number:'1.0-0'" position="bottom">
-                <span id="totalApprovedRelationshipsCounter" class="count">{{ relationshipsApprovedCount | number:'1.0-0' }}</span>
-              </modus-wc-tooltip>
-
-              <div *ngIf="relationshipsApprovedPercentage !== 0" id="totalApprovedRelationshipsDifferencePercentage" class="percentage-container">
-                <i class="modus-icons" [ngClass]="relationshipsApprovedPercentage > 0 ? 'green' : 'red'" aria-hidden="true">
-                  {{ relationshipsApprovedPercentage > 0 ? 'sort_arrow_up' : 'sort_arrow_down' }}
-                </i>
-
-                <span class="percentage" [ngClass]="relationshipsApprovedPercentage > 0 ? 'green' : 'red'"> {{ abs(relationshipsApprovedPercentage) }}%</span>
+          @if (!showSkeleton) {
+            <div class="flex-column">
+              <div class="flex-row">
+                <i class="modus-icons" aria-hidden="true">people_couple</i>
+                <span id="totalApprovedRelationshipsLabel" class="card-title">{{ t('totalApproved') }}</span>
               </div>
-            </div>
 
-            <span id="totalApprovedRelationshipsLastWeekChanges" class="weekly-comparison">{{ relationshipsApprovedPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
-          </div>
+              <div class="flex-row align-items-baseline">
+                @if (distributorSummary) {
+                  <modus-wc-tooltip [content]="relationshipsApprovedCount | number: '1.0-0'" position="bottom">
+                    <span id="totalApprovedRelationshipsCounter" class="count">{{
+                      relationshipsApprovedCount | number: '1.0-0'
+                    }}</span>
+                  </modus-wc-tooltip>
+                } @else {
+                  <span *transloco="let t; read: 'home'" class="no-data">
+                    {{ t('noData') }}
+                  </span>
+                }
+
+                @if (relationshipsApprovedPercentage !== 0) {
+                  <div id="totalApprovedRelationshipsDifferencePercentage" class="percentage-container">
+                    <i
+                      class="modus-icons"
+                      [ngClass]="relationshipsApprovedPercentage > 0 ? 'green' : 'red'"
+                      aria-hidden="true"
+                    >
+                      {{ relationshipsApprovedPercentage > 0 ? 'sort_arrow_up' : 'sort_arrow_down' }}
+                    </i>
+
+                    <span class="percentage" [ngClass]="relationshipsApprovedPercentage > 0 ? 'green' : 'red'">
+                      {{ abs(relationshipsApprovedPercentage) }}%</span
+                    >
+                  </div>
+                }
+              </div>
+
+              <span id="totalApprovedRelationshipsLastWeekChanges" class="weekly-comparison">{{
+                relationshipsApprovedPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek')
+              }}</span>
+            </div>
+          } @else {
+            <div class="flex-column gap-15">
+              <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+              <modus-wc-skeleton width="50%" height="24px"></modus-wc-skeleton>
+              <modus-wc-skeleton width="25%" height="16px"></modus-wc-skeleton>
+            </div>
+          }
         </modus-wc-card>
 
         <modus-wc-card layout="vertical">
-          <div *ngIf="!showSkeleton; else skeletonTemplate2" class="flex-column">
-            <div class="flex-row">
-              <i class="modus-icons" aria-hidden="true">people_add</i>
-              <span id="newlyApprovedRelationshipsLabel" class="card-title">{{ t('newlyApproved') }}</span>
-            </div>
-
-            <div class="flex-row align-items-baseline">
-              <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="newlyApprovedRelationshipsCount | number:'1.0-0'" position="bottom">
-                <span id="newlyApprovedRelationshipsCounter" class="count">{{ newlyApprovedRelationshipsCount | number:'1.0-0' }}</span>
-              </modus-wc-tooltip>
-
-              <div *ngIf="newlyApprovedRelationshipsPercentage !== 0" id="newlyApprovedRelationshipsDifferencePercentage" class="percentage-container">
-                <i class="modus-icons" [ngClass]="newlyApprovedRelationshipsPercentage > 0 ? 'green' : 'red'" aria-hidden="true">
-                  {{ newlyApprovedRelationshipsPercentage > 0 ? 'sort_arrow_up' : 'sort_arrow_down' }}
-                </i>
-
-                <span class="percentage" [ngClass]="newlyApprovedRelationshipsPercentage > 0 ? 'green' : 'red'"> {{ abs(newlyApprovedRelationshipsPercentage) }}%</span>
+          @if (!showSkeleton) {
+            <div class="flex-column">
+              <div class="flex-row">
+                <i class="modus-icons" aria-hidden="true">people_add</i>
+                <span id="newlyApprovedRelationshipsLabel" class="card-title">{{ t('newlyApproved') }}</span>
               </div>
-            </div>
 
-            <span id="newlyApprovedRelationshipsLastWeekChanges" class="weekly-comparison">{{ newlyApprovedRelationshipsPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek') }}</span>
-          </div>
+              <div class="flex-row align-items-baseline">
+                @if (distributorSummary) {
+                  <modus-wc-tooltip [content]="newlyApprovedRelationshipsCount | number: '1.0-0'" position="bottom">
+                    <span id="newlyApprovedRelationshipsCounter" class="count">{{
+                      newlyApprovedRelationshipsCount | number: '1.0-0'
+                    }}</span>
+                  </modus-wc-tooltip>
+                } @else {
+                  <span *transloco="let t; read: 'home'" class="no-data">
+                    {{ t('noData') }}
+                  </span>
+                }
+
+                @if (newlyApprovedRelationshipsPercentage !== 0) {
+                  <div id="newlyApprovedRelationshipsDifferencePercentage" class="percentage-container">
+                    <i
+                      class="modus-icons"
+                      [ngClass]="newlyApprovedRelationshipsPercentage > 0 ? 'green' : 'red'"
+                      aria-hidden="true"
+                    >
+                      {{ newlyApprovedRelationshipsPercentage > 0 ? 'sort_arrow_up' : 'sort_arrow_down' }}
+                    </i>
+
+                    <span class="percentage" [ngClass]="newlyApprovedRelationshipsPercentage > 0 ? 'green' : 'red'">
+                      {{ abs(newlyApprovedRelationshipsPercentage) }}%</span
+                    >
+                  </div>
+                }
+              </div>
+
+              <span id="newlyApprovedRelationshipsLastWeekChanges" class="weekly-comparison">{{
+                newlyApprovedRelationshipsPercentage !== 0 ? t('vsLastWeek') : t('noChangeVsLastWeek')
+              }}</span>
+            </div>
+          } @else {
+            <div class="flex-column gap-15">
+              <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+              <modus-wc-skeleton width="50%" height="24px"></modus-wc-skeleton>
+              <modus-wc-skeleton width="25%" height="16px"></modus-wc-skeleton>
+            </div>
+          }
         </modus-wc-card>
 
         <modus-wc-card layout="vertical">
-          <div *ngIf="!showSkeleton; else skeletonTemplate2" class="flex-column">
-            <div class="flex-row">
-              <i class="modus-icons" aria-hidden="true">monetarization</i>
-              <span id="olderPriceFilesLabel" class="card-title">{{ t('priceFile') }}</span>
+          @if (!showSkeleton) {
+            <div class="flex-column">
+              <div class="flex-row">
+                <i class="modus-icons" aria-hidden="true">monetarization</i>
+                <span id="olderPriceFilesLabel" class="card-title">{{ t('priceFile') }}</span>
+              </div>
+
+              @if (distributorSummary) {
+                <modus-wc-tooltip [content]="priceFilesCount" position="bottom">
+                  <span id="olderPriceFilesCounter" class="count" [ngClass]="{ red: priceFilesCount > 0 }">{{
+                    priceFilesCount
+                  }}</span>
+                </modus-wc-tooltip>
+              } @else {
+                <span *transloco="let t; read: 'home'" class="no-data">
+                  {{ t('noData') }}
+                </span>
+              }
+
+              <span id="olderPriceFilesText" class="weekly-comparison">{{ t('needAttention') }}</span>
             </div>
-
-            <modus-wc-tooltip *ngIf="distributorSummary; else noData" [content]="priceFilesCount" position="bottom">
-              <span id="olderPriceFilesCounter" class="count" [ngClass]="{'red': priceFilesCount > 0 }">{{ priceFilesCount }}</span>
-            </modus-wc-tooltip>
-
-            <span id="olderPriceFilesText" class="weekly-comparison">{{ t('needAttention') }}</span>
-          </div>
+          } @else {
+            <div class="flex-column gap-15">
+              <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
+              <modus-wc-skeleton width="50%" height="24px"></modus-wc-skeleton>
+              <modus-wc-skeleton width="25%" height="16px"></modus-wc-skeleton>
+            </div>
+          }
         </modus-wc-card>
       </div>
 
       <div class="pie-container">
         <modus-wc-card layout="vertical">
-          <div *ngIf="!showSkeleton; else skeletonTemplate4" class="flex-column flex-space-between h-100 gap-15">
-            <span id="contractorRelationshipsTitle" class="bold-text">{{ t('contractorRelationships') }}</span>
+          @if (!showSkeleton) {
+            <div class="flex-column flex-space-between h-100 gap-15">
+              <span id="contractorRelationshipsTitle" class="bold-text">{{ t('contractorRelationships') }}</span>
 
-            <div class="flex-row margin-left-30" *ngIf="pieSections.length > 0">
-              <mep-pie-chart [sections]="pieSections"></mep-pie-chart>
+              @if (pieSections.length > 0) {
+                <div class="flex-row margin-left-30">
+                  <mep-pie-chart [sections]="pieSections"></mep-pie-chart>
+                </div>
+              }
+
+              @if (pieSections.length === 0) {
+                <span id="noDataAvailable" class="no-data text-center">
+                  {{ t('noData') }}
+                </span>
+              }
+
+              <span id="todayLabel" class="weekly-comparison">{{ t('today') }}</span>
             </div>
+          } @else {
+            <div class="flex-row gap-100">
+              <div class="flex-column gap-15">
+                <modus-wc-skeleton height="32px"></modus-wc-skeleton>
+                <modus-wc-skeleton width="300px" height="300px" shape="circle"></modus-wc-skeleton>
+                <modus-wc-skeleton width="35%" height="16px"></modus-wc-skeleton>
+              </div>
 
-            <span id="noDataAvailable" class="no-data text-center" *ngIf="pieSections.length === 0">
-              {{ t('noData') }}
-            </span>
-
-            <span id="todayLabel" class="weekly-comparison">{{ t('today') }}</span>
-          </div>
+              <div class="flex-column gap-15 w-100">
+                @for (item of [1, 2, 3, 4, 5]; track item) {
+                  <div class="flex-row gap-25">
+                    <modus-wc-skeleton style="flex: 0 0 60%" height="16px"></modus-wc-skeleton>
+                    <modus-wc-skeleton style="flex: 0 0 10%" height="16px"></modus-wc-skeleton>
+                    <modus-wc-skeleton style="flex: 0 0 10%" height="16px"></modus-wc-skeleton>
+                  </div>
+                }
+              </div>
+            </div>
+          }
         </modus-wc-card>
       </div>
     </div>
@@ -233,87 +448,30 @@
 
   <div class="new-feature-section">
     <modus-wc-card layout="vertical">
-      <div *ngIf="!showSkeleton; else skeletonTemplate5" class="new-feature-container">
-        <div class="new-feature-card-container">
-          <span id="ideasAboutNewFeatureTitle" class="section-title">{{ t('someIdeas') }}</span>
-          <span id="ideasAboutNewFeatureMessage" class="section-description">{{ t('newWays') }}</span>
+      @if (!showSkeleton) {
+        <div class="new-feature-container">
+          <div class="new-feature-card-container">
+            <span id="ideasAboutNewFeatureTitle" class="section-title">{{ t('someIdeas') }}</span>
+            <span id="ideasAboutNewFeatureMessage" class="section-description">{{ t('newWays') }}</span>
 
-          <modus-wc-badge id="ideasAboutNewFeatureBadge" color="secondary" size="md" variant="counter">{{ t('comingSoon') }}</modus-wc-badge>
+            <modus-wc-badge id="ideasAboutNewFeatureBadge" color="secondary" size="md" variant="counter">{{
+              t('comingSoon')
+            }}</modus-wc-badge>
+          </div>
+
+          <img src="assets/images/new-features.svg" alt="New Features" width="auto" height="auto" />
         </div>
+      } @else {
+        <div class="flex-row gap-15 justify-content-center">
+          <div class="new-feature-card-container w-100">
+            <modus-wc-skeleton width="100%" height="40px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="100%" height="24px"></modus-wc-skeleton>
+            <modus-wc-skeleton width="25%" height="40px"></modus-wc-skeleton>
+          </div>
 
-        <img src="assets/images/new-features.svg" alt="New Features" width="auto" height="auto"/>
-      </div>
+          <modus-wc-skeleton height="330px" width="400px"></modus-wc-skeleton>
+        </div>
+      }
     </modus-wc-card>
   </div>
 </div>
-
-<ng-template #noData>
-  <span *transloco="let t; read: 'home'" class="no-data">
-    {{ t('noData') }}
-  </span>
-</ng-template>
-
-<ng-template #skeletonTemplate1>
-  <div class="flex-row gap-15">
-    <div class="flex-column gap-15 w-100">
-      <modus-wc-skeleton width="20%" height="16px"></modus-wc-skeleton>
-      <modus-wc-skeleton width="100%" height="40px"></modus-wc-skeleton>
-      <modus-wc-skeleton width="60%" height="40px"></modus-wc-skeleton>
-      <modus-wc-skeleton width="50%" height="16px"></modus-wc-skeleton>
-    </div>
-
-    <modus-wc-skeleton height="235px" width="235px"></modus-wc-skeleton>
-  </div>
-</ng-template>
-
-<ng-template #skeletonTemplate2>
-  <div class="flex-column gap-15">
-    <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
-    <modus-wc-skeleton width="50%" height="24px"></modus-wc-skeleton>
-    <modus-wc-skeleton width="25%" height="16px"></modus-wc-skeleton>
-  </div>
-</ng-template>
-
-<ng-template #skeletonTemplate3>
-  <div class="flex-column gap-15">
-    <div class="skeleton-container">
-      <modus-wc-skeleton class="flex-1" height="64px"></modus-wc-skeleton>
-      <modus-wc-skeleton width="40px" height="40px"></modus-wc-skeleton>
-    </div>
-
-    <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
-    <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
-    <modus-wc-skeleton width="100%" height="16px"></modus-wc-skeleton>
-    <modus-wc-skeleton width="65%" height="40px"></modus-wc-skeleton>
-  </div>
-</ng-template>
-
-<ng-template #skeletonTemplate4>
-  <div class="flex-row gap-100">
-    <div class="flex-column gap-15">
-      <modus-wc-skeleton height="32px"></modus-wc-skeleton>
-      <modus-wc-skeleton width="300px" height="300px" shape="circle"></modus-wc-skeleton>
-      <modus-wc-skeleton width="35%" height="16px"></modus-wc-skeleton>
-    </div>
-
-    <div class="flex-column gap-15 w-100">
-      <div *ngFor="let item of [1,2,3,4,5]" class="flex-row gap-25">
-        <modus-wc-skeleton style="flex: 0 0 60%;" height="16px"></modus-wc-skeleton>
-        <modus-wc-skeleton style="flex: 0 0 10%;" height="16px"></modus-wc-skeleton>
-        <modus-wc-skeleton style="flex: 0 0 10%;" height="16px"></modus-wc-skeleton>
-      </div>
-    </div>
-  </div>
-</ng-template>
-
-<ng-template #skeletonTemplate5>
-  <div class="flex-row gap-15 justify-content-center">
-    <div class="new-feature-card-container w-100">
-      <modus-wc-skeleton width="100%" height="40px"></modus-wc-skeleton>
-      <modus-wc-skeleton width="100%" height="24px"></modus-wc-skeleton>
-      <modus-wc-skeleton width="25%" height="40px"></modus-wc-skeleton>
-    </div>
-
-    <modus-wc-skeleton height="330px" width="400px"></modus-wc-skeleton>
-  </div>
-</ng-template>

@@ -3,10 +3,9 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
-  AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
-  ImageAnnotation,
+  ImageAnnotationGroup,
   LATEST_ANNOTATION_VERSION,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -72,10 +71,9 @@ export class ImageAnnotationProcessor {
     const pendingConnectFileId = `pending_${groupId}`;
     this.fabricExtensionsConnectImageCache.storeImageInCache(pendingConnectFileId, cachedImg);
 
-    const annotationGroup: AnnotationGroup<ImageAnnotation> = {
+    const annotationGroup: ImageAnnotationGroup = {
       drawingId,
       estimateId,
-      estimateLineItemId: null,
       id: groupId,
       order,
       annotations: [
@@ -125,7 +123,7 @@ export class ImageAnnotationProcessor {
     this.fabricExtensionsConnectImageCache.storeImageInCache(connectFileId, cachedImg);
 
     this.annotationsFacade.commitPendingAnnotationGroupById(groupId, (pendingGroup) => {
-      const group = pendingGroup as AnnotationGroup<ImageAnnotation>;
+      const group = pendingGroup as ImageAnnotationGroup;
       group.annotations[0].connectFileId = connectFileId;
     });
   }

@@ -1,6 +1,8 @@
 <div id="search-infographic-container">
   <div id="search-infographic">
-    <img *ngIf="imagePath" id="search-infographic-image" src="{{imagePath}}" />
+    @if (imagePath) {
+      <img id="search-infographic-image" src="{{ imagePath }}" />
+    }
     <div id="search-infographic-text">
       <div id="title">
         <h2>{{ title }}</h2>

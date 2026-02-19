@@ -1,4 +1,4 @@
-import { computed, Injectable } from '@angular/core';
+import { computed, Injectable, Signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -10,7 +10,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, map, of } from 'rxjs';
-import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
+import { ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Injectable({
@@ -59,7 +59,7 @@ export class WorkflowToolbarButtonsConfig {
     dataTestId: 'annotationDetails',
     dataProductId: 'annotationDetailsToolbarButton',
   };
-
+  
   readonly autoCount: ToolbarButtonData = {
     ...this.config.autoCount,
     dataProductId: 'autoCountRightToolbarButton',

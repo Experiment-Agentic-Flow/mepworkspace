@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { DxButtonModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 
 @Component({
   selector: 'mep-tile',
-  imports: [CommonModule, DxButtonModule, AngularSvgIconModule],
+  imports: [DxButtonModule, AngularSvgIconModule],
   templateUrl: './mep-tile.component.html',
   styleUrl: './mep-tile.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

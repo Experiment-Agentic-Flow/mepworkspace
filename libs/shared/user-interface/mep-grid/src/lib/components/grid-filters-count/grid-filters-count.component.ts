@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
@@ -7,7 +7,7 @@ import { TranslocoModule } from '@jsverse/transloco';
   templateUrl: './grid-filters-count.component.html',
   styleUrls: ['./grid-filters-count.component.scss'],
   standalone: true,
-  imports: [CommonModule, TranslocoModule],
+  imports: [TranslocoModule],
 })
 export class GridFiltersCountComponent {
   readonly filtersCount = input<number>(0);

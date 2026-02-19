@@ -6,7 +6,8 @@
         [productSuggestions]="productSuggestions"
         (startSearch)="startSearchProcess($event)"
         (findProductSuggestions)="findProductSuggestions($event)"
-        (suggestionSelected)="handleSuggestions($event)">
+        (suggestionSelected)="handleSuggestions($event)"
+      >
       </mep-search-bar>
     </mep-general-page-header>
   </div>
@@ -20,15 +21,30 @@
   </div>
 </div>
 
-<mep-product-popup *ngIf="isProductPopupVisible$ | async"></mep-product-popup>
-<mep-downloads-popup *ngIf="isDownloadsPopupVisible$ | async"></mep-downloads-popup>
-<mep-sign-in-popup *ngIf="isSignInPopupVisible$ | async"></mep-sign-in-popup>
-<mep-route-folder-popup
-  *ngIf="routePopupData.visible"
-  [screenType]="routePopupData.screenType"
-></mep-route-folder-popup>
-<mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>
-<mep-file-replacement-popup *ngIf="isFileReplacePopupVisible$ | async"></mep-file-replacement-popup>
-<mep-report-fitting-issues-popup *ngIf="isReportFittingIssuesPopupVisible$ | async"></mep-report-fitting-issues-popup>
-<mep-request-status-popup *ngIf="isRequestStatusPopupVisible$ | async"></mep-request-status-popup>
-<mep-download-inprogress-popup *ngIf="isDownloadInProgressPopupVisible$ | async"></mep-download-inprogress-popup>
+@if (isProductPopupVisible$ | async) {
+  <mep-product-popup></mep-product-popup>
+}
+@if (isDownloadsPopupVisible$ | async) {
+  <mep-downloads-popup></mep-downloads-popup>
+}
+@if (isSignInPopupVisible$ | async) {
+  <mep-sign-in-popup></mep-sign-in-popup>
+}
+@if (routePopupData.visible) {
+  <mep-route-folder-popup [screenType]="routePopupData.screenType"></mep-route-folder-popup>
+}
+@if (isGuestPopupVisible$ | async) {
+  <mep-guest-popup></mep-guest-popup>
+}
+@if (isFileReplacePopupVisible$ | async) {
+  <mep-file-replacement-popup></mep-file-replacement-popup>
+}
+@if (isReportFittingIssuesPopupVisible$ | async) {
+  <mep-report-fitting-issues-popup></mep-report-fitting-issues-popup>
+}
+@if (isRequestStatusPopupVisible$ | async) {
+  <mep-request-status-popup></mep-request-status-popup>
+}
+@if (isDownloadInProgressPopupVisible$ | async) {
+  <mep-download-inprogress-popup></mep-download-inprogress-popup>
+}

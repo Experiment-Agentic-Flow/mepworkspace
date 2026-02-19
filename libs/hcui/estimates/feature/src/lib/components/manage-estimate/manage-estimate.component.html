@@ -21,10 +21,7 @@
       </button>
     </dxi-toolbar-item>
 
-    <div
-      id="estimatePopupContent"
-      *dxTemplate="let data of 'content'"
-    >
+    <div id="estimatePopupContent" *dxTemplate="let data of 'content'">
       <ng-container>
         <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()">
           <input type="hidden" name="id" formControlName="id" />
@@ -44,12 +41,16 @@
               mepClearButton
               (ngModelChange)="onEstimateNameChanged($event)"
             />
-            <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidEstimateName">
-              {{ t('mepEstimates.estimates.nameRequired') }}
-            </label>
-            <label class="theme-input-error-message" *ngIf="showErrorForInvalidCharactersInEstimateName">
-              {{ t('mepEstimates.estimates.invalidCharactersInEstimateName') }}
-            </label>
+            @if (showErrorForWhitespaceInvalidEstimateName) {
+              <label class="theme-input-error-message">
+                {{ t('mepEstimates.estimates.nameRequired') }}
+              </label>
+            }
+            @if (showErrorForInvalidCharactersInEstimateName) {
+              <label class="theme-input-error-message">
+                {{ t('mepEstimates.estimates.invalidCharactersInEstimateName') }}
+              </label>
+            }
           </div>
 
           <div class="form-group">
@@ -64,14 +65,16 @@
             />
           </div>
 
-          <div class="form-group" *ngIf="isNewEstimate">
-            <label class="theme-input-label">{{ t('mepEstimates.estimates.createFromEstimate') }}</label>
-            <mep-select-estimate
-              [selectedTemplateEstimate]="selectedTemplateEstimateInfo"
-              (notCopyFromEstimateOptionClicked)="onDoNotCopyFromEstimateOptionClicked()"
-              (estimateSelectionChanged)="onEstimateSelectionChanged($event)"
-            ></mep-select-estimate>
-          </div>
+          @if (isNewEstimate) {
+            <div class="form-group">
+              <label class="theme-input-label">{{ t('mepEstimates.estimates.createFromEstimate') }}</label>
+              <mep-select-estimate
+                [selectedTemplateEstimate]="selectedTemplateEstimateInfo"
+                (notCopyFromEstimateOptionClicked)="onDoNotCopyFromEstimateOptionClicked()"
+                (estimateSelectionChanged)="onEstimateSelectionChanged($event)"
+              ></mep-select-estimate>
+            </div>
+          }
 
           <div>
             <div class="form-group">
@@ -117,51 +120,55 @@
                   </div>
                 </ng-template>
               </ng-select>
-              <dx-tooltip
-                *ngIf="!isNewEstimate"
-                target="#laborUnits"
-                position="bottom"
-                showEvent="dxhoverstart"
-                hideEvent="dxhoverend"
-              >
-                <div *dxTemplate="let data of 'content'">
-                  <p>{{ t('mepEstimates.estimates.disabledLaborUnitsTooltip') }}</p>
-                </div>
-              </dx-tooltip>
+              @if (!isNewEstimate) {
+                <dx-tooltip target="#laborUnits" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                  <div *dxTemplate="let data of 'content'">
+                    <p>{{ t('mepEstimates.estimates.disabledLaborUnitsTooltip') }}</p>
+                  </div>
+                </dx-tooltip>
+              }
               <div>
-                <label *ngIf="showErrorForInvalidMCAAToken" class="theme-input-error-message">
-                  {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart1') }}
-                  <a class="theme-input-error-message mcaa-link" routerLink="/mcaaauthentication">{{
-                    t('mepEstimates.estimates.mcaaNotSetOrExpiredPart2')
-                  }}</a>
-                  {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart3') }}
-                </label>
+                @if (showErrorForInvalidMCAAToken) {
+                  <label class="theme-input-error-message">
+                    {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart1') }}
+                    <a class="theme-input-error-message mcaa-link" routerLink="/mcaaauthentication">{{
+                      t('mepEstimates.estimates.mcaaNotSetOrExpiredPart2')
+                    }}</a>
+                    {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart3') }}
+                  </label>
+                }
               </div>
             </div>
 
-            <div class="form-group" *ngIf="!isUkLicense">
-              <label class="theme-input-label theme-input-required-asterisk">{{
-                t('mepEstimates.estimates.measurementUnits')
-              }}</label>
-              <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
-                <input
-                  [id]="choice"
-                  type="radio"
-                  [value]="choice"
-                  [class.invalid]="showErrorForInvalidMeasurementUnits"
-                  formControlName="measurementUnits"
-                  [checked]="currentMeasuringUnit == choice"
-                  [attr.disabled]="isNewEstimate ? null : true"
-                />
-
-                <label class="theme-radio-label" [for]="choice">{{
-                  t('mepEstimates.estimates.measurementUnitTypes.' + choice)
+            @if (!isUkLicense) {
+              <div class="form-group">
+                <label class="theme-input-label theme-input-required-asterisk">{{
+                  t('mepEstimates.estimates.measurementUnits')
                 }}</label>
+                @for (choice of MeasurementSystemKeys; track choice) {
+                  <div class="theme-radio-input">
+                    <input
+                      [id]="choice"
+                      type="radio"
+                      [value]="choice"
+                      [class.invalid]="showErrorForInvalidMeasurementUnits"
+                      formControlName="measurementUnits"
+                      [checked]="currentMeasuringUnit == choice"
+                      [attr.disabled]="isNewEstimate ? null : true"
+                    />
+
+                    <label class="theme-radio-label" [for]="choice">{{
+                      t('mepEstimates.estimates.measurementUnitTypes.' + choice)
+                    }}</label>
+                  </div>
+                }
+                @if (showErrorForInvalidMeasurementUnits) {
+                  <label class="theme-input-error-message">
+                    {{ t('mepEstimates.estimates.unitsRequired') }}
+                  </label>
+                }
               </div>
-              <label class="theme-input-error-message" *ngIf="showErrorForInvalidMeasurementUnits">
-                {{ t('mepEstimates.estimates.unitsRequired') }}
-              </label>
-            </div>
+            }
 
             <div class="form-group">
               <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateStatus') }}</label>
@@ -198,15 +205,17 @@
             </div>
           </div>
 
-          <div class="form-group" *ngIf="isProjectSelectionEnabled">
-            <label class="theme-input-label">{{ t('mepEstimates.projectPlaceholder') }}</label>
-            <mep-select-project
-              [selectedProject]="selectedProject"
-              [dropdownPosition]="projectDropdownPosition"
-              (newProjectOptionClicked)="onCreateNewProjectOptionClicked()"
-              (selectionChanged)="onSelectionChanged($event)"
-            ></mep-select-project>
-          </div>
+          @if (isProjectSelectionEnabled) {
+            <div class="form-group">
+              <label class="theme-input-label">{{ t('mepEstimates.projectPlaceholder') }}</label>
+              <mep-select-project
+                [selectedProject]="selectedProject"
+                [dropdownPosition]="projectDropdownPosition"
+                (newProjectOptionClicked)="onCreateNewProjectOptionClicked()"
+                (selectionChanged)="onSelectionChanged($event)"
+              ></mep-select-project>
+            </div>
+          }
         </form>
       </ng-container>
     </div>

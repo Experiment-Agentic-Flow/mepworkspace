@@ -2,8 +2,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
-  AnnotationGroup,
-  LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
@@ -72,7 +71,7 @@ describe('AutomaticFittingsSolverService', () => {
           y2: 0,
         },
       ],
-    } as AnnotationGroup<LengthTakeoffAnnotation>;
+    } as LengthTakeoffAnnotationGroup;
 
     const line1 = annotationGroup.annotations[0] as LengthTakeoffLineAnnotation;
     const line2 = annotationGroup.annotations[1] as LengthTakeoffLineAnnotation;
@@ -107,7 +106,7 @@ describe('AutomaticFittingsSolverService', () => {
           counted: false,
         },
       ],
-    } as AnnotationGroup<LengthTakeoffAnnotation>;
+    } as LengthTakeoffAnnotationGroup;
 
     const line1 = annotationGroup.annotations[0] as LengthTakeoffLineAnnotation;
     const line2 = annotationGroup.annotations[1] as LengthTakeoffLineAnnotation;
@@ -142,7 +141,7 @@ describe('AutomaticFittingsSolverService', () => {
           counted: true,
         },
       ],
-    } as AnnotationGroup<LengthTakeoffAnnotation>;
+    } as LengthTakeoffAnnotationGroup;
 
     const line1 = annotationGroup.annotations[0] as LengthTakeoffLineAnnotation;
     const line2 = annotationGroup.annotations[1] as LengthTakeoffLineAnnotation;

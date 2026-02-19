@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { AISchedule } from '@hcworkspace/shared/estimating/schedules/model';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -9,19 +8,12 @@ import { AiSchedulesPreviewPanelItemComponent } from '../ai-schedules-preview-pa
   selector: 'mep-ai-schedules-preview-panel',
   templateUrl: './ai-schedules-preview-panel.component.html',
   styleUrls: ['./ai-schedules-preview-panel.component.scss'],
-  imports: [
-    CommonModule, 
-    AiSchedulesPreviewPanelItemComponent,
-    NgSelectModule,
-    FormsModule
-  ],
-   providers: [
-  ],
+  imports: [AiSchedulesPreviewPanelItemComponent, NgSelectModule, FormsModule],
+  providers: [],
   standalone: true,
 })
 export class AiSchedulesPreviewPanelComponent {
   @Input() aiSchedules: AISchedule[] = [];
   @Input() showScheduleCategories: boolean = false;
-  constructor(  ) { }
- 
+  constructor() {}
 }

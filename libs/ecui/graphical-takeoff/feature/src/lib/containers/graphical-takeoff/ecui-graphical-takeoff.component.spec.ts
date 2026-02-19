@@ -8,7 +8,7 @@ import { MultiWindowMessage, MultiWindowManager } from '@hcworkspace/ecui/utils-
 import { ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -17,6 +17,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
+import { GraphicalTakeoffCalculatorToggler } from '../../application-services/graphical-takeoff-calculator-toggler';
 import { StateService } from '../../application-services/state.service';
 import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
@@ -37,6 +38,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let titleBarService: TitleBarService;
   let annotationsApi: AnnotationsApi;
+  let toggler: GraphicalTakeoffCalculatorToggler;
 
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -63,6 +65,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         return EMPTY;
       },
       selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
+      closeRightCanvasPanel: jasmine.createSpy('closeRightCanvasPanel'),
+      setRightCanvasPanel: jasmine.createSpy('setRightCanvasPanel'),
     });
 
     const navigationFacadeStub = MockService(NavigationFacade);
@@ -134,7 +138,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
     annotationsApi = MockService(AnnotationsApi, {
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
-      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
+      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<TakeoffAnnotationGroup>(),
       persistGroups: jasmine.createSpy('persistGroups'),
     });
 
@@ -180,11 +184,75 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
     component = fixture.componentInstance;
+    toggler = TestBed.inject(GraphicalTakeoffCalculatorToggler);
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('takeoff calculator panel effect', () => {
+    const ecuiTakeoffCalculatorCanvasPanelId = 'ecuiTakeoffCalculator';
+
+    it('should set the right canvas panel when the takeoff calculator panel is open', () => {
+      const setRightCanvasPanelSpy = sharedGraphicalTakeoffApi.setRightCanvasPanel as jasmine.Spy;
+      const closeRightCanvasPanelSpy = sharedGraphicalTakeoffApi.closeRightCanvasPanel as jasmine.Spy;
+
+      setRightCanvasPanelSpy.calls.reset();
+      closeRightCanvasPanelSpy.calls.reset();
+
+      toggler.toggleTakeoffCalculatorPanel();
+      fixture.detectChanges();
+
+      expect(setRightCanvasPanelSpy).toHaveBeenCalled();
+      expect(setRightCanvasPanelSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          id: ecuiTakeoffCalculatorCanvasPanelId,
+          title: 'canvasSidePanel.itemCalculator',
+          templateRef: component.rightCanvasPanelTemplate,
+          headerTemplateRef: component.rightCanvasPanelHeaderTemplate,
+          onClose: jasmine.any(Function),
+        })
+      );
+      expect(closeRightCanvasPanelSpy).not.toHaveBeenCalled();
+    });
+
+    it('should close the right canvas panel when the takeoff calculator panel is closed', () => {
+      const setRightCanvasPanelSpy = sharedGraphicalTakeoffApi.setRightCanvasPanel as jasmine.Spy;
+      const closeRightCanvasPanelSpy = sharedGraphicalTakeoffApi.closeRightCanvasPanel as jasmine.Spy;
+
+      setRightCanvasPanelSpy.calls.reset();
+      closeRightCanvasPanelSpy.calls.reset();
+
+      toggler.toggleTakeoffCalculatorPanel();
+      toggler.toggleTakeoffCalculatorPanel();
+      fixture.detectChanges();
+
+      expect(closeRightCanvasPanelSpy).toHaveBeenCalled();
+    });
+
+    it('should set the toggler state to false when panel onClose is called', () => {
+      const setRightCanvasPanelSpy = sharedGraphicalTakeoffApi.setRightCanvasPanel as jasmine.Spy;
+      const closeRightCanvasPanelSpy = sharedGraphicalTakeoffApi.closeRightCanvasPanel as jasmine.Spy;
+
+      setRightCanvasPanelSpy.calls.reset();
+      closeRightCanvasPanelSpy.calls.reset();
+
+      toggler.toggleTakeoffCalculatorPanel();
+      fixture.detectChanges();
+
+      const panelConfig = setRightCanvasPanelSpy.calls.mostRecent().args[0];
+      const closeTakeoffCalculatorPanelSpy = spyOn(toggler, 'closeTakeoffCalculatorPanel').and.callThrough();
+
+      panelConfig.onClose();
+      fixture.detectChanges();
+
+      expect(closeTakeoffCalculatorPanelSpy).toHaveBeenCalled();
+
+      expect(toggler.isTakeoffCalculatorPanelOpen()).toBeFalse();
+      expect(closeRightCanvasPanelSpy).toHaveBeenCalled();
+    });
   });
 
   describe('ngOnInit', () => {

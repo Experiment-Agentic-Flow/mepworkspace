@@ -4,6 +4,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import {
   AnnotationGroupType,
   AnnotationPropertiesToUpdate,
+  AvoidanceAreaAnnotationGroup,
   CircleStyle,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { getStyleOpacity, LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
@@ -55,7 +56,9 @@ export class AnnotationStyleComponent {
           props.baseStrokeDashArray = LinePatternProvider.getStrokeDashArrayFromLinePatternType(style.linePattern);
           props.strokeWidth = style.strokeWidth;
           props.opacity = getStyleOpacity(style);
-          props.customDescription = style.annotationDescription ? style.annotationDescription : group.customDescription;
+          props.customDescription = style.annotationDescription
+            ? style.annotationDescription
+            : (group as AvoidanceAreaAnnotationGroup).customDescription;
         } else if (groupType === AnnotationGroupType.circle) {
           props.baseFill = style.fillColor;
           props.baseVertexStroke = style.pointColor;
