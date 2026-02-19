@@ -17,7 +17,7 @@ import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api'
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ToolbarButtonData, ToolbarButtonDataGroup } from './toolbar-buttons.component';
+import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
