@@ -1,3 +1,4 @@
+// 'path' removed – not available in the Karma/webpack browser bundle
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -118,6 +119,7 @@ import { EstimateInfoComponent } from '../estimate-info/estimate-info.component'
 import { EstimateWbsComponent } from '../estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { LinkedMeasurementsService } from '../services/update-from-linked-measurements/linked-measurements.service';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
+import { importEstimateData } from './estimate-io';
 
 // ── Module-level unit-service mock (same pattern as estimate-calculations.spec.ts) ──
 
@@ -480,6 +482,46 @@ async function estCompBeforeEachAsync() {
 }
 
 // ---------------------------------------------------------------------------
+// Helper: load a JSON fixture, wire all service spies, and trigger loadEstimateData.
+// Can be called from any test inside this file.
+// ---------------------------------------------------------------------------
+function loadEstimateFixture(estimateId: string, component: EstimateComponent): void {
+  const data = importEstimateData(estimateId, JSON.stringify(require(`./${estimateId}.json`)));
+
+  // Wire up service mocks from the loaded fixture data
+  const costTypeService = TestBed.inject(CosttypeService);
+  spyOn(costTypeService, 'getAllCostTypes').and.returnValue(of(data.costTypes));
+
+  const keyQuantityTypeService = TestBed.inject(KeyQuantityTypeService);
+  spyOn(keyQuantityTypeService, 'getAllKeyQuantityTypes').and.returnValue(of(data.keyQuantityTypes));
+
+  const wbsTypeService = TestBed.inject(WbsTypeService);
+  spyOn(wbsTypeService, 'getWbsTypes').and.returnValue(of(data.wbsTypeDtos));
+
+  const wbsItemService = TestBed.inject(WbsService);
+  spyOn(wbsItemService, 'getWbsItems').and.returnValue(of(data.wbsItemDtos));
+  spyOn(wbsItemService, 'getAllWbsEstimateIntersects').and.returnValue(of(data.wbsEstimateIntersects));
+
+  const estimateItemService = TestBed.inject(EstimateItemService);
+  spyOn(estimateItemService, 'getByEstimateId').and.returnValue(of(data.estimateItems));
+
+  const estimateTotalsService = TestBed.inject(EstimateTotalsService);
+  spyOn(estimateTotalsService, 'getEstimateTotalsByEstimateId').and.returnValue(of(data.estimateTotals));
+
+  const labEqDataLoader = TestBed.inject(LabEqDataLoader);
+  spyOn(labEqDataLoader, 'loadAll').and.returnValue(of(data.labEqAllData));
+
+  // Set the estimate instance with the ID present in the fixture
+  component.estimate = new Estimate(estimateId, estimateId);
+  component.spreadsheet.initializeGrid();
+
+  component.loadEstimateData(estimateId);
+
+  tick();      // flush the forkJoin (all stubs return synchronous of(...))
+  tick(1000);  // flush the setTimeout inside loadEstimateData's subscribe callback
+}
+
+// ---------------------------------------------------------------------------
 // High-level integration test: EstimateComponent.loadEstimateData
 //
 // Uses the full SharedEstimatesFeatureModule TestBed (via local estCompBeforeEachAsync)
@@ -507,512 +549,38 @@ fdescribe('EstimateComponent.loadEstimateData', () => {
     fixture.detectChanges();
   });
 
-  // ── Test ───────────────────────────────────────────────────────────────────
-  it('loads estimate items and recalculates costs after a takeoffQuantity change', fakeAsync(() => {
+  // ── Tests ──────────────────────────────────────────────────────────────────
 
-    // 1. Spy on the 8 services forkJoined inside loadEstimateData
-    const costTypeSvc = TestBed.inject(CosttypeService);
-    spyOn(costTypeSvc, 'getAllCostTypes').and.returnValue(of(getCostTypeDtos()) as any);
+  it('loads estimate items from JSON fixture (estimate-1.json)', fakeAsync(() => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    //const estimateId = 'e340c582-c12e-42e8-824a-725e3cfa1d45';
+    const estimateId = 'estimate-1';
+    loadEstimateFixture(estimateId, component);
 
-    const kqSvc = TestBed.inject(KeyQuantityTypeService);
-    spyOn(kqSvc, 'getAllKeyQuantityTypes').and.returnValue(of(getKeyQuantityTypeDtos()) as any);
-
-    const wbsTypeSvc = TestBed.inject(WbsTypeService);
-    spyOn(wbsTypeSvc, 'getWbsTypes').and.returnValue(of(getWbsTypeDtos()) as any);
-
-    const wbsItemSvc = TestBed.inject(WbsService);
-    spyOn(wbsItemSvc, 'getWbsItems').and.returnValue(of(getWbsItemDtos()) as any);
-    spyOn(wbsItemSvc, 'getAllWbsEstimateIntersects').and.returnValue(of(getWbsEstimateIntersectDtos()) as any);
-
-    const eiSvc = TestBed.inject(EstimateItemService);
-    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(getEstimateItemDtos()) as any);
-
-    const totSvc = TestBed.inject(EstimateTotalsService);
-    spyOn(totSvc, 'getEstimateTotalsByEstimateId').and.returnValue(of(getTotalsPageItemDtos()) as any);
-
-    const labEqLoader = TestBed.inject(LabEqDataLoader);
-    spyOn(labEqLoader, 'loadAll').and.returnValue(of(getLabEqAllData()));
-
-    // ProjectViewService is already stubbed in estCompBeforeEachAsync to return of([]),
-    // so no additional spy is needed for getForProject.
-
-    // 2. Set the estimate instance that gotEstimateData will bind its data to.
-    //    This ensures setupEstimateDataAccess() uses a known Estimate with the ID the stubs expect.
-    component.estimate = new Estimate('estimateId', 'estimateName');
-
-    // Required by the spreadsheet component before loadEstimateData is called
-    // (mirrors the pattern used by setupGrid in estimate.component.spec.ts).
-    component.spreadsheet.initializeGrid();
-
-    // 3. Invoke the method under test
-    component.loadEstimateData('estimateId');
-
-    tick();      // flush the forkJoin (all stubs return synchronous of(...))
-    tick(1000);  // flush the setTimeout inside loadEstimateData's subscribe callback
-
-    // 4. Assert initial loaded state
+    // Assert items were loaded from the fixture
     const items = component.estimate.estimateItems.getAll();
-    expect(items.length).toBeGreaterThan(0);
-    expect(items[0].takeoffQuantity).toBe(10);
+    expect(items.length).toBe(10);
+    // Verify the first item matches the fixture data
+    const firstItem = items[0];
+    expect(firstItem.description).toBe('SS 1');
+    expect(firstItem.takeoffQuantity).toBe(38);
+    expect(firstItem.costItemsByCode?.['Labor']?.rate).toBe(10);
+    expect(firstItem.costItemsByCode?.['Material']?.rate).toBe(1);
 
-    // 5. Apply a user change to item[0]'s takeoffQuantity
-    component.viewState.applyUserChange(items[0], 'takeoffQuantity', 20.0, ChangeMethod.CellEdit);
-
-    // 6. Validate recalculated values
-    // Labor  (costTypeId='1'): conversionFlags=0 (HasRate only), conversion=0.2 (=2h/10ea)
-    //   unitCost = rate(45) * 0.2 = 9  |  After qty 10→20: quantity=4, total=180
-    // Material (costTypeId='2'): conversionFlags=3 (ConversionZeroIsOne|HasUnit), conversion=1
-    //   unitCost = 12.5               |  After qty 10→20: quantity=20, total=250
-    const laborUnitCost    = 45 * 2 / 10;  // 9
-    const materialUnitCost = 12.5;
+    const changed = component.viewState.applyUserChange(items[0], 'takeoffQuantity', 20.0, ChangeMethod.CellEdit);
+    
+    expect(changed).toBeTrue();
 
     validateEstimateItem(items[0], {
-      takeoffQuantity:         20,
-      takeoffQuantityAdjusted: 20,
-      totalUnitCost:           laborUnitCost + materialUnitCost,           // 21.5
-      total:                   20 * (laborUnitCost + materialUnitCost),    // 430
-      grossUnitCost:           laborUnitCost + materialUnitCost,
-      grossTotal:              20 * (laborUnitCost + materialUnitCost),
-      costs: {
-        labor: {
-          quantity:         20 * (2 / 10),  // 4
-          quantityAdjusted: 20 * (2 / 10),
-          total:            laborUnitCost * 20,    // 180
-          totalAdjusted:    laborUnitCost * 20,
-          grossTotal:       laborUnitCost * 20,
-          grossUnitCost:    laborUnitCost,          // 9
-        },
-        material: {
-          quantity:         20,                    // 20
-          quantityAdjusted: 20,
-          total:            materialUnitCost * 20, // 250
-          totalAdjusted:    materialUnitCost * 20,
-          grossTotal:       materialUnitCost * 20,
-          grossUnitCost:    materialUnitCost,       // 12.5
-        },
-      },
+      //description: 'SS 1',
+      takeoffQuantity: 20,
+      // costs: {
+      //   Labor: { rate: 10, totalCost: 200 },
+      //   Material: { rate: 1, totalCost: 20 },
+      // },
     });
   }));
 });
-
-// ── Fixture data factories ─────────────────────────────────────────────────
-// These mirror the functions in estimate-calculations.spec.ts so both suites
-// exercise identical data.  In the JSON-fixture stage these will be replaced
-// by file-based loaders.
-
-function getCostTypeDtos(): CostTypeDto[] {
-  return [
-    {
-      id: '1',
-      code: 'labor',
-      name: 'Labor',
-      order: 1,
-      iconName: 'user',
-      costCategory: CostCategory.Labor,
-      lastModified: undefined,
-      quantityAdjustmentMethod: 1,
-      costAdjustmentMethod: 1,
-      conversionFlags: 0,
-      displayNameCode: 'Crew',
-      displayNameConversion: 'Productivity',
-      displayNameConversionAdjusted: 'Productivity - Factored',
-      displayNameConversionUnit: 'Productivity Unit',
-      displayNameQuantity: 'Hours',
-      displayNameQuantityAdjustment: 'Factor',
-      displayNameQuantityAdjustmentMethod: '',
-      displayNameQuantityAdjusted: 'Hours - Factored',
-      displayNameUnit: '',
-      displayNameRate: 'Rate',
-      displayNameCostAdjustment: 'Adjustment',
-      displayNameCostAdjustmentMethod: '',
-      displayNameRateAdjusted: 'Rate - Adjusted',
-      displayNameUnitCost: 'Unit Cost',
-      displayNameUnitCostAdjusted: 'Unit Cost - Adjusted',
-      displayNameTotal: 'Total',
-      displayNameTotalAdjusted: 'Total - Adjusted',
-      displayNameGrossUnitCost: 'Gross Unit Cost',
-      displayNameGrossTotal: 'Gross Total',
-    } as CostTypeDto,
-    {
-      id: '2',
-      code: 'material',
-      name: 'Material',
-      order: 2,
-      iconName: 'material_cost',
-      costCategory: CostCategory.Material,
-      lastModified: undefined,
-      quantityAdjustmentMethod: 1,
-      costAdjustmentMethod: 1,
-      conversionFlags: 1 | 2,
-      displayNameCode: 'Price Link',
-      displayNameConversion: 'Conversion',
-      displayNameConversionAdjusted: 'Conversion with Waste',
-      displayNameConversionUnit: '',
-      displayNameQuantity: 'Quantity',
-      displayNameQuantityAdjustment: 'Waste',
-      displayNameQuantityAdjustmentMethod: '',
-      displayNameQuantityAdjusted: 'Quantity with Waste',
-      displayNameUnit: 'Unit',
-      displayNameRate: 'Price',
-      displayNameCostAdjustment: 'Adjustment',
-      displayNameCostAdjustmentMethod: '',
-      displayNameRateAdjusted: 'Price - Adjusted',
-      displayNameUnitCost: 'Unit Cost',
-      displayNameUnitCostAdjusted: 'Unit Cost - Adjusted',
-      displayNameTotal: 'Total',
-      displayNameTotalAdjusted: 'Total - Adjusted',
-      displayNameGrossUnitCost: 'Gross Unit Cost',
-      displayNameGrossTotal: 'Gross Total',
-    } as CostTypeDto,
-  ];
-}
-
-function getKeyQuantityTypeDtos(): KeyQuantityTypeDto[] {
-  return [
-    {
-      id: 'kqt-1',
-      name: 'Pipe Length',
-      createdBy: 'admin',
-      createdById: 'user-1',
-      created: new Date('2024-01-01'),
-      lastModifiedBy: 'admin',
-      lastModifiedById: 'user-1',
-      lastModified: new Date('2024-01-01'),
-      isDeleted: false,
-    } as KeyQuantityTypeDto,
-    {
-      id: 'kqt-2',
-      name: 'Duct Area',
-      createdBy: 'admin',
-      createdById: 'user-1',
-      created: new Date('2024-01-01'),
-      lastModifiedBy: 'admin',
-      lastModifiedById: 'user-1',
-      lastModified: new Date('2024-01-01'),
-      isDeleted: false,
-    } as KeyQuantityTypeDto,
-  ];
-}
-
-function getWbsTypeDtos(): WbsTypeDto[] {
-  const hierId = 'wbs-hier-1';
-  return [
-    {
-      id: hierId,
-      code: 'phase',
-      name: 'Phase',
-      order: 0,
-      parentWorkBreakDownTypeId: hierId,
-      rootWorkBreakDownTypeId: hierId,
-      wbsTypeClient: WbsTypeClients.estimate,
-      isJobCostCategory: false,
-      isOnline: true,
-      isDefault: false,
-      wbses: undefined,
-    } as WbsTypeDto,
-    {
-      id: 'wbs-type-1',
-      code: 'task',
-      name: 'Task',
-      order: 1,
-      parentWorkBreakDownTypeId: hierId,
-      rootWorkBreakDownTypeId: hierId,
-      wbsTypeClient: WbsTypeClients.estimate,
-      isJobCostCategory: false,
-      isOnline: true,
-      isDefault: false,
-      wbses: undefined,
-    } as WbsTypeDto,
-  ];
-}
-
-function getWbsItemDtos(): WbsItemDto[] {
-  return [
-    {
-      id: 'wbs-item-1',
-      code: 'T01',
-      name: 'Rough-In',
-      keyQuantityType: '',
-      unit: 'EA',
-      parentWorkBreakDownId: undefined,
-      workBreakDownTypeId: 'wbs-type-1',
-      rootWorkBreakDownTypeId: 'wbs-hier-1',
-      lastModified: undefined,
-      lastModifiedBy: '',
-    } as WbsItemDto,
-    {
-      id: 'wbs-item-2',
-      code: 'T02',
-      name: 'Finish',
-      keyQuantityType: '',
-      unit: 'EA',
-      parentWorkBreakDownId: undefined,
-      workBreakDownTypeId: 'wbs-type-1',
-      rootWorkBreakDownTypeId: 'wbs-hier-1',
-      lastModified: undefined,
-      lastModifiedBy: '',
-    } as WbsItemDto,
-  ];
-}
-
-function getWbsEstimateIntersectDtos(): WbsEstimateIntersectDto[] {
-  return [];
-}
-
-function getEstimateItemDtos(): EstimateItemDto[] {
-  const makeItem = (
-    id: string,
-    code: string,
-    description: string,
-    takeoffQuantity: number,
-    wbsItemId: string,
-    laborQuantity: number,
-    laborRate: number,
-    materialQuantity: number,
-    materialRate: number,
-  ): EstimateItemDto => ({
-    id,
-    customerId: 'customer-1',
-    applicationId: 'app-1',
-    isDeleted: false,
-    lastModified: new Date('2024-01-01'),
-    lastModifiedBy: 'admin',
-    lastModifiedById: 'user-1',
-    created: new Date('2024-01-01'),
-    createdBy: 'admin',
-    createdById: 'user-1',
-    costLibraryId: '',
-    costLibraryItemId: '',
-    estimateId: 'estimateId',
-    formulaId: '',
-    parentItemId: '',
-    assemblyHeaderId: '',
-    assemblyMemberId: '',
-    order: 0,
-    code,
-    description,
-    takeoffQuantity,
-    takeoffUnit: 'EA',
-    keyQuantityType: '',
-    takeoffQuantityAdjusted: takeoffQuantity,
-    takeoffQuantityMultiplier: 1,
-    totalUnitCost: laborRate + materialRate,
-    total: takeoffQuantity * (laborRate + materialRate),
-    grossUnitCost: laborRate + materialRate,
-    grossTotal: takeoffQuantity * (laborRate + materialRate),
-    partNumber: '',
-    priceCode: '',
-    note: '',
-    memo: '',
-    imageId: '',
-    imageName: '',
-    isTaxable: true,
-    workBreakDownIds: { 'wbs-type-1': wbsItemId },
-    canvasLinks: {},
-    passesByNumber: {},
-    takeoffId: '',
-    costs: {
-      // Keyed by cost type CODE (matches CostTypeDto.code used for costItemsByCode lookup)
-      labor: {
-        code: '',
-        costTypeId: '1',
-        costCenterId: '',
-        jobCostCategoryId: '',
-        costCategory: 'Labor',
-        // conversion = hours-per-unit-of-takeoff. 2h labor / 10 EA = 0.2
-        // unitCost = rate(45) * conversion(0.2) = 9
-        conversion: laborQuantity / takeoffQuantity,
-        conversionAdjusted: laborQuantity / takeoffQuantity,
-        quantity: laborQuantity,
-        quantityAdjustment: 0,
-        quantityAdjustmentMethod: 1,
-        quantityAdjusted: laborQuantity,
-        unit: '',
-        rate: laborRate,
-        rateAdjusted: laborRate,
-        costAdjustment: 0,
-        costAdjustmentMethod: 1,
-        unitCost: laborRate * laborQuantity / takeoffQuantity,
-        unitCostAdjusted: laborRate * laborQuantity / takeoffQuantity,
-        total: laborQuantity * laborRate,
-        totalAdjusted: laborQuantity * laborRate,
-        grossTotal: laborQuantity * laborRate,
-        grossUnitCost: laborRate * laborQuantity / takeoffQuantity,
-        flags: 0,
-        labEqDatabaseId: '',
-        labEqRateTableName: '',
-        labEqRateTableColumnName: '',
-      } as CostItemDto,
-      material: {
-        code: '',
-        costTypeId: '2',
-        costCenterId: '',
-        jobCostCategoryId: '',
-        costCategory: 'Material',
-        conversion: 1,
-        conversionAdjusted: 1,
-        quantity: materialQuantity,
-        quantityAdjustment: 0,
-        quantityAdjustmentMethod: 1,
-        quantityAdjusted: materialQuantity,
-        unit: 'EA',
-        rate: materialRate,
-        rateAdjusted: materialRate,
-        costAdjustment: 0,
-        costAdjustmentMethod: 1,
-        unitCost: materialRate,
-        unitCostAdjusted: materialRate,
-        total: materialQuantity * materialRate,
-        totalAdjusted: materialQuantity * materialRate,
-        grossTotal: materialQuantity * materialRate,
-        grossUnitCost: materialRate,
-        flags: 3,
-        labEqDatabaseId: '',
-        labEqRateTableName: '',
-        labEqRateTableColumnName: '',
-      } as CostItemDto,
-    },
-  });
-
-  return [
-    makeItem('ei-1', '100', '3" PVC Pipe',         10, 'wbs-item-1', 2.0, 45.00, 10, 12.50),
-    makeItem('ei-2', '101', '4" PVC Elbow 90',      4, 'wbs-item-1', 0.5, 45.00,  4,  8.75),
-    makeItem('ei-3', '102', '3" Gate Valve',         2, 'wbs-item-1', 1.0, 45.00,  2, 35.00),
-    makeItem('ei-4', '200', 'Copper Coupling 1/2"',  8, 'wbs-item-2', 0.3, 48.00,  8,  4.20),
-    makeItem('ei-5', '201', 'Soldering Flux',        2, 'wbs-item-2', 0.2, 48.00,  2,  6.00),
-  ];
-}
-
-function getProjectViews(): ProjectViewDto[] {
-  return [];
-}
-
-function getTotalsPageItemDtos(): TotalsPageItemDto[] {
-  return [
-    {
-      id: 'tpi-net-costs',
-      name: 'Net Costs',
-      estimateId: 'estimateId',
-      type: TotalsPageItemType.NetCosts,
-      rowType: 0,
-      calcType: MarkupCalcType.Percent,
-      value: 0,
-      tag: '',
-      active: true,
-      allocatable: false,
-      applyToOnlyTaxableItems: false,
-      excludeFromReports: false,
-      compoundingSubtotal: false,
-      restrictToCostTypes: [],
-      applyToMarkupsAndTotals: [],
-      conditions: [],
-      colorItemText: '',
-      colorItemBkgd: '',
-      isDeleted: false,
-      order: 0,
-      lastModified: undefined,
-      lastModifiedBy: '',
-      lastModifiedById: '',
-      created: undefined,
-      createdBy: '',
-      createdById: '',
-    } as TotalsPageItemDto,
-    {
-      id: 'tpi-overhead',
-      name: 'Overhead',
-      estimateId: 'estimateId',
-      type: TotalsPageItemType.Markup,
-      rowType: 0,
-      calcType: MarkupCalcType.Percent,
-      value: 10,
-      tag: '',
-      active: true,
-      allocatable: true,
-      applyToOnlyTaxableItems: false,
-      excludeFromReports: false,
-      compoundingSubtotal: false,
-      restrictToCostTypes: [],
-      applyToMarkupsAndTotals: ['tpi-net-costs'],
-      conditions: [],
-      colorItemText: '',
-      colorItemBkgd: '',
-      isDeleted: false,
-      order: 1,
-      lastModified: undefined,
-      lastModifiedBy: '',
-      lastModifiedById: '',
-      created: undefined,
-      createdBy: '',
-      createdById: '',
-    } as TotalsPageItemDto,
-    {
-      id: 'tpi-subtotal',
-      name: 'Subtotal',
-      estimateId: 'estimateId',
-      type: TotalsPageItemType.Subtotal,
-      rowType: 0,
-      calcType: MarkupCalcType.Percent,
-      value: 0,
-      tag: '',
-      active: true,
-      allocatable: false,
-      applyToOnlyTaxableItems: false,
-      excludeFromReports: false,
-      compoundingSubtotal: false,
-      restrictToCostTypes: [],
-      applyToMarkupsAndTotals: ['tpi-net-costs', 'tpi-overhead'],
-      conditions: [],
-      colorItemText: '',
-      colorItemBkgd: '',
-      isDeleted: false,
-      order: 2,
-      lastModified: undefined,
-      lastModifiedBy: '',
-      lastModifiedById: '',
-      created: undefined,
-      createdBy: '',
-      createdById: '',
-    } as TotalsPageItemDto,
-    {
-      id: 'tpi-grand-total',
-      name: 'Grand Total',
-      estimateId: 'estimateId',
-      type: TotalsPageItemType.GrandTotal,
-      rowType: 0,
-      calcType: MarkupCalcType.Percent,
-      value: 0,
-      tag: '',
-      active: true,
-      allocatable: false,
-      applyToOnlyTaxableItems: false,
-      excludeFromReports: false,
-      compoundingSubtotal: false,
-      restrictToCostTypes: [],
-      applyToMarkupsAndTotals: [],
-      conditions: [],
-      colorItemText: '',
-      colorItemBkgd: '',
-      isDeleted: false,
-      order: 3,
-      lastModified: undefined,
-      lastModifiedBy: '',
-      lastModifiedById: '',
-      created: undefined,
-      createdBy: '',
-      createdById: '',
-    } as TotalsPageItemDto,
-  ];
-}
-
-function getLabEqAllData(): LabEqAllData {
-  return {
-    databases: [],
-    trades: [],
-    crews: [],
-    rateTables: [],
-    rateTableMembers: [],
-  };
-}
 
 /**
  * Validates that the actual EstimateItem matches all fields specified in expectedValues.

@@ -1,4 +1,3 @@
-import { Observable } from 'rxjs';
 import { WbsHierarchy, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateExportData, EstimateLoadData } from './estimate-load-data';
@@ -10,7 +9,7 @@ import { EstimateExportData, EstimateLoadData } from './estimate-load-data';
  * WBS view-model objects are reduced to their circular-reference-free backing
  * DTOs so the result can be round-tripped via `importEstimateData`.
  */
-export function exportEstimateData(data: EstimateLoadData): void {
+export function exportEstimateData(data: EstimateLoadData) : void {
   // WbsHierarchy VM objects carry circular back-references
   // (WbsType.wbsHierarchy, WbsItem.wbsType, WbsItem.parentWbsItem, …).
   // Extract the underlying flat DTOs which are circular-reference-free and
@@ -124,84 +123,44 @@ export function exportEstimateData(data: EstimateLoadData): void {
   URL.revokeObjectURL(url);
 }
 
-/**
- * Prompts the user to select a JSON file previously produced by `exportEstimateData`
- * and reconstructs a fully-hydrated `EstimateLoadData` from it.
- *
- * WBS view-model objects (`WbsHierarchy[]`) are rebuilt from the flat DTOs
- * stored in the file using `WbsHierarchy.getHierarchiesFromWbsTypeDtos` and
- * `WbsItem.buildHierarchy`, mirroring the reconstruction pattern noted in
- * `EstimateExportData`.
- *
- * @returns Observable that emits a single `EstimateLoadData` and then completes,
- *          or errors if no file is chosen or the JSON is malformed.
- */
-export function importEstimateData(): Observable<EstimateLoadData> {
-  return new Observable<EstimateLoadData>(observer => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'application/json';
+export function importEstimateData(estimateId: string, jsonText: string): EstimateExportData {
+  const auditDefaults = {
+    lastModified: '2020-01-01T00:00:00.000Z',
+    lastModifiedBy: 'Trimble',
+    lastModifiedById: '00000000-0000-0000-0000-000000000001',
+    created: '2020-01-01T00:00:00.000Z',
+    createdBy: 'Trimble',
+    createdById: '00000000-0000-0000-0000-000000000001',
+    estimateId: estimateId
+  };
+  const auditKeySet = new Set(Object.keys(auditDefaults));
 
-    input.onchange = () => {
-      const file = input.files?.[0];
-      if (!file) {
-        observer.error(new Error('No file selected'));
-        return;
+  const exportData = JSON.parse(jsonText, (_key, value) => {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      if (Object.keys(value).some(k => auditKeySet.has(k))) {
+        return { ...auditDefaults, ...value };
       }
+    }
+    return value;
+  }) as EstimateExportData;
 
-      const reader = new FileReader();
+  return exportData;
 
-      reader.onload = () => {
-        try {
-          const auditDefaults = {
-            lastModified: '2020-01-01T00:00:00.000Z',
-            lastModifiedBy: 'Trimble',
-            lastModifiedById: '00000000-0000-0000-0000-000000000001',
-            created: '2020-01-01T00:00:00.000Z',
-            createdBy: 'Trimble',
-            createdById: '00000000-0000-0000-0000-000000000001',
-          };
-          const auditKeySet = new Set(Object.keys(auditDefaults));
-          const exportData = JSON.parse(reader.result as string, (_key, value) => {
-            if (value && typeof value === 'object' && !Array.isArray(value)) {
-              const hasAuditField = Object.keys(value).some(k => auditKeySet.has(k));
-              if (hasAuditField) {
-                return { ...auditDefaults, ...value };
-              }
-            }
-            return value;
-          }) as EstimateExportData;
+    // const wbsHierarchies = WbsHierarchy.getHierarchiesFromWbsTypeDtos(exportData.wbsTypeDtos);
+  // const wbsItemVMs = exportData.wbsItemDtos.map(dto => new WbsItem(dto));
+  // WbsItem.buildHierarchy(
+  //   wbsHierarchies.flatMap(h => h.wbsTypes),
+  //   wbsItemVMs
+  // );
 
-          // Reconstruct WBS view-model objects from the flat DTOs.
-          const wbsHierarchies = WbsHierarchy.getHierarchiesFromWbsTypeDtos(exportData.wbsTypeDtos);
-          const wbsItemVMs = exportData.wbsItemDtos.map(dto => new WbsItem(dto));
-          WbsItem.buildHierarchy(
-            wbsHierarchies.flatMap(h => h.wbsTypes),
-            wbsItemVMs
-          );
-
-          const loadData: EstimateLoadData = {
-            costTypes: exportData.costTypes,
-            keyQuantityTypes: exportData.keyQuantityTypes,
-            wbsHierarchies,
-            wbsEstimateIntersects: exportData.wbsEstimateIntersects,
-            estimateItems: exportData.estimateItems,
-            projectViews: exportData.projectViews,
-            estimateTotals: exportData.estimateTotals,
-            labEqAllData: exportData.labEqAllData,
-          };
-
-          observer.next(loadData);
-          observer.complete();
-        } catch (e) {
-          observer.error(e);
-        }
-      };
-
-      reader.onerror = () => observer.error(reader.error);
-      reader.readAsText(file);
-    };
-
-    input.click();
-  });
+  // return {
+  //   costTypes: exportData.costTypes,
+  //   keyQuantityTypes: exportData.keyQuantityTypes,
+  //   wbsHierarchies,
+  //   wbsEstimateIntersects: exportData.wbsEstimateIntersects,
+  //   estimateItems: exportData.estimateItems,
+  //   projectViews: exportData.projectViews,
+  //   estimateTotals: exportData.estimateTotals,
+  //   labEqAllData: exportData.labEqAllData,
+  // };
 }
