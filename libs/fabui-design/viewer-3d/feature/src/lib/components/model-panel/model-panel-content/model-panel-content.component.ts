@@ -33,7 +33,6 @@ import {
   ViewerIntegrationService
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ColorByMode, TagsSettings, MeasurementsSettings, TransparencySettings } from '../appearance-tab/appearance.models';
-import { DEMO_PROJECT, DEMO_PROJECT_ID, DEMO_MODEL_FILES, isDemoProject, isDemoFile } from '../demo-project';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
@@ -309,17 +308,11 @@ export class ModelPanelContentComponent {
     ])
       .pipe(takeUntilDestroyed())
       .subscribe(([projects, storedProject]) => {
-        // Prepend the built-in demo project so testers without
-        // Trimble Connect can still exercise the viewer and BOM.
-        this.tcProjects.set([DEMO_PROJECT, ...projects]);
+        this.tcProjects.set(projects);
         this.loadingProjects.set(false);
-        
-        // Don't override a demo project selection with a store-based project.
-        // The demo project is local-only and never stored in NgRx.
-        const currentIsDemoProject = isDemoProject(this.selectedProject()?.id ?? '');
 
         // If the store has a selected project, use it
-        if (storedProject && storedProject.id && !currentIsDemoProject) {
+        if (storedProject && storedProject.id) {
           // Find the full project object from the projects list
           const fullProject = projects.find(p => p.id === storedProject.id) || storedProject;
           
@@ -332,54 +325,33 @@ export class ModelPanelContentComponent {
             }
           }
         } 
-        // Auto-select first TC project if available, otherwise fall back to the demo project.
-        // This ensures there's always an active project (and its files are loaded).
-        else if (!this.selectedProject() && !currentIsDemoProject) {
-          if (projects.length > 0) {
-            this.selectedProject.set(projects[0]);
-            this.projectSelected.emit(projects[0]);
-            this.loadProjectFiles(projects[0].id);
-          } else {
-            // No TC projects (API failed or none exist) — auto-select the demo project
-            this.selectedProject.set(DEMO_PROJECT);
-            this.loadProjectFiles(DEMO_PROJECT.id);
-          }
+        // Auto-select first TC project if available
+        else if (!this.selectedProject() && projects.length > 0) {
+          this.selectedProject.set(projects[0]);
+          this.projectSelected.emit(projects[0]);
+          this.loadProjectFiles(projects[0].id);
         }
       });
     
     // If the project load fails (e.g. 502/CORS), reset loading state
-    // and auto-select the demo project if nothing is selected yet.
     this.actions$
       .pipe(ofType(ProjectsActions.loadProjectsFailure), takeUntilDestroyed())
       .subscribe(() => {
         this.loadingProjects.set(false);
-        // If no project was selected yet, fall back to the demo project
-        if (!this.selectedProject()) {
-          this.selectedProject.set(DEMO_PROJECT);
-          this.loadProjectFiles(DEMO_PROJECT.id);
-        }
       });
 
-    // Load projects on component creation if not already loaded.
-    // Check against the raw TC project count (exclude the demo project).
+    // Load projects on component creation if not already loaded
     setTimeout(() => {
-      const realProjectCount = this.tcProjects().filter(p => p.id !== DEMO_PROJECT_ID).length;
-      if (realProjectCount === 0 && !this.loadingProjects()) {
+      if (this.tcProjects().length === 0 && !this.loadingProjects()) {
         this.loadingProjects.set(true);
         this.projectsFacade.loadCustomerProjects();
       }
     }, 0);
     
-    // Subscribe to Trimble Connect files/folders from NgRx store.
-    // Skip emissions when the demo project is active — its files are set
-    // locally by loadProjectFiles() and must not be overwritten by the store.
+    // Subscribe to Trimble Connect files/folders from NgRx store
     this.projectsFacade.filesAndFolders$
       .pipe(takeUntilDestroyed())
       .subscribe(async (files) => {
-        if (isDemoProject(this.selectedProject()?.id ?? '')) {
-          return; // Demo files are managed locally, not via the store
-        }
-
         this.tcFiles.set(files || []);
         this.loadingTCFiles.set(false);
         
@@ -406,28 +378,17 @@ export class ModelPanelContentComponent {
    * Initialize panel (called when panel opens)
    */
   initialize(): void {
-    // Load Trimble Connect projects when panel opens if not already loaded.
-    // Exclude the demo project from the count so TC projects still get fetched.
-    const realProjectCount = this.tcProjects().filter(p => p.id !== DEMO_PROJECT_ID).length;
-    if (realProjectCount === 0) {
+    // Load Trimble Connect projects when panel opens if not already loaded
+    if (this.tcProjects().length === 0) {
       this.loadingProjects.set(true);
       this.projectsFacade.loadCustomerProjects();
     }
   }
 
   /**
-   * Load files/models for a specific Trimble Connect project.
-   * When the demo project is selected the static asset list is used
-   * instead of calling the Trimble Connect API.
+   * Load files/models for a specific Trimble Connect project
    */
   loadProjectFiles(projectId: string): void {
-    if (isDemoProject(projectId)) {
-      // Bypass Trimble Connect entirely — serve the bundled model files.
-      this.tcFiles.set(DEMO_MODEL_FILES);
-      this.loadingTCFiles.set(false);
-      return;
-    }
-
     this.loadingTCFiles.set(true);
     
     // First, set the selected project in the NgRx store
@@ -787,12 +748,9 @@ export class ModelPanelContentComponent {
   }
   
   /**
-   * Load thumbnail for a file from Trimble Connect.
-   * Skips demo asset files since they have no TC thumbnail.
+   * Load thumbnail for a file from Trimble Connect
    */
   async loadThumbnail(fileId: string): Promise<void> {
-    if (isDemoFile(fileId)) return;
-
     try {
       const response = await this.httpClient.get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
         `${this.connectURI}/files/${fileId}?tokenThumburl=true`
@@ -863,8 +821,7 @@ export class ModelPanelContentComponent {
    * Check conversion status for files that need conversion
    */
   async checkConversionStatusForFiles(files: FSObject[]): Promise<void> {
-    // Skip demo asset files — they are already in TRB format.
-    const filesToCheck = files.filter(file => !isDemoFile(file.id) && this.needsConversion(file));
+    const filesToCheck = files.filter(file => this.needsConversion(file));
     
     if (filesToCheck.length === 0) {
       return;
@@ -902,8 +859,6 @@ export class ModelPanelContentComponent {
    * Trigger conversion for a file
    */
   async triggerFileConversion(file: FSObject): Promise<void> {
-    if (isDemoFile(file.id)) return; // Demo files are already TRB
-
     const project = this.selectedProject();
     if (!project) {
       this.toastService.warning('No project selected. Please select a project first.');

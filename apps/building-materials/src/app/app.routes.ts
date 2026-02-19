@@ -19,6 +19,6 @@ export const appRoutes: Route[] = [
   {
     path: 'file-processing',
     children: [...fileProcessingRoutes],
-    // canActivate: [canActivateWithValidAuthentication],
+    canActivate: [canActivateWithValidAuthentication],
   },
 ];
