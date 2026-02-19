@@ -1,7 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
-
 import { LassoToolbarButtonsConfig } from './lasso-toolbar-buttons.config';
-import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
+import { ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Component({
   selector: 'mep-canvas-lasso-toolbar',
