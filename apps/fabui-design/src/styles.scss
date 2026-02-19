@@ -138,8 +138,9 @@ modus-wc-navbar modus-wc-button.trimble-logo {
 modus-wc-side-navigation .modus-wc-side-navigation {
   background: var(--fab-color-surface-primary) !important;
   background-image: none !important;
-  box-shadow: var(--fab-shadow-panel-docked) !important;
+  box-shadow: none !important;
   overflow: hidden !important;
+  transition: none !important;
 }
 
 // Match Modus side-navigation item shape/spacing without affecting other menus.
