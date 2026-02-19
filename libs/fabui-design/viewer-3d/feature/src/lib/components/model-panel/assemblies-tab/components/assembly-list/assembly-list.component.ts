@@ -1,0 +1,107 @@
+import { Component, input, output, signal, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
+import { AssemblyListItemComponent } from './assembly-list-item.component';
+
+@Component({
+  selector: 'fabui-assembly-list',
+  standalone: true,
+  imports: [CommonModule, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, AssemblyListItemComponent],
+  template: `
+    <div class="assembly-list-container">
+      <!-- List Header -->
+      <div class="list-header">
+        <div class="header-left">
+          <h4>Assemblies</h4>
+          @if (assemblies().length > 0) {
+            <modus-wc-badge color="tertiary" size="sm">
+              {{ assemblies().length }}
+            </modus-wc-badge>
+          }
+        </div>
+        <div class="header-actions">
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      @if (assemblies().length > 5) {
+        <div class="search-bar">
+          <modus-wc-text-input
+            [value]="searchTerm()"
+            placeholder="Search assemblies..."
+            size="md"
+            include-search
+            include-clear
+            (inputChange)="onSearchChange($event)">
+          </modus-wc-text-input>
+        </div>
+      }
+
+      <!-- Assembly Items -->
+      <div class="assembly-items">
+        @if (filteredAssemblies().length === 0) {
+          @if (assemblies().length === 0) {
+            <div class="empty-state">
+              <modus-wc-icon name="bolt" decorative size="lg"></modus-wc-icon>
+              <p>No assemblies created</p>
+              <span class="hint">Select elements in the 3D viewer and create an assembly</span>
+            </div>
+          } @else {
+            <div class="empty-state">
+              <modus-wc-icon name="cancel_circle" decorative size="lg"></modus-wc-icon>
+              <p>No results found</p>
+              <span class="hint">Try a different search term</span>
+            </div>
+          }
+        } @else {
+          @for (assembly of filteredAssemblies(); track assembly.id) {
+            <fabui-assembly-list-item
+              [assembly]="assembly"
+              [isActive]="activeAssemblyId() === assembly.id"
+              [disabled]="disabled()"
+              (itemClicked)="assemblyClicked.emit($event)"
+              (editRequested)="editRequested.emit($event)"
+              (deleteRequested)="deleteRequested.emit($event)">
+            </fabui-assembly-list-item>
+          }
+        }
+      </div>
+    </div>
+  `,
+  styleUrl: './assembly-list.component.scss'
+})
+export class AssemblyListComponent {
+  // Inputs
+  readonly assemblies = input<IFabItem[]>([]);
+  readonly activeAssemblyId = input<string | null>(null);
+  readonly disabled = input<boolean>(false);
+
+  // Outputs
+  readonly assemblyClicked = output<IFabItem>();
+  readonly editRequested = output<IFabItem>();
+  readonly deleteRequested = output<IFabItem>();
+  readonly showAllRequested = output<void>();
+  readonly colorizeAllRequested = output<void>();
+
+  // Local state
+  readonly searchTerm = signal<string>('');
+
+  // Computed
+  readonly filteredAssemblies = computed(() => {
+    const term = this.searchTerm().toLowerCase().trim();
+    if (!term) return this.assemblies();
+    
+    return this.assemblies().filter(a => 
+      a.name.toLowerCase().includes(term) ||
+      a.id.toLowerCase().includes(term)
+    );
+  });
+
+  onSearchChange(event: any): void {
+    const value = typeof event === 'string' 
+      ? event 
+      : (event.target?.value ?? event.detail?.value ?? event.detail ?? '');
+    this.searchTerm.set(value);
+  }
+}
