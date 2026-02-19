@@ -6,7 +6,7 @@ import * as fromNavigation from './+state/navigation.reducer';
 import { NavigationEffects } from './+state/navigation.effects';
 import { NavigationFacade } from './+state/navigation.facade';
 import { NavigationConfig } from './config/navigation-config';
-import { ProfilePanelDataAccessModule } from 'profile-panel-data-access';
+import { ProfilePanelDataAccessModule } from '@hcworkspace/shared/profile-panel/data-access';
 
 @NgModule({
   imports: [

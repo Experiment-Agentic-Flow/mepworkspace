@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { UserProfile } from 'profile-panel-model';
+import { UserProfile } from '@hcworkspace/shared/profile-panel/model';
 
 export const loadUserProfile = createAction('[Profile Panel] Load User Profile');
 

@@ -19,7 +19,7 @@ import {
   TRIMBLE_TERMS_OF_USE_URL,
   TRIMBLE_CA_NOTICE_URL,
   TRIMBLE_PRIVACY_CHOICES_URL,
-} from 'profile-panel-data-access';
+} from '@hcworkspace/shared/profile-panel/data-access';
 import { ProfileDisplayComponent } from '../../components/profile-display/profile-display.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';

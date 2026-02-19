@@ -14,7 +14,7 @@ describe('UserSettingsMenuComponent', () => {
   let component: UserSettingsMenuComponent;
   let fixture: ComponentFixture<UserSettingsMenuComponent>;
   let navigationFacade: NavigationFacade;
-  let mockFeatureFlagsApi: { getFlagStatus: jest.Mock };
+  let mockFeatureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     navigationFacade = MockService(NavigationFacade);
@@ -24,9 +24,9 @@ describe('UserSettingsMenuComponent', () => {
     navigationFacade.topbarElements$ = EMPTY;
     navigationFacade.userSettings$ = EMPTY;
 
-    mockFeatureFlagsApi = {
+    mockFeatureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: jest.fn().mockReturnValue(signal(false)),
-    };
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -248,7 +248,8 @@ describe('UserSettingsMenuComponent', () => {
   });
 
   it('should toggle the popover and close gainsight when feature flag is disabled', () => {
-    mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(false));
+    (mockFeatureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(false));
+
     initComponent();
     component.togglePopover();
     fixture.detectChanges();
@@ -331,7 +332,7 @@ describe('UserSettingsMenuComponent', () => {
   describe('profile panel', () => {
     describe('when feature flag is enabled', () => {
       beforeEach(() => {
-        mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
+        (mockFeatureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
       });
 
       it('should open profile panel when togglePopover is called and panel is closed', () => {
@@ -387,7 +388,7 @@ describe('UserSettingsMenuComponent', () => {
 
     describe('when feature flag is disabled', () => {
       beforeEach(() => {
-        mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(false));
+        (mockFeatureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(false));
       });
 
       it('should not open profile panel when togglePopover is called', () => {
