@@ -173,6 +173,7 @@
       "@hcworkspace/fabui/shared/data-access": ["libs/fabui/shared/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/util": ["libs/fabui/shared/util/src/index.ts"],
+      "@hcworkspace/fabui/shared/ui-components": ["libs/fabui/shared/ui-components/src/index.ts"],
 
       "@hcworkspace/fabui/projects/data-access": ["libs/fabui/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui/projects/models": ["libs/fabui/projects/model/src/index.ts"],

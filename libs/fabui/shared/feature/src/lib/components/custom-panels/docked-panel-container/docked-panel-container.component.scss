@@ -1,0 +1,352 @@
+// DockedPanelContainer - A container for docked panels with attached toolbars
+// Supports left, right, top, bottom positioning with slide animations
+
+:host {
+  display: block;
+  position: absolute;
+  z-index: 1001;
+  pointer-events: none;
+  overflow: visible;
+}
+
+// Fixed-toolbar mode: host clips overflow so the panel reveal animation works
+:host(.fixed-toolbar-mode) {
+  overflow: hidden;
+}
+
+// Position-specific host positioning
+:host(.position-left) {
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: auto;
+  width: fit-content;
+}
+
+:host(.position-right) {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: auto;
+  width: fit-content;
+}
+
+:host(.position-top) {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  height: fit-content;
+}
+
+:host(.position-bottom) {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  top: auto;
+  height: fit-content;
+}
+
+.docked-container {
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.sliding-unit {
+  display: flex;
+  pointer-events: none;
+  position: relative;
+  z-index: 1001;
+  // No transition by default - prevents animation on page load
+}
+
+.sliding-unit.animations-enabled {
+  transition: transform var(--animation-duration, 300ms) ease-in-out;
+}
+
+.sliding-unit.closing {
+  transition: transform var(--animation-duration, 300ms) ease-in;
+}
+
+// Horizontal positions (left/right) - row layout
+.position-left .sliding-unit,
+.position-right .sliding-unit {
+  flex-direction: row;
+  align-items: center;
+  height: 100%;
+  width: fit-content;
+}
+
+// Vertical positions (top/bottom) - column layout
+.position-top .sliding-unit,
+.position-bottom .sliding-unit {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: fit-content;
+}
+
+// For right position: toolbar on left, panel on right
+// [toolbar][panel] order
+.position-right .sliding-unit {
+  flex-direction: row;
+}
+
+// For left position: panel on left, toolbar on right
+// Visual: [panel][toolbar], but flexbox reversed so toolbar comes first in DOM
+.position-left .sliding-unit {
+  flex-direction: row-reverse;
+}
+
+// For bottom position: toolbar on top, panel on bottom
+// [toolbar][panel] order (vertical)
+.position-bottom .sliding-unit {
+  flex-direction: column;
+}
+
+// For top position: panel on top, toolbar on bottom
+// Visual: [panel][toolbar], but flexbox reversed
+.position-top .sliding-unit {
+  flex-direction: column-reverse;
+}
+
+.toolbar-area {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 1002;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  // NOTE: floating-toolbar positioning is handled by [docked]="true" input
+  // which sets position: relative and skips inline positioning styles.
+}
+
+// Toolbar sizing based on position
+.position-left .toolbar-area,
+.position-right .toolbar-area {
+  height: 100%;
+}
+
+.position-top .toolbar-area,
+.position-bottom .toolbar-area {
+  width: 100%;
+}
+
+.panel-area {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1000;
+  pointer-events: auto;
+}
+
+// Panel sizing based on position
+.position-left .panel-area,
+.position-right .panel-area {
+  height: 100%;
+}
+
+.position-top .panel-area,
+.position-bottom .panel-area {
+  width: 100%;
+}
+
+// Toolbar connection styling — remove border/radius on the side connecting to panel.
+// Uses CSS custom properties on the host that floating-toolbar reads via var() fallbacks.
+// See floating-toolbar.component.scss docked mode for the consuming CSS vars.
+
+// Right position: toolbar's RIGHT side connects to panel
+:host(.position-right) {
+  --toolbar-border-top-right-radius: 0;
+  --toolbar-border-bottom-right-radius: 0;
+  --toolbar-border-right: none;
+}
+
+// Left position: toolbar's LEFT side connects to panel
+:host(.position-left) {
+  --toolbar-border-top-left-radius: 0;
+  --toolbar-border-bottom-left-radius: 0;
+  --toolbar-border-left: none;
+}
+
+// Top position: toolbar's TOP side connects to panel
+:host(.position-top) {
+  --toolbar-border-top-left-radius: 0;
+  --toolbar-border-top-right-radius: 0;
+  --toolbar-border-top: none;
+}
+
+// Bottom position: toolbar's BOTTOM side connects to panel
+:host(.position-bottom) {
+  --toolbar-border-bottom-left-radius: 0;
+  --toolbar-border-bottom-right-radius: 0;
+  --toolbar-border-bottom: none;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Fixed-toolbar mode
+//
+// The toolbar stays anchored at the container edge.
+// Only the panel slides in/out. The two elements (toolbar-area
+// and panel-slider) are siblings inside .docked-container using
+// flexbox to position them correctly for each edge.
+// ═══════════════════════════════════════════════════════════════
+
+.docked-container.fixed-toolbar-mode {
+  display: flex;
+  overflow: hidden;
+}
+
+// Horizontal positions — row layout
+.docked-container.fixed-toolbar-mode.position-left,
+.docked-container.fixed-toolbar-mode.position-right {
+  height: 100%;
+}
+
+// Left: toolbar at left edge, panel opens rightward
+// DOM: [toolbar][panel-slider] → row (natural order)
+.docked-container.fixed-toolbar-mode.position-left {
+  flex-direction: row;
+}
+
+// Right: toolbar at right edge, panel opens leftward
+// DOM: [toolbar][panel-slider] → row-reverse to put panel on left visually
+.docked-container.fixed-toolbar-mode.position-right {
+  flex-direction: row-reverse;
+}
+
+// Vertical positions — column layout
+.docked-container.fixed-toolbar-mode.position-top,
+.docked-container.fixed-toolbar-mode.position-bottom {
+  width: 100%;
+}
+
+// Top: toolbar at top edge, panel opens downward
+// DOM: [toolbar][panel-slider] → column (natural order)
+.docked-container.fixed-toolbar-mode.position-top {
+  flex-direction: column;
+}
+
+// Bottom: toolbar at bottom edge, panel opens upward
+// DOM: [toolbar][panel-slider] → column-reverse to put panel above
+.docked-container.fixed-toolbar-mode.position-bottom {
+  flex-direction: column-reverse;
+}
+
+// Fixed toolbar area — always visible, does not translate
+.toolbar-area--fixed {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 1002;
+  pointer-events: auto;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+
+  // NOTE: floating-toolbar positioning is handled by [docked]="true" input
+  // which sets position: relative and skips inline positioning styles.
+}
+
+.fixed-toolbar-mode.position-left .toolbar-area--fixed,
+.fixed-toolbar-mode.position-right .toolbar-area--fixed {
+  height: 100%;
+}
+
+.fixed-toolbar-mode.position-top .toolbar-area--fixed,
+.fixed-toolbar-mode.position-bottom .toolbar-area--fixed {
+  width: 100%;
+}
+
+// Panel slider — the part that actually animates
+.panel-slider {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1000;
+  pointer-events: auto;
+  overflow: hidden;
+  display: flex;
+}
+
+// Horizontal panel slider: height fills container, width is bound via [ngStyle]
+.fixed-toolbar-mode.position-left .panel-slider,
+.fixed-toolbar-mode.position-right .panel-slider {
+  height: 100%;
+}
+
+// Right-docked: anchor panel content to right edge, reveal expands leftward
+.fixed-toolbar-mode.position-right .panel-slider {
+  justify-content: flex-end;
+}
+
+// Left-docked: anchor panel content to left edge (default), reveal expands rightward
+.fixed-toolbar-mode.position-left .panel-slider {
+  justify-content: flex-start;
+}
+
+// Top-docked: anchor panel content to top edge, reveal expands downward
+.fixed-toolbar-mode.position-top .panel-slider {
+  align-items: flex-start;
+}
+
+// Bottom-docked: anchor panel content to bottom edge, reveal expands upward
+.fixed-toolbar-mode.position-bottom .panel-slider {
+  align-items: flex-end;
+}
+
+// Vertical panel slider: width fills container, height is bound via [ngStyle]
+.fixed-toolbar-mode.position-top .panel-slider,
+.fixed-toolbar-mode.position-bottom .panel-slider {
+  width: 100%;
+}
+
+// Subtle drop shadow on the panel edge facing the content area
+.fixed-toolbar-mode.position-right .panel-slider {
+  box-shadow: -2px 0 6px rgba(0, 0, 0, 0.06);
+}
+
+.fixed-toolbar-mode.position-left .panel-slider {
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
+}
+
+.fixed-toolbar-mode.position-top .panel-slider {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.fixed-toolbar-mode.position-bottom .panel-slider {
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.06);
+}
+
+// Animations — width/height transitions for the "reveal" effect
+.panel-slider.animations-enabled {
+  transition: width var(--animation-duration, 300ms) ease-in-out,
+              height var(--animation-duration, 300ms) ease-in-out;
+}
+
+.panel-slider.closing {
+  transition: width var(--animation-duration, 300ms) ease-in,
+              height var(--animation-duration, 300ms) ease-in;
+}
+
+// Panel area inside the slider — fixed dimensions so content
+// doesn't reflow as the slider's clip dimension animates.
+.fixed-toolbar-mode .panel-area {
+  pointer-events: auto;
+}
+
+.fixed-toolbar-mode.position-left .panel-area,
+.fixed-toolbar-mode.position-right .panel-area {
+  height: 100%;
+  // min-width keeps the panel content stable during the reveal animation
+  min-width: inherit;
+}
+
+.fixed-toolbar-mode.position-top .panel-area,
+.fixed-toolbar-mode.position-bottom .panel-area {
+  width: 100%;
+  min-height: inherit;
+}
+
+// Border-radius and border removal for docked static-toolbar is now handled
+// by the static-toolbar component itself via .dock-* classes (border-radius: 0)
