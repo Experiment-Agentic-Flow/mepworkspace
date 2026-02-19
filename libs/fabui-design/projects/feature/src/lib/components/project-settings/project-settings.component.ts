@@ -3,14 +3,13 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project as ProjectModel } from '@hcworkspace/fabui-design/shared/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
 import { 
   TagStandardsService, 
   TagType, 
   TagCategory as StandardTagCategory, 
   MODUS_SEMANTIC_COLORS 
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { TagBadgeComponent, UsageCountBadgeComponent, CountBadgeComponent, StatusBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { MiniSidenavComponent, type NavItem, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectSettingsHeaderComponent } from './project-settings-header/project-settings-header.component';
@@ -217,18 +216,6 @@ interface Project {
   imports: [
     CommonModule,
     ModusWcButtonComponent,
-    ModusWcTextInputComponent,
-    ModusWcTextareaComponent,
-    ModusWcSelectComponent,
-    ModusWcNumberInputComponent,
-    ModusWcCheckboxComponent,
-    ModusWcSwitchComponent,
-    ModusWcBadgeComponent,
-    ModusWcIconComponent,
-    TagBadgeComponent,
-    UsageCountBadgeComponent,
-    CountBadgeComponent,
-    StatusBadgeComponent,
     MiniSidenavComponent,
     ProjectSettingsHeaderComponent,
     GeneralSectionComponent,

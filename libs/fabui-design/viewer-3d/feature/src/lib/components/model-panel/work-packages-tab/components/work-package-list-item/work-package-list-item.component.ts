@@ -1,8 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
-  ModusWcBadgeComponent,
   ModusWcIconComponent,
   ModusWcModalComponent,
 } from '@hcworkspace/fabui-design/ui-components';
@@ -13,9 +12,7 @@ import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
   standalone: true,
   imports: [
     CommonModule,
-    DatePipe,
     ModusWcButtonComponent,
-    ModusWcBadgeComponent,
     ModusWcIconComponent,
     ModusWcModalComponent,
   ],

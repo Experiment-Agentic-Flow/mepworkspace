@@ -50,13 +50,13 @@
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 100;
+  z-index: var(--fab-z-navbar);
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
   border-radius: var(--fab-radius-lg);
-  background-color: rgba(255, 255, 255, 0.95);
+  background-color: var(--fab-color-surface-primary);
   border: 2px solid var(--modus-wc-color-warning);
   color: var(--fab-color-text-primary);
   font-size: var(--modus-wc-font-size-sm);
@@ -171,7 +171,7 @@ fabui-fab-viewer-iframe {
   position: absolute;
   top: calc(1rem - 6px); // 6px higher to align with main toolbar
   left: 1rem;
-  z-index: 100;
+  z-index: var(--fab-z-navbar);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -186,7 +186,7 @@ fabui-fab-viewer-iframe {
   position: absolute;
   top: calc(1rem - 6px);
   left: 1rem;
-  z-index: 100;
+  z-index: var(--fab-z-navbar);
   display: flex;
   gap: 0.5rem;
   background: var(--fab-color-surface-primary);
@@ -208,7 +208,7 @@ fabui-fab-viewer-iframe {
   background-color: var(--fab-color-surface-secondary);
   color: var(--fab-color-text-primary);
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
 
   &:hover {
     background-color: var(--fab-color-border-default);
@@ -319,7 +319,10 @@ fabui-fab-viewer-iframe {
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    background-color var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    border-color var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    box-shadow var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
   
   &:hover {
     background-color: var(--fab-color-surface-secondary);
@@ -328,7 +331,7 @@ fabui-fab-viewer-iframe {
   
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 2px var(--modus-wc-color-primary-light, rgba(0, 99, 163, 0.25));
+    box-shadow: var(--fab-shadow-focus-ring);
     border-color: var(--modus-wc-color-primary, #0063a3);
   }
   
@@ -400,7 +403,7 @@ fabui-fab-viewer-iframe {
   height: 100%;
   background-color: var(--modus-wc-color-primary, #0063a3);
   border-radius: var(--fab-radius-sm);
-  transition: width 0.2s ease-out;
+  transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
 }
 
 .download-progress-text {

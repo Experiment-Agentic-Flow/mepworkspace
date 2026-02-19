@@ -4,7 +4,6 @@ import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, ModusWcStat
 import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { Project } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsFilterPanelContentComponent } from '../projects-filter-panel/projects-filter-panel-content/projects-filter-panel-content.component';
-import { ProjectDetailsSidebarComponent } from '../../project-details-sidebar/project-details-sidebar.component';
 import { ProjectsFilterState } from '../projects-filter/projects-filter.component';
 
 export type ProjectsToolbarView = 'filters' | 'settings';
@@ -23,8 +22,7 @@ export type ProjectsToolbarView = 'filters' | 'settings';
     ModusWcSidePanelComponent,
     ModusWcFloatingToolbarComponent,
     ModusWcStaticToolbarComponent,
-    ProjectsFilterPanelContentComponent,
-    ProjectDetailsSidebarComponent
+    ProjectsFilterPanelContentComponent
   ],
   template: `
     <!-- Mobile: Floating FAB toolbar (separate from panel) -->

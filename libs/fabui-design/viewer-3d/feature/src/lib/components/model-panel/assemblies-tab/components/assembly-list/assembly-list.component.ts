@@ -1,13 +1,13 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { AssemblyListItemComponent } from './assembly-list-item.component';
 
 @Component({
   selector: 'fabui-assembly-list',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, AssemblyListItemComponent],
+  imports: [CommonModule, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, AssemblyListItemComponent],
   template: `
     <div class="assembly-list-container">
       <!-- List Header -->

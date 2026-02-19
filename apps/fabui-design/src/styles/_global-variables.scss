@@ -98,6 +98,9 @@
   --fab-shadow-panel-floating: 0 1px 4px rgba(0, 0, 0, 0.08);
   --fab-shadow-panel-docked: 0 1px 4px rgba(0, 0, 0, 0.08);
   --fab-shadow-navbar: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --fab-shadow-toolbar: 0 1px 4px rgba(0, 0, 0, 0.08);
+  --fab-shadow-dropdown: 0 4px 10px rgba(0, 0, 0, 0.12);
+  --fab-shadow-focus-ring: 0 0 0 2px rgba(0, 99, 163, 0.2);
   --fab-shadow-overlay: rgba(37, 41, 51, 0.7);
 
   // ── Overlay variables ──
@@ -175,6 +178,9 @@
   --fab-shadow-panel-floating: 0 1px 4px rgba(0, 0, 0, 0.2);
   --fab-shadow-panel-docked: 0 1px 4px rgba(0, 0, 0, 0.2);
   --fab-shadow-navbar: 0 1px 4px rgba(0, 0, 0, 0.2);
+  --fab-shadow-toolbar: 0 1px 4px rgba(0, 0, 0, 0.2);
+  --fab-shadow-dropdown: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --fab-shadow-focus-ring: 0 0 0 2px rgba(77, 166, 255, 0.25);
   --fab-shadow-overlay: rgba(0, 0, 0, 0.8);
 
   // ── Overlay variables ──
@@ -200,10 +206,14 @@
   // ─── Motion Tokens ─────────────────────────────────────────────────────────
   // Shared motion primitives for navigation and panel interactions.
   --fab-motion-duration-standard: 200ms;
+  --fab-motion-duration-fast: 150ms;
+  --fab-motion-duration-slow: 300ms;
+  --fab-motion-duration-hover: var(--fab-motion-duration-fast);
   --fab-motion-duration-sidenav: var(--fab-motion-duration-standard);
   --fab-motion-duration-panel: var(--fab-motion-duration-standard);
   --fab-motion-ease-standard: ease-out;
   --fab-motion-ease-exit: ease-in;
+  --fab-motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 
   // ─── Z-Index Layers ──────────────────────────────────────────────────────
   // Named layering system — use these instead of magic numbers.
@@ -217,6 +227,9 @@
   --fab-z-backdrop: 1049;
   --fab-z-sheet: 1060;
   --fab-z-fab: 1061;
+  --fab-z-popover: 1065;
+  --fab-z-tooltip: 1070;
+  --fab-z-toast: 1080;
   --fab-z-modal: 9999;
 
   // ─── Border Radius Scale ─────────────────────────────────────────────────
@@ -242,6 +255,12 @@
   --fab-space-5: 1.25rem;   // 20px
   --fab-space-6: 1.5rem;    // 24px
   --fab-space-8: 2rem;      // 32px
+
+  // ─── Opacity Primitives ─────────────────────────────────────────────────────
+  --fab-opacity-disabled: 0.6;
+  --fab-opacity-muted: 0.75;
+  --fab-opacity-overlay-light: 0.5;
+  --fab-opacity-overlay-dark: 0.7;
 
   // ─── Typography Scale (for legacy one-offs) ──────────────────────────────
   --fab-font-size-2xs: 0.625rem;   // 10px

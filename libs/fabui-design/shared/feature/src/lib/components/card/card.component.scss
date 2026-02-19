@@ -194,10 +194,10 @@
                 background-color: var(--fab-color-surface-secondary);
                 color: var(--fab-color-text-primary);
                 border: 1px solid var(--fab-color-border-default);
-                border-radius: 1rem; // Pill shape (fully rounded)
+                border-radius: var(--fab-radius-full); // Pill shape (fully rounded)
                 line-height: 1;
                 white-space: nowrap;
-                transition: all 0.2s ease;
+                transition: all var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
 
                 &:hover {
                   background-color: var(--modus-wc-color-blue-pale, #dcedf9);
@@ -227,7 +227,9 @@
   border: 1px solid var(--fab-color-border-default);
   border-radius: var(--fab-radius-lg); // 8px
   box-shadow: var(--fab-shadow-card);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    box-shadow var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -278,7 +280,10 @@ modus-wc-button.card-quick-view-btn {
   box-shadow: var(--fab-shadow-card);
   opacity: 0;
   cursor: pointer;
-  transition: opacity 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    opacity var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    background var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    box-shadow var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
 
   // Button uses variant="borderless" — override its colors via CSS custom properties
   --modus-wc-button-background-color: transparent;
@@ -559,9 +564,9 @@ modus-wc-icon.detail-icon {
   gap: 0.5rem;
   padding: 0.75rem;
   background-color: transparent;
-  border: 1px solid #1e8e5e;
+  border: 1px solid var(--fab-color-status-success);
   border-radius: var(--fab-radius-sm);
-  color: #1e8e5e;
+  color: var(--fab-color-status-success);
   font-size: 0.875rem;
   font-weight: 500;
   margin-top: auto;
@@ -572,7 +577,7 @@ modus-wc-icon.detail-icon {
   }
   
   modus-wc-icon {
-    --modus-wc-icon-color: #1e8e5e;
+    --modus-wc-icon-color: var(--fab-color-status-success);
   }
 
   span {
@@ -607,7 +612,7 @@ modus-wc-icon.detail-icon {
   background: transparent;
   border: none;
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
 }
 
 .card:hover .card-footer {
@@ -894,10 +899,10 @@ modus-wc-icon.detail-icon {
     background-color: var(--fab-color-surface-secondary) !important;
     color: var(--fab-color-text-primary);
     border: 1px solid var(--fab-color-border-default);
-    border-radius: 1rem; // Pill shape (fully rounded)
+    border-radius: var(--fab-radius-full); // Pill shape (fully rounded)
     line-height: 1.2;
     white-space: nowrap;
-    transition: all 0.2s ease;
+    transition: all var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
 
     &:hover {
       background-color: var(--modus-wc-color-blue-pale, #dcedf9) !important;

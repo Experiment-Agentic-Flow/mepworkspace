@@ -10,7 +10,7 @@
   background: var(--fab-color-surface-primary);
   border: 1px solid var(--fab-color-border-default);
   box-sizing: border-box;
-  z-index: 10;
+  z-index: var(--fab-z-navbar);
 
   // ── Orientation ──────────────────────────────────────────────────────────
   &.orientation-horizontal {
@@ -173,8 +173,8 @@
   }
 
   &.variant-light-blue {
-    background: #f0f7fc;
-    border-color: #d6e8f5;
+    background: var(--fab-color-interactive-pale);
+    border-color: var(--fab-color-border-default);
   }
 
   &.variant-blue {
@@ -227,7 +227,9 @@
   min-height: 32px;
   border-radius: var(--fab-radius-sm);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    color var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
   color: var(--fab-color-text-primary);
   background: transparent;
   border: none;
@@ -238,7 +240,7 @@
   }
 
   &:focus-visible {
-    box-shadow: 0 0 0 2px var(--modus-focus-ring, #0063a3);
+    box-shadow: var(--fab-shadow-focus-ring);
   }
 
   &:active:not(.disabled) {
@@ -304,7 +306,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--fab-shadow-card);
+    box-shadow: var(--fab-shadow-toolbar);
     z-index: 1;
 
     .toolbar-item.active & {

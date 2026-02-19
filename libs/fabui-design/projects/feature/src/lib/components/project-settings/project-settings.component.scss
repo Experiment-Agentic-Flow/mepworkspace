@@ -8,7 +8,7 @@
 // These will be overridden by global styles if they exist
 // Note: No Modus warning-pale token exists for background; border/icon use --modus-wc-color-warning
 :host {
-  --fab-warning-background: #fff4e5; // No Modus token; leave as hex
+  --fab-warning-background: var(--modus-wc-color-warning-pale, #fff4e5);
   --fab-warning-border: var(--modus-wc-color-warning, #e87722);
   --fab-warning-text: var(--fab-color-text-primary);
   --fab-warning-icon: var(--modus-wc-color-warning, #e87722);
@@ -152,7 +152,7 @@
   border: 1px solid var(--fab-color-border-default);
   border-radius: var(--fab-radius-lg);
   padding: 2rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--fab-shadow-card);
   overflow: visible; // Allow dropdowns to overflow
 }
 

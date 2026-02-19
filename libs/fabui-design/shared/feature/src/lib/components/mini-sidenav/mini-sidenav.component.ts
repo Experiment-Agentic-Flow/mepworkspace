@@ -1,6 +1,6 @@
 import { Component, computed, effect, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 
 export interface NavItem {
   id: string;
@@ -12,7 +12,7 @@ export interface NavItem {
 @Component({
   selector: 'fabui-mini-sidenav',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcIconComponent],
+  imports: [CommonModule, ModusWcIconComponent],
   templateUrl: './mini-sidenav.component.html',
   styleUrls: ['./mini-sidenav.component.scss'],
 })

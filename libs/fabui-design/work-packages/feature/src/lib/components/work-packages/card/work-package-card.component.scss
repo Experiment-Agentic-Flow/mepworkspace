@@ -2,6 +2,15 @@
 
 :host {
   display: block;
+  --fab-wp-chip-workshop: #0e7490;
+  --fab-wp-chip-material-default: #6b7280;
+  --fab-wp-chip-material-carbon: #374151;
+  --fab-wp-chip-material-stainless: #6b7280;
+  --fab-wp-chip-material-copper: #b45309;
+  --fab-wp-chip-material-pvc: #7c3aed;
+  --fab-wp-chip-material-aluminum: #0891b2;
+  --fab-wp-chip-material-alloy: #059669;
+  --fab-wp-chip-material-malleable: #dc2626;
 }
 
 .card {
@@ -13,7 +22,9 @@
   box-shadow: var(--fab-shadow-card);
   overflow: visible;
   cursor: grab;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition:
+    box-shadow var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out),
+    transform var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
 
   &:hover {
     box-shadow: var(--fab-shadow-card-hover);
@@ -36,7 +47,7 @@
   &.completed {
     opacity: 0.7;
     border-left: 3px solid var(--modus-wc-color-success);
-    background-color: rgba(30, 142, 62, 0.05);
+    background-color: var(--modus-wc-color-success-pale, #e0eccf);
     
     // Adjust project accent to not conflict with completed border
     .project-accent {
@@ -109,7 +120,7 @@
   border: 1px solid var(--modus-wc-color-warning, #fbad26);
   border-radius: var(--fab-radius-sm);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
   line-height: 1;
   z-index: 1;
   
@@ -173,7 +184,7 @@
   position: absolute;
   top: 100%;
   left: 0;
-  z-index: 100;
+  z-index: var(--fab-z-overlay);
   min-width: 140px;
   background-color: var(--fab-color-surface-primary);
   border: 1px solid var(--fab-color-border-default);
@@ -236,7 +247,7 @@
   overflow: hidden;
 
   .workshop-icon {
-    --icon-color: #0e7490;
+    --icon-color: var(--fab-wp-chip-workshop);
     flex-shrink: 0;
   }
 
@@ -247,14 +258,14 @@
     border-radius: var(--fab-radius-sm);
     font-size: var(--modus-wc-font-size-xs);
     font-weight: 600;
-    background-color: #0e7490;
-    color: #fff;
+    background-color: var(--fab-wp-chip-workshop);
+    color: var(--fab-color-text-inverse);
     white-space: nowrap;
 
     &.overflow {
       background-color: transparent;
-      color: #0e7490;
-      border: 1px solid #0e7490;
+      color: var(--fab-wp-chip-workshop);
+      border: 1px solid var(--fab-wp-chip-workshop);
       font-weight: 500;
     }
   }
@@ -274,18 +285,18 @@
     border-radius: var(--fab-radius-sm);
     font-size: var(--modus-wc-font-size-xs);
     font-weight: 500;
-    color: #fff;
-    background-color: #6b7280;
+    color: var(--fab-color-text-inverse);
+    background-color: var(--fab-wp-chip-material-default);
     white-space: nowrap;
 
     // Material-specific colors
-    &[data-material="carbon"] { background-color: #374151; }
-    &[data-material="stainless"] { background-color: #6b7280; }
-    &[data-material="copper"] { background-color: #b45309; }
-    &[data-material="pvc"] { background-color: #7c3aed; }
-    &[data-material="aluminum"] { background-color: #0891b2; }
-    &[data-material="alloy"] { background-color: #059669; }
-    &[data-material="malleable"] { background-color: #dc2626; }
+    &[data-material="carbon"] { background-color: var(--fab-wp-chip-material-carbon); }
+    &[data-material="stainless"] { background-color: var(--fab-wp-chip-material-stainless); }
+    &[data-material="copper"] { background-color: var(--fab-wp-chip-material-copper); }
+    &[data-material="pvc"] { background-color: var(--fab-wp-chip-material-pvc); }
+    &[data-material="aluminum"] { background-color: var(--fab-wp-chip-material-aluminum); }
+    &[data-material="alloy"] { background-color: var(--fab-wp-chip-material-alloy); }
+    &[data-material="malleable"] { background-color: var(--fab-wp-chip-material-malleable); }
   }
 
   .general-tag {
@@ -357,7 +368,7 @@
   background-color: transparent;
   color: var(--fab-color-text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
   
   .modus-icons {
     font-size: var(--modus-wc-font-size-md);

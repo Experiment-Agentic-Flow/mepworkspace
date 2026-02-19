@@ -13,7 +13,7 @@
   background: var(--fab-color-surface-primary);
   border: 1px solid var(--fab-color-border-default);
   position: absolute;
-  z-index: 100;
+  z-index: var(--fab-z-navbar);
   box-sizing: border-box;
   
   // Orientation
@@ -32,7 +32,7 @@
   
   // Elevation/shadow
   &.elevated {
-    box-shadow: var(--fab-shadow-card-hover);
+    box-shadow: var(--fab-shadow-toolbar);
   }
   
   // Compact mode
@@ -136,8 +136,8 @@
   }
   
   &.variant-light-blue {
-    background: #f0f7fc;
-    border-color: #d6e8f5;
+    background: var(--fab-color-interactive-pale);
+    border-color: var(--fab-color-border-default);
   }
   
   &.variant-blue {
@@ -196,7 +196,7 @@
     border: none;
     border-radius: 0;
     box-shadow: none;
-    z-index: 10;
+    z-index: var(--fab-z-navbar);
     
     // Docked to LEFT edge (left-center or custom position with x=0)
     // Default: rounds RIGHT side, borders on top/right/bottom
@@ -272,7 +272,9 @@
   min-height: 32px;
   border-radius: var(--fab-radius-sm);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    color var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
   color: var(--fab-color-text-primary);
   background: transparent;
   border: none;
@@ -283,7 +285,7 @@
   }
   
   &:focus-visible {
-    box-shadow: 0 0 0 2px var(--modus-focus-ring, #0063a3);
+    box-shadow: var(--fab-shadow-focus-ring);
   }
   
   &:active:not(.disabled) {
@@ -353,7 +355,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--fab-shadow-card);
+    box-shadow: var(--fab-shadow-toolbar);
     z-index: 1;
     
     // Ensure badge is visible even when item is active
@@ -407,11 +409,13 @@
 .floating-toolbar.fab-mode {
   position: fixed !important;
   z-index: var(--fab-z-fab) !important; // Above sheet panel (1060) and backdrop (1049)
-  border-radius: 999px !important; // Full pill shape - override .rounded class
+  border-radius: var(--fab-radius-full) !important; // Full pill shape - override .rounded class
   padding: 6px !important;
   gap: 2px !important;
   box-shadow: var(--fab-shadow-panel-floating) !important;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition:
+    transform var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out),
+    opacity var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
   pointer-events: auto; // Ensure clicks work
   border: none !important; // Remove border for cleaner FAB look
   
@@ -440,7 +444,7 @@
     }
     
     &:focus-visible {
-      box-shadow: 0 0 0 3px var(--modus-focus-ring, #0063a3);
+      box-shadow: var(--fab-shadow-focus-ring);
     }
   }
   

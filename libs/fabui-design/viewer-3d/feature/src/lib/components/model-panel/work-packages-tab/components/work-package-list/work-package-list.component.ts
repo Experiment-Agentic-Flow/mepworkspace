@@ -1,7 +1,6 @@
 import { Component, input, output, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
-  ModusWcButtonComponent,
   ModusWcTextInputComponent,
   ModusWcBadgeComponent,
   ModusWcIconComponent,
@@ -14,7 +13,6 @@ import { WorkPackageListItemComponent } from '../work-package-list-item/work-pac
   standalone: true,
   imports: [
     CommonModule,
-    ModusWcButtonComponent,
     ModusWcTextInputComponent,
     ModusWcBadgeComponent,
     ModusWcIconComponent,
