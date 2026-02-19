@@ -1,11 +1,12 @@
 import { createReducer, on } from '@ngrx/store';
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 
 export const BID_BREAKDOWN_FEATURE_KEY = 'bidBreakdown';
 
 export interface BidBreakdownState {
-  bidBreakdowns: BidBreakdownItem[];
+  bidBreakdownDefinitions: BidBreakdownDefinition[];
+  selectedBidBreakdownDefinition: BidBreakdownDefinition | null;
   loaded: boolean;
 }
 
@@ -14,7 +15,8 @@ export interface BidBreakdownPartialState {
 }
 
 export const initialBidBreakdownState: BidBreakdownState = {
-  bidBreakdowns: [],
+  bidBreakdownDefinitions: [],
+  selectedBidBreakdownDefinition: null,
   loaded: false,
 };
 
@@ -23,15 +25,25 @@ export const bidBreakdownReducer = createReducer(
   on(BidBreakdownActions.loadBidBreakdowns, (state) => ({
     ...state,
     loaded: false,
+    bidBreakdownDefinitions: [],
+    selectedBidBreakdownDefinition: null,
   })),
-  on(BidBreakdownActions.bidBreakdownsLoaded, (state, { bidBreakdowns }) => ({
+  on(BidBreakdownActions.bidBreakdownsLoaded, (state, { bidBreakdownDefinitions }) => ({
     ...state,
-    bidBreakdowns,
+    bidBreakdownDefinitions,
     loaded: true,
   })),
   on(BidBreakdownActions.bidBreakdownsLoadError, (state) => ({
     ...state,
-    bidBreakdowns: [],
+    bidBreakdownDefinitions: [],
     loaded: false,
+  })),
+  on(BidBreakdownActions.selectBidBreakdownDefinition, (state, { bidBreakdownDefinition }) => ({
+    ...state,
+    selectedBidBreakdownDefinition: bidBreakdownDefinition,
+  })),
+  on(BidBreakdownActions.clearSelectedBidBreakdownDefinition, (state) => ({
+    ...state,
+    selectedBidBreakdownDefinition: null,
   }))
 );

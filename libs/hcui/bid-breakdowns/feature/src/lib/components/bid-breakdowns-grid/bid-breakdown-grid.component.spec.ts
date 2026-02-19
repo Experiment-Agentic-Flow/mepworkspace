@@ -1,12 +1,16 @@
 import { Injectable, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { Router } from '@angular/router';
+import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownGridComponent } from './bid-breakdown-grid.component';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
+import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 
 // Unmock the component for this test file
 jest.unmock('./bid-breakdown-grid.component');
@@ -14,7 +18,7 @@ jest.unmock('./bid-breakdown-grid.component');
 @Injectable()
 class MockBidBreakdownGridConfig {
   getGridOptions = jest.fn(
-    (data: BidBreakdownItem[]) =>
+    (data: BidBreakdownDefinition[]) =>
       ({
         dataSource: data,
         keyExpr: 'name',
@@ -29,8 +33,9 @@ describe('BidBreakdownGridComponent', () => {
   let fixture: ComponentFixture<BidBreakdownGridComponent>;
   let mockGridConfig: MockBidBreakdownGridConfig;
   let mockAuthenticateApi: AuthenticateApi;
+  let bidBreakdownFacade: BidBreakdownFacade;
 
-  const mockBidBreakdownData: BidBreakdownItem[] = [
+  const mockBidBreakdownData: BidBreakdownDefinition[] = [
     {
       name: 'Test Item 1',
       unallocatedCost: 1000,
@@ -52,6 +57,18 @@ describe('BidBreakdownGridComponent', () => {
       userId: signal('test-user-123'),
     });
 
+    bidBreakdownFacade = MockService(BidBreakdownFacade, {
+      bidBreakdownDefinitions: signal(mockBidBreakdownData),
+      loadBidBreakdowns: jest.fn(),
+      selectedBidBreakdownDefinition: signal(null),
+      selectBidBreakdownDefinition: jest.fn(),
+    });
+
+    spyOnAllFunctions(bidBreakdownFacade);
+    const routerMock = {
+      navigate: () => {},
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         BidBreakdownGridComponent,
@@ -63,7 +80,11 @@ describe('BidBreakdownGridComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: AuthenticateApi, useValue: mockAuthenticateApi }],
+      providers: [
+        { provide: AuthenticateApi, useValue: mockAuthenticateApi },
+        { provide: BidBreakdownFacade, useValue: bidBreakdownFacade },
+        { provide: Router, useFactory: () => routerMock },
+      ],
     })
       .overrideComponent(BidBreakdownGridComponent, {
         set: {
@@ -134,7 +155,7 @@ describe('BidBreakdownGridComponent', () => {
       const firstCallArgs = mockGridConfig.getGridOptions.mock.calls[0][0];
       expect(firstCallArgs).toBe(mockBidBreakdownData);
 
-      const newData: BidBreakdownItem[] = [
+      const newData: BidBreakdownDefinition[] = [
         {
           name: 'Test Item 3',
           unallocatedCost: 1125,
@@ -175,13 +196,13 @@ describe('BidBreakdownGridComponent', () => {
   });
 
   describe('data input', () => {
-    it('should accept BidBreakdownItem array', () => {
+    it('should accept BidBreakdownDefinition array', () => {
       fixture.componentRef.setInput('data', mockBidBreakdownData);
       expect(component.data()).toEqual(mockBidBreakdownData);
     });
 
     it('should handle large data sets', () => {
-      const largeDataSet: BidBreakdownItem[] = Array.from({ length: 1000 }, (_, i) => ({
+      const largeDataSet: BidBreakdownDefinition[] = Array.from({ length: 1000 }, (_, i) => ({
         name: `Item ${i + 1}`,
         unallocatedCost: Math.random() * 100000,
         groupedBy: i % 2 === 0 ? 'Phase' : 'Cost Code',
@@ -206,7 +227,7 @@ describe('BidBreakdownGridComponent', () => {
 
   describe('integration with grid config', () => {
     it('should pass correct data to grid config service', () => {
-      const customData: BidBreakdownItem[] = [
+      const customData: BidBreakdownDefinition[] = [
         {
           name: 'Custom Item',
           unallocatedCost: 98901,
@@ -270,6 +291,36 @@ describe('BidBreakdownGridComponent', () => {
       component.ngOnInit();
 
       expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-grid-user-state-');
+    });
+  });
+  describe('onRowDblClick', () => {
+    it('should set selected bid breakdown item on facade when row is double clicked', () => {
+      fixture.componentRef.setInput('data', mockBidBreakdownData);
+      component.ngOnInit();
+
+      const mockEvent = {
+        data: mockBidBreakdownData[0],
+      };
+
+      component.gridOptions.onRowDblClick(mockEvent as RowDblClickEvent<BidBreakdownDefinition>);
+
+      expect(bidBreakdownFacade.selectBidBreakdownDefinition).toHaveBeenCalledWith(mockBidBreakdownData[0]);
+    });
+
+    it('should navigate to bid-breakdown-view when row is double clicked', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+
+      fixture.componentRef.setInput('data', mockBidBreakdownData);
+      component.ngOnInit();
+
+      const mockEvent = {
+        data: mockBidBreakdownData[0],
+      };
+
+      component.gridOptions.onRowDblClick(mockEvent as RowDblClickEvent<BidBreakdownDefinition>);
+
+      expect(routerSpy).toHaveBeenCalledWith(['/bid-breakdown-view']);
     });
   });
 });
