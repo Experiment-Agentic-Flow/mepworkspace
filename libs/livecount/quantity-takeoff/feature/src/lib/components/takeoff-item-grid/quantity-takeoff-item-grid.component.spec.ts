@@ -17,7 +17,7 @@ import {
   ConnectFilePsetDefinition,
   OriginType,
   QuantityTakeoffItem,
-  QuantityTakeoffItemType,
+  ArchitecturalItemTypes,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -60,7 +60,6 @@ let component: TakeoffItemGridComponent;
 let gridConfig: jest.Mocked<Partial<TakeoffItemGridConfig>>;
 let translocoService: jest.Mocked<Partial<TranslocoService>>;
 let quantityTakeoffManagerFacade: jest.Mocked<Partial<QuantityTakeoffManagerFacade>>;
-let stateService: jest.Mocked<Partial<StateService>>;
 let toastService: jest.Mocked<Partial<MepToastService>>;
 let dialogService: jest.Mocked<Partial<MepDialogService>>;
 let sessionStorage: jest.Mocked<Partial<SessionStorageService>>;
@@ -673,7 +672,7 @@ describe(TakeoffItemGridComponent.name, () => {
             let row = {
               id: '1',
               itemDescription: 'item',
-              itemType: QuantityTakeoffItemType.other,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
             };
@@ -691,7 +690,7 @@ describe(TakeoffItemGridComponent.name, () => {
             let row = {
               id: '1',
               itemDescription: 'item',
-              itemType: QuantityTakeoffItemType.other,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
             };
@@ -1377,7 +1376,7 @@ describe(TakeoffItemGridComponent.name, () => {
             const row = {
               id: '1',
               itemDescription: 'item',
-              itemType: QuantityTakeoffItemType.other,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
               parentId: null,
@@ -1392,7 +1391,7 @@ describe(TakeoffItemGridComponent.name, () => {
             const row = {
               id: '1',
               itemDescription: 'item',
-              itemType: QuantityTakeoffItemType.other,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
               parentId: '2',
@@ -1407,7 +1406,7 @@ describe(TakeoffItemGridComponent.name, () => {
             component.selectedRow = {
               id: '1',
               itemDescription: 'item',
-              itemType: QuantityTakeoffItemType.other,
+              itemType: ArchitecturalItemTypes.objectType,
               origin: OriginType.manual,
               estimateId: '1',
               parentId: '2',

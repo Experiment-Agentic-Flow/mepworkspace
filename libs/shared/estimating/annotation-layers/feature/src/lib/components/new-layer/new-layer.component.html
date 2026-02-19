@@ -14,15 +14,16 @@
             formControlName="name"
             trim="blur"
           />
-          <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
-            {{ t('nameRequired') }}
-          </label>
-          <label
-            class="theme-input-error-message"
-            *ngIf="this.submitted && this.formControls.name.errors?.duplicateName"
-          >
-            {{ t('duplicateName') }}
-          </label>
+          @if (this.submitted && this.formControls.name.errors?.required) {
+            <label class="theme-input-error-message">
+              {{ t('nameRequired') }}
+            </label>
+          }
+          @if (this.submitted && this.formControls.name.errors?.duplicateName) {
+            <label class="theme-input-error-message">
+              {{ t('duplicateName') }}
+            </label>
+          }
         </div>
       </div>
       <div class="row">

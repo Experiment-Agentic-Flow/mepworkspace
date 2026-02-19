@@ -8,46 +8,50 @@
   >
     {{ t('saveAsNewStyle') }}
   </button>
-  <div *ngIf="isStyleCreationModalVisible">
-    <dx-popup
-      id="style-creation-popup-id"
-      [height]="'auto'"
-      [width]="400"
-      [showTitle]="false"
-      [dragEnabled]="false"
-      [hideOnOutsideClick]="false"
-      [showCloseButton]="false"
-      [visible]="true"
-      (onContentReady)="onContentReady($event)"
-    >
-      <div id="create-style-title-popup-id">{{ t('jobStyleName') }}</div>
-      <input
-        id="create-style-input-popup-id"
-        type="text"
-        placeholder="{{ t('enterName') }}"
-        [(ngModel)]="newStyleCreatedName"
-      />
-      <div id="duplicate-name-error-message-id" *ngIf="isNewStyleNameDuplicate">
-        {{ t('pleaseEnterAUniqueStyleName') }}
-      </div>
-      <div class="dialog-buttons">
-        <button
-          id="cancel-style-modal-button-id"
-          class="button-common theme-button-outline"
-          type="button"
-          (click)="cancelStyleCreationModal()"
-        >
-          {{ t('cancel') }}
-        </button>
-        <button
-          id="save-changes-button-id"
-          class="button-common theme-button-primary"
-          type="button"
-          (click)="saveStyle()"
-        >
-          {{ t('saveChanges') }}
-        </button>
-      </div>
-    </dx-popup>
-  </div>
+  @if (isStyleCreationModalVisible) {
+    <div>
+      <dx-popup
+        id="style-creation-popup-id"
+        [height]="'auto'"
+        [width]="400"
+        [showTitle]="false"
+        [dragEnabled]="false"
+        [hideOnOutsideClick]="false"
+        [showCloseButton]="false"
+        [visible]="true"
+        (onContentReady)="onContentReady($event)"
+      >
+        <div id="create-style-title-popup-id">{{ t('jobStyleName') }}</div>
+        <input
+          id="create-style-input-popup-id"
+          type="text"
+          placeholder="{{ t('enterName') }}"
+          [(ngModel)]="newStyleCreatedName"
+        />
+        @if (isNewStyleNameDuplicate) {
+          <div id="duplicate-name-error-message-id">
+            {{ t('pleaseEnterAUniqueStyleName') }}
+          </div>
+        }
+        <div class="dialog-buttons">
+          <button
+            id="cancel-style-modal-button-id"
+            class="button-common theme-button-outline"
+            type="button"
+            (click)="cancelStyleCreationModal()"
+          >
+            {{ t('cancel') }}
+          </button>
+          <button
+            id="save-changes-button-id"
+            class="button-common theme-button-primary"
+            type="button"
+            (click)="saveStyle()"
+          >
+            {{ t('saveChanges') }}
+          </button>
+        </div>
+      </dx-popup>
+    </div>
+  }
 </ng-container>

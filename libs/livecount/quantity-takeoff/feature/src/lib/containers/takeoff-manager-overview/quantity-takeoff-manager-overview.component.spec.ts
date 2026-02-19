@@ -2,15 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ManageViewComponent } from '@hcworkspace/livecount/mep-grid-views/feature';
 import {
-  QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
-  QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import {
-  OriginType,
-  QuantityTakeoffItem,
-  QuantityTakeoffItemType,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxSpeedDialActionModule } from 'devextreme-angular';
@@ -30,18 +23,6 @@ describe('TakeoffManagerOverviewComponent', () => {
   let router: Router;
 
   beforeEach(async () => {
-    const newItem = {
-      id: '1',
-      itemDescription: 'desc',
-      itemType: QuantityTakeoffItemType.other,
-      estimateId: '1',
-      origin: OriginType.manual,
-    };
-
-    const takeoffFacade = MockService(QuantityTakeoffFacade, {
-    });
-
-
     const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
       getCurrentGridState$: EMPTY,
       resetIsTakeoffManagerLoaded: () => <any>{},
@@ -86,7 +67,6 @@ describe('TakeoffManagerOverviewComponent', () => {
         MockComponent(ManageViewComponent),
       ],
       providers: [
-        { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepGridViewsApi, useFactory: () => mepGridViewsApiServiceStub },

@@ -8,7 +8,9 @@
     <fabui-side-panel
       [items]="billOfMaterials()"
       [loading]="loading()"
-      [error]="error()">
+      [error]="error()"
+      (retry)="onRetryOrRefresh()"
+    >
     </fabui-side-panel>
   </div>
 </div>

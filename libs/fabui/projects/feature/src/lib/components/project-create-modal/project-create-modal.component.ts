@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, InputSignal, output, signal } from '@angular/core';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
@@ -23,7 +22,6 @@ interface SelectOption {
   selector: 'fabui-project-create-modal',
   standalone: true,
   imports: [
-    CommonModule,
     TranslocoModule,
     ModalComponent,
     ModusWcButton,

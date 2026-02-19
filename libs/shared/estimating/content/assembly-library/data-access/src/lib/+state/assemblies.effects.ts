@@ -209,6 +209,7 @@ export class AssembliesEffects {
             const assemblies = assembliesResponse.map((assemblyResponse) => {
               const assembly: Assembly = {
                 id: assemblyResponse.id,
+                key: assemblyResponse.key,
                 description: assemblyResponse.description,
                 created: new Date(assemblyResponse.created),
                 modified: new Date(assemblyResponse.modified),

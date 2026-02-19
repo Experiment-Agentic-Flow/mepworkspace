@@ -26,6 +26,10 @@ namespace liveCount_e2e.Pages.Jobs
 
     #region Methods
 
+    public int CountClickableJobRows() => ActionsHelper.ReturnCountOfClickableElements(_JobRows);
+
+    public void ClickNthJob(int index) => ActionsHelper.Click(_JobRows, index);
+
     public void ClickAllJobsButton() => ActionsHelper.Click(_byAllJobsButton);
 
     public void ClickCreateJobButton() => ActionsHelper.Click(_byCreateJobButton);
@@ -51,6 +55,12 @@ namespace liveCount_e2e.Pages.Jobs
     public string ReturnTextJobName(int index) => ActionsHelper.ReturnText(_byAllJobsDisplayed, index: index);
 
     public void WaitForCountOfJobsToBe(int jobCount) => WaitHelper.WaitUntilCountIs(_JobRows, jobCount, Times.FIVE_SECONDS);
+
+    public void WaitIsFirstJobDisplayed() => WaitHelper.WaitUntilElementIsVisible(_JobRows);
+
+    public void WaitForNthJobRowToBeInvisible(int index, int waitMs) => WaitHelper.WaitUntilElementAtIndexIsInvisible(_JobRows, index, waitMs);
+
+    public void WaitUntilJobRowsVisible() => WaitHelper.WaitUntilElementIsVisible(_JobRows);
 
     #endregion Methods
   }
