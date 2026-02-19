@@ -1,7 +1,7 @@
 import { Component, input, output, signal, computed, inject, OnInit, effect } from '@angular/core';
-import { CommonModule, DecimalPipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcButtonComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcAlertComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcAlertComponent } from '@hcworkspace/fabui-design/ui-components';
 import { 
   IFabItem, 
   AssemblyPreview, 
@@ -27,10 +27,8 @@ import { AssemblyListComponent } from './components/assembly-list/assembly-list.
   selector: 'fabui-assemblies-tab',
   standalone: true,
   imports: [
-    CommonModule, 
-    DecimalPipe, 
+    CommonModule,
     ModusWcButtonComponent, 
-    ModusWcBadgeComponent,
     ModusWcIconComponent,
     ModusWcAlertComponent,
     SelectionSectionComponent,

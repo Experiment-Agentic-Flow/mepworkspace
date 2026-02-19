@@ -305,19 +305,19 @@
 
 // Subtle drop shadow on the panel edge facing the content area
 .fixed-toolbar-mode.position-right .panel-slider {
-  box-shadow: -2px 0 6px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--fab-shadow-panel-docked);
 }
 
 .fixed-toolbar-mode.position-left .panel-slider {
-  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--fab-shadow-panel-docked);
 }
 
 .fixed-toolbar-mode.position-top .panel-slider {
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--fab-shadow-panel-docked);
 }
 
 .fixed-toolbar-mode.position-bottom .panel-slider {
-  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--fab-shadow-panel-docked);
 }
 
 // Animations — width/height transitions for the "reveal" effect

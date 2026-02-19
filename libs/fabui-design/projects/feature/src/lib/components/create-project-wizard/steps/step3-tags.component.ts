@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output, signal, computed, OnInit, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcTextInputComponent, ModusWcButtonComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcTextInputComponent, ModusWcIconComponent, ModusWcChipComponent } from '@hcworkspace/fabui-design/ui-components';
 
 export interface TagsFormData {
   tags: string[];
@@ -9,7 +9,7 @@ export interface TagsFormData {
 @Component({
   selector: 'fabui-wizard-step3-tags',
   standalone: true,
-  imports: [CommonModule, ModusWcTextInputComponent, ModusWcButtonComponent, ModusWcIconComponent, ModusWcChipComponent],
+  imports: [CommonModule, ModusWcTextInputComponent, ModusWcIconComponent, ModusWcChipComponent],
   templateUrl: './step3-tags.component.html',
   styleUrl: '../create-project-wizard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

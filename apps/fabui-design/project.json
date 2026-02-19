@@ -101,7 +101,16 @@
           "includePaths": [
             "apps/fabui-design/src/styles"
           ]
-        }
+        },
+        "allowedCommonJsDependencies": [
+          "lodash",
+          "guid-typescript",
+          "mousetrap",
+          "devexpress-diagram",
+          "devextreme-quill",
+          "jszip",
+          "devexpress-gantt"
+        ]
       },
       "configurations": {
         "prod": {

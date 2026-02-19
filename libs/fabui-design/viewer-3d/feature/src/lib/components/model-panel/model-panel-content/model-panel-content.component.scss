@@ -37,7 +37,7 @@ modus-wc-select.project-select {
   border: 1px solid var(--fab-color-border-default);
   border-radius: var(--fab-radius-md);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
   
   &:hover {
     border-color: var(--modus-wc-color-primary);
@@ -111,7 +111,7 @@ modus-wc-select.project-select {
     color: var(--modus-wc-color-gray-6);
     margin-left: 0.5rem;
     flex-shrink: 0;
-    transition: transform 0.2s ease;
+    transition: transform var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
   }
 }
 
@@ -127,7 +127,7 @@ modus-wc-select.project-select {
   z-index: var(--fab-z-overlay);
   max-height: 300px;
   overflow-y: auto;
-  animation: dropdownFadeIn 0.2s ease-out;
+  animation: dropdownFadeIn var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
   
   .project-dropdown-item {
     display: flex;
@@ -135,7 +135,7 @@ modus-wc-select.project-select {
     justify-content: space-between;
     padding: 0.75rem 1rem;
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: background var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
     border-bottom: 1px solid var(--fab-color-border-default);
     
     &:last-child {

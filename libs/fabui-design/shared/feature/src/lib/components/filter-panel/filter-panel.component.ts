@@ -8,7 +8,6 @@ import { FilterChipsSectionComponent } from './filter-chips-section/filter-chips
 import { ActiveFiltersBarComponent } from './active-filters-bar/active-filters-bar.component';
 import { FilterSummaryComponent } from './filter-summary/filter-summary.component';
 import { QuickFiltersComponent } from './quick-filters/quick-filters.component';
-import { FilterPresetsComponent } from './filter-presets/filter-presets.component';
 import { 
   FilterPanelConfig, 
   FilterSectionConfig, 
@@ -61,8 +60,7 @@ import {
     FilterChipsSectionComponent,
     ActiveFiltersBarComponent,
     FilterSummaryComponent,
-    QuickFiltersComponent,
-    FilterPresetsComponent
+    QuickFiltersComponent
   ],
   templateUrl: './filter-panel.component.html',
   styleUrls: ['./filter-panel.component.scss']

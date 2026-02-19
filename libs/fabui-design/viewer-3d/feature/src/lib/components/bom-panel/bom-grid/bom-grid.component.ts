@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, signal, computed, OnInit, OnDestroy, ViewChild, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
-import { ModusWcButtonComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcAccordionComponent, ModusWcCollapseComponent, ModusWcChipComponent, ModusWcTooltipComponent, ModusWcIconComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcCheckboxComponent, ModusWcBadgeComponent, ModusWcTextInputComponent, ModusWcSwitchComponent, ModusWcChipComponent, ModusWcTooltipComponent, ModusWcIconComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
 import { BOMItem, BOMCategory, BOMItemStatus, BOMSummary, BOMFilterState, WorkPackage, Spool, MaterialTotalBySize } from '../bom.models';
 import { ModelFilterState, DISCIPLINE_CATEGORIES } from '../../model-panel/filters-tab/filter.models';
 import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
@@ -16,11 +16,8 @@ import { STORAGE_KEYS, UI_TIMING } from '@hcworkspace/fabui-design/shared/util';
     ModusWcButtonComponent,
     ModusWcBadgeComponent,
     ModusWcCheckboxComponent,
-    ModusWcSelectComponent,
     ModusWcTextInputComponent,
     ModusWcSwitchComponent,
-    ModusWcAccordionComponent,
-    ModusWcCollapseComponent,
     ModusWcChipComponent,
     ModusWcTooltipComponent,
     ModusWcIconComponent,

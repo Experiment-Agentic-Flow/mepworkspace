@@ -6,7 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTabsComponent, ModusWcCheckboxComponent, ModusWcSelectComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
-import { CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
+import { CountBadgeComponent, StatusChipComponent, LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
 
 // File and folder interfaces
@@ -129,7 +129,7 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTextInputComponent, ModusWcTabsComponent, ModusWcCheckboxComponent, ModusWcSelectComponent, DxDataGridModule, CountBadgeComponent, StatusBadgeComponent, StatusChipComponent, LabelBadgeComponent, ProjectDetailsToolbarPanelComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTextInputComponent, ModusWcTabsComponent, ModusWcCheckboxComponent, ModusWcSelectComponent, DxDataGridModule, CountBadgeComponent, StatusChipComponent, LabelBadgeComponent, ProjectDetailsToolbarPanelComponent],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
   animations: [

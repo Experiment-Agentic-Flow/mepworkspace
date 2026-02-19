@@ -2,7 +2,7 @@ import { Component, signal, computed, inject, OnInit, OnDestroy } from '@angular
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcSwitchComponent, ModusWcTextareaComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcChipComponent, ModusWcRadioComponent, ModusWcInputLabelComponent, ModusWcNumberInputComponent, ModusWcTooltipComponent } from '@hcworkspace/fabui-design/ui-components';
-import { ModalComponent, TagBadgeComponent, UsageCountBadgeComponent, LabelBadgeComponent, StatusBadgeComponent, CountBadgeComponent, MiniSidenavComponent, type NavItem, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
+import { ModalComponent, UsageCountBadgeComponent, LabelBadgeComponent, CountBadgeComponent, MiniSidenavComponent, type NavItem, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ThemeService, ThemePreference, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -327,10 +327,8 @@ interface TemplateField {
     ModusWcInputLabelComponent,
     ModusWcTooltipComponent,
     ModalComponent,
-    TagBadgeComponent,
     UsageCountBadgeComponent,
     LabelBadgeComponent,
-    StatusBadgeComponent,
     CountBadgeComponent,
     MiniSidenavComponent,
     ModusWcNumberInputComponent,

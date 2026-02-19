@@ -22,10 +22,7 @@ import {
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { CardComponent, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import { getProjectAddress, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
-import { LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
-import { ProjectDetailsSidebarComponent } from '../project-details-sidebar/project-details-sidebar.component';
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
-import { ProjectsFilterPanelComponent } from './projects-filter-panel/projects-filter-panel.component';
 import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
 import { ModusWcAccordionComponent, ModusWcButtonComponent, ModusWcCollapseComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent, ModusWcRadioComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
@@ -49,10 +46,8 @@ interface SelectOption {
     ModusWcAccordionComponent,
     ModusWcCollapseComponent,
     ProjectsFilterComponent,
-    ProjectsFilterPanelComponent,
     ProjectsToolbarPanelComponent,
     // TrimbleConnectBrowserComponent, // TODO: Re-enable when TrimbleConnectService is available
-    ModusWcBadgeComponent,
     ModusWcButtonComponent,
     ModusWcTextInputComponent,
     ModusWcTextareaComponent,
@@ -66,9 +61,7 @@ interface SelectOption {
     ModusWcIconComponent,
     ModusWcInputLabelComponent,
     DxDataGridModule,
-    LabelBadgeComponent,
     ModusWcDateFormatPipe,
-    ProjectDetailsSidebarComponent,
   ],
   providers: [ModusWcDateFormatPipe],
   templateUrl: './projects.component.html',

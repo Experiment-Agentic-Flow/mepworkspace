@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { combineLatest } from 'rxjs';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcProgressComponent, ModusWcTabsComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModelPanelProjectSelectorComponent } from '../model-panel-project-selector/model-panel-project-selector.component';
 import { ModelsTabComponent } from '../models-tab/models-tab.component';
 import { AssembliesTabComponent } from '../assemblies-tab/assemblies-tab.component';
@@ -43,10 +42,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   imports: [
     CommonModule,
     FormsModule,
-    ModusWcButtonComponent,
-    ModusWcProgressComponent,
-    ModusWcTextInputComponent,
-    ModusWcBadgeComponent,
     ModelPanelProjectSelectorComponent,
     ModelsTabComponent,
     AssembliesTabComponent,

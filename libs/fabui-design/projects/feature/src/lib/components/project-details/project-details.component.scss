@@ -77,16 +77,20 @@
   align-items: center;
   justify-content: center;
   background-color: var(--fab-color-surface-page);
-  z-index: 100;
+  z-index: var(--fab-z-navbar);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+  transition:
+    opacity var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out),
+    visibility 0s linear var(--fab-motion-duration-panel, 200ms);
   pointer-events: none;
   
   &.visible {
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.2s ease, visibility 0s linear 0s;
+    transition:
+      opacity var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out),
+      visibility 0s linear 0s;
     pointer-events: auto;
   }
 }
@@ -102,7 +106,7 @@
   align-items: center;
   justify-content: center;
   background-color: var(--fab-color-surface-page);
-  z-index: 100;
+  z-index: var(--fab-z-navbar);
   
   .spinner {
     width: 3rem; // 48px
@@ -170,7 +174,7 @@
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
     margin-bottom: -2px;
     
     &:hover {
@@ -193,7 +197,7 @@
   border: 1px solid var(--fab-color-border-default);
   border-radius: var(--fab-radius-lg);
   margin-bottom: 1rem;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  box-shadow: var(--fab-shadow-toolbar);
   overflow: visible;
   width: 100%;
   box-sizing: border-box;

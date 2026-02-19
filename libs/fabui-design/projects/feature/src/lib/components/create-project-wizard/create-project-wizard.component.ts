@@ -16,7 +16,7 @@ import {
   ProjectPriority,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
 import { ModalComponent } from '../../../../../../shared/feature/src/lib/components/modal/modal.component';
 import {
@@ -54,12 +54,7 @@ interface SavedContact {
   imports: [
     CommonModule,
     ModusWcButtonComponent,
-    ModusWcTextInputComponent,
-    ModusWcSelectComponent,
-    ModusWcCheckboxComponent,
-    ModusWcTextareaComponent,
     ModusWcIconComponent,
-    ModusWcDateFormatPipe,
     ModalComponent,
     Step0SelectionComponent,
     Step1IntegrationsComponent,
