@@ -6,7 +6,7 @@ export const BID_BREAKDOWN_FEATURE_KEY = 'bidBreakdown';
 
 export interface BidBreakdownState {
   bidBreakdownDefinitions: BidBreakdownDefinition[];
-  selectedBidBreakdownDefinition?: BidBreakdownDefinition;
+  selectedBidBreakdownDefinition: BidBreakdownDefinition | null;
   loaded: boolean;
 }
 
