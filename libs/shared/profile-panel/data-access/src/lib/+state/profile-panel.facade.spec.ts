@@ -4,7 +4,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ProfileFacade } from './profile-panel.facade';
 import * as ProfilePanelActions from './profile-panel.actions';
 import { ProfilePanelSelectors } from './profile-panel.selectors';
-import { UserProfile } from 'profile-panel-model';
+import { UserProfile } from '@hcworkspace/shared/profile-panel/model';
 
 describe('ProfileFacade', () => {
   let facade: ProfileFacade;
@@ -16,6 +16,7 @@ describe('ProfileFacade', () => {
     email: 'john.doe@example.com',
     profilePictureUrl: 'https://example.com/picture.jpg',
     accountName: 'Trimble Inc.',
+    accountId: 'account-123',
   };
 
   const initialState = {
@@ -27,10 +28,7 @@ describe('ProfileFacade', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        ProfileFacade,
-        provideMockStore({ initialState }),
-      ],
+      providers: [ProfileFacade, provideMockStore({ initialState })],
     });
 
     facade = TestBed.inject(ProfileFacade);

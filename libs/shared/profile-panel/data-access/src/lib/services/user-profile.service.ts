@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { UserProfile, UserProfileApiResponse } from 'profile-panel-model';
+import { UserProfile, UserProfileApiResponse } from '@hcworkspace/shared/profile-panel/model';
 import { PROFILE_API_URL } from '../tokens/profile-api.tokens';
 
 @Injectable({ providedIn: 'root' })

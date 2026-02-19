@@ -1,6 +1,6 @@
 import { reducer as profilePanelReducer, initialState, ProfilePanelState } from './profile-panel.reducer';
 import * as ProfilePanelActions from './profile-panel.actions';
-import { UserProfile } from 'profile-panel-model';
+import { UserProfile } from '@hcworkspace/shared/profile-panel/model';
 
 describe('ProfilePanel Reducer', () => {
   const mockUserProfile: UserProfile = {
@@ -9,6 +9,7 @@ describe('ProfilePanel Reducer', () => {
     email: 'john.doe@example.com',
     profilePictureUrl: 'https://example.com/picture.jpg',
     accountName: 'Trimble Inc.',
+    accountId: ''
   };
 
   describe('unknown action', () => {
