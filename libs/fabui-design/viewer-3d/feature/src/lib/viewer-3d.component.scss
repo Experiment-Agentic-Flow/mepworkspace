@@ -31,7 +31,11 @@
   
   &.animations-enabled {
     // Enable transitions only after initial render
-    transition: margin-right 0.3s ease-out;
+    transition: margin-right var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
+  }
+
+  &.panel-closing {
+    transition-timing-function: var(--fab-motion-ease-exit, ease-in);
   }
   
   // Hover preview mode cursor style

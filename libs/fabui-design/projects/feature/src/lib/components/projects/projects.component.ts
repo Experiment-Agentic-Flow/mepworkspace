@@ -120,6 +120,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Toolbar panel state (right side - new)
   toolbarPanelOpen = signal<boolean>(false);
+  toolbarPanelClosing = signal<boolean>(false);
   toolbarPanelWidth = signal<number>(340);
   
   // Toolbar width (always visible) - compact static toolbar is 48px
@@ -867,10 +868,17 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Toolbar panel handlers (right side - new)
   onToolbarPanelOpened(): void {
+    this.toolbarPanelClosing.set(false);
     this.toolbarPanelOpen.set(true);
+  }
+
+  onToolbarPanelClosing(): void {
+    this.toolbarPanelClosing.set(true);
+    this.toolbarPanelOpen.set(false);
   }
   
   onToolbarPanelClosed(): void {
+    this.toolbarPanelClosing.set(false);
     this.toolbarPanelOpen.set(false);
   }
   

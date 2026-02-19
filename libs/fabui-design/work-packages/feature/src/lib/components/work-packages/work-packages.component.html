@@ -4,13 +4,15 @@
   [currentFilter]="filter()"
   [activeFilterCount]="activeFilterCount()"
   (opened)="onToolbarPanelOpened()"
+  (closing)="onToolbarPanelClosing()"
   (closed)="onToolbarPanelClosed()"
   (filterChange)="onFilterChange($event)"
   (resizeChanged)="onToolbarPanelResizeChanged($event)"
 />
 
 <div class="page-container" 
-     [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()" 
+     [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()"
+     [class.panel-closing]="toolbarPanelClosing() && !isMobileViewport()"
      [style.margin-right.px]="isMobileViewport() ? 0 : (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth)">
   <!-- Fixed Header Container -->
   <div class="fixed-header-container">

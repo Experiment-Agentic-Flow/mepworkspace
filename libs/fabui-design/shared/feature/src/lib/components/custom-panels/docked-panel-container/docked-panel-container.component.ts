@@ -91,8 +91,11 @@ export class ModusWcDockedPanelContainerComponent implements AfterViewInit {
    */
   fixedToolbar = input<boolean>(false);
   
-  /** Animation duration in milliseconds */
-  animationDuration = input<number>(300);
+  /**
+   * Optional animation duration override in milliseconds.
+   * When not provided, CSS falls back to shared motion tokens.
+   */
+  animationDuration = input<number | null>(null);
   
   // Outputs
   /** Emitted when the panel open state should change */
@@ -153,9 +156,12 @@ export class ModusWcDockedPanelContainerComponent implements AfterViewInit {
     }
   });
   
+  private readonly defaultAnimationDurationMs = 200;
+
   // Animation duration style
   animationDurationStyle = computed(() => {
-    return `${this.animationDuration()}ms`;
+    const duration = this.animationDuration();
+    return duration == null ? null : `${duration}ms`;
   });
   
   // Show panel content when open or closing (for animation)
@@ -195,7 +201,7 @@ export class ModusWcDockedPanelContainerComponent implements AfterViewInit {
     setTimeout(() => {
       this.isClosing.set(false);
       this.openChange.emit(false);
-    }, this.animationDuration());
+    }, this.animationDuration() ?? this.defaultAnimationDurationMs);
   }
   
   /**

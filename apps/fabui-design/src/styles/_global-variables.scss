@@ -197,6 +197,14 @@
   --fab-sidenav-width: 256px;
   --fab-sidenav-collapsed-width: 4rem;
 
+  // ─── Motion Tokens ─────────────────────────────────────────────────────────
+  // Shared motion primitives for navigation and panel interactions.
+  --fab-motion-duration-standard: 200ms;
+  --fab-motion-duration-sidenav: var(--fab-motion-duration-standard);
+  --fab-motion-duration-panel: var(--fab-motion-duration-standard);
+  --fab-motion-ease-standard: ease-out;
+  --fab-motion-ease-exit: ease-in;
+
   // ─── Z-Index Layers ──────────────────────────────────────────────────────
   // Named layering system — use these instead of magic numbers.
   // Lower values (1-100) are component-local and don't need variables.

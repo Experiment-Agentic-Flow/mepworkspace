@@ -8,8 +8,9 @@
         #modelPanel
         [mode]="'docked'"
         [position]="'right'"
-        (opened)="modelPanelOpen.set(true)"
-        (closed)="modelPanelOpen.set(false)"
+        (opened)="onModelPanelOpened()"
+        (closing)="onModelPanelClosing()"
+        (closed)="onModelPanelClosed()"
         (modelVisibilityChanged)="onModelVisibilityChanged($event)"
         (resizeChanged)="onModelPanelResizeChanged($event)"
         (colorByModeChanged)="onColorByModeChanged($event)" />
@@ -18,6 +19,7 @@
       <div class="viewer-main-area"
            #viewerMainArea
            [class.animations-enabled]="viewerAnimationsEnabled()"
+           [class.panel-closing]="modelPanelClosing()"
            [style.margin-right.px]="viewerRightMargin()">
         @if (useIframeMode()) {
           <!-- Iframe mode: 3D viewer runs in fab-viewer-host on a separate port -->

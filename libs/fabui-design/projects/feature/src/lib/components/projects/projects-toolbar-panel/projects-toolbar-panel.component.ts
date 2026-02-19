@@ -187,8 +187,8 @@ export type ProjectsToolbarView = 'filters' | 'settings';
     .position-right .panel-slider { justify-content: flex-end; }
     .position-left .panel-slider { justify-content: flex-start; }
     /* Panel shadow handled by modus-wc-side-panel component */
-    .panel-slider.animations-enabled { transition: width 0.3s ease-in-out; }
-    .panel-slider.closing { transition: width 0.3s ease-in; }
+    .panel-slider.animations-enabled { transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out); }
+    .panel-slider.closing { transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in); }
     .panel-slider.fully-open { overflow: visible; }
 
     .panel-area {
@@ -253,6 +253,9 @@ export type ProjectsToolbarView = 'filters' | 'settings';
   }
 })
 export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
+  private readonly panelAnimationMs = 200;
+  private readonly panelOpenBufferMs = 30;
+
   // Animation flag - disabled on initial load, enabled after first render
   animationsEnabled = signal<boolean>(false);
   
@@ -340,6 +343,7 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
   
   // Output events
   opened = output<void>();
+  closing = output<void>();
   closed = output<void>();
   filterChange = output<ProjectsFilterState>();
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
@@ -405,7 +409,7 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
     this.openAnimationTimer = setTimeout(() => {
       this.panelFullyOpen.set(true);
       this.openAnimationTimer = null;
-    }, 350);
+    }, this.panelAnimationMs + this.panelOpenBufferMs);
   }
 
   /**
@@ -416,9 +420,11 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
     if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
     this.panelFullyOpen.set(false);
 
+    this.closing.emit();
+
     if (this.isMobileViewport()) {
       this.isOpen.set(false);
-      setTimeout(() => { this.closed.emit(); }, 300);
+      setTimeout(() => { this.closed.emit(); }, this.panelAnimationMs);
     } else {
       // Desktop mode: use existing animation flow via panel-slider width transition
       this.isClosing.set(true);
@@ -426,7 +432,7 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
         this.isOpen.set(false);
         this.isClosing.set(false);
         this.closed.emit();
-      }, 300);
+      }, this.panelAnimationMs);
     }
   }
 
@@ -437,12 +443,13 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
     if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
     this.panelFullyOpen.set(false);
 
+    this.closing.emit();
     this.isClosing.set(true);
     setTimeout(() => {
       this.isOpen.set(false);
       this.isClosing.set(false);
       this.closed.emit();
-    }, 300);
+    }, this.panelAnimationMs);
   }
 
   /**

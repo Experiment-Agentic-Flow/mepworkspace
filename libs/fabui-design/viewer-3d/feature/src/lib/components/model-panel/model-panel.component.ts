@@ -253,11 +253,11 @@ import { ColorByMode } from './appearance-tab/appearance.models';
     /* Panel shadow handled by modus-wc-side-panel component */
 
     .panel-slider.animations-enabled {
-      transition: width 0.3s ease-in-out;
+      transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
     }
 
     .panel-slider.closing {
-      transition: width 0.3s ease-in;
+      transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
     }
 
     /* After open animation completes, allow overflow so resize handle is accessible
@@ -352,6 +352,9 @@ import { ColorByMode } from './appearance-tab/appearance.models';
   }
 })
 export class ModelPanelComponent implements AfterViewInit, OnDestroy {
+  private readonly panelAnimationMs = 200;
+  private readonly panelOpenBufferMs = 30;
+
   @ViewChild(ModelPanelContentComponent) contentComponent?: ModelPanelContentComponent;
   @ViewChild('bomPanel') bomComponent?: BomPanelComponent;
   
@@ -495,6 +498,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   
   // Output events
   opened = output<void>(); // Emitted when panel opens
+  closing = output<void>(); // Emitted when panel starts closing
   closed = output<void>(); // Emitted when panel closes
   modelVisibilityChanged = output<{ modelId: string; visible: boolean; fileName?: string }>();
   projectSelected = output<any>();
@@ -624,7 +628,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     this.openAnimationTimer = setTimeout(() => {
       this.panelFullyOpen.set(true);
       this.openAnimationTimer = null;
-    }, 350);
+    }, this.panelAnimationMs + this.panelOpenBufferMs);
   }
 
   /**
@@ -635,9 +639,11 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
     this.panelFullyOpen.set(false);
 
+    this.closing.emit();
+
     if (this.isMobileViewport()) {
       this.isOpen.set(false);
-      setTimeout(() => { this.closed.emit(); }, 300);
+      setTimeout(() => { this.closed.emit(); }, this.panelAnimationMs);
     } else {
       // Desktop mode: use existing animation flow via panel-slider width transition
       this.isClosing.set(true);
@@ -645,7 +651,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
         this.isOpen.set(false);
         this.isClosing.set(false);
         this.closed.emit();
-      }, 300);
+      }, this.panelAnimationMs);
     }
   }
 
@@ -657,12 +663,13 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
     this.panelFullyOpen.set(false);
 
+    this.closing.emit();
     this.isClosing.set(true);
     setTimeout(() => {
       this.isOpen.set(false);
       this.isClosing.set(false);
       this.closed.emit();
-    }, 300);
+    }, this.panelAnimationMs);
   }
 
   /**

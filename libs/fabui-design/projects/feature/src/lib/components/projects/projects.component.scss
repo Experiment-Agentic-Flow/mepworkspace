@@ -32,7 +32,9 @@ $transition-easing: ease;
   height: 100%; // Fill parent height instead of min-height: 100vh
   overflow-y: auto; // Make THIS the scroll container
   position: relative;
-  transition: margin-left 0.3s ease, margin-right 0.3s ease;
+  transition:
+    margin-left var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out),
+    margin-right var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
   
   &.filter-panel-open {
     // Margin will be set dynamically via inline style
@@ -40,6 +42,12 @@ $transition-easing: ease;
   
   &.with-toolbar-panel {
     // Right margin set dynamically via inline style for toolbar panel
+  }
+
+  &.panel-closing {
+    transition-timing-function:
+      var(--fab-motion-ease-exit, ease-in),
+      var(--fab-motion-ease-exit, ease-in);
   }
 }
 

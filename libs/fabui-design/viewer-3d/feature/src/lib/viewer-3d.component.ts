@@ -80,6 +80,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Track model panel width and open state for layout purposes
   modelPanelWidth = signal<number>(374); // Default width matches panel defaultWidth
   modelPanelOpen = signal<boolean>(false);
+  modelPanelClosing = signal<boolean>(false);
   
   // Track if any model is currently loaded in the viewer
   // Shows empty state when false
@@ -540,6 +541,21 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onLayersButtonClick(): void {
     this.modelPanel?.toggle();
+  }
+
+  onModelPanelOpened(): void {
+    this.modelPanelClosing.set(false);
+    this.modelPanelOpen.set(true);
+  }
+
+  onModelPanelClosing(): void {
+    this.modelPanelClosing.set(true);
+    this.modelPanelOpen.set(false);
+  }
+
+  onModelPanelClosed(): void {
+    this.modelPanelClosing.set(false);
+    this.modelPanelOpen.set(false);
   }
 
   /**

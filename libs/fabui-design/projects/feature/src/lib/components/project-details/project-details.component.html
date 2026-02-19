@@ -20,6 +20,7 @@
     <div class="content-container" 
          [class.hidden]="loading() && !project()"
          [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()"
+         [class.panel-closing]="toolbarPanelClosing() && !isMobileViewport()"
          [style.margin-right.px]="isMobileViewport() ? 0 : (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth)">
       <!-- Content Wrapper (Left Column) -->
       <div class="content-wrapper">
@@ -1218,6 +1219,7 @@
       [createdDate]="createdDate()"
       [lastModifiedDate]="lastModifiedDate()"
       (opened)="onToolbarPanelOpened()"
+      (closing)="onToolbarPanelClosing()"
       (closed)="onToolbarPanelClosed()"
       (resizeChanged)="onToolbarPanelResizeChanged($event)">
     </fabui-project-details-toolbar-panel>
