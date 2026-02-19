@@ -89,8 +89,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       }
     }, 200);
   }
-
-  /* istanbul ignore next */
   private generateMockData(): CostAllocationItem[] {
     const mockData: CostAllocationItem[] = [];
     const costCategories = ['IndirectLabor', 'Overhead', 'Prelims', 'Quotes', 'SubContractor'];
