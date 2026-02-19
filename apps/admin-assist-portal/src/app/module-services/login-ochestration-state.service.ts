@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { UserProfile } from '../models/responses/user-profile.model';
+import { UserProfile } from '../models/admin-assist-service/responses/user-profile.model';
 import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as env from '../../environments/environment';

@@ -4,6 +4,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
+  LengthTakeoffAnnotationGroup,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -44,10 +45,13 @@ export class TakeoffAutomaticFittingService {
         filter(() => this.automaticFittingsProcessEnabled),
         takeUntilDestroyed()
       )
-      .subscribe(([previousAnnotation, currentAnnotation]) => {
-        this.updateConnectorsOnAnnotationDrawn(previousAnnotation, currentAnnotation);
-        this.updateConnectorsOnAnnotationUndo(previousAnnotation, currentAnnotation);
-      });
+      .subscribe(
+        // assuming both groups are length takeoff because AF is only enabled for length takeoffs
+        ([previousAnnotation, currentAnnotation]: [LengthTakeoffAnnotationGroup, LengthTakeoffAnnotationGroup]) => {
+          this.updateConnectorsOnAnnotationDrawn(previousAnnotation, currentAnnotation);
+          this.updateConnectorsOnAnnotationUndo(previousAnnotation, currentAnnotation);
+        }
+      );
   }
 
   public initFittingsGeneration(takeoffItemMeasureType: ItemMeasureType, isTakeoffItemAssembly: boolean) {
@@ -80,7 +84,10 @@ export class TakeoffAutomaticFittingService {
   /**
    * Process connector addition when new annotations are drawn
    */
-  private updateConnectorsOnAnnotationDrawn(previousAnnotation: AnnotationGroup, currentAnnotation: AnnotationGroup) {
+  private updateConnectorsOnAnnotationDrawn(
+    previousAnnotation: LengthTakeoffAnnotationGroup,
+    currentAnnotation: LengthTakeoffAnnotationGroup
+  ) {
     if (!this.wasAnnotationAdded(previousAnnotation, currentAnnotation)) {
       return;
     }
@@ -113,7 +120,10 @@ export class TakeoffAutomaticFittingService {
   /**
    * Process undo operations on annotations by removing connectors if needed
    */
-  private updateConnectorsOnAnnotationUndo(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup) {
+  private updateConnectorsOnAnnotationUndo(
+    previousGroup: LengthTakeoffAnnotationGroup,
+    currentGroup: LengthTakeoffAnnotationGroup
+  ) {
     if (!this.wasAnnotationRemoved(previousGroup, currentGroup)) {
       return;
     }

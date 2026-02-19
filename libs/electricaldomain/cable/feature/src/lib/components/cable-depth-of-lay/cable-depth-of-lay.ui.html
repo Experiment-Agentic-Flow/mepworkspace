@@ -1,77 +1,98 @@
-<div 
-    *ngIf="{settings: inGroudProperties$ | async, opts: inGroudPropertiesOptions$ | async, calcValue: calculatedCd$ | async } as inGroudProperties">
-    <div *ngIf="inGroudProperties.settings && inGroudProperties.opts && inGroudProperties.opts.depthOfLay.available">
-        <div class="correction-factor-container" *transloco="let t">
-            <div class="correction-factor-sub-container cable-depth-sub-container">
-                <div class="modus-text-input correction-factor-label-inputtext-container" [class.disabled]="!isInputEnabledSignal()">
-                    <div class="label-container">
-                        <label class="correction-factor-label-text">{{t('cable.details.depthOfLay')}}</label>
-                    </div>
-                    <div class="details-section-dropdown-header-container">
-                        <label class="details-section-dropdown-header-label-text">{{t('cable.details.depthOfLayMeasure')}}</label>
-                    </div>
-                    <div class="input-container medium"
-                        [ngClass]="{'error' : !checkIfDepthOfLayValid(dolModel.value, inGroudProperties.opts.depthOfLay) }">
-
-                        <input id="dol"
-                            name="{{depthOfLayInputName}}"
-                            type="number" 
-                            maxlength="10" 
-                            #dolModel="ngModel"
-                            [(ngModel)]="inGroudProperties.settings.depthOfLay"
-                            (input)="onDepthOfLayEditing(dolModel, inGroudProperties.opts.depthOfLay)"
-                            (change)="onDepthOfLayEditComplete(dolModel.value, inGroudProperties.opts.depthOfLay)"
-                            />
-
-                    </div>
-                    <label *ngIf="!checkIfDepthOfLayValid(inGroudProperties.settings.depthOfLay, inGroudProperties.opts.depthOfLay)"
-                        class="sub-text error">{{t('cable.details.errors.depthOfLay', {min: inGroudProperties.opts.depthOfLay.minValue | number, max: inGroudProperties.opts.depthOfLay.maxValue | number})}}</label>
-                </div>
-
-                <div class="modus-text-input correction-factor-label-inputtext-container"  style="padding-top: 23px;">
-                    <div class="label-container">
-                        <label class="label-text-normal" style="width: 184px; line-height: 32px;">Cd</label>
-                        <div class="correction-factor-override-button-container">
-                            <mep-electricaldomain-override-button [shouldOverride]="inGroudProperties.settings.shouldOverrideCd" [isInputEnabledValue]="isInputEnabledSignal()"
-                                (updateOverride)="onUpdateShouldOverrideCd($event)">
-                            </mep-electricaldomain-override-button>
-                        </div>
-                    </div>
-                    <div class="modus-text-input"
-                        [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCd === false|| !isInputEnabledSignal()}">
-
-                        @if (inGroudProperties.settings.shouldOverrideCd) {
-                            <div class="input-container medium correction-factor-input-text"
-                                [ngClass]="{
-                                    'error' : !checkIfCdValid(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd) 
-                                }">
-                                <input id="cd"
-                                    name="{{cdInputName}}"
-                                    type="number" 
-                                    maxlength="10" 
-                                    #cdModel="ngModel"
-                                    [(ngModel)]="overrideCd"
-                                    (input)="onOverrideCdEditing(cdModel, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)" 
-                                    (change)="onOverrideCdEditComplete(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)" 
-                                    />
-                            </div>
-                            <label *ngIf="!checkIfCdValid(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)"
-                                class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cd', min: inGroudProperties.opts.overrideCd.minValue | number,
-                                max: inGroudProperties.opts.overrideCd.maxValue | number})}}</label>
-                        }
-                        @else {
-                            <div class="input-container medium cable-temp-input-text">
-                                @if (inGroudProperties.calcValue && inGroudProperties.calcValue > 0) {
-                                    <input id="cd" name="cd" type="number" [value]="inGroudProperties.calcValue" />
-                                }
-                                @else {
-                                    <input id="cd" name="cd" />
-                                }
-                            </div>
-                        }
-                    </div>
-                </div>
-            </div>
+@if ({settings: inGroudProperties$ | async, opts: inGroudPropertiesOptions$ | async, calcValue: calculatedCd$ | async };
+as inGroudProperties) {
+<div>
+  @if (inGroudProperties.settings && inGroudProperties.opts && inGroudProperties.opts.depthOfLay.available) {
+  <div>
+    <div class="correction-factor-container" *transloco="let t">
+      <div class="correction-factor-sub-container cable-depth-sub-container">
+        <div
+          class="modus-text-input correction-factor-label-inputtext-container"
+          [class.disabled]="!isInputEnabledSignal()"
+        >
+          <div class="label-container">
+            <label class="correction-factor-label-text">{{t('cable.details.depthOfLay')}}</label>
+          </div>
+          <div class="details-section-dropdown-header-container">
+            <label class="details-section-dropdown-header-label-text">{{t('cable.details.depthOfLayMeasure')}}</label>
+          </div>
+          <div
+            class="input-container medium"
+            [ngClass]="{'error' : !checkIfDepthOfLayValid(dolModel.value, inGroudProperties.opts.depthOfLay) }"
+          >
+            <input
+              id="dol"
+              name="{{depthOfLayInputName}}"
+              type="number"
+              maxlength="10"
+              #dolModel="ngModel"
+              [(ngModel)]="inGroudProperties.settings.depthOfLay"
+              (input)="onDepthOfLayEditing(dolModel, inGroudProperties.opts.depthOfLay)"
+              (change)="onDepthOfLayEditComplete(dolModel.value, inGroudProperties.opts.depthOfLay)"
+            />
+          </div>
+          @if (!checkIfDepthOfLayValid(inGroudProperties.settings.depthOfLay, inGroudProperties.opts.depthOfLay)) {
+          <label class="sub-text error"
+            >{{t('cable.details.errors.depthOfLay', {min: inGroudProperties.opts.depthOfLay.minValue | number, max:
+            inGroudProperties.opts.depthOfLay.maxValue | number})}}</label
+          >
+          }
         </div>
+
+        <div class="modus-text-input correction-factor-label-inputtext-container" style="padding-top: 23px">
+          <div class="label-container">
+            <label class="label-text-normal" style="width: 184px; line-height: 32px">Cd</label>
+            <div class="correction-factor-override-button-container">
+              <mep-electricaldomain-override-button
+                [shouldOverride]="inGroudProperties.settings.shouldOverrideCd"
+                [isInputEnabledValue]="isInputEnabledSignal()"
+                (updateOverride)="onUpdateShouldOverrideCd($event)"
+              >
+              </mep-electricaldomain-override-button>
+            </div>
+          </div>
+          <div
+            class="modus-text-input"
+            [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCd === false|| !isInputEnabledSignal()}"
+          >
+            @if (inGroudProperties.settings.shouldOverrideCd) {
+            <div
+              class="input-container medium correction-factor-input-text"
+              [ngClass]="{
+                                    'error' : !checkIfCdValid(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd) 
+                                }"
+            >
+              <input
+                id="cd"
+                name="{{cdInputName}}"
+                type="number"
+                maxlength="10"
+                #cdModel="ngModel"
+                [(ngModel)]="overrideCd"
+                (input)="onOverrideCdEditing(cdModel, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)"
+                (change)="onOverrideCdEditComplete(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)"
+              />
+            </div>
+            @if (!checkIfCdValid(cdModel.value, inGroudProperties.opts.overrideCd,
+            inGroudProperties.settings.shouldOverrideCd)) {
+            <label class="sub-text error"
+              >{{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cd', min:
+              inGroudProperties.opts.overrideCd.minValue | number, max: inGroudProperties.opts.overrideCd.maxValue |
+              number})}}</label
+            >
+            } } @else {
+            <div class="input-container medium cable-temp-input-text">
+              @if (inGroudProperties.calcValue && inGroudProperties.calcValue > 0) {
+              <input id="cd" name="cd" type="number" [value]="inGroudProperties.calcValue" />
+              } @else {
+              <input id="cd" name="cd" />
+              }
+            </div>
+            }
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
+  }
 </div>
+}

@@ -14,18 +14,18 @@ import {
   FinalPricingAdjustmentResponse,
   FinalPricingPayloadModel,
   FinalPricingTOMmodel,
+  GeneralExpensePricingModel,
   LaborPayloadModel,
   LaborPricingModel,
   MaterialPricingModel,
   RentalEquipmentPricingModel,
-  GeneralExpensePricingModel,
   SubContractorsPricingModel
 } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
+import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 import { LaborSection } from './closeout.reducer';
-import { CloseoutEffects } from './closeout.effects';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;

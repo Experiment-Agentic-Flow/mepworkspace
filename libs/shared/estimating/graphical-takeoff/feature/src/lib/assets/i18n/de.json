@@ -190,6 +190,7 @@
     "ignorePathways": "[Ignore pathways]",
     "orthogonalRoute": "[Orthogonal route]",
     "directRoute": "[Direct route]",
+    "directRoutes": "[Direct routes]",
     "multipleRoutes": "[Multiple Routes]",
     "orthogonalRoutes": "[Orthogonal Routes]",
     "snackbar": {

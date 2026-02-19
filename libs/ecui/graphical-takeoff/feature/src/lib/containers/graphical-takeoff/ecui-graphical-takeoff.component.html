@@ -2,18 +2,16 @@
   <ng-container>
     <mep-main-graphical-takeoff
       #canvasBase
-      [customAnnotationPropertiesPanel]="{template: customPanelTemplate, title: customPanelTitle}"
       [hasBottomPanel]="false"
     >
-    </mep-main-graphical-takeoff>
+   </mep-main-graphical-takeoff>
   </ng-container>
 </div>
 
-<ng-template #customPanelTemplate>
+<ng-template #rightCanvasPanelTemplate>
   <ecui-takeoff-calculator
     [unitByCodeRepository]="unitByCodeRepository"
     [selectedEstimateItem]="selectedEstimateItem"
-    [unlinkDetails]="unlinkDetails"
     [autoLinkEnabled]="autoLinkEnabled"
     [autoUpdateEnabled]="autoUpdateEnabled"
     (autoLinkEnabledChanged)="onAutoLinkEnabledChanged($event)"
@@ -22,6 +20,9 @@
     (onSelectedAnnotationGroup)="onSelectedAnnotationGroup($event)"
   >
   </ecui-takeoff-calculator>
+</ng-template>
+
+<ng-template #rightCanvasPanelHeaderTemplate>
 </ng-template>
 
 <bs-simple-modal #annotationCantLinkModal [id]="'annotationCantLinkModal'"></bs-simple-modal>

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -10,8 +10,11 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {
-    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed()).subscribe((sessionToken) => {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly mepAuthenticateFacade = inject(MepAuthenticateFacade);
+
+  ngOnInit() {
+    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((sessionToken) => {
       if (sessionToken) {
         this.mepAuthenticateFacade.authenticatedLogin();
       }

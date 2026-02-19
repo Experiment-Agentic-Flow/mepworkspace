@@ -79,9 +79,63 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
             id: 'rect1',
             selectionRectangle: selectionRectangle,
             aiScheduleSuccess: true,
-            noResultsFound: false,
+            noResultsFoundCounter: 0,
             drawingPngPath: 'path/to/png',
             aiScheduleTitle: 'Test Title 1',
+          }])
+      });
+
+      it ('should initialize noResultsFoundCounter to 1 when loading rectangle with NoResultsFound status', () => {
+        const selectionRectangle = {
+            id: 'rect1',
+            text: 'Test Title 1',
+            drawingId: 'drawing1',
+            status: SelectionRectangleStatus.NoResultsFound,
+          } as any;
+
+        selectionRectangleService.getSelectionRectanglesForDrawing = jest.fn().mockReturnValue([selectionRectangle]);
+
+        initComponent();
+        component.resetManager = jest.fn();
+        component.currentDrawingId = 'old-drawing-id';
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
+        fixture.detectChanges();
+
+        expect(component.buttonsItems()).toEqual([
+          {
+            id: 'rect1',
+            selectionRectangle: selectionRectangle,
+            aiScheduleSuccess: false,
+            noResultsFoundCounter: 1,
+            drawingPngPath: 'path/to/png',
+            aiScheduleTitle: 'Test Title 1',
+          }])
+      });
+
+      it ('should set aiScheduleTitle to empty string when text is null or undefined', () => {
+        const selectionRectangle = {
+            id: 'rect1',
+            text: null,
+            drawingId: 'drawing1',
+            status: SelectionRectangleStatus.Success,
+          } as any;
+
+        selectionRectangleService.getSelectionRectanglesForDrawing = jest.fn().mockReturnValue([selectionRectangle]);
+
+        initComponent();
+        component.resetManager = jest.fn();
+        component.currentDrawingId = 'old-drawing-id';
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
+        fixture.detectChanges();
+
+        expect(component.buttonsItems()).toEqual([
+          {
+            id: 'rect1',
+            selectionRectangle: selectionRectangle,
+            aiScheduleSuccess: true,
+            noResultsFoundCounter: 0,
+            drawingPngPath: 'path/to/png',
+            aiScheduleTitle: '',
           }])
       });
     });
@@ -107,9 +161,33 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
           id: 'rect1',
           selectionRectangle: selectionRectangle,
           aiScheduleSuccess: false,
-          noResultsFound: false,
+          noResultsFoundCounter: 0,
           drawingPngPath: 'path/to/png',
           aiScheduleTitle: 'Test Title 1',
+        });
+      });
+
+      it ('should set aiScheduleTitle to empty string when text is null or undefined', () => {
+        const selectionRectangle = {
+            id: 'rect1',
+            text: null,
+            drawingId: 'drawing1',
+            status: SelectionRectangleStatus.InProgress,
+          } as any;
+
+        initComponent();
+        component.updateItem = jest.fn();
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
+        mockCurrentSelectionRectangleSignal.set(selectionRectangle);
+        fixture.detectChanges();
+       
+        expect(component.updateItem).toHaveBeenCalledWith({
+          id: 'rect1',
+          selectionRectangle: selectionRectangle,
+          aiScheduleSuccess: false,
+          noResultsFoundCounter: 0,
+          drawingPngPath: 'path/to/png',
+          aiScheduleTitle: '',
         });
       });
     });
@@ -147,15 +225,77 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
             id: 'rect1',
             selectionRectangle: selectionRectangle1,
             aiScheduleSuccess: true,
-            noResultsFound: false,
+            noResultsFoundCounter: 0,
             drawingPngPath: 'path/to/png',
             aiScheduleTitle: 'Test Title 1',
+          }])
+      });
+
+      it ('should initialize noResultsFoundCounter to 1 when rectangle status changes to NoResultsFound', () => {
+         const selectionRectangle1 = {
+            id: 'rect1',
+            text: 'Test Title 1',
+            drawingId: 'drawing1',
+            status: SelectionRectangleStatus.NoResultsFound,
+          } as any;
+
+        selectionRectangleService.getSelectionRectanglesForDrawing = jest.fn().mockReturnValue([
+          selectionRectangle1
+         ]);
+
+        initComponent();
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
+        fixture.detectChanges();
+        mockSelectionRectanglesSignal.set([selectionRectangle1]);
+        fixture.detectChanges();
+        
+
+        expect(selectionRectangleService.getSelectionRectanglesForDrawing).toHaveBeenCalledWith('drawing1');
+        expect(component.buttonsItems()).toEqual([
+          {
+            id: 'rect1',
+            selectionRectangle: selectionRectangle1,
+            aiScheduleSuccess: false,
+            noResultsFoundCounter: 1,
+            drawingPngPath: 'path/to/png',
+            aiScheduleTitle: 'Test Title 1',
+          }])
+      });
+
+      it ('should set aiScheduleTitle to empty string when text is null or undefined on selectionRectangles change', () => {
+         const selectionRectangle1 = {
+            id: 'rect1',
+            text: undefined,
+            drawingId: 'drawing1',
+            status: SelectionRectangleStatus.Success,
+          } as any;
+
+        selectionRectangleService.getSelectionRectanglesForDrawing = jest.fn().mockReturnValue([
+          selectionRectangle1
+         ]);
+
+        initComponent();
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
+        fixture.detectChanges();
+        mockSelectionRectanglesSignal.set([selectionRectangle1]);
+        fixture.detectChanges();
+        
+
+        expect(selectionRectangleService.getSelectionRectanglesForDrawing).toHaveBeenCalledWith('drawing1');
+        expect(component.buttonsItems()).toEqual([
+          {
+            id: 'rect1',
+            selectionRectangle: selectionRectangle1,
+            aiScheduleSuccess: true,
+            noResultsFoundCounter: 0,
+            drawingPngPath: 'path/to/png',
+            aiScheduleTitle: '',
           }])
       });
     });
 
     describe('noResultsFound changes', () => {
-      it (`should update the selection rectangle in progress's status and set noResultsFound to true`, () => {
+      it (`should update the selection rectangle in progress's status and increment noResultsFoundCounter`, () => {
          const selectionRectangle1 = {
             id: 'rect1',
             text: 'Test Title 1',
@@ -172,6 +312,45 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
 
         expect(selectionRectangleService.updateSelectionRectangleStatus)
           .toHaveBeenLastCalledWith(SelectionRectangleStatus.NoResultsFound, 'rect1');
+      });
+
+      it('should increment counter on subsequent noResultsFound events', () => {
+        const selectionRectangle1 = {
+          id: 'rect1',
+          text: 'Test Title 1',
+          drawingId: 'drawing1',
+          status: SelectionRectangleStatus.InProgress,
+        } as any;
+
+        initComponent();
+        component.selectionRectangleInProgress = selectionRectangle1;
+        component.updateItem = jest.fn();
+        fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
+        fixture.detectChanges();
+        
+        // First noResultsFound event
+        fixture.componentRef.setInput('noResultsFound', true);
+        fixture.detectChanges();
+        
+        expect(component.updateItem).toHaveBeenCalledWith(
+          expect.objectContaining({
+            noResultsFoundCounter: 1,
+            id: 'rect1'
+          })
+        );
+        
+        // Second noResultsFound event
+        fixture.componentRef.setInput('noResultsFound', false);
+        fixture.detectChanges();
+        fixture.componentRef.setInput('noResultsFound', true);
+        fixture.detectChanges();
+        
+        expect(component.updateItem).toHaveBeenCalledWith(
+          expect.objectContaining({
+            noResultsFoundCounter: 2,
+            id: 'rect1'
+          })
+        );
       });
     });
 
@@ -190,10 +369,11 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         } as any;
 
         initComponent();
-        component.selectionRectangleInProgress = selectionRectangle;
         fixture.componentRef.setInput('selectedDrawing', { id: 'drawing1', pngPath: 'path/to/png' } as any);
         fixture.detectChanges();
-
+        
+        // Set the selection rectangle in progress after the component is initialized
+        component.selectionRectangleInProgress = {...selectionRectangle};
         component.updateItem = jest.fn();
 
         actions$.next(getAiDesignationsSuccess({ 
@@ -204,11 +384,10 @@ describe('SelectionRectangleButtonsManagerComponent', () => {
         expect(component.updateItem).toHaveBeenCalledWith({
           selectionRectangle: expect.objectContaining({
             id: 'rect1',
-            text: 'Test Title 1',
             drawingId: 'drawing1'
           }),
           aiScheduleSuccess: true,
-          noResultsFound: false,
+          noResultsFoundCounter: 0,
           aiScheduleTitle: 'Unique Schedule Name',
           drawingPngPath: 'path/to/png',
           id: 'rect1'

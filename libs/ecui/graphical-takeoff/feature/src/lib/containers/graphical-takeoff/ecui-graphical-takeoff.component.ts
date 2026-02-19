@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal, ViewChild, WritableSignal, TemplateRef, effect, untracked } from '@angular/core';
 import { EstimateItemModel, LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import {
@@ -8,16 +8,16 @@ import {
   UserAppSettingManager,
 } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsGraphicalTakeoff, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
-import { FieldPath, MultiWindowManager, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, MultiWindowManager, MultiWindowMessage, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
-import { Message } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { GraphicalTakeoffCalculatorToggler } from '../../application-services/graphical-takeoff-calculator-toggler';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -31,6 +31,9 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedAnnotationGroup: AnnotationGroup;
   annotationGroups: AnnotationGroup[];
 
+  @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
+  @ViewChild('rightCanvasPanelHeaderTemplate') rightCanvasPanelHeaderTemplate: TemplateRef<any>;
+
   @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
   @ViewChild('noAddedItemVisible') noAddedItemVisible: BsSimpleModalComponent;
 
@@ -38,7 +41,9 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   selectedEstimateItem: EstimateItemModel;
 
-  private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+  private readonly multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+  private readonly toggler = inject(GraphicalTakeoffCalculatorToggler);
+
   customPanelTitle: WritableSignal<string> = signal('canvasSidePanel.itemCalculator'); // Will be translated in ngOnInit
 
   public autoLinkEnabled = false;
@@ -89,6 +94,23 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((data) => {
         this.annotationsApi.persistGroups(data);
       });
+
+     effect(() => {
+      const isTakeoffCalculatorPanelOpen = this.toggler.isTakeoffCalculatorPanelOpen();
+      if (isTakeoffCalculatorPanelOpen) {
+        this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+          id: GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId,
+          title: this.translation.translate('canvasSidePanel.itemCalculator'),
+          templateRef: this.rightCanvasPanelTemplate,
+          headerTemplateRef: this.rightCanvasPanelHeaderTemplate,
+          onClose: () => {
+            untracked(() => this.toggler.closeTakeoffCalculatorPanel());
+          },
+        });
+      } else {
+        this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId);
+      }
+    });
   }
 
   linkedAnnotationQuantitiesChanged(annotationGroup: AnnotationGroup) {
@@ -142,7 +164,12 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.currentAnnotation$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroup) => {
       if (annotationGroup) {
         const existingAnnotationGroup = this.annotationGroups.find((ag) => ag.id === annotationGroup.id);
-        if (this.autoUpdateEnabled && existingAnnotationGroup?.estimateLineItemId) {
+        if (
+          this.autoUpdateEnabled &&
+          existingAnnotationGroup &&
+          'estimateLineItemId' in existingAnnotationGroup &&
+          existingAnnotationGroup.estimateLineItemId
+        ) {
           this.linkedAnnotationQuantitiesChanged(annotationGroup);
         }
       }
@@ -154,7 +181,12 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
           (annotationGroup) => annotationGroup.id === result.annotationGroupIds[0]
         );
 
-        if (this.autoUpdateEnabled && annotationGroup && annotationGroup.estimateLineItemId) {
+        if (
+          this.autoUpdateEnabled &&
+          annotationGroup &&
+          'estimateLineItemId' in annotationGroup &&
+          annotationGroup.estimateLineItemId
+        ) {
           this.linkedAnnotationQuantitiesChanged(annotationGroup);
         }
       }
@@ -173,14 +205,14 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.customPanelTitle.set(this.translation.translate('canvasSidePanel.itemCalculator'));
 
-    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
+    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: MultiWindowMessage) => {
       this.multiWindowMessageHandler(value);
     });
 
     this.multiWindowManager.sendMessageToParent('graphicalTakeoffInitialized', {});
   }
 
-  private multiWindowMessageHandler(value: Message) {
+  private multiWindowMessageHandler(value: MultiWindowMessage) {
     if (value.event === 'selectedItem') {
       const selectedItemData: { estimateId: string; type: string; item: object } = value.data;
       if (!selectedItemData.item) {

@@ -1,4 +1,4 @@
-import { UserProfile } from "../../models/responses/user-profile.model";
+import { UserProfile } from "../../models/admin-assist-service/responses/user-profile.model";
 import * as LoginOrchestrationActions from "./login-orchestration.actions";
 
 export interface LoginOrchestrationState {

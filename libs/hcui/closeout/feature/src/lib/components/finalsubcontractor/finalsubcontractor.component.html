@@ -1,9 +1,21 @@
 <div class="row" *transloco="let t; read: 'closeout'">
   <div class="col-4 grey-border-right">
     <div>
-      <div class="final-pricing-title"> {{ t('header.subContractors') }}<br>
-          <span *ngIf="!isV2Estimate" class="clickable-text view-button" (click)="onViewSubcontractor()" style="padding: 0px;">({{ t('finalPricingTab.view') }})</span>
-          <span *ngIf="isV2Estimate" class="clickable-text view-button" [routerLink]="['/estimate-closeout/sub-contractors']" style="padding: 0px;">({{ t('finalPricingTab.view') }})</span>
+      <div class="final-pricing-title">
+        {{ t('header.subContractors') }}<br />
+        @if (!isV2Estimate) {
+          <span class="clickable-text view-button" (click)="onViewSubcontractor()" style="padding: 0px"
+            >({{ t('finalPricingTab.view') }})</span
+          >
+        }
+        @if (isV2Estimate) {
+          <span
+            class="clickable-text view-button"
+            [routerLink]="['/estimate-closeout/sub-contractors']"
+            style="padding: 0px"
+            >({{ t('finalPricingTab.view') }})</span
+          >
+        }
       </div>
     </div>
   </div>
@@ -11,7 +23,15 @@
   <div class="col-2">
     <div class="final-pricing-subtotal">
       <div>{{ t('subTotal') }}</div>
-      <p> {{ subContractorsPricingModel.subtotal | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}} </p>
+      <p>
+        {{
+          subContractorsPricingModel.subtotal
+            | translocoCurrency
+              : 'symbol'
+              : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              : (currencySymbol$ | async)
+        }}
+      </p>
     </div>
   </div>
 
@@ -21,16 +41,31 @@
       <!-- <dx-number-box id="adjustment" [(value)]="subContractorsPricingModel.adjustment" format="#0.##%" (onValueChanged)="onDataChange($event)" valueChangeEvent="change"
         [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
       </dx-number-box> -->
-      <dx-number-box id="adjustment" [(value)]="subContractorsPricingModel.adjustment" format="#0.##%" (change)="onDataChange($event)"
-      [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-    </dx-number-box>
+      <dx-number-box
+        id="adjustment"
+        [(value)]="subContractorsPricingModel.adjustment"
+        format="#0.##%"
+        (change)="onDataChange($event)"
+        [step]="0"
+        (onFocusIn)="onFocusInAction($event)"
+        class="numberAlign"
+      >
+      </dx-number-box>
     </div>
   </div>
 
   <div class="col-3">
     <div class="final-pricing-total">
       <div>{{ 'total' | transloco }}</div>
-      <p style="font-weight: bold"> {{ subContractorsPricingModel.total | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}}</p>
+      <p style="font-weight: bold">
+        {{
+          subContractorsPricingModel.total
+            | translocoCurrency
+              : 'symbol'
+              : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              : (currencySymbol$ | async)
+        }}
+      </p>
     </div>
   </div>
 </div>

@@ -4,9 +4,8 @@ import { AdminAssistPortalRoutes } from '@hcworkspace/admin-assist-portal/settin
 import { ActivatedRoute } from '@angular/router';
 import { StateService } from '../application-services/state.service';
 import { filter, skip, Subject, switchMap, takeUntil, tap } from 'rxjs';
-import { CompanyDetail, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
+import { CommunicationMethodEnum, CompanyDetail, DistributorErpRegistration, DistributorProfile, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { AdminAssistPortalConstants } from '@hcworkspace/admin-assist-portal/settings/admin-assist-portal-constants';
-import { DistributorProfile } from 'apps/admin-assist-portal/src/app/models/responses/distributor-profile.model';
 
 @Component({
   selector: 'mep-branch-config',
@@ -18,9 +17,11 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   breadcrumbItems = [];
-  companyDetail: CompanyDetail = null;
   isCheckboxDisabled = true;
+  devMode: boolean = false;
   isLoading: boolean = false;
+  companyDetail: CompanyDetail = null;
+  distributorErpRegistration: DistributorErpRegistration = null;
   readonly translationBaseSelector = 'branchConfig';
 
   constructor(
@@ -29,32 +30,42 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService
   ) {}
 
+  get isCommunicationMethodPolling(): boolean {
+    return this.distributorErpRegistration?.procurementConfiguration.communicationMethod === CommunicationMethodEnum.Polling;
+  }
+
   ngOnInit() {
     this.isLoading = true;
-    this.setupBreadcrumbs();
+    
+    this.activatedRoute.queryParams.pipe(takeUntil(this.unsubscribe$)).subscribe(params => {
+      this.devMode = params['devMode'] === 'true';
+      this.setupBreadcrumbs();
+    });
 
     this.activatedRoute.params.pipe(takeUntil(this.unsubscribe$),
       tap(() => this.stateService.showSpinner()),
       switchMap((params) => {
-        const companyId = params['id'];
-        this.stateService.getCompanyDetail(companyId)
+        this.stateService.getCompanyDetail(params['id']);
         
-        return this.stateService.companyDetail$.pipe(skip(1), filter(data => !!data));
-      })
-    ).subscribe((companyDetail) => {
-      this.calculatePricingSource(companyDetail);
+        return this.stateService.companyDetail$.pipe(filter(data => !!data));
+      }),
+      switchMap((companyDetail) => {
+        this.calculatePricingSource(companyDetail);
+        this.stateService.getDistributorErpRegistration(companyDetail.companyId);
 
-      this.isLoading = false;
-      this.stateService.hideSpinner();
+        return this.stateService.distributorErpRegistration$.pipe(skip(1), filter(data => !!data));
+      })).subscribe((distributorErpRegistration) => {
+        this.distributorErpRegistration = distributorErpRegistration;
+        this.isLoading = false;
+        this.stateService.hideSpinner();
     });
 
     this.stateService.isLoadCompanyDetailFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      const companyBaseDetail = JSON.parse(localStorage.getItem(AdminAssistPortalConstants.COMPANY_BASE_DETAIL_KEY));
-      this.companyDetail = companyBaseDetail;
-      
-      this.isLoading = false;
-      this.stateService.hideSpinner();
-      this.stateService.showToastMessage(new ToastMessageConfig('Failed to return company data', 'error'));
+      this.handleFailureState('Failed to return company data');
+    });
+
+    this.stateService.isLoadDistributorErpRegistrationFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.handleFailureState('Failed to return ERP Registration data');
     });
   }
 
@@ -74,15 +85,14 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
 
     switch(true) {
       case directConnectEnabled === false:
-        effectiveDirectConnectFields = undefined;
-        break;
-
       case directConnectEnabled === true && directConnectUseParentProfile === false:
         effectiveDirectConnectFields = companyDetail.distributorProfile;
         break;
 
       case directConnectEnabled === true && directConnectUseParentProfile === true:
-        effectiveDirectConnectFields = companyDetail.associatedCompanies.find((assocCompany) => assocCompany.tsoParentCompanyId === companyDetail.tsoParentCompanyId)?.distributorProfile ?? undefined
+        const distributorProfile = this.findDistributorProfile(companyDetail);
+        
+        effectiveDirectConnectFields = distributorProfile?.directConnectEnabled ? distributorProfile : undefined;
         break;
     }
 
@@ -97,7 +107,7 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
 
       case directConnectEnabled === true && effectiveDirectConnectFields?.directConnectUseBoomi === false:
         pricingSource = 'Direct Connect Legacy';
-        break;;
+        break;
 
       case directConnectEnabled === true && effectiveDirectConnectFields?.directConnectUseBoomi === true:
         pricingSource = 'Direct Connect Boomi';
@@ -108,15 +118,50 @@ export class BranchConfigComponent implements OnInit, OnDestroy {
   }
   
   private setupBreadcrumbs() {
+    const translationKey = this.devMode ? 'developerBranchConfig' : 'distributorBranchConfig';
+    
     this.breadcrumbItems = [
       {
         label: this.translocoService.translate(`${this.translationBaseSelector}.branchSearch`),
         url: AdminAssistPortalRoutes.BranchSearch,
       },
       {
-        label: this.translocoService.translate(`${this.translationBaseSelector}.distributorBranchConfig`),
+        label: this.translocoService.translate(`${this.translationBaseSelector}.${translationKey}`),
         url: undefined,
       }
     ];
+  }
+
+  private handleFailureState(toastMessage: string) {
+    const companyBaseDetail = JSON.parse(localStorage.getItem(AdminAssistPortalConstants.COMPANY_BASE_DETAIL_KEY));
+    this.companyDetail = companyBaseDetail;
+      
+    this.isLoading = false;
+    this.stateService.hideSpinner();
+    this.stateService.showToastMessage(new ToastMessageConfig(toastMessage, 'error'));
+  }
+
+  private findDistributorProfile(companyDetail: CompanyDetail) {
+    const companyMap = new Map(companyDetail.associatedCompanies.map((company: CompanyDetail) => [company.tsoCompanyId, company]));
+
+    let currentParentId = companyDetail.tsoParentCompanyId;
+
+    while (currentParentId) {
+      const parentCompany = companyMap.get(currentParentId) as CompanyDetail;
+
+      if (!parentCompany) {
+        return undefined;
+      }
+
+      const profile = parentCompany.distributorProfile;
+
+      if (profile?.directConnectEnabled === true && profile?.directConnectUseParentProfile === false) {
+        return profile;
+      }
+
+      currentParentId = parentCompany.tsoParentCompanyId;
+    }
+
+    return undefined;
   }
 }

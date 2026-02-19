@@ -1,11 +1,11 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from "@angular/core/testing";
 import { TransitionComponent } from "./transition.component";
-import { ActivatedRoute, Router } from "@angular/router";
+import { ActivatedRoute, Navigation, Router } from "@angular/router";
 import { MepAuthenticateFacade, MepCredentialService } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 import { MockService } from "ng-mocks";
 import { EMPTY, of, Subject } from "rxjs";
 import { AdminAssistPortalRoutes } from "@hcworkspace/admin-assist-portal/settings/admin-assist-portal-routes";
-import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection, signal } from '@angular/core';
 import { StateService } from "../application-services/state.service";
 import { UserProfile } from "@hcworkspace/admin-assist-portal/app";
 
@@ -23,7 +23,7 @@ describe('TransitionComponent', () => {
   beforeEach(async () => {
     router = MockService(Router, {
       navigate: jest.fn(),
-      getCurrentNavigation: jest.fn()
+      currentNavigation: signal(null)
     });
 
     stateService = MockService(StateService, {
@@ -123,13 +123,15 @@ describe('TransitionComponent', () => {
     mepAuthenticateFacade.token$ = of(undefined);
 
     const router = TestBed.inject(Router);
-    router.getCurrentNavigation = jest.fn().mockReturnValue({
+
+    jest.spyOn(router, 'currentNavigation').mockImplementation(signal({
         previousNavigation: {
-          finalUrl: {
+          finalUrl: { 
             toString: () => `/${AdminAssistPortalRoutes.Login}`
           }
         }
-    });
+      } as Navigation)
+    );
 
     createComponent().window = <any>{
       location: {

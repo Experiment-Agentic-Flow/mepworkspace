@@ -5,16 +5,16 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
   CalibrationKnownLength,
+  CircleStyle,
   CountTakeoffAnnotation,
   DrawingCompareConfig,
   ImageName,
   LATEST_ANNOTATION_VERSION,
   OrderDirection,
   SCALE_TO_BE_CALIBRATED_ID,
-  UngroupedAnnotation,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, getStyleOpacity } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   Count,
   MatchExtended,
@@ -24,11 +24,11 @@ import {
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   CanvasToolSource,
   DrawingViewport,
   FabricAnnotation,
+  FabricAutoCountTakeoffAnnotation,
   FabricNoteAnnotation,
   FabricReviewCircle,
   MODES,
@@ -37,6 +37,7 @@ import {
   patternSearchToolName,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@jsverse/transloco';
@@ -71,7 +72,6 @@ import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolsHandler } from './tools/tools.handler';
-import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
@@ -109,7 +109,6 @@ export class CanvasManager {
     private annotationsApi: AnnotationsApi,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
-    private canvasStyleMapper: CanvasStyleMapper,
     private canvasToolHandlersProvider: CanvasToolHandlersProvider,
     private canvasToolsHandler: CanvasToolsHandler,
     private connection: Connection,
@@ -653,36 +652,6 @@ export class CanvasManager {
     return true;
   }
 
-  /**
-   * Converts json annotation objects into fabric objects
-   */
-  enlivenObjects(annotations: UngroupedAnnotation[]) {
-    const enlivenedObjects = [];
-    annotations.forEach((obj) => {
-      try {
-        if (!obj || !obj.type) {
-          throw new Error('The type of the object to be enlivened is falsy.');
-        }
-
-        const klass = fabric.util.getKlass(obj.type, undefined);
-        klass.fromObject(obj, function (enlivened, error) {
-          if (error) {
-            throw error;
-          }
-          if (!enlivened) {
-            throw new Error('Enlivened object is falsy.');
-          }
-
-          enlivenedObjects.push(enlivened);
-        });
-      } catch (err) {
-        this.logger.error('Failed to enliven deserialized annotation object.', err);
-      }
-    });
-
-    return enlivenedObjects;
-  }
-
   private setAllObjectsSpecialStyle() {
     const objects = ActiveCanvas.canvas.getObjects();
 
@@ -749,7 +718,7 @@ export class CanvasManager {
       return;
     }
 
-    let objectsToSave = [];
+    let objectsToSave: FabricAnnotation[] = [];
     let canSave = false;
 
     const objectGroup = Selector.getObjectGroup(properties.groupId);
@@ -829,8 +798,8 @@ export class CanvasManager {
     objects.forEach((obj) => ActiveCanvas.canvas.bringToFront(obj));
   }
 
-  changeAnnotationZOrder(object, direction: OrderDirection) {
-    let changeOrderFuncName;
+  changeAnnotationZOrder(object: FabricAnnotation, direction: OrderDirection) {
+    let changeOrderFuncName: 'bringForward' | 'sendBackwards' | 'bringToFront' | 'sendToBack';
     switch (direction) {
       case 'forward':
         changeOrderFuncName = 'bringForward';
@@ -976,14 +945,25 @@ export class CanvasManager {
   drawSearchResults(results: ResultsToDraw) {
     const matches = results.matches;
 
-    const options: any = this.canvasStyleMapper.mapToCanvasProperties(results.style);
-    options.searchId = results.searchId;
-    options.groupId = ObjectUtils.generateGuid();
-    options.groupType = 'searchResults';
-    options.ordinal = 0;
-    options.version = LATEST_ANNOTATION_VERSION;
-    options.layerId = results.layerId;
-    options.customDescription = results.annotationDescription;
+    const style = results.style;
+    const options: Partial<FabricAutoCountTakeoffAnnotation> = {
+      baseFill: style.fillColor,
+      baseStroke: style.lineColor,
+      strokeWidth: style.strokeWidth,
+      baseVertexStroke: style.pointColor,
+      styleId: style.id,
+      circleStyle: style.pointStyle as CircleStyle,
+      radius: style.pointSize,
+      pointText: style.pointText,
+      opacity: getStyleOpacity(style),
+      symbolPointId: style.symbolPointId,
+      groupId: ObjectUtils.generateGuid(),
+      groupType: AnnotationGroupType.autoCountTakeoff,
+      ordinal: 0,
+      version: LATEST_ANNOTATION_VERSION,
+      layerId: results.layerId,
+      customDescription: results.annotationDescription,
+    };
 
     if (this.sharedGraphicalTakeoffFacade.takeoffInProgress()) {
       options.takeoffId = this.sharedGraphicalTakeoffFacade.takeoffInProgress().takeoffId;
@@ -1035,7 +1015,7 @@ export class CanvasManager {
     options.ordinal = 0;
     options.version = LATEST_ANNOTATION_VERSION;
 
-    const reviewAnnotations = [];
+    const reviewAnnotations: FabricReviewCircle[] = [];
     matches.forEach((match) => {
       if (match.counted) {
         options.selected = false;
