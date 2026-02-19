@@ -12,7 +12,7 @@ import { OPFSService } from './opfs.service';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { ArchitecturalItemTypes, OriginType, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { of, throwError, Subject } from 'rxjs';
+import { of, throwError, Subject, firstValueFrom } from 'rxjs';
 import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
 import { DataProcessorMessage, DataProcessorMessageType, RecomputedPropertyValues } from '../models/data-processor';
 import * as workerUtil from '../utils/data-processor-worker.util';
@@ -20,10 +20,10 @@ import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.cons
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal, Signal } from '@angular/core';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { ProcessingMetadata } from '../models/processing-metadata.interface';
 import { ChangeSetDetails } from '../models/change-set-details';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { signal, Signal } from '@angular/core';
 
 describe('QuantityTakeoffOPFSService', () => {
   let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
