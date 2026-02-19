@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
