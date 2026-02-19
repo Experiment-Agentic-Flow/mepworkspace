@@ -259,7 +259,6 @@ export class LoadVoltageDropLimitComponent {
       this.localMinVoltageInputName
     );
 
-    this.loadFacade.updateLimitPercentage(this.limitPercentage!);
   }
 
   calculateLocalMinVoltage(
