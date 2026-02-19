@@ -66,7 +66,7 @@ export class CloseoutFacade {
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
   isBusy$ = this.store.select(closeoutQuery.getStatus);
 
-  costAllocations = this.store.selectSignal(closeoutQuery.getCostAllocation);
+  costAllocations = this.store.selectSignal(closeoutQuery.getCostAllocations);
 
   constructor(private store: Store<CloseoutPartialState>) {}
 
