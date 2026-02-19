@@ -7,7 +7,9 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
+import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 
+const BID_BREAKDOWN_VIEW_PATH = 'bid-breakdown-view';
 @Component({
   selector: 'mep-bid-breakdown-grid',
   templateUrl: './bid-breakdown-grid.component.html',
@@ -33,9 +35,8 @@ export class BidBreakdownGridComponent implements OnInit {
     this.gridOptions.onRowDblClick = this.onRowDblClick;
   }
 
-  private onRowDblClick = (e) => {
-    const bidBreakdownDefinition = e.data as BidBreakdownDefinition;
-    this.bidBreakdownFacade.selectBidBreakdownDefinition(bidBreakdownDefinition);
-    this.router.navigate(['/bid-breakdown-view']);
+  private onRowDblClick = (e: RowDblClickEvent<BidBreakdownDefinition>) => {
+    this.bidBreakdownFacade.selectBidBreakdownDefinition(e.data);
+    this.router.navigate([`/${BID_BREAKDOWN_VIEW_PATH}`]);
   };
 }
