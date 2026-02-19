@@ -1,409 +1,599 @@
-import { WbsEstimateIntersectDto, WbsHierarchy, WbsTypeDto, WbsTypeClients, WbsItemDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
-import { CostTypeDto, CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
-import { Transition } from "./view/transition";
-import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
-import { EMPTY, empty, of } from "rxjs";
-import { TestBed } from "@angular/core/testing";
-import { RouterTestingModule } from "@angular/router/testing";
-import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
-import { FormulaDto } from "@hcworkspace/ecui/shared/formulas/model";
-import { FormulaService } from "@hcworkspace/ecui/shared/formulas/data-access";
-import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
-import { Estimate, EstimateLoader, EstimateDataSource, EstimateItem, EstimateDataAccess, EstimateChangeNotifier, CostItem, CostType, TotalsPageItemDto } from "@hcworkspace/ecui/shared/estimates/feature";
-import { ViewInfo, ViewState } from "@hcworkspace/ecui/ui-common";
-import { FieldPath, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
-import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
-import { ViewInfoLoader } from '../../views/view-info-loader';
-import { TypeId } from "../../data/TypeId";
-import { MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
-import { StateService } from "../../application-services/state.service";
-import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { StoreModule } from "@ngrx/store";
-import { EffectsModule } from "@ngrx/effects";
-import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { get } from "jquery";
-import { KeyQuantityType, KeyQuantityTypeDto } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-import { CostItemDto, EstimateItemDto } from "@hcworkspace/ecui/shared/estimates/model";
-import { ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
-import { LabEqAllData } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
-import { UnitOfMeasureAndMetadata, UnitRepository, UnitService, UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
-import { EstimateItemHelper } from "./helpers/EstimateItemHelper";
-import { MarkupCalcType, TotalsPageItemType } from "../../data/totalspageitem";
-import { ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
+import { RouterTestingModule } from '@angular/router/testing';
+import { ActivatedRoute } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { StoreModule, Store } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
+import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { EMPTY, of, Subject } from 'rxjs';
+import { MockComponent, MockService } from 'ng-mocks';
 
-fdescribe('loadEstimateData', () => {
-    let estimate: Estimate;
-    let transition: Transition;
-    let viewState: ViewState;
-    let estimateDataAccess: EstimateDataAccess;
-    let unitServiceMock: jasmine.SpyObj<UnitService>;
+import { EstimateComponent } from '../estimate.component';
+import {
+  AssembliesFacade,
+  AssemblyFormulaRepository,
+  CostLibrariesFacade,
+  CostLibraryItemService,
+  DuplicateImage,
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
+import { CostLibraryAssemblyServiceStub, CostLibrariesFacadeStub } from '@hcworkspace/ecui/shared/cost-library/data-access-testing';
+import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto, CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostTypeServiceStub } from '@hcworkspace/ecui/shared/cost-types/data-access-testing';
+import { KeyQuantityTypeService, KeyQuantityTypeDto } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
+import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
+import {
+  WbsLoadSaveService,
+  WbsHierarchy,
+  WbsEstimateIntersectDto,
+  WbsTypeDto,
+  WbsTypeClients,
+  WbsItemDto,
+  WbsLoadSaveServiceStub,
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
+import {
+  EstimateItemService,
+  EstimateTotalsService,
+  EstimateService,
+  EstimatesFacade,
+  MEPEstimateDto,
+  EstimateItemsFacade,
+} from '@hcworkspace/ecui/shared/estimates/data-access';
+import {
+  EstimatesFacadeStub,
+} from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
+import { EstimateItemServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-items.service.spec';
+import { EstimateItemHistoryServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
+import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
+import { CostItemDto, EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
+import { ProjectViewDto, ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
+import {
+  Estimate,
+  EstimateItem,
+  EstimateChangeNotifier,
+  ItemExplorerComponent,
+  SharedEstimatesFeatureModule,
+  TotalsPageItemDto,
+} from '@hcworkspace/ecui/shared/estimates/feature';
+import { TotalsPageItemType, MarkupCalcType } from '../../../data/totalspageitem';
+import {
+  UnitRepository,
+  UnitService,
+  UnitOfMeasureAndMetadata,
+  UnitsFacade,
+} from '@hcworkspace/ecui/shared/units/data-access';
+import {
+  LabEqDataLoader,
+  LabEqAllData,
+  ChooseCrewComponent,
+  SharedLabEqDbFeatureModule,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import {
+  LabEqDbsFacadeStub,
+  DatabaseServiceStub,
+  LabEqTradeServiceStub,
+  CrewServiceStub,
+  RateTableServiceStub,
+} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
+import {
+  UiCommonModule,
+  UserAppSettingManager,
+  ChooseBoxComponent,
+  ViewState,
+} from '@hcworkspace/ecui/ui-common';
+import { StateService as EcuiUiCommonStateService } from '@hcworkspace/ecui/ui-common';
+import {
+  ItemFormItemRowComponent,
+  ItemFormCostRowComponent,
+  ItemFormGrandRowComponent,
+  AddEstimateItemComponent,
+} from '@hcworkspace/ecui/shared/components';
+import { FormatDatePipe, MultiWindowMessage, MultiWindowManager } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
+import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
+import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { FormulaEngineServiceStub } from '@hcworkspace/ecui/shared/formula-engine/data-access-testing';
+import {
+  FormulaServiceStub,
+  FormulaRepositoryStub,
+} from '@hcworkspace/ecui/shared/formulas/data-access-testing';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import {
+  TakeoffCalculatorComponent,
+  TakeoffCalculatorService,
+} from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { SpreadsheetComponent, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { StateService } from '../../../application-services/state.service';
+import { EstimateInfoComponent } from '../estimate-info/estimate-info.component';
+import { EstimateWbsComponent } from '../estimate-wbs/estimate-wbs/estimate-wbs.component';
+import { LinkedMeasurementsService } from '../services/update-from-linked-measurements/linked-measurements.service';
+import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 
-    const estimateServiceStub = <any> {
-      update: (value: MEPEstimateDto) => of(value)
-    };
-    const estimateItemServiceStub = <any>{
-      // batchdelete(request: any) { return of(request) },
-        delete: (id: any) => of(true),
-      // batchaddOldTakeoffService(request: any) { return of(request) },
-        add: (dto: any) => of(dto),
-        addEstimateItems: (value: string[]) => of([])
-    };
-    const estimateTotalsServiceStub = <any>{
-        updateEstimateTotalsById(item: any) { return of(true); },
-        createEstimateTotals(item: any) { return of(item); },
-        deleteEstimateTotalsById(id: string) { return of(true); }
-    };
-    const wbsLoadSaveStub = <any>{
-        updateWbsEstimateIntersects(item: any) { return of(true); },
-        addOrUpdateWbsEstimateIntersects(item: any) { return of(item); },
-        deleteWbsEstimateIntersects(id: string) { return of(true); },
-        get wbsItemIntersectsUpdated$() {return of(undefined)},
-        get wbsItemIntersectsUpdateFailed$() {return of(undefined)},
-        get wbsItemIntersectsDeleted$() {return of(undefined)},
-        get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
-    };
-    const estimateChangeNotifier = new EstimateChangeNotifier(); // TODOSS
+// ── Module-level unit-service mock (same pattern as estimate-calculations.spec.ts) ──
 
-    const formulaServiceStub = <any>{
-        getFormulas() { return of([new FormulaDto()]); },
-        getById(id: string) { return of(new FormulaDto()); }
-      };
+let unitServiceMock: jasmine.SpyObj<UnitService>;
 
-      const formulaRepositoryStub = <any>{
-        getFormulas() { return of([new FormulaDto()]); },
-        getById(id: string) { return of(new FormulaDto()); }
-      };
+const unitOfMeasureAndMetadata: UnitOfMeasureAndMetadata = {
+  uom: [
+    {
+      id: '222c01eb-d9cf-459a-8fa4-fe3119aae280',
+      name: 'Count',
+      code: 'count',
+      unitSystemId: '8fc22d2e-2fe1-44da-b095-511117c2a3b7',
+      unitSystemIndex: 0,
+      unitTypeId: 'cf78f8e9-4391-478b-ad4f-f344f665eca2',
+      defaultConversionUnitCode: '',
+      aliasCodes: 'cnt',
+      definition: '',
+      convertMultiply: 1.0,
+      convertDivide: 1.0,
+      dimensionLength: 0,
+      dimensionTime: 0,
+      dimensionWeight: 0,
+      dimensionMoney: 0,
+      isDefault: true,
+      isDeleted: false,
+      isBaseUnit: true,
+    },
+    {
+      id: '2a872d8b-fa05-42f8-90b2-e2bb5f30e80a',
+      name: 'Each',
+      code: 'each',
+      unitSystemId: '8fc22d2e-2fe1-44da-b095-511117c2a3b7',
+      unitSystemIndex: 0,
+      unitTypeId: 'cf78f8e9-4391-478b-ad4f-f344f665eca2',
+      defaultConversionUnitCode: '',
+      aliasCodes: 'ea, EA',
+      definition: '1*count',
+      convertMultiply: 1.0,
+      convertDivide: 1.0,
+      dimensionLength: 0,
+      dimensionTime: 0,
+      dimensionWeight: 0,
+      dimensionMoney: 0,
+      isDefault: true,
+      isDeleted: false,
+      isBaseUnit: false,
+    },
+    {
+      id: 'a13bde1f-057b-4537-8d3e-cbdc9e4d4a8f',
+      name: 'Feet',
+      code: 'ft',
+      unitSystemId: '03fa1b21-5b18-4fee-8fb6-2def7b5ecd6d',
+      unitSystemIndex: 2,
+      unitTypeId: 'b977471c-fe25-41ad-aab5-7f7af8dff7b2',
+      defaultConversionUnitCode: 'm',
+      aliasCodes: 'FT',
+      definition: '0.3048*m',
+      convertMultiply: 0.3048,
+      convertDivide: 1.0,
+      dimensionLength: 1,
+      dimensionTime: 0,
+      dimensionWeight: 0,
+      dimensionMoney: 0,
+      isDefault: true,
+      isDeleted: false,
+      isBaseUnit: false,
+    },
+    {
+      id: '44c45139-123c-431d-8e92-013f3aed2a44',
+      name: 'Square Feet',
+      code: 'sqft',
+      unitSystemId: '03fa1b21-5b18-4fee-8fb6-2def7b5ecd6d',
+      unitSystemIndex: 2,
+      unitTypeId: '22c80a4c-4d3b-49b8-80ec-3abc898e9a54',
+      defaultConversionUnitCode: 'm2',
+      aliasCodes: 'sf, SF',
+      definition: '1*ft^2',
+      convertMultiply: 0.09290304,
+      convertDivide: 1.0,
+      dimensionLength: 2,
+      dimensionTime: 0,
+      dimensionWeight: 0,
+      dimensionMoney: 0,
+      isDefault: true,
+      isDeleted: false,
+      isBaseUnit: false,
+    },
+  ],
+  unitType: [
+    {
+      id: 'cf78f8e9-4391-478b-ad4f-f344f665eca2',
+      typeName: 'Count',
+      localizedTypeName: 'Count',
+      iconName: 'hashtag',
+      dimensionLength: 0,
+      dimensionTime: 0,
+      dimensionWeight: 0,
+      dimensionMoney: 0,
+    },
+    {
+      id: 'b977471c-fe25-41ad-aab5-7f7af8dff7b2',
+      typeName: 'Length',
+      localizedTypeName: 'Length',
+      iconName: 'measure-vertical',
+      dimensionLength: 1,
+      dimensionTime: 0,
+      dimensionWeight: 0,
+      dimensionMoney: 0,
+    },
+    {
+      id: '22c80a4c-4d3b-49b8-80ec-3abc898e9a54',
+      typeName: 'Area',
+      localizedTypeName: 'Area',
+      iconName: 'design',
+      dimensionLength: 2,
+      dimensionTime: 0,
+      dimensionWeight: 0,
+      dimensionMoney: 0,
+    },
+  ],
+  unitSystem: [
+    {
+      id: '8fc22d2e-2fe1-44da-b095-511117c2a3b7',
+      systemIndex: 0,
+      systemName: 'None',
+      localizedSystemName: 'None',
+    },
+    {
+      id: '2f5de8bb-60bc-4357-b993-2c7ed877225d',
+      systemIndex: 1,
+      systemName: 'Metric',
+      localizedSystemName: 'Metric',
+    },
+    {
+      id: '03fa1b21-5b18-4fee-8fb6-2def7b5ecd6d',
+      systemIndex: 2,
+      systemName: 'US Customary',
+      localizedSystemName: 'US Customary',
+    },
+  ],
+};
 
-      const stateServiceStub = <any>{
-        get userSettings$() {
-          return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
+// ── Local copy of estCompBeforeEachAsync (from estimate.component.spec.ts)
+// Changes vs. original:
+//   • unitRepositoryStub removed; real UnitRepository provided instead
+//   • UnitServiceStub.provide() replaced by { provide: UnitService, useFactory: () => unitServiceMock }
+// ────────────────────────────────────────────────────────────────────────────
+async function estCompBeforeEachAsync() {
+  unitServiceMock = jasmine.createSpyObj<UnitService>('UnitService', ['getUnitsMetaData']);
+  unitServiceMock.getUnitsMetaData.and.returnValue(of(unitOfMeasureAndMetadata));
+
+  const featureFlagsApiStub = {
+    get featureFlagData$() {
+      return of({ Twine_LaborRateTables: true });
+    },
+    get flagsLoaded$() {
+      return of(true);
+    },
+  };
+
+  const estimateServiceStub = <any>{
+    getById(id: string) {
+      const estimate = new MEPEstimateDto();
+      estimate.id = id;
+      estimate.name = `Estimate ${id}`;
+      estimate.projectId = id;
+      estimate.createdDate = new Date();
+      return of(estimate);
+    },
+    update(dto: any) {
+      return of(dto);
+    },
+  };
+
+  const projectViewServiceStub = <any>{
+    getForProject(id: string) {
+      return of([]);
+    },
+  };
+
+  const navigationFacadeStub = {
+    setIsSidebarExpanded() {},
+  };
+
+  const stateServiceStub = <any>{
+    get userSettings$() {
+      return of({ value: { addItemsToEstimateBrowser: undefined, views: {} } });
+    },
+    saveUserSettings: () => {},
+    clearSelectedAnnotationGroup: () => {},
+    linkAnnotationGroup: (groupId: string, takeoffId: string) => {},
+    unlinkTakeoffs: (unlinkTakeoffIds) => {},
+  };
+
+  const estimateItemFacadeStub = <any>{
+    selectEstimateItem() {},
+    clearEstimateItemsState() {},
+  };
+
+  const unitsFacadeStub = <any>{
+    loadAllUnitOfMeasureAndMetadata() {},
+  };
+
+  const costLibraryItemServiceStub = <any>{
+    uploadImage(formData: FormData) {},
+    duplicateImage(items: DuplicateImage) {
+      return of({ items: undefined });
+    },
+    getItemsByIds() {
+      return of([]);
+    },
+  };
+
+  const userAppSettingManagerStub = <any>{
+    getSettingByKeys(key) {
+      return of();
+    },
+    setSettingByKeys(value, key) {},
+    getSettings() {
+      return of({});
+    },
+  };
+
+  const assembliesFacadeStub = <any>{
+    get allAssemblies$() {
+      return of([]);
+    },
+    get error$() {
+      return of('error');
+    },
+    loadAllAssemblies: (value: any) => {},
+    clearAssemblyError() {},
+  };
+
+  const assemblyFormulaRepositoryStub = <any>{
+    getFormulas() { return of([]); },
+    getAssemblyFormulaById() { return of(undefined); },
+    getAssemblyMemberFormulaById() { return of(undefined); },
+    reset() {},
+  };
+
+  const linkedMeasurementsServiceStub = <LinkedMeasurementsService>{
+    getUpdatedValuesFromOneChangedMeasurement(
+      estimateItems: Map<string, EstimateItem>,
+      measurement: Measurement,
+    ) {
+      return of({ itemsWithOutOfSyncMeasurements: [] });
+    },
+  };
+
+  const messageSubject = new Subject<MultiWindowMessage>();
+
+  const multiWindowManager = {
+    multiWindowMessage$: messageSubject.asObservable(),
+    registerAsListener: jasmine.createSpy('registerAsListener'),
+    isAnyChildRegistered: jasmine.createSpy('isAnyChildRegistered'),
+    sendMessageToChild: jasmine.createSpy('sendMessageToChild'),
+    promoteToParent: jasmine.createSpy('promoteToParent'),
+    unregister: jasmine.createSpy('unregister'),
+  };
+
+  let takeoffCalculatorService: TakeoffCalculatorService;
+  takeoffCalculatorService = MockService(TakeoffCalculatorService);
+  takeoffCalculatorService.changes$ = EMPTY;
+
+  let store = {};
+  const mockLocalStorage = {
+    getItem: (key: string): string => (key in store ? store[key] : null),
+    setItem: (key: string, value: string) => { store[key] = `${value}`; },
+    removeItem: (key: string) => delete store[key],
+    clear: () => { store = {}; },
+  } as unknown as Storage;
+
+  spyOnProperty(window, 'localStorage', 'get').and.returnValue(mockLocalStorage);
+
+  await TestBed.configureTestingModule({
+    imports: [
+      SharedEstimatesFeatureModule,
+      RouterTestingModule,
+      FormsModule,
+      HttpClientModule,
+      UiCommonModule,
+      TwineSpreadsheetModule,
+      StoreModule.forRoot({}),
+      TranslocoTestingModule.forRoot({
+        langs: { en: {} },
+        translocoConfig: {
+          availableLangs: ['en'],
+          defaultLang: 'en',
         },
-        saveUserSettings: () => {},
-        get isUserSettingsLoaded$() {
-          return of(EMPTY);
-        }
-      };
+      }),
+      FormulasModule,
+      SharedLabEqDbDataAccessModule.forRoot(new LaborEquipDatabasesConfig()),
+      SharedLabEqDbFeatureModule,
+      EffectsModule.forRoot([]),
+      FormatDatePipe,
+    ],
+    declarations: [
+      EstimateComponent,
+      WjMenu,
+      WjContextMenu,
+      WjFlexGrid,
+      WjFlexGridColumn,
+      WjFlexGridCellTemplate,
+      EstimateInfoComponent,
+      WbsCreateComponent,
+      EstimateWbsComponent,
+      ChooseBoxComponent,
+      ChooseCrewComponent,
+      ItemExplorerComponent,
+      ItemFormItemRowComponent,
+      ItemFormCostRowComponent,
+      ItemFormGrandRowComponent,
+      MockComponent(AddEstimateItemComponent),
+      TakeoffCalculatorComponent,
+      SpreadsheetComponent,
+    ],
+    providers: [
+      { provide: Store },
+      { provide: CostLibraryConfig, useValue: {} },
+      { provide: ActivatedRoute, useValue: { params: of({ projectId: '1' }) } },
+      { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+      { provide: StateService, useFactory: () => stateServiceStub },
+      { provide: EcuiUiCommonStateService, useFactory: () => stateServiceStub },
+      { provide: EstimateService, useFactory: () => estimateServiceStub },
+      { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+      { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
+      // UnitService spy + real UnitRepository (replaces unitRepositoryStub + UnitServiceStub)
+      { provide: UnitService, useFactory: () => unitServiceMock },
+      UnitRepository,
+      { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub },
+      { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
+      { provide: MultiWindowManager, useValue: multiWindowManager },
+      { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
+      { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
+      { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+      { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+      { provide: LinkedMeasurementsService, useFactory: () => linkedMeasurementsServiceStub },
+      LabEqDbsFacadeStub.provide(),
+      { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub },
+      CostLibrariesFacadeStub.provide(),
+      CostLibraryAssemblyServiceStub.provide(),
+      CostTypeServiceStub.provide(),
+      KeyQuantityTypeServiceStub.provide(),
+      EstimatesFacadeStub.provide(),
+      EstimateItemHistoryServiceStub.provide(),
+      EstimateItemServiceStub.provide(),
+      EstimateTotalsServiceStub.provide(),
+      FormulaServiceStub.provide(),
+      FormulaEngineServiceStub.provide(),
+      FormulaRepositoryStub.provide(),
+      WbsLoadSaveServiceStub.provide(),
+      DatabaseServiceStub.provide(),
+      LabEqTradeServiceStub.provide(),
+      CrewServiceStub.provide(),
+      RateTableServiceStub.provide(),
+      provideZoneChangeDetection(),
+    ],
+  }).compileComponents();
+}
 
-      const userAppSettingManagerStub = <any>{
-        getSettingByKeys(key) {
-          return of();
-        },
-  
-        setSettingByKeys(value, key) {},
-  
-        getSettings() {
-          return of({});
-        },
-      };
+// ---------------------------------------------------------------------------
+// High-level integration test: EstimateComponent.loadEstimateData
+//
+// Uses the full SharedEstimatesFeatureModule TestBed (via local estCompBeforeEachAsync)
+// and spies on the 8 data services forkJoined in loadEstimateData to return
+// the same fixture data as the reference test in estimate-calculations.spec.ts.
+//
+// Stage 1 (current): call loadEstimateData, apply a user change, validate.
+// Stage 2 (future):  read inputs & expected results from JSON fixture files.
+// ---------------------------------------------------------------------------
 
-        unitServiceMock = jasmine.createSpyObj<UnitService>('UnitService', ['getUnitsMetaData']);
-    
-        const unitOfMeasureAndMetadata : UnitOfMeasureAndMetadata = {
-          uom: [
-            {
-              "id": "222c01eb-d9cf-459a-8fa4-fe3119aae280",
-              "name": "Count",
-              "code": "count",
-              "unitSystemId": "8fc22d2e-2fe1-44da-b095-511117c2a3b7",
-              "unitSystemIndex": 0,
-              "unitTypeId": "cf78f8e9-4391-478b-ad4f-f344f665eca2",
-              "defaultConversionUnitCode": "",
-              "aliasCodes": "cnt",
-              "definition": "",
-              "convertMultiply": 1.0,
-              "convertDivide": 1.0,
-              "dimensionLength": 0,
-              "dimensionTime": 0,
-              "dimensionWeight": 0,
-              "dimensionMoney": 0,
-              "isDefault": true,
-              "isDeleted": false,
-              "isBaseUnit": true,
-            },
-            {
-              "id": "2a872d8b-fa05-42f8-90b2-e2bb5f30e80a",
-              "name": "Each",
-              "code": "each",
-              "unitSystemId": "8fc22d2e-2fe1-44da-b095-511117c2a3b7",
-              "unitSystemIndex": 0,
-              "unitTypeId": "cf78f8e9-4391-478b-ad4f-f344f665eca2",
-              "defaultConversionUnitCode": "",
-              "aliasCodes": "ea, EA",
-              "definition": "1*count",
-              "convertMultiply": 1.0,
-              "convertDivide": 1.0,
-              "dimensionLength": 0,
-              "dimensionTime": 0,
-              "dimensionWeight": 0,
-              "dimensionMoney": 0,
-              "isDefault": true,
-              "isDeleted": false,
-              "isBaseUnit": false
-            },
-            {
-              "id": "a13bde1f-057b-4537-8d3e-cbdc9e4d4a8f",
-              "name": "Feet",
-              "code": "ft",
-              "unitSystemId": "03fa1b21-5b18-4fee-8fb6-2def7b5ecd6d",
-              "unitSystemIndex": 2,
-              "unitTypeId": "b977471c-fe25-41ad-aab5-7f7af8dff7b2",
-              "defaultConversionUnitCode": "m",
-              "aliasCodes": "FT",
-              "definition": "0.3048*m",
-              "convertMultiply": 0.3048,
-              "convertDivide": 1.0,
-              "dimensionLength": 1,
-              "dimensionTime": 0,
-              "dimensionWeight": 0,
-              "dimensionMoney": 0,
-              "isDefault": true,
-              "isDeleted": false,
-              "isBaseUnit": false
-            },
-            {
-              "id": "44c45139-123c-431d-8e92-013f3aed2a44",
-              "name": "Square Feet",
-              "code": "sqft",
-              "unitSystemId": "03fa1b21-5b18-4fee-8fb6-2def7b5ecd6d",
-              "unitSystemIndex": 2,
-              "unitTypeId": "22c80a4c-4d3b-49b8-80ec-3abc898e9a54",
-              "defaultConversionUnitCode": "m2",
-              "aliasCodes": "sf, SF",
-              "definition": "1*ft^2",
-              "convertMultiply": 0.09290304,
-              "convertDivide": 1.0,
-              "dimensionLength": 2,
-              "dimensionTime": 0,
-              "dimensionWeight": 0,
-              "dimensionMoney": 0,
-              "isDefault": true,
-              "isDeleted": false,
-              "isBaseUnit": false,
-            },
-          ],
-          unitType: [
-            {
-              "id": "cf78f8e9-4391-478b-ad4f-f344f665eca2",
-              "typeName": "Count",
-              "localizedTypeName": "Count",
-              "iconName": "hashtag",
-              "dimensionLength": 0,
-              "dimensionTime": 0,
-              "dimensionWeight": 0,
-              "dimensionMoney": 0
-            },
-            {
-              "id": "b977471c-fe25-41ad-aab5-7f7af8dff7b2",
-              "typeName": "Length",
-              "localizedTypeName": "Length",
-              "iconName": "measure-vertical",
-              "dimensionLength": 1,
-              "dimensionTime": 0,
-              "dimensionWeight": 0,
-              "dimensionMoney": 0,
-            },
-            {
-              "id": "22c80a4c-4d3b-49b8-80ec-3abc898e9a54",
-              "typeName": "Area",
-              "localizedTypeName": "Area",
-              "iconName": "design",
-              "dimensionLength": 2,
-              "dimensionTime": 0,
-              "dimensionWeight": 0,
-              "dimensionMoney": 0
-            },
-          ],
-          unitSystem: [
-            {
-              "id": "8fc22d2e-2fe1-44da-b095-511117c2a3b7",
-              "systemIndex": 0,
-              "systemName": "None",
-              "localizedSystemName": "None",
-            },
-            {
-              "id": "2f5de8bb-60bc-4357-b993-2c7ed877225d",
-              "systemIndex": 1,
-              "systemName": "Metric",
-              "localizedSystemName": "Metric",
-            },
-            {
-              "id": "03fa1b21-5b18-4fee-8fb6-2def7b5ecd6d",
-              "systemIndex": 2,
-              "systemName": "US Customary",
-              "localizedSystemName": "US Customary"
-            }
-          ]
-        };
-        unitServiceMock.getUnitsMetaData.and.returnValue(of(unitOfMeasureAndMetadata)); // Default to empty units, override in tests as needed
-    
+fdescribe('EstimateComponent.loadEstimateData', () => {
+  let component: EstimateComponent;
+  let fixture: ComponentFixture<EstimateComponent>;
 
-    beforeEach(async() => {
-        await TestBed.configureTestingModule({
-            imports: [RouterTestingModule, 
-              TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
-              FormulasModule, StoreModule.forRoot({}), EffectsModule.forRoot([])
-            ],
-            providers: [
-                TranslocoHelper.provide(),
-                { provide: FormulaService, useFactory: () => formulaServiceStub },
-                { provide: StateService, useFactory: () => stateServiceStub },
-                { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
-                { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
-                { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
-                { provide: UnitService, useFactory: () => unitServiceMock },
-                UnitRepository // Use the real UnitRepository with the mocked UnitService since that's easier to mock
-            ]
-        }).compileComponents();
-    });
+  // ── TestBed setup ──────────────────────────────────────────────────────────
+  beforeEach(async () => {
+    await estCompBeforeEachAsync();
+  });
 
-    beforeEach(() => {
-        estimate = new Estimate('estimateId', 'estimateName');
-        viewState = new ViewState();
+  beforeEach(() => {
+    fixture = TestBed.createComponent(EstimateComponent);
+    component = fixture.componentInstance;
+    // detectChanges triggers ngOnInit → getEstimateData() with default empty stubs,
+    // and initialises @ViewChild fields (customAutoCompleteEditor, estimateStatusBar, etc.).
+    fixture.detectChanges();
+  });
 
-        estimateDataAccess = new EstimateDataAccess(estimate, estimateServiceStub, estimateItemServiceStub, estimateTotalsServiceStub, wbsLoadSaveStub, estimateChangeNotifier);
+  // ── Test ───────────────────────────────────────────────────────────────────
+  it('loads estimate items and recalculates costs after a takeoffQuantity change', fakeAsync(() => {
 
-        //settingsServiceFacade = Inject(SettingsServiceFacade);
-        const trans = TestBed.inject(TranslocoService);
-        const settingsStateService = TestBed.inject(StateService);
-        const userAppSettingManager = TestBed.inject(UserAppSettingManager);
-        const viewInfoLoader = new ViewInfoLoader(trans, userAppSettingManager, settingsStateService);
-        const estimateLoader = new EstimateLoader();
-        const formulaRepository = undefined; // TODOSS
-        const takeoffCalculatorService = undefined; // TODOSS
-        
-        transition = new Transition(viewState, estimateLoader, formulaRepository, trans, viewInfoLoader, takeoffCalculatorService);
-    });
+    // 1. Spy on the 8 services forkJoined inside loadEstimateData
+    const costTypeSvc = TestBed.inject(CosttypeService);
+    spyOn(costTypeSvc, 'getAllCostTypes').and.returnValue(of(getCostTypeDtos()) as any);
 
-    it('demoTest', () => {
-      // See gotEstimateData
-      const costTypes: CostTypeDto[] = getCostTypeDtos();
-      const keyQuantityTypeDtos: KeyQuantityTypeDto[] = getKeyQuantityTypeDtos();
-      const wbsHierarchies: WbsHierarchy[] = getWbsHierarchies();
-      const wbsEstimateIntersectDtos: WbsEstimateIntersectDto[] = getWbsEstimateIntersectDtos();
-      const estimateItemDtos: EstimateItemDto[] = getEstimateItemDtos();
-      const projectViews: ProjectViewDto[] = getProjectViews();
-      const totalsPageItemDtos: TotalsPageItemDto[] = getTotalsPageItemDtos();
-      const labEqAllData: LabEqAllData = getLabEqAllData();
+    const kqSvc = TestBed.inject(KeyQuantityTypeService);
+    spyOn(kqSvc, 'getAllKeyQuantityTypes').and.returnValue(of(getKeyQuantityTypeDtos()) as any);
 
-       //   // this has to be done before LabEq stuff!
-    //   this.customAutoCompleteEditor.setCostTypes(costTypes);
+    const wbsSvc = TestBed.inject(WbsLoadSaveService);
+    spyOn(wbsSvc, 'getWbsHierarchies').and.returnValue(of(getWbsHierarchies()) as any);
+    spyOn(wbsSvc, 'getAllWbsEstimateIntersects').and.returnValue(of(getWbsEstimateIntersectDtos()) as any);
 
-      const keyQuantityTypes = keyQuantityTypeDtos
-        .filter((dto) => !dto.isDeleted)
-        .map((dto) => KeyQuantityType.fromDto(dto));
-    //   this.customAutoCompleteEditor.setKeyQuantityTypes(this.keyQuantityTypes);
+    const eiSvc = TestBed.inject(EstimateItemService);
+    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(getEstimateItemDtos()) as any);
 
-    //   this.setupEstimateDataAccess();
+    const totSvc = TestBed.inject(EstimateTotalsService);
+    spyOn(totSvc, 'getEstimateTotalsByEstimateId').and.returnValue(of(getTotalsPageItemDtos()) as any);
 
-    //   this.estimateWbsItemsChange = new EstimateWbsItemsChange(this.estimateDataAccess, this.changeHelper);
+    const labEqLoader = TestBed.inject(LabEqDataLoader);
+    spyOn(labEqLoader, 'loadAll').and.returnValue(of(getLabEqAllData()));
 
-    // from loadLabEqIntoEstimate
-    estimate.labEqTrades.load(labEqAllData.trades);
-    estimate.labEqCrews.load(labEqAllData.crews);
-    estimate.labEqDatabases.load(labEqAllData.databases);
-    estimate.labEqLaborRateTables.load(labEqAllData.rateTables);
-    estimate.labEqEquipmentRateTables.load(labEqAllData.rateTables);
-    estimate.labEqRateTableMembers.load(labEqAllData.rateTableMembers);
-    
-    transition.setEstimate(estimate, estimateDataAccess);
+    // ProjectViewService is already stubbed in estCompBeforeEachAsync to return of([]),
+    // so no additional spy is needed for getForProject.
 
-    // this.takeoffQuantityChange - Not set up
+    // 2. Set the estimate instance that gotEstimateData will bind its data to.
+    //    This ensures setupEstimateDataAccess() uses a known Estimate with the ID the stubs expect.
+    component.estimate = new Estimate('estimateId', 'estimateName');
 
-    estimate.units = TestBed.inject(UnitRepository).getRepositoryByKey(); // Load units into the estimate from the UnitRepository
+    // Required by the spreadsheet component before loadEstimateData is called
+    // (mirrors the pattern used by setupGrid in estimate.component.spec.ts).
+    component.spreadsheet.initializeGrid();
 
-    transition.setCostTypes(costTypes);
-    transition.setKeyQuantityTypes(keyQuantityTypes);
+    // 3. Invoke the method under test
+    component.loadEstimateData('estimateId');
 
-    //need estimate id for filtering wbsTypes
-    transition.setWbsHierarchies(wbsHierarchies, estimate.id);
-    transition.setWbsEstimateIntersects(wbsEstimateIntersectDtos);
-    transition.setTotalsPageItems(totalsPageItemDtos);
+    tick();      // flush the forkJoin (all stubs return synchronous of(...))
+    tick(1000);  // flush the setTimeout inside loadEstimateData's subscribe callback
 
-    const estimateItems = [];
-    EstimateItemHelper.parseEstimateItems(estimate, estimateItemDtos as unknown[] as EstimateItem[], estimateItems); // TODOSS
-    transition.setEstimateItems(estimateItems);  
+    // 4. Assert initial loaded state
+    const items = component.estimate.estimateItems.getAll();
+    expect(items.length).toBeGreaterThan(0);
+    expect(items[0].takeoffQuantity).toBe(10);
 
-    // TODOSS
-    const repriceItemDisplayCategories = transition.getRepriceFieldDisplayCategories(
-        estimate.costTypes.getAll(),
-        estimate.wbsTypes.getAll()
-      );
-      
-    //this.changeHelper.setEstimate(this.estimate);
+    // 5. Apply a user change to item[0]'s takeoffQuantity
+    component.viewState.applyUserChange(items[0], 'takeoffQuantity', 20.0, ChangeMethod.CellEdit);
 
-    const views : ViewInfo[] = [];
-    estimate.wbsHierarchies.forEach((wbsHierarchy) => {
-      const viewInfo = transition.defaultTwineViews.createTotalsByWbsView(
-        estimate.enableKeyQuantityTypes,
-        wbsHierarchy
-      );
-      views.push(viewInfo);
-    });
-
-    expect(estimateItems[0].takeoffQuantity).toBe(10);
-
-    // Labor (costTypeId='1'):  conversionFlags=0 (HasRate only, no ConversionZeroIsOne), conversion=0.2 (=2h/10ea)
-    //   unitCost = rate(45) * conversion(0.2) = 9.0
-    //   After qty 10→20: quantity = 0.2*20=4, total = 9*20=180
-    // Material (costTypeId='2'): conversionFlags=1|2 (ConversionZeroIsOne|HasUnit), conversion=1, rate/unitCost=12.5, quantityAdjustment=0
-    //   unitCost = 12.5, After qty 10→20: total = 12.5*20 = 250; quantity = 1*20 = 20 (ConversionZeroIsOne, rate non-zero)
-    const laborUnitCost = 45 * 2 / 10;   // rate * (laborQty/takeoffQty) = 45 * 0.2 = 9
+    // 6. Validate recalculated values
+    // Labor  (costTypeId='1'): conversionFlags=0 (HasRate only), conversion=0.2 (=2h/10ea)
+    //   unitCost = rate(45) * 0.2 = 9  |  After qty 10→20: quantity=4, total=180
+    // Material (costTypeId='2'): conversionFlags=3 (ConversionZeroIsOne|HasUnit), conversion=1
+    //   unitCost = 12.5               |  After qty 10→20: quantity=20, total=250
+    const laborUnitCost    = 45 * 2 / 10;  // 9
     const materialUnitCost = 12.5;
-    const expectedItemValues: Partial<{
-      takeoffQuantity:         number;
-      takeoffQuantityAdjusted: number;
-      totalUnitCost:           number;
-      total:                   number;
-      grossUnitCost:           number;
-      grossTotal:              number;
+
+    validateEstimateItem(items[0], {
+      takeoffQuantity:         20,
+      takeoffQuantityAdjusted: 20,
+      totalUnitCost:           laborUnitCost + materialUnitCost,           // 21.5
+      total:                   20 * (laborUnitCost + materialUnitCost),    // 430
+      grossUnitCost:           laborUnitCost + materialUnitCost,
+      grossTotal:              20 * (laborUnitCost + materialUnitCost),
       costs: {
-        [costTypeCode: string]: Partial<{
-          quantity:        number;
-          quantityAdjusted:number;
-          total:           number;
-          totalAdjusted:   number;
-          grossTotal:      number;
-          grossUnitCost:   number;
-        }>;
-      };
-    }> = {
-      takeoffQuantity:          20,
-      takeoffQuantityAdjusted:  20,
-      totalUnitCost:            laborUnitCost + materialUnitCost,   // 9 + 12.5 = 21.5
-      total:                    20 * (laborUnitCost + materialUnitCost), // 20 * 21.5 = 430
-      grossUnitCost:            laborUnitCost + materialUnitCost,
-      grossTotal:               20 * (laborUnitCost + materialUnitCost),
-      costs: {
-        'labor': { // HasRate, conversion=0.2 → quantity scales with takeoff
-          quantity:         20 * (2 / 10),  // conversion(0.2) * newQty(20) = 4
+        labor: {
+          quantity:         20 * (2 / 10),  // 4
           quantityAdjusted: 20 * (2 / 10),
-          total:            laborUnitCost * 20,   // 9 * 20 = 180
+          total:            laborUnitCost * 20,    // 180
           totalAdjusted:    laborUnitCost * 20,
           grossTotal:       laborUnitCost * 20,
-          grossUnitCost:    laborUnitCost,         // 9
+          grossUnitCost:    laborUnitCost,          // 9
         },
-        'material': { // ConversionZeroIsOne, conversion=1, rate=12.5 → qty = 1*20
-          quantity:         20,    // conversion(1) * newQty(20) = 20
+        material: {
+          quantity:         20,                    // 20
           quantityAdjusted: 20,
-          total:            materialUnitCost * 20,   // 12.5 * 20 = 250
+          total:            materialUnitCost * 20, // 250
           totalAdjusted:    materialUnitCost * 20,
           grossTotal:       materialUnitCost * 20,
-          grossUnitCost:    materialUnitCost,        // 12.5
+          grossUnitCost:    materialUnitCost,       // 12.5
         },
       },
-    };
-
-    const changed = viewState.applyUserChange(estimateItems[0], 'takeoffQuantity', 20.0, ChangeMethod.CellEdit);
-
-    validateEstimateItem(estimateItems[0], expectedItemValues);
-  })
+    });
+  }));
 });
+
+// ── Fixture data factories ─────────────────────────────────────────────────
+// These mirror the functions in estimate-calculations.spec.ts so both suites
+// exercise identical data.  In the JSON-fixture stage these will be replaced
+// by file-based loaders.
 
 function getCostTypeDtos(): CostTypeDto[] {
   return [
@@ -615,14 +805,14 @@ function getEstimateItemDtos(): EstimateItemDto[] {
     takeoffId: '',
     costs: {
       // Keyed by cost type CODE (matches CostTypeDto.code used for costItemsByCode lookup)
-      'labor': {
+      labor: {
         code: '',
         costTypeId: '1',
         costCenterId: '',
         jobCostCategoryId: '',
         costCategory: 'Labor',
-        // For HasRate (labor): conversion represents hours-per-unit-of-takeoff.
-        // conversion=0.2 means 2h labor per 10 EA takeoff → unitCost = rate(45) * 0.2 = 9
+        // conversion = hours-per-unit-of-takeoff. 2h labor / 10 EA = 0.2
+        // unitCost = rate(45) * conversion(0.2) = 9
         conversion: laborQuantity / takeoffQuantity,
         conversionAdjusted: laborQuantity / takeoffQuantity,
         quantity: laborQuantity,
@@ -645,7 +835,7 @@ function getEstimateItemDtos(): EstimateItemDto[] {
         labEqRateTableName: '',
         labEqRateTableColumnName: '',
       } as CostItemDto,
-      'material': {
+      material: {
         code: '',
         costTypeId: '2',
         costCenterId: '',
@@ -677,11 +867,11 @@ function getEstimateItemDtos(): EstimateItemDto[] {
   });
 
   return [
-    makeItem('ei-1', '100', '3" PVC Pipe',        10, 'wbs-item-1', 2.0, 45.00, 10, 12.50),
-    makeItem('ei-2', '101', '4" PVC Elbow 90°',    4, 'wbs-item-1', 0.5, 45.00,  4,  8.75),
-    makeItem('ei-3', '102', '3" Gate Valve',        2, 'wbs-item-1', 1.0, 45.00,  2, 35.00),
-    makeItem('ei-4', '200', 'Copper Coupling 1/2"', 8, 'wbs-item-2', 0.3, 48.00,  8,  4.20),
-    makeItem('ei-5', '201', 'Soldering Flux',       2, 'wbs-item-2', 0.2, 48.00,  2,  6.00),
+    makeItem('ei-1', '100', '3" PVC Pipe',         10, 'wbs-item-1', 2.0, 45.00, 10, 12.50),
+    makeItem('ei-2', '101', '4" PVC Elbow 90',      4, 'wbs-item-1', 0.5, 45.00,  4,  8.75),
+    makeItem('ei-3', '102', '3" Gate Valve',         2, 'wbs-item-1', 1.0, 45.00,  2, 35.00),
+    makeItem('ei-4', '200', 'Copper Coupling 1/2"',  8, 'wbs-item-2', 0.3, 48.00,  8,  4.20),
+    makeItem('ei-5', '201', 'Soldering Flux',        2, 'wbs-item-2', 0.2, 48.00,  2,  6.00),
   ];
 }
 
@@ -812,36 +1002,41 @@ function getLabEqAllData(): LabEqAllData {
     trades: [],
     crews: [],
     rateTables: [],
-    rateTableMembers: []
+    rateTableMembers: [],
   };
 }
 
 /**
  * Validates that the actual EstimateItem matches all fields specified in expectedValues.
- * Top-level scalar fields are compared directly; nested cost items are validated per costTypeId key.
+ * Top-level scalar fields are compared directly; nested cost items are validated per
+ * costTypeCode key (matching CostTypeDto.code).
  */
 function validateEstimateItem(
   item: EstimateItem,
-  expectedValues: Record<string, any>
+  expectedValues: Record<string, any>,
 ): void {
   const { costs: expectedCosts, ...topLevelFields } = expectedValues;
 
   for (const [field, expected] of Object.entries(topLevelFields)) {
     expect(item[field])
       .withContext(`EstimateItem.${field}`)
-      .toBeCloseTo(expected, 0.001);
+      .toBeCloseTo(expected, 5);
   }
 
   if (expectedCosts) {
-    for (const [costTypeCode, costFields] of Object.entries(expectedCosts as Record<string, Record<string, number>>)) {
+    for (const [costTypeCode, costFields] of Object.entries(
+      expectedCosts as Record<string, Record<string, number>>,
+    )) {
       const costItem = item.costItemsByCode?.[costTypeCode];
-      expect(costItem).withContext(`CostItem for costTypeCode='${costTypeCode}'`).toBeDefined();
+      expect(costItem)
+        .withContext(`CostItem for costTypeCode='${costTypeCode}'`)
+        .toBeDefined();
       if (!costItem) continue;
 
       for (const [field, expected] of Object.entries(costFields)) {
         expect(costItem[field])
           .withContext(`CostItem[costTypeCode='${costTypeCode}'].${field}`)
-          .toBeCloseTo(expected, 0.001);
+          .toBeCloseTo(expected, 5);
       }
     }
   }

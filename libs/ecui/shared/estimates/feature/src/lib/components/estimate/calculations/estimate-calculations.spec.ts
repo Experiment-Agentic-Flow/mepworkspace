@@ -1,6 +1,6 @@
 import { WbsEstimateIntersectDto, WbsHierarchy, WbsTypeDto, WbsTypeClients, WbsItemDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { CostTypeDto, CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
-import { Transition } from "./view/transition";
+import { Transition } from "../view/transition";
 import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
 import { EMPTY, empty, of } from "rxjs";
 import { TestBed } from "@angular/core/testing";
@@ -13,10 +13,10 @@ import { Estimate, EstimateLoader, EstimateDataSource, EstimateItem, EstimateDat
 import { ViewInfo, ViewState } from "@hcworkspace/ecui/ui-common";
 import { FieldPath, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
 import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
-import { ViewInfoLoader } from '../../views/view-info-loader';
-import { TypeId } from "../../data/TypeId";
+import { ViewInfoLoader } from '../../../views/view-info-loader';
+import { TypeId } from "../../../data/TypeId";
 import { MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
-import { StateService } from "../../application-services/state.service";
+import { StateService } from "../../../application-services/state.service";
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { StoreModule } from "@ngrx/store";
 import { EffectsModule } from "@ngrx/effects";
@@ -27,11 +27,11 @@ import { CostItemDto, EstimateItemDto } from "@hcworkspace/ecui/shared/estimates
 import { ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { LabEqAllData } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { UnitOfMeasureAndMetadata, UnitRepository, UnitService, UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
-import { EstimateItemHelper } from "./helpers/EstimateItemHelper";
-import { MarkupCalcType, TotalsPageItemType } from "../../data/totalspageitem";
 import { ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
+import { EstimateItemHelper } from "../helpers/EstimateItemHelper";
+import { MarkupCalcType, TotalsPageItemType } from "../../../data/totalspageitem";
 
-fdescribe('transition', () => {
+describe('transition', () => {
     let estimate: Estimate;
     let transition: Transition;
     let viewState: ViewState;
