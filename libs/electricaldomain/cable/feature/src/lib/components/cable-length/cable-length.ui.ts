@@ -133,7 +133,6 @@ export class CableLengthUi implements OnInit {
     if (previousDesignAllowanceValue !== undefined && previousDesignAllowanceValue !== cableLength.overrideDesignAllowance) {
       this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE,
         {
-          ProjectId: this.cableFacade.projectIdSignal(),
           CableId: this.cableFacade.cableIdSignal(),
           PreviousValue: previousDesignAllowanceValue,
           CurrentValue: cableLength.overrideDesignAllowance,
