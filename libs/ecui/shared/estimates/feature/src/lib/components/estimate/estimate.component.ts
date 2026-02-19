@@ -221,6 +221,7 @@ import { EstimateItemPassModifier } from './estimate-item-pass-modifier';
 import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
 import { LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
+import { exportEstimateData, importEstimateData } from './calculations/estimate-io';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -1404,6 +1405,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.labEqDataLoader.loadAll()
     ])
       .subscribe(([costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData]) => {
+        exportEstimateData({ costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData });
         CostType.cleanupCostTypes(costTypes);
         this.gotEstimateData(costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData);
 

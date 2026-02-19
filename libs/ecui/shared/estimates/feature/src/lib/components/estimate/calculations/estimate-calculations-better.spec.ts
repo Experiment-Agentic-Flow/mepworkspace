@@ -34,7 +34,9 @@ import {
   WbsTypeDto,
   WbsTypeClients,
   WbsItemDto,
-  WbsLoadSaveServiceStub,
+  WbsTypeService,
+  WbsService,
+  WorkBreakdownStructuresConfig,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import {
@@ -467,7 +469,7 @@ async function estCompBeforeEachAsync() {
       FormulaServiceStub.provide(),
       FormulaEngineServiceStub.provide(),
       FormulaRepositoryStub.provide(),
-      WbsLoadSaveServiceStub.provide(),
+      { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: '' } },
       DatabaseServiceStub.provide(),
       LabEqTradeServiceStub.provide(),
       CrewServiceStub.provide(),
@@ -515,9 +517,12 @@ fdescribe('EstimateComponent.loadEstimateData', () => {
     const kqSvc = TestBed.inject(KeyQuantityTypeService);
     spyOn(kqSvc, 'getAllKeyQuantityTypes').and.returnValue(of(getKeyQuantityTypeDtos()) as any);
 
-    const wbsSvc = TestBed.inject(WbsLoadSaveService);
-    spyOn(wbsSvc, 'getWbsHierarchies').and.returnValue(of(getWbsHierarchies()) as any);
-    spyOn(wbsSvc, 'getAllWbsEstimateIntersects').and.returnValue(of(getWbsEstimateIntersectDtos()) as any);
+    const wbsTypeSvc = TestBed.inject(WbsTypeService);
+    spyOn(wbsTypeSvc, 'getWbsTypes').and.returnValue(of(getWbsTypeDtos()) as any);
+
+    const wbsItemSvc = TestBed.inject(WbsService);
+    spyOn(wbsItemSvc, 'getWbsItems').and.returnValue(of(getWbsItemDtos()) as any);
+    spyOn(wbsItemSvc, 'getAllWbsEstimateIntersects').and.returnValue(of(getWbsEstimateIntersectDtos()) as any);
 
     const eiSvc = TestBed.inject(EstimateItemService);
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(getEstimateItemDtos()) as any);
@@ -689,9 +694,9 @@ function getKeyQuantityTypeDtos(): KeyQuantityTypeDto[] {
   ];
 }
 
-function getWbsHierarchies(): WbsHierarchy[] {
+function getWbsTypeDtos(): WbsTypeDto[] {
   const hierId = 'wbs-hier-1';
-  const wbsTypeDtos: WbsTypeDto[] = [
+  return [
     {
       id: hierId,
       code: 'phase',
@@ -703,7 +708,7 @@ function getWbsHierarchies(): WbsHierarchy[] {
       isJobCostCategory: false,
       isOnline: true,
       isDefault: false,
-      wbses: [],
+      wbses: undefined,
     } as WbsTypeDto,
     {
       id: 'wbs-type-1',
@@ -716,35 +721,38 @@ function getWbsHierarchies(): WbsHierarchy[] {
       isJobCostCategory: false,
       isOnline: true,
       isDefault: false,
-      wbses: [
-        {
-          id: 'wbs-item-1',
-          code: 'T01',
-          name: 'Rough-In',
-          keyQuantityType: '',
-          unit: 'EA',
-          parentWorkBreakDownId: undefined,
-          workBreakDownTypeId: 'wbs-type-1',
-          rootWorkBreakDownTypeId: hierId,
-          lastModified: undefined,
-          lastModifiedBy: '',
-        } as WbsItemDto,
-        {
-          id: 'wbs-item-2',
-          code: 'T02',
-          name: 'Finish',
-          keyQuantityType: '',
-          unit: 'EA',
-          parentWorkBreakDownId: undefined,
-          workBreakDownTypeId: 'wbs-type-1',
-          rootWorkBreakDownTypeId: hierId,
-          lastModified: undefined,
-          lastModifiedBy: '',
-        } as WbsItemDto,
-      ],
+      wbses: undefined,
     } as WbsTypeDto,
   ];
-  return WbsHierarchy.getHierarchiesFromWbsTypeDtos(wbsTypeDtos);
+}
+
+function getWbsItemDtos(): WbsItemDto[] {
+  return [
+    {
+      id: 'wbs-item-1',
+      code: 'T01',
+      name: 'Rough-In',
+      keyQuantityType: '',
+      unit: 'EA',
+      parentWorkBreakDownId: undefined,
+      workBreakDownTypeId: 'wbs-type-1',
+      rootWorkBreakDownTypeId: 'wbs-hier-1',
+      lastModified: undefined,
+      lastModifiedBy: '',
+    } as WbsItemDto,
+    {
+      id: 'wbs-item-2',
+      code: 'T02',
+      name: 'Finish',
+      keyQuantityType: '',
+      unit: 'EA',
+      parentWorkBreakDownId: undefined,
+      workBreakDownTypeId: 'wbs-type-1',
+      rootWorkBreakDownTypeId: 'wbs-hier-1',
+      lastModified: undefined,
+      lastModifiedBy: '',
+    } as WbsItemDto,
+  ];
 }
 
 function getWbsEstimateIntersectDtos(): WbsEstimateIntersectDto[] {
