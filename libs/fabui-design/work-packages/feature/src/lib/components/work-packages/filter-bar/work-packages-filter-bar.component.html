@@ -1,30 +1,33 @@
 <div class="filter-toolbar">
   <div class="filter-toolbar-main">
-    <!-- View Toggle -->
-    <modus-wc-button-group
-      class="view-toggle-group"
-      selection-type="single"
-      variant="outlined"
-      color="primary">
-      <modus-wc-button
-        [pressed]="viewMode === 'table'"
-        ariaLabel="Table view"
-        (buttonClick)="onViewModeClick('table')">
-        <modus-wc-icon name="view_list" decorative></modus-wc-icon>
-      </modus-wc-button>
-      <modus-wc-button
-        [pressed]="viewMode === 'board'"
-        ariaLabel="Prioritize view"
-        (buttonClick)="onViewModeClick('board')">
-        <modus-wc-icon name="dashboard" decorative></modus-wc-icon>
-      </modus-wc-button>
-    </modus-wc-button-group>
+    <!-- View Toggle - wrapped to prevent initial flicker -->
+    @if (viewMode(); as vm) {
+      <modus-wc-button-group
+        [class.view-toggle-group]="true"
+        [class.transitions-enabled]="transitionsEnabled()"
+        selection-type="single"
+        variant="outlined"
+        color="primary">
+        <modus-wc-button
+          [pressed]="vm === 'table'"
+          ariaLabel="Table view"
+          (buttonClick)="onViewModeClick('table')">
+          <modus-wc-icon name="view_list" decorative></modus-wc-icon>
+        </modus-wc-button>
+        <modus-wc-button
+          [pressed]="vm === 'board'"
+          ariaLabel="Prioritize view"
+          (buttonClick)="onViewModeClick('board')">
+          <modus-wc-icon name="dashboard" decorative></modus-wc-icon>
+        </modus-wc-button>
+      </modus-wc-button-group>
+    }
 
     <!-- Quick Search Input -->
     <div class="search-input-wrapper">
       <modus-wc-text-input
         placeholder="Search work packages..."
-        [value]="searchTerm"
+        [value]="searchTerm()"
         include-search
         include-clear
         size="md"
@@ -34,17 +37,17 @@
 
     <!-- Work Package Count -->
     <span class="count-text">
-      @if (totalCount > 0) {
-        Showing {{ currentCount }} of {{ totalCount }} work packages
+      @if (totalCount() > 0) {
+        Showing {{ currentCount() }} of {{ totalCount() }} work packages
       } @else {
-        {{ currentCount }} work packages
+        {{ currentCount() }} work packages
       }
     </span>
 
     <!-- Bulk Actions (when items selected) -->
-    @if (selectedCount > 0) {
+    @if (selectedCount() > 0) {
       <div class="selection-actions">
-        <span class="selection-count">{{ selectedCount }} selected</span>
+        <span class="selection-count">{{ selectedCount() }} selected</span>
         <modus-wc-button
           variant="borderless"
           size="sm"
@@ -52,8 +55,8 @@
           Clear
         </modus-wc-button>
         <!-- Release/Unrelease buttons only in Table view (not in Prioritize/board view) -->
-        @if (viewMode === 'table') {
-          @if (selectedReleasableCount > 0) {
+        @if (viewMode() === 'table') {
+          @if (selectedReleasableCount() > 0) {
             <modus-wc-button
               variant="fill"
               color="primary"
@@ -62,7 +65,7 @@
               Release to Shop
             </modus-wc-button>
           }
-          @if (selectedReleasedCount > 0) {
+          @if (selectedReleasedCount() > 0) {
             <modus-wc-button
               variant="outlined"
               size="sm"

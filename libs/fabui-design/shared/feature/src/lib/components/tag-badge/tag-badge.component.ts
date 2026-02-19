@@ -15,63 +15,8 @@ import { TagStandardsService, TagCategory, TagType } from '@hcworkspace/fabui-de
   standalone: true,
   imports: [CommonModule, ModusWcBadgeComponent, ModusWcIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @switch (tagType()) {
-      @case (TagType.Status) {
-        <modus-wc-badge [color]="modusColor()" size="md">{{ name() }}</modus-wc-badge>
-      }
-      @case (TagType.Priority) {
-        <modus-wc-badge [color]="modusColor()" size="md">{{ name() }}</modus-wc-badge>
-      }
-      @case (TagType.Department) {
-        <span class="department-tag" [style.--dept-color]="color()">
-          <modus-wc-icon name="map_marker" decorative size="sm"></modus-wc-icon>
-          {{ name() }}
-        </span>
-      }
-      @case (TagType.Scope) {
-        <span class="scope-badge" [style.border-color]="color()" [style.color]="color()">
-          {{ name() }}
-        </span>
-      }
-      @case (TagType.Count) {
-        <modus-wc-badge [color]="modusColor()" size="md" variant="counter">{{ name() }}</modus-wc-badge>
-      }
-      @default {
-        <!-- User Defined: Pills with counter variant -->
-        <modus-wc-badge color="tertiary" size="md" variant="counter">{{ name() }}</modus-wc-badge>
-      }
-    }
-  `,
-  styles: [`
-    :host {
-      display: inline-flex;
-    }
-    
-    .department-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      font-size: 0.75rem;
-      font-weight: 500;
-      background-color: color-mix(in srgb, var(--dept-color, #6a6e79) 15%, transparent);
-      color: var(--dept-color, #6a6e79);
-      border-radius: 9999px;
-      border: 1px solid color-mix(in srgb, var(--dept-color, #6a6e79) 30%, transparent);
-    }
-    
-    .scope-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      font-size: 0.75rem;
-      font-weight: 500;
-      background-color: transparent;
-      border: 1px solid currentColor;
-      border-radius: 9999px;
-    }
-  `]
+  templateUrl: './tag-badge.component.html',
+  styleUrls: ['./tag-badge.component.scss']
 })
 export class TagBadgeComponent {
   // Input signals

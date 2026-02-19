@@ -517,6 +517,7 @@ export class ViewerIntegrationService {
     const viewer = this.viewerInstance();
     
     if (!viewer) {
+      console.warn('[ViewerIntegration] getAvailableElementIds - No viewer instance');
       return [];
     }
 
@@ -530,29 +531,36 @@ export class ViewerIntegrationService {
                     k.toLowerCase().includes('id') ||
                     k.toLowerCase().includes('all'));
       
+      console.log('[ViewerIntegration] getAvailableElementIds - Relevant viewer methods:', relevantMethods);
+      
       // Try various ways to get element IDs
       if (viewer.getAllObjectIds && typeof viewer.getAllObjectIds === 'function') {
         const ids = await viewer.getAllObjectIds();
+        console.log('[ViewerIntegration] getAvailableElementIds - Got from getAllObjectIds:', ids?.length || 0);
         return ids || [];
       }
       
       if (viewer.getObjectIds && typeof viewer.getObjectIds === 'function') {
         const ids = await viewer.getObjectIds();
+        console.log('[ViewerIntegration] getAvailableElementIds - Got from getObjectIds:', ids?.length || 0);
         return ids || [];
       }
       
       if (viewer.getAllEntityIds && typeof viewer.getAllEntityIds === 'function') {
         const ids = await viewer.getAllEntityIds();
+        console.log('[ViewerIntegration] getAvailableElementIds - Got from getAllEntityIds:', ids?.length || 0);
         return ids || [];
       }
 
       // Try to get from models
       const models = viewer.getModels?.() || viewer.models;
+      console.log('[ViewerIntegration] getAvailableElementIds - Trying models, found:', models?.length || 0);
       
       if (models && models.length > 0) {
         const allIds: string[] = [];
         for (const model of models) {
           const modelId = model.modelId || model.id || 'unknown';
+          console.log('[ViewerIntegration] Processing model:', modelId);
           
           // Log model methods for debugging
           const modelMethods = Object.keys(model)
@@ -562,30 +570,40 @@ export class ViewerIntegrationService {
                         k.toLowerCase().includes('id') ||
                         k.toLowerCase().includes('all'));
           
+          console.log('[ViewerIntegration] Model methods:', modelMethods);
+          
           let modelIds: any[] = [];
           
           if (model.getAllObjectIds && typeof model.getAllObjectIds === 'function') {
             modelIds = await model.getAllObjectIds();
+            console.log('[ViewerIntegration] Got from model.getAllObjectIds:', modelIds?.length || 0);
           } else if (model.getObjectIds && typeof model.getObjectIds === 'function') {
             modelIds = await model.getObjectIds();
+            console.log('[ViewerIntegration] Got from model.getObjectIds:', modelIds?.length || 0);
           } else if (model.getAllEntityIds && typeof model.getAllEntityIds === 'function') {
             modelIds = await model.getAllEntityIds();
+            console.log('[ViewerIntegration] Got from model.getAllEntityIds:', modelIds?.length || 0);
           } else if (model.getEntityIds && typeof model.getEntityIds === 'function') {
             modelIds = await model.getEntityIds();
+            console.log('[ViewerIntegration] Got from model.getEntityIds:', modelIds?.length || 0);
           } else if (model.objectIds) {
             modelIds = model.objectIds;
+            console.log('[ViewerIntegration] Got from model.objectIds property:', modelIds?.length || 0);
           } else if (model.entityIds) {
             modelIds = model.entityIds;
+            console.log('[ViewerIntegration] Got from model.entityIds property:', modelIds?.length || 0);
           }
           
           // Try to get entity count for iteration
           if (modelIds.length === 0) {
             const entityCount = model.entityCount || model.objectCount;
+            console.log('[ViewerIntegration] No IDs found, checking entityCount:', entityCount);
             if (entityCount && entityCount > 0) {
               // Generate IDs based on count
               for (let i = 1; i <= Math.min(entityCount, 1000); i++) {
                 modelIds.push(i);
               }
+              console.log('[ViewerIntegration] Generated IDs from entityCount:', modelIds.length);
             }
           }
           
@@ -593,24 +611,30 @@ export class ViewerIntegrationService {
           if (modelIds && modelIds.length > 0) {
             const prefixedIds = modelIds.map((id: any) => `${modelId}-${id}`);
             allIds.push(...prefixedIds);
-          }
-          
-          // Also try to traverse the model's scene graph
-          if (model.root && allIds.length === 0) {
-            const rootIds = this.traverseSceneGraph(model.root, modelId, 100);
-            if (rootIds.length > 0) {
-              allIds.push(...rootIds);
+            console.log('[ViewerIntegration] Added prefixed IDs:', prefixedIds.length, 'Total so far:', allIds.length);
+          } else {
+            // If no IDs found via API, try to traverse the model's scene graph
+            if (model.root) {
+              console.log('[ViewerIntegration] Trying scene graph traversal for model:', modelId);
+              const rootIds = this.traverseSceneGraph(model.root, modelId, 100);
+              if (rootIds.length > 0) {
+                allIds.push(...rootIds);
+                console.log('[ViewerIntegration] Added IDs from scene graph:', rootIds.length, 'Total so far:', allIds.length);
+              }
             }
           }
         }
         
         if (allIds.length > 0) {
+          console.log('[ViewerIntegration] getAvailableElementIds - Returning from models:', allIds.length);
           return allIds;
         }
       }
 
+      console.log('[ViewerIntegration] getAvailableElementIds - No IDs found, returning empty array');
       return [];
     } catch (error) {
+      console.error('[ViewerIntegration] getAvailableElementIds - Error:', error);
       return [];
     }
   }
@@ -2692,6 +2716,19 @@ export class ViewerIntegrationService {
    * Unassigned elements are ghosted (grey + semi-transparent).
    */
   async colorizeByAssemblies(assemblies: IFabItem[], allElementIds: string[]): Promise<void> {
+    console.log('[ViewerIntegration] colorizeByAssemblies - Starting', {
+      assembliesCount: assemblies.length,
+      allElementIdsCount: allElementIds.length,
+      allElementIdsSample: allElementIds.slice(0, 5),
+      assemblies: assemblies.map(a => ({
+        id: a.id,
+        name: a.name,
+        color: a.assemblyColor,
+        elementCount: a.itemIds?.length || 0,
+        itemIdsSample: a.itemIds?.slice(0, 3)
+      }))
+    });
+
     await this.clearAllColors();
     await this.resetElementsTransparency(allElementIds);
 
@@ -2700,13 +2737,28 @@ export class ViewerIntegrationService {
     // Colorize each assembly's elements
     for (const assembly of assemblies) {
       if (assembly.itemIds && assembly.itemIds.length > 0 && assembly.assemblyColor) {
+        console.log('[ViewerIntegration] Colorizing assembly', {
+          name: assembly.name,
+          color: assembly.assemblyColor,
+          elementCount: assembly.itemIds.length
+        });
         await this.colorizeElements(assembly.itemIds, assembly.assemblyColor);
         assembly.itemIds.forEach(id => assignedIds.add(id));
+      } else {
+        console.warn('[ViewerIntegration] Skipping assembly (no color or elements)', {
+          name: assembly.name,
+          hasColor: !!assembly.assemblyColor,
+          hasElements: !!(assembly.itemIds && assembly.itemIds.length > 0)
+        });
       }
     }
 
     // Ghost unassigned elements
     const unassignedIds = allElementIds.filter(id => !assignedIds.has(id));
+    console.log('[ViewerIntegration] Ghosting unassigned elements', {
+      unassignedCount: unassignedIds.length,
+      assignedCount: assignedIds.size
+    });
     if (unassignedIds.length > 0) {
       await this.setElementsGhosted(unassignedIds);
     }
@@ -2722,6 +2774,17 @@ export class ViewerIntegrationService {
     assemblies: IFabItem[],
     allElementIds: string[]
   ): Promise<void> {
+    console.log('[ViewerIntegration] colorizeByWorkPackages - Starting', {
+      wpCount: workPackages.length,
+      assembliesCount: assemblies.length,
+      allElementIdsCount: allElementIds.length,
+      workPackages: workPackages.map(wp => ({
+        id: wp.id,
+        name: wp.name,
+        color: wp.workPackageColor
+      }))
+    });
+
     await this.clearAllColors();
     await this.resetElementsTransparency(allElementIds);
 
@@ -2735,19 +2798,36 @@ export class ViewerIntegrationService {
       }
     }
 
+    console.log('[ViewerIntegration] WP Color Map', Array.from(wpColorMap.entries()));
+
     // Colorize assemblies by their work package's color
     for (const assembly of assemblies) {
       if (assembly.itemIds && assembly.itemIds.length > 0 && assembly.workPackageId) {
         const wpColor = wpColorMap.get(assembly.workPackageId);
         if (wpColor) {
+          console.log('[ViewerIntegration] Colorizing assembly with WP color', {
+            assemblyName: assembly.name,
+            wpId: assembly.workPackageId,
+            wpColor,
+            elementCount: assembly.itemIds.length
+          });
           await this.colorizeElements(assembly.itemIds, wpColor);
           assembly.itemIds.forEach(id => assignedIds.add(id));
+        } else {
+          console.warn('[ViewerIntegration] No WP color found for assembly', {
+            assemblyName: assembly.name,
+            wpId: assembly.workPackageId
+          });
         }
       }
     }
 
     // Ghost unassigned elements
     const unassignedIds = allElementIds.filter(id => !assignedIds.has(id));
+    console.log('[ViewerIntegration] Ghosting unassigned elements', {
+      unassignedCount: unassignedIds.length,
+      assignedCount: assignedIds.size
+    });
     if (unassignedIds.length > 0) {
       await this.setElementsGhosted(unassignedIds);
     }

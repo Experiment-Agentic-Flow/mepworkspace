@@ -15,8 +15,10 @@
 
 .sidebar {
   width: 100%; // Take full width of parent container
-  background: var(--fab-color-surface-primary);
+  background: var(--sidebar-background, var(--fab-color-surface-primary));
   padding: 0;
+  padding-top: var(--sidebar-padding-top, 0);
+  border-left: var(--sidebar-border-left, none);
   display: flex;
   flex-direction: column;
   height: 100%; // Take full height of parent
@@ -24,7 +26,7 @@
   flex-shrink: 0;
   
   .sidebar-content {
-    padding: 3.5rem 1.5rem 1.5rem 1.5rem; // Extra top padding for close button
+    padding: var(--sidebar-content-padding-top, 3.5rem) 1.5rem 1.5rem 1.5rem; // Extra top padding for close button
     overflow-y: auto;
     overflow-x: hidden;
     flex: 1;

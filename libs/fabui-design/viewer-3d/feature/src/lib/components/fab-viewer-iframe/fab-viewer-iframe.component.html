@@ -1,0 +1,20 @@
+@if (state() === 'loading') {
+  <div class="status-container">
+    <p class="message">Loading 3D Viewer...</p>
+  </div>
+}
+@if (state() === 'error') {
+  <div class="status-container">
+    <p class="message">3D Viewer is unavailable.</p>
+    <p class="hint">The remote at {{ remoteUrl }} could not be reached.</p>
+  </div>
+}
+@if (state() === 'ready') {
+  <iframe
+    #viewerIframe
+    [src]="safeSrc"
+    class="viewer-iframe"
+    frameborder="0"
+    allow="fullscreen"
+  ></iframe>
+}

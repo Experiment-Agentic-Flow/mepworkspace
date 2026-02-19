@@ -1,28 +1,29 @@
 <div class="filter-toolbar">
   <div class="filter-toolbar-main">
-    <!-- View Toggle -->
-    @if (showViewToggle()) {
+    <!-- View Toggle - wrapped to prevent initial flicker -->
+    @if (showViewToggle() && viewMode(); as vm) {
       <modus-wc-button-group
-        class="view-toggle-group"
+        [class.view-toggle-group]="true"
+        [class.transitions-enabled]="transitionsEnabled()"
         selection-type="single"
         variant="outlined"
         color="primary">
         <modus-wc-button
-          [pressed]="viewMode() === 'grid'"
+          [pressed]="vm === 'grid'"
           icon-only
           ariaLabel="Grid view"
           (buttonClick)="onViewModeChange('grid')">
           <modus-wc-icon name="view_grid" decorative></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
-          [pressed]="viewMode() === 'list'"
+          [pressed]="vm === 'list'"
           icon-only
           ariaLabel="Compact list view"
           (buttonClick)="onViewModeChange('list')">
           <modus-wc-icon name="view_list" decorative></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
-          [pressed]="viewMode() === 'table'"
+          [pressed]="vm === 'table'"
           icon-only
           ariaLabel="Table view"
           (buttonClick)="onViewModeChange('table')">
