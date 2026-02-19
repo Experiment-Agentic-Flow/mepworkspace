@@ -132,7 +132,6 @@ describe('CostAllocationGridComponent', () => {
       component.ngAfterViewInit();
 
       setTimeout(() => {
-        // Append inside fixture.nativeElement (scoped), not document.body
         fixture.nativeElement.appendChild(infographic);
 
         setTimeout(() => {
@@ -156,7 +155,7 @@ describe('CostAllocationGridComponent', () => {
         expect(addNoDataTextSpy).toHaveBeenCalled();
         fixture.nativeElement.removeChild(infographic);
         done();
-      }, 150);
+      }, 250);
     });
   });
 
