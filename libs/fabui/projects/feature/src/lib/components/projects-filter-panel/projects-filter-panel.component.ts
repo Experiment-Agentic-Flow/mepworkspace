@@ -13,67 +13,11 @@ import { ProjectsFilterPanelContentComponent } from './projects-filter-panel-con
   selector: 'fabui-projects-filter-panel',
   standalone: true,
   imports: [CommonModule, ModusWcSidePanelComponent, ProjectsFilterPanelContentComponent],
-  template: `
-    <modus-wc-side-panel
-      [mode]="'docked'"
-      [position]="'left'"
-      [isOpen]="isOpen()"
-      [title]="'Filters'"
-      [headerActions]="headerActions()"
-      [resizable]="true"
-      [draggable]="false"
-      [collapsible]="false"
-      [minWidth]="280"
-      [maxWidth]="600"
-      [defaultWidth]="320"
-      [floatingOffsetX]="0"
-      [floatingOffsetY]="0"
-      [panelId]="'projects-filter-panel'"
-      (panelClose)="onPanelClosed()"
-      (resizeChanged)="onResizeChanged($event)"
-    >
-      <fabui-projects-filter-panel-content
-        #content
-        [projects]="projects()"
-        [currentFilterState]="currentFilterState()"
-        (filterChange)="filterChange.emit($event)"
-        (closeRequested)="onCloseRequested()"
-      />
-    </modus-wc-side-panel>
-  `,
+  templateUrl: './projects-filter-panel.component.html',
+  styleUrl: './projects-filter-panel.component.scss',
   host: {
     '[style.width.px]': 'hostWidth()',
   },
-  styles: [
-    `
-      :host {
-        display: block;
-        position: absolute;
-        top: 0;
-        left: 0;
-        height: 100%;
-        z-index: 1000;
-        pointer-events: none;
-        overflow: visible;
-        padding-right: 1rem;
-      }
-
-      :host ::ng-deep modus-wc-side-panel {
-        position: relative !important;
-        height: 100%;
-        pointer-events: auto;
-      }
-
-      :host ::ng-deep .modus-side-panel {
-        position: relative !important;
-        animation: none !important;
-        z-index: 1000 !important;
-        /* background now inherited from side-panel component */
-        height: 100% !important;
-        // Don't override width - let side panel component manage it via inline styles
-      }
-    `,
-  ],
 })
 export class ProjectsFilterPanelComponent implements AfterViewInit {
   @ViewChild(ProjectsFilterPanelContentComponent) contentComponent?: ProjectsFilterPanelContentComponent;

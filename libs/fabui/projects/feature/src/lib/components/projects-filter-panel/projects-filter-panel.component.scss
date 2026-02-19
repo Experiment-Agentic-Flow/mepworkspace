@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  z-index: 1000;
+  pointer-events: none;
+  overflow: visible;
+  padding-right: 1rem;
+}
+
+:host ::ng-deep modus-wc-side-panel {
+  position: relative !important;
+  height: 100%;
+  pointer-events: auto;
+}
+
+:host ::ng-deep .modus-side-panel {
+  position: relative !important;
+  animation: none !important;
+  z-index: 1000 !important;
+  /* background now inherited from side-panel component */
+  height: 100% !important;
+  // Don't override width - let side panel component manage it via inline styles
+}
