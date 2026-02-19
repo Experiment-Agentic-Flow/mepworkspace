@@ -3,11 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableFacade, CableThermalProperties, CableThermalPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { ElectableNumberWithOptions, NumberOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { defNumberOptions } from '../../../test-setup';
 import { CableTemperatureUi } from './cable-temperature.ui';
-import { EVENT_ED_SET_SHOULD_OVERRIDE_CA } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableTemperatureUi', () => {
   let component: CableTemperatureUi;
@@ -79,7 +79,7 @@ describe('CableTemperatureUi', () => {
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
       providers: [
-        {provide: CableFacade, useValue: cableFacade},
+        { provide: CableFacade, useValue: cableFacade},
         { provide: AptrinsicService, useValue: aptrinsicService },
         provideZoneChangeDetection()
       ]
@@ -104,20 +104,18 @@ describe('CableTemperatureUi', () => {
     
       component.onUpdateShouldOverrideCa(true);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CA, { 
-        ProjectId: 'test-project-id', 
-        CableId: 'test-cable-id',
-        ShouldOverrideCa: true });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+        ComponentId: 'test-cable-id',
+        IsAmbientTemperatureManual: true });
       expect(cableFacade.updateShouldOverrideCa).toHaveBeenCalledWith(true);
     });
 
     it('should send Gainsight event and update details validation errors when onUpdateShouldOverrideCa is called with false parameter', () => {
       component.onUpdateShouldOverrideCa(false);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SET_SHOULD_OVERRIDE_CA, { 
-        ProjectId: 'test-project-id', 
-        CableId: 'test-cable-id',
-        ShouldOverrideCa: false });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+        ComponentId: 'test-cable-id',
+        IsAmbientTemperatureManual: false });
       expect(cableFacade.updateDetailsValidationErrors).toHaveBeenCalledWith(true, temperatureInputName, caInputName);
       expect(cableFacade.updateShouldOverrideCa).toHaveBeenCalledWith(false);
     });
