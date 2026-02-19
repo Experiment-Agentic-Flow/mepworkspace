@@ -1,11 +1,13 @@
 <div class="grid-container" [class.hidden]="!totalResultCount">
-  <p *ngIf="totalResultCount" class="files-count">
-    {{ totalResultCount }}
-    <ng-container [ngPlural]="totalResultCount.toString()">
-      <ng-template ngPluralCase="=1">file</ng-template>
-      <ng-template ngPluralCase="other">files</ng-template>
-    </ng-container>
-  </p>
+  @if (totalResultCount) {
+    <p class="files-count">
+      {{ totalResultCount }}
+      <ng-container [ngPlural]="totalResultCount.toString()">
+        <ng-template ngPluralCase="=1">file</ng-template>
+        <ng-template ngPluralCase="other">files</ng-template>
+      </ng-container>
+    </p>
+  }
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
@@ -32,24 +34,25 @@
         cellTemplate="fileNamesTpl"
       >
         <div *dxTemplate="let mkc of 'fileNamesTpl'">
-          <ng-container *ngIf="mkc.data.fileNames as fileNames">
+          @if (mkc.data.fileNames; as fileNames) {
             <span [id]="'file-names-' + mkc.data.id" class="file-names-with-tooltip">
               {{ fileNames | resultFileNames }}
             </span>
-            <dx-tooltip
-              *ngIf="fileNames.length > 1"
-              [target]="'#file-names-' + mkc.data.id"
-              class="name-tooltip"
-              showEvent="mouseenter"
-              hideEvent="mouseleave"
-              [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
-              [hideOnOutsideClick]="false"
-            >
-              <div *dxTemplate="let data = data of 'content'">
-                {{ fileNames | resultFileNamesTooltip }}
-              </div>
-            </dx-tooltip>
-          </ng-container>
+            @if (fileNames.length > 1) {
+              <dx-tooltip
+                [target]="'#file-names-' + mkc.data.id"
+                class="name-tooltip"
+                showEvent="mouseenter"
+                hideEvent="mouseleave"
+                [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+                [hideOnOutsideClick]="false"
+              >
+                <div *dxTemplate="let data = data of 'content'">
+                  {{ fileNames | resultFileNamesTooltip }}
+                </div>
+              </dx-tooltip>
+            }
+          }
         </div>
       </dxi-column>
       <dxi-column
@@ -125,17 +128,19 @@
         [width]="100"
       >
         <div *dxTemplate="let mkc of 'action'" class="action-data-row">
-          <ng-container *ngIf="mkc.data.status === uploadStatus.Completed">
+          @if (mkc.data.status === uploadStatus.Completed) {
             <div class="action-container">
-              <ng-container *ngIf="mkc.data.isTrainingData" [ngTemplateOutlet]="moreTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+              @if (mkc.data.isTrainingData) {
+                <ng-container [ngTemplateOutlet]="moreTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+              }
               <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
             </div>
-          </ng-container>
-          <ng-container *ngIf="mkc.data.status === uploadStatus.Pending || mkc.data.status === uploadStatus.Processing">
+          }
+          @if (mkc.data.status === uploadStatus.Pending || mkc.data.status === uploadStatus.Processing) {
             <div class="action-container">
               <ng-container [ngTemplateOutlet]="cancelTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
             </div>
-          </ng-container>
+          }
         </div>
 
         <!-- Reusable templates -->
@@ -203,7 +208,9 @@
             (onHidden)="onMenuHidden()"
           >
             <div *dxTemplate="let data of 'item'; let i = index" class="menu-item-wrapper">
-              <img *ngIf="data.icon" [src]="data.icon" alt="icon" class="remove-img" />
+              @if (data.icon) {
+                <img [src]="data.icon" alt="icon" class="remove-img" />
+              }
               <span class="menu-item-text">{{ data.text }}</span>
             </div>
           </dx-context-menu>

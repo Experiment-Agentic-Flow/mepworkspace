@@ -1,11 +1,18 @@
-<div  *uiconfig="'distributionboard.navigation.protection'" class="common-item-content-area">
-    <div *ngIf="deviceCombinationEntity$ | async as deviceCombinationEntity">
-        <div *ngIf="showPdc(deviceCombinationEntity)">
-            <mep-electricaldomain-protection [deviceCombinationEntity]=deviceCombinationEntity
-                [isInputEnabledValue]="isInputEnabledSignal()"
-                (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)"
-                (updateIsExemptFromEarthFaultSelectivityChecks)="onUpdateIsExemptFromEarthFaultSelectivityChecks($event)">
-            </mep-electricaldomain-protection>
+<div *uiconfig="'distributionboard.navigation.protection'" class="common-item-content-area">
+  @if (deviceCombinationEntity$ | async; as deviceCombinationEntity) {
+    <div>
+      @if (showPdc(deviceCombinationEntity)) {
+        <div>
+          <mep-electricaldomain-protection
+            [deviceCombinationEntity]="deviceCombinationEntity"
+            [isInputEnabledValue]="isInputEnabledSignal()"
+            (addDevice)="onAddDevice($event)"
+            (removeDevice)="onRemoveDevice($event)"
+            (updateIsExemptFromEarthFaultSelectivityChecks)="onUpdateIsExemptFromEarthFaultSelectivityChecks($event)"
+          >
+          </mep-electricaldomain-protection>
         </div>
+      }
     </div>
+  }
 </div>

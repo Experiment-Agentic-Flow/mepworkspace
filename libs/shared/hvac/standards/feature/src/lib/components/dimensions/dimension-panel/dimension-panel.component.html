@@ -9,7 +9,7 @@
   [isHeaderHidden]="false"
   [isFooterHidden]="false"
   [panelWidth]="382"
-  [panelHeight]="'calc(100% - 56px)'" 
+  [panelHeight]="'calc(100% - 56px)'"
   [panelTopPosition]="'56px'"
   [showCloseBtn]="true"
   (close)="this.closePanel()"
@@ -21,9 +21,12 @@
     <form autocomplete="off" (ngSubmit)="onFormSubmit()" [formGroup]="dimensionForm">
       <div class="row">
         <div class="form-group col-md-6">
-          <label for="dimensionInput" class="theme-input-label theme-input-required-asterisk" [ngClass]="{'error': invalidDimension}">{{
-            p('dimension.label.' + shape.toLowerCase())
-          }}</label>
+          <label
+            for="dimensionInput"
+            class="theme-input-label theme-input-required-asterisk"
+            [ngClass]="{ error: invalidDimension }"
+            >{{ p('dimension.label.' + shape.toLowerCase()) }}</label
+          >
           <input
             tabindex="1"
             min="dimensionMin"
@@ -35,11 +38,13 @@
             [placeholder]="p('dimension.placeholder.' + shape.toLowerCase())"
             (keypress)="onKeypressValidator($event)"
             (input)="checkEnableAddDimension()"
-            [ngClass]="{'error': invalidDimension}"
+            [ngClass]="{ error: invalidDimension }"
           />
-          <div *ngIf="invalidDimension" class="text-danger" data-test="name-unique-error">
-            {{invalidDimensionText}}
-          </div>
+          @if (invalidDimension) {
+            <div class="text-danger" data-test="name-unique-error">
+              {{ invalidDimensionText }}
+            </div>
+          }
         </div>
 
         <div class="form-group col-md-6">

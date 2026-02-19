@@ -21,19 +21,15 @@
       >
         {{ t('saveButton') }}
       </button>
-      <dx-tooltip
-        [target]="saveAssemblyButton"
-        *ngIf="!isAssemblyValid"
-        position="bottom"
-        showEvent="dxhoverstart"
-        hideEvent="dxhoverend"
-      >
-        <div *dxTemplate="let data of 'content'">
-          @for (saveButtonTooltipEntry of saveButtonTooltipEntries; track saveButtonTooltipEntry) {
-            <p>{{ t(saveButtonTooltipEntry.key, saveButtonTooltipEntry.value) }}</p>
-          }
-        </div>
-      </dx-tooltip>
+      @if (!isAssemblyValid) {
+        <dx-tooltip [target]="saveAssemblyButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'">
+            @for (saveButtonTooltipEntry of saveButtonTooltipEntries; track saveButtonTooltipEntry) {
+              <p>{{ t(saveButtonTooltipEntry.key, saveButtonTooltipEntry.value) }}</p>
+            }
+          </div>
+        </dx-tooltip>
+      }
     </div>
   </div>
   <div id="assemblyBuilderContainerAreas" class="fx-flex">

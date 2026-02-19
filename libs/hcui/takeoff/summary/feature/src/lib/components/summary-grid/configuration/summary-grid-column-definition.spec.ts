@@ -184,7 +184,7 @@ describe('SummaryGridColumnDefinition', () => {
       {
         propertyName: 'priceCode',
         expected: {
-          dataField: 'componentProperties.priceCode',
+          dataField: 'componentProperties.tsi',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',

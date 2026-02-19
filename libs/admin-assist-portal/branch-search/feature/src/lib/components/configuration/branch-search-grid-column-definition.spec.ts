@@ -77,7 +77,7 @@ describe('BranchSearchGridColumnDefinition', () => {
       {
         propertyName: 'branchType',
         expect: {
-          dataField: 'companyType',
+          dataField: 'companyHierarchyLevel',
           name: 'branchType',
         },
       },

@@ -58,11 +58,11 @@ export class DebugToolsPanelComponent implements OnDestroy {
       }
 
       this.drawingId = group.drawingId;
-      this.takeoffId = group.estimateLineItemId;
+      this.takeoffId = 'estimateLineItemId' in group ? group.estimateLineItemId : '';
       this.estimateId = group.estimateId;
       this.groupId = group.id;
-      this.multiPageId = group.multiPageId;
-      this.description = group.description;
+      this.multiPageId = 'multiPageId' in group ? group.multiPageId : '';
+      this.description = 'description' in group ? group.description : '';
       this.subJobId = group.subJobId;
     });
 

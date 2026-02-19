@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed, effect } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -16,10 +15,10 @@ import { AutocountImageService } from '../../application-services/autocount-imag
 import { SymbolRequest, SymbolRequestService } from '../../application-services/symbol-request.service';
 
 @Component({
-    selector: 'mep-ai-symbol-request',
-    imports: [CommonModule, ReactiveFormsModule, TranslocoDirective, NgSelectModule],
-    templateUrl: './ai-symbol-request.component.html',
-    styleUrl: './ai-symbol-request.component.scss'
+  selector: 'mep-ai-symbol-request',
+  imports: [ReactiveFormsModule, TranslocoDirective, NgSelectModule],
+  templateUrl: './ai-symbol-request.component.html',
+  styleUrl: './ai-symbol-request.component.scss',
 })
 export class AiSymbolRequestComponent {
   imgDataURL: string;

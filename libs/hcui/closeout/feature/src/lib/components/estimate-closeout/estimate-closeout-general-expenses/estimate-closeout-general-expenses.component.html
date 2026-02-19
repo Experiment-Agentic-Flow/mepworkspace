@@ -1,15 +1,17 @@
 <div class="main-content row flex-x1-nowrap w-80 white-bg footer-margin-bottom">
   <div class="col">
-    <div class="row equipment-container text-center" *ngIf="updatedGeneralExpensePayload">
-      <div class="col">
-        <mep-getab
-          [currencySymbol$]="currencySymbol$"
-          [currency$]="currency$"
-          (save)="onSaveGeneralExpense($event)"
-          [payloadModel]="updatedGeneralExpensePayload"
-        >
-        </mep-getab>
+    @if (updatedGeneralExpensePayload) {
+      <div class="row equipment-container text-center">
+        <div class="col">
+          <mep-getab
+            [currencySymbol$]="currencySymbol$"
+            [currency$]="currency$"
+            (save)="onSaveGeneralExpense($event)"
+            [payloadModel]="updatedGeneralExpensePayload"
+          >
+          </mep-getab>
+        </div>
       </div>
-    </div>
+    }
   </div>
 </div>

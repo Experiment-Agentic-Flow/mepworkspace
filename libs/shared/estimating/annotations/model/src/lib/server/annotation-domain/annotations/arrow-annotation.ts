@@ -1,3 +1,4 @@
+import { CommonAnnotationGroupProps, CommonMaybeInWorkspaceGroupProps } from '../annotation-group';
 import { AnnotationGroupType } from '../enums/annotation-group-type';
 import { AnnotationType } from '../enums/annotation-type';
 import { CircleStyle } from '../enums/circle-style';
@@ -34,3 +35,5 @@ export type ArrowCircleAnnotation = CommonArrowAnnotationProps &
   };
 
 export type ArrowAnnotation = ArrowTriangleAnnotation | ArrowLineAnnotation | ArrowCircleAnnotation;
+
+export type ArrowAnnotationGroup = CommonAnnotationGroupProps<ArrowAnnotation> & CommonMaybeInWorkspaceGroupProps;

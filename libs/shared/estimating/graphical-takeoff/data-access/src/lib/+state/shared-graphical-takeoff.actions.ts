@@ -1,7 +1,7 @@
 import {
   AnnotationGroup,
   CountTakeoffAnnotation,
-  LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -64,7 +64,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Override Uncount Annotation': emptyProps(),
     'Toggle Disconnect': emptyProps(),
     'Override Disconnect': emptyProps(),
-    'Request Iso Input': props<{ group: AnnotationGroup<LengthTakeoffAnnotation> }>(),
+    'Request Iso Input': props<{ group: LengthTakeoffAnnotationGroup }>(),
     'Toggle Polar Override': emptyProps(),
     'Toggle Adders And Elevations': emptyProps(),
     'Set Loaded Drawing': props<{ drawing: Drawing }>(),
@@ -97,7 +97,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
       text?: string;
       itemId?: string;
     }>(),
-    'Highlight Measurement On Hover': props<{ measurementId: string }>(),
-    'Clear Measurement Highlight': emptyProps(),
+    'Highlight Annotation Group On Hover': props<{ id: string }>(),
+    'Clear Annotation Group Highlight': emptyProps(),
   },
 });

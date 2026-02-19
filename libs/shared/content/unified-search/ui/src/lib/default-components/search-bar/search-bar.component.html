@@ -1,17 +1,21 @@
 <div id="search-bar-view" *transloco="let t; read: 'contentSearch.defaultComponents.searchBar'">
-  <div *ngIf="!hideProviderDropdown" class="search-provider-container">
-    <ng-select
-      id="content-sources"
-      [clearable]="false"
-      [searchable]="false"
-      [(ngModel)]="selectedSearchProviderId"
-      (change)="onContentSourceChange($event)"
-    >
-      <ng-option [value]="item.id" *ngFor="let item of searchProviders">
-        <span id="{{ item.id }}">{{ item.name }}</span>
-      </ng-option>
-    </ng-select>
-  </div>
+  @if (!hideProviderDropdown) {
+    <div class="search-provider-container">
+      <ng-select
+        id="content-sources"
+        [clearable]="false"
+        [searchable]="false"
+        [(ngModel)]="selectedSearchProviderId"
+        (change)="onContentSourceChange($event)"
+      >
+        @for (item of searchProviders; track item) {
+          <ng-option [value]="item.id">
+            <span id="{{ item.id }}">{{ item.name }}</span>
+          </ng-option>
+        }
+      </ng-select>
+    </div>
+  }
 
   <div class="search-container">
     <div class="search-box-label">{{ t('searchTheEntireLibrary') }}</div>
@@ -42,24 +46,22 @@
           (keyup.enter)="onSearch()"
         />
 
-        <button
-          id="btnClear"
-          *ngIf="!!searchText"
-          class="theme-input-icon clear ticons ticons-clear"
-          (click)="onClear()"
-        ></button>
-        <dx-tooltip
-          target="#btnClear"
-          *ngIf="!!searchText"
-          position="bottom"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-          (onShowing)="onShowing($event)"
-        >
-          <div *dxTemplate="let data of 'content'">
-            <p>{{ t('clear') }}</p>
-          </div>
-        </dx-tooltip>
+        @if (!!searchText) {
+          <button id="btnClear" class="theme-input-icon clear ticons ticons-clear" (click)="onClear()"></button>
+        }
+        @if (!!searchText) {
+          <dx-tooltip
+            target="#btnClear"
+            position="bottom"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+            (onShowing)="onShowing($event)"
+          >
+            <div *dxTemplate="let data of 'content'">
+              <p>{{ t('clear') }}</p>
+            </div>
+          </dx-tooltip>
+        }
       </div>
       <button id="btnSearch" class="btn btn-primary" (click)="onSearch()">{{ t('search') }}</button>
     </div>

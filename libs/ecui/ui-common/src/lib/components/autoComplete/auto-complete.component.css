@@ -1,0 +1,10 @@
+.first-part {
+  text-align: right;
+  width: 20%;
+  margin-right: 1em;
+}
+
+.second-part {
+  text-align: left;
+  width: 80%;
+}

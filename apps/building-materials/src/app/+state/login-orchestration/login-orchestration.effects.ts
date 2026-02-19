@@ -4,7 +4,7 @@ import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-aut
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { switchMap, tap } from 'rxjs/operators';
-import { HomePageActions } from '@hcworkspace/materials-gpt/home-page/data-access';
+import { FileProcessingActions } from '@hcworkspace/building-materials/file-processing/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -34,7 +34,7 @@ export class LoginOrchestrationEffects {
           keys.forEach((key) => caches.delete(key));
         });
 
-        return of(HomePageActions.resetState());
+        return of(FileProcessingActions.resetState());
       })
     )
   );

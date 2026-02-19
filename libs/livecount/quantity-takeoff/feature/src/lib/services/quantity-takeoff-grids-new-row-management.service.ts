@@ -130,6 +130,9 @@ export class QuantityTakeoffGridsNewRowManagementService {
         groupsToSave: this.annotationGroups,
         groupIdsToDelete: [],
       } as AnnotationGroupPersistenceData);
+
+      // Clear the annotation groups after persisting
+      this.annotationGroups = [];
     }
 
     this.newRowGridInstance.saveEditData();

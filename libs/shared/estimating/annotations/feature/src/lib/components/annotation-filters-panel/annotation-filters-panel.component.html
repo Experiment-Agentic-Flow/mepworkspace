@@ -1,30 +1,33 @@
 <div *transloco="let t; read: 'sharedAnnotations.filters'" class="filters-panel">
-  <mep-toggle-button
-    *ngIf="anyFilterTakeoffIds$ | async"
-    id="estimating-filters-toggle"
-    [value]="isEstimatingFilteringEnabled$ | async"
-    [labelValue]="t('estimatingFilters')"
-    (valueChanged)="toggleEstimationFilters($event)"
-  >
-  </mep-toggle-button>
+  @if (anyFilterTakeoffIds$ | async) {
+    <mep-toggle-button
+      id="estimating-filters-toggle"
+      [value]="isEstimatingFilteringEnabled$ | async"
+      [labelValue]="t('estimatingFilters')"
+      (valueChanged)="toggleEstimationFilters($event)"
+    >
+    </mep-toggle-button>
+  }
   <div id="filter-container" [ngClass]="{ 'disabled-text': areBaseFiltersDisabled$ | async }">
     <div class="filter">
       <div class="filter-header">
         {{ t('users') }}
       </div>
-      <div *ngFor="let user of baseFilters.users | keyvalue" class="filter-item">
-        @if (user.value.isVisible) {
-          <label>
-            <input
-              type="checkbox"
-              [(ngModel)]="baseFilters.users[user.key].checked"
-              [disabled]="areBaseFiltersDisabled$ | async"
-              (change)="onCheckboxChange()"
-            />
-            <span>{{ userNames[user.key] || t('unknown') }}</span>
-          </label>
-        }
-      </div>
+      @for (user of baseFilters.users | keyvalue; track user) {
+        <div class="filter-item">
+          @if (user.value.isVisible) {
+            <label>
+              <input
+                type="checkbox"
+                [(ngModel)]="baseFilters.users[user.key].checked"
+                [disabled]="areBaseFiltersDisabled$ | async"
+                (change)="onCheckboxChange()"
+              />
+              <span>{{ userNames[user.key] || t('unknown') }}</span>
+            </label>
+          }
+        </div>
+      }
     </div>
     <div class="filter">
       <div class="filter-header">
@@ -81,19 +84,21 @@
         <div class="filter-header">
           {{ t('workspaces') }}
         </div>
-        <div *ngFor="let workspace of baseFilters.workspaces | keyvalue" class="filter-item">
-          @if (workspace.value.isVisible) {
-            <label>
-              <input
-                type="checkbox"
-                [(ngModel)]="baseFilters.workspaces[workspace.key].checked"
-                [disabled]="areBaseFiltersDisabled$ | async"
-                (change)="onCheckboxChange()"
-              />
-              <span>{{ workspace.key }}</span>
-            </label>
-          }
-        </div>
+        @for (workspace of baseFilters.workspaces | keyvalue; track workspace) {
+          <div class="filter-item">
+            @if (workspace.value.isVisible) {
+              <label>
+                <input
+                  type="checkbox"
+                  [(ngModel)]="baseFilters.workspaces[workspace.key].checked"
+                  [disabled]="areBaseFiltersDisabled$ | async"
+                  (change)="onCheckboxChange()"
+                />
+                <span>{{ workspace.key }}</span>
+              </label>
+            }
+          </div>
+        }
       </div>
     }
     @if (hasVisiblePathways()) {
@@ -101,19 +106,21 @@
         <div class="filter-header">
           {{ t('pathways') }}
         </div>
-        <div *ngFor="let pathway of baseFilters.pathways | keyvalue" class="filter-item">
-          @if (pathway.value.isVisible) {
-            <label>
-              <input
-                type="checkbox"
-                [(ngModel)]="baseFilters.pathways[pathway.key].checked"
-                [disabled]="areBaseFiltersDisabled$ | async"
-                (change)="onCheckboxChange()"
-              />
-              <span>{{ pathway.key }}</span>
-            </label>
-          }
-        </div>
+        @for (pathway of baseFilters.pathways | keyvalue; track pathway) {
+          <div class="filter-item">
+            @if (pathway.value.isVisible) {
+              <label>
+                <input
+                  type="checkbox"
+                  [(ngModel)]="baseFilters.pathways[pathway.key].checked"
+                  [disabled]="areBaseFiltersDisabled$ | async"
+                  (change)="onCheckboxChange()"
+                />
+                <span>{{ pathway.key }}</span>
+              </label>
+            }
+          </div>
+        }
       </div>
     }
     @if (hasVisibleAvoidanceAreas()) {
@@ -121,43 +128,49 @@
         <div class="filter-header">
           {{ t('avoidanceAreas') }}
         </div>
-        <div *ngFor="let area of baseFilters.avoidanceAreas | keyvalue" class="filter-item">
-          @if (area.value.isVisible) {
-            <label>
-              <input
-                type="checkbox"
-                [(ngModel)]="baseFilters.avoidanceAreas[area.key].checked"
-                [disabled]="areBaseFiltersDisabled$ | async"
-                (change)="onCheckboxChange()"
-              />
-              <span>{{ area.key }}</span>
-            </label>
-          }
-        </div>
+        @for (area of baseFilters.avoidanceAreas | keyvalue; track area) {
+          <div class="filter-item">
+            @if (area.value.isVisible) {
+              <label>
+                <input
+                  type="checkbox"
+                  [(ngModel)]="baseFilters.avoidanceAreas[area.key].checked"
+                  [disabled]="areBaseFiltersDisabled$ | async"
+                  (change)="onCheckboxChange()"
+                />
+                <span>{{ area.key }}</span>
+              </label>
+            }
+          </div>
+        }
       </div>
     }
     <div class="filter">
       <div class="filter-header">
         {{ t('layers') }}
       </div>
-      <div *ngFor="let layer of baseFilters.layers | keyvalue: keyValueLayerNamesComparator" class="filter-item">
-        @if (layer.value.isVisible) {
-          <label>
-            <input
-              type="checkbox"
-              [(ngModel)]="baseFilters.layers[layer.key].checked"
-              [disabled]="areBaseFiltersDisabled$ | async"
-              (change)="onCheckboxChange()"
-            />
-            <span>{{ baseFilters.layers[layer.key].name }}</span>
-          </label>
-        }
-      </div>
+      @for (layer of baseFilters.layers | keyvalue: keyValueLayerNamesComparator; track layer) {
+        <div class="filter-item">
+          @if (layer.value.isVisible) {
+            <label>
+              <input
+                type="checkbox"
+                [(ngModel)]="baseFilters.layers[layer.key].checked"
+                [disabled]="areBaseFiltersDisabled$ | async"
+                (change)="onCheckboxChange()"
+              />
+              <span>{{ baseFilters.layers[layer.key].name }}</span>
+            </label>
+          }
+        </div>
+      }
     </div>
   </div>
-  <div *ngIf="areBaseFiltersDisabled$ | async" id="estimating-filters-enabled-warning">
-    <label>
-      {{ t('estimatingFiltersEnabledWarning') }}
-    </label>
-  </div>
+  @if (areBaseFiltersDisabled$ | async) {
+    <div id="estimating-filters-enabled-warning">
+      <label>
+        {{ t('estimatingFiltersEnabledWarning') }}
+      </label>
+    </div>
+  }
 </div>

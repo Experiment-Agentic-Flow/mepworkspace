@@ -17,20 +17,30 @@
         showWbsBreakdown6
       "
     ></mep-breakglobal>
-    <div style="margin-top: -4px" *ngIf="showSystemBreakdown">
-      <mep-breaksystem (systemBreakdownsChanged)="onSystemBreakdownsChanged($event)"></mep-breaksystem>
-    </div>
-    <div style="margin-top: -4px" *ngIf="showDrawingBreakdown">
-      <mep-breakdrawing (drawingBreakdownsChanged)="onDrawingBreakdownsChanged($event)"></mep-breakdrawing>
-    </div>
-    <div
-      style="margin-top: -4px"
-      *ngIf="(showWbsBreakdown || showWbsBreakdown2 || showWbsBreakdown3 || showWbsBreakdown4 || showWbsBreakdown5 || showWbsBreakdown6)"
-    >
-      <mep-break-work-breakdown-structure
-        (wbsBreakdownsChanged)="onWbsBreakdownsChanged($event)"
-      ></mep-break-work-breakdown-structure>
-    </div>
+    @if (showSystemBreakdown) {
+      <div style="margin-top: -4px">
+        <mep-breaksystem (systemBreakdownsChanged)="onSystemBreakdownsChanged($event)"></mep-breaksystem>
+      </div>
+    }
+    @if (showDrawingBreakdown) {
+      <div style="margin-top: -4px">
+        <mep-breakdrawing (drawingBreakdownsChanged)="onDrawingBreakdownsChanged($event)"></mep-breakdrawing>
+      </div>
+    }
+    @if (
+      showWbsBreakdown ||
+      showWbsBreakdown2 ||
+      showWbsBreakdown3 ||
+      showWbsBreakdown4 ||
+      showWbsBreakdown5 ||
+      showWbsBreakdown6
+    ) {
+      <div style="margin-top: -4px">
+        <mep-break-work-breakdown-structure
+          (wbsBreakdownsChanged)="onWbsBreakdownsChanged($event)"
+        ></mep-break-work-breakdown-structure>
+      </div>
+    }
   </div>
 </div>
 

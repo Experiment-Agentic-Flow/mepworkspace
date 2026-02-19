@@ -1,6 +1,7 @@
 {
   "settings": "Paramètres",
   "scales": "Échelles",
+  "aiSymbolLibrary": "Bibliothèque de symboles d'IA",
   "companyDetails": "Détails",
   "companyDetailsSettings": {
     "companyName": "Nom de l'entreprise",

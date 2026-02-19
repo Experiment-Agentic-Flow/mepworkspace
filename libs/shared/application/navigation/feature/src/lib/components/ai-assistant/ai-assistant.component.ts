@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { SharedMepChatBotFeatureModule } from '@hcworkspace/shared-platform-mep-chat-bot-feature';
 import { AngularDraggableModule } from 'angular2-draggable';
@@ -9,7 +8,7 @@ import { IResizeEvent } from '@hcworkspace/shared/application/navigation/model';
   selector: 'mep-ai-assistant',
   templateUrl: './ai-assistant.component.html',
   styleUrls: ['./ai-assistant.component.scss'],
-  imports: [CommonModule, SharedMepChatBotFeatureModule, AngularDraggableModule],
+  imports: [SharedMepChatBotFeatureModule, AngularDraggableModule],
   standalone: true,
 })
 export class AiAssistantComponent {

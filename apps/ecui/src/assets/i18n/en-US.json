@@ -68,7 +68,8 @@
     "termsOfService": "Terms of Service",
     "collapseNav": "Collapse the Navigation panel",
     "expandNav": "Expand the Navigation panel",
-    "alertMessage": "The Parent Tab has been closed or refreshed. Please close and reopen from estimate to use drawings again!"
+    "drawingsAlreadyOpened": "Drawings/Graphical Takeoff is already opened in another tab. Only one tab is currently supported.",
+    "alertMessage": "The Parent Tab has been closed or the estimate was closed. Please close this tab and reopen it from the estimate to use drawings again!"
   },
   "licenseError": {
     "notAcceptable": "License - Access Denied! You don't have permission to access Twine application.",

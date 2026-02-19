@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 
 enum BackgroundColor {
-  Approved = "#006638",
-  Canceled = "#DA212C",
-  Declined = "#DA212C",
-  Pending = "#0063A3"
+  Approved = '#006638',
+  Canceled = '#DA212C',
+  Declined = '#DA212C',
+  Pending = '#0063A3',
 }
 
 @Component({
@@ -15,23 +15,26 @@ enum BackgroundColor {
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <mep-chip class="cell-container" *ngIf="cell.data.status"
-        id="quotesAndOrdersStatus"
-        text="{{ cell.data.status }}"
-        color="#FFFFFF"
-        [backgroundColor]="getBackgroundColor(cell.data.status)"
-        [showClearButton]="false"
-      ></mep-chip>
+      @if (cell.data.status) {
+        <mep-chip
+          class="cell-container"
+          id="quotesAndOrdersStatus"
+          text="{{ cell.data.status }}"
+          color="#FFFFFF"
+          [backgroundColor]="getBackgroundColor(cell.data.status)"
+          [showClearButton]="false"
+        ></mep-chip>
+      }
     </div>
   `,
   styles: [
     `
       .cell-container {
-        padding: 12px 0px
+        padding: 12px 0px;
       }
     `,
   ],
-  standalone: false
+  standalone: false,
 })
 export class QuotesAndOrdersStatusCellTemplateComponent {
   public getBackgroundColor = (cellValue: string) => {
@@ -43,5 +46,5 @@ export class QuotesAndOrdersStatusCellTemplateComponent {
     const key = keys.find((key: string) => key.toLowerCase() === cellValue.replace(/\s/g, '').toLowerCase());
 
     return key ? enumObject[key] : '';
-  };
+  }
 }

@@ -1,12 +1,12 @@
 import { Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
-    selector: 'mep-grid-items-count',
-    templateUrl: './grid-items-count.component.html',
-    styleUrls: ['./grid-items-count.component.scss'],
-    imports: [CommonModule, TranslocoModule]
+  selector: 'mep-grid-items-count',
+  templateUrl: './grid-items-count.component.html',
+  styleUrls: ['./grid-items-count.component.scss'],
+  imports: [TranslocoModule],
 })
 export class GridItemsCountComponent {
   readonly totalItemsCount = input<number>(0);
