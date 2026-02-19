@@ -1,4 +1,13 @@
-<!-- Enhanced Projects UI with granular feature flags -->
+<fabui-projects-toolbar-panel
+  #toolbarPanel
+  [projects]="projects()"
+  [currentFilterState]="currentFilterState()"
+  [activeFilterCount]="activeFilterCount()"
+  (opened)="onToolbarPanelOpened()"
+  (closed)="onToolbarPanelClosed()"
+  (filterChange)="onFilterPanelChange($event)"
+  (resizeChanged)="onToolbarPanelResizeChanged($event)" />
+
 <div class="page-container" *transloco="let t; read: 'projects'">
   <!-- Fixed Header Container -->
   <div class="fixed-header-container">
@@ -56,21 +65,18 @@
     <!-- FILTERS_TOOLBAR: Filter Toolbar -->
     @if (showFiltersToolbar) {
       <fabui-project-list-filter
-        [showViewToggle]="showViewToggle"
-        [viewMode]="viewMode()"
-        [searchTerm]="searchTerm()"
-        [sortBy]="sortBy()"
-        [hideCompleted]="hideCompleted()"
+        [projects]="projects()"
         [totalProjects]="totalProjects()"
-        [filteredCount]="filteredCount"
-        [showSortDropdown]="showSortDropdown()"
-        [sortOptions]="sortOptions"
+        [filteredCount]="filteredCount()"
+        [viewMode]="viewMode()"
+        [showViewToggle]="showViewToggle"
+        [filterPanelOpenInput]="filterPanelOpen()"
+        [externalActiveFilterCount]="activeFilterCount()"
+        (filterChange)="onFilterChange($event)"
         (viewModeChange)="onViewModeChange($event)"
-        (searchChange)="onSearchInputChange($event)"
-        (sortDropdownToggle)="toggleSortDropdown()"
-        (sortSelect)="selectSort($event)"
-        (hideCompletedToggle)="toggleHideCompleted()"
-        (filterToolbarMouseLeave)="onFilterToolbarMouseLeave()" />
+        (sortChange)="onSortChange($event)"
+        (filterPanelToggle)="onFilterPanelToggle()">
+      </fabui-project-list-filter>
     }
   </div>
   <!-- End Fixed Header Container -->
