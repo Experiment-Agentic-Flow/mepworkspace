@@ -1,5 +1,5 @@
 {
-  "name": "profile-panel-model",
+  "name": "shared-profile-panel-model",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/profile-panel/model/src",
   "prefix": "mep",

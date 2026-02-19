@@ -1,5 +1,5 @@
 {
-  "name": "profile-panel-feature",
+  "name": "shared-profile-panel-feature",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/profile-panel/feature/src",
   "prefix": "mep",
@@ -11,7 +11,7 @@
       "options": {
         "jestConfig": "libs/shared/profile-panel/feature/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/profile-panel-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-profile-panel-feature"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

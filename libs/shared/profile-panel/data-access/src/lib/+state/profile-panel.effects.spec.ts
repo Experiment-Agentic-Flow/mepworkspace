@@ -4,15 +4,13 @@ import { Observable, of, throwError } from 'rxjs';
 import { ProfilePanelEffects } from './profile-panel.effects';
 import * as ProfilePanelActions from './profile-panel.actions';
 import { UserProfileService } from '../services/user-profile.service';
-import { UserProfile } from 'profile-panel-model';
+import { UserProfile } from '@hcworkspace/shared/profile-panel/model';
+import { MockService } from 'ng-mocks';
 
 describe('ProfilePanelEffects', () => {
   let actions$: Observable<any>;
   let effects: ProfilePanelEffects;
-  let userProfileService: {
-    getUserProfile: jest.Mock;
-    getAccountName: jest.Mock;
-  };
+  let userProfileService: UserProfileService;
 
   const mockUserProfile: UserProfile = {
     firstName: 'John',
@@ -25,10 +23,10 @@ describe('ProfilePanelEffects', () => {
   const mockAccountName = 'Trimble Inc.';
 
   beforeEach(() => {
-    userProfileService = {
+    userProfileService = MockService(UserProfileService, {
       getUserProfile: jest.fn(),
       getAccountName: jest.fn(),
-    };
+    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -43,8 +41,8 @@ describe('ProfilePanelEffects', () => {
 
   describe('loadUserProfile$', () => {
     it('should dispatch loadUserProfileSuccess with accountName when both API calls succeed', (done) => {
-      userProfileService.getUserProfile.mockReturnValue(of(mockUserProfile));
-      userProfileService.getAccountName.mockReturnValue(of(mockAccountName));
+      (userProfileService.getUserProfile as jest.Mock).mockReturnValue(of(mockUserProfile));
+      (userProfileService.getAccountName as jest.Mock).mockReturnValue(of(mockAccountName));
       actions$ = of(ProfilePanelActions.loadUserProfile());
 
       effects.loadUserProfile$.subscribe((action) => {
@@ -60,8 +58,10 @@ describe('ProfilePanelEffects', () => {
     });
 
     it('should dispatch loadUserProfileSuccess without accountName when getAccountName fails', (done) => {
-      userProfileService.getUserProfile.mockReturnValue(of(mockUserProfile));
-      userProfileService.getAccountName.mockReturnValue(throwError(() => new Error('Account not found')));
+      (userProfileService.getUserProfile as jest.Mock).mockReturnValue(of(mockUserProfile));
+      (userProfileService.getAccountName as jest.Mock).mockReturnValue(
+        throwError(() => new Error('Account not found'))
+      );
       actions$ = of(ProfilePanelActions.loadUserProfile());
 
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
@@ -79,7 +79,7 @@ describe('ProfilePanelEffects', () => {
     it('should dispatch loadUserProfileFailure when getUserProfile fails', (done) => {
       const errorMessage = 'Failed to load profile';
       const error = new Error(errorMessage);
-      userProfileService.getUserProfile.mockReturnValue(throwError(() => error));
+      (userProfileService.getUserProfile as jest.Mock).mockReturnValue(throwError(() => error));
       actions$ = of(ProfilePanelActions.loadUserProfile());
 
       effects.loadUserProfile$.subscribe((action) => {
@@ -92,7 +92,7 @@ describe('ProfilePanelEffects', () => {
 
     it('should handle error without message property', (done) => {
       const error = new Error();
-      userProfileService.getUserProfile.mockReturnValue(throwError(() => error));
+      (userProfileService.getUserProfile as jest.Mock).mockReturnValue(throwError(() => error));
       actions$ = of(ProfilePanelActions.loadUserProfile());
 
       effects.loadUserProfile$.subscribe((action) => {

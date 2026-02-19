@@ -7,27 +7,24 @@ import {
   TRIMBLE_TERMS_OF_USE_URL,
   TRIMBLE_CA_NOTICE_URL,
   TRIMBLE_PRIVACY_CHOICES_URL,
-} from 'profile-panel-data-access';
+} from '@hcworkspace/shared/profile-panel/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { signal, WritableSignal } from '@angular/core';
-import { UserProfile } from 'profile-panel-model';
+import { UserProfile } from '@hcworkspace/shared/profile-panel/model';
 import { of } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
+import { MockService } from 'ng-mocks';
 
 describe('ProfilePanelComponent', () => {
   let component: ProfilePanelComponent;
   let fixture: ComponentFixture<ProfilePanelComponent>;
-  let mockProfileFacade: {
-    profile: WritableSignal<UserProfile | null>;
-    error: WritableSignal<string | null>;
-    loadUserProfile: jest.Mock;
-  };
-  let mockToastService: { error: jest.Mock };
-  let mockAuthenticateApi: jest.Mocked<AuthenticateApi>;
-  let mockDialogService: jest.Mocked<MepDialogService>;
+  let mockProfileFacade: ProfileFacade;
+  let mockToastService: MepToastService;
+  let mockAuthenticateApi: AuthenticateApi;
+  let mockDialogService: MepDialogService;
   let consoleErrorSpy: jest.SpyInstance;
 
   const mockProfile: UserProfile = {
@@ -41,26 +38,26 @@ describe('ProfilePanelComponent', () => {
   beforeEach(async () => {
     consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-    mockProfileFacade = {
+    mockProfileFacade = MockService(ProfileFacade, {
       profile: signal<UserProfile | null>(null),
       error: signal<string | null>(null),
       loadUserProfile: jest.fn(),
-    };
+    });
 
-    mockToastService = {
+    mockToastService = MockService(MepToastService, {
       error: jest.fn(),
-    };
+    });
 
-    mockAuthenticateApi = {
+    mockAuthenticateApi = MockService(AuthenticateApi, {
       hasIdToken: signal(true),
       logout: jest.fn(),
-    } as unknown as jest.Mocked<AuthenticateApi>;
+    });
 
-    mockDialogService = {
+    mockDialogService = MockService(MepDialogService, {
       customDialog: jest.fn().mockReturnValue({
         afterClosed$: of(false),
       }),
-    } as unknown as jest.Mocked<MepDialogService>;
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -114,7 +111,7 @@ describe('ProfilePanelComponent', () => {
       fixture.detectChanges();
 
       // Trigger error after panel is open
-      mockProfileFacade.error.set('API Error');
+      (mockProfileFacade.error as WritableSignal<string | null>).set('API Error');
       fixture.detectChanges();
 
       expect(mockToastService.error).toHaveBeenCalledWith('profilePanel.profile.error');
@@ -125,7 +122,7 @@ describe('ProfilePanelComponent', () => {
       fixture.detectChanges();
 
       // Trigger error while panel is closed
-      mockProfileFacade.error.set('API Error');
+      (mockProfileFacade.error as WritableSignal<string | null>).set('API Error');
       fixture.detectChanges();
 
       expect(mockToastService.error).not.toHaveBeenCalled();
@@ -153,8 +150,8 @@ describe('ProfilePanelComponent', () => {
 
     it('should render profile display when panel is open', async () => {
       fixture.componentRef.setInput('isOpen', true);
-      mockProfileFacade.profile.set(mockProfile);
-      mockProfileFacade.error.set(null);
+      (mockProfileFacade.profile as WritableSignal<UserProfile | null>).set(mockProfile);
+      (mockProfileFacade.error as WritableSignal<string | null>).set(null);
       fixture.detectChanges();
 
       // Wait for transloco scope to load

@@ -1,5 +1,5 @@
 // Module
-export * from './lib/profile-panel-data-access.module';
+export * from './lib/shared-profile-panel-data-access.module';
 // Tokens
 export * from './lib/tokens/profile-api.tokens';
 // Services

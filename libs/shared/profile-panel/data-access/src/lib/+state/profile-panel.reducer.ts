@@ -1,4 +1,4 @@
-import { UserProfile } from 'profile-panel-model';
+import { UserProfile } from '@hcworkspace/shared/profile-panel/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ProfilePanelActions from './profile-panel.actions';
 

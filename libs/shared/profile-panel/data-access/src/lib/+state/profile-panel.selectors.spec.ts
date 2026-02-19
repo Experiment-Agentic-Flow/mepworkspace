@@ -1,6 +1,6 @@
 import { ProfilePanelSelectors } from './profile-panel.selectors';
 import { ProfilePanelState } from './profile-panel.reducer';
-import { UserProfile } from 'profile-panel-model';
+import { UserProfile } from '@hcworkspace/shared/profile-panel/model';
 
 describe('ProfilePanel Selectors', () => {
   const mockUserProfile: UserProfile = {
@@ -9,6 +9,7 @@ describe('ProfilePanel Selectors', () => {
     email: 'john.doe@example.com',
     profilePictureUrl: 'https://example.com/picture.jpg',
     accountName: 'Trimble Inc.',
+    accountId: ''
   };
 
   describe('getProfile', () => {

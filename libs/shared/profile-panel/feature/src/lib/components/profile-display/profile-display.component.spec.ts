@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProfileDisplayComponent } from './profile-display.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { UserProfile } from 'profile-panel-model';
+import { UserProfile } from '@hcworkspace/shared/profile-panel/model';
 
 describe('ProfileDisplayComponent', () => {
   let component: ProfileDisplayComponent;
