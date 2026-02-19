@@ -2,7 +2,6 @@ import { Component, input, output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FSObject } from 'trimble-connect-sdk';
-import { isDemoFile } from '../demo-project';
 
 @Component({
   selector: 'fabui-models-tab',
@@ -245,6 +244,6 @@ export class ModelsTabComponent {
   }
 
   getFileSource(file: FSObject): string {
-    return isDemoFile(file.id) ? 'Demo Model' : 'From Trimble Connect';
+    return 'From Trimble Connect';
   }
 }
