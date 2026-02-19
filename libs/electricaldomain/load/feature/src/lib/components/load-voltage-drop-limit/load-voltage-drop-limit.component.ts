@@ -313,9 +313,7 @@ export class LoadVoltageDropLimitComponent {
       model.name
     );
 
-    if (isValidLocalMinVoltage) {
-      // The Limit Percentage needs to be updated:
-      const limitPercentage =
+    const limitPercentage =
         ((voltageDropOpts.supplySecondaryV1Actual - this.localMinVoltage) / voltageDropOpts.supplySecondaryV1Actual) *
         100;
 
@@ -327,10 +325,9 @@ export class LoadVoltageDropLimitComponent {
         true,
         LoadVoltageDropLimitComponent.validationGroup,
         this.limitPercentageInputName
-      );
-
+      );      
       this.loadFacade.updateLimitPercentage(limitPercentage);
-    }
+    
   }
 
   isValidLocalMinVoltage(localMinVoltage: number | null, localMinVoltageOpts: VoltageDropOptions): boolean {
