@@ -2,6 +2,8 @@ export * from './lib/client/annotation-endpoint';
 export * from './lib/client/annotation-filter-state.model';
 export * from './lib/client/calibration-known-length.model';
 export * from './lib/client/detached-message.model';
+export * from './lib/client/drawing-compare-auto.model';
+export * from './lib/client/drawing-compare-manual.model';
 export * from './lib/client/drawing-compare-config';
 export * from './lib/client/drawing-compare-image';
 export * from './lib/client/drawing-compare-mode';
