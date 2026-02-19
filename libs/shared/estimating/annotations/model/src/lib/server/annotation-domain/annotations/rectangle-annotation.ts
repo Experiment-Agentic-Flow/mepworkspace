@@ -1,3 +1,4 @@
+import { CommonAnnotationGroupProps, CommonMaybeInWorkspaceGroupProps } from '../annotation-group';
 import { AnnotationGroupType } from '../enums/annotation-group-type';
 import { AnnotationType } from '../enums/annotation-type';
 import { CommonAnnotationProps } from './common-annotation-props';
@@ -13,3 +14,6 @@ export type RectangleAnnotation = CommonAnnotationProps & {
   length: number;
   area: number;
 };
+
+export type RectangleAnnotationGroup = CommonAnnotationGroupProps<RectangleAnnotation> &
+  CommonMaybeInWorkspaceGroupProps;

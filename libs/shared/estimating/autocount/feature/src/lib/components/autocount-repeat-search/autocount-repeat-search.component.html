@@ -13,16 +13,14 @@
       <div class="autoCountRepeatSearchList">
         <dx-scroll-view>
           <div class="items-container">
-            <div
-              class="select-item"
-              *ngFor="let searchResult of searchResults$ | async"
-              (click)="onSearchResultItemClicked(searchResult)"
-            >
-              <div class="theme-checkbox-input">
-                <input type="checkbox" [checked]="selectedSearches.has(searchResult.searchId)" />
-                <label class="theme-checkbox-label">{{ getSearchTitle(searchResult) }}</label>
+            @for (searchResult of searchResults$ | async; track searchResult) {
+              <div class="select-item" (click)="onSearchResultItemClicked(searchResult)">
+                <div class="theme-checkbox-input">
+                  <input type="checkbox" [checked]="selectedSearches.has(searchResult.searchId)" />
+                  <label class="theme-checkbox-label">{{ getSearchTitle(searchResult) }}</label>
+                </div>
               </div>
-            </div>
+            }
           </div>
         </dx-scroll-view>
       </div>
@@ -33,19 +31,28 @@
       <div class="autoCountRepeatSearchList">
         <dx-scroll-view>
           <div class="items-container">
-            <div class="select-item" *ngFor="let drawing of allActiveDrawings$ | async">                
-              <div class="theme-checkbox-input" id="drawing-details" (click)="onRepeatTargetItemClicked(drawing)">                <input type="checkbox" [checked]="checkTargetAlreadySelected(drawing.pngPath, undefined)" />
-                <label class="theme-checkbox-label" [title]="drawing.numberText | drawingFullName : drawing.name">{{ drawing.numberText | drawingFullName : drawing.name }}</label>
-              </div>
-              <div *ngFor="let workspace of allWorkspaces">
-                <div class="workspace-indent" *ngIf="workspace.drawingId === drawing.id">
-                  <div class="theme-checkbox-input" (click)="onRepeatTargetItemClicked(drawing, workspace)">
-                    <input type="checkbox" [checked]="checkTargetAlreadySelected(drawing.pngPath, workspace)" />
-                    <label class="theme-checkbox-label">{{ workspace.label }}</label>
-                  </div>
+            @for (drawing of allActiveDrawings$ | async; track drawing) {
+              <div class="select-item">
+                <div class="theme-checkbox-input" id="drawing-details" (click)="onRepeatTargetItemClicked(drawing)">
+                  <input type="checkbox" [checked]="checkTargetAlreadySelected(drawing.pngPath, undefined)" />
+                  <label class="theme-checkbox-label" [title]="drawing.numberText | drawingFullName: drawing.name">{{
+                    drawing.numberText | drawingFullName: drawing.name
+                  }}</label>
                 </div>
+                @for (workspace of allWorkspaces; track workspace) {
+                  <div>
+                    @if (workspace.drawingId === drawing.id) {
+                      <div class="workspace-indent">
+                        <div class="theme-checkbox-input" (click)="onRepeatTargetItemClicked(drawing, workspace)">
+                          <input type="checkbox" [checked]="checkTargetAlreadySelected(drawing.pngPath, workspace)" />
+                          <label class="theme-checkbox-label">{{ workspace.label }}</label>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
               </div>
-            </div>
+            }
           </div>
         </dx-scroll-view>
       </div>

@@ -1,32 +1,48 @@
-<div *ngIf="{ val: cableConfig$ | async, opts: cableConfigOpts$ | async } as cfg">
-    <div class="cable-configuration-container" *ngIf="cfg.opts !== undefined && cfg.val !== undefined && cfg.opts.available">
-        <div class="cable-configuration-section-header">
-            <div class="details-section-label-container" *transloco="let t">
-                <label class="details-section-header-label-text">{{t('cable.details.configuration')}}</label>
-            </div>
-        </div>
-        <div class="cable-configuration-sub-container">
-            <div class="cable-configuration-content-container">
-                <div class="details-section-dropdown-container">
-                    <div class="details-section-dropdown-header-container">
-                        <label *transloco="let t" class="details-section-dropdown-header-label-text">{{t('cable.details.type')}}</label>
-                    </div>
-                    <div class="details-section-dropdown-container">
-                        <div class="details-section-dropdown-input-container" style="width: 240px;" [class.disabled]="!isInputEnabledSignal()">
-                            <mat-select id="cableConfig" class="details-section-dropdown-input-text dropdown-icon-16"
-                                [(ngModel)]="cfg.val" (selectionChange)="onUpdateConfig($event)"
-                                [disabled]="!isInputEnabledSignal()">
-                                <mat-option class="details-section-dropdown-input-text dropdown-option-notick"
-                                    *ngFor="let item of cfg.opts.availableOptions"
-                                    [value]="item.value">{{item.displayValue}}</mat-option>
-                            </mat-select>
-                        </div>
-                    </div>
-                </div>
-                <div class="details-section-dropdown-container">
-                    <mep-cable-conduittrunking-material></mep-cable-conduittrunking-material>
-                </div>
-            </div>
-        </div>
+@if ({ val: cableConfig$ | async, opts: cableConfigOpts$ | async }; as cfg) {
+<div>
+  @if (cfg.opts !== undefined && cfg.val !== undefined && cfg.opts.available) {
+  <div class="cable-configuration-container">
+    <div class="cable-configuration-section-header">
+      <div class="details-section-label-container" *transloco="let t">
+        <label class="details-section-header-label-text">{{t('cable.details.configuration')}}</label>
+      </div>
     </div>
+    <div class="cable-configuration-sub-container">
+      <div class="cable-configuration-content-container">
+        <div class="details-section-dropdown-container">
+          <div class="details-section-dropdown-header-container">
+            <label *transloco="let t" class="details-section-dropdown-header-label-text"
+              >{{t('cable.details.type')}}</label
+            >
+          </div>
+          <div class="details-section-dropdown-container">
+            <div
+              class="details-section-dropdown-input-container"
+              style="width: 240px"
+              [class.disabled]="!isInputEnabledSignal()"
+            >
+              <mat-select
+                id="cableConfig"
+                class="details-section-dropdown-input-text dropdown-icon-16"
+                [(ngModel)]="cfg.val"
+                (selectionChange)="onUpdateConfig($event)"
+                [disabled]="!isInputEnabledSignal()"
+              >
+                @for (item of cfg.opts.availableOptions; track item) {
+                <mat-option class="details-section-dropdown-input-text dropdown-option-notick" [value]="item.value"
+                  >{{item.displayValue}}</mat-option
+                >
+                }
+              </mat-select>
+            </div>
+          </div>
+        </div>
+        <div class="details-section-dropdown-container">
+          <mep-cable-conduittrunking-material></mep-cable-conduittrunking-material>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
 </div>
+}

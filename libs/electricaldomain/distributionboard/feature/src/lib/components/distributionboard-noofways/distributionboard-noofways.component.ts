@@ -41,11 +41,6 @@ export class DistributionboardNoofwaysComponent {
     this.circuits$ = distributionBoardFacade.circuits$;
     this.deviceByLocationId$ = protectivedeviceFacade.getBulkCombinationOptionsResponse$;
         
-    this.distributionBoardFacade.updateDetailsValidationErrors(
-      true,
-      DistributionboardNoofwaysComponent.validationGroup,
-      this.noOfWaysInputName
-    );
   }
 
   validateNoOfWaysModel = validateNumberModel;
@@ -74,7 +69,10 @@ export class DistributionboardNoofwaysComponent {
 
     const isValid = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
 
-    if(!isValid) { return; }  
+    if(!isValid) { 
+      this.distributionBoardFacade.updateInvalidNoOfWays(noOfWays!); 
+      return; 
+    }  
       
     if (this.applyService.mouseOverApplyState) {
       this.applyService.applyAfterChangeState = true;

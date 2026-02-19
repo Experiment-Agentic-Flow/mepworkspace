@@ -94,6 +94,26 @@ describe('AiSchedulesPreviewGridComponent', () => {
   });
 
   describe('onSaving', () => {
+    it('should call SchedulesFacade.aiDesignationsKeyChanged with correct parameters', () => {
+      initializeComponent();
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      jest.spyOn(schedulesFacade, 'aiDesignationsKeyChanged').mockReturnValue();
+
+      const change = {
+        key: 'designation-1',
+        data: { key: 'New Key' },
+      };
+      component.schedule = signal({ id: 'schedule-1' }) as any;
+      const event = { changes: [change], cancel: false };
+
+      component.onSaving(event);
+
+      expect(schedulesFacade.aiDesignationsKeyChanged).toHaveBeenCalledWith(
+        'schedule-1',
+        'designation-1',
+        'New Key'
+      );
+    });
     it('should call SchedulesFacade.aiDesignationsDescriptionChanged with correct parameters', () => {
       initializeComponent();
       const schedulesFacade = TestBed.inject(SchedulesFacade);
@@ -113,6 +133,17 @@ describe('AiSchedulesPreviewGridComponent', () => {
         'designation-1',
         'New Description'
       );
+    });
+    it('should not call SchedulesFacade.aiDesignationsKeyChanged if change is empty', () => {
+      initializeComponent();
+      const schedulesFacade = TestBed.inject(SchedulesFacade);
+      jest.spyOn(schedulesFacade, 'aiDesignationsKeyChanged');
+
+      const event = { changes: [], cancel: false };
+
+      component.onSaving(event);
+
+      expect(schedulesFacade.aiDesignationsKeyChanged).not.toHaveBeenCalled();
     });
     it('should not call SchedulesFacade.aiDesignationsDescriptionChanged if change is empty', () => {
       initializeComponent();

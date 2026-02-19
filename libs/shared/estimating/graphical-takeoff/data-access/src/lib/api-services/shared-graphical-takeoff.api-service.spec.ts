@@ -732,22 +732,21 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
-  describe('highlightMeasurementOnHover()', () => {
-    it('should call highlightMeasurementOnHover from the shared graphical takeoff facade ', () => {
+  describe('highlightAnnotationGroupOnHover()', () => {
+    it('should call highlightAnnotationGroupOnHover from the shared graphical takeoff facade ', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      const measurementId = 'measurement-id';
-      api.highlightMeasurementOnHover(measurementId);
+      api.highlightAnnotationGroupOnHover('id');
 
-      expect(sharedGraphicalTakeoffFacade.highlightMeasurementOnHover).toHaveBeenCalledWith(measurementId);
+      expect(sharedGraphicalTakeoffFacade.highlightAnnotationGroupOnHover).toHaveBeenCalledWith('id');
     });
   });
 
-  describe('clearMeasurementHighlight()', () => {
-    it('should call clearMeasurementHighlight from the shared graphical takeoff facade ', () => {
+  describe('clearAnnotationGroupHighlight()', () => {
+    it('should call clearAnnotationGroupHighlight from the shared graphical takeoff facade ', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      api.clearMeasurementHighlight();
+      api.clearAnnotationGroupHighlight();
 
-      expect(sharedGraphicalTakeoffFacade.clearMeasurementHighlight).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.clearAnnotationGroupHighlight).toHaveBeenCalled();
     });
   });
 

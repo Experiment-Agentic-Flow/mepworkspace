@@ -1,0 +1,14 @@
+<div id="typicalItemsSection" [ngClass]="{ 'no-items': !hasItems }">
+  @if (hasItems) {
+    <div class="items-container">
+      <div class="typical-items-grid-container mep-grid mep-grid-compact action-items">
+        <mep-grid id="typicalItemsGrid" [gridOptions]="gridOptions"></mep-grid>
+      </div>
+    </div>
+  } @else {
+    <div class="noitems-content" *transloco="let t; read: 'typicals.workBreakdown.grid'">
+      <h1>{{ t('typicalItemsEmpty') }}</h1>
+      <p [innerHtml]="t('noItemsDescription')"></p>
+    </div>
+  }
+</div>

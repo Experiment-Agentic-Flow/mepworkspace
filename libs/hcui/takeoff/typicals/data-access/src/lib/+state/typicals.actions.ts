@@ -1,0 +1,72 @@
+import { TypicalDefinition } from '@hcworkspace/hcui/takeoff/typicals/model';
+import { createAction, props, union } from '@ngrx/store';
+
+export const createTypical = createAction(
+  '[Typicals] Create Typical',
+  props<{ typicalData: { estimateId: string; name: string } }>()
+);
+
+export const createTypicalSuccess = createAction('[Typicals] Create Typical Success', props<{ response: boolean }>());
+
+export const resetTypical = createAction('[Typicals] Reset Typical');
+
+export const checkIsExistingTypical = createAction(
+  '[Typicals] Check Is Existing Typical',
+  props<{ typicalData: { estimateId: string; name: string } }>()
+);
+
+export const isExistingTypical = createAction(
+  '[Typicals] Is Existing Typical',
+  props<{ typicalItemExists: boolean }>()
+);
+
+export const editTypical = createAction(
+  '[Typicals] Edit Typical',
+  props<{
+    typicalData: TypicalDefinition;
+    deletedLineItemIdsWithLinkedAnnotations: string[];
+    annotationGroupIdsToDelete: string[];
+    estimateId: string;
+  }>()
+);
+
+export const addItemsToTypical = createAction(
+  '[Typicals] Add Items To Typical',
+  props<{ typicalInfo: { typicalHeaderId: string; typicalDefinitionIds: string[] } }>()
+);
+
+export const editTypicalSuccess = createAction('[Typicals] Edit Typical Success', props<{ typicalHeaderId: string }>());
+
+export const addItemsToTypicalSuccess = createAction(
+  '[Typicals] Add Items To Typical Success',
+  props<{ typicalHeaderId: string }>()
+);
+
+export const getTypicalDefinition = createAction(
+  '[Typicals] Get Typical Definition',
+  props<{ estimateId: string; typicalHeaderId: string }>()
+);
+
+export const getTypicalDefinitionSuccess = createAction(
+  '[Typicals] Get Typical Definition Success',
+  props<{ response: TypicalDefinition }>()
+);
+
+export const typicalError = createAction('[Typicals] Typical Error');
+
+const typicalsActions = union({
+  createTypical,
+  createTypicalSuccess,
+  resetTypical,
+  checkIsExistingTypical,
+  isExistingTypical,
+  editTypical,
+  editTypicalSuccess,
+  getTypicalDefinition,
+  getTypicalDefinitionSuccess,
+  addItemsToTypical,
+  addItemsToTypicalSuccess,
+  typicalError,
+});
+
+export type TypicalsActionsUnion = typeof typicalsActions;

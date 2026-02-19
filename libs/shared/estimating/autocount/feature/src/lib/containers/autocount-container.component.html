@@ -34,21 +34,22 @@
   </mep-autocount-review-in-grid>
 </dx-popup>
 
-<dx-popup
-  *ngIf="(autocountContextType$ | async) === AutocountContextType.DefiningRepeatSearch"
-  id="{{ autoCountRepeatSearchPopupId }}"
-  [height]="'auto'"
-  [width]="'800px'"
-  [showTitle]="false"
-  [dragEnabled]="false"
-  [shading]="true"
-  [hideOnOutsideClick]="false"
-  [showCloseButton]="false"
-  [visible]="true"
-  (onContentReady)="onContentReady($event)"
->
-  <mep-autocount-repeat-search (close)="closeContext()"></mep-autocount-repeat-search>
-</dx-popup>
+@if ((autocountContextType$ | async) === AutocountContextType.DefiningRepeatSearch) {
+  <dx-popup
+    id="{{ autoCountRepeatSearchPopupId }}"
+    [height]="'auto'"
+    [width]="'800px'"
+    [showTitle]="false"
+    [dragEnabled]="false"
+    [shading]="true"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="false"
+    [visible]="true"
+    (onContentReady)="onContentReady($event)"
+  >
+    <mep-autocount-repeat-search (close)="closeContext()"></mep-autocount-repeat-search>
+  </dx-popup>
+}
 
 <dx-popup
   id="{{ aiSymbolRequestPopupId }}"
@@ -84,13 +85,14 @@
   </mep-autocount-side-panel>
 </ng-template>
 
-<mep-snackbar
-  *ngIf="autoCountSnackbarConfig$ | async as autoCountSnackbarConfig"
-  (snackbarCancel)="autoCountSnackbarConfig.onCancel()"
-  [config]="autoCountSnackbarConfig.config"
-></mep-snackbar>
+@if (autoCountSnackbarConfig$ | async; as autoCountSnackbarConfig) {
+  <mep-snackbar
+    (snackbarCancel)="autoCountSnackbarConfig.onCancel()"
+    [config]="autoCountSnackbarConfig.config"
+  ></mep-snackbar>
+}
 
-<ng-container *ngIf="autoTakeoffReviewConfig$ | async as featureConfig">
+@if (autoTakeoffReviewConfig$ | async; as featureConfig) {
   <mep-feature-snackbar
     *transloco="let t; read: 'autoCount.autoTakeoffReviewOnDrawing'"
     [config]="featureConfig"
@@ -101,4 +103,4 @@
     <b>{{ autoTakeoffSearchResultsCount() }} {{ t('symbols') }}</b>
     {{ t('onYourDrawingToReview') }}
   </mep-feature-snackbar>
-</ng-container>
+}

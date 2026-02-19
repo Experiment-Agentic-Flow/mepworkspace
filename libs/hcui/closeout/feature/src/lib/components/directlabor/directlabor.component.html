@@ -1,37 +1,54 @@
-<div class="col-12" *transloco="let t; read:'closeout.laborTab'" >
+<div class="col-12" *transloco="let t; read: 'closeout.laborTab'">
   <div class="direct-labor-container">
     <div class="direct-labor-header">
-      {{t('directLabor')}}
+      {{ t('directLabor') }}
     </div>
 
     <div class="direct-labor-content">
       <div class="direct-labor-text">
-        <span *ngIf="laborModel.rateType == 1">{{t('useToAverageCrewRate')}}</span>
-        <span *ngIf="laborModel.rateType == 0">{{t('useToCalculatedCrewRate')}}</span>
+        @if (laborModel.rateType == 1) {
+          <span>{{ t('useToAverageCrewRate') }}</span>
+        }
+        @if (laborModel.rateType == 0) {
+          <span>{{ t('useToCalculatedCrewRate') }}</span>
+        }
       </div>
 
       <div class="rate-type-toggle">
-        <div class="rate-select-label">{{t('rateTable')}}</div>
+        <div class="rate-select-label">{{ t('rateTable') }}</div>
 
-        <ng-select [items]="typeOptions" bindLabel="name" bindValue="value" [(ngModel)]="laborModel.rateType"
-          id="rateTypeSelect" (change)="switchLaborRate($event)" [clearable]='false' [hideSelected]="true" lang="{{getLanguage()}}">
+        <ng-select
+          [items]="typeOptions"
+          bindLabel="name"
+          bindValue="value"
+          [(ngModel)]="laborModel.rateType"
+          id="rateTypeSelect"
+          (change)="switchLaborRate($event)"
+          [clearable]="false"
+          [hideSelected]="true"
+          lang="{{ getLanguage() }}"
+        >
         </ng-select>
       </div>
 
-      <mep-blendedrate
-        *ngIf="laborModel.rateType == 1"
-        [currencySymbol$]="currencySymbol$"
-        [currency$]="currency$"
-        (saveLabor)="onSaveLabor($event)"
-        [getValidValue]="onGetValidValue">
-      </mep-blendedrate>
+      @if (laborModel.rateType == 1) {
+        <mep-blendedrate
+          [currencySymbol$]="currencySymbol$"
+          [currency$]="currency$"
+          (saveLabor)="onSaveLabor($event)"
+          [getValidValue]="onGetValidValue"
+        >
+        </mep-blendedrate>
+      }
 
-      <mep-crewrate
-        *ngIf="laborModel.rateType == 0"
-        [currencySymbol$]="currencySymbol$"
-        (saveLabor)="onSaveLabor($event)"
-        [getValidValue]="onGetValidValue">
-      </mep-crewrate>
+      @if (laborModel.rateType == 0) {
+        <mep-crewrate
+          [currencySymbol$]="currencySymbol$"
+          (saveLabor)="onSaveLabor($event)"
+          [getValidValue]="onGetValidValue"
+        >
+        </mep-crewrate>
+      }
     </div>
   </div>
 </div>

@@ -1,6 +1,7 @@
 {
   "settings": "Settings",
   "scales": "Scales",
+  "aiSymbolLibrary": "AI Symbol Library",
   "companyDetails": "Details",
   "companyDetailsSettings": {
     "companyName": "Company Name",

@@ -1,66 +1,73 @@
-@let parallelCables = {
-    setting: (parallelCables$ | async) ?? null, opts: (parallelCablesOptions$ | async) ?? null
-};
+@let parallelCables = { setting: (parallelCables$ | async) ?? null, opts: (parallelCablesOptions$ | async) ?? null };
 @if (parallelCables.setting && parallelCables.opts) {
-    <div class="grouping-cable-container" *transloco="let t">
-        <label class="grouping-section-header">{{t('cable.grouping.parallelCables')}}</label>
-        <div class="grouping-content-section">
-            <label class="grouping-content-section-label">{{t('cable.grouping.noOfParallelCables')}}</label>
+<div class="grouping-cable-container" *transloco="let t">
+  <label class="grouping-section-header">{{t('cable.grouping.parallelCables')}}</label>
+  <div class="grouping-content-section">
+    <label class="grouping-content-section-label">{{t('cable.grouping.noOfParallelCables')}}</label>
 
-            @let isNoInParallelValid = checkParallelCableValid(noParallelCablesModel.value, parallelCables.opts.noInParallel);
+    @let isNoInParallelValid = checkParallelCableValid(noParallelCablesModel.value, parallelCables.opts.noInParallel);
 
-            <div class="number-stepper-section-container" [ngClass]="{'error':  !isNoInParallelValid}"
-                [class.disabled]="!isInputEnabledSignal()">
+    <div
+      class="number-stepper-section-container"
+      [ngClass]="{'error':  !isNoInParallelValid}"
+      [class.disabled]="!isInputEnabledSignal()"
+    >
+      <modus-button
+        id="remParaCable"
+        class="remove-button"
+        button-style="borderless"
+        color="secondary"
+        (buttonClick)="onRemoveParallelCable(noParallelCablesModel, parallelCables.opts.noInParallel)"
+        [disabled]="!isInputEnabledSignal()"
+      >
+      </modus-button>
 
-                <modus-button id="remParaCable" class="remove-button" button-style="borderless" color="secondary"
-                    (buttonClick)="onRemoveParallelCable(noParallelCablesModel, parallelCables.opts.noInParallel)"
-                    [disabled]="!isInputEnabledSignal()">
-                </modus-button>
+      <input
+        id="noParallelCables"
+        name="{{noParallelCablesInputName}}"
+        type="number"
+        class="grouping-cable-text"
+        #noParallelCablesModel="ngModel"
+        [(ngModel)]="parallelCables.setting.noInParallel"
+        [disabled]="!isInputEnabledSignal()"
+        (input)="onNoParallelCableEditing(noParallelCablesModel, parallelCables.opts.noInParallel)"
+        (change)="onNoParallelCableEditComplete(noParallelCablesModel.value, parallelCables.opts.noInParallel)"
+      />
 
-                <input id="noParallelCables"
-                    name="{{noParallelCablesInputName}}" 
-                    type="number" 
-                    class="grouping-cable-text" 
-                    #noParallelCablesModel="ngModel"
-                    [(ngModel)]="parallelCables.setting.noInParallel"
-                    [disabled]="!isInputEnabledSignal()"
-                    (input)="onNoParallelCableEditing(noParallelCablesModel, parallelCables.opts.noInParallel)"
-                    (change)="onNoParallelCableEditComplete(noParallelCablesModel.value, parallelCables.opts.noInParallel)"
-                    />
-
-                <modus-button id="addParaCable" class="add-button" button-style="borderless"
-                    (buttonClick)="onAddParallelCable(noParallelCablesModel, parallelCables.opts.noInParallel)"
-                    [disabled]="!isInputEnabledSignal()">
-                </modus-button>
-            </div>
-        </div>
-
-        @if (validateNoOfParallelCablesModel(noParallelCablesModel, parallelCables.setting.noInParallel, isNoInParallelValid, true, true)) {
-            @if (noParallelCablesModel.errors?.['errorRequired']) {
-                <div class="grp-subtext-error">{{t('common.error.errorRequired')}}</div>
-            }
-            @if (noParallelCablesModel.errors?.['errorNotInteger']) {
-                <div class="grp-subtext-error">{{t('common.error.errorNotInteger')}}</div>
-            }
-            @if (noParallelCablesModel.invalid) {
-                <div class="grp-subtext-error">
-                    <!-- todo: improve the error message so that the range of valid values is
-                     more explicitly stated, e.g. 15 ≤ Parallel Cables ≤ 60 -->
-                    {{
-                        t('cable.grouping.errors.parallelCables',
-                          {min:parallelCables.opts.noInParallel.minValue,
-                           max:parallelCables.opts.noInParallel.maxValue})
-                    }}
-                </div>
-            }
-        }
-
-        <modus-checkbox class="grouping-checkbox" label="{{t('cable.grouping.spacedMoreThan')}}" #isSpacedMoreThanTwo
-            [checked]="parallelCables.setting.isSpacedMoreThanTwo" *ngIf="parallelCables.opts.isSpacedMoreThanTwo.available"
-            (checkboxClick)="onUpdateIsSpacedMoreThanTwo(isSpacedMoreThanTwo.checked)"
-            [disabled]="!isInputEnabledSignal()"></modus-checkbox>
+      <modus-button
+        id="addParaCable"
+        class="add-button"
+        button-style="borderless"
+        (buttonClick)="onAddParallelCable(noParallelCablesModel, parallelCables.opts.noInParallel)"
+        [disabled]="!isInputEnabledSignal()"
+      >
+      </modus-button>
     </div>
-}
-@else {<!-- one of the required objects is null or undefined -->
-    <!-- todo: display a message and disable the Apply button. -->
+  </div>
+
+  @if (validateNoOfParallelCablesModel(noParallelCablesModel, parallelCables.setting.noInParallel, isNoInParallelValid,
+  true, true)) { @if (noParallelCablesModel.errors?.['errorRequired']) {
+  <div class="grp-subtext-error">{{t('common.error.errorRequired')}}</div>
+  } @if (noParallelCablesModel.errors?.['errorNotInteger']) {
+  <div class="grp-subtext-error">{{t('common.error.errorNotInteger')}}</div>
+  } @if (noParallelCablesModel.invalid) {
+  <div class="grp-subtext-error">
+    <!-- todo: improve the error message so that the range of valid values is
+                     more explicitly stated, e.g. 15 ≤ Parallel Cables ≤ 60 -->
+    {{ t('cable.grouping.errors.parallelCables', {min:parallelCables.opts.noInParallel.minValue,
+    max:parallelCables.opts.noInParallel.maxValue}) }}
+  </div>
+  } } @if (parallelCables.opts.isSpacedMoreThanTwo.available) {
+  <modus-checkbox
+    class="grouping-checkbox"
+    label="{{t('cable.grouping.spacedMoreThan')}}"
+    #isSpacedMoreThanTwo
+    [checked]="parallelCables.setting.isSpacedMoreThanTwo"
+    (checkboxClick)="onUpdateIsSpacedMoreThanTwo(isSpacedMoreThanTwo.checked)"
+    [disabled]="!isInputEnabledSignal()"
+  ></modus-checkbox>
+  }
+</div>
+} @else {<!-- one of the required objects is null or undefined -->
+<!-- todo: display a message and disable the Apply button. -->
 }
