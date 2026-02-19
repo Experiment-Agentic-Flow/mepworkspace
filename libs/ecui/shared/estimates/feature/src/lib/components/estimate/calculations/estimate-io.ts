@@ -1,4 +1,3 @@
-import { WbsHierarchy, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateExportData, EstimateLoadData } from './estimate-load-data';
 
@@ -145,22 +144,4 @@ export function importEstimateData(estimateId: string, jsonText: string): Estima
   }) as EstimateExportData;
 
   return exportData;
-
-    // const wbsHierarchies = WbsHierarchy.getHierarchiesFromWbsTypeDtos(exportData.wbsTypeDtos);
-  // const wbsItemVMs = exportData.wbsItemDtos.map(dto => new WbsItem(dto));
-  // WbsItem.buildHierarchy(
-  //   wbsHierarchies.flatMap(h => h.wbsTypes),
-  //   wbsItemVMs
-  // );
-
-  // return {
-  //   costTypes: exportData.costTypes,
-  //   keyQuantityTypes: exportData.keyQuantityTypes,
-  //   wbsHierarchies,
-  //   wbsEstimateIntersects: exportData.wbsEstimateIntersects,
-  //   estimateItems: exportData.estimateItems,
-  //   projectViews: exportData.projectViews,
-  //   estimateTotals: exportData.estimateTotals,
-  //   labEqAllData: exportData.labEqAllData,
-  // };
 }
