@@ -191,8 +191,12 @@ export type WorkPackagesToolbarView = 'filters' | 'settings';
     .position-right .panel-slider { justify-content: flex-end; }
     .position-left .panel-slider { justify-content: flex-start; }
     /* Panel shadow handled by modus-wc-side-panel component */
-    .panel-slider.animations-enabled { transition: width 0.3s ease-in-out; }
-    .panel-slider.closing { transition: width 0.3s ease-in; }
+    .panel-slider.animations-enabled {
+      transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
+    }
+    .panel-slider.closing {
+      transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
+    }
     .panel-slider.fully-open { overflow: visible; }
 
     .panel-area {
@@ -253,6 +257,8 @@ export type WorkPackagesToolbarView = 'filters' | 'settings';
   }
 })
 export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestroy {
+  private readonly panelAnimationMs = 200;
+  private readonly panelOpenBufferMs = 30;
   animationsEnabled = signal<boolean>(false);
   isMobileViewport = signal<boolean>(false);
   panelFullyOpen = signal<boolean>(false);
@@ -319,6 +325,7 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
   
   // Outputs
   opened = output<void>();
+  closing = output<void>();
   closed = output<void>();
   filterChange = output<WorkPackageFilter>();
   resizeChanged = output<{ width?: number; height?: number; layout: PanelPosition }>();
@@ -375,7 +382,7 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
     this.openAnimationTimer = setTimeout(() => {
       this.panelFullyOpen.set(true);
       this.openAnimationTimer = null;
-    }, 350);
+    }, this.panelAnimationMs + this.panelOpenBufferMs);
   }
 
   close(): void {
@@ -384,15 +391,17 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
     this.panelFullyOpen.set(false);
 
     if (this.isMobileViewport()) {
+      this.closing.emit();
       this.isOpen.set(false);
-      setTimeout(() => { this.closed.emit(); }, 300);
+      setTimeout(() => { this.closed.emit(); }, this.panelAnimationMs);
     } else {
+      this.closing.emit();
       this.isClosing.set(true);
       setTimeout(() => {
         this.isOpen.set(false);
         this.isClosing.set(false);
         this.closed.emit();
-      }, 300);
+      }, this.panelAnimationMs);
     }
   }
 
@@ -400,12 +409,13 @@ export class WorkPackagesToolbarPanelComponent implements AfterViewInit, OnDestr
     if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
     this.panelFullyOpen.set(false);
 
+    this.closing.emit();
     this.isClosing.set(true);
     setTimeout(() => {
       this.isOpen.set(false);
       this.isClosing.set(false);
       this.closed.emit();
-    }, 300);
+    }, this.panelAnimationMs);
   }
 
   onCloseRequested(): void {

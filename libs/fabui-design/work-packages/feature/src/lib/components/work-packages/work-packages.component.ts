@@ -56,6 +56,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   // Toolbar panel state
   toolbarPanelOpen = signal(false);
+  toolbarPanelClosing = signal(false);
   toolbarPanelWidth = signal(340);
   toolbarWidth = TOOLBAR_WIDTH;
 
@@ -252,10 +253,18 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   // ============================================
 
   onToolbarPanelOpened(): void {
+    this.toolbarPanelClosing.set(false);
     this.toolbarPanelOpen.set(true);
   }
 
+  onToolbarPanelClosing(): void {
+    // Start page shift immediately when panel begins closing.
+    this.toolbarPanelClosing.set(true);
+    this.toolbarPanelOpen.set(false);
+  }
+
   onToolbarPanelClosed(): void {
+    this.toolbarPanelClosing.set(false);
     this.toolbarPanelOpen.set(false);
   }
 

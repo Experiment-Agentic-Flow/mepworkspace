@@ -14,10 +14,18 @@
   height: 100%; // Fill parent height instead of min-height: 100vh
   overflow: hidden; // Prevent page scroll - table scrolls internally
   position: relative;
-  transition: margin-left 0.3s ease, margin-right 0.3s ease;
+  transition:
+    margin-left var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out),
+    margin-right var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
 
   &.with-toolbar-panel {
     // Right margin set dynamically via inline style for toolbar panel
+  }
+
+  &.panel-closing {
+    transition-timing-function:
+      var(--fab-motion-ease-exit, ease-in),
+      var(--fab-motion-ease-exit, ease-in);
   }
 }
 

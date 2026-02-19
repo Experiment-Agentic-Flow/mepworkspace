@@ -145,6 +145,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // Toolbar Panel
   toolbarPanel = viewChild<ProjectDetailsToolbarPanelComponent>('toolbarPanel');
   toolbarPanelOpen = signal<boolean>(false);
+  toolbarPanelClosing = signal<boolean>(false);
   toolbarPanelWidth = signal<number>(320);
   readonly toolbarWidth = 48; // Width of the floating toolbar
   
@@ -1944,10 +1945,17 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // ============================================================
   
   onToolbarPanelOpened(): void {
+    this.toolbarPanelClosing.set(false);
     this.toolbarPanelOpen.set(true);
   }
 
+  onToolbarPanelClosing(): void {
+    this.toolbarPanelClosing.set(true);
+    this.toolbarPanelOpen.set(false);
+  }
+
   onToolbarPanelClosed(): void {
+    this.toolbarPanelClosing.set(false);
     this.toolbarPanelOpen.set(false);
   }
 

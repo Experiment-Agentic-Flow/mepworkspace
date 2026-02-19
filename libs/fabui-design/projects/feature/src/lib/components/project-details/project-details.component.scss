@@ -26,7 +26,7 @@
   min-height: 0; // Allow flex children to shrink
   height: 100%; // Fill parent height
   position: relative;
-  transition: margin-right 0.3s ease; // Smooth transition when panel opens/closes
+  transition: margin-right var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
   overflow-y: auto; // Make this the scroll container
   
   &.hidden {
@@ -35,6 +35,10 @@
   
   &.with-toolbar-panel {
     // Margin will be set dynamically via inline style
+  }
+
+  &.panel-closing {
+    transition-timing-function: var(--fab-motion-ease-exit, ease-in);
   }
 }
 
