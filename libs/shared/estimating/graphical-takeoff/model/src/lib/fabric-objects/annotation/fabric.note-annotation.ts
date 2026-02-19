@@ -1,3 +1,4 @@
-import { NoteAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { NoteAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { FabricAnnotationProperties } from '../common/fabric.common-group-props';
 
-export type FabricNoteAnnotation = Omit<UngroupedAnnotation<NoteAnnotation>, 'fontSize'> & fabric.StickyNote;
+export type FabricNoteAnnotation = Omit<FabricAnnotationProperties<NoteAnnotation>, 'fontSize'> & fabric.StickyNote;

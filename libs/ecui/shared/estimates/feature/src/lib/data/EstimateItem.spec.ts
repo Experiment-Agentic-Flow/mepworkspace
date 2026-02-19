@@ -85,6 +85,7 @@ describe('EstimateItem', () => {
         // id given
         estimateItem = new EstimateItem(estimate.id, "testid");
         expect(estimateItem).toBeTruthy();
+        expect(estimateItem.code).toBeDefined();
     });
 
     it('default record', () => {

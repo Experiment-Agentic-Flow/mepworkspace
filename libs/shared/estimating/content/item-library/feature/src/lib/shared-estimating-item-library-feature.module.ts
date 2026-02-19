@@ -18,6 +18,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
+import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 
 export const itemLibraryRoutes: Route[] = [
   {
@@ -45,6 +46,7 @@ export const itemLibraryRoutes: Route[] = [
     TrimbleContentExplorerContainerComponent,
     SharedUserInterfaceMepSpinnerModule,
     WithoutFileExtensionPipe,
+    LaborHoursCellTemplateComponent
   ],
   declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
   exports: [ItemLibraryContainerComponent, ImportItemsComponent],

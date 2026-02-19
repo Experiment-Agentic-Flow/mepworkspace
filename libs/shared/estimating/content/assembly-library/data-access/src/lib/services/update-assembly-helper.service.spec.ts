@@ -266,6 +266,7 @@ describe('UpdateAssemblyHelperService', () => {
         itemProps: {
           isQuotedItem: false,
           upc: 'upc-4',
+          tsi: 'tsi-4',
         },
         laborType: LaborUnits.TrimbleLabor,
         laborOrigin: LaborOrigin.CompanyDefined,
@@ -442,8 +443,15 @@ describe('UpdateAssemblyHelperService', () => {
           itemType: 'product-class-4',
           laborValues: {},
           upc: 'upc-4',
+          tsi: 'tsi-4',
         } as DesignationComponent)
       );
+    });
+
+    it('should include upc and tsi in extended properties when present', () => {
+      const newItem = updateAssemblyRequest.items.find((item) => item.item.sourceId === 'content-item-4');
+      expect(newItem.extendedProperties.upc).toBe('upc-4');
+      expect(newItem.extendedProperties.tsi).toBe('tsi-4');
     });
 
     it('should mark modified items as Update', () => {

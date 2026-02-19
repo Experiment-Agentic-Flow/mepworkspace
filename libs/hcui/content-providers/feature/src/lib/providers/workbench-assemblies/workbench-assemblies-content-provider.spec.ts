@@ -737,5 +737,46 @@ describe('WorkbenchAssembliesContentProvider', () => {
         });
       });
     });
+
+    describe('UPC and TSI mapping', () => {
+      it('should map upc and tsi from components to itemProps when present', (done) => {
+        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+        const assemblyDetails: LengthCountAssemblyDetail = {
+          assemblyType: AssemblyType.Count,
+          assemblyId: '12345',
+          name: 'Test Assembly with UPC/TSI',
+          components: [
+            <any>{
+              productName: 'Component with UPC and TSI',
+              componentId: '100',
+              calculationType: CalculationBaseType.Count,
+              frequency: 1,
+              upc: '123456789012',
+              tsi: 'TSI-WB-001',
+            },
+          ],
+        };
+        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
+          .withArgs('12345')
+          .and.returnValue(of(assemblyDetails));
+
+        subject.getContentDetails('12345').subscribe((assemblyDetail) => {
+          expect(assemblyDetail.children).toEqual(
+            jasmine.arrayContaining([
+              jasmine.objectContaining({
+                itemId: '100',
+                itemDescription: 'Component with UPC and TSI',
+                itemProps: jasmine.objectContaining({
+                  upc: '123456789012',
+                  tsi: 'TSI-WB-001',
+                }),
+              }),
+            ])
+          );
+          done();
+        });
+      });
+    });
   });
 });

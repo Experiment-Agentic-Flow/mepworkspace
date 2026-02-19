@@ -30,6 +30,17 @@ export interface TakeoffItemPatch {
  */
 export interface ManualTakeoffBatchModificationRequest {
   /**
+   * The job/estimate ID for this operation.
+   */
+  jobId?: string;
+
+  /**
+   * SignalR group ID for async delete notifications.
+   * Format: {customerId}_{userId}_{estimateId}_DELETE_TAKEOFF_ENTRY
+   */
+  groupId?: string;
+
+  /**
    * List of manual takeoff items to create or update (upsert).
    * Used for new manual items/elements.
    */

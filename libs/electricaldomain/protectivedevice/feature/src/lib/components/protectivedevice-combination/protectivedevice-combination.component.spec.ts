@@ -12,22 +12,24 @@ import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/s
 import { of } from 'rxjs';
 import { ProtectivedeviceCombinationComponent } from './protectivedevice-combination.component';
 
-jest.mock('../../../../../../../shared/platform/gainsight/util/src/lib/services/aptrinsic.service', () => ({
+jest.mock('libs/shared/platform/gainsight/model/src/lib/models/gainsight-account', () => ({
+    GainsightAccount: jest.fn().mockImplementation(() => ({}))
+}));
+
+jest.mock('libs/electricaldomain/common/data-access/src/lib/gainsight-models/gainsight-user-electrical-domain', () => ({
+    ElectricalDomainGainSightUser: jest.fn().mockImplementation(() => ({}))
+}));
+
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
     AptrinsicService: jest.fn().mockImplementation(() => ({}))
 }));
-jest.mock('../../../../../../../shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service', () => ({
+
+jest.mock('libs/shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service', () => ({
     TokenParserService: jest.fn().mockImplementation(() => ({}))
 }));
-jest.mock('../../../../../../../shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade', () => ({
-    MepAuthenticateFacade: jest.fn().mockImplementation(() => ({
-        authenticatedLogin: jest.fn()
-    }))
-}));
-jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-account', () => ({
-  GainsightAccount: jest.fn().mockImplementation(() => ({}))
-}));
-jest.mock('../../../../../../../shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
-  GainsightUser: jest.fn().mockImplementation(() => ({}))
+
+jest.mock('libs/shared/platform/mep-authenticate/data-access/src/lib/+state/mep-authenticate.facade', () => ({
+    MepAuthenticateFacade: jest.fn().mockImplementation(() => ({}))
 }));
 
 

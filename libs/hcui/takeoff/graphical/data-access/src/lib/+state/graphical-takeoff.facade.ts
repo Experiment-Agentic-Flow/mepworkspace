@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
@@ -18,7 +18,7 @@ export class GraphicalTakeoffFacade {
 
   updateLineItemsAnnotationGroups(
     updateLineItemsBatch: {
-      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      annotationDetails: { annotationGroup: TakeoffAnnotationGroup; countedCount: number; countedLength: number };
     }[]
   ) {
     this.store.dispatch(
@@ -30,7 +30,7 @@ export class GraphicalTakeoffFacade {
 
   updateLineItemsByChangingAnnotationGroups(
     batchToSend: {
-      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      annotationDetails: { annotationGroup: TakeoffAnnotationGroup; countedCount: number; countedLength: number };
     }[]
   ) {
     this.store.dispatch(

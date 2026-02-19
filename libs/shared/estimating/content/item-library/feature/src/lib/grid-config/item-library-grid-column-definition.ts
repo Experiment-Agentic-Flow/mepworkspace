@@ -1,5 +1,4 @@
-import { inject, Injectable, signal, Signal } from '@angular/core';
-import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
+import { inject, Injectable, Signal } from '@angular/core';
 import {
   MEPColumnOptions,
   createColumnOptions,
@@ -10,6 +9,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../item-library-flags';
+import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 
 @Injectable()
 export class ItemLibraryGridColumnDefinition {
@@ -225,8 +225,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.laborHours.caption`),
       customCellTemplate: {
-        templateName: 'mepTimeFormattedTooltip',
-        component: TimeFormattedTooltipCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       dataField: 'itemProps.laborHours',
       dataType: 'number',
@@ -248,8 +248,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.caption`),
       customCellTemplate: {
-        templateName: 'mepTimeFormattedTooltip',
-        component: TimeFormattedTooltipCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       dataField: 'itemProps.labor2Hours',
       dataType: 'number',
@@ -270,8 +270,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.caption`),
       customCellTemplate: {
-        templateName: 'mepTimeFormattedTooltip',
-        component: TimeFormattedTooltipCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       dataField: 'itemProps.labor3Hours',
       dataType: 'number',
@@ -292,8 +292,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal.caption`),
       customCellTemplate: {
-        templateName: 'mepTimeFormattedTooltip',
-        component: TimeFormattedTooltipCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       dataField: 'itemProps.necaNormal',
       dataType: 'number',
@@ -314,8 +314,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.caption`),
       customCellTemplate: {
-        templateName: 'mepTimeFormattedTooltip',
-        component: TimeFormattedTooltipCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       dataField: 'itemProps.necaDifficult',
       dataType: 'number',
@@ -336,8 +336,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.caption`),
       customCellTemplate: {
-        templateName: 'mepTimeFormattedTooltip',
-        component: TimeFormattedTooltipCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       dataField: 'itemProps.necaVeryDifficult',
       dataType: 'number',

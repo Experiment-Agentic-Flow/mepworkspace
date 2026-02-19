@@ -7,7 +7,7 @@ import { MeasurementType, UnitConversionService } from '../../../services/unit-c
 import { TranslocoService, TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { featureScopeFactory, featureScopeName } from '../../../transloco.scope';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { NgClass, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 @Component({
@@ -21,7 +21,6 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     FormsModule,
     ReactiveFormsModule,
     NgClass,
-    NgIf,
     NgSelectModule,
   ],
   providers: [
@@ -29,8 +28,8 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
-  ]
+    },
+  ],
 })
 export class DimensionPanelComponent implements OnInit {
   @Input({ required: true }) shape: string;
@@ -49,11 +48,12 @@ export class DimensionPanelComponent implements OnInit {
   isDimensionsPanelVisible = false;
   gaugeList = [...Array(50).keys()].map((num) => num + 1);
 
-  constructor(private formBuilder: FormBuilder,
+  constructor(
+    private formBuilder: FormBuilder,
     private unitConversionService: UnitConversionService,
     private translocoService: TranslocoService,
-    readonly hvacStandardsFacade: HvacStandardsFacade) {
-
+    readonly hvacStandardsFacade: HvacStandardsFacade
+  ) {
     this.dimensionMin = this.unitConversionService.getDisplayMinLongSideDimension();
     this.dimensionMax = this.unitConversionService.getDisplayMaxLongSideDimension();
   }
@@ -82,18 +82,19 @@ export class DimensionPanelComponent implements OnInit {
   }
 
   onFormSubmit(): void {
-    this.hvacStandardsFacade.selectedPressureClassId$
-      .pipe(take(1))
-      .subscribe((selectedPressureClassId) => {
-        this.createDimension(selectedPressureClassId);
-      });
+    this.hvacStandardsFacade.selectedPressureClassId$.pipe(take(1)).subscribe((selectedPressureClassId) => {
+      this.createDimension(selectedPressureClassId);
+    });
 
     this.closePanel();
   }
 
   createDimension(selectedPressureClassId: string): void {
     const createDimensionRequest: CreateDimensionRequest = {
-      longSideDimension: this.unitConversionService.convertToSave(this.dimensionForm.value.dimension, MeasurementType.Length),
+      longSideDimension: this.unitConversionService.convertToSave(
+        this.dimensionForm.value.dimension,
+        MeasurementType.Length
+      ),
       gaugeLabel: this.dimensionForm.value.gauge,
       shape: Shape[this.shape],
       pressureClassId: selectedPressureClassId,
@@ -113,24 +114,25 @@ export class DimensionPanelComponent implements OnInit {
       if (dimensionValue < this.dimensionMin || dimensionValue > this.dimensionMax) {
         this.invalidDimensionText = this.getDimensionRangeValidationMessage(this.dimensionMin, this.dimensionMax);
         this.invalidDimension = true;
-      } else if (this.existingDimensions.find((dimension) => dimension.shape === this.shape && dimension.longSideDimension === dimensionValue)) {
+      } else if (
+        this.existingDimensions.find(
+          (dimension) => dimension.shape === this.shape && dimension.longSideDimension === dimensionValue
+        )
+      ) {
         this.invalidDimensionText = this.getDimensionUnicityValidationMessage();
         this.invalidDimension = true;
       }
     }
 
-    this.isAddDimensionDisabled = this.dimensionForm.value.gauge <= 0 ||
-      this.dimensionForm.value.dimension == null ||
-      this.invalidDimension;
+    this.isAddDimensionDisabled =
+      this.dimensionForm.value.gauge <= 0 || this.dimensionForm.value.dimension == null || this.invalidDimension;
   }
 
   createFormObject(): FormGroup {
-    return this.formBuilder.group(
-      {
-        dimension: [0, [Validators.min(this.dimensionMin), Validators.max(this.dimensionMax)]],
-        gauge: [0, [Validators.min(1)]]
-      }
-    );
+    return this.formBuilder.group({
+      dimension: [0, [Validators.min(this.dimensionMin), Validators.max(this.dimensionMax)]],
+      gauge: [0, [Validators.min(1)]],
+    });
   }
 
   onKeypressValidator(event: KeyboardEvent) {
@@ -144,10 +146,14 @@ export class DimensionPanelComponent implements OnInit {
 
   private getDimensionRangeValidationMessage(minValue: number, maxValue: number): string {
     return this.shape === Shape[Shape.Rectangular]
-      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`,
-        { minValue, maxValue })
-      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`,
-        { minValue, maxValue })
+      ? this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRectangular`, {
+          minValue,
+          maxValue,
+        })
+      : this.translocoService.translate(`${featureScopeName}.dimensions.validationRangeErrorMessageRound`, {
+          minValue,
+          maxValue,
+        });
   }
 
   private getDimensionUnicityValidationMessage(): string {

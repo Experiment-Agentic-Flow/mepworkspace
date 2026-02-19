@@ -1,8 +1,7 @@
 <div id="contentListGridContainer">
-  <ng-container *ngIf="hasNoLists; else selectedContentList"> </ng-container>
-
-  <ng-template #selectedContentList>
-    <ng-container *ngIf="selectedListId() || isSanitizedContentShown(); else noSelectedContentList">
+  @if (hasNoLists) {
+  } @else {
+    @if (selectedListId() || isSanitizedContentShown()) {
       <mep-grid
         id="itemsGrid"
         class="mep-grid"
@@ -12,7 +11,43 @@
         (gridApiReady)="onGridApiReady($event)"
         (onRowMoved)="onRowMoved($event)"
       ></mep-grid>
-    </ng-container>
+    } @else {
+      <div id="noSelectedContentListContainer">
+        <div id="noSelectedContentListCard" *transloco="let t; read: 'listManagement.contentListsGrid'">
+          <div id="noSelectedContentListMessage">
+            {{ t('selectContentList') }}
+          </div>
+          <div id="noSelectedContentListDescription">
+            {{ t('selectContentListDescription') }}
+          </div>
+        </div>
+      </div>
+    }
+  }
+
+  <ng-template #selectedContentList>
+    @if (selectedListId() || isSanitizedContentShown()) {
+      <mep-grid
+        id="itemsGrid"
+        class="mep-grid"
+        [class.mep-grid-list]="!listItemOptions.isCreateItemEnabled()"
+        [class.mep-grid-compact]="listItemOptions.isCreateItemEnabled()"
+        [gridOptions]="gridOptions"
+        (gridApiReady)="onGridApiReady($event)"
+        (onRowMoved)="onRowMoved($event)"
+      ></mep-grid>
+    } @else {
+      <div id="noSelectedContentListContainer">
+        <div id="noSelectedContentListCard" *transloco="let t; read: 'listManagement.contentListsGrid'">
+          <div id="noSelectedContentListMessage">
+            {{ t('selectContentList') }}
+          </div>
+          <div id="noSelectedContentListDescription">
+            {{ t('selectContentListDescription') }}
+          </div>
+        </div>
+      </div>
+    }
   </ng-template>
 
   <ng-template #noSelectedContentList>

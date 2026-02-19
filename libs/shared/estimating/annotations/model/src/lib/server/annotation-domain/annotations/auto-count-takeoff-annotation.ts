@@ -1,3 +1,8 @@
+import {
+  CommonAnnotationGroupProps,
+  CommonMaybeInWorkspaceGroupProps,
+  CommonTakeoffAnnotationGroupProps,
+} from '../annotation-group';
 import { AnnotationGroupType } from '../enums/annotation-group-type';
 import { CircleStyle } from '../enums/circle-style';
 import {
@@ -21,4 +26,11 @@ export type AutoCountTakeoffAnnotation = CommonCircleAnnotationProps &
     area: number;
     ordinal: number;
     endPoint?: EndPoint;
+  };
+
+export type AutoCountTakeoffAnnotationGroup = CommonAnnotationGroupProps<AutoCountTakeoffAnnotation> &
+  CommonTakeoffAnnotationGroupProps &
+  CommonMaybeInWorkspaceGroupProps & {
+    /** @deprecated */
+    sourceName?: string;
   };

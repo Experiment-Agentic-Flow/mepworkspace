@@ -1,25 +1,27 @@
-<ng-container *ngIf="{val: conduitTrunkingMat$ | async, opts: conduitTrunkingMatOpts$ | async} as cndTrnkMat">
-    <ng-container
-        *ngIf="cndTrnkMat.val !== undefined && cndTrnkMat.opts !== undefined && cndTrnkMat.opts.available">
-        <div *transloco="let t" class="conduittrunking-container">
-            <div class="dropdown-container" style="width: 240px; line-height: 32px;">
-                    <label class="conduittrunking-section-dropdown-header-label-text">
-                        {{cndTrnkMat.opts.isConduitInstMethod ? t('cable.details.conduit') : t('cable.details.trunking')}}
-                        </label>
-                    <div class="dropdown-input-container" style="width: 240px;" [class.disabled]="!isInputEnabledSignal()"> <!--height was 16px-->
-                        <mat-select id="cndtrnkdropdown" class="dropdown-input-text dropdown-icon-16"
-                            [(ngModel)]="cndTrnkMat.val"
-                            (selectionChange)="onUpdateMaterial($event)" [disabled]="!isInputEnabledSignal()">
-                            <mat-option class="dropdown-input-text dropdown-option-notick"
-                                *ngFor="let item of cndTrnkMat.opts.conduitTrunkingMaterial.availableOptions"
-                                [value]="item.value">
-                                {{item.displayValue}}
-                            </mat-option>
-                        </mat-select>
-                    </div>
-                </div>
-
+@if ({ val: conduitTrunkingMat$ | async, opts: conduitTrunkingMatOpts$ | async }; as cndTrnkMat) {
+  @if (cndTrnkMat.val !== undefined && cndTrnkMat.opts !== undefined && cndTrnkMat.opts.available) {
+    <div *transloco="let t" class="conduittrunking-container">
+      <div class="dropdown-container" style="width: 240px; line-height: 32px">
+        <label class="conduittrunking-section-dropdown-header-label-text">
+          {{ cndTrnkMat.opts.isConduitInstMethod ? t('cable.details.conduit') : t('cable.details.trunking') }}
+        </label>
+        <div class="dropdown-input-container" style="width: 240px" [class.disabled]="!isInputEnabledSignal()">
+          <!--height was 16px-->
+          <mat-select
+            id="cndtrnkdropdown"
+            class="dropdown-input-text dropdown-icon-16"
+            [(ngModel)]="cndTrnkMat.val"
+            (selectionChange)="onUpdateMaterial($event)"
+            [disabled]="!isInputEnabledSignal()"
+          >
+            @for (item of cndTrnkMat.opts.conduitTrunkingMaterial.availableOptions; track item) {
+              <mat-option class="dropdown-input-text dropdown-option-notick" [value]="item.value">
+                {{ item.displayValue }}
+              </mat-option>
+            }
+          </mat-select>
         </div>
-
-    </ng-container>
-</ng-container>
+      </div>
+    </div>
+  }
+}

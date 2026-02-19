@@ -36,10 +36,12 @@
         </div>
       </div>
 
-      <div class="error-message-container theme-input-error-message" *ngIf="duplicateNameAndNumber">
-        <i class="modus-icons" aria-hidden="true">warning_outlined</i>
-        <span> {{ t('duplicateDrawingName') }} </span>
-      </div>
+      @if (duplicateNameAndNumber) {
+        <div class="error-message-container theme-input-error-message">
+          <i class="modus-icons" aria-hidden="true">warning_outlined</i>
+          <span> {{ t('duplicateDrawingName') }} </span>
+        </div>
+      }
     </div>
 
     <div id="buttons-section">

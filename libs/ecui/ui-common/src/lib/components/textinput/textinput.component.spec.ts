@@ -393,6 +393,241 @@ describe(TextInputComponent.name, () => {
     expect(number.floatingPointValue).toBe(5);
   });
 
+
+  describe('setInitialValue with numeric modes', () => {
+    const floatLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+    const integerLogic = new TextInputLogic(TextInputLogicMode.Integer);
+
+    it('handle float', () => {
+      floatLogic.errorCode = 'error';
+      floatLogic.setInitialValue(5.5);
+      expect(floatLogic.errorCode).toBeFalsy();
+
+      floatLogic.validatorKey = () => {floatLogic.errorCode = 'error'; return false; };
+      floatLogic.errorCode = '';
+      floatLogic.setInitialValue('5', true);
+      expect(floatLogic.errorCode).toBeTruthy();
+
+      floatLogic.validatorKey = undefined;
+      floatLogic.errorCode = 'error';
+      floatLogic.setInitialValue('5.5', true);
+      expect(floatLogic.errorCode).toBeFalsy();
+
+      floatLogic.errorCode = '';
+      floatLogic.setInitialValue('test');
+      expect(floatLogic.errorCode).toBeTruthy();
+
+    });
+
+    it('handle integer', () => {
+      integerLogic.errorCode = 'error';
+      integerLogic.setInitialValue(5);
+      expect(integerLogic.errorCode).toBeFalsy();
+
+      integerLogic.validatorKey = () => { integerLogic.errorCode = 'error'; return false; };
+      integerLogic.errorCode = '';
+      integerLogic.setInitialValue('5', true);
+      expect(integerLogic.errorCode).toBeTruthy();
+
+      integerLogic.validatorKey = undefined;
+      integerLogic.errorCode = 'error';
+      integerLogic.setInitialValue('5', true);
+      expect(integerLogic.errorCode).toBeFalsy();
+
+      integerLogic.errorCode = '';
+      integerLogic.setInitialValue('5.5');
+      expect(integerLogic.errorCode).toBeTruthy();
+
+      integerLogic.errorCode = '';
+      integerLogic.setInitialValue(5.5);
+      expect(integerLogic.errorCode).toBeTruthy();
+
+      integerLogic.errorCode = '';
+      integerLogic.setInitialValue('test');
+      expect(integerLogic.errorCode).toBeTruthy();
+    });
+  });
+
+  describe('setValueDirect with numeric modes', () => {
+    const floatLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+    const integerLogic = new TextInputLogic(TextInputLogicMode.Integer);
+
+    it('handle float input', () => {
+      floatLogic.errorCode = 'error';
+      floatLogic.setValueDirect(5.5);
+      expect(floatLogic.errorCode).toBeFalsy();
+
+      floatLogic.validatorKey = () => {floatLogic.errorCode = 'error'; return false; };
+      floatLogic.errorCode = '';
+      floatLogic.setValueDirect('5');
+      expect(floatLogic.errorCode).toBeTruthy();
+
+      floatLogic.validatorKey = undefined;
+      floatLogic.errorCode = 'error';
+      floatLogic.setValueDirect('5.5');
+      expect(floatLogic.errorCode).toBeFalsy();
+
+      floatLogic.errorCode = '';
+      floatLogic.setValueDirect('test');
+      expect(floatLogic.errorCode).toBeTruthy();
+    });
+
+    it('handle float range', () => {
+      floatLogic.numberMinimumValue = 100;
+      floatLogic.numberMaximumValue = 200;
+
+      floatLogic.errorCode = '';
+      floatLogic.setValueDirect(10);
+      expect(floatLogic.errorCode).toBe('fieldMustBeNumericInRange');
+
+      floatLogic.errorCode = '';
+      floatLogic.setValueDirect('10');
+      expect(floatLogic.errorCode).toBe('fieldMustBeNumericInRange');
+
+      floatLogic.numberMinimumValue = undefined;
+      floatLogic.numberMaximumValue = 200;
+
+      floatLogic.errorCode = '';
+      floatLogic.setValueDirect(1000);
+      expect(floatLogic.errorCode).toBe('fieldMustBeNumericLessThan');
+
+      floatLogic.errorCode = '';
+      floatLogic.setValueDirect('1000');
+      expect(floatLogic.errorCode).toBe('fieldMustBeNumericLessThan');
+
+      floatLogic.numberMinimumValue = 100;
+      floatLogic.numberMaximumValue = undefined;
+
+      floatLogic.errorCode = '';
+      floatLogic.setValueDirect(10);
+      expect(floatLogic.errorCode).toBe('fieldMustBeNumericGreaterThan');
+
+      floatLogic.errorCode = '';
+      floatLogic.setValueDirect('10');
+      expect(floatLogic.errorCode).toBe('fieldMustBeNumericGreaterThan');
+    });
+
+    it('handle integer', () => {
+      integerLogic.errorCode = 'error';
+      integerLogic.setValueDirect(5);
+      expect(integerLogic.errorCode).toBeFalsy();
+
+      integerLogic.validatorKey = () => { integerLogic.errorCode = 'error'; return false; };
+      integerLogic.errorCode = '';
+      integerLogic.setValueDirect('5');
+      expect(integerLogic.errorCode).toBeTruthy();
+
+      integerLogic.validatorKey = undefined;
+      integerLogic.errorCode = 'error';
+      integerLogic.setValueDirect('5');
+      expect(integerLogic.errorCode).toBeFalsy();
+
+      integerLogic.errorCode = '';
+      integerLogic.setValueDirect('5.5');
+      expect(integerLogic.errorCode).toBeTruthy();
+
+      integerLogic.errorCode = '';
+      integerLogic.setValueDirect(5.5);
+      expect(integerLogic.errorCode).toBeTruthy();
+
+      integerLogic.errorCode = '';
+      integerLogic.setValueDirect('test');
+      expect(integerLogic.errorCode).toBeTruthy();
+    });
+
+    it('handle integer range', () => {
+      integerLogic.numberMinimumValue = 100;
+      integerLogic.numberMaximumValue = 200;
+
+      integerLogic.errorCode = '';
+      integerLogic.setValueDirect(10);
+      expect(integerLogic.errorCode).toBe('fieldMustBeNumericInRange');
+
+      integerLogic.errorCode = '';
+      integerLogic.setValueDirect('10');
+      expect(integerLogic.errorCode).toBe('fieldMustBeNumericInRange');
+
+      integerLogic.numberMinimumValue = undefined;
+      integerLogic.numberMaximumValue = 200;
+
+      integerLogic.errorCode = '';
+      integerLogic.setValueDirect(1000);
+      expect(integerLogic.errorCode).toBe('fieldMustBeNumericLessThan');
+
+      integerLogic.errorCode = '';
+      integerLogic.setValueDirect('1000');
+      expect(integerLogic.errorCode).toBe('fieldMustBeNumericLessThan');
+
+      integerLogic.numberMinimumValue = 100;
+      integerLogic.numberMaximumValue = undefined;
+
+      integerLogic.errorCode = '';
+      integerLogic.setValueDirect(10);
+      expect(integerLogic.errorCode).toBe('fieldMustBeNumericGreaterThan');
+
+      integerLogic.errorCode = '';
+      integerLogic.setValueDirect('10');
+      expect(integerLogic.errorCode).toBe('fieldMustBeNumericGreaterThan');
+    });
+  });
+
+  describe('revertToOriginal with numeric modes', () => {
+    const floatLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+    const integerLogic = new TextInputLogic(TextInputLogicMode.Integer);
+
+    it('handle float', () => {
+      floatLogic.errorCode = 'error';
+
+      floatLogic.setInitialValue(5.5);
+      floatLogic.setValueDirect(10.5);
+      floatLogic.revertToOriginal();
+      expect(floatLogic.errorCode).toBeFalsy();
+
+      floatLogic.validatorKey = () => { floatLogic.errorCode = 'error'; return false; };
+      floatLogic.errorCode = '';
+      floatLogic.setInitialValue(5.5);
+      floatLogic.setValueDirect(10.5);
+      floatLogic.revertToOriginal();
+      expect(floatLogic.errorCode).toBeTruthy();
+    });
+
+    it('handle integer', () => {
+      integerLogic.errorCode = 'error';
+
+      integerLogic.setInitialValue(5);
+      integerLogic.setValueDirect(10);
+      integerLogic.revertToOriginal();
+      expect(integerLogic.errorCode).toBeFalsy();
+
+      // support validateKey
+      integerLogic.validatorKey = () => { integerLogic.errorCode = 'error'; return false; };
+      integerLogic.errorCode = '';
+      integerLogic.setInitialValue(5.5);
+      integerLogic.setValueDirect(10.5);
+      integerLogic.revertToOriginal();
+      expect(integerLogic.errorCode).toBeTruthy();
+
+    });
+  });
+
+  describe('TextInputValidator ', () => {
+    const textLogic = new TextInputLogic();
+
+    it('handle validateNoControlCharacters', () => {
+
+      textLogic.setValueDirect('test\ttab');
+      expect(TextInputValidator.validateNoControlCharacters(textLogic)).toBeFalsy();
+
+      textLogic.setValueDirect('test no tab');
+      expect(TextInputValidator.validateNoControlCharacters(textLogic)).toBeTruthy();
+    });
+
+    it('handle validateEmailAddress', () => {
+      expect(TextInputValidator.validateEmailAddress('not an email address')).toBeFalsy();
+      expect(TextInputValidator.validateEmailAddress('email@address.com')).toBeTruthy();
+    });
+  });
+
   it('TextInputLogic create and set values', () => {
     const text = new TextInputLogic();
     text.revertToOriginal();

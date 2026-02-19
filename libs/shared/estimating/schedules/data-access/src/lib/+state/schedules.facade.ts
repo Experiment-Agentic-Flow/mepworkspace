@@ -9,9 +9,6 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { SchedulesPartialState } from './schedules.reducer';
 import { AiDesignationsOrchestrationRequest, Designation, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
-import {
-  ContentListManagementCommands,
-} from '@hcworkspace/shared/content/list-management/api';
 
 @Injectable({
   providedIn: 'root',
@@ -35,9 +32,12 @@ export class SchedulesFacade {
   currentSchedule = this.store.selectSignal(schedulesQuery.getCurrentSchedule);
   createAiDesignationsSuccess$ = this.actions$.pipe(ofType(SchedulesActions.createAiDesignationsSuccess));
   createAiDesignationsFailed$ = this.actions$.pipe(ofType(SchedulesActions.createAiDesignationsFailed));  
+  getAiDesignationsNoResultsFound$ = this.actions$.pipe(ofType(SchedulesActions.getAiDesignationsNoResultsFound));
+  getAiDesignationsFailed$ = this.actions$.pipe(ofType(SchedulesActions.getAiDesignationsFailed));
   loadSchedulesSuccess$ = this.actions$.pipe(ofType(SchedulesActions.loadSchedulesSuccess));
   loadSchedulesFailed$ = this.actions$.pipe(ofType(SchedulesActions.loadSchedulesFailed));
   schedulesLoaded = this.store.selectSignal(schedulesQuery.getSchedulesLoaded);
+  loadingInProgress = this.store.selectSignal(schedulesQuery.getLoadingInProgress);
 
   getAiDesignations(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
     this.store.dispatch(
@@ -51,6 +51,12 @@ export class SchedulesFacade {
 
   scheduleDrawingSelected(drawing: Drawing | null) {
     this.store.dispatch(SchedulesActions.drawingSelected({ drawing }));
+  }
+
+  aiDesignationsKeyChanged(scheduleId: string, designationId: string, newKey: string) {
+    this.store.dispatch(
+      SchedulesActions.aiDesignationKeyChanged({ scheduleId, designationId, newKey })
+    );
   }
 
   aiDesignationsDescriptionChanged(scheduleId: string, designationId: string, newDescription: string) {
@@ -105,7 +111,7 @@ export class SchedulesFacade {
   }
 
   loadSchedules(estimateId: string, listCategories: string[]) {
-    this.store.dispatch(ContentListManagementCommands.loadLists({ categories: listCategories, entityId: estimateId }));
+    this.store.dispatch(SchedulesActions.loadSchedules({ listCategories, estimateId }));
   }
 
   createSchedulesComplete() {

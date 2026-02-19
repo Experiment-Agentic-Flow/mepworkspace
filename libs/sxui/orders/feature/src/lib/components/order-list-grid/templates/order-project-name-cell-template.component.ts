@@ -12,16 +12,17 @@ import { Component } from '@angular/core';
       <a class="text-wrap" routerLink="/projects/{{ cell.data.projectId }}">{{ cell.data.projectName }} </a>
 
       <div>
-        <dx-tooltip
-          *ngIf="cell.data.projectName"
-          [target]="projectNameElement"
-          position="bottom"
-          animation="{show: {delay:300}}"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-        >
-          <div class="multiline">{{ cell.data.projectName }}</div>
-        </dx-tooltip>
+        @if (cell.data.projectName) {
+          <dx-tooltip
+            [target]="projectNameElement"
+            position="bottom"
+            animation="{show: {delay:300}}"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
+            <div class="multiline">{{ cell.data.projectName }}</div>
+          </dx-tooltip>
+        }
       </div>
     </div>
   `,
@@ -41,7 +42,7 @@ import { Component } from '@angular/core';
       }
     `,
   ],
-  standalone: false
+  standalone: false,
 })
 export class OrderProjectNameCellTemplateComponent {
   constructor() {}

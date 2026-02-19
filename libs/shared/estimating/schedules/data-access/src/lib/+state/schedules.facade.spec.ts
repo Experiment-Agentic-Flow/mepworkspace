@@ -171,6 +171,52 @@ describe('SchedulesFacade', () => {
     });
   });
 
+  describe('getAiDesignationsNoResultsFound$', () => {
+    it('should emit when getting AI designations results in no results found', () => {
+      const subject = TestBed.inject(SchedulesFacade);
+      const emits = [];
+
+      subject.getAiDesignationsNoResultsFound$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AiDesignationsActions.getAiDesignationsNoResultsFound({
+          drawingId: 'drawing-456',
+          itemId: 'item-789',
+        })
+      );
+
+      expect(emits[0]).toEqual({
+        drawingId: 'drawing-456',
+        itemId: 'item-789',
+        type: '[AI Designations] Get AI Designations No Results Found',
+      });
+    });
+  });
+
+  describe('getAiDesignationsFailed$', () => {
+    it('should emit when getting AI designations fails', () => {
+      const subject = TestBed.inject(SchedulesFacade);
+      const emits = [];
+
+      subject.getAiDesignationsFailed$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AiDesignationsActions.getAiDesignationsFailed({
+          drawingId: 'drawing-999',
+          itemId: 'item-888',
+          errorMessage: 'Failed to fetch designations',
+        })
+      );
+
+      expect(emits[0]).toEqual({
+        drawingId: 'drawing-999',
+        itemId: 'item-888',
+        errorMessage: 'Failed to fetch designations',
+        type: '[AI Designations] Get AI Designations failed',
+      });
+    });
+  });
+
   it('aiSelectedDrawing$ should return the selected drawing as an observable', () => {
     const expectedValue = { id: 'drawing-123' };
     const storeMock = TestBed.inject(Store) as MockStore;
@@ -204,13 +250,22 @@ describe('SchedulesFacade', () => {
     expect(subject.loadedSchedules()).toEqual(expectedValue);
   });
 
-  it('schedulesLoaded should return if the schedules are loaded', () => {    
+  it('schedulesLoaded should return true if the schedules are loaded', () => {
     const storeMock = TestBed.inject(Store) as MockStore;
     storeMock.overrideSelector(schedulesQuery.getSchedulesLoaded, true);
 
     const subject = TestBed.inject(SchedulesFacade);
 
     expect(subject.schedulesLoaded()).toEqual(true);
+  });
+
+  it('loadingInProgress should return true if schedules loading in Progress', () => {    
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(schedulesQuery.getLoadingInProgress, true);
+
+    const subject = TestBed.inject(SchedulesFacade);
+
+    expect(subject.loadingInProgress()).toEqual(true);
   });
 
   it('aiSchedulesCreated should return a list of schedules created', () => {
@@ -277,6 +332,20 @@ describe('SchedulesFacade', () => {
     );
   });
 
+  it('onaiDesignationsKeyChanged should dispatch aiDesignationKeyChanged action', () => {
+    const subject = TestBed.inject(SchedulesFacade);
+
+    subject.aiDesignationsKeyChanged('schedule-1', 'designation-1', 'New Key');
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AiDesignationsActions.aiDesignationKeyChanged({
+        scheduleId: 'schedule-1',
+        designationId: 'designation-1',
+        newKey: 'New Key',
+      })
+    );
+  });
+
   it('onaiDesignationsDescriptionChanged should dispatch aiDesignationDescriptionChanged action', () => {
     const subject = TestBed.inject(SchedulesFacade);
 
@@ -301,12 +370,11 @@ describe('SchedulesFacade', () => {
   });
 
   describe('loadSchedules', () => {
-    it('should dispatch ContentListManagementCommands.loadLists action', () => {
+    it('should dispatch a loadSchedules action', () => {
       const subject = TestBed.inject(SchedulesFacade);
       subject.loadSchedules("est_1234", ["Category1", "Category2"]);
 
-      expect(store.dispatch).toHaveBeenCalledWith(ContentListManagementCommands.loadLists({categories: ["Category1", "Category2"], entityId:"est_1234" }));
-    });
+      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.loadSchedules({listCategories: ["Category1", "Category2"], estimateId:"est_1234" }));
   });
 
   describe('updateScheduleCategory', () => {

@@ -1,9 +1,9 @@
-import { inject, InjectionToken } from "@angular/core";
+import { inject } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { ADMIN_ASSIST_BASE_URI, ADMIN_ASSIST_HOST_OVERRIDE_URI } from "./token";
+import { ADMIN_ASSIST_BASE_URI, ADMIN_ASSIST_HOST_OVERRIDE_URI, ERP_REGISTRATION_BASE_URI, ERP_REGISTRATION_HOST_OVERRIDE_URI } from "./token";
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE, TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT } from "@hcworkspace/shared/platform/tokens";
 
-describe('AdminAssistToken', () => {
+describe('AdminAssistPortalToken', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -14,29 +14,59 @@ describe('AdminAssistToken', () => {
     });
   });
 
-  it('should return empty string as default for ADMIN_ASSIST_HOST_OVERRIDE_URI', () => {
-    const value = TestBed.runInInjectionContext(() => inject(ADMIN_ASSIST_HOST_OVERRIDE_URI));
+  describe('Admin Assist Service', () => {
+    it('should return empty string as default for ADMIN_ASSIST_HOST_OVERRIDE_URI', () => {
+      const value = TestBed.runInInjectionContext(() => inject(ADMIN_ASSIST_HOST_OVERRIDE_URI));
 
-    expect(value).toBe('');
+      expect(value).toBe('');
+    });
+
+    it('should build correct URI for non-prod environment', () => {
+      const uri = TestBed.runInInjectionContext(() => inject(ADMIN_ASSIST_BASE_URI));
+
+      expect(uri).toBe('https://cloud-NA-dev.trimble.com/admin-assist-dev/v1');
+    });
+
+    it('should build correct URI for prod environment', () => {
+      TestBed.overrideProvider(ENVIRONMENT_TYPE, { useValue: 'prod' });
+
+      const uri = TestBed.runInInjectionContext(() => inject(ADMIN_ASSIST_BASE_URI));
+      expect(uri).toBe('https://cloud-NA-prod.trimble.com/admin-assist/v1');
+    });
+
+    it('should use host override URI if provided', () => {
+      TestBed.overrideProvider(ADMIN_ASSIST_HOST_OVERRIDE_URI, { useValue: 'https://override-host.trimble.com' });
+
+      const uri = TestBed.runInInjectionContext(() => inject(ADMIN_ASSIST_BASE_URI));
+      expect(uri).toBe('https://override-host.trimble.com/v1');
+    });
   });
 
-  it('should build correct URI for non-prod environment', () => {
-    const uri = TestBed.runInInjectionContext(() => inject(ADMIN_ASSIST_BASE_URI));
+  describe('ERP Registration Service', () => {
+    it('should return empty string as default for ERP_REGISTRATION_HOST_OVERRIDE_URI', () => {
+      const value = TestBed.runInInjectionContext(() => inject(ERP_REGISTRATION_HOST_OVERRIDE_URI));
     
-    expect(uri).toBe('https://cloud-NA-dev.trimble.com/admin-assist-dev/v1');
-  });
-
-  it('should build correct URI for prod environment', () => {
-    TestBed.overrideProvider(ENVIRONMENT_TYPE, { useValue: 'prod' });
-    
-    const uri = TestBed.runInInjectionContext(() => inject(ADMIN_ASSIST_BASE_URI));
-    expect(uri).toBe('https://cloud-NA-prod.trimble.com/admin-assist/v1');
-  });
-
-  it('should use host override URI if provided', () => {
-    TestBed.overrideProvider(ADMIN_ASSIST_HOST_OVERRIDE_URI, { useValue: 'https://override-host.trimble.com' });
-    
-    const uri = TestBed.runInInjectionContext(() => inject(ADMIN_ASSIST_BASE_URI));
-    expect(uri).toBe('https://override-host.trimble.com/v1');
+      expect(value).toBe('');
+    });
+  
+    it('should build correct URI for non-prod environment', () => {
+      const uri = TestBed.runInInjectionContext(() => inject(ERP_REGISTRATION_BASE_URI));
+      
+      expect(uri).toBe('https://cloud-NA-dev.trimble.com/erp-registration-dev/v1');
+    });
+  
+    it('should build correct URI for prod environment', () => {
+      TestBed.overrideProvider(ENVIRONMENT_TYPE, { useValue: 'prod' });
+      
+      const uri = TestBed.runInInjectionContext(() => inject(ERP_REGISTRATION_BASE_URI));
+      expect(uri).toBe('https://cloud-NA-prod.trimble.com/erp-registration/v1');
+    });
+  
+    it('should use host override URI if provided', () => {
+      TestBed.overrideProvider(ERP_REGISTRATION_HOST_OVERRIDE_URI, { useValue: 'https://override-host.trimble.com' });
+      
+      const uri = TestBed.runInInjectionContext(() => inject(ERP_REGISTRATION_BASE_URI));
+      expect(uri).toBe('https://override-host.trimble.com/v1');
+    });
   });
 });

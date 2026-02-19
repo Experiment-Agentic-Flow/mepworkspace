@@ -1,7 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
@@ -12,15 +11,11 @@ import { SplitWindowDrawingUpdateOrchestratorEffects } from './split-window-draw
 describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
   let actions$;
   let effects: SplitWindowDrawingUpdateOrchestratorEffects;
-  const featureFlagsApi = MockService(FeatureFlagsApi, {
-    getFlagStatus: () => signal(false),
-  });
-
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [
         SplitWindowDrawingUpdateOrchestratorEffects,
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideMockActions(() => actions$),
       ],
     });

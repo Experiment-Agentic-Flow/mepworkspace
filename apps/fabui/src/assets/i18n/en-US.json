@@ -9,7 +9,8 @@
     "settings": "Settings",
     "home": "Home",
     "sandbox": "Sandbox",
-    "projectsDemo": "Projects Demo"
+    "projectsDemo": "Projects Demo",
+    "3Dviewer": "3D Viewer"
   },
   "calendar": {
     "today": "Today"

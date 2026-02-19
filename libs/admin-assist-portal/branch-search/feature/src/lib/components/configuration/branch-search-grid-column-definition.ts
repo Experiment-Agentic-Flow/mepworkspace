@@ -171,7 +171,7 @@ export class BranchSearchGridColumnDefinition {
   get branchType() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.branchType`),
-      dataField: 'companyType',
+      dataField: 'companyHierarchyLevel',
       name: 'branchType',
       minWidth: 150,
       visible: true,

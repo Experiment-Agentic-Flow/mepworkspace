@@ -537,6 +537,7 @@ describe('AddDistributorComponent', () => {
 
       const component = fixture.debugElement.query(By.css('#distanceSelect')).injector.get(NgSelectComponent);
 
+
       expect(component.ngOptions()[0].value().description).toEqual('1 mile');
       expect(component.ngOptions()[1].value().description).toEqual('5 miles');
       expect(component.ngOptions()[2].value().description).toEqual('10 miles');

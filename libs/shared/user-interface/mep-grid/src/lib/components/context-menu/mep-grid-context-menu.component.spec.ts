@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, QueryList, ViewContainerRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
@@ -284,6 +284,74 @@ describe('MepGridContextMenuComponent', () => {
       component.onCustomComponentContainerClicked(mockEvent);
 
       expect(stopPropagationSpy).toHaveBeenCalled();
+    });
+
+    it('should log warning and skip custom component when Container not found at index', () => {
+      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+
+      const menuOptions: MepGridContextMenu<MepGridContextMenuBaseAction>[] = [
+        {
+          id: 'parent1',
+          text: 'Parent Menu 1',
+          action: 'edit',
+          items: [
+            {
+              id: 'child1',
+              text: 'Child 1',
+              action: 'edit',
+              items: [],
+              customComponent: TestCustomComponent,
+              customComponentInputs: { testValue: 'Value 1' },
+            },
+          ],
+        },
+        {
+          id: 'parent2',
+          text: 'Parent Menu 2',
+          action: 'delete',
+          items: [
+            {
+              id: 'child2',
+              text: 'Child 2',
+              action: 'delete',
+              items: [],
+              customComponent: TestCustomComponent,
+              customComponentInputs: { testValue: 'Value 2' },
+            },
+          ],
+        },
+      ];
+
+      component.menuOptions = menuOptions;
+
+      // Mock customComponentContainers to simulate missing ViewContainerRef at index 1
+      const mockContainers = new QueryList<ViewContainerRef>();
+      const mockViewContainerRef = {
+        insert: jest.fn(),
+      } as unknown as ViewContainerRef;
+
+      // Set up QueryList to only return a container at index 0, not at index 1
+      Object.defineProperty(mockContainers, 'length', { get: () => 1 });
+      mockContainers['_results'] = [mockViewContainerRef];
+      mockContainers.get = (index: number) => {
+        return index === 0 ? mockViewContainerRef : undefined;
+      };
+
+      component['customComponentContainers'] = mockContainers;
+
+      // Trigger component loading
+      component.ngAfterViewInit();
+
+      // Verify warning was logged for missing container at index 1
+      expect(consoleWarnSpy).toHaveBeenCalledWith('ViewContainerRef not found at index 1');
+
+      // Verify only first component was loaded
+      expect(mockViewContainerRef.insert).toHaveBeenCalledTimes(1);
+
+      // Verify componentRefs only has one entry
+      expect(component['componentRefs'].length).toBe(1);
+
+      consoleWarnSpy.mockRestore();
     });
   });
 

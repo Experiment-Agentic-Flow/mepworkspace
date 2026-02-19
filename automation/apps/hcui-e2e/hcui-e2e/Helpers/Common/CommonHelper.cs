@@ -47,6 +47,7 @@ namespace hcui_e2e.Helpers.Common
     private static FavoritesDataModel favoritesName = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"))[0];
     private Takeoff.Assemblies.AssembliesHelper _assembliesHelper;
     private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
+    private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
     private hcui_e2e.Helpers.Assemblies.AssembliesHelper _assemblyLibraryHelper;
     private AuditTrailPage _auditTrailPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
@@ -54,6 +55,7 @@ namespace hcui_e2e.Helpers.Common
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private ContentSearchPage _contentSearchPage;
+    private DefaultDrawingScales _imperialScales = scales[2];
     private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private EstimateLineItemData _countBasedAssemblyCompanyNetprice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[56];
     private EstimateLineItemData _countBasedAssemblyDiscountMultiplier = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[57];
@@ -1560,7 +1562,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToUploadMultiplePageDrawingAndSetScale()
     {
-      int scale = 26;
+      var scale = _imperialScales.oneEighthToOne;
       _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
         (multiPageDrawings.multiPageDrawing1, FileExtension.Png),
         (multiPageDrawings.multiPageDrawing2, FileExtension.Png),
