@@ -15,9 +15,10 @@
 modus-wc-navbar {
   // Override background to white (navbar uses --modus-wc-color-base-page internally)
   --modus-wc-color-base-page: var(--fab-color-surface-primary);
-  
-  // Add subtle bottom drop shadow
-  box-shadow: var(--fab-shadow-navbar);
+
+  // Shadow is applied to the internal .modus-wc-navbar layer in global styles.
+  // Avoid double-rendering (host + inner) which looks harsher.
+  box-shadow: none;
   position: relative;
   z-index: var(--fab-z-navbar);
 }
@@ -49,14 +50,15 @@ modus-wc-side-navigation {
   height: 100%;
   z-index: var(--fab-z-sidenav);
   
-  // Drop shadow for visual separation from main content
+  // Keep a single consistent shadow source on the host in both states.
+  // Avoid per-state visual drift from inner-element rendering differences.
   box-shadow: var(--fab-shadow-panel-docked);
   
   // Collapsed width
   width: var(--fab-sidenav-collapsed-width);
   
-  // Smooth width transition
-  transition: width 0.2s ease-out;
+  // Keep collapse/expand instant to avoid residual close animation.
+  transition: none;
   
   // Expanded state
   &.is-expanded {
@@ -102,8 +104,8 @@ modus-wc-side-navigation.is-mobile {
   width: var(--fab-sidenav-width);
   transform: translateX(-100%);
   
-  // Smooth slide animation
-  transition: transform 0.3s ease;
+  // Keep mobile open/close instant (no slide animation).
+  transition: none;
   
   // Expanded state: slide into view
   &.is-expanded {
@@ -178,16 +180,7 @@ modus-wc-side-navigation.is-mobile {
   bottom: 0;
   background-color: var(--fab-overlay-backdrop);
   z-index: var(--fab-z-overlay);
-  animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  animation: none;
 }
 
 // Dark mode handled automatically via --fab-* global variables
