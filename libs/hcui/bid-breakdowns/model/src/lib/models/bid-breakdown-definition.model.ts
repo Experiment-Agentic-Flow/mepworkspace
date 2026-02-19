@@ -1,4 +1,4 @@
-export interface BidBreakdownItem {
+export interface BidBreakdownDefinition {
   name: string;
   unallocatedCost: number;
   groupedBy: string;
