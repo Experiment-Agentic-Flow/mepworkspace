@@ -37,5 +37,5 @@ import { ProfilePanelComponent } from '@hcworkspace/shared/profile-panel/feature
 
 ## Running unit tests
 
-Run `nx test profile-panel-feature` to execute the unit tests.
+Run `nx test shared-profile-panel-feature` to execute the unit tests.
 

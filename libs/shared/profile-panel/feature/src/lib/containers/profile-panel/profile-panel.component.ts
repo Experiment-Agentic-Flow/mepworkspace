@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, OnInit, input, output, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { ProfileFacade, MY_TRIMBLE_PROFILE_URL } from 'profile-panel-data-access';
+import { ProfileFacade, MY_TRIMBLE_PROFILE_URL } from '@hcworkspace/shared/profile-panel/data-access';
 import { ProfileDisplayComponent } from '../../components/profile-display/profile-display.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { featureScopeFactory } from '../../transloco.scope';

@@ -1,20 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProfilePanelComponent } from './profile-panel.component';
-import { ProfileFacade, MY_TRIMBLE_PROFILE_URL } from 'profile-panel-data-access';
+import { ProfileFacade, MY_TRIMBLE_PROFILE_URL } from '@hcworkspace/shared/profile-panel/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal, WritableSignal } from '@angular/core';
-import { UserProfile } from 'profile-panel-model';
+import { UserProfile } from '@hcworkspace/shared/profile-panel/model';
+import { MockService } from 'ng-mocks';
 
 describe('ProfilePanelComponent', () => {
   let component: ProfilePanelComponent;
   let fixture: ComponentFixture<ProfilePanelComponent>;
-  let mockProfileFacade: {
-    profile: WritableSignal<UserProfile | null>;
-    error: WritableSignal<string | null>;
-    loadUserProfile: jest.Mock;
-  };
-  let mockToastService: { error: jest.Mock };
+  let mockProfileFacade: ProfileFacade;
+  let mockToastService: MepToastService;
   let consoleErrorSpy: jest.SpyInstance;
 
   const mockProfile: UserProfile = {
@@ -28,15 +25,15 @@ describe('ProfilePanelComponent', () => {
   beforeEach(async () => {
     consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-    mockProfileFacade = {
+    mockProfileFacade = MockService(ProfileFacade, {
       profile: signal<UserProfile | null>(null),
       error: signal<string | null>(null),
       loadUserProfile: jest.fn(),
-    };
+    });
 
-    mockToastService = {
+    mockToastService = MockService(MepToastService, {
       error: jest.fn(),
-    };
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -93,7 +90,7 @@ describe('ProfilePanelComponent', () => {
       fixture.detectChanges();
 
       // Trigger error after panel is open
-      mockProfileFacade.error.set('API Error');
+      (mockProfileFacade.error as WritableSignal<string | null>).set('API Error');
       fixture.detectChanges();
 
       expect(mockToastService.error).toHaveBeenCalledWith('An error occurred loading profile');
@@ -104,7 +101,7 @@ describe('ProfilePanelComponent', () => {
       fixture.detectChanges();
 
       // Trigger error while panel is closed
-      mockProfileFacade.error.set('API Error');
+      (mockProfileFacade.error as WritableSignal<string | null>).set('API Error');
       fixture.detectChanges();
 
       expect(mockToastService.error).not.toHaveBeenCalled();
@@ -132,7 +129,7 @@ describe('ProfilePanelComponent', () => {
 
     it('should render profile display when panel is open', () => {
       fixture.componentRef.setInput('isOpen', true);
-      mockProfileFacade.profile.set(mockProfile);
+      (mockProfileFacade.profile as WritableSignal<UserProfile | null>).set(mockProfile);
       fixture.detectChanges();
 
       const profileDisplay = fixture.nativeElement.querySelector('mep-profile-display');
