@@ -4,10 +4,7 @@ import { Router } from '@angular/router';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import {
-  MEPGridOptions,
-  SharedUserInterfaceMepGridModule
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
 
@@ -16,14 +13,8 @@ import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-confi
   templateUrl: './bid-breakdown-grid.component.html',
   styleUrls: ['./bid-breakdown-grid.component.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    SharedUserInterfaceMepGridModule
-  ],
-  providers: [
-    BidBreakdownGridConfig,
-    BidBreakdownGridColumnDefinition
-  ],
+  imports: [CommonModule, SharedUserInterfaceMepGridModule],
+  providers: [BidBreakdownGridConfig, BidBreakdownGridColumnDefinition],
 })
 export class BidBreakdownGridComponent implements OnInit {
   data = input<BidBreakdownDefinition[]>([]);
@@ -44,7 +35,7 @@ export class BidBreakdownGridComponent implements OnInit {
 
   private onRowDblClick = (e) => {
     const bidBreakdownDefinition = e.data as BidBreakdownDefinition;
-    this.bidBreakdownFacade.selectedBidBreakdownDefinition(bidBreakdownDefinition);
+    this.bidBreakdownFacade.selectBidBreakdownDefinition(bidBreakdownDefinition);
     this.router.navigate(['/bid-breakdown-view']);
   };
 }

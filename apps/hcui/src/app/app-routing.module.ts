@@ -816,6 +816,7 @@ export const appRoutes: Routes = [
   {
     path: 'bid-breakdown-view',
     component: BidBreakdownViewComponent,
+    canDeactivate: [canDeactivate],
     canActivate: [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,

@@ -59,6 +59,8 @@ describe('BidBreakdownGridComponent', () => {
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdownDefinitions: signal(mockBidBreakdownData),
       loadBidBreakdowns: jest.fn(),
+      selectedBidBreakdownDefinition: signal(null),
+      selectBidBreakdownDefinition: jest.fn(),
     });
 
     spyOnAllFunctions(bidBreakdownFacade);
@@ -301,7 +303,7 @@ describe('BidBreakdownGridComponent', () => {
 
       component.gridOptions.onRowDblClick(mockEvent as any);
 
-      expect(bidBreakdownFacade.selectedBidBreakdownDefinition).toHaveBeenCalledWith(mockBidBreakdownData[0]);
+      expect(bidBreakdownFacade.selectBidBreakdownDefinition).toHaveBeenCalledWith(mockBidBreakdownData[0]);
     });
 
     it('should navigate to bid-breakdown-view when row is double clicked', () => {
