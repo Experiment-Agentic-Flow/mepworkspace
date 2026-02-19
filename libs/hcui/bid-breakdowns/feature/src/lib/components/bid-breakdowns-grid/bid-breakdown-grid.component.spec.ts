@@ -10,6 +10,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownGridComponent } from './bid-breakdown-grid.component';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
+import { RowDblClickEvent } from 'devextreme/ui/data_grid';
 
 // Unmock the component for this test file
 jest.unmock('./bid-breakdown-grid.component');
@@ -301,7 +302,7 @@ describe('BidBreakdownGridComponent', () => {
         data: mockBidBreakdownData[0],
       };
 
-      component.gridOptions.onRowDblClick(mockEvent as any);
+      component.gridOptions.onRowDblClick(mockEvent as RowDblClickEvent<BidBreakdownDefinition>);
 
       expect(bidBreakdownFacade.selectBidBreakdownDefinition).toHaveBeenCalledWith(mockBidBreakdownData[0]);
     });
@@ -317,7 +318,7 @@ describe('BidBreakdownGridComponent', () => {
         data: mockBidBreakdownData[0],
       };
 
-      component.gridOptions.onRowDblClick(mockEvent as any);
+      component.gridOptions.onRowDblClick(mockEvent as RowDblClickEvent<BidBreakdownDefinition>);
 
       expect(routerSpy).toHaveBeenCalledWith(['/bid-breakdown-view']);
     });
