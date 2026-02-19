@@ -82,9 +82,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   @ViewChild('manageLayersPanelTemplate') manageLayersPanelTemplate: TemplateRef<any>;
 
-  readonly customAnnotationPropertiesPanel = input<
-    { template: TemplateRef<unknown>; title: Signal<string> } | undefined
-  >(undefined);
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
