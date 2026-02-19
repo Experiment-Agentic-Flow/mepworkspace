@@ -52,6 +52,11 @@
             "glob": "pdf.worker.js",
             "input": "node_modules/ngx-extended-pdf-viewer/assets",
             "output": "/assets/"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@trimble-oss/moduswebcomponents/styles/assets",
+            "output": "dist/styles/assets"
           }
         ],
         "styles": [
