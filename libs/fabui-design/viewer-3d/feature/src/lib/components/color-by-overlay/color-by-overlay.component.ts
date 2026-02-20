@@ -23,17 +23,7 @@ const COLOR_BY_SELECT_OPTIONS = [
   host: {
     '[class.mobile]': 'isMobile()',
   },
-  template: `
-    <div class="color-by-overlay">
-      <modus-wc-select
-        aria-label="Color by"
-        [options]="selectOptions"
-        [value]="colorByMode()"
-        [size]="isMobile() ? 'md' : 'sm'"
-        (inputChange)="onSelectionChange($event)">
-      </modus-wc-select>
-    </div>
-  `,
+  templateUrl: './color-by-overlay.component.html',
   styleUrl: './color-by-overlay.component.scss',
 })
 export class ColorByOverlayComponent {

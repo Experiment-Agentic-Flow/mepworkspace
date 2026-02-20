@@ -18,10 +18,8 @@ type StatusType = 'connected' | 'disconnected' | 'active' | 'inactive' | 'pendin
   standalone: true,
   imports: [CommonModule, ModusWcBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <modus-wc-badge [color]="badgeColor()" size="md">{{ label() }}</modus-wc-badge>
-  `,
-  styles: [`:host { display: inline-flex; }`]
+  templateUrl: './status-badge.component.html',
+  styleUrls: ['./status-badge.component.scss']
 })
 export class StatusBadgeComponent {
   // Option 1: Use status string

@@ -80,53 +80,8 @@ interface Fab3dInboundMessage {
   selector: 'fabui-fab-viewer-iframe',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    @if (state() === 'loading') {
-      <div class="status-container">
-        <p class="message">Loading 3D Viewer...</p>
-      </div>
-    }
-    @if (state() === 'error') {
-      <div class="status-container">
-        <p class="message">3D Viewer is unavailable.</p>
-        <p class="hint">The remote at {{ remoteUrl }} could not be reached.</p>
-      </div>
-    }
-    @if (state() === 'ready') {
-      <iframe
-        #viewerIframe
-        [src]="safeSrc"
-        class="viewer-iframe"
-        frameborder="0"
-        allow="fullscreen"
-      ></iframe>
-    }
-  `,
-  styles: [
-    `
-      :host {
-        display: block;
-        width: 100%;
-        height: 100%;
-      }
-      .status-container {
-        padding: 2rem;
-        text-align: center;
-      }
-      .message {
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-      }
-      .hint {
-        color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-      }
-      .viewer-iframe {
-        width: 100%;
-        height: 100%;
-        border: none;
-      }
-    `,
-  ],
+  templateUrl: './fab-viewer-iframe.component.html',
+  styleUrls: ['./fab-viewer-iframe.component.scss']
 })
 export class FabViewerIframeComponent implements OnInit, OnDestroy {
   @ViewChild('viewerIframe', { static: false })

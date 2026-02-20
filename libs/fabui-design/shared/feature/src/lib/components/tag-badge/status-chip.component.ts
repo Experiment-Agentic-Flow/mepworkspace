@@ -29,29 +29,8 @@ interface ChipConfig {
   standalone: true,
   imports: [CommonModule, ModusWcIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <span class="status-chip" [style.background-color]="config().bgColor" [style.color]="config().textColor">
-      <modus-wc-icon [name]="config().icon" decorative size="sm"></modus-wc-icon>
-      {{ displayLabel() }}
-    </span>
-  `,
-  styles: [`
-    :host {
-      display: inline-flex;
-    }
-    
-    .status-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-      padding: 0.25rem 0.625rem;
-      border-radius: 1rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      line-height: 1.33;
-      white-space: nowrap;
-    }
-  `]
+  templateUrl: './status-chip.component.html',
+  styleUrls: ['./status-chip.component.scss']
 })
 export class StatusChipComponent {
   // Required: status type

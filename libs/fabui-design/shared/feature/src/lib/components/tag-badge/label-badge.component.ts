@@ -19,14 +19,8 @@ type BadgeVariant = 'filled' | 'counter' | 'outlined';
   standalone: true,
   imports: [CommonModule, ModusWcBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (variant()) {
-      <modus-wc-badge [color]="color()" size="md" [variant]="variant()">{{ label() }}</modus-wc-badge>
-    } @else {
-      <modus-wc-badge [color]="color()" size="md">{{ label() }}</modus-wc-badge>
-    }
-  `,
-  styles: [`:host { display: inline-flex; }`]
+  templateUrl: './label-badge.component.html',
+  styleUrls: ['./label-badge.component.scss']
 })
 export class LabelBadgeComponent {
   label = input.required<string>();
