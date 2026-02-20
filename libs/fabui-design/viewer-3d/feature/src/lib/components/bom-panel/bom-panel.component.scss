@@ -1,0 +1,226 @@
+// BOM Panel Styles
+// Modus Design System variables
+
+.bom-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--fab-color-surface-primary);
+  overflow: hidden;
+}
+
+// Badges container (when header is hidden)
+.bom-panel-badges {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--fab-color-surface-page);
+  border-bottom: 1px solid var(--fab-color-border-default);
+  flex-shrink: 0;
+}
+
+// Header
+.bom-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--fab-color-surface-page);
+  border-bottom: none;
+  flex-shrink: 0;
+  gap: 16px;
+  min-height: 57px;
+  
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+    
+      .panel-title {
+        margin: 0;
+        font-size: var(--modus-wc-font-size-md);
+      font-weight: 600;
+      color: var(--fab-color-text-primary);
+      white-space: nowrap;
+    }
+    
+    // Ensure badges are vertically centered and consistent height
+    modus-wc-badge {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      vertical-align: middle;
+      
+      /* TODO(modus-upstream): Requires ::part(content) or custom-class on span for modus-wc-badge layout (inline-flex, icon alignment) */
+      ::ng-deep span.modus-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        vertical-align: middle;
+        
+        // Icon inside badge styling
+        i.modus-icons,
+        .badge-icon {
+          display: inline-flex;
+          align-items: center;
+          vertical-align: middle;
+          line-height: 1;
+          font-size: 12px;
+          margin-right: 4px;
+        }
+      }
+    }
+    
+    .item-count-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      background: var(--modus-wc-color-primary);
+      color: var(--modus-wc-color-white);
+      font-size: var(--modus-wc-font-size-xs);
+      font-weight: 600;
+      border-radius: 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    
+    .load-time {
+      font-size: var(--modus-wc-font-size-xs);
+      color: var(--modus-wc-color-base-content-secondary);
+    }
+  }
+  
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+    
+    modus-wc-button.header-btn {
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Content
+.bom-panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative; // Create stacking context for dropdowns
+  
+  fabui-bom-grid {
+    display: block;
+    height: 100%;
+  }
+  
+  // Ensure select dropdowns can escape overflow containers
+  modus-wc-select {
+    // The select component will automatically switch to fixed positioning
+    // when it detects overflow containers, but we need to ensure proper z-index
+    /* TODO(modus-upstream): Requires --modus-wc-select-dropdown-z-index or z-index token for fixed-position dropdowns */
+    ::ng-deep .modus-select-dropdown {
+      // Ensure dropdown has high z-index when using fixed positioning
+      &[style*="position: fixed"] {
+        z-index: var(--fab-z-modal) !important; // Higher than side panel (typically 1000-1001)
+      }
+    }
+  }
+}
+
+// Loading State
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  
+  modus-wc-progress {
+    width: 200px;
+  }
+  
+  p {
+    margin: 0;
+    font-size: var(--modus-wc-font-size-sm);
+    color: var(--fab-color-text-secondary);
+  }
+}
+
+// Error State
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  padding: 24px;
+  
+  .error-icon {
+    font-size: 48px;
+    color: var(--modus-wc-color-error);
+  }
+  
+  p {
+    margin: 0;
+    font-size: var(--modus-wc-font-size-sm);
+    color: var(--fab-color-text-secondary);
+    text-align: center;
+  }
+}
+
+// Detached mode specific styles
+:host-context(.detached-page) {
+  .bom-panel {
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+// Dark mode handled automatically via --fab-* global variables
+
+// Bottom panel layout - keep header same size as side panel, hide summary bar
+:host-context(.layout-bottom) {
+  // Header stays at normal size (same as side panel)
+  // No special styling needed - uses default header styles
+}
+
+// Responsive header for narrow windows
+@media (max-width: 700px) {
+  .bom-panel-header {
+    padding: 10px 12px;
+    
+    .header-left {
+      gap: 8px;
+      
+      .panel-title {
+        font-size: var(--modus-wc-font-size-sm);
+      }
+      
+      .item-count-badge {
+        font-size: var(--modus-wc-font-size-xs);
+        padding: 2px 6px;
+      }
+    }
+    
+    .header-actions {
+      gap: 16px;
+    }
+  }
+}
+
+@media (max-width: 500px) {
+  .bom-panel-header {
+    .header-left {
+      .item-count-badge {
+        display: none; // Hide badge on very narrow windows
+      }
+    }
+  }
+}

@@ -1,0 +1,445 @@
+---
+description: Modus 2.0 UI Components for fabui-design (re-exported from @trimble-oss/moduswebcomponents-angular)
+alwaysApply: true
+globs:
+  - libs/fabui-design/**/*.ts
+  - libs/fabui-design/**/*.html
+  - apps/fabui-design/**/*.ts
+  - apps/fabui-design/**/*.html
+---
+# Modus 2.0 UI Components (fabui-design)
+
+> **CRITICAL:** fabui-design uses **Modus 2.0** Angular wrappers. Do NOT use Modus 1.0 patterns (no `CUSTOM_ELEMENTS_SCHEMA`, no `button-style`, no `size="small"`).
+
+## 🚨 Common Mistakes (DO NOT DO THIS)
+
+| ❌ WRONG (Modus 1.0) | ✅ CORRECT (Modus 2.0) |
+|---------------------|------------------------|
+| `schemas: [CUSTOM_ELEMENTS_SCHEMA]` | No schema needed |
+| `button-style="borderless"` | `variant="borderless"` |
+| `button-style="fill"` | `variant="filled"` |
+| `button-style="outline"` | `variant="outlined"` |
+| `size="small"` | `size="sm"` |
+| `size="medium"` | `size="md"` |
+| `size="large"` | `size="lg"` |
+| `include-search-icon="true"` | `[include-search]="true"` |
+| No imports (raw web components) | Import from `@hcworkspace/fabui-design/ui-components` |
+
+### Wrong Pattern (Modus 1.0 - Do NOT use in fabui-design)
+```typescript
+// ❌ WRONG - This is the old Modus 1.0 pattern
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],  // ❌ NO!
+  template: `
+    <modus-wc-button button-style="borderless" size="small">  <!-- ❌ Wrong attributes -->
+  `
+})
+```
+
+### Correct Pattern (Modus 2.0)
+```typescript
+// ✅ CORRECT - Use Angular wrappers
+import { ModusWcButton } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  imports: [ModusWcButton],  // ✅ Import the wrapper
+  // NO schemas needed!
+  template: `
+    <modus-wc-button variant="borderless" size="sm">  <!-- ✅ Correct attributes -->
+  `
+})
+```
+
+---
+
+## 🎯 Quick Reference
+
+### Import Path
+```typescript
+import { ModusWcButton, ModusWcBadge } from '@hcworkspace/fabui-design/ui-components';
+
+// OR with backward-compatible aliases (both work)
+import { ModusWcButtonComponent, ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
+```
+
+**Key Points:**
+- ✅ Components come from official `@trimble-oss/moduswebcomponents-angular` package
+- ✅ Both `ModusWcButton` and `ModusWcButtonComponent` naming conventions work
+- ✅ **No `CUSTOM_ELEMENTS_SCHEMA` required**
+- ✅ Full TypeScript support and IntelliSense
+- ✅ No jQuery dependency
+
+---
+
+## 📦 Available Components
+
+All components are re-exported from `@trimble-oss/moduswebcomponents-angular`:
+
+### Form Components
+- `ModusWcButton` / `ModusWcButtonComponent`
+- `ModusWcTextInput` / `ModusWcTextInputComponent`
+- `ModusWcTextarea` / `ModusWcTextareaComponent`
+- `ModusWcSelect` / `ModusWcSelectComponent`
+- `ModusWcCheckbox` / `ModusWcCheckboxComponent`
+- `ModusWcRadio` / `ModusWcRadioComponent`
+- `ModusWcSwitch` / `ModusWcSwitchComponent`
+- `ModusWcNumberInput` / `ModusWcNumberInputComponent`
+- `ModusWcDate` / `ModusWcDateComponent`
+
+### Display Components
+- `ModusWcBadge` / `ModusWcBadgeComponent`
+- `ModusWcChip` / `ModusWcChipComponent`
+- `ModusWcIcon` / `ModusWcIconComponent`
+- `ModusWcProgress` / `ModusWcProgressComponent`
+- `ModusWcLoader` / `ModusWcLoaderComponent`
+- `ModusWcSkeleton` / `ModusWcSkeletonComponent`
+- `ModusWcAlert` / `ModusWcAlertComponent`
+
+### Layout Components
+- `ModusWcTabs` / `ModusWcTabsComponent`
+- `ModusWcAccordion` / `ModusWcAccordionComponent`
+- `ModusWcCollapse` / `ModusWcCollapseComponent`
+- `ModusWcModal` / `ModusWcModalComponent`
+- `ModusWcTooltip` / `ModusWcTooltipComponent`
+
+### Custom Components (No Modus 2.0 equivalent)
+These are custom Angular implementations. **Import from `@hcworkspace/fabui-design/shared/feature`:**
+- `ModusWcSidePanelComponent` — Resizable/draggable side panel
+- `ModusWcFloatingToolbarComponent` — Floating toolbar with FAB mode
+- `ModusWcStaticToolbarComponent` — Full-length docked toolbar
+- `ModusWcDockedPanelContainerComponent` — Container for docked panels
+
+> **Import path:** Custom components and their types should be imported from `@hcworkspace/fabui-design/shared/feature` (standard Modus 2.0 components from `@hcworkspace/fabui-design/ui-components`).
+
+### Shared Types
+**From `@hcworkspace/fabui-design/ui-components`:**
+- `Tab`, `IconVariant`, `ButtonColor`, `ButtonVariant`, `ComponentSize`
+- `BaseComponentProps`, `FormComponentProps`, `SelectOption`
+
+**From `@hcworkspace/fabui-design/shared/feature`:**
+- `FloatingToolbarItem`, `PanelMode`, `PanelPosition`, `PanelSize`, `PanelPositionCoords`
+- `ToolbarPosition`, `ToolbarOrientation`, `ToolbarVariant`, `DockedPanelPosition`
+- `StaticToolbarDockPosition`, `StaticToolbarAlignment`, `SidePanelHeaderAction`
+- `MOBILE_BREAKPOINT`
+
+---
+
+## 🔧 Custom Component Usage Guide
+
+> **CRITICAL:** When building features with panels or toolbars, ALWAYS use these custom components.
+> Import custom components and types from `@hcworkspace/fabui-design/shared/feature`.
+
+### Side Panel (`modus-wc-side-panel`)
+
+Resizable, draggable panel supporting floating, docked, and mobile sheet modes.
+
+**Key Inputs:**
+
+| Input | Type | Default | Notes |
+|-------|------|---------|-------|
+| `mode` | `PanelMode` | `'floating'` | `'floating'`, `'docked'`, `'sheet'` |
+| `position` | `PanelPosition` | `'left'` | `'left'`, `'right'`, `'top'`, `'bottom'` |
+| `isOpen` | `WritableSignal<boolean>` | **required** | Must be a signal — component updates it on close |
+| `title` | `string` | `''` | Panel header title |
+| `headerActions` | `SidePanelHeaderAction[]` | `[]` | `{ icon, title, action: () => void, show?: () => boolean }` |
+| `resizable` | `boolean` | `true` | |
+| `draggable` | `boolean` | `true` | Only for floating mode |
+| `minWidth` / `maxWidth` | `number` | `300` / `1200` | |
+| `defaultWidth` / `defaultHeight` | `number` | `400` / `500` | |
+| `panelId` | `string` | `''` | For persistence/coordination |
+| `enableMobileSheet` | `boolean` | `true` | Auto-switch to sheet on mobile |
+
+**Key Outputs:**
+
+| Output | Event Type |
+|--------|------------|
+| `panelClose` | `void` |
+| `layoutChanged` | `PanelPosition` |
+| `resizeChanged` | `{ width?: number; height?: number; layout: PanelPosition }` |
+
+**Usage:**
+```html
+<modus-wc-side-panel
+  [mode]="mode()"
+  [position]="'right'"
+  [isOpen]="isOpen"
+  title="Details"
+  [resizable]="true"
+  [draggable]="mode() === 'floating'"
+  [minWidth]="280"
+  [maxWidth]="800"
+  [defaultWidth]="374"
+  panelId="details-panel"
+  (panelClose)="onPanelClosed()"
+  (layoutChanged)="onLayoutChanged($event)">
+  <div>Panel content here (ng-content)</div>
+</modus-wc-side-panel>
+```
+
+```typescript
+import { ModusWcSidePanelComponent, PanelMode } from '@hcworkspace/fabui-design/shared/feature';
+
+isOpen = signal(false);
+mode = signal<PanelMode>('docked');
+```
+
+### Floating Toolbar (`modus-wc-floating-toolbar`)
+
+Configurable toolbar with floating, docked, and FAB modes.
+
+**Key Inputs:**
+
+| Input | Type | Default | Notes |
+|-------|------|---------|-------|
+| `items` | `FloatingToolbarItem[]` | `[]` | `{ id, icon, label, tooltip?, disabled?, active?, divider?, badge? }` |
+| `position` | `ToolbarPosition` | `'top-left'` | e.g. `'top-left'`, `'bottom-right'`, `'custom'` |
+| `orientation` | `ToolbarOrientation` | `'horizontal'` | `'horizontal'` or `'vertical'` |
+| `compact` | `boolean` | `false` | |
+| `docked` | `boolean` | `false` | Use when inside docked-panel-container |
+| `variant` | `string` | `'white'` | `'white'`, `'light-gray'`, `'light-blue'`, `'blue'`, `'gray'` |
+| `fabMode` | `boolean` | `false` | Use for mobile FAB button |
+| `fabPosition` | `string` | `'bottom-right'` | |
+
+**Key Outputs:**
+
+| Output | Event Type |
+|--------|------------|
+| `itemClick` | `FloatingToolbarItem` |
+
+**Standard toolbar:**
+```html
+<modus-wc-floating-toolbar
+  [items]="toolbarItems()"
+  position="top-left"
+  orientation="horizontal"
+  [compact]="true"
+  (itemClick)="onToolbarItemClick($event)">
+</modus-wc-floating-toolbar>
+```
+
+**FAB mode (mobile):**
+```html
+<modus-wc-floating-toolbar
+  [items]="toolbarItems()"
+  [fabMode]="true"
+  fabPosition="bottom-right"
+  variant="light-gray"
+  (itemClick)="onToolbarItemClick($event)">
+</modus-wc-floating-toolbar>
+```
+
+### Static Toolbar (`modus-wc-static-toolbar`)
+
+Full-length toolbar docked to a container edge.
+
+**Key Inputs:**
+
+| Input | Type | Default |
+|-------|------|---------|
+| `items` | `FloatingToolbarItem[]` | `[]` |
+| `dockPosition` | `StaticToolbarDockPosition` | `'left'` |
+| `alignment` | `StaticToolbarAlignment` | `'start'` |
+| `compact` | `boolean` | `false` |
+| `spacious` | `boolean` | `false` |
+| `variant` | `string` | `'white'` |
+
+**Usage:**
+```html
+<modus-wc-static-toolbar
+  [items]="toolbarItems()"
+  dockPosition="left"
+  alignment="start"
+  [compact]="true"
+  [spacious]="true"
+  variant="light-gray"
+  (itemClick)="onToolbarItemClick($event)">
+</modus-wc-static-toolbar>
+```
+
+### Docked Panel Container (`modus-wc-docked-panel-container`)
+
+Container that coordinates a toolbar and slide-in panel.
+
+**Key Inputs:**
+
+| Input | Type | Default |
+|-------|------|---------|
+| `position` | `DockedPanelPosition` | `'right'` |
+| `panelSize` | `number` | `374` |
+| `isOpen` | `boolean` | `false` |
+| `fixedToolbar` | `boolean` | `false` |
+
+**Usage (with `#toolbar` and `#panel` templates):**
+```html
+<modus-wc-docked-panel-container
+  position="right"
+  [panelSize]="374"
+  [isOpen]="isOpen()"
+  (openChange)="onOpenChange($event)">
+
+  <ng-template #toolbar>
+    <modus-wc-floating-toolbar
+      [items]="toolbarItems"
+      [compact]="true"
+      [docked]="true"
+      variant="light-gray"
+      (itemClick)="onToolbarClick($event)">
+    </modus-wc-floating-toolbar>
+  </ng-template>
+
+  <ng-template #panel>
+    <div>Panel content here</div>
+  </ng-template>
+</modus-wc-docked-panel-container>
+```
+
+### Common Patterns: Desktop vs Mobile
+
+| Viewport | Toolbar | Panel |
+|----------|---------|-------|
+| **Desktop** | `modus-wc-static-toolbar` or `modus-wc-floating-toolbar` | `modus-wc-side-panel` (docked mode, push content) |
+| **Mobile** | `modus-wc-floating-toolbar` with `[fabMode]="true"` | `modus-wc-side-panel` (sheet mode, overlay content) |
+
+```typescript
+import { MOBILE_BREAKPOINT, ModusWcSidePanelComponent, ModusWcStaticToolbarComponent,
+  ModusWcFloatingToolbarComponent, FloatingToolbarItem, PanelMode } from '@hcworkspace/fabui-design/shared/feature';
+
+// Detect mobile
+isMobile = signal(false);
+private mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+
+// Switch modes
+panelMode = computed<PanelMode>(() => this.isMobile() ? 'floating' : 'docked');
+```
+
+```html
+<!-- Desktop: static toolbar + docked panel -->
+@if (!isMobile()) {
+  <modus-wc-static-toolbar [items]="toolbarItems()" dockPosition="left"
+    [compact]="true" variant="light-gray" (itemClick)="onToolbarClick($event)" />
+}
+
+<!-- Mobile: FAB toolbar + sheet panel -->
+@if (isMobile()) {
+  <modus-wc-floating-toolbar [items]="toolbarItems()" [fabMode]="true"
+    fabPosition="bottom-right" (itemClick)="onToolbarClick($event)" />
+}
+
+<modus-wc-side-panel [mode]="panelMode()" [isOpen]="isOpen" title="Details"
+  [enableMobileSheet]="true" panelId="my-panel" (panelClose)="onClose()">
+  <div>Content</div>
+</modus-wc-side-panel>
+```
+
+---
+
+## 🚀 Basic Usage
+
+```typescript
+import { Component } from '@angular/core';
+import { ModusWcButton, ModusWcBadge } from '@hcworkspace/fabui-design/ui-components';
+
+@Component({
+  selector: 'fabui-example',
+  standalone: true,
+  imports: [ModusWcButton, ModusWcBadge],
+  template: `
+    <modus-wc-button color="primary" (buttonClick)="onClick()">
+      Click Me
+    </modus-wc-button>
+    
+    <modus-wc-badge color="success">Active</modus-wc-badge>
+  `
+})
+export class ExampleComponent {
+  onClick() {
+    // Handle click
+  }
+}
+```
+
+---
+
+## 🎨 Variant-First Approach
+
+> **Before writing custom CSS, check if a variant solves your need.**
+
+### Quick Variant Reference
+
+| Component | color | variant | size |
+|-----------|-------|---------|------|
+| Button | primary, secondary, tertiary, warning, danger | filled, outlined, borderless | xs, sm, md, lg |
+| Badge | primary, secondary, tertiary, success, warning, danger | filled, text, counter | sm, md, lg |
+| Alert | - | info, success, warning, error | - |
+
+```html
+<!-- Use attributes instead of custom CSS -->
+<modus-wc-button color="primary" variant="outlined" size="sm">
+  Small Outlined Button
+</modus-wc-button>
+```
+
+---
+
+## 📊 DevExtreme for Grids
+
+For data grids and tables, use **DevExtreme** components:
+
+```typescript
+import { DxDataGridModule } from 'devextreme-angular';
+
+@Component({
+  imports: [DxDataGridModule]
+})
+```
+
+---
+
+## 📚 Resources
+
+- **Modus Web Components Docs**: https://modus-web-components.trimble.com/
+- **Modus Storybook**: https://modus-web-components.trimble.com/?path=/docs
+- **DevExtreme Docs**: https://js.devexpress.com/Documentation/
+
+---
+
+## ✅ Quick Checklist
+
+- [ ] Import components from `@hcworkspace/fabui-design/ui-components`
+- [ ] Add imports to `@Component.imports` array
+- [ ] **Do NOT add `CUSTOM_ELEMENTS_SCHEMA`** (unless using a component without Angular wrapper)
+- [ ] Use **Modus 2.0 attribute names**:
+  - `variant` (not `button-style`)
+  - `size="sm"` (not `size="small"`)
+- [ ] Use Modus event names (`buttonClick`, `valueChange`, etc.)
+- [ ] Use correct HTML tags (`<modus-wc-button>`, `<modus-wc-badge>`, etc.)
+- [ ] Provide accessibility attributes (`ariaLabel`, etc.)
+- [ ] For grids, use DevExtreme components
+
+---
+
+## ⚠️ Exceptions (Components Without Angular Wrappers)
+
+Some Modus components don't have Angular wrappers yet. For these, you **must** use `CUSTOM_ELEMENTS_SCHEMA`:
+
+| Component | Has Angular Wrapper? | Notes |
+|-----------|---------------------|-------|
+| `modus-wc-table` | ❌ No | Use `CUSTOM_ELEMENTS_SCHEMA` |
+| `modus-wc-button` | ✅ Yes | Use `ModusWcButton` |
+| `modus-wc-checkbox` | ✅ Yes | Use `ModusWcCheckbox` |
+| `modus-wc-text-input` | ✅ Yes | Use `ModusWcTextInput` |
+| `modus-wc-spinner` | ✅ Yes | Use `ModusWcSpinner` |
+
+```typescript
+// Only use CUSTOM_ELEMENTS_SCHEMA for components WITHOUT Angular wrappers
+@Component({
+  imports: [ModusWcButton],  // Has wrapper - import it
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],  // Only for modus-wc-table
+  template: `
+    <modus-wc-button variant="filled">OK</modus-wc-button>  <!-- Uses wrapper -->
+    <modus-wc-table ...></modus-wc-table>  <!-- No wrapper available -->
+  `
+})
+```
