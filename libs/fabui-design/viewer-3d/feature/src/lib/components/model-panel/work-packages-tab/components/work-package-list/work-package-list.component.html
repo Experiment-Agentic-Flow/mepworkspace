@@ -42,10 +42,11 @@
         </div>
       }
     } @else {
-      @for (wp of filteredWorkPackages(); track wp.id) {
+      @for (wp of filteredWorkPackages(); track wp.id; let i = $index) {
         <fabui-work-package-list-item
           [workPackage]="wp"
           [isActive]="activeWorkPackageId() === wp.id"
+          [isFocused]="focusedIndex() === i"
           [assemblyCount]="getAssemblyCount(wp.id)"
           (itemClicked)="workPackageClicked.emit($event)"
           (editRequested)="editRequested.emit($event)"

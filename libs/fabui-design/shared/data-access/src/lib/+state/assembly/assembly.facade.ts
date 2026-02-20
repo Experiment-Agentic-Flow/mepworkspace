@@ -194,13 +194,30 @@ export class AssemblyFacade {
     this.store.dispatch(AssemblyActions.loadWorkPackageData({ modelId }));
   }
 
+  /**
+   * Directly set pre-built assembly items for a model, bypassing the effect.
+   * Use when assemblies were already built from spool data at the call site
+   * to avoid race conditions with the shared spool cache.
+   */
+  public setAssemblyData(modelId: string, items: IFabItem[]): void {
+    this.store.dispatch(AssemblyActions.loadAssemblyDataSuccess({ modelId, items }));
+  }
+
   public loadWorkPackageData(modelId: string): void {
     this.store.dispatch(AssemblyActions.loadWorkPackageData({ modelId }));
   }
 
   /**
+   * Remove assembly and work package data for a specific model.
+   * Called when a single model is unloaded but other models remain.
+   */
+  public unloadModelData(modelId: string): void {
+    this.store.dispatch(AssemblyActions.unloadModelData({ modelId }));
+  }
+
+  /**
    * Clear all assembly and work package data from the store.
-   * Called when a model is unloaded and no models remain visible.
+   * Called when the last model is unloaded and no models remain visible.
    */
   public clearModelData(): void {
     this.store.dispatch(AssemblyActions.clearModelData());

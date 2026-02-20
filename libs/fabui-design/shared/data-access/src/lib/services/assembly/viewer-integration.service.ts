@@ -3123,7 +3123,7 @@ export class ViewerIntegrationService {
 
         const assembly: IFabItem = {
           fabItemType: 'assembly',
-          id: String(assemblyId),
+          id: `${modelId}::${String(assemblyId)}`,
           name: String(name),
           domain: domain,
           itemIds: elementIds,
@@ -3342,7 +3342,7 @@ export class ViewerIntegrationService {
 
         const workPackage: IFabItem = {
           fabItemType: 'wp',
-          id: String(wpId),
+          id: `${modelId}::${String(wpId)}`,
           name: String(name),
           description: description ? String(description) : undefined,
           workPackageColor: String(wpColor),

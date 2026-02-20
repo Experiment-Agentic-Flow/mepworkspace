@@ -57,6 +57,11 @@ export const clearModelData = createAction(
   '[Assembly] Clear Model Data'
 );
 
+export const unloadModelData = createAction(
+  '[Assembly] Unload Model Data',
+  props<{ modelId: string }>()
+);
+
 // ============================================
 // ASSEMBLY SELECTION
 // ============================================

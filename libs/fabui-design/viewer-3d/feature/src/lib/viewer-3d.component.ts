@@ -18,6 +18,8 @@ import {
   ViewerIntegrationService,
   ConnectedElementSelectionService,
   IFabItem,
+  DomainType,
+  getNextAssemblyColor,
   ModelCacheService
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -53,6 +55,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   useIframeMode = signal<boolean>(this.getViewerModePreference());
   /** Track which models are loaded in the iframe (for empty-state detection). */
   private iframeLoadedModels = new Set<string>();
+  /** Entity IDs already indexed for previous models — used to filter out duplicates
+   *  when requestConnectivityIndex scans all loaded models. */
+  private indexedEntityIds = new Set<number>();
   
   viewerInstance: any = null; // Will hold the Web3D viewer instance
   
@@ -1451,19 +1456,42 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /**
    * Request entity data from the iframe, build spool index, then load assemblies.
-   * Runs asynchronously so it doesn't block the model-loaded handler.
+   * Builds assemblies immediately from the spool cache to avoid race conditions
+   * when multiple models are loaded concurrently (the shared spool cache is
+   * overwritten by each model's buildSpoolIndexFromRawData call).
    */
   private async requestSpoolIndexAndLoadAssemblies(modelId: string): Promise<void> {
+    let builtFromSpools = false;
+
     try {
       if (this.fabViewerIframe) {
         console.info('[Viewer3d] Requesting connectivity index from iframe for spool detection...');
         const result = await this.fabViewerIframe.requestConnectivityIndex();
 
         if (result.entities.length > 0) {
-          console.info(
-            `[Viewer3d] Received ${result.entities.length} entities from iframe (scanned ${result.totalScanned} in ${result.buildTimeMs}ms). Building spool index...`
+          // Filter out entities that were already indexed for previous models,
+          // since requestConnectivityIndex scans ALL loaded models' entities.
+          const newEntities = result.entities.filter(
+            e => !this.indexedEntityIds.has(e.entityId)
           );
-          this.connectedElementSelection.buildSpoolIndexFromRawData(modelId, result.entities);
+          console.info(
+            `[Viewer3d] Received ${result.entities.length} entities from iframe (${newEntities.length} new for this model). Building spool index...`
+          );
+
+          if (newEntities.length > 0) {
+            this.connectedElementSelection.buildSpoolIndexFromRawData(modelId, newEntities);
+
+            // Track these entity IDs so they're excluded from future model scans
+            for (const e of newEntities) {
+              this.indexedEntityIds.add(e.entityId);
+            }
+
+            if (this.connectedElementSelection.hasDetectedSpools()) {
+              const assemblies = this.buildAssembliesFromSpoolCache(modelId);
+              this.assemblyFacade.setAssemblyData(modelId, assemblies);
+              builtFromSpools = true;
+            }
+          }
         } else {
           console.info('[Viewer3d] No entities returned from iframe connectivity index.');
         }
@@ -1472,8 +1500,112 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       console.warn('[Viewer3d] Failed to get connectivity index from iframe, proceeding without spool data:', err);
     }
 
-    // Always dispatch assembly loading (effects will check for detected spools)
-    this.assemblyFacade.loadAssemblyData(modelId);
+    if (!builtFromSpools) {
+      // Fallback: let the effect handle loading via viewer property sets
+      this.assemblyFacade.loadAssemblyData(modelId);
+    } else {
+      // Still load work packages via the effect
+      this.assemblyFacade.loadWorkPackageData(modelId);
+    }
+  }
+
+  /**
+   * Build assembly IFabItems from the current spool cache.
+   * Must be called immediately after buildSpoolIndexFromRawData while the
+   * cache still holds this model's data.
+   */
+  private buildAssembliesFromSpoolCache(modelId: string): IFabItem[] {
+    const detectedSpools = this.connectedElementSelection.getDetectedSpools();
+    const assemblies: IFabItem[] = [];
+    const usedColors: string[] = [];
+    const viewerModelId = modelId.endsWith('.trb') ? modelId : modelId + '.trb';
+
+    for (const [spoolTag, entityIds] of detectedSpools) {
+      const itemIds = entityIds.map(eid => `${viewerModelId}-${eid}`);
+      const domain = this.inferDomainFromEntities(entityIds);
+      const color = getNextAssemblyColor(usedColors);
+      usedColors.push(color);
+
+      assemblies.push({
+        fabItemType: 'assembly',
+        id: `${modelId}::drawing-spool:${spoolTag}`,
+        name: spoolTag,
+        domain,
+        itemIds,
+        assemblyColor: color,
+        fabDataAssembly: { ready: false, assemblyStatus: undefined },
+        modelInfo: { modelId, versionId: '', name: modelId, isLoaded: true },
+      });
+    }
+
+    console.log(`[Viewer3d] Built ${assemblies.length} assemblies from spool data for model ${modelId}`);
+    return assemblies;
+  }
+
+  /**
+   * Build spool index for a specific model in tarball/direct mode, then create
+   * assemblies immediately from the fresh cache. Falls back to the effect-based
+   * path if the index build fails.
+   */
+  private async buildSpoolIndexAndLoadAssembliesForModel(modelId: string, viewerModelId: string): Promise<void> {
+    try {
+      if (!this.viewerInstance) {
+        this.assemblyFacade.loadAssemblyData(modelId);
+        this.assemblyFacade.loadWorkPackageData(modelId);
+        return;
+      }
+
+      const models = this.viewerInstance.getModels?.() || [];
+      const model = models.find((m: any) =>
+        m.modelId === viewerModelId ||
+        m.modelId === modelId ||
+        m.modelId === `${modelId}.trb` ||
+        m.modelId?.includes(modelId)
+      );
+
+      if (!model) {
+        console.warn(`[Viewer3d] Could not find model object for ${modelId}, falling back to effect`);
+        this.assemblyFacade.loadAssemblyData(modelId);
+        this.assemblyFacade.loadWorkPackageData(modelId);
+        return;
+      }
+
+      const actualModelId = model.modelId || modelId;
+      console.info(`[Viewer3d] Building spool index for tarball model: ${actualModelId}`);
+      await this.connectedElementSelection.buildIndex(model, actualModelId);
+
+      if (this.connectedElementSelection.hasDetectedSpools()) {
+        const assemblies = this.buildAssembliesFromSpoolCache(modelId);
+        this.assemblyFacade.setAssemblyData(modelId, assemblies);
+      } else {
+        this.assemblyFacade.loadAssemblyData(modelId);
+      }
+
+      this.assemblyFacade.loadWorkPackageData(modelId);
+    } catch (err) {
+      console.warn('[Viewer3d] Spool index build failed for tarball model, falling back to effect:', err);
+      this.assemblyFacade.loadAssemblyData(modelId);
+      this.assemblyFacade.loadWorkPackageData(modelId);
+    }
+  }
+
+  private inferDomainFromEntities(entityIds: number[]): DomainType {
+    const domainCounts = new Map<DomainType, number>();
+    for (const entityId of entityIds) {
+      const domain = this.connectedElementSelection.getCachedDomain(entityId);
+      if (domain && domain !== DomainType.None) {
+        domainCounts.set(domain, (domainCounts.get(domain) || 0) + 1);
+      }
+    }
+    let bestDomain = DomainType.Pipe;
+    let bestCount = 0;
+    for (const [domain, count] of domainCounts) {
+      if (count > bestCount) {
+        bestCount = count;
+        bestDomain = domain;
+      }
+    }
+    return bestDomain;
   }
 
   /** Handle a model-error event from the iframe. */
@@ -1616,11 +1748,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         this.fabViewerIframe.unloadModel(modelId);
         this.iframeLoadedModels.delete(modelId);
 
-        // Show empty state and clear data when no models remain
         if (this.iframeLoadedModels.size === 0) {
           this.hasLoadedModel.set(false);
           this.connectedElementSelection.clearIndex();
+          this.indexedEntityIds.clear();
           this.assemblyFacade.clearModelData();
+        } else {
+          this.assemblyFacade.unloadModelData(modelId);
         }
 
         if (this.modelPanel) {
@@ -1849,8 +1983,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         // Update the integration service with the actual model ID
         this.viewerIntegration.updateCurrentModelId(modelId);
 
-        // Load assembly data for this model
-        this.assemblyFacade.loadAssemblyData(modelId);
+        // Build spool index for THIS specific model, then create assemblies
+        // immediately from the fresh cache. This mirrors the iframe path and
+        // prevents stale spool data from a previously loaded model bleeding
+        // into this model's assemblies (the shared spool cache is global).
+        // Fire-and-forget: don't block the model load UI while scanning entities.
+        this.buildSpoolIndexAndLoadAssembliesForModel(modelId, viewerModelId);
         
         // Explicitly call fitToView after model loads (if not already done)
         if (this.viewerInstance.camera?.fitToView) {
@@ -1921,7 +2059,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
           if (nonMarkupRemaining.length === 0) {
             this.hasLoadedModel.set(false);
             this.connectedElementSelection.clearIndex();
+            this.indexedEntityIds.clear();
             this.assemblyFacade.clearModelData();
+          } else {
+            this.assemblyFacade.unloadModelData(modelId);
           }
         }
       }
