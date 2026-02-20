@@ -801,4 +801,16 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(component.isCreateWbsPopupVisible()).toBe(true);
     });
   });
+
+  it('should set the wbs dropdown as disabled in create tag dialog', () => {
+    component.ngOnInit();
+    component.onCreateNewTagClick();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement;
+    const createWbsTag = compiled.querySelector('mep-create-wbs-tag');
+
+    expect(createWbsTag).toBeTruthy();
+    expect(createWbsTag.getAttribute('ng-reflect-is-simple-mode')).toBe('true');
+  });
 });
