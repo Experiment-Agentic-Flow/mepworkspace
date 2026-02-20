@@ -245,6 +245,29 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     overflow: 'visible',
   };
 
+  readonly snackbarConfig = computed((): { config: SnackbarConfig; onCancel: () => void } => {
+    const takeoffInProgress = this.sharedGraphicalTakeoffApi.takeoffInProgress();
+    const multiPageRunInProgress = this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress();
+
+    if (takeoffInProgress && !multiPageRunInProgress) {
+      return {
+        config: {
+          id: 'takeoffInProgressSnackbar',
+          content: this.translocoService.translate(
+            takeoffInProgress.isLinkToEstimatingStep
+              ? 'sharedAnnotations.linkTakeoff.linkToEstimatingToast'
+              : 'sharedAnnotations.linkTakeoff.drawNewAnnotationAndCommit'
+          ),
+          type: 'snack-info' as const,
+          cancelBtnText: this.translocoService.translate('sharedAnnotations.linkTakeoff.cancel'),
+        },
+        onCancel: () => this.sharedGraphicalTakeoffApi.cancelRun(false),
+      };
+    }
+
+    return undefined;
+  });
+
   readonly isMeasurementSummaryDownloadInProgress = this.measurementsApi.isSummaryDownloadInProgress;
 
   readonly isMeasurementSummaryOpen = this.measurementsApi.isSummaryOpen;
