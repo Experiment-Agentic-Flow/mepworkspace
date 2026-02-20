@@ -1,3 +1,15 @@
+@if (costAllocationEnabled() && costAllocationFilter) {
+  <button
+    id="btnAllocateCost"
+    class="btn theme-button-primary-outline"
+    type="button"
+    [title]="'closeoutFeature.quotesGrid.allocateCost' | transloco"
+    (click)="onCostAllocationClick()"
+  >
+    {{ 'closeoutFeature.quotesGrid.allocateCost' | transloco }}
+  </button>
+}
+
 <button
   [id]="buttonId"
   [attr.data-product-id]="dataProductId"
