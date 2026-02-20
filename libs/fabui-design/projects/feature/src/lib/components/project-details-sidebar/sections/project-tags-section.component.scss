@@ -1,0 +1,25 @@
+// ============================================================
+// Project Tags Section Component
+// Styles moved from parent ::ng-deep to component encapsulation
+// ============================================================
+
+.tags-section {
+  margin-bottom: 1.5rem;
+
+  .details-section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--fab-color-text-primary);
+    margin: 0 0 0.375rem 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+
+// Dark mode handled automatically via --fab-* global variables

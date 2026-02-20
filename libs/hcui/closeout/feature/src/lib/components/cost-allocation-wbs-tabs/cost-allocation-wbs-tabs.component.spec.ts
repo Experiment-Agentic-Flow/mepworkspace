@@ -5,13 +5,14 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-import { of } from 'rxjs';
-import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
-import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
-import { MockModule } from 'ng-mocks';
+import { of, Subject } from 'rxjs';
+import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { DxToolbarModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
+import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 
 describe('CostAllocationWbsTabsComponent', () => {
   let component: CostAllocationWbsTabsComponent;
@@ -23,7 +24,7 @@ describe('CostAllocationWbsTabsComponent', () => {
   const mockWbsTrees = [
     { name: 'Area', id: '1', color: '#000000' },
     { name: 'Phase', id: '2', color: '#000000' },
-    { name: 'System', id: '3', color: '#000000' },
+    { name: 'System', id: '3', color: '#000000' }
   ];
 
   const mockWbsNodes = [
@@ -56,6 +57,8 @@ describe('CostAllocationWbsTabsComponent', () => {
       customerForestId: jest.fn().mockReturnValue('forest1'),
       loadNodes: jest.fn(),
       nodesLoaded$: of(true),
+      createNodeSuccess$: of(undefined),
+      categoryWbsTagId: signal(''),
     } as any;
 
     mockLocalStorageService = {
@@ -381,6 +384,115 @@ describe('CostAllocationWbsTabsComponent', () => {
 
     it('should have invoked gridConfig.getGridOptions during creation', () => {
       expect(mockGridConfig.getGridOptions).toHaveBeenCalled();
+    });
+  });
+
+  describe('isCreateWbsPopupVisible', () => {
+    it('should default to false', () => {
+      expect(component.isCreateWbsPopupVisible()).toBe(false);
+    });
+
+    it('should be set to true by onCreateNewTagClick when activeTab and tree exist', () => {
+      component.ngOnInit();
+
+      component.onCreateNewTagClick();
+
+      expect(component.isCreateWbsPopupVisible()).toBe(true);
+    });
+
+    it('should be set to false by closeCreateNewTagPopUp', () => {
+      component.ngOnInit();
+      component.onCreateNewTagClick();
+      expect(component.isCreateWbsPopupVisible()).toBe(true);
+
+      component.closeCreateNewTagPopUp();
+
+      expect(component.isCreateWbsPopupVisible()).toBe(false);
+    });
+  });
+
+  describe('onCreateNewTagClick', () => {
+    it('should not open popup when no active tab', () => {
+      component.onCreateNewTagClick();
+
+      expect(component.isCreateWbsPopupVisible()).toBe(false);
+    });
+
+    it('should set categoryWbsTagId on wbsApi and open popup when active tree found', () => {
+      component.ngOnInit();
+      component.onCreateNewTagClick();
+
+      expect(mockWbsApi.categoryWbsTagId()).toBeTruthy();
+      expect(component.isCreateWbsPopupVisible()).toBe(true);
+    });
+
+    it('should not open popup when active tab has no matching tree', () => {
+      component.ngOnInit();
+      component['activeTabId'].set('nonExistentTab');
+
+      component.onCreateNewTagClick();
+
+      expect(component.isCreateWbsPopupVisible()).toBe(false);
+    });
+
+    it('should set categoryWbsTagId to the id of the active WBS tree', () => {
+      const areaTree = { name: 'Area', id: 'area-tree-id', color: '#000000' };
+      mockEstimatesApi.estimateWbsTreeList.mockReturnValue([areaTree]);
+      component.ngOnInit();
+
+      component.onCreateNewTagClick();
+
+      expect(mockWbsApi.categoryWbsTagId()).toBe('area-tree-id');
+    });
+  });
+
+  describe('closeCreateNewTagPopUp', () => {
+    it('should set isCreateWbsPopupVisible to false', () => {
+      component.ngOnInit();
+      component['isCreateWbsPopupVisible'].set(true);
+
+      component.closeCreateNewTagPopUp();
+
+      expect(component.isCreateWbsPopupVisible()).toBe(false);
+    });
+  });
+
+  describe('createNodeSuccess$ subscription', () => {
+    it('should reload breakdown items when createNodeSuccess$ emits', () => {
+      const createNodeSuccess$ = new Subject<void>();
+      mockWbsApi.createNodeSuccess$ = createNodeSuccess$.asObservable();
+
+      fixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+      component = fixture.componentInstance;
+      component.ngOnInit();
+
+      const initialItems = component.breakdownItems();
+      const loadBreakdownSpy = jest.spyOn(component as any, 'loadBreakdownItems');
+
+      createNodeSuccess$.next();
+
+      expect(loadBreakdownSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('noDataInfoGraphic button configuration', () => {
+    it('should configure noDataInfoGraphic with buttonText and buttonAction', () => {
+      component.ngOnInit();
+
+      const noDataConfig = component.gridOptions?.noDataInfoGraphic;
+
+      expect(noDataConfig).toBeDefined();
+      expect(noDataConfig?.buttonText).toBeDefined();
+      expect(typeof noDataConfig?.buttonAction).toBe('function');
+    });
+
+    it('should open create popup when buttonAction is called', () => {
+      component.ngOnInit();
+
+      const noDataConfig = component.gridOptions?.noDataInfoGraphic;
+      noDataConfig?.buttonAction?.();
+
+      expect(component.isCreateWbsPopupVisible()).toBe(true);
     });
   });
 });

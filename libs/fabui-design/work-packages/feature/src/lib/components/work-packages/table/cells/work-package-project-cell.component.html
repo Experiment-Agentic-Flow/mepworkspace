@@ -1,0 +1,11 @@
+@if (project) {
+  <div class="project-cell">
+    <div
+      class="project-color"
+      [style.background-color]="project.color"
+    ></div>
+    <span class="project-name">{{ project.name }}</span>
+  </div>
+} @else {
+  <span class="no-project">—</span>
+}

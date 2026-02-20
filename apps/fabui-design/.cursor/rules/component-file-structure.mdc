@@ -1,0 +1,307 @@
+# Component File Structure Standards
+
+> **CRITICAL:** All Angular components in fabui-design MUST use separate template and style files. Inline `template` and `styles` are NOT allowed.
+
+## 🚨 Mandatory Pattern
+
+### ✅ CORRECT: Separate Files
+
+Every component must follow this structure:
+
+```
+component-name/
+├── component-name.component.ts       # Component class
+├── component-name.component.html     # Template (separate file)
+├── component-name.component.scss     # Styles (separate file)
+└── component-name.component.spec.ts  # Tests
+```
+
+**Component decorator:**
+
+```typescript
+@Component({
+  selector: 'fabui-component-name',
+  standalone: true,
+  imports: [CommonModule, /* other imports */],
+  templateUrl: './component-name.component.html',  // ✅ External file
+  styleUrls: ['./component-name.component.scss']   // ✅ External file
+})
+export class ComponentNameComponent {}
+```
+
+### ❌ WRONG: Inline Template or Styles
+
+```typescript
+// ❌ WRONG: Inline template
+@Component({
+  selector: 'fabui-component-name',
+  template: `
+    <div>
+      <h1>Title</h1>
+    </div>
+  `,
+  styleUrls: ['./component-name.component.scss']
+})
+
+// ❌ WRONG: Inline styles
+@Component({
+  selector: 'fabui-component-name',
+  templateUrl: './component-name.component.html',
+  styles: [`
+    :host {
+      display: block;
+    }
+  `]
+})
+
+// ❌ WRONG: Both inline
+@Component({
+  selector: 'fabui-component-name',
+  template: `<div>Content</div>`,
+  styles: [`:host { display: block; }`]
+})
+```
+
+## 📋 Why This Standard?
+
+1. **Maintainability** - Template and style files are easier to edit with proper syntax highlighting and IDE support
+2. **Readability** - Component TypeScript logic is clearer without embedded HTML/CSS
+3. **Tooling** - Better IntelliSense, autocomplete, and error detection in separate files
+4. **Code Reviews** - Template/style changes are isolated and easier to review
+5. **Consistency** - Follows Angular best practices and team conventions
+6. **Scalability** - Large templates/styles are unmanageable when inline
+
+## 🔧 Migration Guide
+
+### Converting Existing Components
+
+If you encounter a component with inline `template` or `styles`, convert it using this process:
+
+#### Step 1: Read the Component File
+
+Identify the inline template and/or styles in the `@Component` decorator.
+
+#### Step 2: Extract Template
+
+Create a new `.component.html` file:
+
+```html
+<!-- component-name.component.html -->
+<!-- Paste the template content here (without backticks) -->
+<div>
+  <h1>{{ title }}</h1>
+</div>
+```
+
+#### Step 3: Extract Styles
+
+Create a new `.component.scss` file:
+
+```scss
+// component-name.component.scss
+// Paste the styles content here (without backticks or array brackets)
+:host {
+  display: block;
+}
+
+.container {
+  padding: 1rem;
+}
+```
+
+#### Step 4: Update Component Decorator
+
+Replace `template` with `templateUrl` and `styles` with `styleUrls`:
+
+```typescript
+// Before
+@Component({
+  selector: 'fabui-example',
+  template: `<div>{{ title }}</div>`,
+  styles: [`:host { display: block; }`]
+})
+
+// After
+@Component({
+  selector: 'fabui-example',
+  templateUrl: './example.component.html',
+  styleUrls: ['./example.component.scss']
+})
+```
+
+#### Step 5: Verify
+
+- Run the application and verify the component renders correctly
+- Check for any linter errors
+- Test component functionality
+
+### Example: Complete Conversion
+
+**Before (inline):**
+
+```typescript
+// user-card.component.ts
+import { Component, input } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'fabui-user-card',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <div class="card">
+      <h2>{{ name() }}</h2>
+      <p>{{ email() }}</p>
+    </div>
+  `,
+  styles: [`
+    :host {
+      display: block;
+    }
+    
+    .card {
+      padding: 1rem;
+      border: 1px solid var(--modus-wc-color-base-300);
+      border-radius: 0.5rem;
+    }
+    
+    h2 {
+      margin: 0 0 0.5rem 0;
+      color: var(--modus-wc-color-base-content);
+    }
+  `]
+})
+export class UserCardComponent {
+  name = input.required<string>();
+  email = input.required<string>();
+}
+```
+
+**After (separate files):**
+
+```typescript
+// user-card.component.ts
+import { Component, input } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'fabui-user-card',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './user-card.component.html',
+  styleUrls: ['./user-card.component.scss']
+})
+export class UserCardComponent {
+  name = input.required<string>();
+  email = input.required<string>();
+}
+```
+
+```html
+<!-- user-card.component.html -->
+<div class="card">
+  <h2>{{ name() }}</h2>
+  <p>{{ email() }}</p>
+</div>
+```
+
+```scss
+// user-card.component.scss
+:host {
+  display: block;
+}
+
+.card {
+  padding: 1rem;
+  border: 1px solid var(--modus-wc-color-base-300);
+  border-radius: 0.5rem;
+}
+
+h2 {
+  margin: 0 0 0.5rem 0;
+  color: var(--modus-wc-color-base-content);
+}
+```
+
+## 🎯 Exceptions
+
+### Test Files (Allowed)
+
+Test files (`.spec.ts`) MAY use inline templates for brevity when creating test components:
+
+```typescript
+// ✅ ACCEPTABLE in test files
+@Component({
+  selector: 'test-host',
+  template: `<fabui-component [data]="testData"></fabui-component>`,
+  standalone: true,
+  imports: [ComponentUnderTest]
+})
+class TestHostComponent {
+  testData = { id: '1' };
+}
+```
+
+### No Other Exceptions
+
+There are no other exceptions. All production components must use separate files.
+
+## 🚦 Before Creating a Component
+
+When creating a new component, always:
+
+1. Create the component folder: `mkdir component-name/`
+2. Create all three files:
+   - `component-name.component.ts`
+   - `component-name.component.html`
+   - `component-name.component.scss`
+3. Use `templateUrl` and `styleUrls` from the start
+
+**Use Nx generators:**
+
+```bash
+# Nx will create separate files by default
+npx nx g @nx/angular:component --name=component-name --project=fabui-projects-feature --standalone
+```
+
+## 📚 Reference Examples
+
+**Good examples in the codebase:**
+
+- [projects-toolbar-panel.component](libs/fabui-design/projects/feature/src/lib/components/projects/projects-toolbar-panel/) - Large component with separate files
+- [projects-filter-panel.component](libs/fabui-design/projects/feature/src/lib/components/projects/projects-filter-panel/) - Panel component with separate files
+- [projects-filter.component](libs/fabui-design/projects/feature/src/lib/components/projects/projects-filter/) - Filter component with separate files
+
+## ✅ Checklist
+
+Before committing component code:
+
+- [ ] Component uses `templateUrl` (not `template`)
+- [ ] Component uses `styleUrls` (not `styles`)
+- [ ] `.component.html` file exists and is not empty
+- [ ] `.component.scss` file exists (may be empty for components without styles)
+- [ ] Component logic, template, and styles are in separate files
+- [ ] No inline template or styles in `@Component` decorator
+
+## 🔍 Finding Inline Templates/Styles
+
+To find components that need conversion:
+
+```bash
+# Find inline templates
+grep -r "template:\s*\`" libs/fabui-design/ --include="*.ts" --exclude="*.spec.ts"
+
+# Find inline styles
+grep -r "styles:\s*\[" libs/fabui-design/ --include="*.ts" --exclude="*.spec.ts"
+```
+
+## 📖 Related Standards
+
+- **Angular Patterns** → See [angular-patterns.mdc](angular-patterns.mdc)
+- **FAB UI Architecture** → See [fabui-architecture.mdc](fabui-architecture.mdc)
+- **Component Styling** → See [component-styling-principles.mdc](component-styling-principles.mdc)
+- **Dark Mode** → See [dark-mode-requirements.mdc](dark-mode-requirements.mdc)
+
+---
+
+**Remember:** Inline templates and styles are NOT allowed. Always use separate `.html` and `.scss` files for production components.

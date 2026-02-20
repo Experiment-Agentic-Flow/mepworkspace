@@ -1,0 +1,23 @@
+{
+  "name": "shared-profile-panel-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/profile-panel/data-access/src",
+  "prefix": "mep",
+  "tags": ["domain:shared type:data-access scope:shared"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/profile-panel/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-profile-panel-data-access"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/shared/profile-panel/data-access/**/*.ts"]
+      }
+    }
+  }
+}
