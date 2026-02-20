@@ -524,6 +524,7 @@ export class ViewerIntegrationService {
     const viewer = this.viewerInstance();
 
     if (!viewer) {
+      console.warn('[ViewerIntegration] getAvailableElementIds - No viewer instance');
       return [];
     }
 
@@ -2693,13 +2694,28 @@ export class ViewerIntegrationService {
     // Colorize each assembly's elements
     for (const assembly of assemblies) {
       if (assembly.itemIds && assembly.itemIds.length > 0 && assembly.assemblyColor) {
+        console.log('[ViewerIntegration] Colorizing assembly', {
+          name: assembly.name,
+          color: assembly.assemblyColor,
+          elementCount: assembly.itemIds.length
+        });
         await this.colorizeElements(assembly.itemIds, assembly.assemblyColor);
         assembly.itemIds.forEach(id => assignedIds.add(id));
+      } else {
+        console.warn('[ViewerIntegration] Skipping assembly (no color or elements)', {
+          name: assembly.name,
+          hasColor: !!assembly.assemblyColor,
+          hasElements: !!(assembly.itemIds && assembly.itemIds.length > 0)
+        });
       }
     }
 
     // Ghost unassigned elements
     const unassignedIds = allElementIds.filter(id => !assignedIds.has(id));
+    console.log('[ViewerIntegration] Ghosting unassigned elements', {
+      unassignedCount: unassignedIds.length,
+      assignedCount: assignedIds.size
+    });
     if (unassignedIds.length > 0) {
       await this.setElementsGhosted(unassignedIds);
     }
@@ -2717,6 +2733,17 @@ export class ViewerIntegrationService {
     assemblies: IFabItem[],
     allElementIds: string[]
   ): Promise<void> {
+    console.log('[ViewerIntegration] colorizeByWorkPackages - Starting', {
+      wpCount: workPackages.length,
+      assembliesCount: assemblies.length,
+      allElementIdsCount: allElementIds.length,
+      workPackages: workPackages.map(wp => ({
+        id: wp.id,
+        name: wp.name,
+        color: wp.workPackageColor
+      }))
+    });
+
     await this.clearAllColors();
     await this.resetElementsTransparency(allElementIds);
 
@@ -2758,6 +2785,10 @@ export class ViewerIntegrationService {
 
     // Ghost unassigned elements
     const unassignedIds = allElementIds.filter(id => !assignedIds.has(id));
+    console.log('[ViewerIntegration] Ghosting unassigned elements', {
+      unassignedCount: unassignedIds.length,
+      assignedCount: assignedIds.size
+    });
     if (unassignedIds.length > 0) {
       await this.setElementsGhosted(unassignedIds);
     }

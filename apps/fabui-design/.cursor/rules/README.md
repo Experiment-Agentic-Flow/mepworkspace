@@ -16,6 +16,7 @@
 | **Fix console.log issues** | [No Console.log](./no-console-log.mdc) |
 | **Write better commit messages** | [Commit Conventions](./commit-conventions.mdc) |
 | **Use Modus components** | [Modus Components](./modus-components.mdc) |
+| **Check for ::ng-deep** | [No ::ng-deep](./no-ng-deep.mdc) ⚠️ |
 | **Implement a new feature** | [Creating a New Feature](#creating-a-new-feature) |
 
 ---
@@ -79,7 +80,15 @@
 
 ### 🛠️ Tier 2: Development Guides
 
-7. **[Angular Patterns](./angular-patterns.mdc)**
+7. **[Component File Structure](./component-file-structure.mdc)** ⭐ **MANDATORY**
+   - All components MUST use separate `.html` and `.scss` files
+   - NO inline `template` or `styles` in `@Component` decorator
+   - Use `templateUrl` and `styleUrls` instead
+   - Exception: test files (`.spec.ts`) may use inline templates
+   - Migration guide for converting existing components
+   - **This ensures maintainable, tooling-friendly components**
+
+8. **[Angular Patterns](./angular-patterns.mdc)**
    - Standalone components (required)
    - Modern control flow syntax (`@if`, `@for`)
    - Signal-based reactivity
@@ -89,7 +98,7 @@
    - Dependency injection patterns
    - RxJS best practices
 
-8. **[TypeScript Standards](./typescript-standards.mdc)**
+9. **[TypeScript Standards](./typescript-standards.mdc)**
    - Strict mode (required)
    - No `any` types
    - Type guards and narrowing

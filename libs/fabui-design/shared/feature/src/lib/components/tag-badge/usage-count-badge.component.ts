@@ -14,10 +14,8 @@ import { ModusWcBadgeComponent } from '@hcworkspace/fabui-design/ui-components';
   standalone: true,
   imports: [CommonModule, ModusWcBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <modus-wc-badge color="tertiary" size="md" variant="filled">{{ count() }} uses</modus-wc-badge>
-  `,
-  styles: [`:host { display: inline-flex; }`]
+  templateUrl: './usage-count-badge.component.html',
+  styleUrls: ['./usage-count-badge.component.scss']
 })
 export class UsageCountBadgeComponent {
   count = input.required<number>();

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, input, output, Input, Output, EventEmitter, AfterViewInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -15,22 +15,33 @@ import { ViewMode } from '../work-packages.component';
   templateUrl: './work-packages-filter-bar.component.html',
   styleUrls: ['./work-packages-filter-bar.component.scss'],
 })
-export class WorkPackagesFilterBarComponent {
-  @Input() viewMode: ViewMode = 'table';
-  @Input() searchTerm = '';
-  @Input() selectedCount = 0;
-  @Input() selectedDraftCount = 0;
-  @Input() selectedReleasableCount = 0;
-  @Input() selectedReleasedCount = 0;
-  @Input() currentCount = 0;
-  @Input() totalCount = 0;
+export class WorkPackagesFilterBarComponent implements AfterViewInit {
+  // Using signal inputs to prevent flickering on initial render
+  readonly viewMode = input<ViewMode>('table');
+  readonly searchTerm = input<string>('');
+  readonly selectedCount = input<number>(0);
+  readonly selectedDraftCount = input<number>(0);
+  readonly selectedReleasableCount = input<number>(0);
+  readonly selectedReleasedCount = input<number>(0);
+  readonly currentCount = input<number>(0);
+  readonly totalCount = input<number>(0);
 
+  // Keep outputs as EventEmitters for compatibility
   @Output() viewModeChange = new EventEmitter<ViewMode>();
   @Output() searchChange = new EventEmitter<string>();
   @Output() releaseToShop = new EventEmitter<void>();
   @Output() unreleaseFromShop = new EventEmitter<void>();
   @Output() putOnHold = new EventEmitter<void>();
   @Output() clearSelection = new EventEmitter<void>();
+  
+  // View transitions
+  transitionsEnabled = signal(false);
+  
+  ngAfterViewInit(): void {
+    // Enable transitions after initial render to prevent flicker
+    // Slightly longer delay to ensure web components are fully initialized
+    setTimeout(() => this.transitionsEnabled.set(true), 150);
+  }
 
   onViewModeClick(mode: ViewMode): void {
     this.viewModeChange.emit(mode);
