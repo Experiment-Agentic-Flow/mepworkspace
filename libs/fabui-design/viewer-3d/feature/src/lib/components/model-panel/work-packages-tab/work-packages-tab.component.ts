@@ -252,21 +252,27 @@ export class WorkPackagesTabComponent {
     this.createRequested.emit();
   }
 
-  onWorkPackageClick(wp: IFabItem): void {
+  async onWorkPackageClick(wp: IFabItem): Promise<void> {
     // Toggle selection: clicking the same WP deselects it
     const currentId = this.selectedWorkPackageId();
     if (currentId === wp.id) {
       this.selectedWorkPackageId.set(null);
-      this.viewerIntegration.clearAllColors();
+      await this.viewerIntegration.clearAllColors();
       return;
     }
 
     this.selectedWorkPackageId.set(wp.id);
 
-    // Select & zoom to all elements in the work package in the 3D viewer
     const elementIds = this.collectWorkPackageElementIds(wp);
+    console.log(`[WorkPackagesTab] onWorkPackageClick: wp="${wp.name}", elements=${elementIds.length}`);
+
     if (elementIds.length > 0) {
-      this.viewerIntegration.selectAndZoomToElements(elementIds);
+      // Colorize the WP's elements, then select & zoom to fit
+      if (wp.workPackageColor) {
+        await this.viewerIntegration.clearAllColors();
+        await this.viewerIntegration.colorizeElements(elementIds, wp.workPackageColor);
+      }
+      await this.viewerIntegration.selectAndZoomToElements(elementIds);
     }
     this.workPackageClicked.emit(wp);
   }
