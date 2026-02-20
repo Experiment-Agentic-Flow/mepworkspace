@@ -1,36 +1,14 @@
-import {
-  Component,
-  ChangeDetectionStrategy,
-  inject,
-  OnInit,
-  input,
-  effect,
-  DestroyRef,
-  Signal,
-  signal,
-} from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, OnInit, input, effect, DestroyRef, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import {
-  ProfileFacade,
-  MY_TRIMBLE_PROFILE_URL,
-  TRIMBLE_PRIVACY_NOTICE_URL,
-  TRIMBLE_TERMS_OF_USE_URL,
-  TRIMBLE_CA_NOTICE_URL,
-  TRIMBLE_PRIVACY_CHOICES_URL,
-} from '@hcworkspace/shared/user-profile/data-access';
+import { ProfileFacade, MY_TRIMBLE_PROFILE_URL } from '@hcworkspace/shared/user-profile/data-access';
 import { ProfileDetailsComponent } from '../../components/profile-details/profile-details.component';
+import { LegalDetailsComponent } from '../../components/legal-details/legal-details.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { featureScopeFactory } from '../../transloco.scope';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-
-interface LegalLink {
-  labelKey: string;
-  url: string;
-  icon?: string;
-}
 
 /**
  * Container component for the profile panel
@@ -39,7 +17,7 @@ interface LegalLink {
 @Component({
   selector: 'mep-profile-panel',
   standalone: true,
-  imports: [CommonModule, ProfileDetailsComponent, TranslocoModule, TranslocoDirective],
+  imports: [CommonModule, ProfileDetailsComponent, LegalDetailsComponent, TranslocoModule, TranslocoDirective],
   templateUrl: './profile-panel.component.html',
   styleUrls: ['./profile-panel.component.scss'],
   providers: [
@@ -59,10 +37,6 @@ export class ProfilePanelComponent implements OnInit {
   private readonly myTrimbleProfileUrl = inject(MY_TRIMBLE_PROFILE_URL);
   private readonly mepDialogService = inject(MepDialogService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly privacyNoticeUrl = inject(TRIMBLE_PRIVACY_NOTICE_URL);
-  private readonly termsOfUseUrl = inject(TRIMBLE_TERMS_OF_USE_URL);
-  private readonly caNoticeUrl = inject(TRIMBLE_CA_NOTICE_URL);
-  private readonly privacyChoicesUrl = inject(TRIMBLE_PRIVACY_CHOICES_URL);
 
   readonly isOpen = input.required<boolean>();
 
@@ -70,27 +44,6 @@ export class ProfilePanelComponent implements OnInit {
   readonly error = this.profileFacade.error;
   readonly canSignOut: Signal<boolean> = this.authenticationApi.hasIdToken;
   readonly currentYear = new Date().getFullYear();
-  readonly isLegalExpanded = signal(false);
-
-  readonly legalLinks: LegalLink[] = [
-    {
-      labelKey: 'legal.privacyNotice',
-      url: this.privacyNoticeUrl,
-    },
-    {
-      labelKey: 'legal.termsOfUse',
-      url: this.termsOfUseUrl,
-    },
-    {
-      labelKey: 'legal.caNotice',
-      url: this.caNoticeUrl,
-    },
-    {
-      labelKey: 'legal.privacyChoices',
-      url: this.privacyChoicesUrl,
-      icon: '/assets/shared/images/privacy_icon.svg',
-    },
-  ];
 
   constructor() {
     effect(() => {
@@ -108,14 +61,6 @@ export class ProfilePanelComponent implements OnInit {
 
   handleManageTidClick(): void {
     window.open(this.myTrimbleProfileUrl, '_blank');
-  }
-
-  toggleLegal(): void {
-    this.isLegalExpanded.update((value) => !value);
-  }
-
-  openLegalLink(url: string): void {
-    window.open(url, '_blank');
   }
 
   logout() {
