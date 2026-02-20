@@ -53,6 +53,10 @@ export const loadWorkPackageDataFailure = createAction(
   props<{ error: string }>()
 );
 
+export const clearModelData = createAction(
+  '[Assembly] Clear Model Data'
+);
+
 // ============================================
 // ASSEMBLY SELECTION
 // ============================================

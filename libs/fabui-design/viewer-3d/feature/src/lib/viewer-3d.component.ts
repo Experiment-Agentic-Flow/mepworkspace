@@ -169,15 +169,15 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   
   /**
    * Read the viewer mode preference from localStorage.
-   * Falls back to federated (iframe) mode if no preference is saved.
+   * Falls back to tarball (bundled) mode if no preference is saved.
    */
   private getViewerModePreference(): boolean {
     const saved = localStorage.getItem(STORAGE_KEYS.viewerMode);
     if (saved !== null) {
       return saved === 'iframe';
     }
-    // Default to federated/iframe mode
-    return true;
+    // Default to tarball/bundled mode
+    return false;
   }
 
   /**
@@ -1616,9 +1616,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         this.fabViewerIframe.unloadModel(modelId);
         this.iframeLoadedModels.delete(modelId);
 
-        // Show empty state when no models remain
+        // Show empty state and clear data when no models remain
         if (this.iframeLoadedModels.size === 0) {
           this.hasLoadedModel.set(false);
+          this.connectedElementSelection.clearIndex();
+          this.assemblyFacade.clearModelData();
         }
 
         if (this.modelPanel) {
@@ -1918,6 +1920,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
           const nonMarkupRemaining = remainingModels.filter((m: any) => !m.modelId.includes('markup'));
           if (nonMarkupRemaining.length === 0) {
             this.hasLoadedModel.set(false);
+            this.connectedElementSelection.clearIndex();
+            this.assemblyFacade.clearModelData();
           }
         }
       }

@@ -198,6 +198,16 @@ export class AssemblyFacade {
     this.store.dispatch(AssemblyActions.loadWorkPackageData({ modelId }));
   }
 
+  /**
+   * Clear all assembly and work package data from the store.
+   * Called when a model is unloaded and no models remain visible.
+   */
+  public clearModelData(): void {
+    this.store.dispatch(AssemblyActions.clearModelData());
+    this.isCreatingMode.set(false);
+    this.isEditingMode.set(false);
+  }
+
   // ============================================
   // SELECTION
   // ============================================
