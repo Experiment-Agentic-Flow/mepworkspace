@@ -1091,14 +1091,31 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.viewerInstance) return;
 
     try {
-      // Connect the viewer to the integration service
+      // Connect the viewer to the integration service.
+      // Model ID is initially empty; it gets updated when a model loads
+      // via updateCurrentModelId() in setModelVisibility().
+      const initialModelId = this.resolveInitialModelId();
       this.viewerIntegration.setViewerInstance(
         this.viewerInstance,
-        'current-model' // TODO: Use actual model ID
+        initialModelId
       );
     } catch {
       // Ignore - viewer integration not critical
     }
+  }
+
+  private resolveInitialModelId(): string {
+    if (!this.viewerInstance) return '';
+    try {
+      const models = this.viewerInstance.getModels?.() || [];
+      const nonMarkup = models.filter((m: any) => !String(m.modelId || '').includes('markup'));
+      if (nonMarkup.length > 0) {
+        return nonMarkup[0].modelId || nonMarkup[0].id || '';
+      }
+    } catch {
+      // Models may not be loaded yet
+    }
+    return '';
   }
 
   /**
@@ -1827,6 +1844,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         // Update loaded model state
         this.hasLoadedModel.set(true);
         
+        // Update the integration service with the actual model ID
+        this.viewerIntegration.updateCurrentModelId(modelId);
+
         // Load assembly data for this model
         this.assemblyFacade.loadAssemblyData(modelId);
         
