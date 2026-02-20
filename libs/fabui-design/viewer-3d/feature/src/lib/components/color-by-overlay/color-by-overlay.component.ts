@@ -23,17 +23,7 @@ const COLOR_BY_SELECT_OPTIONS = [
   host: {
     '[class.mobile]': 'isMobile()',
   },
-  template: `
-    <div class="color-by-overlay">
-      <modus-wc-select
-        aria-label="Color by"
-        [options]="selectOptions"
-        [value]="colorByMode()"
-        [size]="isMobile() ? 'md' : 'sm'"
-        (inputChange)="onSelectionChange($event)">
-      </modus-wc-select>
-    </div>
-  `,
+  templateUrl: './color-by-overlay.component.html',
   styleUrl: './color-by-overlay.component.scss',
 })
 export class ColorByOverlayComponent {
@@ -43,8 +33,10 @@ export class ColorByOverlayComponent {
 
   readonly selectOptions = COLOR_BY_SELECT_OPTIONS;
 
-  onSelectionChange(event: any): void {
-    const newMode = event.target?.value as ColorByMode;
+  onSelectionChange(event: Event | InputEvent): void {
+    // modus-wc-select emits inputChange (InputEvent); value is on event.target
+    const target = (event as InputEvent).target as HTMLSelectElement | null;
+    const newMode = (target?.value ?? (event as CustomEvent).detail?.value) as ColorByMode;
     if (newMode && newMode !== this.colorByMode()) {
       this.colorByModeChanged.emit(newMode);
     }

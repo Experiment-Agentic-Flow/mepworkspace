@@ -159,6 +159,133 @@ modus-wc-button {
 }
 ```
 
+### NEVER use ::ng-deep (DEPRECATED)
+
+```scss
+// ❌ FORBIDDEN - Deprecated and breaks encapsulation
+::ng-deep .child-element {
+  color: red;
+}
+
+// ❌ FORBIDDEN - Forcing styles on child Angular components
+:host ::ng-deep fabui-child-component {
+  background: var(--modus-wc-color-base-page);
+}
+
+// ✅ CORRECT - Use CSS Custom Properties for child components
+// Parent sets the variable:
+:host {
+  --panel-background: var(--modus-wc-color-base-page);
+}
+
+// Child reads the variable:
+.child-element {
+  background: var(--panel-background, transparent);
+}
+
+// ✅ CORRECT - Use direct descendant selectors for your own elements
+:host {
+  .child-element {
+    color: red;
+  }
+}
+```
+
+**Why it's forbidden:**
+- Deprecated by Angular team
+- Breaks component style encapsulation
+- Will be removed in future Angular versions
+- Makes styles unpredictable and hard to debug
+
+**See:** [no-ng-deep.mdc](./no-ng-deep.mdc) for complete guide
+
+---
+
+## CSS Custom Properties for Child Components
+
+**CRITICAL:** When you need to style child Angular components, use CSS Custom Properties (CSS variables) instead of `::ng-deep`.
+
+### Pattern: Parent Sets, Child Reads
+
+```scss
+// ==========================================
+// PARENT COMPONENT
+// ==========================================
+:host {
+  // Define CSS variables for children to consume
+  --panel-background: var(--modus-wc-color-base-page);
+  --sidebar-padding-top: 0;
+  --sidebar-border-left: none;
+  --sidebar-content-padding-top: 1rem;
+}
+
+// ==========================================
+// CHILD COMPONENT
+// ==========================================
+.sidebar {
+  // Read CSS variables with fallback values
+  background: var(--sidebar-background, var(--fab-color-surface-primary));
+  padding-top: var(--sidebar-padding-top, 0);
+  border-left: var(--sidebar-border-left, none);
+}
+
+.sidebar-content {
+  padding-top: var(--sidebar-content-padding-top, 3.5rem);
+}
+```
+
+### Why This is Better
+
+1. **Respects Encapsulation** - Child controls its own styling via variable contract
+2. **Clear Interface** - Variable names document what can be customized
+3. **Not Deprecated** - Standard CSS feature, fully supported
+4. **Works with Shadow DOM** - CSS variables pierce Shadow boundaries
+5. **Maintainable** - Easy to understand parent-child styling contract
+
+### Real Example from fabui-design
+
+```scss
+// filter-panel.component.scss (PARENT)
+:host {
+  --panel-background: var(--modus-wc-color-base-page);
+}
+
+// filter-panel-content.component.scss (CHILD)
+.filter-panel-content {
+  background: var(--panel-background, var(--fab-color-surface-primary));
+}
+```
+
+### Common Variables to Support
+
+Design your child components to accept these common CSS variables:
+
+```scss
+// Background and colors
+--component-background
+--component-text-color
+--component-border-color
+
+// Spacing
+--component-padding
+--component-padding-top
+--component-padding-bottom
+--component-margin
+
+// Layout
+--component-width
+--component-height
+--component-border-width
+```
+
+### When to Use This Pattern
+
+- ✅ Styling child Angular components from parent
+- ✅ Theming components dynamically
+- ✅ Supporting light/dark mode variants
+- ✅ Customizing third-party components
+- ❌ NOT for styling your own template elements (use direct selectors)
+
 ---
 
 ## Allowed CSS Patterns

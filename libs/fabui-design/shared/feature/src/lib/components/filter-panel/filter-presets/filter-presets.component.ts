@@ -16,60 +16,8 @@ export interface FilterPreset {
   selector: 'fabui-filter-presets',
   standalone: true,
   imports: [CommonModule, ModusWcButtonComponent, ModusWcSelectComponent, ModusWcIconComponent],
-  template: `
-    <div class="filter-presets">
-      <div class="presets-controls">
-        <modus-wc-select
-          [options]="presetOptions()"
-          [value]="selectedPresetId()"
-          placeholder="Load preset..."
-          size="sm"
-          (valueChange)="onPresetSelected($event.detail?.value ?? $event.detail ?? '')">
-        </modus-wc-select>
-        
-        <modus-wc-button
-          variant="outlined"
-          color="primary"
-          size="sm"
-          [disabled]="!canSave()"
-          (buttonClick)="onSavePreset()">
-          <modus-wc-icon name="save" decorative size="sm"></modus-wc-icon>
-          Save
-        </modus-wc-button>
-        
-        <modus-wc-button
-          variant="text"
-          color="secondary"
-          size="sm"
-          [disabled]="!selectedPresetId()"
-          (buttonClick)="onDeletePreset()">
-          <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
-        </modus-wc-button>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .filter-presets {
-      padding: 0.75rem 1rem;
-      background-color: var(--modus-wc-color-base-100, #fff);
-      border-bottom: 1px solid var(--modus-wc-color-base-300, #b7b9c3);
-    }
-    
-    .presets-controls {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    
-    modus-wc-select {
-      flex: 1;
-      min-width: 150px;
-    }
-    
-    modus-wc-button {
-      flex-shrink: 0;
-    }
-  `]
+  templateUrl: './filter-presets.component.html',
+  styleUrl: './filter-presets.component.scss',
 })
 export class FilterPresetsComponent {
   readonly currentFilterState = input.required<Record<string, any>>();

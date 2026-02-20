@@ -6,10 +6,8 @@ import { SettingsComponent } from './settings.component';
   selector: 'fabui-settings-page',
   standalone: true,
   imports: [CommonModule, SettingsComponent],
-  template: `
-    <fabui-settings></fabui-settings>
-  `,
-  styles: []
+  templateUrl: './settings-page.component.html',
+  styleUrls: ['./settings-page.component.scss']
 })
 export class SettingsPageComponent {
 }

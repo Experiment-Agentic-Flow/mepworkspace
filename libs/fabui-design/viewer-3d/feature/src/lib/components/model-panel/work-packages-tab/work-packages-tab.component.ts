@@ -53,75 +53,7 @@ import { WorkPackageListComponent } from './components/work-package-list/work-pa
     WorkPackageFormComponent,
     WorkPackageListComponent,
   ],
-  template: `
-    <div class="tab-content">
-      @if (showForm()) {
-        <!-- Create / Edit header -->
-        <div class="creation-mode-header">
-          <span class="creation-mode-title">
-            {{ editingWorkPackage() ? 'Edit Work Package' : 'Create Work Package' }}
-          </span>
-          <modus-wc-button
-            variant="outlined"
-            color="primary"
-            size="sm"
-            (buttonClick)="onCancelForm()">
-            {{ editingWorkPackage() ? 'Done' : 'Cancel' }}
-          </modus-wc-button>
-        </div>
-
-        <fabui-work-package-form
-          [nextColor]="editingWorkPackage()?.workPackageColor || nextWpColor()"
-          [loading]="loading()"
-          [editingWorkPackage]="editingWorkPackage()"
-          [existingCount]="workPackages().length"
-          [allAssemblies]="allAssemblies()"
-          [allWorkPackages]="workPackages()"
-          [selectedElementIds]="selectedElementIds()"
-          [loosePartToWpMap]="loosePartToWpMap()"
-          (formCreated)="onFormCreated($event)"
-          (detailsSubmitted)="onDetailsSubmitted($event)"
-          (assembliesSubmitted)="onAssembliesSubmitted($event)"
-          (looseElementsSubmitted)="onLooseElementsSubmitted($event)"
-          (cancelRequested)="onCancelForm()"
-          (clearSelectionRequested)="onClearSelection()"
-          (removeElementRequested)="onRemoveElement($event)">
-        </fabui-work-package-form>
-      } @else {
-        <!-- Create button (visible when form is not active) -->
-        <div class="create-button-section">
-          <modus-wc-button
-            variant="filled" color="primary" size="md" [fullWidth]="true"
-            (buttonClick)="onShowCreateForm()">
-            <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-            Create New Work Package
-          </modus-wc-button>
-        </div>
-      }
-
-      @if (loading()) {
-        <div class="loading-state">
-          <modus-wc-progress [value]="50" [indeterminate]="true"></modus-wc-progress>
-          <p>Loading work packages...</p>
-        </div>
-      } @else if (error()) {
-        <div class="inline-alert">
-          <modus-wc-alert variant="error" [alertTitle]="error()!" icon="warning"></modus-wc-alert>
-        </div>
-      }
-
-      <!-- Work Package List (always visible) -->
-      <fabui-work-package-list
-        [workPackages]="workPackages()"
-        [allAssemblies]="allAssemblies()"
-        [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
-        [disabled]="showForm()"
-        (workPackageClicked)="onWorkPackageClick($event)"
-        (editRequested)="onEditWorkPackage($event)"
-        (deleteRequested)="onDeleteWorkPackage($event)">
-      </fabui-work-package-list>
-    </div>
-  `,
+  templateUrl: './work-packages-tab.component.html',
   styleUrl: './work-packages-tab.component.scss',
 })
 export class WorkPackagesTabComponent {
@@ -134,6 +66,7 @@ export class WorkPackagesTabComponent {
   readonly loading = input<boolean>(false);
   readonly error = input<string | null>(null);
   readonly selectedElementIds = input<string[]>([]);
+  readonly colorByMode = input<string>('default');
 
   // Outputs
   readonly createRequested = output<void>();
@@ -252,21 +185,26 @@ export class WorkPackagesTabComponent {
     this.createRequested.emit();
   }
 
-  onWorkPackageClick(wp: IFabItem): void {
+  async onWorkPackageClick(wp: IFabItem): Promise<void> {
     // Toggle selection: clicking the same WP deselects it
     const currentId = this.selectedWorkPackageId();
     if (currentId === wp.id) {
       this.selectedWorkPackageId.set(null);
-      this.viewerIntegration.clearAllColors();
+      await this.viewerIntegration.clearAllColors();
       return;
     }
 
     this.selectedWorkPackageId.set(wp.id);
 
-    // Select & zoom to all elements in the work package in the 3D viewer
     const elementIds = this.collectWorkPackageElementIds(wp);
+    console.log(`[WorkPackagesTab] onWorkPackageClick: wp="${wp.name}", elements=${elementIds.length}`);
+
     if (elementIds.length > 0) {
-      this.viewerIntegration.selectAndZoomToElements(elementIds);
+      if (wp.workPackageColor) {
+        await this.viewerIntegration.clearAllColors();
+        await this.viewerIntegration.colorizeElements(elementIds, wp.workPackageColor);
+      }
+      await this.viewerIntegration.selectAndZoomToElements(elementIds);
     }
     this.workPackageClicked.emit(wp);
   }

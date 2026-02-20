@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { of, throwError } from 'rxjs';
 import { FabUi3DViewerService } from './fabui-3d-viewer.service';
-import { TCPSClient, Project, FileEntry } from 'trimble-connect-sdk';
+import { Project, FileEntry } from 'trimble-connect-sdk';
 
 describe('FabUi3DViewerService', () => {
   let service: FabUi3DViewerService;
@@ -77,13 +77,17 @@ describe('FabUi3DViewerService', () => {
     beforeEach(() => {
       mockProject = { id: 'proj123' } as Project;
       mockFile = { id: 'file123', name: 'test.ifc', versionId: 'v1' } as FileEntry;
-      jest.spyOn(TCPSClient, 'assimilateFile').mockResolvedValue(undefined as any);
     });
 
     it('should trigger file conversion successfully', async () => {
+      httpClient.post.mockReturnValue(of({}));
+
       await service.triggerFileConversion(mockProject, mockFile);
 
-      expect(TCPSClient.assimilateFile).toHaveBeenCalledWith(mockProject, mockFile, 'TRB');
+      expect(httpClient.post).toHaveBeenCalledWith(
+        `${mockConnectURI}/files/file123/process?format=TRB`,
+        {}
+      );
     });
 
     it('should handle already processing files gracefully', async () => {
@@ -91,13 +95,13 @@ describe('FabUi3DViewerService', () => {
         response: { status: 400 },
         errorCode: 'InvalidOperation',
       };
-      jest.spyOn(TCPSClient, 'assimilateFile').mockRejectedValue(error);
+      httpClient.post.mockReturnValue(throwError(() => error));
 
       await expect(service.triggerFileConversion(mockProject, mockFile)).resolves.not.toThrow();
     });
 
     it('should throw error for other conversion failures', async () => {
-      jest.spyOn(TCPSClient, 'assimilateFile').mockRejectedValue(new Error('Conversion failed'));
+      httpClient.post.mockReturnValue(throwError(() => new Error('Conversion failed')));
 
       await expect(service.triggerFileConversion(mockProject, mockFile)).rejects.toThrow(
         'Failed to trigger conversion'
@@ -113,38 +117,37 @@ describe('FabUi3DViewerService', () => {
     });
 
     it('should poll until conversion is complete', async () => {
-      jest
-        .spyOn(TCPSClient, 'getFileStatus')
-        .mockResolvedValueOnce({ data: { status: 30 } } as any)
-        .mockResolvedValueOnce({ data: { status: 60 } } as any)
-        .mockResolvedValueOnce({ data: { status: 100 } } as any);
+      httpClient.get
+        .mockReturnValueOnce(of({ status: 30 }))
+        .mockReturnValueOnce(of({ status: 60 }))
+        .mockReturnValueOnce(of({ status: 100 }));
 
-      const result = await service.pollConversionStatus(mockProject, 'file123', 'v1', 10, 100);
+      const result = await service.pollConversionStatus(mockProject, 'file123', 'v1', 10, 0);
 
       expect(result).toBe(100);
-      expect(TCPSClient.getFileStatus).toHaveBeenCalledTimes(3);
+      expect(httpClient.get).toHaveBeenCalledTimes(3);
     });
 
     it('should throw error if conversion status is negative', async () => {
-      jest.spyOn(TCPSClient, 'getFileStatus').mockResolvedValue({ data: { status: -1 } } as any);
+      httpClient.get.mockReturnValue(of({ status: -1 }));
 
-      await expect(service.pollConversionStatus(mockProject, 'file123', 'v1', 10, 100)).rejects.toThrow(
+      await expect(service.pollConversionStatus(mockProject, 'file123', 'v1', 10, 0)).rejects.toThrow(
         'Conversion failed with status: -1'
       );
     });
 
     it('should throw error if polling times out', async () => {
-      jest.spyOn(TCPSClient, 'getFileStatus').mockResolvedValue({ data: { status: 50 } } as any);
+      httpClient.get.mockReturnValue(of({ status: 50 }));
 
-      await expect(service.pollConversionStatus(mockProject, 'file123', 'v1', 3, 100)).rejects.toThrow(
+      await expect(service.pollConversionStatus(mockProject, 'file123', 'v1', 3, 0)).rejects.toThrow(
         'Conversion timeout after 3 attempts'
       );
     });
 
     it('should throw error if status check fails', async () => {
-      jest.spyOn(TCPSClient, 'getFileStatus').mockRejectedValue(new Error('API error'));
+      httpClient.get.mockReturnValue(throwError(() => new Error('API error')));
 
-      await expect(service.pollConversionStatus(mockProject, 'file123', 'v1', 10, 100)).rejects.toThrow(
+      await expect(service.pollConversionStatus(mockProject, 'file123', 'v1', 10, 0)).rejects.toThrow(
         'Failed to get file status'
       );
     });

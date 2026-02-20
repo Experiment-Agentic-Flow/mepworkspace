@@ -373,11 +373,17 @@ export class ViewerIntegrationService {
     }
 
     // ----- Direct (tarball) mode: use viewer.selection API -----
-    if (!viewer) return false;
+    if (!viewer) {
+      console.warn('[ViewerIntegration] selectElementsInViewer: no viewer instance');
+      return false;
+    }
 
     try {
       const selection = viewer.selection;
-      if (!selection) return false;
+      if (!selection) {
+        console.warn('[ViewerIntegration] selectElementsInViewer: viewer.selection is null');
+        return false;
+      }
 
       // Batch selection: clear then add all model groups at once
       if (typeof selection.change === 'function') {
@@ -399,6 +405,7 @@ export class ViewerIntegrationService {
         return true;
       }
 
+      console.warn('[ViewerIntegration] selectElementsInViewer: selection has no change/add methods');
       return false;
     } catch (error) {
       console.error('[ViewerIntegration] selectElementsInViewer error:', error);
@@ -515,134 +522,58 @@ export class ViewerIntegrationService {
    */
   async getAvailableElementIds(): Promise<string[]> {
     const viewer = this.viewerInstance();
-    
+
     if (!viewer) {
+      console.warn('[ViewerIntegration] getAvailableElementIds - No viewer instance');
       return [];
     }
 
     try {
-      // Log available viewer APIs
-      const relevantMethods = Object.keys(viewer)
-        .filter(k => typeof viewer[k] === 'function')
-        .filter(k => k.toLowerCase().includes('object') || 
-                    k.toLowerCase().includes('entity') || 
-                    k.toLowerCase().includes('element') ||
-                    k.toLowerCase().includes('id') ||
-                    k.toLowerCase().includes('all'));
-      
-      // Try various ways to get element IDs
-      if (viewer.getAllObjectIds && typeof viewer.getAllObjectIds === 'function') {
-        const ids = await viewer.getAllObjectIds();
-        return ids || [];
-      }
-      
-      if (viewer.getObjectIds && typeof viewer.getObjectIds === 'function') {
-        const ids = await viewer.getObjectIds();
-        return ids || [];
-      }
-      
-      if (viewer.getAllEntityIds && typeof viewer.getAllEntityIds === 'function') {
-        const ids = await viewer.getAllEntityIds();
-        return ids || [];
+      const models = viewer.getModels?.() || viewer.models || [];
+      if (!models || models.length === 0) {
+        return [];
       }
 
-      // Try to get from models
-      const models = viewer.getModels?.() || viewer.models;
-      
-      if (models && models.length > 0) {
-        const allIds: string[] = [];
-        for (const model of models) {
-          const modelId = model.modelId || model.id || 'unknown';
-          
-          // Log model methods for debugging
-          const modelMethods = Object.keys(model)
-            .filter(k => typeof model[k] === 'function')
-            .filter(k => k.toLowerCase().includes('object') || 
-                        k.toLowerCase().includes('entity') || 
-                        k.toLowerCase().includes('id') ||
-                        k.toLowerCase().includes('all'));
-          
-          let modelIds: any[] = [];
-          
-          if (model.getAllObjectIds && typeof model.getAllObjectIds === 'function') {
-            modelIds = await model.getAllObjectIds();
-          } else if (model.getObjectIds && typeof model.getObjectIds === 'function') {
-            modelIds = await model.getObjectIds();
-          } else if (model.getAllEntityIds && typeof model.getAllEntityIds === 'function') {
-            modelIds = await model.getAllEntityIds();
-          } else if (model.getEntityIds && typeof model.getEntityIds === 'function') {
-            modelIds = await model.getEntityIds();
-          } else if (model.objectIds) {
-            modelIds = model.objectIds;
-          } else if (model.entityIds) {
-            modelIds = model.entityIds;
+      const allIds: string[] = [];
+      for (const model of models) {
+        const modelId = model.modelId || model.id || 'unknown';
+
+        // web3d Model exposes getEntityIdsWithGeometry() which returns
+        // all entity IDs that have renderable geometry — exactly what we
+        // need for ghosting / transparency on unassigned elements.
+        if (typeof model.getEntityIdsWithGeometry === 'function') {
+          const entityIds: number[] = await model.getEntityIdsWithGeometry();
+          if (entityIds && entityIds.length > 0) {
+            for (const eid of entityIds) {
+              allIds.push(`${modelId}-${eid}`);
+            }
+            continue;
           }
-          
-          // Try to get entity count for iteration
-          if (modelIds.length === 0) {
-            const entityCount = model.entityCount || model.objectCount;
-            if (entityCount && entityCount > 0) {
-              // Generate IDs based on count
-              for (let i = 1; i <= Math.min(entityCount, 1000); i++) {
-                modelIds.push(i);
+        }
+
+        // Fallback: getVisibleEntityIds (returns currently visible entities)
+        if (typeof model.getVisibleEntityIds === 'function') {
+          try {
+            const entityIds: number[] = await model.getVisibleEntityIds();
+            if (entityIds && entityIds.length > 0) {
+              for (const eid of entityIds) {
+                allIds.push(`${modelId}-${eid}`);
               }
+              continue;
             }
+          } catch {
+            // getVisibleEntityIds may require args; ignore and continue
           }
-          
-          // Convert to strings with model prefix
-          if (modelIds && modelIds.length > 0) {
-            const prefixedIds = modelIds.map((id: any) => `${modelId}-${id}`);
-            allIds.push(...prefixedIds);
-          }
-          
-          // Also try to traverse the model's scene graph
-          if (model.root && allIds.length === 0) {
-            const rootIds = this.traverseSceneGraph(model.root, modelId, 100);
-            if (rootIds.length > 0) {
-              allIds.push(...rootIds);
-            }
-          }
-        }
-        
-        if (allIds.length > 0) {
-          return allIds;
         }
       }
 
-      return [];
+      return allIds;
     } catch (error) {
+      console.error('[ViewerIntegration] getAvailableElementIds error:', error);
       return [];
     }
   }
   
-  /**
-   * Traverse scene graph to find entity IDs
-   */
-  private traverseSceneGraph(node: any, modelId: string, maxDepth: number): string[] {
-    const ids: string[] = [];
-    if (!node || maxDepth <= 0) return ids;
-    
-    try {
-      // Check if node has an ID
-      const nodeId = node.entityId || node.id || node.objectId;
-      if (nodeId !== undefined && nodeId !== null) {
-        ids.push(`${modelId}-${nodeId}`);
-      }
-      
-      // Traverse children
-      const children = node.children || node._children || [];
-      if (Array.isArray(children)) {
-        for (const child of children.slice(0, 50)) { // Limit children to prevent infinite loops
-          ids.push(...this.traverseSceneGraph(child, modelId, maxDepth - 1));
-          if (ids.length >= 1000) break; // Limit total
-        }
-      }
-    } catch (e) {
-      // Ignore traversal errors
-    }
-    
-    return ids;
-  }
 
   /**
    * Simulate a selection in the viewer by manipulating internal state
@@ -1333,11 +1264,19 @@ export class ViewerIntegrationService {
    */
   private getModelById(viewer: any, modelId: string): any | null {
     const models = viewer.getModels?.() || viewer.models || [];
-    return models.find((m: any) => {
-      const mId = m.modelId || m.id;
+    // Match using same keys as the fab-3d-viewer reference implementation
+    const model = models.find((m: any) => {
+      const mId = m.modelId || m.id || m._id;
       return mId === modelId || mId === `${modelId}.trb`;
     });
+    if (!model && !this._modelLookupLogged) {
+      this._modelLookupLogged = true;
+      const available = models.map((m: any) => m.modelId || m.id || m._id);
+      console.warn(`[ViewerIntegration] getModelById: "${modelId}" not found. Available: [${available.join(', ')}]`);
+    }
+    return model;
   }
+  private _modelLookupLogged = false;
 
   /**
    * Alternative method to enumerate all entities from the model
@@ -2241,20 +2180,31 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Zoom to elements (fit to view)
+   * Zoom to elements (fit camera to view).
+   *
+   * The web3d-viewer `camera.fitToView` accepts
+   *   { models: Map<modelId, entityId[] | undefined> }
+   * to zoom to specific entities. Falls back to fitting to the full
+   * selection if the camera API is unavailable.
    */
   async zoomToElements(elementIds: string[]): Promise<void> {
     const viewer = this.viewerInstance();
-    if (!viewer) return;
+    if (!viewer || elementIds.length === 0) return;
 
     try {
-      if (viewer.zoomToObjects) {
-        await viewer.zoomToObjects(elementIds);
-      } else if (viewer.fitToView) {
-        await viewer.fitToView(elementIds);
-      }
+      const camera = viewer.camera;
+      if (!camera?.fitToView) return;
 
+      // Build Map<modelId, entityId[]> from composite element IDs
+      const modelGroups = this.groupElementsByModel(elementIds);
+      if (modelGroups.size > 0) {
+        await camera.fitToView({ models: modelGroups });
+      } else {
+        // Fallback: fit to entire scene if IDs couldn't be parsed
+        await camera.fitToView();
+      }
     } catch (error) {
+      console.error('[ViewerIntegration] zoomToElements error:', error);
     }
   }
 
@@ -2407,14 +2357,17 @@ export class ViewerIntegrationService {
     // which may filter/re-select, creating a loop that clears the selection.
     this.isProgrammaticSelection.set(true);
     try {
-      await this.selectElementsInViewer(assembly.itemIds);
+      const selected = await this.selectElementsInViewer(assembly.itemIds);
+      console.log(`[ViewerIntegration] highlightAssembly: selected=${selected}, items=${assembly.itemIds.length}, iframeBridge=${!!this.iframeBridge}`);
 
       // Zoom the camera to fit the selected assembly elements
       if (this.iframeBridge?.fitToSelection) {
         this.iframeBridge.fitToSelection();
+      } else {
+        await this.zoomToElements(assembly.itemIds);
       }
 
-      // Allow a small delay for the iframe to process the selection before
+      // Allow a small delay for the viewer to process the selection before
       // re-enabling event handling (the iframe fires events asynchronously).
       await new Promise(resolve => setTimeout(resolve, 500));
     } finally {
@@ -2443,6 +2396,24 @@ export class ViewerIntegrationService {
   // ============================================
   // ELEMENT COLORIZATION
   // ============================================
+
+  /**
+   * Request a repaint from the viewer. Required after setCustomMaterial /
+   * resetCustomMaterials because continuousRendering is disabled after load.
+   *
+   * The web3d-viewer element exposes `waitForRender()` which forces a redraw
+   * via its internal renderingManager. Falls back to `invalidate()` if present.
+   */
+  private requestViewerRedraw(viewer?: any): void {
+    const v = viewer ?? this.viewerInstance();
+    if (!v) return;
+
+    if (typeof v.waitForRender === 'function') {
+      v.waitForRender();
+    } else if (typeof v.invalidate === 'function') {
+      v.invalidate();
+    }
+  }
 
   /** Default selection highlight color */
   private readonly SELECTION_HIGHLIGHT_COLOR = '#4da6ff';
@@ -2523,18 +2494,28 @@ export class ViewerIntegrationService {
         materialProps['opacity'] = opacity;
       }
 
+      let appliedCount = 0;
       for (const [modelId, entityIds] of modelGroups) {
         const model = this.getModelById(viewer, modelId);
-        if (!model) continue;
+        if (!model) {
+          console.warn(`[ViewerIntegration] colorizeElements: model not found for "${modelId}"`);
+          continue;
+        }
 
         if (typeof model.setCustomMaterial === 'function') {
           await model.setCustomMaterial(entityIds, materialProps);
+          appliedCount += entityIds.length;
+        } else {
+          console.warn(`[ViewerIntegration] colorizeElements: model has no setCustomMaterial`);
         }
       }
 
       for (const elementId of elementIds) {
         this.colorizedElements.set(elementId, color);
       }
+
+      console.log(`[ViewerIntegration] colorizeElements: applied ${color} to ${appliedCount} entities, requesting redraw`);
+      this.requestViewerRedraw(viewer);
     } catch (error) {
       console.error('[ViewerIntegration] colorizeElements error:', error);
     }
@@ -2580,6 +2561,8 @@ export class ViewerIntegrationService {
       for (const elementId of elementIds) {
         this.colorizedElements.delete(elementId);
       }
+
+      this.requestViewerRedraw(viewer);
     } catch (error) {
       console.error('[ViewerIntegration] clearElementColors error:', error);
     }
@@ -2673,6 +2656,8 @@ export class ViewerIntegrationService {
       for (const elementId of elementIds) {
         this.colorizedElements.set(elementId, GHOST_COLOR);
       }
+
+      this.requestViewerRedraw(viewer);
     } catch (error) {
       console.error('[ViewerIntegration] setElementsGhosted error:', error);
     }
@@ -2692,6 +2677,15 @@ export class ViewerIntegrationService {
    * Unassigned elements are ghosted (grey + semi-transparent).
    */
   async colorizeByAssemblies(assemblies: IFabItem[], allElementIds: string[]): Promise<void> {
+    const viewer = this.viewerInstance();
+    console.log('[ViewerIntegration] colorizeByAssemblies', {
+      assemblies: assemblies.length,
+      allElementIds: allElementIds.length,
+      hasViewer: !!viewer,
+      hasWaitForRender: typeof viewer?.waitForRender === 'function',
+      hasCameraFitToView: typeof viewer?.camera?.fitToView === 'function',
+    });
+
     await this.clearAllColors();
     await this.resetElementsTransparency(allElementIds);
 
@@ -2700,13 +2694,28 @@ export class ViewerIntegrationService {
     // Colorize each assembly's elements
     for (const assembly of assemblies) {
       if (assembly.itemIds && assembly.itemIds.length > 0 && assembly.assemblyColor) {
+        console.log('[ViewerIntegration] Colorizing assembly', {
+          name: assembly.name,
+          color: assembly.assemblyColor,
+          elementCount: assembly.itemIds.length
+        });
         await this.colorizeElements(assembly.itemIds, assembly.assemblyColor);
         assembly.itemIds.forEach(id => assignedIds.add(id));
+      } else {
+        console.warn('[ViewerIntegration] Skipping assembly (no color or elements)', {
+          name: assembly.name,
+          hasColor: !!assembly.assemblyColor,
+          hasElements: !!(assembly.itemIds && assembly.itemIds.length > 0)
+        });
       }
     }
 
     // Ghost unassigned elements
     const unassignedIds = allElementIds.filter(id => !assignedIds.has(id));
+    console.log('[ViewerIntegration] Ghosting unassigned elements', {
+      unassignedCount: unassignedIds.length,
+      assignedCount: assignedIds.size
+    });
     if (unassignedIds.length > 0) {
       await this.setElementsGhosted(unassignedIds);
     }
@@ -2714,7 +2723,9 @@ export class ViewerIntegrationService {
 
   /**
    * Colorize the model by work package colors.
-   * Elements are colored based on their assembly's parent work package color.
+   * Each WP's elements are colored with the WP's own color. This includes:
+   *  - Assembly elements (assemblies assigned to the WP)
+   *  - Loose part elements (elements directly in the WP, not in any assembly)
    * Unassigned elements are ghosted (grey + semi-transparent).
    */
   async colorizeByWorkPackages(
@@ -2722,32 +2733,62 @@ export class ViewerIntegrationService {
     assemblies: IFabItem[],
     allElementIds: string[]
   ): Promise<void> {
+    console.log('[ViewerIntegration] colorizeByWorkPackages - Starting', {
+      wpCount: workPackages.length,
+      assembliesCount: assemblies.length,
+      allElementIdsCount: allElementIds.length,
+      workPackages: workPackages.map(wp => ({
+        id: wp.id,
+        name: wp.name,
+        color: wp.workPackageColor
+      }))
+    });
+
     await this.clearAllColors();
     await this.resetElementsTransparency(allElementIds);
 
     const assignedIds = new Set<string>();
 
-    // Build a map of workPackageId -> workPackageColor
-    const wpColorMap = new Map<string, string>();
     for (const wp of workPackages) {
-      if (wp.workPackageColor) {
-        wpColorMap.set(wp.id, wp.workPackageColor);
-      }
-    }
+      const wpColor = wp.workPackageColor;
+      if (!wpColor) continue;
 
-    // Colorize assemblies by their work package's color
-    for (const assembly of assemblies) {
-      if (assembly.itemIds && assembly.itemIds.length > 0 && assembly.workPackageId) {
-        const wpColor = wpColorMap.get(assembly.workPackageId);
-        if (wpColor) {
-          await this.colorizeElements(assembly.itemIds, wpColor);
-          assembly.itemIds.forEach(id => assignedIds.add(id));
+      // Collect all element IDs belonging to this WP
+      const wpElementIds: string[] = [];
+
+      // 1. Assembly elements assigned to this WP
+      for (const assembly of assemblies) {
+        if (assembly.workPackageId === wp.id && assembly.itemIds?.length) {
+          wpElementIds.push(...assembly.itemIds);
+        }
+      }
+
+      // 2. Loose part elements directly in this WP
+      if (wp.children) {
+        const looseContainer = wp.children.find((c: any) => c.fabItemType === 'loose');
+        if (looseContainer?.children) {
+          for (const lc of looseContainer.children) {
+            if (lc.itemIds) {
+              wpElementIds.push(...lc.itemIds);
+            }
+          }
+        }
+      }
+
+      if (wpElementIds.length > 0) {
+        await this.colorizeElements(wpElementIds, wpColor);
+        for (const id of wpElementIds) {
+          assignedIds.add(id);
         }
       }
     }
 
     // Ghost unassigned elements
     const unassignedIds = allElementIds.filter(id => !assignedIds.has(id));
+    console.log('[ViewerIntegration] Ghosting unassigned elements', {
+      unassignedCount: unassignedIds.length,
+      assignedCount: assignedIds.size
+    });
     if (unassignedIds.length > 0) {
       await this.setElementsGhosted(unassignedIds);
     }

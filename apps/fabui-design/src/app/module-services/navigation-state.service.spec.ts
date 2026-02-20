@@ -61,7 +61,7 @@ describe('NavigationStateService', () => {
     it('should initialize navigation facade with correct default values', () => {
       expect(mockNavigationFacade.setMenuType).toHaveBeenCalledWith('Home');
       expect(mockNavigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
-      expect(mockNavigationFacade.setIsSidebarExpanded).toHaveBeenCalledWith(true);
+      expect(mockNavigationFacade.setIsSidebarExpanded).toHaveBeenCalledWith(false);
     });
 
     it('should initialize isAuthenticated$ from MepAuthenticateFacade', (done) => {
@@ -177,31 +177,12 @@ describe('NavigationStateService', () => {
       });
     });
 
-    it('should have empty menuBottom array', (done) => {
+    it('should have Developer Tools in menuBottom', (done) => {
       service.menuOptions$.subscribe((menuOptions) => {
-        expect(menuOptions.menuBottom).toEqual([]);
-        done();
-      });
-    });
-  });
-
-  describe('Sandbox Menu Items', () => {
-    it('should show Sandbox menu item if user has the Corsa_Sandbox Feature flag', (done) => {
-      mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(true));
-
-      service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest1 = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
-        expect(mikeTest1?.text).toBe('Sandbox');
-        done();
-      });
-    });
-
-    it('should hide Sandbox menu item if user does not have the Corsa_Sandbox Feature flag', (done) => {
-      mockFeatureFlagsApi.getFlagStatus.mockReturnValue(signal(false));
-
-      service.menuOptions$.subscribe((menuOptions) => {
-        const mikeTest1 = menuOptions.menuBottom.find((item: Menu) => item.id === 'sandbox');
-        expect(mikeTest1).toBeUndefined();
+        expect(menuOptions.menuBottom.length).toBe(1);
+        const devTools = menuOptions.menuBottom.find((item: Menu) => item.id === 'developerTools');
+        expect(devTools).toBeDefined();
+        expect(devTools?.text).toBe('Developer Tools');
         done();
       });
     });
@@ -379,10 +360,9 @@ describe('NavigationStateService', () => {
 
   describe('Private Methods Coverage', () => {
     it('should call defaultMenu through menuOptions$ subscription', (done) => {
-      // This test ensures defaultMenu is called
       service.menuOptions$.subscribe((menuOptions) => {
-        expect(menuOptions.menuTop.length).toBe(2);
-        expect(menuOptions.menuBottom.length).toBe(0);
+        expect(menuOptions.menuTop.length).toBe(4);
+        expect(menuOptions.menuBottom.length).toBe(1);
         done();
       });
     });

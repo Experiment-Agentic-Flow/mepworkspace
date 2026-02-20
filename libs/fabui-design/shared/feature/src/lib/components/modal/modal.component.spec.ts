@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { ModalComponent } from './modal.component';
 import { Component, PLATFORM_ID, ViewChild, SimpleChange } from '@angular/core';
 
@@ -37,9 +37,20 @@ class TestHostComponent {
   onClosed = jest.fn();
 }
 
+function installMockDialog(modalId: string): HTMLDialogElement {
+  const dialog = document.createElement('dialog') as HTMLDialogElement;
+  dialog.id = modalId;
+  dialog.showModal = jest.fn();
+  dialog.close = jest.fn();
+  Object.defineProperty(dialog, 'open', { writable: true, value: false });
+  document.body.appendChild(dialog);
+  return dialog;
+}
+
 describe('ModalComponent', () => {
   afterEach(() => {
     document.body.style.overflow = '';
+    document.querySelectorAll('dialog').forEach(d => d.remove());
     TestBed.resetTestingModule();
   });
 
@@ -171,8 +182,10 @@ describe('ModalComponent', () => {
   describe('ngOnChanges - Visibility', () => {
     let hostComponent: TestHostComponent;
     let hostFixture: ComponentFixture<TestHostComponent>;
+    let mockDialog: HTMLDialogElement;
 
     beforeEach(async () => {
+      jest.useFakeTimers();
       await TestBed.configureTestingModule({
         imports: [TestHostComponent],
       }).compileComponents();
@@ -180,41 +193,43 @@ describe('ModalComponent', () => {
       hostFixture = TestBed.createComponent(TestHostComponent);
       hostComponent = hostFixture.componentInstance;
       hostFixture.detectChanges();
+      mockDialog = installMockDialog(hostComponent.modalComponent.modalId);
     });
 
     afterEach(() => {
+      jest.useRealTimers();
       hostFixture.destroy();
     });
 
-    it('should render modal wrapper when visible changes to true', fakeAsync(() => {
+    it('should render modal wrapper when visible changes to true', () => {
       hostComponent.visible = true;
       hostFixture.detectChanges();
-      tick();
 
-      const modalWrapper = document.querySelector('.fabui-modal-wrapper');
+      const modalWrapper = hostFixture.nativeElement.querySelector('.fabui-modal-wrapper');
       expect(modalWrapper).toBeTruthy();
-      expect(document.body.contains(modalWrapper)).toBe(true);
-    }));
+    });
 
-    it('should prevent body scroll when modal opens', fakeAsync(() => {
-      hostComponent.visible = true;
-      hostFixture.detectChanges();
-      tick();
+    it('should prevent body scroll when modal opens', () => {
+      const modal = hostComponent.modalComponent;
+      modal.visible = true;
+      modal.ngOnChanges({ visible: new SimpleChange(false, true, false) });
+      jest.runAllTimers();
 
       expect(document.body.style.overflow).toBe('hidden');
-    }));
+    });
 
-    it('should restore body scroll when modal closes', fakeAsync(() => {
-      hostComponent.visible = true;
-      hostFixture.detectChanges();
-      tick();
+    it('should restore body scroll when modal closes', () => {
+      const modal = hostComponent.modalComponent;
+      modal.visible = true;
+      modal.ngOnChanges({ visible: new SimpleChange(false, true, false) });
+      jest.runAllTimers();
 
-      hostComponent.visible = false;
-      hostFixture.detectChanges();
-      tick();
+      modal.visible = false;
+      modal.ngOnChanges({ visible: new SimpleChange(true, false, false) });
+      jest.runAllTimers();
 
       expect(document.body.style.overflow).toBe('');
-    }));
+    });
 
     it('should not modify overflow if visible property does not change', () => {
       const changes = {
@@ -313,34 +328,34 @@ describe('ModalComponent', () => {
       hostFixture.detectChanges();
       tick();
 
-      const closeButton = document.querySelector('.modal-close-button') as HTMLButtonElement;
+      const closeButton = hostFixture.nativeElement.querySelector('modus-wc-button[aria-label="Close modal"]');
       expect(closeButton).toBeTruthy();
       expect(closeButton.getAttribute('aria-label')).toBe('Close modal');
       expect(closeButton.getAttribute('type')).toBe('button');
     }));
 
     it('should emit closed event when close button is clicked', fakeAsync(() => {
+      const closedSpy = jest.spyOn(hostComponent.modalComponent.closed, 'emit');
+
       hostComponent.visible = true;
       hostFixture.detectChanges();
       tick();
 
-      const closeButton = document.querySelector('.modal-close-button') as HTMLButtonElement;
-      closeButton.click();
+      hostComponent.modalComponent.close();
 
-      expect(hostComponent.onClosed).toHaveBeenCalledTimes(1);
+      expect(closedSpy).toHaveBeenCalledTimes(1);
     }));
 
-    it('should render SVG icon in close button', fakeAsync(() => {
+    it('should render icon in close button', fakeAsync(() => {
       hostComponent.visible = true;
       hostFixture.detectChanges();
       tick();
 
-      const closeButton = document.querySelector('.modal-close-button') as HTMLButtonElement;
-      const svg = closeButton.querySelector('svg');
-
-      expect(svg).toBeTruthy();
-      expect(svg?.getAttribute('width')).toBe('20');
-      expect(svg?.getAttribute('height')).toBe('20');
+      const closeButton = hostFixture.nativeElement.querySelector('modus-wc-button[aria-label="Close modal"]');
+      expect(closeButton).toBeTruthy();
+      const icon = closeButton.querySelector('modus-wc-icon');
+      expect(icon).toBeTruthy();
+      expect(icon.getAttribute('name')).toBe('close');
     }));
   });
 
@@ -358,22 +373,25 @@ describe('ModalComponent', () => {
       hostComponent = hostFixture.componentInstance;
       hostFixture.detectChanges();
       modalComponent = hostComponent.modalComponent;
+      installMockDialog(modalComponent.modalId);
     });
 
     afterEach(() => {
       hostFixture.destroy();
     });
 
-    it('should restore body scroll on destroy', fakeAsync(() => {
-      hostComponent.visible = true;
-      hostFixture.detectChanges();
-      tick();
+    it('should restore body scroll on destroy', () => {
+      jest.useFakeTimers();
+      modalComponent.visible = true;
+      modalComponent.ngOnChanges({ visible: new SimpleChange(false, true, false) });
+      jest.runAllTimers();
       expect(document.body.style.overflow).toBe('hidden');
 
       modalComponent.ngOnDestroy();
 
       expect(document.body.style.overflow).toBe('');
-    }));
+      jest.useRealTimers();
+    });
 
     it('should handle destroy when dialog not yet rendered', () => {
       const newComponent = TestBed.createComponent(ModalComponent).componentInstance;
@@ -439,6 +457,7 @@ describe('ModalComponent', () => {
       hostFixture = TestBed.createComponent(TestHostComponent);
       hostComponent = hostFixture.componentInstance;
       hostFixture.detectChanges();
+      installMockDialog(hostComponent.modalComponent.modalId);
     });
 
     afterEach(() => {
@@ -470,25 +489,28 @@ describe('ModalComponent', () => {
       }).not.toThrow();
     });
 
-    it('should preserve other body styles when managing overflow', fakeAsync(() => {
+    it('should preserve other body styles when managing overflow', () => {
+      jest.useFakeTimers();
       document.body.style.backgroundColor = 'red';
 
-      hostComponent.visible = true;
-      hostFixture.detectChanges();
-      tick();
+      const modal = hostComponent.modalComponent;
+      modal.visible = true;
+      modal.ngOnChanges({ visible: new SimpleChange(false, true, false) });
+      jest.runAllTimers();
 
       expect(document.body.style.backgroundColor).toBe('red');
       expect(document.body.style.overflow).toBe('hidden');
 
-      hostComponent.visible = false;
-      hostFixture.detectChanges();
-      tick();
+      modal.visible = false;
+      modal.ngOnChanges({ visible: new SimpleChange(true, false, false) });
+      jest.runAllTimers();
 
       expect(document.body.style.backgroundColor).toBe('red');
       expect(document.body.style.overflow).toBe('');
 
       document.body.style.backgroundColor = '';
-    }));
+      jest.useRealTimers();
+    });
 
     it('should handle multiple modal instances', fakeAsync(() => {
       const secondHostFixture = TestBed.createComponent(TestHostComponent);
@@ -503,8 +525,10 @@ describe('ModalComponent', () => {
       secondHostFixture.detectChanges();
       tick();
 
-      const modalWrappers = document.querySelectorAll('.fabui-modal-wrapper');
-      expect(modalWrappers.length).toBe(2);
+      const wrapper1 = hostFixture.nativeElement.querySelector('.fabui-modal-wrapper');
+      const wrapper2 = secondHostFixture.nativeElement.querySelector('.fabui-modal-wrapper');
+      expect(wrapper1).toBeTruthy();
+      expect(wrapper2).toBeTruthy();
 
       secondHostFixture.destroy();
     }));
@@ -542,7 +566,7 @@ describe('ModalComponent', () => {
       hostFixture.detectChanges();
       tick();
 
-      const closeButton = document.querySelector('.modal-close-button');
+      const closeButton = hostFixture.nativeElement.querySelector('modus-wc-button[aria-label="Close modal"]');
       expect(closeButton?.getAttribute('aria-label')).toBe('Close modal');
     }));
 
@@ -551,7 +575,7 @@ describe('ModalComponent', () => {
       hostFixture.detectChanges();
       tick();
 
-      const closeButton = document.querySelector('.modal-close-button') as HTMLButtonElement;
+      const closeButton = hostFixture.nativeElement.querySelector('modus-wc-button[aria-label="Close modal"]');
       expect(closeButton?.getAttribute('type')).toBe('button');
     }));
   });

@@ -1,0 +1,8 @@
+<div class="tags-cell">
+  @for (tag of displayTags; track tag) {
+    <span class="tag-chip">{{ tag }}</span>
+  }
+  @if (overflowCount > 0) {
+    <span class="overflow-chip">+{{ overflowCount }}</span>
+  }
+</div>
