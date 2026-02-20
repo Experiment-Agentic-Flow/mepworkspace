@@ -1,22 +1,41 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output, Signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../closeout-flags';
+import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-header-buttons',
   templateUrl: './header-buttons.component.html',
   styleUrls: ['./header-buttons.component.scss'],
   standalone: true,
-  imports: [],
+  imports: [TranslocoModule],
 })
 export class HeaderButtonsComponent {
+  private readonly router = inject(Router);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+
   @Input() buttonText?: string;
   @Input() buttonId = 'addButton';
   @Input() disabled = false;
   @Input() dataProductId?: string;
   @Output() buttonClick = new EventEmitter<void>();
 
+  // Cost allocation button
+  readonly costAllocationEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_CostAllocation
+  );
+  @Input() costAllocationFilter?: Record<string, unknown>;
+
+  private readonly costAllocationRoute = ['/estimate-closeout/cost-allocation'];
+
   onClick(): void {
     if (!this.disabled) {
       this.buttonClick.emit();
     }
+  }
+
+  onCostAllocationClick(): void {
+    this.router.navigate(this.costAllocationRoute, { state: this.costAllocationFilter });
   }
 }
