@@ -114,7 +114,7 @@ describe('ProfilePanelComponent', () => {
       (mockProfileFacade.error as WritableSignal<string | null>).set('API Error');
       fixture.detectChanges();
 
-      expect(mockToastService.error).toHaveBeenCalledWith('profilePanel.profile.error');
+      expect(mockToastService.error).toHaveBeenCalledWith('userProfile.profile.error');
     });
 
     it('should not show toast when error occurs but panel is closed', () => {
@@ -157,8 +157,6 @@ describe('ProfilePanelComponent', () => {
       // Wait for transloco scope to load
       await fixture.whenStable();
       fixture.detectChanges();
-
-      console.log('DOM:', fixture.nativeElement.innerHTML);
 
       const overlay = fixture.nativeElement.querySelector('mep-profile-details');
       expect(overlay).toBeTruthy();
