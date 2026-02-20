@@ -18,12 +18,8 @@ type BadgeColor = 'success' | 'primary' | 'secondary' | 'warning' | 'danger' | '
   standalone: true,
   imports: [CommonModule, ModusWcBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <modus-wc-badge [color]="color()" size="md" variant="counter">
-      {{ count() }}@if (suffix()) { {{ suffix() }}}
-    </modus-wc-badge>
-  `,
-  styles: [`:host { display: inline-flex; }`]
+  templateUrl: './count-badge.component.html',
+  styleUrls: ['./count-badge.component.scss']
 })
 export class CountBadgeComponent {
   count = input.required<number>();

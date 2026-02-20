@@ -1,1315 +1,191 @@
-// Floating side panel - positioned within 3D viewer space
-.model-panel {
-  position: absolute;
-  top: 62px; // 8px higher than properties panel (70px - 8px)
-  left: 1rem; // Aligned with the layers button
-  width: 360px;
-  max-width: calc(100% - 2rem);
-  height: calc(100% - 62px - 10px); // Full viewer height minus top position (62px) and bottom spacing (10px)
-  background: var(--fab-color-surface-primary);
-  border-radius: var(--fab-radius-lg);
-  box-shadow: var(--fab-shadow-panel-floating);
-  z-index: var(--fab-z-panel); // Below toolbar but above viewer content
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: slideIn var(--fab-motion-duration-slow, 300ms) var(--fab-motion-ease-standard, ease-out);
-  user-select: none; // Prevent text selection while resizing
-}
-
-// Resize handle
-.resize-handle {
+:host {
+  display: block;
   position: absolute;
   top: 0;
-  right: 0;
-  width: 6px;
-  height: 100%;
-  cursor: ew-resize;
-  background: transparent;
-  z-index: var(--fab-z-navbar);
-  transition: background var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
-  
-  &::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    right: 2px;
-    transform: translateY(-50%);
-    width: 2px;
-    height: 40px;
-    background: var(--modus-wc-color-base-200);
-    border-radius: 1px;
-    transition: background var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
-  }
-  
-  &:hover {
-    &::after {
-      background: var(--modus-wc-color-primary);
-    }
-  }
-  
-  &:active {
-    background: var(--fab-color-interactive-pale);
-    
-    &::after {
-      background: var(--modus-wc-color-primary);
-    }
-  }
-}
-
-// Panel header styles are now in the side-panel-header component
-
-// Project Selector Dropdown
-.project-selector-container {
-  position: relative;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--fab-color-border-default);
-  flex-shrink: 0;
-}
-
-// Project select dropdown
-// Label-to-input spacing is overridden globally in styles.scss
-// (Angular view encapsulation prevents component-level overrides)
-modus-wc-select.project-select {
-  width: 100%;
-  display: block;
-}
-
-// Loading indicator overlays the select at the same height so there's
-// no double-row visual.  pointer-events: none lets clicks pass through
-// to the dropdown underneath so the user can still pick the demo project.
-.loading-indicator {
-  position: absolute;
-  left: 1rem;
-  right: 1rem;
-  bottom: 0.75rem;
-  height: 2.5rem; // match modus-wc-select md size (40px)
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 0.75rem;
-  background: var(--fab-color-surface-primary);
-  border: 1px solid var(--fab-color-border-default);
-  border-radius: var(--fab-radius-md);
-  font-size: 0.8125rem;
-  color: var(--fab-color-text-secondary);
+  bottom: 0;
+  z-index: 1001;
   pointer-events: none;
-  z-index: 1;
+  overflow: visible;
+  width: fit-content;
 }
 
-.project-selector-dropdown {
+/* Position-specific host positioning */
+:host(.position-left) {
+  left: 0;
+  right: auto;
+}
+
+:host(.position-right) {
+  right: 0;
+  left: auto;
+}
+
+/* ── Fixed-toolbar layout ───────────────────────────── */
+.fixed-toolbar-layout {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.625rem 0.75rem;
-  background: var(--fab-color-surface-primary);
-  border: 1px solid var(--fab-color-border-default);
-  border-radius: var(--fab-radius-md);
-  cursor: pointer;
-  transition: all var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
-  
-  &:hover {
-    border-color: var(--modus-wc-color-primary);
-    background: var(--modus-wc-color-base-200);
-  }
-  
-  &:active {
-    background: var(--fab-color-surface-secondary);
-  }
-  
-  .selected-project {
-    flex: 1;
-    overflow: hidden;
-    
-    .project-info {
-      &.loading {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        color: var(--modus-wc-color-gray-6);
-        
-        .spinning {
-          animation: spin 1s linear infinite;
-        }
-        
-        span {
-          font-size: 0.875rem;
-        }
-      }
-      
-      &.placeholder {
-        .project-name {
-          color: var(--modus-wc-color-gray-5);
-          font-weight: 500;
-        }
-      }
-      
-      .project-name {
-        font-size: 0.875rem;
-        font-weight: 600;
-        color: var(--fab-color-text-primary);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        line-height: 1.3;
-      }
-      
-      .project-meta {
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
-        font-size: 0.75rem;
-        color: var(--modus-wc-color-gray-6);
-        margin-top: 0.25rem;
-        
-        .meta-icon {
-          font-size: 0.875rem;
-        }
-        
-        span {
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-      }
-    }
-  }
-  
-  .dropdown-icon {
-    font-size: 1.25rem;
-    color: var(--modus-wc-color-gray-6);
-    margin-left: 0.5rem;
-    flex-shrink: 0;
-    transition: transform var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
-  }
+  height: 100%;
+  pointer-events: none;
+  position: relative;
+  z-index: 1001;
 }
 
-.project-dropdown-menu {
-  position: absolute;
-  top: calc(100% + 0.25rem);
-  left: 1rem;
-  right: 1rem;
-  background: var(--fab-color-surface-primary);
-  border: 1px solid var(--fab-color-border-default);
-  border-radius: var(--fab-radius-md);
-  box-shadow: var(--fab-shadow-lg);
-  z-index: var(--fab-z-overlay);
-  max-height: 300px;
-  overflow-y: auto;
-  animation: dropdownFadeIn var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
-  
-  .project-dropdown-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.75rem 1rem;
-    cursor: pointer;
-    transition: background var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
-    border-bottom: 1px solid var(--fab-color-border-default);
-    
-    &:last-child {
-      border-bottom: none;
-    }
-    
-    &:hover {
-      background: var(--fab-color-surface-secondary);
-    }
-    
-    &.selected {
-      background: var(--modus-wc-color-primary-light, #eff6ff);
-      
-      .project-item-name {
-        color: var(--modus-wc-color-primary);
-        font-weight: 600;
-      }
-    }
-    
-    .project-item-content {
-      flex: 1;
-      overflow: hidden;
-      
-      .project-item-name {
-        font-size: 0.875rem;
-        font-weight: 500;
-        color: var(--fab-color-text-primary);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        line-height: 1.3;
-      }
-      
-      .project-item-meta {
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
-        font-size: 0.75rem;
-        color: var(--modus-wc-color-gray-6);
-        margin-top: 0.25rem;
-        
-        .meta-icon {
-          font-size: 0.875rem;
-          flex-shrink: 0;
-        }
-        
-        span {
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-      }
-      
-      .project-item-description {
-        font-size: 0.6875rem;
-        color: var(--modus-wc-color-gray-5);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        margin-top: 0.125rem;
-        font-style: italic;
-      }
-    }
-    
-    .check-icon {
-      font-size: 1.125rem;
-      color: var(--modus-primary, #0063a3);
-      margin-left: 0.5rem;
-      flex-shrink: 0;
-    }
-  }
-  
-  .project-dropdown-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 2rem 1rem;
-    text-align: center;
-    color: #9ca3af;
-    
-    i {
-      font-size: 2.5rem;
-      color: var(--modus-wc-color-base-300);
-      margin-bottom: 0.5rem;
-    }
-    
-    p {
-      margin: 0;
-      font-size: 0.875rem;
-      color: var(--modus-wc-color-gray-6);
-    }
-  }
+/* Right: toolbar at right edge, panel opens leftward
+   DOM: [toolbar][panel-slider] → row-reverse so panel sits left of toolbar */
+.fixed-toolbar-layout.position-right {
+  flex-direction: row-reverse;
 }
 
-@keyframes dropdownFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-0.5rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Left: toolbar at left edge, panel opens rightward
+   DOM: [toolbar][panel-slider] → row (natural order) */
+.fixed-toolbar-layout.position-left {
+  flex-direction: row;
 }
 
-// Tabs section - now using Modus tabs component
-// Old tab button styles removed - Modus tabs handles styling
-.tabs-wrapper {
+/* Toolbar wrapper — stays put, never translates */
+.toolbar-wrapper {
+  position: relative;
+  height: 100%;
   flex-shrink: 0;
-  width: 100%;
-  display: block;
-}
-
-modus-wc-tabs.full-width-tabs,
-modus-wc-tabs {
-  width: 100% !important;
-  display: block !important;
-  
-  /* TODO(modus-upstream): Need equal-width-tabs attribute or ::part(tablist)/::part(tab) on modus-wc-tabs */
-  ::ng-deep {
-    // Target tablist container - try all possible selectors
-    [role="tablist"],
-    nav[role="tablist"],
-    div[role="tablist"],
-    ul[role="tablist"],
-    .tabs-container,
-    .modus-wc-tabs-container,
-    .tabs,
-    .tab-list,
-    .modus-wc-tabs {
-      width: 100% !important;
-      display: flex !important;
-      flex-wrap: nowrap !important;
-      gap: 0 !important; // No spacing between tabs
-    }
-    
-    // Target all possible tab selectors with flex to fill space
-    button[role="tab"],
-    [role="tab"],
-    .modus-tab,
-    .tab,
-    .tab-button,
-    .tab-item,
-    li[role="tab"],
-    a[role="tab"],
-    button.tab,
-    div.tab {
-      flex: 1 1 0% !important;
-      flex-grow: 1 !important;
-      flex-shrink: 1 !important;
-      flex-basis: 0% !important;
-      min-width: 0 !important;
-      max-width: none !important;
-      width: auto !important;
-      text-align: center !important;
-      overflow: hidden !important;
-      text-overflow: ellipsis !important;
-      white-space: nowrap !important;
-      padding: 0.625rem 1rem !important; // Increase padding for less tight appearance
-    }
-  }
-}
-
-// Panel content area (scrollable)
-.panel-content {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-// Tab content container
-.tab-content {
+  z-index: 1002;
+  pointer-events: auto;
   display: flex;
-  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Toolbar shadow when panel is collapsed (matches sidenav) */
+.position-right .toolbar-wrapper { box-shadow: -1px 0 4px rgba(0, 0, 0, 0.08); }
+.position-left .toolbar-wrapper { box-shadow: 1px 0 4px rgba(0, 0, 0, 0.08); }
+/* Hide toolbar shadow when panel is open (panel takes over) */
+.panel-open .toolbar-wrapper { box-shadow: none; }
+
+/* Panel slider — animates width between 0 and panelWidth */
+.panel-slider {
+  height: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1000;
+  pointer-events: auto;
+  display: flex;
+}
+
+/* Right-docked: panel content anchored to right edge (toolbar side),
+   reveal expands leftward */
+.position-right .panel-slider {
+  justify-content: flex-end;
+}
+
+/* Left-docked: panel content anchored to left edge (toolbar side),
+   reveal expands rightward (default) */
+.position-left .panel-slider {
+  justify-content: flex-start;
+}
+
+/* Panel shadow handled by modus-wc-side-panel component */
+
+.panel-slider.animations-enabled {
+  transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
+}
+
+.panel-slider.closing {
+  transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
+}
+
+/* After open animation completes, allow overflow so resize handle is accessible
+   and disable transitions so resize width changes apply instantly */
+.panel-slider.fully-open {
+  overflow: visible;
+  transition: none !important;
+}
+
+.panel-area {
+  height: 100%;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1000;
+  pointer-events: auto;
+  min-width: inherit;
+}
+
+/* Desktop panel styles — host element (no ::ng-deep needed) */
+.panel-slider modus-wc-side-panel {
+  position: relative !important;
   height: 100%;
 }
 
-// Content header within each tab
-.content-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem;
-  background: var(--fab-color-surface-primary);
-  border-bottom: 1px solid var(--fab-color-border-default);
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  
-  h4 {
-    margin: 0;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--fab-color-text-primary);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-  
-  .content-actions {
-    display: flex;
-    gap: 0.25rem;
-    align-items: center;
-
-    // Smaller icons inside xs buttons
-    .modus-icons {
-      font-size: 16px;
-    }
-    
-    // Icon-only action buttons use size="xs" attribute — no size token overrides needed
-  }
+/* Web component shadow DOM styling - ::ng-deep required
+ * Target: .modus-side-panel (internal class in modus-wc-side-panel)
+ * Reason: Shadow DOM boundary prevents normal CSS cascade
+ * Alternative: None until Modus exposes CSS variables for these properties
+ */
+.panel-slider ::ng-deep .modus-side-panel {
+  position: relative !important;
+  animation: none !important;
+  z-index: 1001 !important;
+  height: 100% !important;
 }
 
-// List containers
-.models-list,
-.assembly-list,
-.work-package-list {
-  flex: 1;
-  padding: 0;
-}
-
-// Models List Specific Styles
-.models-list {
-  .search-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--fab-color-border-default);
-    
-    modus-wc-text-input {
-      flex: 1;
-      width: 100%;
-      min-width: 0;
-    }
-    
-    .modus-icons {
-      font-size: 1.125rem;
-      color: var(--modus-wc-color-base-content-secondary, #6a6976);
-    }
-    
-    input {
-      flex: 1;
-      border: none;
-      outline: none;
-      font-size: 0.875rem;
-      color: var(--fab-color-text-primary);
-      background: transparent;
-      
-      &::placeholder {
-        color: var(--modus-wc-color-base-content-tertiary, #90939f);
-      }
-    }
+/* Mobile sheet mode styling - ::ng-deep required
+ * Target: .modus-side-panel.mode-sheet (web component internal class)
+ * Reason: Shadow DOM boundary prevents styling dynamic classes
+ * Alternative: None - these are internal Shadow DOM classes
+ */
+:host ::ng-deep .modus-side-panel.mode-sheet {
+  position: fixed !important;
+  animation: slideInSheet 0.35s cubic-bezier(0.32, 0.72, 0, 1) both !important;
+  
+  &.closing {
+    animation: slideOutSheet 0.25s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
   }
   
-  .model-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--fab-color-border-default);
-    transition: background 0.2s ease;
-    
-    &:hover {
-      background: var(--fab-color-surface-secondary);
-    }
-    
-    &.loaded {
-      .model-icon {
-        color: var(--modus-wc-color-primary);
-        background: var(--modus-wc-color-primary-light, #e6f2f9);
-      }
-    }
-    
-    &.disabled {
-      opacity: 0.5;
-      pointer-events: none;
-      
-      .model-icon {
-        background: var(--fab-color-surface-secondary);
-        color: var(--modus-wc-color-base-content-tertiary, #90939e);
-      }
-      
-      .model-name, .model-meta {
-        color: var(--modus-wc-color-base-content-tertiary, #90939e);
-      }
-    }
-    
-    .model-info {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex: 1;
-      min-width: 0;
-      
-      .model-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 2.5rem;
-        height: 2.5rem;
-        background: var(--fab-color-surface-secondary);
-        border-radius: var(--fab-radius-md);
-        color: var(--modus-wc-color-base-content-secondary, #6a6976);
-        flex-shrink: 0;
-        overflow: hidden;
-        
-        .modus-icons {
-          font-size: 1.25rem;
-        }
-        
-        &.has-thumbnail {
-          background: transparent;
-          padding: 0;
-        }
-        
-        &.placeholder {
-          background: linear-gradient(135deg, var(--modus-wc-color-primary-light, #e0e7ff) 0%, var(--modus-wc-color-primary-lighter, #c7d2fe) 100%);
-          border: 1px solid var(--modus-wc-color-primary-border, #a5b4fc);
-        }
-        
-        .thumbnail-image {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          border-radius: var(--fab-radius-md);
-          border: 1px solid var(--fab-color-border-default);
-        }
-        
-        .thumbnail-placeholder {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 100%;
-          height: 100%;
-          
-          .file-extension {
-            font-size: 0.625rem;
-            font-weight: 700;
-            color: var(--modus-wc-color-primary-dark, #4338ca);
-            letter-spacing: 0.025em;
-            text-transform: uppercase;
-          }
-        }
-      }
-      
-      .model-details {
-        flex: 1;
-        min-width: 0;
-        
-        .model-name {
-          font-size: 0.875rem;
-          font-weight: 500;
-          color: var(--fab-color-text-primary);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        
-        .model-meta {
-          font-size: 0.75rem;
-          color: var(--modus-wc-color-base-content-tertiary, #90939f);
-          margin-top: 0.125rem;
-        }
-      }
-    }
-    
-    .model-actions {
-      display: flex;
-      gap: 0.25rem;
-      flex-shrink: 0;
-
-      // Smaller icons inside xs buttons
-      .modus-icons {
-        font-size: 16px;
-      }
-      
-      // Icon-only action buttons use size="xs" attribute — no size token overrides needed
-      
-      .visibility-toggle {
-        &.active {
-          color: var(--modus-wc-color-primary);
-          
-          &:hover {
-            color: var(--modus-wc-color-primary-hover);
-          }
-        }
-        
-        &:not(.active) {
-          color: var(--modus-wc-color-gray-4);
-          
-          &:hover {
-            color: var(--modus-wc-color-gray-6);
-          }
-        }
-      }
-    }
+  &.sheet-dragging {
+    animation: none !important;
   }
 }
 
-// Empty state styling
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem 1rem;
-  text-align: center;
-  color: var(--modus-wc-color-gray-6);
-  
-  .modus-icons {
-    font-size: 3rem;
-    color: #b7b9c3;
-    margin-bottom: 1rem;
-  }
-  
-  p {
-    margin: 0 0 0.5rem 0;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--fab-color-text-primary);
-  }
-  
-  .hint {
-    font-size: 0.8125rem;
-    color: var(--fab-color-text-tertiary);
-  }
+/* Mobile FAB toolbar positioning */
+.mobile-fab-toolbar {
+  z-index: 1040;
+  pointer-events: auto !important;
 }
 
-// Compact empty state for models list
-.empty-state-compact {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 2rem 1rem;
-  text-align: center;
-  color: var(--modus-wc-color-gray-6);
-  background: var(--fab-color-surface-primary);
-  margin-top: 0.5rem;
-  
-  .modus-icons {
-    font-size: 2rem;
-    color: #b7b9c3;
-    margin-bottom: 0.75rem;
-  }
-  
-  p {
-    margin: 0 0 0.375rem 0;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--fab-color-text-primary);
-  }
-  
-  .hint {
-    font-size: 0.75rem;
-    color: var(--fab-color-text-tertiary);
-    line-height: 1.4;
-  }
+/* Mobile FAB toolbar styling - ::ng-deep required
+ * Target: .mobile-fab-toolbar descendant selectors
+ * Reason: Toolbar renders at different DOM level (not direct child)
+ * TODO: Consider moving these styles to floating-toolbar.component.scss
+ */
+:host ::ng-deep .mobile-fab-toolbar .floating-toolbar {
+  pointer-events: auto !important;
 }
 
-// Animations
-@keyframes slideIn {
-  from {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-// Loading spinner animation
-.loading-spinner {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-// Mobile responsive
-@media (max-width: 768px) {
-  .model-panel {
-    left: 0.5rem;
-    width: calc(100% - 1rem);
-    max-width: none;
-    top: 4rem;
-    height: calc(100% - 4.5rem);
-  }
-  
-  .panel-header {
-    padding: 0.75rem;
-    
-    h3 {
-      font-size: 1rem;
-    }
-  }
-  
-  .content-header {
-    padding: 0.75rem;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    
-    h4 {
-      font-size: 0.8125rem;
-      width: 100%;
-    }
-    
-    .content-actions {
-      width: 100%;
-      justify-content: flex-start;
-    }
-  }
-}
-
-// Loading state for models
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem 1rem;
-  gap: 0.75rem;
-  color: var(--fab-color-text-secondary);
-  
-  i {
-    font-size: 2rem;
-  }
-  
-  p {
-    font-size: 0.875rem;
-    margin: 0;
-  }
-}
-
-// Spinning animation for loading icons
-.spinning {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-// Simple CSS spinner for loading states
-.spinner-icon {
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--fab-color-border-default);
-  border-top-color: var(--modus-wc-color-primary);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-  display: inline-block;
-  flex-shrink: 0;
-  
-  &.spinner-large {
-    width: 32px;
-    height: 32px;
-    border-width: 3px;
-  }
-}
-
-// Convert button styling
-.convert-btn {
-  color: var(--modus-wc-color-primary) !important;
-  
-  &:hover:not(:disabled) {
-    background-color: rgba(0, 99, 163, 0.1);
-  }
-  
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-
-// File type and conversion badges
-.file-type-badge {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 6px;
-  font-size: 0.625rem;
-  font-weight: 600;
-  background-color: var(--modus-wc-color-warning);
-  color: var(--modus-wc-color-base-content);
-  border-radius: 3px;
-  vertical-align: middle;
-  
-  &.unsupported {
-    background-color: var(--modus-wc-color-base-300);
-    color: var(--modus-wc-color-gray-6);
-  }
-}
-
-.converted-badge {
-  color: var(--modus-wc-color-success);
-  font-weight: 500;
-}
-
-.unsupported-text {
-  color: var(--modus-wc-color-error);
-  font-weight: 500;
-}
-
-// Dark mode handled automatically via --fab-* global variables
-
-// ============================================
-// ASSEMBLY STYLES
-// ============================================
-
-.assembly-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.assembly-create-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 12px;
-  background: var(--fab-color-surface-primary);
-  border-radius: var(--fab-radius-lg);
-  margin-bottom: 12px;
-}
-
-.selection-info {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  background: var(--modus-wc-color-primary-light, #e8f4fd);
-  border-radius: var(--fab-radius-lg);
-  color: var(--modus-wc-color-primary);
-  font-size: var(--modus-wc-font-size-sm);
-  font-weight: 500;
-
-  .modus-icons {
-    font-size: 18px;
-  }
-}
-
-.preview-section {
-  margin-bottom: 16px;
-  padding: 12px;
-  background: var(--fab-color-surface-secondary);
-  border-radius: var(--fab-radius-lg);
-
-  h5 {
-    margin: 0 0 12px 0;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--modus-wc-color-gray-6);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  .preview-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-
-    .stat {
-      display: flex;
-      flex-direction: column;
-
-      .stat-label {
-        font-size: 11px;
-        color: var(--modus-wc-color-gray-6);
-      }
-
-      .stat-value {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--fab-color-text-primary);
-        margin-top: 2px;
-      }
-    }
-  }
-}
-
-.create-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-
-    label {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--modus-wc-color-gray-6);
-    }
-  }
-
-  .domain-buttons {
-    display: flex;
-    gap: 8px;
-
-    .domain-btn {
-      flex: 1;
-      padding: 8px 12px;
-      background: var(--fab-color-surface-secondary);
-      border: 1px solid var(--fab-color-border-default);
-      border-radius: var(--fab-radius-md);
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--modus-wc-color-gray-6);
-      transition: all 0.15s ease;
-
-      &:hover {
-        background: var(--fab-color-surface-secondary);
-      }
-
-      &.active {
-        background: var(--modus-wc-color-primary, #0063a3);
-        border-color: var(--modus-wc-color-primary, #0063a3);
-        color: var(--modus-wc-color-white);
-      }
-    }
-  }
-}
-
-.form-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 8px;
-}
-
-.list-actions {
-  margin-bottom: 12px;
-}
-
-.assembly-items {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.assembly-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  background: var(--fab-color-surface-secondary);
-  border-radius: var(--fab-radius-lg);
+:host ::ng-deep .mobile-fab-toolbar .toolbar-item {
+  pointer-events: auto !important;
   cursor: pointer;
-  transition: all 0.15s ease;
-  border: 1px solid transparent;
+}
 
-  &:hover {
-    background: var(--fab-color-surface-secondary);
-    border-color: var(--modus-wc-color-base-300);
-  }
+:host ::ng-deep modus-wc-side-panel.mode-sheet {
+  z-index: 1050;
+}
 
-    &.active {
-      background: var(--modus-wc-color-primary-light, #e8f4fc);
-      border-color: var(--modus-wc-color-primary);
-    }
-
-  .color-indicator {
-    width: 8px;
-    height: 32px;
-    border-radius: var(--fab-radius-sm);
-    flex-shrink: 0;
-  }
-
-  .assembly-info {
-    flex: 1;
-    min-width: 0;
-
-    .assembly-name {
-      font-weight: 500;
-      font-size: 13px;
-      color: var(--fab-color-text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .assembly-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-
-      .part-count {
-        font-size: 11px;
-        color: var(--modus-wc-color-gray-6);
-      }
-    }
-  }
-
-  .assembly-actions {
-    display: flex;
-    gap: 4px;
+/* Sheet animation keyframes */
+@keyframes slideInSheet {
+  from {
+    transform: translateY(100%);
     opacity: 0;
-    transition: opacity 0.15s ease;
-
-    // Action buttons now use modus-wc-button - no custom styling needed
-    .assembly-actions {
-      display: flex;
-      gap: 4px;
-    }
   }
-
-  &:hover .assembly-actions {
+  to {
+    transform: translateY(0);
     opacity: 1;
   }
 }
 
-// ============================================
-// BOM (Bill of Materials) STYLES
-// ============================================
-
-.bom-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 1rem;
-}
-
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem 1rem;
-  text-align: center;
-  color: var(--modus-wc-color-gray-6);
-  
-  p {
-    margin-top: 1rem;
-    font-size: 0.9375rem;
-    color: var(--fab-color-text-primary);
+@keyframes slideOutSheet {
+  from {
+    transform: translateY(0);
+    opacity: 1;
   }
-}
-
-.bom-summary {
-  display: flex;
-  gap: 32px;
-  padding: 16px 20px;
-  background: linear-gradient(to right, var(--modus-wc-color-base-page) 0%, var(--modus-wc-color-base-100) 100%);
-  border-radius: var(--fab-radius-lg);
-  margin-bottom: 16px;
-  border: 1px solid var(--fab-color-border-default);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  
-  .summary-item {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    
-    .summary-label {
-      font-size: 11px;
-      color: var(--modus-wc-color-gray-6);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      font-weight: 600;
-    }
-    
-    .summary-value {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--modus-wc-color-base-content);
-      line-height: 1;
-    }
-  }
-}
-
-.bom-table-container {
-  overflow-x: auto;
-  overflow-y: auto;
-  max-height: calc(100vh - 400px);
-  border-radius: var(--fab-radius-lg);
-  border: 1px solid var(--fab-color-border-default);
-  background: var(--fab-color-surface-primary);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-  
-  // Custom scrollbar styling
-  &::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  
-  &::-webkit-scrollbar-track {
-    background: var(--fab-color-surface-page);
-    border-radius: var(--fab-radius-sm);
-  }
-  
-  &::-webkit-scrollbar-thumb {
-    background: var(--modus-wc-color-base-300);
-    border-radius: var(--fab-radius-sm);
-    
-    &:hover {
-      background: var(--modus-wc-color-gray-5);
-    }
-  }
-}
-
-.bom-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  background: var(--fab-color-surface-primary);
-  font-size: 13px;
-  
-  thead {
-    background: linear-gradient(to bottom, var(--modus-wc-color-base-page) 0%, var(--modus-wc-color-base-200) 100%);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-    
-    th {
-      padding: 12px 16px;
-      text-align: left;
-      font-weight: 600;
-      font-size: 11px;
-      color: var(--modus-wc-color-base-content-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      border-bottom: 2px solid var(--modus-wc-color-base-300);
-      white-space: nowrap;
-      position: relative;
-      
-      &:first-child {
-        padding-left: 20px;
-        border-top-left-radius: 8px;
-      }
-      
-      &:last-child {
-        padding-right: 20px;
-        border-top-right-radius: 8px;
-      }
-      
-      &:not(:last-child)::after {
-        content: '';
-        position: absolute;
-        right: 0;
-        top: 25%;
-        height: 50%;
-        width: 1px;
-        background: var(--modus-wc-color-base-300);
-      }
-    }
-  }
-  
-  tbody {
-    tr {
-      border-bottom: 1px solid var(--fab-color-border-default);
-      transition: all 0.15s ease;
-      background: var(--fab-color-surface-primary);
-      
-      &:hover {
-        background-color: var(--fab-color-surface-page);
-        box-shadow: 0 1px 3px rgba(0, 99, 163, 0.1);
-      }
-      
-      &:last-child {
-        border-bottom: none;
-      }
-      
-      // Alternating row colors for better readability
-      &:nth-child(even) {
-        background-color: var(--fab-color-surface-secondary);
-        
-        &:hover {
-          background-color: var(--fab-color-surface-secondary);
-        }
-      }
-    }
-    
-    td {
-      padding: 14px 16px;
-      color: var(--modus-wc-color-base-content);
-      vertical-align: middle;
-      border-right: 1px solid #f3f4f6;
-      
-      &:first-child {
-        padding-left: 20px;
-      }
-      
-      &:last-child {
-        padding-right: 20px;
-        border-right: none;
-      }
-    }
-  }
-  
-  .part-number-cell {
-    width: 120px;
-    min-width: 120px;
-    
-    .part-number-value {
-      font-weight: 600;
-      color: var(--modus-wc-color-primary);
-      font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
-      font-size: 12px;
-      background: var(--modus-wc-color-primary-light, #e8f4fd);
-      padding: 4px 8px;
-      border-radius: var(--fab-radius-sm);
-      display: inline-block;
-    }
-    
-    .part-number-empty {
-      color: var(--modus-wc-color-gray-5);
-      font-style: italic;
-      font-size: 12px;
-    }
-  }
-  
-  .name-cell {
-    max-width: 280px;
-    min-width: 200px;
-    
-    .part-name {
-      font-weight: 500;
-      color: var(--modus-wc-color-base-content);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      display: block;
-      line-height: 1.5;
-    }
-  }
-  
-  .family-cell {
-    max-width: 180px;
-    min-width: 120px;
-    
-    .family-name {
-      font-weight: 500;
-      color: var(--modus-wc-color-gray-7);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      display: inline-block;
-      padding: 4px 10px;
-      background: var(--fab-color-surface-secondary);
-      border: 1px solid var(--fab-color-border-default);
-      border-radius: 12px;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-  }
-  
-  .dimensions-cell {
-    width: 140px;
-    min-width: 140px;
-    text-align: left;
-    
-    .dimensions-value {
-      color: var(--modus-wc-color-base-content-secondary);
-      font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
-      font-size: 12px;
-      font-weight: 500;
-      background: var(--fab-color-surface-page);
-      padding: 4px 8px;
-      border-radius: var(--fab-radius-sm);
-      display: inline-block;
-    }
-    
-    .dimensions-empty {
-      color: var(--modus-wc-color-gray-5);
-      font-style: italic;
-      font-size: 12px;
-    }
-  }
-  
-  .material-cell {
-    max-width: 180px;
-    min-width: 120px;
-    
-    .material-value {
-      color: var(--modus-wc-color-gray-7);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: 12px;
-      display: block;
-    }
-    
-    .material-empty {
-      color: var(--modus-wc-color-gray-5);
-      font-style: italic;
-      font-size: 12px;
-    }
+  to {
+    transform: translateY(100%);
+    opacity: 0;
   }
 }

@@ -7,26 +7,8 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
   selector: 'fabui-model-panel-project-selector',
   standalone: true,
   imports: [CommonModule, ModusWcSelectComponent],
-  template: `
-    <div class="project-selector-container">
-      <modus-wc-select
-        class="project-select full-width"
-        label="Project"
-        size="md"
-        [options]="projectOptions()"
-        [value]="selectedProjectId()"
-        (inputChange)="onProjectChange($event)">
-      </modus-wc-select>
-      
-      @if (loadingProjects()) {
-        <div class="loading-indicator">
-          <div class="spinner-icon"></div>
-          <span>Loading projects...</span>
-        </div>
-      }
-    </div>
-  `,
-  styleUrl: '../model-panel.component.scss'
+  templateUrl: './model-panel-project-selector.component.html',
+  styleUrl: './model-panel-project-selector.component.scss',
 })
 export class ModelPanelProjectSelectorComponent {
   // Inputs

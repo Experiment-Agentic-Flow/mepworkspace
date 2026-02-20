@@ -19,14 +19,8 @@ import { TagCategory } from '@hcworkspace/fabui-design/shared/data-access';
   standalone: true,
   imports: [CommonModule, TagBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <fabui-tag-badge 
-      [name]="tag()" 
-      [category]="TagCategory.Custom"
-      color="#6a6e79">
-    </fabui-tag-badge>
-  `,
-  styles: [`:host { display: inline-flex; }`]
+  templateUrl: './project-tag-badge.component.html',
+  styleUrls: ['./project-tag-badge.component.scss']
 })
 export class ProjectTagBadgeComponent {
   tag = input.required<string>();

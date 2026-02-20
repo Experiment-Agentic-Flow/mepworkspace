@@ -38,12 +38,16 @@ describe('ModusWcDateFormatPipe', () => {
       expect(pipe.isoToPicker(isoValue, 'yyyy-mm-dd')).toBe('2024-03-15');
     });
 
+    it('formats to mm-dd-yyyy', () => {
+      expect(pipe.isoToPicker(isoValue, 'mm-dd-yyyy')).toBe('03-15-2024');
+    });
+
     it('returns empty string for invalid iso strings', () => {
       expect(pipe.isoToPicker('not-a-date', 'dd-mm-yyyy')).toBe('');
     });
 
     it('returns empty string for unsupported formats', () => {
-      expect(pipe.isoToPicker(isoValue, 'mm-dd-yyyy')).toBe('');
+      expect(pipe.isoToPicker(isoValue, 'abc-def-ghij' as any)).toBe('');
     });
   });
 
@@ -77,8 +81,14 @@ describe('ModusWcDateFormatPipe', () => {
       expect(pipe.pickerToIso('15-13-2024', 'dd-mm-yyyy')).toBe('');
     });
 
+    it('converts mm-dd-yyyy to ISO string', () => {
+      const result = pipe.pickerToIso('03-15-2024', 'mm-dd-yyyy');
+      const expected = new Date(2024, 2, 15, 0, 0, 0, 0).toISOString();
+      expect(result).toBe(expected);
+    });
+
     it('returns empty string for unsupported formats', () => {
-      expect(pipe.pickerToIso('03-15-2024', 'mm-dd-yyyy')).toBe('');
+      expect(pipe.pickerToIso('03-15-2024', 'abc-def-ghij' as any)).toBe('');
     });
   });
 
