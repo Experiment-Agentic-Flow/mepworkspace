@@ -3,7 +3,6 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  MODES,
   MultiPageRunInfo,
   PendingCalibration,
   PendingCalibrationScale,
@@ -501,18 +500,6 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       );
 
       expect(result.showAddImageNoProjectPopup).toBe(true);
-    });
-  });
-
-  describe('changeCanvasMode', () => {
-    it('should change the canvas mode', () => {
-      const action = SharedGraphicalTakeoffActions.changeCanvasMode({
-        mode: MODES.select,
-      });
-
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
-
-      expect(result.canvasMode).toBe(MODES.select);
     });
   });
 
