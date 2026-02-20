@@ -213,6 +213,13 @@ export const assemblyReducer = createReducer(
   })),
 
   // ----------------------------------------
+  // CLEAR MODEL DATA (on model unload)
+  // ----------------------------------------
+  on(AssemblyActions.clearModelData, () => ({
+    ...initialAssemblyState,
+  })),
+
+  // ----------------------------------------
   // SELECTION
   // ----------------------------------------
   on(AssemblyActions.setSelectedElements, (state, { elementIds }) => ({
