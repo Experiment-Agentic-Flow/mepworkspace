@@ -344,6 +344,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
         'ProjectSortOption',
         'BuildingType',
         'MaterialOption',
+        'Priority',
       ]);
     }
 

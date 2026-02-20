@@ -13,6 +13,7 @@ export interface DataAccessState {
   materialTypePicklist: KeyValue<string, string>[];
   countryPicklist: KeyValue<string, string>[];
   contractTypePicklist: KeyValue<string, string>[];
+  prioirityPicklist: KeyValue<string, string>[];
 
   loading: boolean;
   error: any;
@@ -27,7 +28,7 @@ export const initialState: DataAccessState = {
   materialTypePicklist: [],
   countryPicklist: [],
   contractTypePicklist: [],
-
+  prioirityPicklist: [],
   loading: false,
   error: null,
 };
@@ -51,6 +52,7 @@ export const dataAccessReducer = createReducer(
     materialTypePicklist: lists.find((l) => l.listName === 'materialType')?.list || [],
     countryPicklist: lists.find((l) => l.listName === 'country')?.list || [],
     contractTypePicklist: lists.find((l) => l.listName === 'contractType')?.list || [],
+    prioirityPicklist: lists.find((l) => l.listName === 'priority')?.list || [],
     loading: false,
     error: null,
   })),
