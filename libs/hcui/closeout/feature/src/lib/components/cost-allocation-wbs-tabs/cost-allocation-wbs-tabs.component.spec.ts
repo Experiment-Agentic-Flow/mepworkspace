@@ -11,6 +11,7 @@ import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
 import { MockModule } from 'ng-mocks';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 
 describe('CostAllocationWbsTabsComponent', () => {
   let component: CostAllocationWbsTabsComponent;
@@ -106,8 +107,8 @@ describe('CostAllocationWbsTabsComponent', () => {
         },
       })
       .overrideComponent(CostAllocationWbsTabsComponent, {
-        remove: { imports: [SharedUserInterfaceMepGridModule] },
-        add: { imports: [MockModule(SharedUserInterfaceMepGridModule)] },
+        remove: { imports: [SharedUserInterfaceMepGridModule, DxToolbarModule] },
+        add: { imports: [MockModule(SharedUserInterfaceMepGridModule), MockModule(DxToolbarModule)] },
       })
       .compileComponents();
 
@@ -292,7 +293,7 @@ describe('CostAllocationWbsTabsComponent', () => {
 
   describe('WBS cost allocation mapping from nodes', () => {
     beforeEach(() => {
-      TestBed.flushEffects();
+      fixture.detectChanges();
       component.activeTabId.set('area');
     });
 
@@ -327,7 +328,7 @@ describe('CostAllocationWbsTabsComponent', () => {
 
       const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
       const newComponent = newFixture.componentInstance;
-      TestBed.flushEffects();
+      
       newComponent.activeTabId.set('area');
 
       expect(newComponent.wbsCostItems()).toEqual([]);
@@ -366,7 +367,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       } as any;
 
       component.onTabClick(component.tabs()[1].id);
-      TestBed.flushEffects();
+      component.ngAfterViewInit();
 
       expect(mockOption).toHaveBeenCalledWith('dataSource', expect.any(Array));
       expect(mockRefresh).toHaveBeenCalled();
