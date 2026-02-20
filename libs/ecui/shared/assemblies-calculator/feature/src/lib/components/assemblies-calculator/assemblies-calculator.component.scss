@@ -66,14 +66,20 @@ textarea[disabled] {
 }
 
 .takeoff-calculator-container {
-  padding: 0px 1em 1em 1em;
 	overflow-y: auto;
 }
 
 .variables-container {
-  height: calc(100vh - 400px);
   overflow-y: auto;
-  align-items: flex-start
+  align-items: flex-start;
+
+  &--edit-member {
+    height: calc(100vh - 500px);
+  }
+
+  &--edit-assemblies {
+    height: calc(100vh - 425px);
+  }
 }
 
 .variable-item {

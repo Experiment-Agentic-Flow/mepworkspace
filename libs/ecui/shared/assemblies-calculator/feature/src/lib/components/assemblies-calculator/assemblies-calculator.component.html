@@ -5,7 +5,7 @@
         <span class="formula-name">{{ tl('editFormula.testCalculation') }}</span>
       </div>
     </div>
-    <div id="variableField" class="variables-container">
+    <div id="variableField" [class]="isEditMember() ? 'variables-container variables-container--edit-member' : 'variables-container variables-container--edit-assemblies'">
       @for (item of assembliesCalculatorVariablesList; track item.id(); let ix = $index) {
         <div class="variable-item">
           <div class="row justify-content-between align-items-end mb-1">
