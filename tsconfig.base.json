@@ -174,6 +174,12 @@
       "@hcworkspace/electricaldomain/supply/data-access": ["libs/electricaldomain/supply/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/feature": ["libs/electricaldomain/supply/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/model": ["libs/electricaldomain/supply/model/src/index.ts"],
+
+      "@hcworkspace/fmsconnect/data-access": ["libs/fmsconnect/data-access/src/index.ts"],
+      "@hcworkspace/fmsconnect/feature": ["libs/fmsconnect/feature/src/index.ts"],
+      "@hcworkspace/fmsconnect/model": ["libs/fmsconnect/model/src/index.ts"],
+      "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
+
       "@hcworkspace/fabui-design/projects/data-access": ["libs/fabui-design/projects/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/projects/feature": ["libs/fabui-design/projects/feature/src/index.ts"],
       "@hcworkspace/fabui-design/projects/models": ["libs/fabui-design/projects/model/src/index.ts"],
@@ -185,16 +191,11 @@
       "@hcworkspace/fabui-design/viewer-3d/feature": ["libs/fabui-design/viewer-3d/feature/src/index.ts"],
       "@hcworkspace/fabui-design/work-packages/data-access": ["libs/fabui-design/work-packages/data-access/src/index.ts"],
       "@hcworkspace/fabui-design/work-packages/feature": ["libs/fabui-design/work-packages/feature/src/index.ts"],
-      "@hcworkspace/fmsconnect/data-access": ["libs/fmsconnect/data-access/src/index.ts"],
-      "@hcworkspace/fmsconnect/feature": ["libs/fmsconnect/feature/src/index.ts"],
-      "@hcworkspace/fmsconnect/model": ["libs/fmsconnect/model/src/index.ts"],
-      "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
 
       "@hcworkspace/fabui/shared/data-access": ["libs/fabui/shared/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/util": ["libs/fabui/shared/util/src/index.ts"],
-      "@hcworkspace/fabui/shared/ui-components": ["libs/fabui/shared/ui-components/src/index.ts"],
-
+      "@hcworkspace/fabui/shared/ui-modus-components": ["libs/fabui/shared/ui-modus-components/src/index.ts"],
       "@hcworkspace/fabui/shared/common/model": ["libs/fabui/shared/common/model/src/index.ts"],
       "@hcworkspace/fabui/shared/new-relic/data-access": ["libs/fabui/shared/new-relic/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/api-messages/data-access": ["libs/fabui/shared/api-messages/data-access/src/index.ts"],
