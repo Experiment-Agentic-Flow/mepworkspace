@@ -89,6 +89,9 @@ describe('DataAccessFacade', () => {
   };
 
   beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem('fabui-sandbox-mock-data-mode', 'false');
+
     actions$ = new ReplaySubject<any>(1);
 
     TestBed.configureTestingModule({

@@ -12,6 +12,7 @@ export default {
       },
     ],
   },
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/src/test.ts'],
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
   snapshotSerializers: [
     'jest-preset-angular/build/serializers/no-ng-attributes',
