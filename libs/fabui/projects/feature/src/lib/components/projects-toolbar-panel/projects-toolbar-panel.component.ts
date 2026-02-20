@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/fabui/shared/feature';
 import { Project } from 'libs/fabui/projects/model/src/lib/models/project.model';
 import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
-import { ProjectsFilterPanelContentComponent } from '../projects-filter-panel/projects-filter-panel-content/projects-filter-panel-content.component';
+import { ProjectsFilterPanelContentComponent } from '../projects-filter-panel-content/projects-filter-panel-content.component';
 
 export type ProjectsToolbarView = 'filters' /* | 'settings' */;
 
