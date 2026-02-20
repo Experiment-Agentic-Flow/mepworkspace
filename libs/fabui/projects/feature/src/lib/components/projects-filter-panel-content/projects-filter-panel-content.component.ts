@@ -19,7 +19,7 @@ import {
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
 import { DataAccessFacade } from 'libs/fabui/shared/data-access/src/lib/+state/facade';
 import { combineLatest } from 'rxjs';
-import { ProjectsFilterState } from '../../project-list-filter/project-list-filter.component';
+import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
 
 @Component({
   selector: 'fabui-projects-filter-panel-content',
