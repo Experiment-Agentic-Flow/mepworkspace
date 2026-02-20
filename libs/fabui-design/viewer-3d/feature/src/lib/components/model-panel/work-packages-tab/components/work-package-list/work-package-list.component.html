@@ -1,16 +1,4 @@
 <div class="wp-list-container" [class.disabled]="disabled()">
-  <!-- List Header -->
-  <div class="list-header">
-    <div class="header-left">
-      <h4>Work Packages</h4>
-      @if (workPackages().length > 0) {
-        <modus-wc-badge color="tertiary" size="sm">
-          {{ workPackages().length }}
-        </modus-wc-badge>
-      }
-    </div>
-  </div>
-
   <!-- Search Bar -->
   @if (workPackages().length > 5) {
     <div class="search-bar">

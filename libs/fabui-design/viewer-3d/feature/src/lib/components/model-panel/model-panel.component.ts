@@ -1,10 +1,13 @@
-import { Component, signal, output, input, ViewChild, computed, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, signal, output, input, ViewChild, computed, AfterViewInit, OnDestroy, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, ModusWcStaticToolbarComponent, FloatingToolbarItem, PanelMode, MOBILE_BREAKPOINT, PanelPosition, SidePanelHeaderAction, StaticToolbarDockPosition } from '@hcworkspace/fabui-design/shared/feature';
+import { AssemblyFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModelPanelContentComponent } from './model-panel-content/model-panel-content.component';
 import { BomPanelComponent } from '../bom-panel/bom-panel.component';
 import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.models';
 import { ColorByMode } from './appearance-tab/appearance.models';
+import { map } from 'rxjs';
 
 /**
  * ModelPanelComponent - Thin wrapper around SidePanel + ModelPanelContentComponent
@@ -37,9 +40,13 @@ import { ColorByMode } from './appearance-tab/appearance.models';
 export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   private readonly panelAnimationMs = 200;
   private readonly panelOpenBufferMs = 30;
+  private readonly assemblyFacade = inject(AssemblyFacade);
 
   @ViewChild(ModelPanelContentComponent) contentComponent?: ModelPanelContentComponent;
   @ViewChild('bomPanel') bomComponent?: BomPanelComponent;
+
+  private assemblyCount = toSignal(this.assemblyFacade.allAssemblies$.pipe(map(a => a.length)), { initialValue: 0 });
+  private workPackageCount = toSignal(this.assemblyFacade.allWorkPackages$.pipe(map(wp => wp.length)), { initialValue: 0 });
   
   // Animation flag - disabled on initial load, enabled after first render
   animationsEnabled = signal<boolean>(false);
@@ -190,12 +197,18 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   bomDetached = output<void>(); // Emitted when BOM panel is detached
   colorByModeChanged = output<ColorByMode>(); // Emitted when color-by mode changes from within the panel
 
-  // Panel title based on active view
+  // Panel title based on active view, with item counts for assemblies/WPs
   panelTitle = computed(() => {
     switch (this.activeView()) {
       case 'models': return 'Project Data';
-      case 'assemblies': return 'Assemblies';
-      case 'workPackages': return 'Work Packages';
+      case 'assemblies': {
+        const count = this.assemblyCount();
+        return count > 0 ? `Assemblies (${count})` : 'Assemblies';
+      }
+      case 'workPackages': {
+        const count = this.workPackageCount();
+        return count > 0 ? `Work Packages (${count})` : 'Work Packages';
+      }
       case 'filters': return 'Filters';
       case 'bom': return 'Bill of Materials';
       case 'appearance': return 'Appearance';
