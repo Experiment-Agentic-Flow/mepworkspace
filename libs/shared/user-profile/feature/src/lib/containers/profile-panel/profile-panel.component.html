@@ -1,0 +1,44 @@
+<!-- Preload translation scope -->
+<ng-container *transloco="let t; read: 'userProfile'">
+
+  @if (isOpen()) {
+    <div class="profile-panel-overlay">
+      <mep-profile-details [profile]="profile()" (manageTidClick)="handleManageTidClick()"> </mep-profile-details>
+
+      <div class="separator"></div>
+
+      <div class="legal-section">
+        <button class="profile-menu-item-button legal-toggle" data-test="legal-toggle" (click)="toggleLegal()">
+          <i class="modus-icons" aria-hidden="true">{{ isLegalExpanded() ? 'expand_less' : 'expand_more' }}</i>
+          {{ t('legal.title') }}
+        </button>
+        @if (isLegalExpanded()) {
+          <div class="legal-links">
+            @for (link of legalLinks; track link.url) {
+              <button class="profile-menu-item-button" (click)="openLegalLink(link.url)" data-test="legal-link">
+                {{ t(link.labelKey) }}
+                @if (link.icon) {
+                  <img [src]="link.icon" alt="" aria-hidden="true" class="legal-icon" />
+                }
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (canSignOut()) {
+        <div class="settings-logout">
+          <button id="signOut" class="profile-menu-item-button" data-test="sign-out-button" (click)="logout()">
+            <i class="modus-icons" aria-hidden="true">sign_out</i>
+            {{ t('signOut.signOut') }}
+          </button>
+        </div>
+      }
+
+      <div class="copyright-footer">
+        <span>&copy;{{ currentYear }}, Trimble Inc.</span>
+      </div>
+    </div>
+  }
+
+</ng-container>

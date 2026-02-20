@@ -20,7 +20,7 @@ import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-
 
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { AiAssistantComponent } from './components/ai-assistant/ai-assistant.component';
-import { ProfilePanelComponent } from '@hcworkspace/shared/profile-panel/feature';
+import { ProfilePanelComponent } from '@hcworkspace/shared/user-profile/feature';
 
 @NgModule({
   imports: [
