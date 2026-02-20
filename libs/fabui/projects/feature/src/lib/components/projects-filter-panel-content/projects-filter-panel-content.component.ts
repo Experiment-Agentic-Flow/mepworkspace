@@ -545,44 +545,6 @@ export class ProjectsFilterPanelContentComponent {
     return Array.from(values).sort();
   }
 
-  private countOverdue(projects: Project[]): number {
-    const now = new Date();
-    return projects.filter((p) => {
-      if (!p.estimatedCompletion) return false;
-      return new Date(p.estimatedCompletion) < now;
-    }).length;
-  }
-
-  private countDueThisWeek(projects: Project[]): number {
-    const now = new Date();
-    const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-    return projects.filter((p) => {
-      if (!p.estimatedCompletion) return false;
-      const dueDate = new Date(p.estimatedCompletion);
-      return dueDate >= now && dueDate <= weekFromNow;
-    }).length;
-  }
-
-  private countDueThisMonth(projects: Project[]): number {
-    const now = new Date();
-    const monthFromNow = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
-    return projects.filter((p) => {
-      if (!p.estimatedCompletion) return false;
-      const dueDate = new Date(p.estimatedCompletion);
-      return dueDate >= now && dueDate <= monthFromNow;
-    }).length;
-  }
-
-  private countDueThisQuarter(projects: Project[]): number {
-    const now = new Date();
-    const quarterFromNow = new Date(now.getFullYear(), now.getMonth() + 3, now.getDate());
-    return projects.filter((p) => {
-      if (!p.estimatedCompletion) return false;
-      const dueDate = new Date(p.estimatedCompletion);
-      return dueDate >= now && dueDate <= quarterFromNow;
-    }).length;
-  }
-
   // Event handlers
   onFilterChange(event: FilterChangeEvent): void {
     const currentState = this.filterState();
