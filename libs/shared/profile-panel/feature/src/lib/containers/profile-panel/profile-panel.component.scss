@@ -1,0 +1,35 @@
+@import 'trimbleThemes/theme.scss';
+
+.profile-panel-overlay {
+  position: fixed;
+  top: 56px;
+  right: 0;
+  width: 244px;
+  max-height: calc(100vh - 80px);
+  background-color: $col_neutral_white;
+  overflow-y: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  padding: $spacing-03;
+  z-index: 2000;
+}
+
+.error-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $spacing-02;
+  margin-bottom: $spacing-03;
+
+  .error-icon {
+    font-size: 32px;
+    font-weight: $font-weight-semi-bold;
+    color: $col_red_dark;
+  }
+
+  .error-message {
+    color: $col_red_dark;
+    font-size: $font-size-14;
+    font-weight: $font-weight-regular;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "fabui-design-work-packages-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui-design/work-packages/feature/src",
+  "prefix": "fabui",
+  "projectType": "library",
+  "tags": ["scope:fabui", "type:feature", "domain:fabui-design"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui-design/work-packages/feature/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-design-work-packages-feature"]
+    }
+  }
+}

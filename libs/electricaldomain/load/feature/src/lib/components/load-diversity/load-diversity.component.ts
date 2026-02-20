@@ -162,9 +162,7 @@ export class LoadDiversityComponent implements OnInit {
 
     this.isValidDiversityFactor = isNumberValid(diversityFactor, this.diversityOptions.diversityFactor);
 
-    if (this.isValidDiversityFactor) {
-      this.loadFacade.updateDiversityFactor(diversityFactor!);
-    }
+    this.loadFacade.updateDiversityFactor(diversityFactor!);
   }
 
   getStringError(propertyName: string, numberOpts: NumberOptions): string {
