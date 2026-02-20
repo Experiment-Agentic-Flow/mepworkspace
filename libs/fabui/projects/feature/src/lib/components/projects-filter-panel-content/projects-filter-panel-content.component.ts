@@ -15,7 +15,7 @@ import {
   ModusWcCollapseComponent,
   ModusWcDateComponent,
   ModusWcTextInputComponent,
-} from '@hcworkspace/fabui/shared/ui-components';
+} from '@hcworkspace/fabui/shared/ui-modus-components';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
 import { DataAccessFacade } from 'libs/fabui/shared/data-access/src/lib/+state/facade';
 import { combineLatest } from 'rxjs';

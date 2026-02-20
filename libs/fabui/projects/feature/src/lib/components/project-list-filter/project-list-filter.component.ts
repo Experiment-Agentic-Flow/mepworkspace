@@ -9,7 +9,7 @@ import {
   ModusWcCheckboxComponent,
   ModusWcBadgeComponent,
   ModusWcIconComponent,
-} from '@hcworkspace/fabui/shared/ui-components';
+} from '@hcworkspace/fabui/shared/ui-modus-components';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 
