@@ -25,6 +25,7 @@ import { AssembliesCalculatorVariable } from './assemblies-calculator-variable';
 export class AssembliesCalculatorComponent {
   public formula = input.required<Formula>();
   public readonly unitByCodeRepository = input.required<RepositoryByKey<UnitWithCode>>();
+  public readonly isEditMember = input<boolean>(false);
 
   public readonly assembliesCalculatorState = inject(AssembliesCalculatorState);
   private readonly formulaEngineManager = inject(FormulaEngineManager);
@@ -228,7 +229,9 @@ export class AssembliesCalculatorComponent {
 
           this.assembliesCalculatorState.setStatus(AssembliesCalculatorStatus.None);
           this.assembliesCalculatorState.setMessages(primaryErrorMessage, primaryWarningMessage);
-          this.assembliesCalculatorState.setFormulaResultValue(result.resultVariableValue.value);
+          if(result.resultVariableValue) {
+            this.assembliesCalculatorState.setFormulaResultValue(result.resultVariableValue.value);
+          }
         },
         error: (error) => {
           const primaryErrorMessage = this.getErrorMessage(error);
