@@ -936,14 +936,16 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('changeCanvasMode', () => {
-    it('should dispatch action to change canvas mode', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
+    it('should change canvas mode', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
+      expect(subject.canvasMode()).toEqual(MODES.select);
+
+      subject.changeCanvasMode(MODES.pan);
+      expect(subject.canvasMode()).toEqual(MODES.pan);
+
       subject.changeCanvasMode(MODES.select);
-      expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.changeCanvasMode({ mode: MODES.select }));
+      expect(subject.canvasMode()).toEqual(MODES.select);
     });
   });
 
