@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed } from '@angular/core';
+import { Component, input, output, signal, computed, HostListener, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcTextInputComponent,
@@ -20,6 +20,7 @@ import { WorkPackageListItemComponent } from '../work-package-list-item/work-pac
   ],
   templateUrl: './work-package-list.component.html',
   styleUrl: './work-package-list.component.scss',
+  host: { 'tabindex': '0', 'class': 'keyboard-navigable-list' },
 })
 export class WorkPackageListComponent {
   // Inputs
@@ -35,6 +36,7 @@ export class WorkPackageListComponent {
 
   // Local state
   readonly searchTerm = signal<string>('');
+  readonly focusedIndex = signal<number>(-1);
 
   // Computed
   readonly filteredWorkPackages = computed(() => {
@@ -48,6 +50,48 @@ export class WorkPackageListComponent {
     );
   });
 
+  constructor() {
+    effect(() => {
+      const activeId = this.activeWorkPackageId();
+      if (activeId) {
+        const idx = this.filteredWorkPackages().findIndex(wp => wp.id === activeId);
+        if (idx >= 0) this.focusedIndex.set(idx);
+      }
+    });
+  }
+
+  @HostListener('keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    const items = this.filteredWorkPackages();
+    if (items.length === 0) return;
+
+    switch (event.key) {
+      case 'ArrowDown': {
+        event.preventDefault();
+        const next = Math.min(this.focusedIndex() + 1, items.length - 1);
+        this.focusedIndex.set(next);
+        this.workPackageClicked.emit(items[next]);
+        this.scrollItemIntoView(next);
+        break;
+      }
+      case 'ArrowUp': {
+        event.preventDefault();
+        const prev = Math.max(this.focusedIndex() - 1, 0);
+        this.focusedIndex.set(prev);
+        this.workPackageClicked.emit(items[prev]);
+        this.scrollItemIntoView(prev);
+        break;
+      }
+    }
+  }
+
+  private scrollItemIntoView(index: number): void {
+    requestAnimationFrame(() => {
+      const items = document.querySelectorAll('fabui-work-package-list .wp-item');
+      items[index]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+
   getAssemblyCount(workPackageId: string): number {
     return this.allAssemblies().filter(
       (a) => a.workPackageId === workPackageId
@@ -60,5 +104,6 @@ export class WorkPackageListComponent {
         ? event
         : event.target?.value ?? event.detail?.value ?? event.detail ?? '';
     this.searchTerm.set(value);
+    this.focusedIndex.set(-1);
   }
 }

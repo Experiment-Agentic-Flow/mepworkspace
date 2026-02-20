@@ -75,4 +75,8 @@
   }
 }
 
+:host {
+  outline: none;
+}
+
 // Dark mode handled automatically via --fab-* global variables

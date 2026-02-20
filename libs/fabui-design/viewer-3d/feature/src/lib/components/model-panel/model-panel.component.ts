@@ -297,6 +297,14 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
+   * Cancel any in-progress assembly or WP creation before closing.
+   */
+  private cancelActiveCreation(): void {
+    this.contentComponent?.cancelActiveCreation();
+    this.assemblyShowCreateForm.set(false);
+  }
+
+  /**
    * Open the panel
    */
   open(): void {
@@ -318,6 +326,8 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
    * Close the panel
    */
   close(): void {
+    this.cancelActiveCreation();
+
     // Cancel any pending open-animation timer and re-enable clipping
     if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
     this.panelFullyOpen.set(false);
@@ -342,6 +352,8 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
    * Handle panel closed event from SidePanel
    */
   onPanelClosed(): void {
+    this.cancelActiveCreation();
+
     // Re-enable clipping before starting close animation
     if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
     this.panelFullyOpen.set(false);

@@ -44,10 +44,11 @@
         </div>
       }
     } @else {
-      @for (assembly of filteredAssemblies(); track assembly.id) {
+      @for (assembly of filteredAssemblies(); track assembly.id; let i = $index) {
         <fabui-assembly-list-item
           [assembly]="assembly"
           [isActive]="activeAssemblyId() === assembly.id"
+          [isFocused]="focusedIndex() === i"
           [disabled]="disabled()"
           (itemClicked)="assemblyClicked.emit($event)"
           (editRequested)="editRequested.emit($event)"
