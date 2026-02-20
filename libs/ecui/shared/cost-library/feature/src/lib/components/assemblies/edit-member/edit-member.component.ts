@@ -115,6 +115,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this._warningMessage = "";
     this.itemDescriptionLogic.setInitialValue(assemblyMember.description);
     this.formulaForCalculator = this.getFormulaForCalculator();
+    console.log("initializeFromAssemblyMember", this.assemblyMember, this.formulaForCalculator);
   }
 
 
