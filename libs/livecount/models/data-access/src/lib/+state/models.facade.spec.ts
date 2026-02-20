@@ -516,4 +516,17 @@ describe('ModelsFacade', () => {
       expect(action).toEqual(ModelsAction.disconnectDeleteModelsSignalR());
     });
   });
+
+  describe('updateModelConversionInProgress', () => {
+    it('should dispatch an updateModelConversionInProgress action with the percentage', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      const percentage = 80;
+
+      subject.updateModelConversionInProgress(percentage);
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.updateModelConversionInProgress({ percentage }));
+    });
+  });
 });
