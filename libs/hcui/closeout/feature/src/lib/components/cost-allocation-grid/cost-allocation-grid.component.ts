@@ -1,4 +1,15 @@
-import { Component, OnInit, AfterViewInit, ViewChild, inject, Output, EventEmitter, OnDestroy, input } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  inject,
+  Output,
+  EventEmitter,
+  OnDestroy, 
+  input,
+  ElementRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Router } from '@angular/router';
@@ -28,6 +39,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private readonly gridConfig = inject(CostAllocationGridConfig);
   private readonly router = inject(Router);
   private readonly translocoService = inject(TranslocoService);
+  private readonly elementRef = inject(ElementRef);
   private observer: MutationObserver | null = null;
   private messageElement: Element | null = null;
 
@@ -58,27 +70,23 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   ngAfterViewInit(): void {
-    // Apply filter from navigation state if present
     this.applyNavigationFilter();
 
-    // Use MutationObserver to detect when infographic appears in DOM
     this.observer = new MutationObserver(() => {
-      const infographic = document.getElementById('noDataInfographic');
+      const infographic = this.elementRef.nativeElement.querySelector('#noDataInfographic');
       if (infographic) {
         this.observer.disconnect();
         setTimeout(() => this.addNoDataText(), 100);
       }
     });
 
-    // Observe the document for changes
-    this.observer.observe(document.body, {
+    this.observer.observe(this.elementRef.nativeElement, {
       childList: true,
       subtree: true,
     });
 
-    // Fallback: try immediately in case it's already there
     setTimeout(() => {
-      if (document.getElementById('noDataInfographic')) {
+      if (this.elementRef.nativeElement.querySelector('#noDataInfographic')) {
         this.observer.disconnect();
         this.addNoDataText();
       }
@@ -122,7 +130,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       `${createLink('links.subContractors', '/estimate-closeout/sub-contractors')} ` +
       `${t('noDataDescriptionOr')} ${createLink('links.quotes', '/estimate-closeout/quotes')}.`;
 
-     this.messageElement.innerHTML = message;
+    this.messageElement.innerHTML = message;
     this.messageElement.addEventListener('navigate', this.handleNavigate);
   }
 
@@ -140,10 +148,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   ngOnDestroy(): void {
-    // Clean up observer
     this.observer?.disconnect();
 
-    // Clean up event listener and restore original message
     if (this.messageElement) {
       this.messageElement.removeEventListener('navigate', this.handleNavigate);
       this.messageElement.innerHTML = '';

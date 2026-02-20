@@ -6,13 +6,16 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
 import { WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class CostAllocationWbsGridConfig {
   private readonly columnDefinitions = inject(CostAllocationWbsGridColumnDefinition);
+  private readonly translocoService = inject(TranslocoService);
 
   getGridOptions(
-    dataSource: WbsCostAllocation[]
+    dataSource: WbsCostAllocation[],
+    onCreateNewTag: () => void
   ): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,
@@ -24,23 +27,31 @@ export class CostAllocationWbsGridConfig {
       allowColumnReordering: false,
       editing: {
         allowUpdating: true,
-        mode: 'cell'
+        mode: 'cell',
       },
       selection: createSelectionOptions({
         mode: 'multiple',
         showCheckBoxesMode: 'always',
-        selectAllMode: 'page'
+        selectAllMode: 'page',
       }),
       sorting: {
-        mode: 'none'
+        mode: 'none',
       },
       filterRow: {
-        visible: false
+        visible: false,
       },
       scrolling: {
         mode: 'standard',
-        showScrollbar: 'always'
-      }
+        showScrollbar: 'always',
+      },
+      noDataInfoGraphic: {
+        imageSrc: '',
+        title: this.translocoService.translate('closeoutFeature.wbsCostAllocation.noBreakdowns'),
+        message: this.translocoService.translate('closeoutFeature.wbsCostAllocation.noBreakdownsMessage'),
+        showOnlyOnInitialLoad: false,
+        buttonText: this.translocoService.translate('closeoutFeature.wbsCostAllocation.newBreakdownTag'),
+        buttonAction: onCreateNewTag,
+      },
     });
 
     return options;

@@ -1,0 +1,33 @@
+.tab-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 0;
+}
+
+.create-button-section {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px;
+}
+
+.creation-mode-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--fab-color-border-default);
+  background: var(--fab-color-surface-primary);
+}
+
+.creation-mode-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fab-color-text-primary);
+}
+
+.inline-alert {
+  padding: 8px 12px;
+}
+
+// Dark mode handled automatically via --fab-* global variables

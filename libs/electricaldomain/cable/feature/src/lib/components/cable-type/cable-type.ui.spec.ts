@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EVENT_ED_CABLE_TYPE_SELECTED, languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE, languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { CableTypeUi } from './cable-type.ui';
 import { CableFacade, CableTypeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -189,9 +189,8 @@ describe('CableTypeUi', () => {
       component.onUpdateCableType(event, cableTypeOpts);
 
       // Assert
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_CABLE_TYPE_SELECTED, {
-        ProjectId: 'proj1',
-        CableId: 'cable1',
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, {
+        ComponentId: 'cable1',
         NewTypeId: 456,
         OldTypeId: 123,
         NewTypeDescription: 'Type B' + ' ' + '(DT3) (DT5)',

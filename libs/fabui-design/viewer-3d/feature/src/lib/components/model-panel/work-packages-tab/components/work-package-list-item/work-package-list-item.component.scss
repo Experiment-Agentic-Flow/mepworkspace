@@ -1,0 +1,96 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.wp-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid var(--fab-color-border-default);
+
+  &:hover {
+    background: var(--fab-color-surface-page);
+    border-color: var(--fab-color-border-default);
+
+    .wp-actions {
+      opacity: 1;
+    }
+  }
+
+  &.active {
+    background: var(--modus-wc-color-primary-pale, #e8f4fd);
+    border-color: var(--modus-primary, #0063a3);
+
+    .wp-name {
+      color: var(--modus-primary, #0063a3);
+    }
+  }
+}
+
+.color-indicator {
+  width: 8px;
+  height: 36px;
+  border-radius: var(--fab-radius-sm);
+  flex-shrink: 0;
+}
+
+.wp-info {
+  flex: 1;
+  min-width: 0;
+
+  .wp-name {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--fab-color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+
+  .wp-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    .date-range {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--fab-color-text-secondary);
+    }
+
+    .counts {
+      font-size: 11px;
+      color: var(--fab-color-text-tertiary);
+    }
+  }
+}
+
+.wp-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+
+  // Buttons use size="xs" — no size token overrides needed
+}
+
+// Delete confirmation modal styles
+.delete-warning {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--fab-color-text-secondary);
+}
+
+.modal-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+// Dark mode handled automatically via --fab-* global variables

@@ -1,0 +1,9 @@
+{
+  "name": "fabui-design-projects-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui-design/projects/model/src",
+  "prefix": "hcworkspace",
+  "tags": ["scope:fabui", "type:model"],
+  "projectType": "library",
+  "targets": {}
+}
