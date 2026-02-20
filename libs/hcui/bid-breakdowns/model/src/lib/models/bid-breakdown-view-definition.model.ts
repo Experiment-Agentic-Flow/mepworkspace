@@ -1,0 +1,33 @@
+export interface BidBreakdownViewDefinition {
+  description: string;
+  total: number;
+  totalPerQty: number;
+  quantity: number;
+  totalMaterialAndLabor: number;
+  material: number;
+  totalLaborHrs: number;
+  totalLabor: number;
+  labor: number;
+  laborHrs: number;
+  laborFact: number;
+  laborFactHrs: number;
+  indLabor: number;
+  indLaborHrs: number;
+  equipment: number;
+  genExp: number;
+  subcontractors: number;
+  quotes: number;
+  adjustments: number;
+  overhead: number;
+  markup: number;
+  materialPerQty: number;
+  totalLaborPerQty: number;
+  totalMaterialAndLaborPerQty: number;
+  equipmentPerQty: number;
+  genExpPerQty: number;
+  subcontractorsPerQty: number;
+  quotesPerQty: number;
+  overheadPerQty: number;
+  markupPerQty: number;
+  adjustmentsPerQty: number;
+}
