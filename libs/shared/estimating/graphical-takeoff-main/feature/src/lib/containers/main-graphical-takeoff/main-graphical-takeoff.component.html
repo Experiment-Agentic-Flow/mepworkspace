@@ -119,127 +119,118 @@
     <mep-drawing-compare-setup-container
       (activateDrawingCompareMode)="activateDrawingCompareMode.emit()"
     ></mep-drawing-compare-setup-container>
+
+    <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource()"></mep-gt-keyboard-shortcuts>
+
+    <mep-annotation-properties
+      [showAddersElevation]="selectedAddersElevation()?.length > 0 && enableAddersElevation()"
+      [showPointText]="showPointText$ | async"
+      [isIsometric]="isIsometric"
+    >
+    </mep-annotation-properties>
+
+    <ng-template #manageLayersPanelTemplate>
+      <mep-manage-annotation-layer></mep-manage-annotation-layer>
+    </ng-template>
+
+    <mep-rename-drawing-popup
+      containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"
+    ></mep-rename-drawing-popup>
+
+    <mep-create-workspace-popup></mep-create-workspace-popup>
+
+    <mep-symbol-point-create> </mep-symbol-point-create>
+
+    <mep-auto-rename-drawings-container></mep-auto-rename-drawings-container>
+
+    @if (snackbarConfig(); as snack) {
+      <mep-snackbar [config]="snack.config" (snackbarCancel)="snack.onCancel()"></mep-snackbar>
+    } @else if (snackbarService.multiPageRunSelectConfig) {
+      <mep-snackbar (snackbarCancel)="cancelRun()" [config]="snackbarService.multiPageRunSelectConfig"></mep-snackbar>
+    } @else if (snackbarService.multiPageRunInProgressConfig) {
+      <mep-snackbar
+        (snackbarCancel)="cancelRun()"
+        [config]="snackbarService.multiPageRunInProgressConfig"
+      ></mep-snackbar>
+    } @else if (snackbarService.multiPageRunNoScaleConfig) {
+      <mep-snackbar (snackbarCancel)="cancelRun()" [config]="snackbarService.multiPageRunNoScaleConfig"></mep-snackbar>
+    } @else if (snackbarService.annotationMergeConfig) {
+      <mep-snackbar
+        (snackbarCancel)="onMergeModeCancelled()"
+        [config]="snackbarService.annotationMergeConfig"
+      ></mep-snackbar>
+    } @else if (snackbarService.annotationSplitConfig) {
+      <mep-snackbar
+        (snackbarCancel)="onSplitModeCancelled()"
+        [config]="snackbarService.annotationSplitConfig"
+      ></mep-snackbar>
+    }
+
+    <mep-iso-quantity-popup></mep-iso-quantity-popup>
+
+    @if (isCreateStylePopupVisible$ | async) {
+      <dx-popup
+        [width]="450"
+        [height]="'auto'"
+        [showTitle]="true"
+        title="Create Style"
+        [dragEnabled]="false"
+        [hideOnOutsideClick]="false"
+        [showCloseButton]="true"
+        (onHiding)="onCreateStyleCanceled()"
+        [visible]="isCreateStylePopupVisible$ | async"
+        [mepSpinner]="isStyleSaving$ | async"
+        mepSpinnerSize="large"
+      >
+        <mep-new-style [styleLevel]="styleLevel"></mep-new-style>
+      </dx-popup>
+    }
+
+    @if (snackbarService.linkedViewFirstConfig) {
+      <mep-snackbar
+        (snackbarCancel)="onLinkedViewCancelled()"
+        [config]="snackbarService.linkedViewFirstConfig"
+      ></mep-snackbar>
+    }
+
+    @if (snackbarService.linkedViewSecondConfig) {
+      <mep-snackbar
+        (snackbarOk)="onLinkedViewNextBtnClicked()"
+        (snackbarCancel)="onLinkedViewCancelled()"
+        [config]="snackbarService.linkedViewSecondConfig"
+      ></mep-snackbar>
+    }
+
+    @if (snackbarService.createEndpointOnDrawingSnackbarConfig) {
+      <mep-snackbar
+        (snackbarCancel)="onCancelCreateEndpointOnDrawing()"
+        [config]="snackbarService.createEndpointOnDrawingSnackbarConfig"
+      ></mep-snackbar>
+    }
+    @if (snackbarService.selectEndpointSnackbarConfig) {
+      <mep-snackbar
+        (snackbarCancel)="onCancelSelectEndpoint()"
+        [config]="snackbarService.selectEndpointSnackbarConfig"
+      ></mep-snackbar>
+    }
+
+    @if (
+      !snackbarService.selectEndpointSnackbarConfig &&
+      !snackbarService.createEndpointOnDrawingSnackbarConfig &&
+      (multipleAnnotationGroupsSelectedConfig$ | async)
+    ) {
+      <mep-snackbar [config]="multipleAnnotationGroupsSelectedConfig$ | async"></mep-snackbar>
+    }
+
+    @if (snackbarService.manageSymbolPointsConfig) {
+      <mep-snackbar
+        (snackbarCancel)="onManageSymbolPointsCancelled()"
+        [config]="snackbarService.manageSymbolPointsConfig"
+      ></mep-snackbar>
+    }
+
+    <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false"></mep-add-image>
+
+    <mep-add-endpoint />
   </mep-canvas-layout>
 </div>
-
-<!--
-  The elements in the following container are not positioned relative to the canvas and can sit anywhere in the DOM
-  (popups, dx side panels, snackbars, etc.).
--->
-<ng-container>
-  <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource()"></mep-gt-keyboard-shortcuts>
-
-  <mep-annotation-properties
-    [showAddersElevation]="selectedAddersElevation()?.length > 0 && enableAddersElevation()"
-    [showPointText]="showPointText$ | async"
-    [isIsometric]="isIsometric"
-  >
-  </mep-annotation-properties>
-
-  <ng-template #manageLayersPanelTemplate>
-    <mep-manage-annotation-layer></mep-manage-annotation-layer>
-  </ng-template>
-
-  <mep-rename-drawing-popup
-    containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"
-  ></mep-rename-drawing-popup>
-
-  <mep-create-workspace-popup></mep-create-workspace-popup>
-
-  <mep-symbol-point-create> </mep-symbol-point-create>
-
-  <mep-auto-rename-drawings-container></mep-auto-rename-drawings-container>
-
-  @if (snackbarService.multiPageRunSelectConfig) {
-    <mep-snackbar (snackbarCancel)="cancelRun()" [config]="snackbarService.multiPageRunSelectConfig"></mep-snackbar>
-  }
-
-  @if (snackbarService.multiPageRunInProgressConfig) {
-    <mep-snackbar (snackbarCancel)="cancelRun()" [config]="snackbarService.multiPageRunInProgressConfig"></mep-snackbar>
-  }
-
-  @if (snackbarService.multiPageRunNoScaleConfig) {
-    <mep-snackbar (snackbarCancel)="cancelRun()" [config]="snackbarService.multiPageRunNoScaleConfig"></mep-snackbar>
-  }
-
-  @if (snackbarService.annotationMergeConfig) {
-    <mep-snackbar
-      (snackbarCancel)="onMergeModeCancelled()"
-      [config]="snackbarService.annotationMergeConfig"
-    ></mep-snackbar>
-  }
-
-  @if (snackbarService.annotationSplitConfig) {
-    <mep-snackbar
-      (snackbarCancel)="onSplitModeCancelled()"
-      [config]="snackbarService.annotationSplitConfig"
-    ></mep-snackbar>
-  }
-
-  <mep-iso-quantity-popup></mep-iso-quantity-popup>
-
-  @if (isCreateStylePopupVisible$ | async) {
-    <dx-popup
-      [width]="450"
-      [height]="'auto'"
-      [showTitle]="true"
-      title="Create Style"
-      [dragEnabled]="false"
-      [hideOnOutsideClick]="false"
-      [showCloseButton]="true"
-      (onHiding)="onCreateStyleCanceled()"
-      [visible]="isCreateStylePopupVisible$ | async"
-      [mepSpinner]="isStyleSaving$ | async"
-      mepSpinnerSize="large"
-    >
-      <mep-new-style [styleLevel]="styleLevel"></mep-new-style>
-    </dx-popup>
-  }
-
-  @if (snackbarService.linkedViewFirstConfig) {
-    <mep-snackbar
-      (snackbarCancel)="onLinkedViewCancelled()"
-      [config]="snackbarService.linkedViewFirstConfig"
-    ></mep-snackbar>
-  }
-
-  @if (snackbarService.linkedViewSecondConfig) {
-    <mep-snackbar
-      (snackbarOk)="onLinkedViewNextBtnClicked()"
-      (snackbarCancel)="onLinkedViewCancelled()"
-      [config]="snackbarService.linkedViewSecondConfig"
-    ></mep-snackbar>
-  }
-
-  @if (snackbarService.createEndpointOnDrawingSnackbarConfig) {
-    <mep-snackbar
-      (snackbarCancel)="onCancelCreateEndpointOnDrawing()"
-      [config]="snackbarService.createEndpointOnDrawingSnackbarConfig"
-    ></mep-snackbar>
-  }
-  @if (snackbarService.selectEndpointSnackbarConfig) {
-    <mep-snackbar
-      (snackbarCancel)="onCancelSelectEndpoint()"
-      [config]="snackbarService.selectEndpointSnackbarConfig"
-    ></mep-snackbar>
-  }
-
-  @if (
-    !snackbarService.selectEndpointSnackbarConfig &&
-    !snackbarService.createEndpointOnDrawingSnackbarConfig &&
-    (multipleAnnotationGroupsSelectedConfig$ | async)
-  ) {
-    <mep-snackbar [config]="multipleAnnotationGroupsSelectedConfig$ | async"></mep-snackbar>
-  }
-
-  @if (snackbarService.manageSymbolPointsConfig) {
-    <mep-snackbar
-      (snackbarCancel)="onManageSymbolPointsCancelled()"
-      [config]="snackbarService.manageSymbolPointsConfig"
-    ></mep-snackbar>
-  }
-
-  <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false"></mep-add-image>
-
-  <mep-add-endpoint />
-</ng-container>
