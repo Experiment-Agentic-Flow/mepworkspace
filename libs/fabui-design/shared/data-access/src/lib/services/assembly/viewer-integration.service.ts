@@ -89,6 +89,13 @@ export class ViewerIntegrationService {
   }
 
   /**
+   * Update the current model ID after a model is loaded in the viewer.
+   */
+  updateCurrentModelId(modelId: string): void {
+    this.currentModelId.set(modelId);
+  }
+
+  /**
    * Set an iframe bridge for colorization commands in federated mode.
    * Called by the viewer component when using the iframe viewer.
    */
@@ -536,7 +543,10 @@ export class ViewerIntegrationService {
 
       const allIds: string[] = [];
       for (const model of models) {
-        const modelId = model.modelId || model.id || 'unknown';
+        const rawModelId = model.modelId || model.id || 'unknown';
+        // Normalize to always include .trb suffix so element IDs match
+        // the format produced by buildAssembliesFromDetectedSpools.
+        const modelId = rawModelId.endsWith('.trb') ? rawModelId : `${rawModelId}.trb`;
 
         // web3d Model exposes getEntityIdsWithGeometry() which returns
         // all entity IDs that have renderable geometry — exactly what we
@@ -1264,10 +1274,13 @@ export class ViewerIntegrationService {
    */
   private getModelById(viewer: any, modelId: string): any | null {
     const models = viewer.getModels?.() || viewer.models || [];
-    // Match using same keys as the fab-3d-viewer reference implementation
     const model = models.find((m: any) => {
       const mId = m.modelId || m.id || m._id;
-      return mId === modelId || mId === `${modelId}.trb`;
+      // Bidirectional .trb matching: handle both cases where the search key
+      // or the viewer's model ID may or may not have the .trb suffix.
+      return mId === modelId
+        || mId === `${modelId}.trb`
+        || (modelId.endsWith('.trb') && mId === modelId.slice(0, -4));
     });
     if (!model && !this._modelLookupLogged) {
       this._modelLookupLogged = true;
@@ -2415,6 +2428,22 @@ export class ViewerIntegrationService {
     }
   }
 
+  /**
+   * Convert a CSS hex color string to a web3d-compatible Color object.
+   * The web3d engine's setCustomMaterial expects { r, g, b } in 0-1 range,
+   * not a CSS string. The federated viewer host does this conversion internally;
+   * in tarball (direct) mode we must do it ourselves.
+   */
+  private hexToWeb3dColor(hex: string): { r: number; g: number; b: number } {
+    const clean = hex.replace('#', '');
+    const intVal = parseInt(clean, 16);
+    return {
+      r: ((intVal >> 16) & 255) / 255,
+      g: ((intVal >> 8) & 255) / 255,
+      b: (intVal & 255) / 255,
+    };
+  }
+
   /** Default selection highlight color */
   private readonly SELECTION_HIGHLIGHT_COLOR = '#4da6ff';
 
@@ -2489,7 +2518,8 @@ export class ViewerIntegrationService {
     if (!viewer) return;
 
     try {
-      const materialProps: Record<string, unknown> = { color };
+      const web3dColor = this.hexToWeb3dColor(color);
+      const materialProps: Record<string, unknown> = { color: web3dColor };
       if (opacity !== undefined) {
         materialProps['opacity'] = opacity;
       }
@@ -2643,12 +2673,13 @@ export class ViewerIntegrationService {
     if (!viewer) return;
 
     try {
+      const web3dGhostColor = this.hexToWeb3dColor(GHOST_COLOR);
       for (const [modelId, entityIds] of modelGroups) {
         const model = this.getModelById(viewer, modelId);
         if (!model || typeof model.setCustomMaterial !== 'function') continue;
 
         await model.setCustomMaterial(entityIds, {
-          color: GHOST_COLOR,
+          color: web3dGhostColor,
           opacity: GHOST_OPACITY,
         });
       }
@@ -3092,7 +3123,7 @@ export class ViewerIntegrationService {
 
         const assembly: IFabItem = {
           fabItemType: 'assembly',
-          id: String(assemblyId),
+          id: `${modelId}::${String(assemblyId)}`,
           name: String(name),
           domain: domain,
           itemIds: elementIds,
@@ -3311,7 +3342,7 @@ export class ViewerIntegrationService {
 
         const workPackage: IFabItem = {
           fabItemType: 'wp',
-          id: String(wpId),
+          id: `${modelId}::${String(wpId)}`,
           name: String(name),
           description: description ? String(description) : undefined,
           workPackageColor: String(wpColor),
