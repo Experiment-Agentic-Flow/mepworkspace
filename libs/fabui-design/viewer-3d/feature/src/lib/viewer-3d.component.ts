@@ -6,7 +6,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
-import { ColorByOverlayComponent } from './components/color-by-overlay/color-by-overlay.component';
+import { ColorByOverlayComponent, ColorByPositionMode } from './components/color-by-overlay/color-by-overlay.component';
 import { ElementSuggestionOverlayComponent } from './components/element-suggestion-overlay/element-suggestion-overlay.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
@@ -147,15 +147,23 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerAreaWidth = signal<number>(window.innerWidth);
   private viewerAreaResizeObserver?: ResizeObserver;
 
-  // Whether the color-by overlay should use compact/mobile positioning.
-  // The viewer's floating toolbar is ~550px wide and the overlay button is
-  // ~130px wide. We need at least ~700px of actual viewer container width
-  // for them to sit side-by-side. A ResizeObserver tracks the real
-  // container width, so this reacts instantly to panel open/close, panel
-  // resize (drag), and window resize — no formula needed.
+  // Whether the overlay should use compact/mobile positioning
+  // (still used by element-suggestion-overlay).
   isOverlayCompact = computed(() => {
     if (this.isMobileViewport()) return true;
     return this.viewerAreaWidth() < 750;
+  });
+
+  // Three-tier positioning for the color-by dropdown so it clears the
+  // viewer's floating toolbar (and contextual toolbar on narrow widths):
+  //   default           – top-left, enough room beside the toolbar
+  //   below-toolbar     – shifted below the main floating toolbar
+  //   below-contextual  – shifted below both toolbars (stacked on narrow screens)
+  overlayPositionMode = computed<ColorByPositionMode>(() => {
+    const width = this.viewerAreaWidth();
+    if (width < 580) return 'below-contextual';
+    if (width < 950) return 'below-toolbar';
+    return 'default';
   });
   
   // Track current theme for passing to tc-fab-viewer-3d
