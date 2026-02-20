@@ -1,24 +1,27 @@
 // ============================================
 // Color-By Overlay — positioned select dropdown
-// Desktop: top-left of the viewer
-// Compact/mobile: bottom-left of the viewer
+//
+// Three positioning tiers based on viewer area width:
+//   default           → top-left corner (room beside the floating toolbar)
+//   .below-toolbar    → shifted down to clear the main floating toolbar
+//   .below-contextual → shifted further to also clear the stacked contextual toolbar
 // ============================================
 
 :host {
   display: block;
   position: absolute;
-  top: 16px;
+  top: 13px;
   left: 16px;
-  bottom: auto;
-  right: auto;
   z-index: 100;
+  transition: top 200ms ease-out;
 }
 
-:host(.mobile) {
-  top: auto;
-  right: auto;
-  bottom: 16px;
-  left: 16px;
+:host(.below-toolbar) {
+  top: 60px;
+}
+
+:host(.below-contextual) {
+  top: 104px;
 }
 
 .color-by-overlay {

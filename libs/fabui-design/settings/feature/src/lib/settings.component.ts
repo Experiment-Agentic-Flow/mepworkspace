@@ -368,7 +368,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (savedViewerMode !== null) {
       this.useIframeViewer.set(savedViewerMode === 'iframe');
     } else {
-      this.useIframeViewer.set(true); // Default to federated/iframe
+      this.useIframeViewer.set(false); // Default to tarball/bundled
     }
     
   }
@@ -492,7 +492,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   autoSave = true;
   theme = signal<ThemePreference>('auto');
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
-  useIframeViewer = signal<boolean>(true); // Default to federated (iframe) viewer mode
+  useIframeViewer = signal<boolean>(false); // Default to tarball (bundled) viewer mode
   
   // Preferences dropdown options
   languageOptions = [

@@ -303,8 +303,10 @@ modus-wc-tabs {
 // Panel content area (scrollable)
 .panel-content {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 
 // Tab content container
@@ -1168,17 +1170,9 @@ modus-wc-tabs {
 @media (max-width: 768px) {
   .content-header {
     padding: 0.75rem;
-    flex-wrap: wrap;
-    gap: 0.5rem;
     
     h4 {
       font-size: 0.8125rem;
-      width: 100%;
-    }
-    
-    .content-actions {
-      width: 100%;
-      justify-content: flex-start;
     }
   }
 }

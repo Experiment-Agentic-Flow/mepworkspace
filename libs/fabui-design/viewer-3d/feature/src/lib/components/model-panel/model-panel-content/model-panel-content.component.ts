@@ -950,6 +950,26 @@ export class ModelPanelContentComponent {
     this.resetCreateForm();
     this.showCreateForm.set(false);
   }
+
+  /**
+   * Cancel any active creation mode (assembly or work package).
+   * Called by the model-panel when the panel is closed so that
+   * in-progress creation doesn't leak into the viewer state.
+   */
+  cancelActiveCreation(): void {
+    if (!this.viewerIntegration.isCreationModeActive()) return;
+
+    this.assemblyFacade.cancelAssemblyCreation();
+    this.viewerIntegration.exitAssemblyCreationMode(
+      this.colorByMode(),
+      this.allAssemblies(),
+      this.allWorkPackages()
+    );
+    this.resetCreateForm();
+    this.showCreateForm.set(false);
+    this.assemblyShowCreateForm.set(false);
+    this.assemblyShowCreateFormChanged.emit(false);
+  }
   
   /**
    * Handle assembly show create form state change (for persistence)

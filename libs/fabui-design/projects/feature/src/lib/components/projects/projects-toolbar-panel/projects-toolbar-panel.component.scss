@@ -12,6 +12,12 @@
   --sidebar-content-padding-top: 1rem;
 }
 
+@media (max-width: 768px) {
+  :host {
+    z-index: var(--fab-z-sheet);
+  }
+}
+
 :host(.position-left) { left: 0; right: auto; }
 :host(.position-right) { right: 0; left: auto; }
 

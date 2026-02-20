@@ -1,16 +1,4 @@
 <div class="wp-list-container" [class.disabled]="disabled()">
-  <!-- List Header -->
-  <div class="list-header">
-    <div class="header-left">
-      <h4>Work Packages</h4>
-      @if (workPackages().length > 0) {
-        <modus-wc-badge color="tertiary" size="sm">
-          {{ workPackages().length }}
-        </modus-wc-badge>
-      }
-    </div>
-  </div>
-
   <!-- Search Bar -->
   @if (workPackages().length > 5) {
     <div class="search-bar">
@@ -42,10 +30,11 @@
         </div>
       }
     } @else {
-      @for (wp of filteredWorkPackages(); track wp.id) {
+      @for (wp of filteredWorkPackages(); track wp.id; let i = $index) {
         <fabui-work-package-list-item
           [workPackage]="wp"
           [isActive]="activeWorkPackageId() === wp.id"
+          [isFocused]="focusedIndex() === i"
           [assemblyCount]="getAssemblyCount(wp.id)"
           (itemClicked)="workPackageClicked.emit($event)"
           (editRequested)="editRequested.emit($event)"

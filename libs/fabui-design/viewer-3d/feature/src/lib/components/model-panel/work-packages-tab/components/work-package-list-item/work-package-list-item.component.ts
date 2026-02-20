@@ -23,6 +23,7 @@ export class WorkPackageListItemComponent {
   // Inputs
   readonly workPackage = input.required<IFabItem>();
   readonly isActive = input<boolean>(false);
+  readonly isFocused = input<boolean>(false);
   readonly assemblyCount = input<number>(0);
 
   // Outputs
