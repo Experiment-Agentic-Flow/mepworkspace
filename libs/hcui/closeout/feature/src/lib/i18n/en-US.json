@@ -58,8 +58,8 @@
     },
     "costCategories": {
       "indirectLabor": "Indirect labor",
-      "overhead": "Rental equipment",
-      "prelims": "General expense",
+      "overhead": "General expense",
+      "prelims": "Rental equipment",
       "quotes": "Quotes",
       "subContractors": "Sub-contractors"
     },
