@@ -2,7 +2,6 @@ import { Component, input, output, signal, computed, HostListener, effect } from
 import { CommonModule } from '@angular/common';
 import {
   ModusWcTextInputComponent,
-  ModusWcBadgeComponent,
   ModusWcIconComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
@@ -14,7 +13,6 @@ import { WorkPackageListItemComponent } from '../work-package-list-item/work-pac
   imports: [
     CommonModule,
     ModusWcTextInputComponent,
-    ModusWcBadgeComponent,
     ModusWcIconComponent,
     WorkPackageListItemComponent,
   ],

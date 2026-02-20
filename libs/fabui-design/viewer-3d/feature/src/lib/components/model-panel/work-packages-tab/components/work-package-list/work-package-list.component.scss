@@ -3,7 +3,10 @@
 .wp-list-container {
   display: flex;
   flex-direction: column;
-  padding: 0 12px 12px 12px;
+  padding: 0 12px 0 12px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 
   &.disabled {
     opacity: 0.5;
@@ -11,32 +14,10 @@
   }
 }
 
-.list-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--fab-color-border-default);
-  margin-bottom: 12px;
-
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    h4 {
-      margin: 0;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--fab-color-text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-  }
-}
-
 .search-bar {
   margin-bottom: 12px;
+  padding-top: 4px;
+  flex-shrink: 0;
 
   modus-wc-text-input {
     width: 100%;
@@ -47,6 +28,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 12px;
 }
 
 .empty-state {
@@ -77,6 +61,11 @@
 
 :host {
   outline: none;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 // Dark mode handled automatically via --fab-* global variables

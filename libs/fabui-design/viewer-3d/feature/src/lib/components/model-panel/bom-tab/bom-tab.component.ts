@@ -16,7 +16,10 @@ interface BOMPart {
   standalone: true,
   imports: [CommonModule, ModusWcButtonComponent, ModusWcProgressComponent, ModusWcIconComponent],
   templateUrl: './bom-tab.component.html',
-  styleUrl: '../model-panel-content/model-panel-content.component.scss'
+  styleUrls: [
+    '../model-panel-content/model-panel-content.component.scss',
+    './bom-tab.component.scss',
+  ]
 })
 export class BomTabComponent {
   // Inputs

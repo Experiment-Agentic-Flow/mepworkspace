@@ -1,13 +1,13 @@
 import { Component, input, output, signal, computed, HostListener, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcTextInputComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { AssemblyListItemComponent } from './assembly-list-item.component';
 
 @Component({
   selector: 'fabui-assembly-list',
   standalone: true,
-  imports: [CommonModule, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, AssemblyListItemComponent],
+  imports: [CommonModule, ModusWcTextInputComponent, ModusWcIconComponent, AssemblyListItemComponent],
   templateUrl: './assembly-list.component.html',
   styleUrl: './assembly-list.component.scss',
   host: { 'tabindex': '0', 'class': 'keyboard-navigable-list' },
