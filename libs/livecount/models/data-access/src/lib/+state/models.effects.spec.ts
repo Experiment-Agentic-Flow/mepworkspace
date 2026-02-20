@@ -155,6 +155,7 @@ describe(ModelsEffects.name, () => {
       const addModelResponse: Model3D = {
         ...model,
         fileDownloadUrl: 'https://example.com/model-download',
+        isModelConverted: false,
       };
       const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
       actions$.next(ModelsActions.addModel({ model: addModel }));
@@ -167,7 +168,33 @@ describe(ModelsEffects.name, () => {
       });
 
       expect(emits[0]).toEqual(expected);
+      expect(emits.length).toBe(1);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch addModelSuccess and updateModelConversionInProgress when model is already converted', (done) => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const addModelResponse: Model3D = {
+        ...model,
+        fileDownloadUrl: 'https://example.com/model-download',
+        isModelConverted: true,
+      };
+      const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
+      actions$.next(ModelsActions.addModel({ model: addModel }));
+
+      const emits = [];
+      const effects = TestBed.inject(ModelsEffects);
+      effects.add3DModelAndTakeoffItems$.subscribe((result) => {
+        emits.push(result);
+        
+        // After receiving both actions, verify
+        if (emits.length === 2) {
+          expect(emits[0]).toEqual(ModelsActions.addModelSuccess({ isSuccess: true, model: addModelResponse }));
+          expect(emits[1]).toEqual(ModelsActions.updateModelConversionInProgress({ percentage: undefined }));
+          expect(serviceSpy).toHaveBeenCalledTimes(1);
+          done();
+        }
+      });
     });
 
     it('should dispatch addModelSuccess with isSuccess=false when response is null', () => {
@@ -182,6 +209,7 @@ describe(ModelsEffects.name, () => {
       });
 
       expect(emits[0]).toEqual(expected);
+      expect(emits.length).toBe(1);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
