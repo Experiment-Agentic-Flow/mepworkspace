@@ -8,5 +8,40 @@
       "roundTotal": "Round Total",
       "autoAllocationMethod": "Auto Allocation Method"
     }
+  },
+  "bidBreakdownViewGrid": {
+    "columns": {
+      "description": "Description",
+      "total": "Total",
+      "totalQty": "Total / Qty",
+      "quantity": "Quantity",
+      "totalMaterialLabor": "Total Material & Labor",
+      "material": "Material",
+      "totalLaborHrs": "Total Labor (Hrs)",
+      "totalLabor": "Total Labor",
+      "labor": "Labor",
+      "laborHrs": "Labor (Hrs)",
+      "laborFact": "Labor Fact.",
+      "laborFactHrs": "Labor Fact. (Hrs)",
+      "indLabor": "Ind. Labor",
+      "indLaborHrs": "Ind. Labor (Hrs)",
+      "equipment": "Equipment",
+      "genExp": "Gen. Exp.",
+      "subContractors": "Sub-contractors",
+      "quotes": "Quotes",
+      "adjustments": "Adjustments",
+      "overhead": "Overhead",
+      "markup": "Markup",
+      "materialQty": "Material / Qty",
+      "totalLaborQty": "Total Labor / Qty",
+      "totalMaterialLaborQty": "Total Material & Labor / Qty",
+      "equipmentQty": "Equipment / Qty",
+      "genExpQty": "Gen. Exp. / Qty",
+      "subContractorsQty": "Sub-contractors / Qty",
+      "quotesQty": "Quotes / Qty",
+      "overheadQty": "Overhead / Qty",
+      "markupQty": "Markup / Qty",
+      "adjustmentsQty": "Adjustments / Qty"
+    }
   }
 }
