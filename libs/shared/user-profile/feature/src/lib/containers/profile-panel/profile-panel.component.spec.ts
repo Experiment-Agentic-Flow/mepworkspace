@@ -148,7 +148,7 @@ describe('ProfilePanelComponent', () => {
       expect(profileDetails).toBeNull();
     });
 
-    it('should render profile details when panel is open', async () => {
+    it('should render profile details, legal details when panel is open', async () => {
       fixture.componentRef.setInput('isOpen', true);
       (mockProfileFacade.profile as WritableSignal<UserProfile | null>).set(mockProfile);
       (mockProfileFacade.error as WritableSignal<string | null>).set(null);
@@ -160,6 +160,9 @@ describe('ProfilePanelComponent', () => {
 
       const overlay = fixture.nativeElement.querySelector('mep-profile-details');
       expect(overlay).toBeTruthy();
+
+      const legalDetails = fixture.nativeElement.querySelector('mep-legal-details');
+      expect(legalDetails).toBeTruthy();
     });
   });
 
@@ -170,67 +173,6 @@ describe('ProfilePanelComponent', () => {
       component.handleManageTidClick();
 
       expect(windowOpenSpy).toHaveBeenCalledWith('https://test.myprofile.trimble.com', '_blank');
-
-      windowOpenSpy.mockRestore();
-    });
-  });
-
-  describe('Legal section', () => {
-    it('should have legalLinks array with correct structure', () => {
-      expect(component.legalLinks).toHaveLength(4);
-      expect(component.legalLinks).toEqual([
-        {
-          labelKey: 'legal.privacyNotice',
-          url: 'https://test.trimble.com/privacy',
-        },
-        {
-          labelKey: 'legal.termsOfUse',
-          url: 'https://test.trimble.com/terms',
-        },
-        {
-          labelKey: 'legal.caNotice',
-          url: 'https://test.trimble.com/ca-notice',
-        },
-        {
-          labelKey: 'legal.privacyChoices',
-          url: 'https://test.trimble.com/privacy-choices',
-          icon: '/assets/shared/images/privacy_icon.svg',
-        },
-      ]);
-    });
-
-    it('should have icon only for privacyChoices legal link', () => {
-      const privacyChoicesLink = component.legalLinks.find((link) => link.labelKey === 'legal.privacyChoices');
-      const otherLinks = component.legalLinks.filter((link) => link.labelKey !== 'legal.privacyChoices');
-
-      expect(privacyChoicesLink?.icon).toBe('/assets/shared/images/privacy_icon.svg');
-      otherLinks.forEach((link) => {
-        expect(link.icon).toBeUndefined();
-      });
-    });
-
-    it('should toggle legal section when clicked', () => {
-      fixture.componentRef.setInput('isOpen', true);
-      fixture.detectChanges();
-
-      expect(component.isLegalExpanded()).toBe(false);
-
-      component.toggleLegal();
-
-      expect(component.isLegalExpanded()).toBe(true);
-
-      component.toggleLegal();
-
-      expect(component.isLegalExpanded()).toBe(false);
-    });
-
-    it('should open legal link in new window', () => {
-      const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation();
-      const testUrl = 'https://www.trimble.com/test';
-
-      component.openLegalLink(testUrl);
-
-      expect(windowOpenSpy).toHaveBeenCalledWith(testUrl, '_blank');
 
       windowOpenSpy.mockRestore();
     });
