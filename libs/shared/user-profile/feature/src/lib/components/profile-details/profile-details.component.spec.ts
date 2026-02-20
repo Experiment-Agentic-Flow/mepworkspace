@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProfileDetailsComponent } from './profile-deails.component';
+import { ProfileDetailsComponent } from './profile-details.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { UserProfile } from '@hcworkspace/shared/user-profile/model';
 
