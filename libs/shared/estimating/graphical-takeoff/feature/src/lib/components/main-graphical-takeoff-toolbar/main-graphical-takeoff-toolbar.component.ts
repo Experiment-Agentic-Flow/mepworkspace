@@ -12,7 +12,7 @@ import { scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphic
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ToolbarButtonData, ToolbarButtonDataGroup } from '../toolbar-buttons/toolbar-buttons.component';
+import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({

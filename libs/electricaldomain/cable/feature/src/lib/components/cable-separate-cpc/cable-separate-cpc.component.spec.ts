@@ -6,7 +6,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { CableSeparateCpcComponent } from './cable-separate-cpc.component';
-import { EVENT_ED_SEPARATE_CPC_MODE_TOGGLED, EVENT_ED_SEPARATE_CPC_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 describe('CableSeparateCpcComponent', () => {
   let component: CableSeparateCpcComponent;
@@ -100,9 +100,8 @@ describe('CableSeparateCpcComponent', () => {
     
       component.onUpdateIsChecked(sepCpc, true);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SEPARATE_CPC_TOGGLED, { 
-        ProjectId: 'test-project-id', 
-        CableId: 'test-cable-id',
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+        ComponentId: 'test-cable-id',
         IsChecked: true });
       expect(cableFacade.updateSeparateCpc).toHaveBeenCalledWith(sepCpc);
     });
@@ -114,9 +113,8 @@ describe('CableSeparateCpcComponent', () => {
     
       component.onUpdateIsAuto(sepCpc, true);
 
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_SEPARATE_CPC_MODE_TOGGLED, { 
-        ProjectId: 'test-project-id', 
-        CableId: 'test-cable-id',
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+        ComponentId: 'test-cable-id',
         IsAuto: true });
       expect(cableFacade.updateSeparateCpc).toHaveBeenCalledWith(sepCpc);
     });

@@ -2,9 +2,9 @@ import { effect, Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -57,7 +57,9 @@ export class SharedGraphicalTakeoffFrameworkEffects {
           }
 
           const annotationGroups = await firstValueFrom(this.annotationsApi.annotationGroups$);
-          const takeoffs = annotationGroups.filter((group) => takeoffIds.includes(group.estimateLineItemId));
+          const takeoffs = annotationGroups.filter((group) => {
+            return 'estimateLineItemId' in group && takeoffIds.includes(group.estimateLineItemId);
+          });
 
           if (takeoffs.length < 1) {
             // the takeoffIds are not found in the current drawing
@@ -357,12 +359,12 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
-  highlightMeasurementOnHover$ = createEffect(
+  highlightAnnotationGroupOnHover$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.highlightMeasurementOnHover),
-        tap(({ measurementId }) => {
-          const objects = Selector.getObjectsByMeasurementId(measurementId);
+        ofType(SharedGraphicalTakeoffActions.highlightAnnotationGroupOnHover),
+        tap(({ id }) => {
+          const objects = Selector.getObjectsByGroupOrMultiPageId(id);
           if (objects.length > 0) {
             this.annotationOutlineManager.create([objects]);
           }
@@ -371,10 +373,10 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
-  clearMeasurementHighlight$ = createEffect(
+  clearAnnotationGroupHighlight$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.clearMeasurementHighlight),
+        ofType(SharedGraphicalTakeoffActions.clearAnnotationGroupHighlight),
         tap(() => {
           this.annotationOutlineManager.clear();
         })

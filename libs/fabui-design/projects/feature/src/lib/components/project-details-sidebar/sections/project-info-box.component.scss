@@ -1,0 +1,43 @@
+// ============================================================
+// Project Info Box Component
+// Styles moved from parent ::ng-deep to component encapsulation
+// ============================================================
+
+.project-info-box {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: var(--fab-color-surface-secondary);
+  border-radius: var(--fab-radius-lg);
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--modus-wc-color-blue-pale, #dcedf9);
+  }
+
+  .project-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+
+    .project-name {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--fab-color-text-primary);
+      margin: 0;
+      line-height: 1.4;
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .project-desc {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--fab-color-text-secondary);
+    margin: 0;
+  }
+}
+
+// Dark mode handled automatically via --fab-* global variables

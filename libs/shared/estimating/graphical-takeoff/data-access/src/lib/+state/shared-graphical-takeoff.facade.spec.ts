@@ -7,7 +7,7 @@ import {
   AnnotationGroupType,
   AnnotationType,
   CountTakeoffAnnotation,
-  LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
@@ -16,12 +16,6 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
-import {
-  CanvasSettings,
-  UserCompanySettings,
-  verticalLength,
-} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import {
   CancelRunData,
   TakeoffInProgress,
@@ -39,6 +33,12 @@ import {
   SelectionInfo,
   SelectionRectangleStatus,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import {
+  CanvasSettings,
+  UserCompanySettings,
+  verticalLength,
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -514,30 +514,28 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('highlightMeasurementOnHover', () => {
-    it('should dispatch action to highlight measurement on hover', () => {
+  describe('highlightAnnotationGroupOnHover', () => {
+    it('should dispatch action to highlight annotation group on hover', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      const measurementId = 'test-measurement-id';
+      const id = 'test-id';
 
-      subject.highlightMeasurementOnHover(measurementId);
+      subject.highlightAnnotationGroupOnHover(id);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.highlightMeasurementOnHover({ measurementId })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.highlightAnnotationGroupOnHover({ id }));
     });
   });
 
-  describe('clearMeasurementHighlight', () => {
-    it('should dispatch action to clear measurement highlight', () => {
+  describe('clearAnnotationGroupHighlight', () => {
+    it('should dispatch action to clear annotation group highlight', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.clearMeasurementHighlight();
+      subject.clearAnnotationGroupHighlight();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearMeasurementHighlight());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearAnnotationGroupHighlight());
     });
   });
 
@@ -938,14 +936,16 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('changeCanvasMode', () => {
-    it('should dispatch action to change canvas mode', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
+    it('should change canvas mode', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
+      expect(subject.canvasMode()).toEqual(MODES.select);
+
+      subject.changeCanvasMode(MODES.pan);
+      expect(subject.canvasMode()).toEqual(MODES.pan);
+
       subject.changeCanvasMode(MODES.select);
-      expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.changeCanvasMode({ mode: MODES.select }));
+      expect(subject.canvasMode()).toEqual(MODES.select);
     });
   });
 
@@ -1542,7 +1542,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         id: 'annotationGroupId',
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
-      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      } as LengthTakeoffAnnotationGroup;
 
       subject.requestIsoInput(annotationGroup);
 

@@ -143,14 +143,14 @@ namespace liveCount_e2e.Helper
 
     public void CreateJobUploadMultipleDrawings()
     {
-      int scale = 26;
+      var scale = _imperialScales.oneEighthToOne;
       var unitOfMeasure = "Imperial (feet, inches)";
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
       if (_isMetric)
       {
-        scale = 13;
+        scale = _metricScales.oneTo500;
         unitOfMeasure = "Metric (centimeters, meters)";
       }
 
@@ -201,7 +201,7 @@ namespace liveCount_e2e.Helper
 
     public void UploadDrawingsForAutoCountRepeatSearch()
     {
-      int scale = 26;
+      var scale = _imperialScales.oneEighthToOne;
       var unitOfMeasure = "Imperial (feet, inches)";
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();

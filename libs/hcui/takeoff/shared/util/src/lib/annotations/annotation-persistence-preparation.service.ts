@@ -25,7 +25,7 @@ export class AnnotationPersistencePreparationService {
         annotationGroup: groupToSave,
         crudOperation: CrudOperation.save,
       });
-      if (groupToSave.estimateLineItemId) {
+      if ('estimateLineItemId' in groupToSave && groupToSave.estimateLineItemId) {
         const qty = this.annotationQuantityProcessor.getMeasurementQuantities(groupToSave);
         updateTakeoffInformation.estimateLineItemQuantityUpdates.push({
           estimateLineItemId: groupToSave.estimateLineItemId,

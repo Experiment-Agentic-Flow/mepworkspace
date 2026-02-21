@@ -287,6 +287,7 @@ export const connectionTypeOptions = createSelector(getCableState, (state: Cable
 
 
 export const overriddenDesignAllowance = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableLength?.overrideDesignAllowance);
+export const cableSizeId = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.size?.id);
 export const neutralCableSizeId = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableNeutralSetting?.reducedNeutralSizeId);
 export const euroClassification = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.euroClassification?.euroClass);
 export const projectId = createSelector(getCableState, (state: CableState) => state.projectId);
