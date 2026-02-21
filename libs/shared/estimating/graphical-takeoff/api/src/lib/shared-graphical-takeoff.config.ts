@@ -1,6 +1,7 @@
-import { Inject, Injectable, InjectionToken, Optional, signal, Signal } from '@angular/core';
+import { inject, Inject, Injectable, InjectionToken, Optional, signal, Signal } from '@angular/core';
+import { ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
-interface SharedGraphicalTakeoffConfig {
+interface ISharedGraphicalTakeoffConfig {
   readonly feature_addersElevation?: Signal<boolean>;
   readonly feature_areaTool?: Signal<boolean>;
   readonly feature_debugPanel?: Signal<boolean>;
@@ -13,13 +14,14 @@ interface SharedGraphicalTakeoffConfig {
   readonly feature_ai_symbol_suggestion?: Signal<boolean>;
   readonly feature_ai_rename?: Signal<boolean>;
   readonly feature_autoBranching?: Signal<boolean>;
+  readonly customWorkflowToolbarButtons?: Signal<ToolbarButtonData[]>;
 }
 
-const SHARED_GRAPHICAL_TAKEOFF_CONFIG = new InjectionToken<SharedGraphicalTakeoffConfig>(
+const SHARED_GRAPHICAL_TAKEOFF_CONFIG = new InjectionToken<ISharedGraphicalTakeoffConfig>(
   'SHARED_GRAPHICAL_TAKEOFF_CONFIG'
 );
 
-export function provideSharedGraphicalTakeoffConfig(configFactory: () => SharedGraphicalTakeoffConfig) {
+export function provideSharedGraphicalTakeoffConfig(configFactory: () => ISharedGraphicalTakeoffConfig) {
   return { provide: SHARED_GRAPHICAL_TAKEOFF_CONFIG, useFactory: configFactory };
 }
 
@@ -27,7 +29,7 @@ export function provideSharedGraphicalTakeoffConfig(configFactory: () => SharedG
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffFeatures {
-  constructor(@Optional() @Inject(SHARED_GRAPHICAL_TAKEOFF_CONFIG) private config: SharedGraphicalTakeoffConfig) {}
+  constructor(@Optional() @Inject(SHARED_GRAPHICAL_TAKEOFF_CONFIG) private config: ISharedGraphicalTakeoffConfig) {}
 
   readonly addersElevation = this.config?.feature_addersElevation || signal(false);
   readonly areaTool = this.config?.feature_areaTool || signal(false);
@@ -41,4 +43,15 @@ export class SharedGraphicalTakeoffFeatures {
   readonly aiSymbolSuggestion = this.config?.feature_ai_symbol_suggestion || signal(false);
   readonly aiRename = this.config?.feature_ai_rename || signal(false);
   readonly autoBranching = this.config?.feature_autoBranching || signal(false);
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class SharedGraphicalTakeoffConfig {
+  constructor(@Optional() @Inject(SHARED_GRAPHICAL_TAKEOFF_CONFIG) private config: ISharedGraphicalTakeoffConfig) {}
+
+  readonly features = inject(SharedGraphicalTakeoffFeatures);
+
+  readonly customWorkflowToolbarButtons = this.config?.customWorkflowToolbarButtons || signal<ToolbarButtonData[]>([]);
 }

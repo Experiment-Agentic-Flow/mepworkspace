@@ -96,6 +96,22 @@ describe('CostAllocationGridComponent', () => {
       expect(component.gridOptions.stateStoring.storageKey).toBe('cost-allocation-grid-user-state-test-user-123');
     });
 
+    it('should enable showSelectedItemsCount', () => {
+      component.ngOnInit();
+      expect(component.gridOptions.showSelectedItemsCount).toBe(true);
+    });
+
+    it('should enable showFiltersCount', () => {
+      component.ngOnInit();
+      expect(component.gridOptions.showFiltersCount).toBe(true);
+    });
+
+    it('should setup onContentReady handler', () => {
+      component.ngOnInit();
+      expect(component.gridOptions.onContentReady).toBeDefined();
+      expect(typeof component.gridOptions.onContentReady).toBe('function');
+    });
+
     it('should emit itemCountChanged with data length', () => {
       const emitSpy = jest.spyOn(component.itemCountChanged, 'emit');
       component.ngOnInit();
@@ -107,7 +123,6 @@ describe('CostAllocationGridComponent', () => {
     it('should setup MutationObserver for noDataInfographic', (done) => {
       jest.spyOn(component as any, 'addNoDataText');
 
-      // Create the infographic element before calling ngAfterViewInit
       const infographic = document.createElement('div');
       infographic.id = 'noDataInfographic';
       const messageElement = document.createElement('div');
@@ -116,17 +131,261 @@ describe('CostAllocationGridComponent', () => {
 
       component.ngAfterViewInit();
 
-      // Add element to DOM after a short delay to trigger observer
       setTimeout(() => {
-        document.body.appendChild(infographic);
+        fixture.nativeElement.appendChild(infographic);
 
-        // Give observer time to fire
         setTimeout(() => {
           expect((component as any).addNoDataText).toHaveBeenCalled();
-          document.body.removeChild(infographic);
+          fixture.nativeElement.removeChild(infographic);
           done();
         }, 150);
       }, 50);
+    });
+
+    it('should call addNoDataText immediately when #noDataInfographic already exists', (done) => {
+      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
+
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      fixture.nativeElement.appendChild(infographic);
+
+      component.ngAfterViewInit();
+
+      setTimeout(() => {
+        expect(addNoDataTextSpy).toHaveBeenCalled();
+        fixture.nativeElement.removeChild(infographic);
+        done();
+      }, 250);
+    });
+  });
+
+  describe('onContentReady handler', () => {
+    it('should call updateFilterCount when onContentReady is triggered', (done) => {
+      component.ngOnInit();
+      const updateFilterCountSpy = jest.spyOn(component as any, 'updateFilterCount');
+
+      component.gridOptions.onContentReady?.({} as any);
+
+      setTimeout(() => {
+        expect(updateFilterCountSpy).toHaveBeenCalled();
+        done();
+      }, 10);
+    });
+
+    it('should emit filterCountChanged after timeout', (done) => {
+      component.ngOnInit();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getVisibleColumns: jest.fn().mockReturnValue([{ filterValue: 'test', filterValues: null }]),
+          },
+        },
+      } as any;
+
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      component.gridOptions.onContentReady?.({} as any);
+
+      setTimeout(() => {
+        expect(emitSpy).toHaveBeenCalledWith(1);
+        done();
+      }, 10);
+    });
+  });
+
+  describe('updateFilterCount', () => {
+    let mockMepGrid: any;
+
+    beforeEach(() => {
+      mockMepGrid = {
+        dxGrid: {
+          instance: {
+            getVisibleColumns: jest.fn(),
+          },
+        },
+      };
+      component.mepGrid = mockMepGrid;
+    });
+
+    it('should return early if mepGrid is not defined', () => {
+      component.mepGrid = undefined as any;
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      (component as any).updateFilterCount();
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should emit 0 when no visible columns exist', () => {
+      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue(null);
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      (component as any).updateFilterCount();
+
+      expect(emitSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should emit 0 when visible columns array is empty', () => {
+      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([]);
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      (component as any).updateFilterCount();
+
+      expect(emitSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should count columns with filterValue set', () => {
+      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
+        { name: 'col1', filterValue: 'test', filterValues: null },
+        { name: 'col2', filterValue: null, filterValues: null },
+        { name: 'col3', filterValue: 'another', filterValues: null },
+      ]);
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      (component as any).updateFilterCount();
+
+      expect(emitSpy).toHaveBeenCalledWith(2);
+    });
+
+    it('should count columns with filterValues array set', () => {
+      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
+        { name: 'col1', filterValue: null, filterValues: ['value1', 'value2'] },
+        { name: 'col2', filterValue: null, filterValues: null },
+        { name: 'col3', filterValue: null, filterValues: ['value3'] },
+      ]);
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      (component as any).updateFilterCount();
+
+      expect(emitSpy).toHaveBeenCalledWith(2);
+    });
+
+    it('should count columns with both filterValue and filterValues', () => {
+      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
+        { name: 'col1', filterValue: 'test', filterValues: null },
+        { name: 'col2', filterValue: null, filterValues: ['value1'] },
+        { name: 'col3', filterValue: 'another', filterValues: ['value2'] },
+      ]);
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      (component as any).updateFilterCount();
+
+      expect(emitSpy).toHaveBeenCalledWith(3);
+    });
+
+    it('should not count columns with null filterValue', () => {
+      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
+        { name: 'col1', filterValue: null, filterValues: null },
+      ]);
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      (component as any).updateFilterCount();
+
+      expect(emitSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should not count columns with undefined filterValue', () => {
+      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
+        { name: 'col1', filterValue: undefined, filterValues: null },
+      ]);
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      (component as any).updateFilterCount();
+
+      expect(emitSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should not count columns with empty string filterValue', () => {
+      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
+        { name: 'col1', filterValue: '', filterValues: null },
+      ]);
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      (component as any).updateFilterCount();
+
+      expect(emitSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should not count columns with empty filterValues array', () => {
+      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
+        { name: 'col1', filterValue: null, filterValues: [] },
+      ]);
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      (component as any).updateFilterCount();
+
+      expect(emitSpy).toHaveBeenCalledWith(0);
+    });
+
+    it('should handle columns with numeric filterValue', () => {
+      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
+        { name: 'col1', filterValue: 0, filterValues: null },
+        { name: 'col2', filterValue: 123, filterValues: null },
+      ]);
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      (component as any).updateFilterCount();
+
+      // Both numeric values (0 and 123) are counted as valid filters
+      expect(emitSpy).toHaveBeenCalledWith(2);
+    });
+
+    it('should handle mixed filter scenarios', () => {
+      mockMepGrid.dxGrid.instance.getVisibleColumns.mockReturnValue([
+        { name: 'col1', filterValue: 'test', filterValues: null },
+        { name: 'col2', filterValue: null, filterValues: ['value1'] },
+        { name: 'col3', filterValue: '', filterValues: null },
+        { name: 'col4', filterValue: undefined, filterValues: [] },
+        { name: 'col5', filterValue: null, filterValues: null },
+      ]);
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      (component as any).updateFilterCount();
+
+      expect(emitSpy).toHaveBeenCalledWith(2); // col1 and col2
+    });
+  });
+
+  describe('filterCountChanged event', () => {
+    it('should emit filterCountChanged when filters are applied', (done) => {
+      component.ngOnInit();
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getVisibleColumns: jest.fn().mockReturnValue([{ filterValue: 'test', filterValues: null }]),
+          },
+        },
+      } as any;
+
+      component.gridOptions.onContentReady?.({} as any);
+
+      setTimeout(() => {
+        expect(emitSpy).toHaveBeenCalledWith(1);
+        done();
+      }, 10);
+    });
+
+    it('should emit 0 when all filters are cleared', (done) => {
+      component.ngOnInit();
+      const emitSpy = jest.spyOn(component.filterCountChanged, 'emit');
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getVisibleColumns: jest.fn().mockReturnValue([{ filterValue: null, filterValues: null }]),
+          },
+        },
+      } as any;
+
+      component.gridOptions.onContentReady?.({} as any);
+
+      setTimeout(() => {
+        expect(emitSpy).toHaveBeenCalledWith(0);
+        done();
+      }, 10);
     });
   });
 
@@ -340,7 +599,7 @@ describe('CostAllocationGridComponent', () => {
       infographicElement.id = 'noDataInfographic';
       infographicElement.appendChild(mockMessageElement);
 
-      document.body.appendChild(infographicElement);
+      fixture.nativeElement.appendChild(infographicElement);
 
       mockTranslocoService = TestBed.inject(TranslocoService) as unknown as MockTranslocoService;
       mockTranslocoService.translate.mockClear();
@@ -361,12 +620,12 @@ describe('CostAllocationGridComponent', () => {
     afterEach(() => {
       const infographicElement = document.getElementById('noDataInfographic');
       if (infographicElement) {
-        document.body.removeChild(infographicElement);
+        fixture.nativeElement.removeChild(infographicElement);
       }
     });
 
     it('should not add text if message element does not exist', () => {
-      document.querySelector('#noDataInfographic')?.remove();
+      fixture.nativeElement.querySelector('#noDataInfographic')?.remove();
       const addNoDataTextMethod = (component as any).addNoDataText.bind(component);
       expect(() => addNoDataTextMethod()).not.toThrow();
     });
@@ -592,7 +851,7 @@ describe('CostAllocationGridComponent', () => {
       const infographicElement = document.createElement('div');
       infographicElement.id = 'noDataInfographic';
       infographicElement.appendChild(mockMessageElement);
-      document.body.appendChild(infographicElement);
+      fixture.nativeElement.appendChild(infographicElement);
 
       (component as any).addNoDataText();
 
@@ -602,7 +861,7 @@ describe('CostAllocationGridComponent', () => {
       expect(removeEventListenerSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
       expect(mockMessageElement.innerHTML).toBe('');
 
-      document.body.removeChild(infographicElement);
+      fixture.nativeElement.removeChild(infographicElement);
     });
 
     it('should handle null observer gracefully', () => {

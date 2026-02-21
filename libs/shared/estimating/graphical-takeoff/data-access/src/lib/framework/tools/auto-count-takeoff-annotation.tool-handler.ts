@@ -105,7 +105,6 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.options.fill = lastPoint.fill;
     this.options.layerId = lastPoint.layerId;
     this.options.locked = Boolean(lastPoint.locked);
-    this.options.multiPageId = lastPoint.multiPageId;
     this.options.opacity = lastPoint.opacity;
     this.options.ordinal = lastPoint.ordinal;
     this.options.pointText = lastPoint.pointText || '';

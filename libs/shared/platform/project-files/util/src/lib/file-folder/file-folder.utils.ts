@@ -43,13 +43,13 @@ export function excludeFilesAndEmptyFoldersAndSortByName(allFoldersAndFiles: Con
 function addParentFolderRecursive(
   allFoldersAndFiles: ConnectFileOrFolderItem[],
   filteredFolderItems: ConnectFileOrFolderItem[],
-  fileOrFolder: ConnectFileOrFolderItem
+  file: ConnectFileOrFolderItem
 ) {
-  if (!fileOrFolder?.parentId || filteredFolderItems.some((item) => item.id === fileOrFolder.parentId)) {
+  if (!file?.parentId || filteredFolderItems.some((item) => item.id === file.parentId)) {
     return;
   }
 
-  const parentFolder = allFoldersAndFiles.find((item) => item.id === fileOrFolder.parentId);
+  const parentFolder = allFoldersAndFiles.find((item) => item.id === file.parentId);
 
   filteredFolderItems.push(parentFolder);
   addParentFolderRecursive(allFoldersAndFiles, filteredFolderItems, parentFolder);

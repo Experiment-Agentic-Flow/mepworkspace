@@ -1,0 +1,43 @@
+<!-- Wrapper for dynamic sizing via CSS variables (targets .modus-wc-modal-box) -->
+<div
+  class="fabui-modal-wrapper"
+  [style.--fabui-modal-width]="width"
+  [style.--fabui-modal-max-width]="maxWidth"
+  [style.--fabui-modal-max-height]="maxHeight">
+  <modus-wc-modal
+    [modalId]="modalId"
+    [backdrop]="closeOnBackdropClick ? 'default' : 'static'"
+    custom-class="fabui-modal"
+    [showClose]="false"
+    (close)="onModalClose()">
+    
+    <!-- Header slot: title, subtitle, close button -->
+    <div slot="header" class="modal-header">
+      <div class="modal-header-content">
+        <h2 class="modal-title">{{ title }}</h2>
+        @if (subtitle) {
+          <p class="modal-subtitle">{{ subtitle }}</p>
+        }
+      </div>
+      <modus-wc-button
+        variant="borderless"
+        shape="circle"
+        custom-class="modal-close-button"
+        type="button"
+        (buttonClick)="close()"
+        aria-label="Close modal">
+        <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
+      </modus-wc-button>
+    </div>
+
+    <!-- Body content slot -->
+    <div slot="content" class="modal-body">
+      <ng-content></ng-content>
+    </div>
+
+    <!-- Footer slot -->
+    <div slot="footer" class="modal-footer modal-actions">
+      <ng-content select="[footer]"></ng-content>
+    </div>
+  </modus-wc-modal>
+</div>

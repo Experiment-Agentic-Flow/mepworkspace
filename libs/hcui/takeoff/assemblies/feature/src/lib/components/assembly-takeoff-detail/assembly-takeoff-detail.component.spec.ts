@@ -288,6 +288,61 @@ describe('AssemblyTakeoffDetailComponent', () => {
           expect(errorElement).toBeNull();
         });
       });
+
+      describe('Catalog Change', () => {
+        it('should update initialCatalog when catalog changes via activeTakeoff$', () => {
+          const takeoffSubject = new Subject<ActiveTakeoff>();
+          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+          
+          const fixture = setupFixture();
+
+          takeoffSubject.next({ catalog: Catalog.Assemblies, description: 'test' } as ActiveTakeoff);
+          
+          takeoffSubject.next({ catalog: Catalog.EstimateAssembly, description: 'test' } as ActiveTakeoff);
+
+          expect(fixture.componentInstance['initialCatalog']).toBe(Catalog.EstimateAssembly);
+        });
+
+        it('should trigger validator when catalog changes', () => {
+          const takeoffSubject = new Subject<ActiveTakeoff>();
+          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+          
+          const fixture = setupFixture();
+          const updateValueAndValiditySpy = jest.spyOn(
+            fixture.componentInstance.takeoffForm.controls.description, 
+            'updateValueAndValidity'
+          );
+
+          takeoffSubject.next({ catalog: Catalog.Assemblies, description: 'test' } as ActiveTakeoff);
+          
+          updateValueAndValiditySpy.mockClear();
+          
+          takeoffSubject.next({ catalog: Catalog.EstimateAssembly, description: 'test' } as ActiveTakeoff);
+
+          expect(updateValueAndValiditySpy).toHaveBeenCalled();
+        });
+
+        it('should re-validate description when catalog changes from Assemblies to EstimateAssembly', () => {
+          const takeoffSubject = new Subject<ActiveTakeoff>();
+          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+          
+          const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+          jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(false));
+          
+          const fixture = setupFixture();
+          jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
+
+          takeoffSubject.next({ catalog: Catalog.Assemblies, description: 'catalog description' } as ActiveTakeoff);
+          fixture.componentInstance.takeoffForm.controls.description.setValue('catalog description');
+
+          takeoffSubject.next({ catalog: Catalog.EstimateAssembly, description: 'catalog description' } as ActiveTakeoff);
+
+          expect(fixture.componentInstance.takeoffForm.controls.description.errors).toBeNull();
+        });
+      });
     });
   });
 
