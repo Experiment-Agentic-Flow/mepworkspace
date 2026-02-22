@@ -10,10 +10,10 @@ import { featureScopeName } from '../../transloco.scope';
   standalone: false,
 })
 export class ModelsContainerComponent implements OnInit, OnDestroy {
-  readonly modelConversionProgress = this.modelsFacade.modelConversionInProgress;
-  readonly modelConversionInProgress = computed(() => this.modelConversionProgress() !== undefined);
+  readonly modelConversionInProgress = this.modelsFacade.modelConversionInProgress;
+  readonly modelConversionProgress = computed(() => this.modelConversionInProgress() !== undefined);
   readonly modelConversionProgressText = computed(() => {
-    const progress = this.modelConversionProgress();
+    const progress = this.modelConversionInProgress();
     return progress !== undefined
       ? this.translocoService.translate(`${featureScopeName}.newModelList.modelConversion.processingModel`) + ' - ' + progress + '%'
       : '';
