@@ -127,8 +127,4 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.disconnectDeleteModelsSignalR());
   }
 
-  updateModelConversionInProgress(percentage: number) {
-    this.store.dispatch(ModelsActions.updateModelConversionInProgress({ percentage }));
-  }
-
 }

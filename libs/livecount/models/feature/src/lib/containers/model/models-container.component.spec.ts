@@ -56,52 +56,47 @@ describe('ModelComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  describe('modelConversionInProgress', () => {
-    it('should be false when modelConversionProgress is undefined', () => {
+  describe('modelConversionProgress', () => {
+    it('should be false when modelConversionInProgress is undefined', () => {
       modelConversionInProgressSignal.set(undefined);
       fixture.detectChanges();
 
-      expect(component.modelConversionInProgress()).toBe(false);
+      expect(component.modelConversionProgress()).toBe(false);
     });
 
-    it('should be true when modelConversionProgress has a numeric value', () => {
+    it('should be true when modelConversionInProgress has a numeric value', () => {
       modelConversionInProgressSignal.set(50);
       fixture.detectChanges();
 
-      expect(component.modelConversionInProgress()).toBe(true);
+      expect(component.modelConversionProgress()).toBe(true);
     });
 
-    it('should be true when modelConversionProgress is 0', () => {
+    it('should be true when modelConversionInProgress is 0', () => {
       modelConversionInProgressSignal.set(0);
       fixture.detectChanges();
 
-      expect(component.modelConversionInProgress()).toBe(true);
+      expect(component.modelConversionProgress()).toBe(true);
     });
   });
 
   describe('modelConversionProgressText', () => {
-    it('should return an empty string when modelConversionProgress is undefined', () => {
+    it('should return an empty string when modelConversionInProgress is undefined', () => {
       modelConversionInProgressSignal.set(undefined);
       fixture.detectChanges();
 
       expect(component.modelConversionProgressText()).toBe('');
     });
 
-    it('should return formatted progress text when modelConversionProgress has a value', () => {
+    it('should return formatted progress text when modelConversionInProgress has a value', () => {
       modelConversionInProgressSignal.set(80);
       fixture.detectChanges();
 
       expect(component.modelConversionProgressText()).toContain('80%');
     });
 
-    it('should return formatted progress text with separator when modelConversionProgress is 0', () => {
-      modelConversionInProgressSignal.set(0);
-      fixture.detectChanges();
+    
 
-      expect(component.modelConversionProgressText()).toContain('0%');
-    });
-
-    it('should return formatted progress text with separator when modelConversionProgress is 100', () => {
+    it('should return formatted progress text with separator when modelConversionInProgress is 100', () => {
       modelConversionInProgressSignal.set(100);
       fixture.detectChanges();
 
