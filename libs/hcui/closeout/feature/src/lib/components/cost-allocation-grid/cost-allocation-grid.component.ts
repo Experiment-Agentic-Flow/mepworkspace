@@ -45,7 +45,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private readonly elementRef = inject(ElementRef);
   private observer: MutationObserver | null = null;
   private messageElement: Element | null = null;
-  private lastSelectedRowKeys: any[] = [];
+  private lastSelectedRowKeys: string[] = [];
 
   gridOptions: MEPGridOptions;
 
