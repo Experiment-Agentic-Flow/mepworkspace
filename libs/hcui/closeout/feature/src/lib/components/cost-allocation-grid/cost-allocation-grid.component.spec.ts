@@ -909,10 +909,34 @@ describe('CostAllocationGridComponent', () => {
       expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
     });
 
-    it('should not handle selection column clicks', () => {
+    it('should toggle selection on selection column click (select unselected row)', () => {
       mockEvent.column.type = 'selection';
+      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
+      mockGridInstance.getSelectedRowKeys.mockReturnValue([]);
+
       component.handleReadOnlyCellClick(mockEvent);
-      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+
+      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-2'], true);
+    });
+
+    it('should toggle selection on selection column click (deselect selected row)', () => {
+      mockEvent.column.type = 'selection';
+      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
+      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-2']);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.deselectRows).toHaveBeenCalledWith(['row-2']);
+    });
+
+    it('should not handle selection column click when row key is null', () => {
+      mockEvent.column.type = 'selection';
+      mockGridInstance.getKeyByRowIndex.mockReturnValue(null);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
     });
 
     it('should not handle command column clicks', () => {
@@ -967,106 +991,40 @@ describe('CostAllocationGridComponent', () => {
       expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-5'], true);
     });
 
-    it('should select row on CTRL+click when 0 rows selected', () => {
-      mockEvent.event.ctrlKey = true;
-      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
-      mockGridInstance.getSelectedRowKeys.mockReturnValue([]);
+    it('should not handle normal click when row key is null', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue(null);
 
       component.handleReadOnlyCellClick(mockEvent);
 
-      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-2'], true);
-    });
-
-    it('should add row to selection on CTRL+click when 1 row is selected', () => {
-      mockEvent.event.ctrlKey = true;
-      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
-      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-1']);
-
-      component.handleReadOnlyCellClick(mockEvent);
-
-      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-2'], true);
-    });
-
-    it('should add row to selection on CTRL+click when 2+ rows are selected', () => {
-      mockEvent.event.ctrlKey = true;
-      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-4');
-      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-1', 'row-2']);
-
-      component.handleReadOnlyCellClick(mockEvent);
-
-      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-4'], true);
-    });
-
-    it('should remove row from selection on CTRL+click when row is selected', () => {
-      mockEvent.event.ctrlKey = true;
-      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
-      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-1', 'row-2']);
-
-      component.handleReadOnlyCellClick(mockEvent);
-
-      expect(mockGridInstance.deselectRows).toHaveBeenCalledWith(['row-2']);
-    });
-
-    it('should handle metaKey (Mac CMD) same as CTRL key when 1 row selected', () => {
-      mockEvent.event.metaKey = true;
-      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
-      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-1']);
-
-      component.handleReadOnlyCellClick(mockEvent);
-
-      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-2'], true);
-    });
-
-    it('should select range on SHIFT+click', () => {
-      mockEvent.event.shiftKey = true;
-      mockEvent.rowIndex = 5;
-      mockGridInstance.getKeyByRowIndex.mockImplementation((index: number) => `row-${index}`);
-      mockGridInstance.getRowIndexByKey.mockReturnValue(2);
-      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-2']);
-
-      component.handleReadOnlyCellClick(mockEvent);
-
-      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(
-        ['row-2', 'row-3', 'row-4', 'row-5'],
-        false
-      );
-    });
-
-    it('should select range in reverse order on SHIFT+click when clicking above last selection', () => {
-      mockEvent.event.shiftKey = true;
-      mockEvent.rowIndex = 1;
-      mockGridInstance.getKeyByRowIndex.mockImplementation((index: number) => `row-${index}`);
-      mockGridInstance.getRowIndexByKey.mockReturnValue(4);
-      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-4']);
-
-      component.handleReadOnlyCellClick(mockEvent);
-
-      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(
-        ['row-1', 'row-2', 'row-3', 'row-4'],
-        false
-      );
-    });
-
-    it('should not select range on SHIFT+click when no rows are selected', () => {
-      mockEvent.event.shiftKey = true;
-      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
-      mockGridInstance.getSelectedRowKeys.mockReturnValue([]);
-
-      component.handleReadOnlyCellClick(mockEvent);
-
-      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-2'], false);
-    });
-
-    it('should handle invalid lastSelectedIndex on SHIFT+click', () => {
-      mockEvent.event.shiftKey = true;
-      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
-      mockGridInstance.getRowIndexByKey.mockReturnValue(-1);
-      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-1']);
-
-      component.handleReadOnlyCellClick(mockEvent);
-
-      // Should not call selectRows when lastSelectedIndex is -1
       expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should not intercept CTRL+click (handled natively by DevExtreme)', () => {
+      mockEvent.event.ctrlKey = true;
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should not intercept metaKey/CMD+click (handled natively by DevExtreme)', () => {
+      mockEvent.event.metaKey = true;
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should not intercept SHIFT+click (handled natively by DevExtreme)', () => {
+      mockEvent.event.shiftKey = true;
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
     });
   });
 });
