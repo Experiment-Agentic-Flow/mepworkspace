@@ -1,23 +1,40 @@
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
-import { EstimateExportData, EstimateLoadData } from './estimate-load-data';
+import { EstimateLoadData } from './estimate-load-data';
+import { Estimate } from '../../../..';
+import { TotalsPageItem } from '../../../data/totalspageitem';
+import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 /**
- * Serialises an `EstimateLoadData` snapshot to a JSON file and triggers a
- * browser download named `estimate-load-data.json`.
+ * Serialises an `EstimateLoadData` snapshot to a JSON string and returns it.
  *
  * WBS view-model objects are reduced to their circular-reference-free backing
  * DTOs so the result can be round-tripped via `importEstimateData`.
  */
-export function exportEstimateData(data: EstimateLoadData) : void {
+export function exportEstimateLoadData(data: EstimateLoadData) : string {
   // WbsHierarchy VM objects carry circular back-references
   // (WbsType.wbsHierarchy, WbsItem.wbsType, WbsItem.parentWbsItem, …).
   // Extract the underlying flat DTOs which are circular-reference-free and
   // can reconstruct the full VM via WbsHierarchy.getHierarchiesFromWbsTypeDtos()
   // + WbsItem.buildHierarchy().
-  const allWbsTypeDtos = data.wbsHierarchies.flatMap(h => [
-    h.wbsHierarchyTypeDto,
-    ...h.wbsTypes.map(t => t.wbsTypeDto),
-  ]);
+  const allWbsTypeDtos : WbsTypeDto[] = [];
+  for (let hierarchy of data.wbsHierarchies) {
+    const rootWbsType = {...hierarchy.wbsHierarchyTypeDto};
+    rootWbsType.rootWorkBreakDownTypeId = rootWbsType.id;
+    rootWbsType.wbses = null; // clear circular back-reference to WbsHierarchyVM
+    allWbsTypeDtos.push(rootWbsType);
+
+    let first = true;
+    for (let descendantWbsType of hierarchy.wbsTypes) {
+      let cloneWbsTypeDto = {...descendantWbsType.wbsTypeDto};
+      cloneWbsTypeDto.wbses = null; // clear circular back-reference to WbsHierarchyVM
+      if (first) {
+        cloneWbsTypeDto.parentWorkBreakDownTypeId = rootWbsType.id;
+        first = false;
+      }
+      allWbsTypeDtos.push(cloneWbsTypeDto);
+    }
+  }  
+
   const allWbsItemDtos = data.wbsHierarchies.flatMap(h =>
     h.wbsTypes.flatMap(t => t.wbsItems?.map(i => i.wbsItemDto) ?? [])
   );
@@ -44,6 +61,7 @@ export function exportEstimateData(data: EstimateLoadData) : void {
   const wbsTypeDtoById = new Map(allWbsTypeDtos.map(t => [t.id, t]));
   const neededWbsTypeIds = new Set<string>();
   wbsItemDtos.forEach(wi => neededWbsTypeIds.add(wi.workBreakDownTypeId));
+  //wbsItemDtos.forEach(wi => neededWbsTypeIds.add(wi.rootWorkBreakDownTypeId));
   // Walk each seed up to its root (root type is self-referential: parentId === id)
   [...neededWbsTypeIds].forEach(startId => {
     let id = startId;
@@ -61,9 +79,6 @@ export function exportEstimateData(data: EstimateLoadData) : void {
     }
   });
   const wbsTypeDtos = allWbsTypeDtos.filter(t => neededWbsTypeIds.has(t.id));
-  wbsTypeDtos.forEach(t => {
-    t.wbses.clear(); // clear circular back-references to WbsHierarchyVM
-  });
 
   // ── costTypes: only those referenced by estimate item cost rows ──
   const neededCostTypeIds = new Set<string>();
@@ -91,9 +106,10 @@ export function exportEstimateData(data: EstimateLoadData) : void {
   const labEqRateTableMembers = (data.labEqAllData?.rateTableMembers ?? []).filter(m => neededRateTableIds.has(m.rateTableId));
   const labEqAllData = { databases: labEqDatabases, trades: labEqTrades, crews: labEqCrews, rateTables: labEqRateTables, rateTableMembers: labEqRateTableMembers };
 
-  const exportData: EstimateExportData = {
+  const exportData: EstimateLoadData = {
     costTypes,
     keyQuantityTypes,
+    wbsHierarchies: [], // not serialized directly, reconstructed from wbsTypeDtos + wbsItemDtos
     wbsTypeDtos,
     wbsItemDtos,
     wbsEstimateIntersects: data.wbsEstimateIntersects,
@@ -103,9 +119,9 @@ export function exportEstimateData(data: EstimateLoadData) : void {
     labEqAllData: labEqAllData,
   };
 
-  const auditKeys = new Set(['lastModified', 'lastModifiedBy', 'lastModifiedById', 'created', 'createdBy', 'createdById']);
+  const keysToRemove = new Set(['lastModified', 'lastModifiedBy', 'lastModifiedById', 'created', 'createdBy', 'createdById', 'customerId', 'applicationId']);
   const json = JSON.stringify(exportData, (key, value) => {
-    if (auditKeys.has(key)) {
+    if (keysToRemove.has(key)) {
       return undefined;
     }
     if (value === null) {
@@ -113,16 +129,11 @@ export function exportEstimateData(data: EstimateLoadData) : void {
     }
     return value;
   }, 2);
-  const blob = new Blob([json], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = 'estimate-load-data.json';
-  anchor.click();
-  URL.revokeObjectURL(url);
+
+  return json;
 }
 
-export function importEstimateData(estimateId: string, jsonText: string): EstimateExportData {
+export function importEstimateLoadData(jsonText: string): EstimateLoadData {
   const auditDefaults = {
     lastModified: '2020-01-01T00:00:00.000Z',
     lastModifiedBy: 'Trimble',
@@ -130,7 +141,8 @@ export function importEstimateData(estimateId: string, jsonText: string): Estima
     created: '2020-01-01T00:00:00.000Z',
     createdBy: 'Trimble',
     createdById: '00000000-0000-0000-0000-000000000001',
-    estimateId: estimateId
+    customerId: 'DummyCustomerId',
+    applicationId: 'EstimationConstruct',
   };
   const auditKeySet = new Set(Object.keys(auditDefaults));
 
@@ -141,7 +153,40 @@ export function importEstimateData(estimateId: string, jsonText: string): Estima
       }
     }
     return value;
-  }) as EstimateExportData;
+  }) as EstimateLoadData;
 
   return exportData;
+}
+
+export function exportEstimateOutput(
+  estimate: Estimate
+): string {
+  const metadataKeysToRemove = new Set([
+    'lastModified', 'lastModifiedBy', 'lastModifiedById',
+    'created', 'createdBy', 'createdById', 'lastModifiedOn', 'createdOn'
+  ]);
+
+  // Properties that carry circular back-references into the Estimate object graph.
+  const circularKeysToRemove = new Set([
+    'estimate', 'estimateItems', 'totalsPageItems',
+  ]);
+
+  const totalsPageItemDtos = estimate.totalsPageItems.getAll().map(tpi => TotalsPageItem.toDto(tpi));
+
+  const output = {
+    items: estimate.estimateItems.getAll(),
+    totals: totalsPageItemDtos,
+  };
+
+  const json = JSON.stringify(output, (key, value) => {
+    if (metadataKeysToRemove.has(key) || circularKeysToRemove.has(key)) {
+      return undefined;
+    }
+    // if (value === null) {
+    //   return undefined;
+    // }
+    return value;
+  }, 2);
+
+  return json;
 }

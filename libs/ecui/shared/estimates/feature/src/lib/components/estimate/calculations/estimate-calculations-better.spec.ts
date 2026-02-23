@@ -119,154 +119,15 @@ import { EstimateInfoComponent } from '../estimate-info/estimate-info.component'
 import { EstimateWbsComponent } from '../estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { LinkedMeasurementsService } from '../services/update-from-linked-measurements/linked-measurements.service';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
-import { importEstimateData } from './estimate-io';
+import { exportEstimateOutput, importEstimateLoadData } from './estimate-data-importer-exporter';
+import { EstimateLoadData } from './estimate-load-data';
+import { collectDeepDifferences } from './object-difference-collector';
+import { unitOfMeasureAndMetadata } from './default-units';
 
 // ── Module-level unit-service mock (same pattern as estimate-calculations.spec.ts) ──
 
 let unitServiceMock: jasmine.SpyObj<UnitService>;
 
-const unitOfMeasureAndMetadata: UnitOfMeasureAndMetadata = {
-  uom: [
-    {
-      id: '222c01eb-d9cf-459a-8fa4-fe3119aae280',
-      name: 'Count',
-      code: 'count',
-      unitSystemId: '8fc22d2e-2fe1-44da-b095-511117c2a3b7',
-      unitSystemIndex: 0,
-      unitTypeId: 'cf78f8e9-4391-478b-ad4f-f344f665eca2',
-      defaultConversionUnitCode: '',
-      aliasCodes: 'cnt',
-      definition: '',
-      convertMultiply: 1.0,
-      convertDivide: 1.0,
-      dimensionLength: 0,
-      dimensionTime: 0,
-      dimensionWeight: 0,
-      dimensionMoney: 0,
-      isDefault: true,
-      isDeleted: false,
-      isBaseUnit: true,
-    },
-    {
-      id: '2a872d8b-fa05-42f8-90b2-e2bb5f30e80a',
-      name: 'Each',
-      code: 'each',
-      unitSystemId: '8fc22d2e-2fe1-44da-b095-511117c2a3b7',
-      unitSystemIndex: 0,
-      unitTypeId: 'cf78f8e9-4391-478b-ad4f-f344f665eca2',
-      defaultConversionUnitCode: '',
-      aliasCodes: 'ea, EA',
-      definition: '1*count',
-      convertMultiply: 1.0,
-      convertDivide: 1.0,
-      dimensionLength: 0,
-      dimensionTime: 0,
-      dimensionWeight: 0,
-      dimensionMoney: 0,
-      isDefault: true,
-      isDeleted: false,
-      isBaseUnit: false,
-    },
-    {
-      id: 'a13bde1f-057b-4537-8d3e-cbdc9e4d4a8f',
-      name: 'Feet',
-      code: 'ft',
-      unitSystemId: '03fa1b21-5b18-4fee-8fb6-2def7b5ecd6d',
-      unitSystemIndex: 2,
-      unitTypeId: 'b977471c-fe25-41ad-aab5-7f7af8dff7b2',
-      defaultConversionUnitCode: 'm',
-      aliasCodes: 'FT',
-      definition: '0.3048*m',
-      convertMultiply: 0.3048,
-      convertDivide: 1.0,
-      dimensionLength: 1,
-      dimensionTime: 0,
-      dimensionWeight: 0,
-      dimensionMoney: 0,
-      isDefault: true,
-      isDeleted: false,
-      isBaseUnit: false,
-    },
-    {
-      id: '44c45139-123c-431d-8e92-013f3aed2a44',
-      name: 'Square Feet',
-      code: 'sqft',
-      unitSystemId: '03fa1b21-5b18-4fee-8fb6-2def7b5ecd6d',
-      unitSystemIndex: 2,
-      unitTypeId: '22c80a4c-4d3b-49b8-80ec-3abc898e9a54',
-      defaultConversionUnitCode: 'm2',
-      aliasCodes: 'sf, SF',
-      definition: '1*ft^2',
-      convertMultiply: 0.09290304,
-      convertDivide: 1.0,
-      dimensionLength: 2,
-      dimensionTime: 0,
-      dimensionWeight: 0,
-      dimensionMoney: 0,
-      isDefault: true,
-      isDeleted: false,
-      isBaseUnit: false,
-    },
-  ],
-  unitType: [
-    {
-      id: 'cf78f8e9-4391-478b-ad4f-f344f665eca2',
-      typeName: 'Count',
-      localizedTypeName: 'Count',
-      iconName: 'hashtag',
-      dimensionLength: 0,
-      dimensionTime: 0,
-      dimensionWeight: 0,
-      dimensionMoney: 0,
-    },
-    {
-      id: 'b977471c-fe25-41ad-aab5-7f7af8dff7b2',
-      typeName: 'Length',
-      localizedTypeName: 'Length',
-      iconName: 'measure-vertical',
-      dimensionLength: 1,
-      dimensionTime: 0,
-      dimensionWeight: 0,
-      dimensionMoney: 0,
-    },
-    {
-      id: '22c80a4c-4d3b-49b8-80ec-3abc898e9a54',
-      typeName: 'Area',
-      localizedTypeName: 'Area',
-      iconName: 'design',
-      dimensionLength: 2,
-      dimensionTime: 0,
-      dimensionWeight: 0,
-      dimensionMoney: 0,
-    },
-  ],
-  unitSystem: [
-    {
-      id: '8fc22d2e-2fe1-44da-b095-511117c2a3b7',
-      systemIndex: 0,
-      systemName: 'None',
-      localizedSystemName: 'None',
-    },
-    {
-      id: '2f5de8bb-60bc-4357-b993-2c7ed877225d',
-      systemIndex: 1,
-      systemName: 'Metric',
-      localizedSystemName: 'Metric',
-    },
-    {
-      id: '03fa1b21-5b18-4fee-8fb6-2def7b5ecd6d',
-      systemIndex: 2,
-      systemName: 'US Customary',
-      localizedSystemName: 'US Customary',
-    },
-  ],
-};
-
-// ── Local copy of estCompBeforeEachAsync (from estimate.component.spec.ts)
-// Changes vs. original:
-//   • unitRepositoryStub removed; real UnitRepository provided instead
-//   • UnitServiceStub.provide() replaced by { provide: UnitService, useFactory: () => unitServiceMock }
-// ────────────────────────────────────────────────────────────────────────────
 async function estCompBeforeEachAsync() {
   unitServiceMock = jasmine.createSpyObj<UnitService>('UnitService', ['getUnitsMetaData']);
   unitServiceMock.getUnitsMetaData.and.returnValue(of(unitOfMeasureAndMetadata));
@@ -485,8 +346,8 @@ async function estCompBeforeEachAsync() {
 // Helper: load a JSON fixture, wire all service spies, and trigger loadEstimateData.
 // Can be called from any test inside this file.
 // ---------------------------------------------------------------------------
-function loadEstimateFixture(estimateId: string, component: EstimateComponent): void {
-  const data = importEstimateData(estimateId, JSON.stringify(require(`./${estimateId}.json`)));
+function loadEstimateFixture(estimateId: string, scenarioName: string, component: EstimateComponent): void {
+  const data = importEstimateLoadDataFromFile(scenarioName);
 
   // Wire up service mocks from the loaded fixture data
   const costTypeService = TestBed.inject(CosttypeService);
@@ -552,17 +413,15 @@ fdescribe('EstimateComponent.loadEstimateData', () => {
   // ── Tests ──────────────────────────────────────────────────────────────────
 
   it('loads estimate items from JSON fixture (estimate-1.json)', fakeAsync(() => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    //const estimateId = 'e340c582-c12e-42e8-824a-725e3cfa1d45';
-    const estimateId = 'estimate1';
-    loadEstimateFixture(estimateId, component);
+    const estimateId = 'e340c582-c12e-42e8-824a-725e3cfa1d45';
+    loadEstimateFixture(estimateId, 'estimate1', component);
 
     // Export the post-load VM state for inspection
-    exportEstimateOutput('estimate1-scenario1-before', component.estimate);
+    exportEstimateOutputToTestReportsFile('estimate1-scenario1-before', component.estimate);
 
     // Assert items were loaded from the fixture properly - temporary
     const items = component.estimate.estimateItems.getAll();
-    expect(items.length).toBe(10);
+    expect(items.length).toBe(10)
     // Verify the first item matches the fixture data
     const firstItem = items[0];
     expect(firstItem.description).toBe('SS 1');
@@ -575,7 +434,7 @@ fdescribe('EstimateComponent.loadEstimateData', () => {
     expect(changed).toBeTrue();
 
     // Export the post-load VM state for inspection
-    exportEstimateOutput('estimate1-scenario1-expected', component.estimate);
+    exportEstimateOutputToTestReportsFile('estimate1-scenario1-expected', component.estimate);
 
     validateEstimateCalculations(component.estimate, 'estimate1-scenario1-expected');
   }));
@@ -590,19 +449,27 @@ function validateEstimateCalculations(
   actualEstimate: Estimate,
   expectedDataScenarioId: string
 ): void {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  // eslint-disable-next-line @typescript-eslint/no-var-requires TODOSS
   const expectedRaw = require(`./${expectedDataScenarioId}.json`);
+
+  actualEstimate.wbsItems.getAll().forEach(wbsItem => {
+
+  });
 
   const actualOutput = {
     items: actualEstimate.estimateItems.getAll(),
     totals: actualEstimate.totalsPageItems.getAll().map((tpi) => TotalsPageItem.toDto(tpi)),
   };
 
-  const actualComparable = sanitizeEstimateComparisonValue(actualOutput);
-  const expectedComparable = sanitizeEstimateComparisonValue(expectedRaw);
-
-  const differences: string[] = [];
-  collectDeepDifferences(expectedComparable, actualComparable, '$', differences);
+  const metadataKeysToRemove = new Set([
+    'lastModified', 'lastModifiedBy', 'lastModifiedById',
+    'created', 'createdBy', 'createdById', 'lastModifiedOn', 'createdOn', 'modifiedOn', 
+    'customerId', 'applicationId'
+  ]);
+  const circularKeys = new Set([
+    'estimate', 'estimateItems', 'totalsPageItems',
+  ]);
+  const differences: string[] = collectDeepDifferences(expectedRaw, actualOutput, metadataKeysToRemove, circularKeys);
 
   const maxReportedDifferences = 200;
   const reportedDifferences = differences.slice(0, maxReportedDifferences);
@@ -617,162 +484,20 @@ function validateEstimateCalculations(
   ).toEqual([]);
 }
 
-function sanitizeEstimateComparisonValue(value: unknown): unknown {
-  const auditKeys = new Set([
-    'lastModified', 'lastModifiedBy', 'lastModifiedById',
-    'created', 'createdBy', 'createdById', 'lastModifiedOn'
-  ]);
-
-  const circularKeys = new Set([
-    'estimate', 'estimateItems', 'totalsPageItems',
-  ]);
-
-  return JSON.parse(JSON.stringify(value, (key, currentValue) => {
-    if (auditKeys.has(key) || circularKeys.has(key)) {
-      return undefined;
-    }
-    if (currentValue === null) {
-      return undefined;
-    }
-    return currentValue;
-  }));
-}
-
-function collectDeepDifferences(
-  expected: unknown,
-  actual: unknown,
-  path: string,
-  differences: string[]
-): void {
-  if (expected === actual) {
-    return;
-  }
-
-  const expectedIsArray = Array.isArray(expected);
-  const actualIsArray = Array.isArray(actual);
-  if (expectedIsArray || actualIsArray) {
-    if (!expectedIsArray || !actualIsArray) {
-      differences.push(`${path}: type mismatch (expected ${typeOfValue(expected)}, actual ${typeOfValue(actual)})`);
-      return;
-    }
-
-    const expectedArray = expected as unknown[];
-    const actualArray = actual as unknown[];
-
-    if (expectedArray.length !== actualArray.length) {
-      differences.push(`${path}: array length mismatch (expected ${expectedArray.length}, actual ${actualArray.length})`);
-    }
-
-    const maxLength = Math.max(expectedArray.length, actualArray.length);
-    for (let index = 0; index < maxLength; index++) {
-      collectDeepDifferences(expectedArray[index], actualArray[index], `${path}[${index}]`, differences);
-    }
-    return;
-  }
-
-  const expectedIsObject = isPlainObject(expected);
-  const actualIsObject = isPlainObject(actual);
-  if (expectedIsObject || actualIsObject) {
-    if (!expectedIsObject || !actualIsObject) {
-      differences.push(`${path}: type mismatch (expected ${typeOfValue(expected)}, actual ${typeOfValue(actual)})`);
-      return;
-    }
-
-    const expectedObject = expected as Record<string, unknown>;
-    const actualObject = actual as Record<string, unknown>;
-    const keySet = new Set([...Object.keys(expectedObject), ...Object.keys(actualObject)]);
-
-    for (const key of [...keySet].sort()) {
-      collectDeepDifferences(expectedObject[key], actualObject[key], `${path}.${key}`, differences);
-    }
-    return;
-  }
-
-  if (typeof expected === 'number' && typeof actual === 'number') {
-    const epsilon = 0.000001;
-    if (Number.isFinite(expected) && Number.isFinite(actual) && Math.abs(expected - actual) <= epsilon) {
-      return;
-    }
-  }
-
-  differences.push(
-    `${path}: expected ${formatValue(expected)} but got ${formatValue(actual)}`
-  );
-}
-
-function isPlainObject(value: unknown): boolean {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function typeOfValue(value: unknown): string {
-  if (Array.isArray(value)) {
-    return 'array';
-  }
-  if (value === null) {
-    return 'null';
-  }
-  return typeof value;
-}
-
-function formatValue(value: unknown): string {
-  if (typeof value === 'string') {
-    return `"${value}"`;
-  }
-  if (value === undefined) {
-    return 'undefined';
-  }
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return String(value);
-  }
+function importEstimateLoadDataFromFile(scenarioName: string): EstimateLoadData {
+  const jsonText = JSON.stringify(require(`./${scenarioName}.json`));
+  return importEstimateLoadData(jsonText);
 }
 
 /**
- * Serialises the post-load view-model state of an estimate to a JSON file and
- * triggers a browser download named `<estimateId>-output.json`.
- *
- * Intended for use inside Karma/Jasmine tests to capture the computed state of
- * `EstimateComponent.estimate` after `loadEstimateData` has been called.
- *
- * Circular back-references (`estimate`, `estimateItems`, `totalsPageItems`)
- * are omitted from the output.  Null values and common audit fields are also
- * stripped to keep the file compact.
- *
- * @param description  - The description; used as the stem of the filename.
- * @param estimateItems  - All `EstimateItem` VM objects from `estimate.estimateItems.getAll()`.
- * @param totalsPageItems - All `TotalsPageItem` VM objects from `estimate.totalsPageItems.getAll()`.
- */
-export function exportEstimateOutput(
+ * Serialises the post-load view-model state of an estimate to a JSON file in the test-reports directory, for inspection and regression tracking.
+ * Intended for use inside Karma/Jasmine tests to capture the computed state of `EstimateComponent.estimate`
+ **/
+function exportEstimateOutputToTestReportsFile(
   description: string,
   estimate: Estimate
 ): void {
-  const auditKeys = new Set([
-    'lastModified', 'lastModifiedBy', 'lastModifiedById',
-    'created', 'createdBy', 'createdById', 'lastModifiedOn'
-  ]);
-
-  // Properties that carry circular back-references into the Estimate object graph.
-  const circularKeys = new Set([
-    'estimate', 'estimateItems', 'totalsPageItems',
-  ]);
-
-  const totalsPageItemDtos = estimate.totalsPageItems.getAll().map(tpi => TotalsPageItem.toDto(tpi));
-
-  const output = {
-    items: estimate.estimateItems.getAll(),
-    totals: totalsPageItemDtos,
-  };
-
-  const json = JSON.stringify(output, (key, value) => {
-    if (auditKeys.has(key) || circularKeys.has(key)) {
-      return undefined;
-    }
-    if (value === null) {
-      return undefined;
-    }
-    return value;
-  }, 2);
+  const json = exportEstimateOutput(estimate);
 
   // Log to console as a fallback (visible in Karma terminal output / debug page).
   // console.log(`\n===== ${description}-output.json =====\n${json}\n===== END ${description}-output.json =====\n`);
@@ -786,6 +511,6 @@ export function exportEstimateOutput(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ filename: description, content: json }),
   }).catch((err) => {
-    console.warn(`exportEstimateOutput: could not write ${description} to disk – ${err}`);
+    console.warn(`exportEstimateOutput: could not write ${description} to disk - ${err}`);
   });
 }

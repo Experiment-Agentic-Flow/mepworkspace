@@ -92,15 +92,27 @@
     }
   ],
   "keyQuantityTypes": [],
+  "wbsHierarchies": [],
   "wbsTypeDtos": [
+    {
+      "isJobCostCategory": false,
+      "id": "6b4c645e-1bf8-4e7a-bc31-1000b628bd13",
+      "isOnline": true,
+      "code": "RSMeans",
+      "name": "RSMeans",
+      "order": 0,
+      "wbsTypeClient": 0,
+      "clientId": "",
+      "rootWorkBreakDownTypeId": "6b4c645e-1bf8-4e7a-bc31-1000b628bd13"
+    },
     {
       "id": "1748e78c-ee2c-45b8-970e-462ab8453c62",
       "code": "RSMeans#1",
       "name": "Level 1",
       "order": 1,
+      "parentWorkBreakDownTypeId": "6b4c645e-1bf8-4e7a-bc31-1000b628bd13",
       "rootWorkBreakDownTypeId": "6b4c645e-1bf8-4e7a-bc31-1000b628bd13",
       "isJobCostCategory": false,
-      "wbses": [],
       "isOnline": true,
       "fileDetails": [],
       "wbsTypeClient": 0,
@@ -114,7 +126,6 @@
       "parentWorkBreakDownTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
       "rootWorkBreakDownTypeId": "6b4c645e-1bf8-4e7a-bc31-1000b628bd13",
       "isJobCostCategory": false,
-      "wbses": [],
       "isOnline": true,
       "fileDetails": [],
       "wbsTypeClient": 0,
@@ -128,7 +139,6 @@
       "parentWorkBreakDownTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
       "rootWorkBreakDownTypeId": "6b4c645e-1bf8-4e7a-bc31-1000b628bd13",
       "isJobCostCategory": false,
-      "wbses": [],
       "isOnline": true,
       "fileDetails": [],
       "wbsTypeClient": 0,
@@ -142,7 +152,6 @@
       "parentWorkBreakDownTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
       "rootWorkBreakDownTypeId": "6b4c645e-1bf8-4e7a-bc31-1000b628bd13",
       "isJobCostCategory": false,
-      "wbses": [],
       "isOnline": true,
       "fileDetails": [],
       "wbsTypeClient": 0,
@@ -651,8 +660,6 @@
       },
       "takeoffId": "50c70563-964c-268f-1038-d1a1e8c46dec",
       "id": "f5174e48-0947-f9cf-0f97-0472fd2d214e",
-      "customerId": "300000354340826",
-      "applicationId": "EstimationConstruct",
       "isDeleted": false
     },
     {
@@ -673,8 +680,6 @@
       "canvasLinks": {},
       "passesByNumber": {},
       "id": "46bd8c1a-dd96-04cf-234b-85d29522ade0",
-      "customerId": "300000354340826",
-      "applicationId": "EstimationConstruct",
       "isDeleted": false
     },
     {
@@ -694,8 +699,6 @@
       "canvasLinks": {},
       "passesByNumber": {},
       "id": "ef809054-41ee-01b4-c739-ceb720cadbf4",
-      "customerId": "300000354340826",
-      "applicationId": "EstimationConstruct",
       "isDeleted": false
     },
     {
@@ -715,8 +718,6 @@
       "canvasLinks": {},
       "passesByNumber": {},
       "id": "a0f16853-0c8d-0c76-5130-e8c61cb75554",
-      "customerId": "300000354340826",
-      "applicationId": "EstimationConstruct",
       "isDeleted": false
     },
     {
@@ -823,8 +824,6 @@
       },
       "takeoffId": "",
       "id": "740946b9-ee6b-d6cf-c3eb-79758a002a05",
-      "customerId": "300000354340826",
-      "applicationId": "EstimationConstruct",
       "isDeleted": false
     },
     {
@@ -891,8 +890,6 @@
       "passesByNumber": {},
       "takeoffId": "",
       "id": "fec50e86-3344-41a6-1a46-9efadaae2ad3",
-      "customerId": "300000354340826",
-      "applicationId": "EstimationConstruct",
       "isDeleted": false
     },
     {
@@ -959,8 +956,6 @@
       "passesByNumber": {},
       "takeoffId": "",
       "id": "7edc7262-bedc-eb31-37b6-d7a2ee568d37",
-      "customerId": "300000354340826",
-      "applicationId": "EstimationConstruct",
       "isDeleted": false
     },
     {
@@ -1027,8 +1022,6 @@
       "passesByNumber": {},
       "takeoffId": "",
       "id": "ceca30d4-1414-31a2-bbf8-8c88c6c4518f",
-      "customerId": "300000354340826",
-      "applicationId": "EstimationConstruct",
       "isDeleted": false
     },
     {
@@ -1144,8 +1137,6 @@
       },
       "takeoffId": "5a0edd21-bd8b-726e-59aa-a20cc448cbc2",
       "id": "a494dd95-1cd0-75a3-261d-717023f0eb52",
-      "customerId": "300000354340826",
-      "applicationId": "EstimationConstruct",
       "isDeleted": false
     },
     {
@@ -1300,8 +1291,6 @@
       },
       "takeoffId": "a93896c6-3262-934f-001e-8879d82cee6b",
       "id": "d7cd3fce-3009-22ef-26e2-88dbb0840ef6",
-      "customerId": "300000354340826",
-      "applicationId": "EstimationConstruct",
       "isDeleted": false
     }
   ],
