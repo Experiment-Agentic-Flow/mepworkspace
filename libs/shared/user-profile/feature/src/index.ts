@@ -1,4 +1,4 @@
-export * from './lib/containers/profile-panel/profile-panel.component';
+export * from './lib/containers/user-profile-panel/user-profile-panel.component';
 export * from './lib/components/legal-details/legal-details.component';
-export * from './lib/components/profile-details/profile-details.component';
-export * from './lib/components/profile-avatar/profile-avatar.component';
+export * from './lib/components/user-profile-details/user-profile-details.component';
+export * from './lib/components/user-profile-avatar/user-profile-avatar.component';

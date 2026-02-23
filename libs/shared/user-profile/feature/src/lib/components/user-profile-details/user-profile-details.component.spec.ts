@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProfileDetailsComponent } from './profile-details.component';
+import { UserProfileDetailsComponent } from './user-profile-details.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { UserProfile } from '@hcworkspace/shared/user-profile/model';
 
-describe('ProfileDetailsComponent', () => {
-  let component: ProfileDetailsComponent;
-  let fixture: ComponentFixture<ProfileDetailsComponent>;
+describe('UserProfileDetailsComponent', () => {
+  let component: UserProfileDetailsComponent;
+  let fixture: ComponentFixture<UserProfileDetailsComponent>;
 
   const mockProfile = {
     firstName: 'John',
@@ -18,27 +18,19 @@ describe('ProfileDetailsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        ProfileDetailsComponent,
+        UserProfileDetailsComponent,
         TranslocoTestingModule.forRoot({
-          langs: {
-            en: {
-              profilePanel: {
-                profile: {
-                  manageTrimbleId: 'Manage Trimble ID',
-                },
-              },
-            },
-          },
+          langs: { 'en-US': {} },
           translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
           },
           preloadLangs: true,
         }),
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ProfileDetailsComponent);
+    fixture = TestBed.createComponent(UserProfileDetailsComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('profile', null);
   });
@@ -83,14 +75,14 @@ describe('ProfileDetailsComponent', () => {
     });
   });
 
-  describe('handleManageTidClick', () => {
-    it('should emit manageTidClick event', () => {
-      const manageTidClickSpy = jest.fn();
-      component.manageTidClick.subscribe(manageTidClickSpy);
+  describe('handleManageTrimbleIdClick', () => {
+    it('should emit manageTrimbleIdClick event', () => {
+      const manageTrimbleIdClickSpy = jest.fn();
+      component.manageTrimbleIdClick.subscribe(manageTrimbleIdClickSpy);
 
-      component.handleManageTidClick();
+      component.handleManageTrimbleIdClick();
 
-      expect(manageTidClickSpy).toHaveBeenCalled();
+      expect(manageTrimbleIdClickSpy).toHaveBeenCalled();
     });
   });
 
@@ -113,13 +105,13 @@ describe('ProfileDetailsComponent', () => {
   });
 
   describe('outputs', () => {
-    it('should emit manageTidClick when handleManageTidClick is called', () => {
-      const manageTidClickSpy = jest.fn();
-      component.manageTidClick.subscribe(manageTidClickSpy);
+    it('should emit manageTrimbleIdClick when handleManageTrimbleIdClick is called', () => {
+      const manageTrimbleIdClickSpy = jest.fn();
+      component.manageTrimbleIdClick.subscribe(manageTrimbleIdClickSpy);
 
-      component.handleManageTidClick();
+      component.handleManageTrimbleIdClick();
 
-      expect(manageTidClickSpy).toHaveBeenCalledTimes(1);
+      expect(manageTrimbleIdClickSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

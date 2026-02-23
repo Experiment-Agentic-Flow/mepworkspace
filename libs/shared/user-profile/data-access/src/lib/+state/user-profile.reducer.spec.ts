@@ -1,4 +1,4 @@
-import { reducer as profilePanelReducer, initialState, UserProfileState } from './user-profile.reducer';
+import { reducer as userProfileReducer, initialState, UserProfileState } from './user-profile.reducer';
 import * as UserProfileActions from './user-profile.actions';
 import { UserProfile } from '@hcworkspace/shared/user-profile/model';
 
@@ -15,7 +15,7 @@ describe('UserProfile Reducer', () => {
   describe('unknown action', () => {
     it('should return the default state', () => {
       const action = { type: 'Unknown' };
-      const result = profilePanelReducer(initialState, action);
+      const result = userProfileReducer(initialState, action);
 
       expect(result).toBe(initialState);
     });
@@ -29,7 +29,7 @@ describe('UserProfile Reducer', () => {
       };
 
       const action = UserProfileActions.loadUserProfile();
-      const result = profilePanelReducer(previousState, action);
+      const result = userProfileReducer(previousState, action);
 
       expect(result).toEqual({
         profile: null,
@@ -46,7 +46,7 @@ describe('UserProfile Reducer', () => {
       };
 
       const action = UserProfileActions.loadUserProfileSuccess({ profile: mockUserProfile });
-      const result = profilePanelReducer(previousState, action);
+      const result = userProfileReducer(previousState, action);
 
       expect(result).toEqual({
         profile: mockUserProfile,
@@ -62,7 +62,7 @@ describe('UserProfile Reducer', () => {
       };
 
       const action = UserProfileActions.loadUserProfileSuccess({ profile: mockUserProfile });
-      const result = profilePanelReducer(previousState, action);
+      const result = userProfileReducer(previousState, action);
 
       expect(result.profile).toEqual(mockUserProfile);
     });
@@ -74,7 +74,7 @@ describe('UserProfile Reducer', () => {
       };
 
       const action = UserProfileActions.loadUserProfileSuccess({ profile: mockUserProfile });
-      const result = profilePanelReducer(previousState, action);
+      const result = userProfileReducer(previousState, action);
 
       expect(result.error).toBeNull();
     });
@@ -89,7 +89,7 @@ describe('UserProfile Reducer', () => {
       };
 
       const action = UserProfileActions.loadUserProfileFailure({ error: errorMessage });
-      const result = profilePanelReducer(previousState, action);
+      const result = userProfileReducer(previousState, action);
 
       expect(result).toEqual({
         profile: null,
@@ -104,7 +104,7 @@ describe('UserProfile Reducer', () => {
       };
 
       const action = UserProfileActions.loadUserProfileFailure({ error: 'New error' });
-      const result = profilePanelReducer(previousState, action);
+      const result = userProfileReducer(previousState, action);
 
       expect(result.error).toBe('New error');
     });
@@ -119,7 +119,7 @@ describe('UserProfile Reducer', () => {
       const stateCopy = { ...previousState };
 
       const action = UserProfileActions.loadUserProfile();
-      profilePanelReducer(previousState, action);
+      userProfileReducer(previousState, action);
 
       expect(previousState).toEqual(stateCopy);
     });

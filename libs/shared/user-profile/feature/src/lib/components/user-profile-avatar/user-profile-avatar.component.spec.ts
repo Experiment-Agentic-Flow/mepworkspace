@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProfileAvatarComponent } from './profile-avatar.component';
+import { UserProfileAvatarComponent } from './user-profile-avatar.component';
 
-describe('ProfileAvatarComponent', () => {
-  let component: ProfileAvatarComponent;
-  let fixture: ComponentFixture<ProfileAvatarComponent>;
+describe('UserProfileAvatarComponent', () => {
+  let component: UserProfileAvatarComponent;
+  let fixture: ComponentFixture<UserProfileAvatarComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProfileAvatarComponent],
+      imports: [UserProfileAvatarComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ProfileAvatarComponent);
+    fixture = TestBed.createComponent(UserProfileAvatarComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('userNames', null);
   });

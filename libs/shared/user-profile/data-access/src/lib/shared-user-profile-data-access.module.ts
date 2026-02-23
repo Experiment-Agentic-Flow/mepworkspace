@@ -14,4 +14,4 @@ import { UserProfileFacade } from './+state/user-profile.facade';
   ],
   providers: [UserProfileFacade],
 })
-export class UserProfileDataAccessModule {}
+export class SharedUserProfileDataAccessModule {}
