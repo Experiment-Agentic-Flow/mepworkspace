@@ -1,18 +1,29 @@
-<ng-container *ngIf="{arrangement: groupingArrangement$ | async, opts: groupingArrangementOpts$ | async} as grp">
-    <div *ngIf="grp.opts !== undefined && grp.arrangement !== undefined && grp.opts.available"  style="display: flex;">
-        <div class="grp-arrangement-container" *transloco="let t">
-            <label class="cable-label-text arrangement-text-container">{{t('cable.grouping.arrangement')}}</label>
-            <div class="dropdown-container">
-                <div class="dropdown-input-container" style="flex-direction: column; width: 552px;" [class.disabled]="!isInputEnabledSignal()">
-                    <mat-select id="arrangement" class="dropdown-input-text dropdown-icon-16"
-                        [(ngModel)]="grp.arrangement" (selectionChange)="onUpdateArrangement($event)"
-                        [disabled]="!isInputEnabledSignal()">
-                        <mat-option class="dropdown-input-text dropdown-option-notick"
-                            *ngFor="let item of grp.opts.availableOptions"
-                            [value]="item.value">{{item.displayValue}}</mat-option>
-                    </mat-select>
-                </div>
-            </div>
-        </div>
+@if ({arrangement: groupingArrangement$ | async, opts: groupingArrangementOpts$ | async}; as grp) { @if (grp.opts !==
+undefined && grp.arrangement !== undefined && grp.opts.available) {
+<div style="display: flex">
+  <div class="grp-arrangement-container" *transloco="let t">
+    <label class="cable-label-text arrangement-text-container">{{t('cable.grouping.arrangement')}}</label>
+    <div class="dropdown-container">
+      <div
+        class="dropdown-input-container"
+        style="flex-direction: column; width: 552px"
+        [class.disabled]="!isInputEnabledSignal()"
+      >
+        <mat-select
+          id="arrangement"
+          class="dropdown-input-text dropdown-icon-16"
+          [(ngModel)]="grp.arrangement"
+          (selectionChange)="onUpdateArrangement($event)"
+          [disabled]="!isInputEnabledSignal()"
+        >
+          @for (item of grp.opts.availableOptions; track item) {
+          <mat-option class="dropdown-input-text dropdown-option-notick" [value]="item.value"
+            >{{item.displayValue}}</mat-option
+          >
+          }
+        </mat-select>
+      </div>
     </div>
-</ng-container>
+  </div>
+</div>
+} }

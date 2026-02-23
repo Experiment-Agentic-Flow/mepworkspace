@@ -1,0 +1,75 @@
+<div class="wizard-step-content">
+  <div class="form-section">
+    <h3 class="section-title">Project Tags</h3>
+    <p class="section-description">Add tags to categorize and organize your project (optional)</p>
+    
+    <div class="tags-input-container">
+      <div class="tag-input-wrapper">
+        <div class="tag-input-row">
+          <modus-wc-text-input
+            label="Add Tag"
+            placeholder="Type a tag and press Enter"
+            [value]="currentTagInput()"
+            [includeSearch]="true"
+            [includeClear]="!!currentTagInput()"
+            (inputChange)="onTagInputChange($event)"
+            (inputFocus)="onTagInputFocus()"
+            (keydown.enter)="onTagInputEnter($event)"
+            (blur)="onTagInputBlur()">
+          </modus-wc-text-input>
+        </div>
+        
+        <!-- Suggestions Dropdown -->
+        @if (showTagDropdown() && currentTagInput().trim()) {
+          <div class="tag-suggestions-dropdown">
+            @if (filteredTagSuggestions().length > 0) {
+              <div class="suggestions-section">
+                <div class="section-label">Available Tags</div>
+                @for (tag of filteredTagSuggestions(); track tag) {
+                  <div class="suggestion-item" (click)="selectTagSuggestion(tag)">
+                    <modus-wc-icon name="tag" decorative size="sm"></modus-wc-icon>
+                    <span>{{ tag }}</span>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (!tagExistsInAvailable() && !tagAlreadyAdded()) {
+              <div class="suggestions-section create-section">
+                <div class="suggestion-item create-new" (click)="addTag()">
+                  <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+                  <span>Create "<strong>{{ currentTagInput().trim() }}</strong>"</span>
+                </div>
+              </div>
+            }
+
+            @if (tagAlreadyAdded()) {
+              <div class="no-suggestions">
+                <span>Tag already added to project</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Tags Display using Modus Chips -->
+    <div class="tags-display">
+      @if (projectTags().length > 0) {
+        @for (tag of projectTags(); track tag) {
+          <modus-wc-chip
+            [label]="tag"
+            [showRemove]="true"
+            size="md"
+            (chipRemove)="removeTag(tag)">
+          </modus-wc-chip>
+        }
+      } @else {
+        <p class="tags-empty-state">
+          <modus-wc-icon name="tag" decorative size="sm"></modus-wc-icon>
+          No tags added yet. Add tags to help categorize your project.
+        </p>
+      }
+    </div>
+  </div>
+</div>

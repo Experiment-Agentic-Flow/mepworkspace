@@ -11,20 +11,18 @@
   <mep-detached-graphical-takeoff-toolbar> </mep-detached-graphical-takeoff-toolbar>
 
   <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText()" (leftPanelClose)="closeLeftCanvasPanel()">
-    <mep-views-panel
-      leftCanvasPanel
-      *ngIf="leftCanvasPanelContext().type === LeftCanvasPanelType.Views"
-      [drawingId]="activeDrawing.id"
-      [estimateJobId]="selectedEstimateId"
-    >
-    </mep-views-panel>
+    @if (leftCanvasPanelContext().type === LeftCanvasPanelType.Views) {
+      <mep-views-panel leftCanvasPanel [drawingId]="activeDrawing.id" [estimateJobId]="selectedEstimateId">
+      </mep-views-panel>
+    }
 
-    <mep-drawings-list-panel
-      leftCanvasPanel
-      *ngIf="leftCanvasPanelContext().type === LeftCanvasPanelType.Drawings"
-      [detachedMode]="true"
-      [activeDrawing]="activeDrawing"
-    ></mep-drawings-list-panel>
+    @if (leftCanvasPanelContext().type === LeftCanvasPanelType.Drawings) {
+      <mep-drawings-list-panel
+        leftCanvasPanel
+        [detachedMode]="true"
+        [activeDrawing]="activeDrawing"
+      ></mep-drawings-list-panel>
+    }
 
     <mep-canvas
       id="canvas"

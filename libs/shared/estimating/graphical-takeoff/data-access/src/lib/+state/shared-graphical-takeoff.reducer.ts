@@ -4,7 +4,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
-  MODES,
   MultiPageRunInfo,
   scaleCalibrationToolName,
   SelectionRectangle,
@@ -17,7 +16,6 @@ export const SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY = 'sharedGraphicalTakeoff';
 export interface SharedGraphicalTakeoffState {
   isMigratingCompanyStylesInProgress: boolean;
   showAddImageNoProjectPopup: boolean;
-  canvasMode: MODES;
   canvasTool: CanvasTool;
   verticalLengthEnabled: boolean;
   loadedDrawing: Drawing;
@@ -42,7 +40,6 @@ export interface SharedGraphicalTakeoffPartialState {
 export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   isMigratingCompanyStylesInProgress: false,
   showAddImageNoProjectPopup: false,
-  canvasMode: MODES.select,
   canvasTool: undefined,
   verticalLengthEnabled: false,
   loadedDrawing: null,
@@ -87,9 +84,6 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup, (state, action) => {
     return { ...state, showAddImageNoProjectPopup: action.showAddImageNoProjectPopup };
-  }),
-  on(SharedGraphicalTakeoffActions.changeCanvasMode, (state, action) => {
-    return { ...state, canvasMode: action.mode };
   }),
   on(SharedGraphicalTakeoffActions.setLoadedDrawing, (state, action) => {
     return { ...state, loadedDrawing: action.drawing, mergeMode: false, splitMode: false };

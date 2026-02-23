@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
   Component,
@@ -29,7 +28,7 @@ import { FSObject } from 'trimble-connect-sdk';
 @Component({
   selector: 'fabui-model-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModusWcButton, ModusWcProgress, ModusWcTextInput, ModusWcBadge],
+  imports: [FormsModule, ModusWcButton, ModusWcProgress, ModusWcTextInput, ModusWcBadge],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './model-panel.component.html',
   styleUrls: ['./model-panel.component.scss'],

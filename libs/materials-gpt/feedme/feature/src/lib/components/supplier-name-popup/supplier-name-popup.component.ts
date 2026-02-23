@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { CatalogSupplier } from '@hcworkspace/materials-gpt/feedme/model';
@@ -11,7 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './supplier-name-popup.component.html',
   styleUrl: './supplier-name-popup.component.scss',
   standalone: true,
-  imports: [CommonModule, DxPopupModule, DxSelectBoxModule, DxButtonModule],
+  imports: [DxPopupModule, DxSelectBoxModule, DxButtonModule],
 })
 export class SupplierNamePopupComponent implements OnInit {
   @Input() visible: boolean;

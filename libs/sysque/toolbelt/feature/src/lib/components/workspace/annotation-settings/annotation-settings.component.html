@@ -1,12 +1,18 @@
 <sysque-frame [componentTitle]="componentTitle">
   <div class="content-container">
     <div class="tab-container">
-      <sysque-annotation-settings-tab #child [dataLoaded]="dataLoaded$"  (validationResult)="handleValidationResult($event)">
+      <sysque-annotation-settings-tab
+        #child
+        [dataLoaded]="dataLoaded$"
+        (validationResult)="handleValidationResult($event)"
+      >
       </sysque-annotation-settings-tab>
     </div>
     <div class="bottom-container">
       <div class="alert-container">
-        <alert *ngIf="warningMessage" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+        @if (warningMessage) {
+          <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+        }
       </div>
       <dx-button
         id="discard-button"

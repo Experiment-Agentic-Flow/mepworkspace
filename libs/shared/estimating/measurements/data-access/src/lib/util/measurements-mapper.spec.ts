@@ -1,13 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import {
   Annotation,
-  AnnotationGroup,
   AnnotationGroupType,
-  AreaTakeoffAnnotation,
-  AutoCountTakeoffAnnotation,
-  LengthTakeoffAnnotation,
-  LineHighlighterAnnotation,
-  ManualCountTakeoffAnnotation,
+  AreaTakeoffAnnotationGroup,
+  AutoCountTakeoffAnnotationGroup,
+  LengthTakeoffAnnotationGroup,
+  LineHighlighterAnnotationGroup,
+  ManualCountTakeoffAnnotationGroup,
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -78,7 +77,7 @@ describe('MeasurementsMapper', () => {
           id: 'uid1',
           name: 'Ford Prefect',
         },
-      } as AnnotationGroup<ManualCountTakeoffAnnotation>;
+      } as ManualCountTakeoffAnnotationGroup;
 
       const autoCountGroup = {
         id: 'gid-auto-count',
@@ -94,7 +93,7 @@ describe('MeasurementsMapper', () => {
           id: 'uid2',
           name: 'Arthur Dent',
         },
-      } as AnnotationGroup<AutoCountTakeoffAnnotation>;
+      } as AutoCountTakeoffAnnotationGroup;
 
       const lengthGroup = {
         id: 'gid-length',
@@ -114,7 +113,7 @@ describe('MeasurementsMapper', () => {
           id: 'uid3',
           name: 'Zaphod Beeblebrox',
         },
-      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      } as LengthTakeoffAnnotationGroup;
 
       const areaGroup = {
         id: 'gid-area',
@@ -126,12 +125,11 @@ describe('MeasurementsMapper', () => {
             layerId: 'lid-area',
           },
         ],
-      } as AnnotationGroup<AreaTakeoffAnnotation>;
+      } as AreaTakeoffAnnotationGroup;
 
       const nonTakeoffGroup = {
         id: 'gid-non-takeoff',
         drawingId: 'did5',
-        customDescription: 'Custom Non-Takeoff',
         annotations: [
           {
             groupType: AnnotationGroupType.lineHighlighter,
@@ -142,7 +140,7 @@ describe('MeasurementsMapper', () => {
           id: 'uid5',
           name: 'Marvin',
         },
-      } as AnnotationGroup<LineHighlighterAnnotation>;
+      } as LineHighlighterAnnotationGroup;
 
       const multiPageCountGroup1 = {
         id: 'gid-multi-page-count-1',
@@ -162,7 +160,7 @@ describe('MeasurementsMapper', () => {
           id: 'uid6',
           name: 'Trillian',
         },
-      } as AnnotationGroup<ManualCountTakeoffAnnotation>;
+      } as ManualCountTakeoffAnnotationGroup;
 
       const multiPageCountGroup2 = {
         id: 'gid-multi-page-count-2',
@@ -182,7 +180,7 @@ describe('MeasurementsMapper', () => {
           id: 'uid6',
           name: 'Trillian',
         },
-      } as AnnotationGroup<ManualCountTakeoffAnnotation>;
+      } as ManualCountTakeoffAnnotationGroup;
 
       jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockImplementation((group) => {
         switch (group) {
