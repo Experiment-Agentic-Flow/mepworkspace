@@ -1,0 +1,41 @@
+<div class="uploaded-file-info-wrapper">
+  <div class="d-flex">
+    @switch (uploadStatus()) {
+      @case (uploadFileStatus.Done) {
+        <modus-wc-icon
+          name="check_circle"
+          size="md"
+          custom-class="done-upload-file p-0 align-self-start"
+        ></modus-wc-icon>
+      }
+      @case (uploadFileStatus.Uploading) {
+        <modus-wc-loader
+          color="primary"
+          size="xs"
+          variant="spinner"
+          custom-class="upload-file-loader p-0"
+        ></modus-wc-loader>
+      }
+      @case (uploadFileStatus.Failed) {
+        <modus-wc-icon name="close" size="md" custom-class="failed-upload-file p-0 align-self-start"></modus-wc-icon>
+      }
+    }
+
+    <div class="ms-1 flex-direction-column">
+      <h5 class="uploaded-file-name">{{ uploadedFile()?.name }}</h5>
+      <h6 class="uploaded-file-info d-flex">
+        {{ (uploadedFile()?.size / 1048576).toFixed(2) }} MB •&nbsp;
+        <span
+          class="uploaded-file-status p-0"
+          [ngClass]="{
+            done: uploadStatus() === uploadFileStatus.Done,
+            uploading: uploadStatus() === uploadFileStatus.Uploading,
+            failed: uploadStatus() === uploadFileStatus.Failed,
+          }"
+          >{{ uploadStatus() }}</span
+        >
+      </h6>
+    </div>
+  </div>
+  <modus-wc-icon name="close" size="sm" custom-class="cancel-upload-file" (click)="onCancelUpload()"></modus-wc-icon>
+</div>
