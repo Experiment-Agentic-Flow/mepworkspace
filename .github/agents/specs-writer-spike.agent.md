@@ -2,7 +2,8 @@
 name: Specs Writer (Spike)
 description: Produce a timeboxed Spike research Spec file with experiments and success criteria
 tools: ['read/readFile', 'edit/createFile', 'search/fileSearch', 'search/textSearch']
-infer: true
+user-invokable: false
+disable-model-invocation: false
 handoffs:
   - label: Review Spike Spec
     agent: Angular Reviewer
@@ -58,9 +59,10 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 The Spike Spec MUST follow this exact structure and be saved as `SPEC-{JIRA_KEY}-Spike.md`.
 
-**Template sections**:
+**Template sections** (reference the **specs-generation-templates** skill for complete guidance):
 
-- **Sections 1-6 (Objective, Timebox, Backend Dependencies, Success/Failure, Repro Steps, Follow-up)**: See `.github/templates/spec-section-spike-details.template.md`
+- **Sections 1-3 (Objective, Timebox & Experiments, Backend Dependencies)**: Research goal and background, experiment plan with timebox, backend service dependencies
+- **Sections 4-6 (Success/Failure Criteria, Repro Steps, Follow-up Stories)**: Success/failure criteria and metrics, minimal repro steps and prototype guidance, recommended follow-up stories
 
 **Output Rules**:
 

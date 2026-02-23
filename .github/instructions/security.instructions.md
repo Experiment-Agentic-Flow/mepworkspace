@@ -1,4 +1,6 @@
-# GitHub Copilot Security Configuration
+---
+applyTo: "**/*.ts, **/*.html"
+---
 
 > Security guidelines and patterns for the MEP Workspace Angular monorepo (v1)
 

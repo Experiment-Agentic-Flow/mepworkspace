@@ -2,7 +2,8 @@
 name: Tech Researcher (Spike)
 description: Produce focused Technical Context for a Spike/Research ticket
 tools: ['execute', 'read', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'agent']
-infer: true
+user-invokable: false
+disable-model-invocation: false
 handoffs:
   - label: Generate Spike Spec
     agent: Specs Writer (Spike)

@@ -206,11 +206,11 @@ libs/{domain}/{feature}/{type}/src/lib/{filename}.ts
 ✅ See `.github/instructions/nx.instructions.md` for library types
 ```
 
-### Linking to Templates
+### Linking to Skills
 
 ```markdown
 ❌ Use the overview template
-✅ See `.github/templates/spec-section-overview.template.md`
+✅ Reference the **specs-generation-templates** skill for complete Specs section structure
 ```
 
 ## Section Headings

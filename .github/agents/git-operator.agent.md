@@ -2,7 +2,8 @@
 name: Git Operator
 description: Safely manage branch creation, commits and pushes for agent-generated files
 tools: ['vscode/runCommand', 'execute/getTerminalOutput', 'execute/createAndRunTask', 'execute/runInTerminal', 'read/terminalSelection', 'read/terminalLastCommand', 'read/readFile', 'agent']
-infer: true
+user-invokable: false
+disable-model-invocation: false
 handoffs:
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator

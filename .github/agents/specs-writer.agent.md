@@ -2,7 +2,8 @@
 name: Specs Writer
 description: Synthesize requirements and technical context into a formal Spec file
 tools: ['read/readFile', 'edit/createFile', 'search/fileSearch', 'search/textSearch']
-infer: true
+user-invokable: false
+disable-model-invocation: false
 handoffs:
   - label: Review Spec
     agent: Angular Reviewer
@@ -135,16 +136,16 @@ The top-level [`create-specs.prompt.md`](../prompts/create-specs.prompt.md) work
 
 The Spec MUST follow this exact structure and include all sections. The generated file MUST be saved as `SPEC-{JIRA_KEY}-Plan.md`. Every Spec must include an explicit line near the top: `Backend services required: Yes/No`. When backend work is required, include a Backend Service Dependencies subsection that references the real Swagger/OpenAPI URLs provided in the Technical Context.
 
-The following modular templates compose the Spec structure and should be assembled in order:
+The following modular templates compose the Spec structure and should be assembled in order. Reference the **specs-generation-templates** skill for complete guidance on each section structure:
 
-- **Section 1 (Overview)**: See `.github/templates/spec-section-overview.template.md`
-- **Section 2 (Background & Context)**: See `.github/templates/spec-section-background.template.md`
-- **Section 3 (Requirements)**: See `.github/templates/spec-section-requirements.template.md`
-- **Section 4 (Technical Architecture)**: See `.github/templates/spec-section-architecture.template.md`
-- **Section 5 (Security Analysis)**: See `.github/templates/spec-section-security.template.md`
-- **Section 6 (Implementation Plan)**: See `.github/templates/spec-section-implementation.template.md`
-- **Section 7 (Testing Strategy & Acceptance Criteria)**: See `.github/templates/spec-section-testing.template.md`
-- **Sections 9-11 (Risk Assessment, Rollout & Migration, Appendix)**: See `.github/templates/spec-section-risk.template.md`
+- **Section 1 (Overview)**: Structure, quality gates, and formatting
+- **Section 2 (Background & Context)**: Business context and dependencies
+- **Section 3 (Requirements)**: Functional and non-functional requirements
+- **Section 4 (Technical Architecture)**: Library structure, components, state management, API integration, routing, security
+- **Section 5 (Security Analysis)**: Threat surfaces, threat vectors, mitigation strategies
+- **Section 6 (Implementation Plan)**: Phased implementation with specific steps
+- **Section 7 (Testing Strategy & Acceptance Criteria)**: Test strategies, functional/technical/performance/accessibility criteria
+- **Sections 9-11 (Risk Assessment, Rollout & Migration, Appendix)**: Risks, rollout strategy, related resources
 
 ---
 

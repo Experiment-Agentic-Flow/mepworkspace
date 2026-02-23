@@ -1,4 +1,6 @@
-# GitHub Copilot Configuration for MEP Workspace
+---
+applyTo: '**'
+---
 
 > Configuration to enhance GitHub Copilot's understanding of this Angular monorepo
 
