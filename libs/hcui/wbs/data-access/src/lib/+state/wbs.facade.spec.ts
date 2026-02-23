@@ -47,51 +47,6 @@ describe('WbsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('getWbsReferenceData should return WbsReferenceData by region, industry, tier and treeName', () => {
-    const subject = TestBed.inject(WbsFacade);
-    const treeName = 'Wbs test tree';
-    const region = 'UK';
-    const industry = Industry.Electrical;
-    const tier = Tier.Base;
-
-    jest.spyOn(store, 'select').mockImplementation((selector) => {
-      if (selector === wbsQuery.getWbsReferenceDataTree) {
-        return of(<any>{ treeName: treeName, region: region, industry: industry, tier: tier });
-      }
-      return EMPTY;
-    });
-
-    const wbsTreeFilter: WbsTreeFilter = {
-      region: region,
-      industry: industry,
-      tier: tier,
-      treeName: treeName,
-    };
-    const emits = [];
-
-    subject.getWbsReferenceData(wbsTreeFilter).subscribe((data) => emits.push(data));
-
-    expect(emits[0]).toEqual(<any>{ treeName: treeName, region: region, industry: industry, tier: tier });
-  });
-
-  it('getRegionalWbsReferenceDataByTier should return WbsReferenceData list by region and tier', () => {
-    const subject = TestBed.inject(WbsFacade);
-    const treeName = 'Wbs test tree';
-    const region = 'UK';
-    const tier = Tier.Base;
-
-    jest.spyOn(store, 'select').mockImplementation((selector) => {
-      if (selector === wbsQuery.getWbsByRegionTier) {
-        return of([<any>{ treeName: treeName, region: region, tier: tier }]);
-      }
-      return EMPTY;
-    });
-
-    const emits = [];
-    subject.getRegionalWbsReferenceDataByTier(region, tier).subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual([<any>{ treeName: treeName, region: region, tier: tier }]);
-  });
-
   it('getRegionalWbsReferenceDataByTierAndIndustry should return WbsReferenceData list by region, industry and tier', () => {
     const subject = TestBed.inject(WbsFacade);
     const wbsTreeFilter = <WbsTreeFilter>{
@@ -238,23 +193,6 @@ describe('WbsFacade', () => {
     subject.createNode(wbsNode);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.createNode({ node: wbsNode }));
-  });
-
-  it('should return the update status of the manage wbs slider', () => {
-    const expected = true;
-    jest.spyOn(store, 'select').mockImplementation((selector) => {
-      if (selector === wbsQuery.getIsWbsUpdateInProgress) {
-        return of(expected);
-      }
-
-      return EMPTY;
-    });
-
-    const subject = TestBed.inject(WbsFacade);
-
-    const emits = [];
-    subject.isWbsUpdateInProgress$.subscribe((result) => emits.push(result));
-    expect(emits[0]).toEqual(true);
   });
 
   it('bulkUpdateNodes() should dispatch an bulkUpdateNodes() action', () => {

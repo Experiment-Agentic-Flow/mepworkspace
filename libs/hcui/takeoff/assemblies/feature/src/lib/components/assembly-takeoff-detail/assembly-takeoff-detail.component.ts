@@ -84,17 +84,13 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   private handleCatalogChange() {
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
-        filter((takeoff) => !!takeoff?.catalog),
+        filter((takeoff) => this.initialCatalog != takeoff?.catalog),
         map((takeoff) => takeoff.catalog),
         distinctUntilChanged(),
         takeUntil(this.isDestroyed$)
       )
       .subscribe((catalog) => {
         this.initialCatalog = catalog;
-        // Trigger validator to re-run with updated catalog
-        if (this.takeoffForm.controls.description) {
-          this.takeoffForm.controls.description.updateValueAndValidity();
-        }
       });
   }
 

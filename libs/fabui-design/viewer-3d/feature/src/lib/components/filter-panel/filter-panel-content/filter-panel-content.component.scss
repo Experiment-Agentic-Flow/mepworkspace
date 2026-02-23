@@ -4,7 +4,7 @@
   height: 100%;
   padding: 1rem;
   overflow-y: auto;
-  background: var(--fab-color-surface-primary);
+  background: var(--panel-background, var(--fab-color-surface-primary));
 }
 
 .filter-sections {

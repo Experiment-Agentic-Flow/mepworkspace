@@ -33,7 +33,7 @@ export class AssemblyEffects {
   loadAssemblyData$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyActions.loadAssemblyData),
-      switchMap((action) => {
+      mergeMap((action) => {
         // Try to load assemblies from the viewer/model
         return from(this.loadAssembliesFromModel(action.modelId)).pipe(
           map((items) =>
@@ -63,7 +63,7 @@ export class AssemblyEffects {
   loadWorkPackageData$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyActions.loadWorkPackageData),
-      switchMap((action) => {
+      mergeMap((action) => {
         // Try to load work packages from the viewer/model
         return from(this.loadWorkPackagesFromModel(action.modelId)).pipe(
           map((items) =>
@@ -103,9 +103,23 @@ export class AssemblyEffects {
    * via the original ViewerIntegrationService approach.
    */
   private async loadAssembliesFromModel(modelId: string): Promise<IFabItem[]> {
-    // Check if spool data was already detected (pre-populated by iframe path or prior index build)
+    // Only use pre-existing spool data if it was built for THIS model.
+    // The spool cache is global/shared, so stale data from a previously
+    // loaded model must not be attributed to a different model.
     if (this.connectedElementSelection.hasDetectedSpools()) {
-      return this.buildAssembliesFromDetectedSpools(modelId);
+      const spoolModelId = this.connectedElementSelection.getSpoolIndexModelId();
+      const isForThisModel = spoolModelId === modelId ||
+        spoolModelId === `${modelId}.trb` ||
+        modelId === `${spoolModelId}.trb` ||
+        spoolModelId.includes(modelId) ||
+        modelId.includes(spoolModelId);
+
+      if (isForThisModel) {
+        return this.buildAssembliesFromDetectedSpools(modelId);
+      }
+      console.warn(
+        `[AssemblyEffects] Spool cache is for model '${spoolModelId}', not '${modelId}' — skipping stale data`
+      );
     }
 
     // Non-iframe path: try building the connectivity index directly via viewer API
@@ -152,7 +166,7 @@ export class AssemblyEffects {
 
       const assembly: IFabItem = {
         fabItemType: 'assembly',
-        id: `drawing-spool:${spoolTag}`,
+        id: `${modelId}::drawing-spool:${spoolTag}`,
         name: spoolTag,
         domain,
         itemIds,

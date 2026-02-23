@@ -11,7 +11,7 @@ import { UrlTree } from '@angular/router';
   selector: 'fabui-create-project-wizard-page',
   standalone: true,
   imports: [CreateProjectWizardComponent],
-  template: `<fabui-create-project-wizard></fabui-create-project-wizard>`,
+  templateUrl: './create-project-wizard-page.component.html',
 })
 export class CreateProjectWizardPageComponent implements CanComponentDeactivate {
   @ViewChild(CreateProjectWizardComponent) wizardComponent!: CreateProjectWizardComponent;
