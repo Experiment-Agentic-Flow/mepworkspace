@@ -534,11 +534,11 @@ describe('CostAllocationGridComponent', () => {
       infographic.appendChild(msg);
 
       setTimeout(() => {
-        document.body.appendChild(infographic);
+        fixture.nativeElement.appendChild(infographic);
 
         setTimeout(() => {
           expect(addNoDataSpy).toHaveBeenCalled();
-          infographic.remove();
+          fixture.nativeElement.removeChild(infographic);
           done();
         }, 200);
       }, 50);
