@@ -37,6 +37,7 @@ export enum ModelsActionTypes {
   getAllTemplates = '[Models] Get All Templates',
   getAllTemplatesSuccess = '[Models] Get All Templates Success',
   updateJobModelFileDownloadUrl = '[Models] Update Job Model File Download URL',
+  updateModelConversionInProgress = '[Models] Update Model Conversion In Progress',
 }
 export const loadModels = createAction(
   ModelsActionTypes.LoadModels,
@@ -99,6 +100,12 @@ export const handleModelConversionFailure = createAction(
   ModelsActionTypes.handleModelConversionFailure,
   props<{ jobModelId: string }>()
 );
+
+export const updateModelConversionInProgress = createAction(
+  ModelsActionTypes.updateModelConversionInProgress,
+  props<{ percentage: number }>()
+);
+
 
 export const createDeleteModelsSignalRConnection = createAction(ModelsActionTypes.createDeleteModelsSignalRConnection);
 

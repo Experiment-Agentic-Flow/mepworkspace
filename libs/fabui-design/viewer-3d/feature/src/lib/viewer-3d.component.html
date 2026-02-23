@@ -46,11 +46,11 @@
           </tc-fab-viewer-3d>
         }
         
-        <!-- Color-by mode overlay button (bottom-left of viewer) -->
+        <!-- Color-by mode overlay (top-left, shifts down at narrower widths to avoid toolbars) -->
         @if (hasLoadedModel() && !isModelLoading()) {
           <fabui-color-by-overlay
             [colorByMode]="modelPanel.colorByMode()"
-            [isMobile]="isOverlayCompact()"
+            [positionMode]="overlayPositionMode()"
             (colorByModeChanged)="onColorByModeChanged($event)" />
         }
         

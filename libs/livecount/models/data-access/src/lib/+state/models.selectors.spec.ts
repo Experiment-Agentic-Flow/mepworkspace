@@ -165,4 +165,10 @@ describe('models selectors', () => {
     const results = ModelsQuery.getModelOrchestratorState(storeState);
     expect(results).toEqual(modelsState.modelsOrchestratorState);
   });
+
+  it('getModelConversionInProgress() should return the model conversion progress percentage', () => {
+    modelsState.modelConversionInProgress = 80;
+    const results = ModelsQuery.getModelConversionInProgress(storeState);
+    expect(results).toBe(80);
+  });
 });

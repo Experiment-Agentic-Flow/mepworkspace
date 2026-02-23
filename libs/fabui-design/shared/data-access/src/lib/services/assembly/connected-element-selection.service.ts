@@ -287,6 +287,7 @@ export class ConnectedElementSelectionService {
   // Spool Tag caches: for detecting pre-existing spools/assemblies from SysQue or C2F models
   private spoolTagCache = new Map<number, string>(); // entityId -> Spool Tag
   private spoolTagToEntities = new Map<string, Set<number>>(); // Spool Tag -> Set of entityIds
+  private spoolIndexModelId = ''; // Tracks which model the spool caches were built for
   // Track which bounding boxes are computed (vs from API) - computed boxes have fake X/Y positions
   private computedBoundingBoxes = new Set<number>(); // entityIds with computed (unreliable) bounding boxes
   // eM_Origin coordinates (REAL X/Y/Z position from fabrication data)
@@ -2091,6 +2092,7 @@ export class ConnectedElementSelectionService {
     this.groupNumberToEntities.clear();
     this.spoolTagCache.clear();
     this.spoolTagToEntities.clear();
+    this.spoolIndexModelId = '';
     this.computedBoundingBoxes.clear();
     this.emOriginCache.clear();
     this.fittingCache.clear();
@@ -2264,6 +2266,7 @@ export class ConnectedElementSelectionService {
     // Clear existing caches
     this.clearIndex();
     this.indexModelId = modelId;
+    this.spoolIndexModelId = modelId;
 
     let foundCount = 0;
     let boundingBoxCount = 0;
@@ -6326,6 +6329,14 @@ export class ConnectedElementSelectionService {
   }
 
   /**
+   * Returns the modelId for which the spool caches were last populated.
+   * Empty string if no spool data has been built yet.
+   */
+  getSpoolIndexModelId(): string {
+    return this.spoolIndexModelId || this.indexModelId;
+  }
+
+  /**
    * Build a lightweight spool index from raw entity data received from the iframe.
    *
    * In iframe mode the Angular host cannot directly access the viewer API, so the
@@ -6350,6 +6361,7 @@ export class ConnectedElementSelectionService {
     // Clear spool-related caches (but leave the full connectivity index untouched)
     this.spoolTagCache.clear();
     this.spoolTagToEntities.clear();
+    this.spoolIndexModelId = modelId;
 
     let domainsCached = 0;
     let spoolsCached = 0;

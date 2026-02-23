@@ -14,10 +14,11 @@ export class AssemblyListItemComponent {
   // Inputs
   readonly assembly = input.required<IFabItem>();
   readonly isActive = input<boolean>(false);
+  readonly isFocused = input<boolean>(false);
   readonly disabled = input<boolean>(false);
 
   /** True when the assembly was detected from model data (e.g. SysQue / Revit spool tags). */
-  readonly isModelSourced = computed(() => this.assembly().id.startsWith('drawing-spool:'));
+  readonly isModelSourced = computed(() => this.assembly().id.includes('drawing-spool:'));
 
   // Outputs
   readonly itemClicked = output<IFabItem>();

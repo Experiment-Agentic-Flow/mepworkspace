@@ -31,9 +31,8 @@ describe('HomeComponent', () => {
     expect(subtitleElement.textContent).toContain('Your fabrication management solution');
   });
 
-  it('should render the welcome message', () => {
-    const messageElement = fixture.nativeElement.querySelector('p:not(.subtitle)');
-    expect(messageElement).toBeTruthy();
-    expect(messageElement.textContent).toContain('Get started by exploring');
+  it('should render inside a page container', () => {
+    const container = fixture.nativeElement.querySelector('.page-container');
+    expect(container).toBeTruthy();
   });
 });

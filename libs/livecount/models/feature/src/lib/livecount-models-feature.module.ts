@@ -21,6 +21,7 @@ import {
 import { AddModelsComponent } from './components/add-models/add-models.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
+import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import { SelectModelComponent } from './components/add-models/select-model/select-model.component';
@@ -51,6 +52,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     SharedPlatformProjectFilesFeatureModule,
     RouterModule.forChild(modelRoutes),
     DxTemplateModule,
+    SharedUserInterfaceMepProgressDialogModule,
     SharedUserInterfaceMepSpinnerModule,
     LivecountModelsDataAccessModule,
     DxSelectBoxModule,
@@ -74,7 +76,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     AddTakeoffQuantityComponent,
     SaveTemplateComponent,
     TemplateOptionsComponent,
-    TemplateComponent
+    TemplateComponent,
   ],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [

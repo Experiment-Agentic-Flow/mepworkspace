@@ -65,7 +65,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly objectsToSave: FabricLengthTakeoffAnnotation[] = [];
   private runStarted = false;
 
-  isActive(methodName?: keyof CanvasToolHandler) {
+  isActive(methodName: keyof CanvasToolHandler) {
     return (
       super.isActive() &&
       this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.lengthTakeoff &&

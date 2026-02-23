@@ -6,7 +6,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
-import { ColorByOverlayComponent } from './components/color-by-overlay/color-by-overlay.component';
+import { ColorByOverlayComponent, ColorByPositionMode } from './components/color-by-overlay/color-by-overlay.component';
 import { ElementSuggestionOverlayComponent } from './components/element-suggestion-overlay/element-suggestion-overlay.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
@@ -18,6 +18,8 @@ import {
   ViewerIntegrationService,
   ConnectedElementSelectionService,
   IFabItem,
+  DomainType,
+  getNextAssemblyColor,
   ModelCacheService
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -53,6 +55,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   useIframeMode = signal<boolean>(this.getViewerModePreference());
   /** Track which models are loaded in the iframe (for empty-state detection). */
   private iframeLoadedModels = new Set<string>();
+  /** Entity IDs already indexed for previous models — used to filter out duplicates
+   *  when requestConnectivityIndex scans all loaded models. */
+  private indexedEntityIds = new Set<number>();
   
   viewerInstance: any = null; // Will hold the Web3D viewer instance
   
@@ -142,15 +147,23 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerAreaWidth = signal<number>(window.innerWidth);
   private viewerAreaResizeObserver?: ResizeObserver;
 
-  // Whether the color-by overlay should use compact/mobile positioning.
-  // The viewer's floating toolbar is ~550px wide and the overlay button is
-  // ~130px wide. We need at least ~700px of actual viewer container width
-  // for them to sit side-by-side. A ResizeObserver tracks the real
-  // container width, so this reacts instantly to panel open/close, panel
-  // resize (drag), and window resize — no formula needed.
+  // Whether the overlay should use compact/mobile positioning
+  // (still used by element-suggestion-overlay).
   isOverlayCompact = computed(() => {
     if (this.isMobileViewport()) return true;
     return this.viewerAreaWidth() < 750;
+  });
+
+  // Three-tier positioning for the color-by dropdown so it clears the
+  // viewer's floating toolbar (and contextual toolbar on narrow widths):
+  //   default           – top-left, enough room beside the toolbar
+  //   below-toolbar     – shifted below the main floating toolbar
+  //   below-contextual  – shifted below both toolbars (stacked on narrow screens)
+  overlayPositionMode = computed<ColorByPositionMode>(() => {
+    const width = this.viewerAreaWidth();
+    if (width < 580) return 'below-contextual';
+    if (width < 950) return 'below-toolbar';
+    return 'default';
   });
   
   // Track current theme for passing to tc-fab-viewer-3d
@@ -169,15 +182,15 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   
   /**
    * Read the viewer mode preference from localStorage.
-   * Falls back to federated (iframe) mode if no preference is saved.
+   * Falls back to tarball (bundled) mode if no preference is saved.
    */
   private getViewerModePreference(): boolean {
     const saved = localStorage.getItem(STORAGE_KEYS.viewerMode);
     if (saved !== null) {
       return saved === 'iframe';
     }
-    // Default to federated/iframe mode
-    return true;
+    // Default to tarball/bundled mode
+    return false;
   }
 
   /**
@@ -1091,14 +1104,31 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.viewerInstance) return;
 
     try {
-      // Connect the viewer to the integration service
+      // Connect the viewer to the integration service.
+      // Model ID is initially empty; it gets updated when a model loads
+      // via updateCurrentModelId() in setModelVisibility().
+      const initialModelId = this.resolveInitialModelId();
       this.viewerIntegration.setViewerInstance(
         this.viewerInstance,
-        'current-model' // TODO: Use actual model ID
+        initialModelId
       );
     } catch {
       // Ignore - viewer integration not critical
     }
+  }
+
+  private resolveInitialModelId(): string {
+    if (!this.viewerInstance) return '';
+    try {
+      const models = this.viewerInstance.getModels?.() || [];
+      const nonMarkup = models.filter((m: any) => !String(m.modelId || '').includes('markup'));
+      if (nonMarkup.length > 0) {
+        return nonMarkup[0].modelId || nonMarkup[0].id || '';
+      }
+    } catch {
+      // Models may not be loaded yet
+    }
+    return '';
   }
 
   /**
@@ -1434,19 +1464,42 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /**
    * Request entity data from the iframe, build spool index, then load assemblies.
-   * Runs asynchronously so it doesn't block the model-loaded handler.
+   * Builds assemblies immediately from the spool cache to avoid race conditions
+   * when multiple models are loaded concurrently (the shared spool cache is
+   * overwritten by each model's buildSpoolIndexFromRawData call).
    */
   private async requestSpoolIndexAndLoadAssemblies(modelId: string): Promise<void> {
+    let builtFromSpools = false;
+
     try {
       if (this.fabViewerIframe) {
         console.info('[Viewer3d] Requesting connectivity index from iframe for spool detection...');
         const result = await this.fabViewerIframe.requestConnectivityIndex();
 
         if (result.entities.length > 0) {
-          console.info(
-            `[Viewer3d] Received ${result.entities.length} entities from iframe (scanned ${result.totalScanned} in ${result.buildTimeMs}ms). Building spool index...`
+          // Filter out entities that were already indexed for previous models,
+          // since requestConnectivityIndex scans ALL loaded models' entities.
+          const newEntities = result.entities.filter(
+            e => !this.indexedEntityIds.has(e.entityId)
           );
-          this.connectedElementSelection.buildSpoolIndexFromRawData(modelId, result.entities);
+          console.info(
+            `[Viewer3d] Received ${result.entities.length} entities from iframe (${newEntities.length} new for this model). Building spool index...`
+          );
+
+          if (newEntities.length > 0) {
+            this.connectedElementSelection.buildSpoolIndexFromRawData(modelId, newEntities);
+
+            // Track these entity IDs so they're excluded from future model scans
+            for (const e of newEntities) {
+              this.indexedEntityIds.add(e.entityId);
+            }
+
+            if (this.connectedElementSelection.hasDetectedSpools()) {
+              const assemblies = this.buildAssembliesFromSpoolCache(modelId);
+              this.assemblyFacade.setAssemblyData(modelId, assemblies);
+              builtFromSpools = true;
+            }
+          }
         } else {
           console.info('[Viewer3d] No entities returned from iframe connectivity index.');
         }
@@ -1455,8 +1508,112 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       console.warn('[Viewer3d] Failed to get connectivity index from iframe, proceeding without spool data:', err);
     }
 
-    // Always dispatch assembly loading (effects will check for detected spools)
-    this.assemblyFacade.loadAssemblyData(modelId);
+    if (!builtFromSpools) {
+      // Fallback: let the effect handle loading via viewer property sets
+      this.assemblyFacade.loadAssemblyData(modelId);
+    } else {
+      // Still load work packages via the effect
+      this.assemblyFacade.loadWorkPackageData(modelId);
+    }
+  }
+
+  /**
+   * Build assembly IFabItems from the current spool cache.
+   * Must be called immediately after buildSpoolIndexFromRawData while the
+   * cache still holds this model's data.
+   */
+  private buildAssembliesFromSpoolCache(modelId: string): IFabItem[] {
+    const detectedSpools = this.connectedElementSelection.getDetectedSpools();
+    const assemblies: IFabItem[] = [];
+    const usedColors: string[] = [];
+    const viewerModelId = modelId.endsWith('.trb') ? modelId : modelId + '.trb';
+
+    for (const [spoolTag, entityIds] of detectedSpools) {
+      const itemIds = entityIds.map(eid => `${viewerModelId}-${eid}`);
+      const domain = this.inferDomainFromEntities(entityIds);
+      const color = getNextAssemblyColor(usedColors);
+      usedColors.push(color);
+
+      assemblies.push({
+        fabItemType: 'assembly',
+        id: `${modelId}::drawing-spool:${spoolTag}`,
+        name: spoolTag,
+        domain,
+        itemIds,
+        assemblyColor: color,
+        fabDataAssembly: { ready: false, assemblyStatus: undefined },
+        modelInfo: { modelId, versionId: '', name: modelId, isLoaded: true },
+      });
+    }
+
+    console.log(`[Viewer3d] Built ${assemblies.length} assemblies from spool data for model ${modelId}`);
+    return assemblies;
+  }
+
+  /**
+   * Build spool index for a specific model in tarball/direct mode, then create
+   * assemblies immediately from the fresh cache. Falls back to the effect-based
+   * path if the index build fails.
+   */
+  private async buildSpoolIndexAndLoadAssembliesForModel(modelId: string, viewerModelId: string): Promise<void> {
+    try {
+      if (!this.viewerInstance) {
+        this.assemblyFacade.loadAssemblyData(modelId);
+        this.assemblyFacade.loadWorkPackageData(modelId);
+        return;
+      }
+
+      const models = this.viewerInstance.getModels?.() || [];
+      const model = models.find((m: any) =>
+        m.modelId === viewerModelId ||
+        m.modelId === modelId ||
+        m.modelId === `${modelId}.trb` ||
+        m.modelId?.includes(modelId)
+      );
+
+      if (!model) {
+        console.warn(`[Viewer3d] Could not find model object for ${modelId}, falling back to effect`);
+        this.assemblyFacade.loadAssemblyData(modelId);
+        this.assemblyFacade.loadWorkPackageData(modelId);
+        return;
+      }
+
+      const actualModelId = model.modelId || modelId;
+      console.info(`[Viewer3d] Building spool index for tarball model: ${actualModelId}`);
+      await this.connectedElementSelection.buildIndex(model, actualModelId);
+
+      if (this.connectedElementSelection.hasDetectedSpools()) {
+        const assemblies = this.buildAssembliesFromSpoolCache(modelId);
+        this.assemblyFacade.setAssemblyData(modelId, assemblies);
+      } else {
+        this.assemblyFacade.loadAssemblyData(modelId);
+      }
+
+      this.assemblyFacade.loadWorkPackageData(modelId);
+    } catch (err) {
+      console.warn('[Viewer3d] Spool index build failed for tarball model, falling back to effect:', err);
+      this.assemblyFacade.loadAssemblyData(modelId);
+      this.assemblyFacade.loadWorkPackageData(modelId);
+    }
+  }
+
+  private inferDomainFromEntities(entityIds: number[]): DomainType {
+    const domainCounts = new Map<DomainType, number>();
+    for (const entityId of entityIds) {
+      const domain = this.connectedElementSelection.getCachedDomain(entityId);
+      if (domain && domain !== DomainType.None) {
+        domainCounts.set(domain, (domainCounts.get(domain) || 0) + 1);
+      }
+    }
+    let bestDomain = DomainType.Pipe;
+    let bestCount = 0;
+    for (const [domain, count] of domainCounts) {
+      if (count > bestCount) {
+        bestCount = count;
+        bestDomain = domain;
+      }
+    }
+    return bestDomain;
   }
 
   /** Handle a model-error event from the iframe. */
@@ -1599,9 +1756,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         this.fabViewerIframe.unloadModel(modelId);
         this.iframeLoadedModels.delete(modelId);
 
-        // Show empty state when no models remain
         if (this.iframeLoadedModels.size === 0) {
           this.hasLoadedModel.set(false);
+          this.connectedElementSelection.clearIndex();
+          this.indexedEntityIds.clear();
+          this.assemblyFacade.clearModelData();
+        } else {
+          this.assemblyFacade.unloadModelData(modelId);
         }
 
         if (this.modelPanel) {
@@ -1827,8 +1988,15 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
         // Update loaded model state
         this.hasLoadedModel.set(true);
         
-        // Load assembly data for this model
-        this.assemblyFacade.loadAssemblyData(modelId);
+        // Update the integration service with the actual model ID
+        this.viewerIntegration.updateCurrentModelId(modelId);
+
+        // Build spool index for THIS specific model, then create assemblies
+        // immediately from the fresh cache. This mirrors the iframe path and
+        // prevents stale spool data from a previously loaded model bleeding
+        // into this model's assemblies (the shared spool cache is global).
+        // Fire-and-forget: don't block the model load UI while scanning entities.
+        this.buildSpoolIndexAndLoadAssembliesForModel(modelId, viewerModelId);
         
         // Explicitly call fitToView after model loads (if not already done)
         if (this.viewerInstance.camera?.fitToView) {
@@ -1898,6 +2066,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
           const nonMarkupRemaining = remainingModels.filter((m: any) => !m.modelId.includes('markup'));
           if (nonMarkupRemaining.length === 0) {
             this.hasLoadedModel.set(false);
+            this.connectedElementSelection.clearIndex();
+            this.indexedEntityIds.clear();
+            this.assemblyFacade.clearModelData();
+          } else {
+            this.assemblyFacade.unloadModelData(modelId);
           }
         }
       }

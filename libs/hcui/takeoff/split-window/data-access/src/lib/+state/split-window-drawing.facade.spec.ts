@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
-  ActionType,
   AnnotationGroup,
   AnnotationGroupType,
   TakeoffAnnotationGroup,
@@ -251,37 +250,6 @@ describe('WindowDrawingFacade', () => {
       payload: mockPayload,
       type: '[Split Window Drawing Broadcast] Delete Takeoff Failed',
     });
-  });
-
-  it('should dispatch updateLineItemsByChangingAnnotationGroups action with batch array', () => {
-    facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = jest.spyOn(store, 'dispatch');
-    const actionType = ActionType.addToRun;
-
-    const batchToSend = [
-      {
-        annotationDetails: {
-          annotationGroup: null,
-          countedCount: 10,
-          countedLength: 0,
-        },
-      },
-      {
-        annotationDetails: {
-          annotationGroup: {} as TakeoffAnnotationGroup,
-          countedCount: 5,
-          countedLength: 15,
-        },
-      },
-    ];
-
-    facade.updateLineItemsByChangingAnnotationGroups(batchToSend);
-
-    expect(spy).toHaveBeenCalledWith(
-      SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
-        batchToSend,
-      })
-    );
   });
 
   it('should dispatch updateTakeoffWithSaga action with correct parameters', () => {
