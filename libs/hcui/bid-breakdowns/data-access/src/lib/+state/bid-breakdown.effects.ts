@@ -16,8 +16,8 @@ export class BidBreakdownEffects {
       ofType(BidBreakdownActions.loadBidBreakdowns),
       switchMap(() =>
         this.bidBreakdownService.getBidBreakdowns().pipe(
-          map((bidBreakdowns) =>
-            BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns })
+          map((bidBreakdownDefinitions) =>
+            BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdownDefinitions })
           ),
           catchError((error) => {
             console.error('Error loading bid breakdowns', error);

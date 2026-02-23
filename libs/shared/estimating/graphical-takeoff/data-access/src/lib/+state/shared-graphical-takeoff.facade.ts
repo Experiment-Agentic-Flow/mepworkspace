@@ -1,5 +1,5 @@
 import { computed, Injectable, signal, Signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   Annotation,
@@ -167,8 +167,9 @@ export class SharedGraphicalTakeoffFacade {
 
   showAddImageNoProjectPopup$ = this.store.select(SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup);
 
-  canvasMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode));
-  canvasMode$ = this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode);
+  private readonly _canvasMode = signal(MODES.select);
+  canvasMode = this._canvasMode.asReadonly();
+  canvasMode$ = toObservable(this.canvasMode);
 
   loadedDrawing$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawing);
   loadedDrawing = toSignal(this.loadedDrawing$);
@@ -498,7 +499,7 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   changeCanvasMode(mode: MODES) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.changeCanvasMode({ mode }));
+    this._canvasMode.set(mode);
   }
 
   zoomCanvasWithStep(step: number) {

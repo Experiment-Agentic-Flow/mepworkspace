@@ -1,0 +1,147 @@
+.batch-mode-panel {
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-lg);
+  margin: 12px;
+  padding: 12px;
+  border: 1px solid var(--fab-color-border-default);
+}
+
+.batch-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fab-color-text-primary);
+  }
+}
+
+.batch-content {
+  margin-top: 12px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.split-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fab-color-border-default);
+
+  // label styling now handled by modus-wc-input-label
+
+  .split-buttons {
+    display: flex;
+    gap: 4px;
+  }
+}
+
+.batch-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 250px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 3px;
+  }
+}
+
+.batch-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--fab-color-surface-page);
+  border-radius: var(--fab-radius-md);
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: var(--fab-color-border-default);
+  }
+
+  &.invalid {
+    border-color: #e03c31;
+    background: rgba(224, 60, 49, 0.04);
+  }
+
+  .group-color {
+    width: 8px;
+    height: 32px;
+    border-radius: var(--fab-radius-sm);
+    flex-shrink: 0;
+  }
+
+  .group-content {
+    flex: 1;
+    min-width: 0;
+
+    // Text input uses size="sm" — Modus handles the font-size natively
+    modus-wc-text-input {
+      display: block;
+    }
+
+    .group-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 10px;
+      color: #90939f;
+
+      .element-count {
+        font-weight: 500;
+      }
+
+      .domain-label {
+        padding: 2px 6px;
+        background: var(--fab-color-surface-secondary);
+        border-radius: var(--fab-radius-sm);
+      }
+    }
+  }
+}
+
+.batch-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid var(--fab-color-border-default);
+
+  modus-wc-button {
+    display: inline-flex;
+  }
+}
+
+// Dark mode handled automatically via --fab-* global variables

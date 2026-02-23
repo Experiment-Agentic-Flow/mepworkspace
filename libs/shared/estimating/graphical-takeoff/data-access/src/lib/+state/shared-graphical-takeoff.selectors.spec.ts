@@ -3,7 +3,6 @@ import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimatin
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  MODES,
   MultiPageRunInfo,
   PendingCalibration,
   PendingCalibrationScale,
@@ -26,7 +25,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         ...initialSharedGraphicalTakeoffState,
         isMigratingCompanyStylesInProgress: true,
         showAddImageNoProjectPopup: true,
-        canvasMode: MODES.select,
         verticalLengthEnabled: false,
         canvasTool: undefined,
         loadedDrawing: {
@@ -124,11 +122,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     const result = SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress(newState);
 
     expect(result).toBeNull();
-  });
-
-  it('getCanvasMode() should return canvasMode value', () => {
-    const result = SharedGraphicalTakeoffSelectors.getCanvasMode(state);
-    expect(result).toBe(MODES.select);
   });
 
   it('getVerticalLengthEnabled() should return verticalLengthEnabled value', () => {

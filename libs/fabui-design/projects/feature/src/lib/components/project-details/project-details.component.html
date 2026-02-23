@@ -1,0 +1,1227 @@
+<div class="project-details-container">
+  <!-- Loading Overlay (always in DOM, controlled by visibility) -->
+  <div class="page-loading" [class.visible]="loading() && !project()">
+    <div class="spinner"></div>
+    <p>Loading project...</p>
+  </div>
+  
+  <!-- Error State -->
+  @if (error() && !loading()) {
+    <div class="page-error">
+      <p>{{ error() }}</p>
+      <modus-wc-button variant="outlined" color="tertiary" (buttonClick)="onBackToProjects()">
+        Back to Projects
+      </modus-wc-button>
+    </div>
+  }
+  
+  <!-- Main Content (always in DOM, controlled by visibility) -->
+  @if (project(); as proj) {
+    <div class="content-container" 
+         [class.hidden]="loading() && !project()"
+         [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()"
+         [class.panel-closing]="toolbarPanelClosing() && !isMobileViewport()"
+         [style.margin-right.px]="isMobileViewport() ? 0 : (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth)">
+      <!-- Content Wrapper (Left Column) -->
+      <div class="content-wrapper">
+
+      <!-- Fixed Header Container -->
+      <div class="fixed-header-container">
+      <!-- Page Header with Integrated Breadcrumb -->
+      <div class="page-header">
+        <div class="header-content">
+          <div class="header-title-section">
+            <!-- Back Button -->
+            <modus-wc-button
+              class="back-button"
+              variant="borderless"
+              color="tertiary"
+              size="md"
+              shape="square"
+              ariaLabel="Back to Projects"
+              title="Back to Projects"
+              (buttonClick)="onBackToProjects()">
+              <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
+            </modus-wc-button>
+            
+            <!-- Title -->
+            <div>
+              <h1>{{ proj.name }}</h1>
+              <p class="subtitle">{{ proj.description || 'Project details and files' }}</p>
+            </div>
+          </div>
+          
+          <!-- Settings Button -->
+          <div class="header-actions">
+            <modus-wc-button
+              class="settings-button"
+              variant="borderless"
+              color="tertiary"
+              size="md"
+              shape="square"
+              ariaLabel="Project Settings"
+              title="Project Settings"
+              (buttonClick)="onNavigateToSettings()">
+              <modus-wc-icon name="settings" size="md"></modus-wc-icon>
+            </modus-wc-button>
+          </div>
+        </div>
+      </div>
+
+            <!-- Tabs -->
+            <div class="tabs-container">
+              <modus-wc-tabs
+                [activeTabIndex]="activeTabIndex()"
+                [tabs]="tabs()"
+                size="md"
+                (tabChange)="onTabChange($event)">
+              </modus-wc-tabs>
+            </div>
+
+            <!-- Filter Toolbar for Files Tab -->
+      @if (activeTab() === 'files' && showFilesTab()) {
+        <div class="filter-toolbar">
+          <div class="filter-toolbar-main">
+            <!-- File Type Multi-Select Filter (always visible) -->
+            <div class="custom-dropdown">
+              <modus-wc-button
+                class="filter-dropdown-trigger"
+                variant="outlined"
+                [full-width]="isMobileViewport()"
+                color="tertiary"
+                size="sm"
+                (buttonClick)="toggleFileTypeDropdown()">
+                <modus-wc-icon name="description" size="sm"></modus-wc-icon>
+                <span class="trigger-label">{{ getFileTypeFilterLabel() }}</span>
+                <modus-wc-icon [name]="showFileTypeDropdown() ? 'expand_less' : 'expand_more'" size="sm"></modus-wc-icon>
+              </modus-wc-button>
+              @if (showFileTypeDropdown()) {
+                <div class="dropdown-menu file-type-dropdown">
+                  @for (option of fileTypeOptions; track option.value) {
+                    <label class="dropdown-checkbox-item">
+                      <modus-wc-checkbox
+                        [checked]="isFileTypeSelected(option.value)"
+                        (checkboxClick)="toggleFileType(option.value)">
+                      </modus-wc-checkbox>
+                      <span class="checkbox-label">{{ option.label }}</span>
+                    </label>
+                  }
+                  @if (selectedFileTypes().length > 0) {
+                    <div class="dropdown-divider"></div>
+                    <modus-wc-button
+                      class="dropdown-action"
+                      variant="borderless"
+                      color="tertiary"
+                      size="sm"
+                      (buttonClick)="clearFileTypeFilters()">
+                      Clear All
+                    </modus-wc-button>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- File Count (always visible) -->
+            <span class="count-text">{{ filteredFilesCount() }} of {{ totalFilesCount() }} files</span>
+
+            <!-- Spacer -->
+            <div class="toolbar-spacer"></div>
+            
+            <!-- Selection actions (shown when files are selected) -->
+            @if (selectedFilesInFilesTab() > 0) {
+              <div class="selection-actions">
+                <!-- Open 3D Models button (only show if 3D models are selected) -->
+          @if (selected3DModels() > 0) {
+            <modus-wc-button 
+              variant="fill" 
+              color="success" 
+              size="sm"
+              (buttonClick)="onLoadSelectedModelsIn3D()">
+              <modus-wc-icon name="cube" decorative size="sm"></modus-wc-icon>
+              Open {{ selected3DModels() }} in 3D
+            </modus-wc-button>
+          }
+                
+                <!-- Open Documents in Reader button (only show if documents are selected) -->
+                @if (selectedDocuments() > 0) {
+                  <modus-wc-button 
+                    variant="outlined" 
+                    color="success" 
+                    size="sm"
+                    (buttonClick)="onOpenSelectedDocumentsInReader()">
+                    <modus-wc-icon name="file" decorative size="sm"></modus-wc-icon>
+                    Open {{ selectedDocuments() }} in Reader
+                  </modus-wc-button>
+                }
+                
+                <!-- Clear Selection button -->
+                <modus-wc-button 
+                  variant="outlined" 
+                  color="secondary" 
+                  size="sm"
+                  (buttonClick)="onClearFileSelections()">
+                  Clear Selection
+                </modus-wc-button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Scrollable Content Area -->
+    <div class="scrollable-content">
+      <!-- Corsa Views Tab -->
+      <!-- Corsa_ProjectDetails_CorsaViews: Corsa Views Content -->
+      @if (activeTab() === 'corsa-views' && showCorsaViews()) {
+        <div class="corsa-views-section">
+          <div class="section-header">
+            <div class="header-left">
+              <modus-wc-icon name="view_in_ar" decorative size="md" class="section-icon"></modus-wc-icon>
+              <h2 class="section-title">Corsa Views</h2>
+              <fabui-count-badge [count]="corsaViews().length" color="primary"></fabui-count-badge>
+            </div>
+            <modus-wc-button 
+              variant="outlined" 
+              color="primary" 
+              size="sm"
+              (buttonClick)="onCreateNewView()">
+              <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+              New View
+            </modus-wc-button>
+          </div>
+
+          <!-- Loading Skeletons -->
+          @if (loading()) {
+            <div class="corsa-views-grid">
+              @for (i of [1, 2, 3, 4]; track i) {
+                <div class="corsa-view-card skeleton-card">
+                  <!-- Badges Skeleton - Top Right -->
+                  <div class="view-badges">
+                    <div class="skeleton skeleton-badge"></div>
+                    <div class="skeleton skeleton-badge"></div>
+                  </div>
+                  
+                  <!-- Card Header Skeleton -->
+                  <div class="view-card-header">
+                    <div class="skeleton skeleton-title"></div>
+                  </div>
+                  
+                  <!-- Model Thumbnails Skeleton -->
+                  <div class="view-thumbnails">
+                    @for (j of [1, 2, 3]; track j) {
+                      <div class="thumbnail-item">
+                        <div class="skeleton skeleton-thumbnail"></div>
+                        <div class="skeleton skeleton-label"></div>
+                      </div>
+                    }
+                  </div>
+
+                  <!-- View Footer Skeleton -->
+                  <div class="view-footer">
+                    <div class="skeleton skeleton-date"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+          
+          <!-- Actual Content -->
+          @if (!loading()) {
+            <div class="corsa-views-grid">
+              @for (view of corsaViews(); track view.id) {
+                <div 
+                  class="corsa-view-card"
+                  (click)="onCorsaViewClick(view)">
+                  
+                  <!-- Badges - Top Right -->
+                  <div class="view-badges">
+                    <fabui-count-badge [count]="view.modelIds.length" suffix="Models" color="primary"></fabui-count-badge>
+                    <fabui-count-badge [count]="view.workPackageCount" suffix="WP" color="secondary"></fabui-count-badge>
+                  </div>
+                  
+                  <!-- Card Header with Title -->
+                  <div class="view-card-header">
+                    <h3 class="view-name">{{ view.name }}</h3>
+                  </div>
+                  
+                  <!-- Model Thumbnails Grid (max 3 visible + more indicator) -->
+                  <div class="view-thumbnails">
+                    @for (modelName of getVisibleModels(view); track modelName) {
+                      <div class="thumbnail-item">
+                        <div class="thumbnail-preview">
+                          <modus-wc-icon name="cube" decorative size="sm"></modus-wc-icon>
+                        </div>
+                        <span class="thumbnail-label">{{ modelName }}</span>
+                      </div>
+                    }
+                    @if (hasMoreModels(view)) {
+                      <div class="thumbnail-item more-models">
+                        <div class="thumbnail-preview">
+                          <span class="more-count">+{{ getAdditionalModelCount(view) }}</span>
+                        </div>
+                        <span class="thumbnail-label">More models</span>
+                      </div>
+                    }
+                  </div>
+
+                  <!-- View Footer -->
+                  <div class="view-footer">
+                    <span class="view-date">Modified {{ formatDate(view.lastModified) }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Files Tab -->
+      <!-- Corsa_ProjectDetails_FilesTab: Files Content -->
+      @if (activeTab() === 'files' && showFilesTab()) {
+        <div class="files-section">
+          <!-- Files Accordions -->
+          @for (source of fileSources(); track source.name) {
+            <div class="file-source-accordion">
+              <!-- Accordion Header -->
+              <div class="accordion-header" (click)="toggleAccordion(source.name)">
+                <div class="accordion-header-left">
+                  @if (source.expanded) {
+                    <modus-wc-icon name="expand_less" decorative size="sm" class="accordion-icon"></modus-wc-icon>
+                  } @else {
+                    <modus-wc-icon name="expand_more" decorative size="sm" class="accordion-icon"></modus-wc-icon>
+                  }
+                  <modus-wc-icon name="folder" decorative size="sm" class="source-icon"></modus-wc-icon>
+                  <modus-wc-icon name="cloud" decorative size="sm" class="source-brand-icon"></modus-wc-icon>
+                  <h3 class="accordion-title">{{ source.displayName }}</h3>
+                  <span class="item-count">
+                    {{ source.files.length }} files, {{ source.folders.length }} folders
+                  </span>
+                </div>
+                <div class="accordion-header-right" (click)="$event.stopPropagation()">
+                  <modus-wc-button 
+                    variant="outlined" 
+                    color="primary" 
+                    size="sm"
+                    [full-width]="isMobileViewport()"
+                    (buttonClick)="onImportFromSource(source.name)">
+                    <modus-wc-icon name="upload" decorative size="sm"></modus-wc-icon>
+                    {{ source.buttonText }}
+                  </modus-wc-button>
+                </div>
+              </div>
+
+              <!-- Accordion Content -->
+              @if (source.expanded) {
+                <div class="accordion-content">
+                  @let items = getFilteredItems(source);
+                  
+                  <!-- View Toggle and Breadcrumbs for this source (always visible) -->
+                  <div class="source-view-controls">
+                    <!-- Breadcrumbs (always visible, showing home icon at root) -->
+                    <div class="breadcrumb-nav">
+                      <modus-wc-button
+                        class="breadcrumb-item"
+                        [variant]="!isInSource(source.name) ? 'filled' : 'borderless'"
+                        [color]="!isInSource(source.name) ? 'primary' : 'tertiary'"
+                        size="sm"
+                        shape="square"
+                        aria-label="Home"
+                        (buttonClick)="onBreadcrumbClick(-1, source.name)">
+                        <modus-wc-icon name="home" size="sm"></modus-wc-icon>
+                      </modus-wc-button>
+                      @for (crumb of getBreadcrumbs(source.name); track crumb.id; let idx = $index) {
+                        <modus-wc-icon name="chevron_right" size="sm" class="breadcrumb-separator"></modus-wc-icon>
+                        <modus-wc-button
+                          class="breadcrumb-item"
+                          [variant]="idx === getBreadcrumbs(source.name).length - 1 ? 'filled' : 'borderless'"
+                          [color]="idx === getBreadcrumbs(source.name).length - 1 ? 'primary' : 'tertiary'"
+                          size="sm"
+                          (buttonClick)="onBreadcrumbClick(idx, source.name)">
+                          {{ crumb.name }}
+                        </modus-wc-button>
+                      }
+                    </div>
+                    
+                    <!-- Spacer -->
+                    <div class="toolbar-spacer"></div>
+                    
+                    <!-- View Toggle (always visible when feature flag enabled) -->
+                    @if (showViewToggle()) {
+                      <modus-wc-button-group
+                        class="view-toggle-group"
+                        selection-type="single"
+                        variant="outlined"
+                        color="primary">
+                        <modus-wc-button
+                          [pressed]="viewMode() === 'grid'"
+                          icon-only
+                          ariaLabel="Grid view"
+                          (buttonClick)="viewMode.set('grid')">
+                          <modus-wc-icon name="view_grid" size="sm"></modus-wc-icon>
+                        </modus-wc-button>
+                        <modus-wc-button
+                          [pressed]="viewMode() === 'list'"
+                          icon-only
+                          ariaLabel="List view"
+                          (buttonClick)="viewMode.set('list')">
+                          <modus-wc-icon name="view_list" size="sm"></modus-wc-icon>
+                        </modus-wc-button>
+                      </modus-wc-button-group>
+                    }
+                  </div>
+                  
+                  @if (items.folders.length === 0 && items.files.length === 0) {
+                    <div class="empty-state-small">
+                      <modus-wc-icon name="folder_open" decorative size="sm"></modus-wc-icon>
+                      <p>No files or folders found</p>
+                    </div>
+                  } @else {
+
+                    <!-- Grid/List View for Files and Folders -->
+                    <!-- Folders Section -->
+                    @if (items.folders.length > 0) {
+                      <div class="folders-section">
+                        <div class="files-grid folders-grid" [class.list-view]="viewMode() === 'list'">
+                          @for (folder of items.folders; track folder.id) {
+                            <div 
+                              class="file-card folder-card" 
+                              (click)="onFolderClick(folder, source.name)">
+                              <!-- Folder Icon -->
+                              <div class="folder-icon">
+                                <modus-wc-icon name="folder_closed" decorative size="sm"></modus-wc-icon>
+                              </div>
+                              
+                              <!-- Folder Content -->
+                              <div class="folder-info">
+                                <h3 class="folder-name">{{ folder.name }}</h3>
+                                <div class="folder-details">
+                                  <span class="folder-count">{{ folder.itemCount }} items</span>
+                                  <span class="folder-separator">•</span>
+                                  <span class="folder-date">{{ formatDate(folder.uploadDate) }}</span>
+                                </div>
+                              </div>
+                              
+                              <!-- Navigation Arrow -->
+                              <div class="folder-nav-arrow">
+                                <modus-wc-icon name="arrow_forward" decorative size="sm"></modus-wc-icon>
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+                    
+                    <!-- Files Section -->
+                    @if (items.files.length > 0) {
+                      <div class="files-section-content">
+                        <div class="files-grid" [class.list-view]="viewMode() === 'list'">
+                          @for (file of items.files; track file.id) {
+                            <div 
+                              class="file-card model-card" 
+                              [class.selected]="file.selected"
+                              (click)="onFilesTabFileClick(file, source.name)">
+                              
+                              <!-- File Thumbnail with Gradient -->
+                              <div class="model-thumbnail">
+                                <div class="thumbnail-overlay">
+                                  <modus-wc-icon [name]="getFileIcon(file.type)" decorative size="sm"></modus-wc-icon>
+                                </div>
+                                <!-- Type Badge - Left Side -->
+                                <div class="card-badges">
+                                  <fabui-label-badge [label]="getFileTypeLabel(file.type)" color="primary"></fabui-label-badge>
+                                </div>
+                                <!-- Selection Indicator - Top Right -->
+                                @if (file.selected) {
+                                  <div class="selection-indicator">
+                                    <modus-wc-icon name="check_circle" decorative size="sm"></modus-wc-icon>
+                                  </div>
+                                }
+                              </div>
+
+                              <!-- File Content -->
+                              <div class="model-content">
+                                <h3 class="model-title">{{ file.name }}</h3>
+                                <p class="model-description">{{ file.version || 'Latest version' }}</p>
+
+                                <!-- Metadata -->
+                                <div class="model-meta">
+                                  <div class="meta-item">
+                                    <modus-wc-icon name="person" decorative size="sm"></modus-wc-icon>
+                                    <span>{{ file.uploadedBy }}</span>
+                                  </div>
+                                  <div class="meta-item">
+                                    <modus-wc-icon name="calendar_today" decorative size="sm"></modus-wc-icon>
+                                    <span>{{ formatDate(file.uploadDate) }}</span>
+                                  </div>
+                                  <div class="meta-item">
+                                    <modus-wc-icon name="insert_drive_file" decorative size="sm"></modus-wc-icon>
+                                    <span>{{ formatFileSize(file.size) }}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <!-- Badge on Right (List View Only) -->
+                              <div class="list-badges">
+                                <fabui-label-badge [label]="getFileTypeLabel(file.type)" color="primary"></fabui-label-badge>
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Work Packages Tab -->
+      @if (activeTab() === 'work-packages') {
+        <div class="work-packages-section">
+          <!-- Section Header -->
+          <div class="section-header">
+            <div class="header-left">
+              <modus-wc-icon name="work" decorative size="md" class="section-icon"></modus-wc-icon>
+              <h2 class="section-title">Work Packages</h2>
+              <fabui-count-badge [count]="workPackages().length" color="primary"></fabui-count-badge>
+            </div>
+            <modus-wc-button 
+              variant="outlined" 
+              color="primary" 
+              size="sm"
+              (buttonClick)="onCreateWorkPackage()">
+              <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+              New Work Package
+            </modus-wc-button>
+          </div>
+
+          <!-- Summary Section -->
+          <div class="wp-summary-section">
+            <div class="summary-header">
+              <modus-wc-icon name="bar_chart" decorative size="sm"></modus-wc-icon>
+              <h3>Summary</h3>
+            </div>
+            <div class="stats-grid">
+              <!-- Total Assemblies Card -->
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
+                  <div class="stat-icon assemblies">
+                    <modus-wc-icon name="group_items" decorative size="sm"></modus-wc-icon>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ totalAllAssemblies() }}</div>
+                    <div class="stat-label">Total Assemblies</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Completed Card -->
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
+                  <div class="stat-icon completion">
+                    <modus-wc-icon name="check_circle" decorative size="sm"></modus-wc-icon>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ totalCompletedAssemblies() }}</div>
+                    <div class="stat-label">Complete</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Assigned Assemblies Card -->
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
+                  <div class="stat-icon active">
+                    <modus-wc-icon name="visibility_on" decorative size="sm"></modus-wc-icon>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ totalAssignedAssemblies() }}</div>
+                    <div class="stat-label">Assigned</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Unassigned Assemblies Card -->
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
+                  <div class="stat-icon warning">
+                    <modus-wc-icon name="visibility_off" decorative size="sm"></modus-wc-icon>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ totalUnassignedAssemblies() }}</div>
+                    <div class="stat-label">Unassigned</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Overall Progress Card -->
+              <div class="stat-card-wrapper">
+                <div class="stat-card">
+                  <div class="stat-icon progress">
+                    <modus-wc-icon name="flag_finish" decorative size="sm"></modus-wc-icon>
+                  </div>
+                  <div class="stat-content">
+                    <div class="stat-value">{{ overallProgressPercent() }}%</div>
+                    <div class="stat-label">Progress</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Work Package Status Breakdown -->
+            <div class="status-breakdown">
+              <div class="breakdown-header">
+                <span class="breakdown-label">Work Package Status:</span>
+              </div>
+              <div class="status-chips">
+                <fabui-status-chip status="complete" [count]="wpStatusCounts().Complete"></fabui-status-chip>
+                <fabui-status-chip status="in-review" [count]="wpStatusCounts()['In Review']"></fabui-status-chip>
+                <fabui-status-chip status="in-progress" [count]="wpStatusCounts()['In Progress']"></fabui-status-chip>
+                <fabui-status-chip status="not-started" [count]="wpStatusCounts()['Not Started']"></fabui-status-chip>
+                @if (wpStatusCounts()['On Hold'] > 0) {
+                  <fabui-status-chip status="on-hold" [count]="wpStatusCounts()['On Hold']"></fabui-status-chip>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Filters & Search Bar -->
+          <div class="filter-toolbar-main modus-toolbar">
+            <!-- Search Input -->
+            <modus-wc-text-input
+              placeholder="Search work packages..."
+              [value]="wpSearchTerm()"
+              [includeSearch]="true"
+              [includeClear]="!!wpSearchTerm()"
+              size="sm"
+              (inputChange)="onWpSearchInputChange($event)">
+            </modus-wc-text-input>
+
+            <!-- Status Filter -->
+            <modus-wc-select
+              aria-label="Filter by status"
+              size="sm"
+              [value]="wpStatusFilter()"
+              [options]="wpStatusOptions"
+              (inputChange)="onWpStatusFilterChange($any($event).target?.value)">
+            </modus-wc-select>
+
+            <!-- Priority Filter -->
+            <modus-wc-select
+              aria-label="Filter by priority"
+              size="sm"
+              [value]="wpPriorityFilter()"
+              [options]="wpPriorityOptions"
+              (inputChange)="onWpPriorityFilterChange($any($event).target?.value)">
+            </modus-wc-select>
+
+            <!-- Results Count -->
+            <div class="results-count">
+              <modus-wc-badge color="secondary">
+                {{ filteredWorkPackages().length }} of {{ workPackages().length }} work packages
+              </modus-wc-badge>
+            </div>
+          </div>
+
+          <!-- Work Package Accordions -->
+          <div class="work-packages-accordions">
+            <!-- Empty State: No Work Packages at All -->
+            @if (workPackages().length === 0) {
+              <div class="empty-state">
+                <modus-wc-icon name="work_outline" decorative size="lg" class="empty-icon"></modus-wc-icon>
+                <h3 class="empty-title">No Work Packages Yet</h3>
+                <p class="empty-description">
+                  Get started by creating your first work package to organize assemblies for fabrication.
+                </p>
+                <modus-wc-button
+                  color="primary"
+                  size="md"
+                  (buttonClick)="onCreateWorkPackage()">
+                  <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+                  Create Work Package
+                </modus-wc-button>
+              </div>
+            }
+
+            <!-- Empty State: Filters Return No Results -->
+            @if (workPackages().length > 0 && filteredWorkPackages().length === 0) {
+              <div class="empty-state">
+                <modus-wc-icon name="search_off" decorative size="lg" class="empty-icon"></modus-wc-icon>
+                <h3 class="empty-title">No Matching Work Packages</h3>
+                <p class="empty-description">
+                  Try adjusting your filters or search term to find what you're looking for.
+                </p>
+                <modus-wc-button
+                  variant="outlined"
+                  color="secondary"
+                  size="md"
+                  (buttonClick)="clearWpFilters()">
+                  <modus-wc-icon name="clear" decorative size="sm"></modus-wc-icon>
+                  Clear All Filters
+                </modus-wc-button>
+              </div>
+            }
+
+            <!-- Work Package List -->
+            @for (wp of filteredWorkPackages(); track wp.id) {
+              <div class="wp-accordion" [class.status-complete]="wp.status === 'Complete'" [class.status-on-hold]="wp.status === 'On Hold'">
+                <!-- Accordion Header -->
+                <div 
+                  class="wp-accordion-header"
+                  (click)="toggleWorkPackage(wp)">
+                  <div class="wp-header-left">
+                    <modus-wc-icon [name]="wp.expanded ? 'expand_less' : 'expand_more'" decorative size="sm" class="expand-icon"></modus-wc-icon>
+                    <div class="wp-header-info">
+                      <div class="wp-title-row">
+                        <h3 class="wp-name">{{ wp.name }}</h3>
+                        @if (wp.priority) {
+                          <span class="wp-priority-indicator" [class.priority-high]="wp.priority === 'High'" [class.priority-medium]="wp.priority === 'Medium'">
+                            @if (wp.priority === 'High') {
+                              <modus-wc-icon name="priority_high" decorative size="sm"></modus-wc-icon>
+                            }
+                            {{ wp.priority }} Priority
+                          </span>
+                        }
+                      </div>
+                      <p class="wp-description">{{ wp.description }}</p>
+                      <!-- Progress Bar -->
+                      <div class="wp-progress-section">
+                        <div class="wp-progress-header">
+                          <span class="progress-label">Progress</span>
+                          <span class="progress-value">{{ wp.progress }}%</span>
+                        </div>
+                        <div class="wp-progress-bar">
+                          <div class="wp-progress-fill" [style.width.%]="wp.progress" [class.complete]="wp.progress === 100"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="wp-header-right" (click)="$event.stopPropagation()">
+                    <fabui-label-badge 
+                      [label]="wp.status" 
+                      [color]="getWorkPackageStatusColor(wp.status)">
+                    </fabui-label-badge>
+                    <div class="wp-meta-grid">
+                      <div class="meta-item">
+                        <modus-wc-icon name="inventory_2" decorative size="sm"></modus-wc-icon>
+                        <span>{{ wp.assemblies.length }} Assemblies</span>
+                      </div>
+                      <div class="meta-item">
+                        <modus-wc-icon name="person" decorative size="sm"></modus-wc-icon>
+                        <span>{{ wp.assignedTo }}</span>
+                      </div>
+                      <div class="meta-item">
+                        <modus-wc-icon name="calendar_today" decorative size="sm"></modus-wc-icon>
+                        <span>{{ formatDate(wp.dueDate) }}</span>
+                      </div>
+                      @if (wp.estimatedHours) {
+                        <div class="meta-item">
+                          <modus-wc-icon name="schedule" decorative size="sm"></modus-wc-icon>
+                          <span>{{ wp.estimatedHours }}h</span>
+                        </div>
+                      }
+                      @if (wp.dependencies && wp.dependencies.length > 0) {
+                        <div class="meta-item warning">
+                          <modus-wc-icon name="link" decorative size="sm"></modus-wc-icon>
+                          <span>{{ wp.dependencies.length }} Dependencies</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Accordion Content (DevExtreme Grid) -->
+                @if (wp.expanded) {
+                  <div class="wp-accordion-content">
+                    <dx-data-grid
+                      [dataSource]="wp.assemblies"
+                      [showBorders]="true"
+                      [columnAutoWidth]="true"
+                      [hoverStateEnabled]="true"
+                      [allowColumnResizing]="true"
+                      columnResizingMode="widget">
+                      <dxo-paging [pageSize]="10"></dxo-paging>
+                      <dxo-pager 
+                        [showPageSizeSelector]="true"
+                        [allowedPageSizes]="[10, 25, 50]"
+                        [showInfo]="true">
+                      </dxo-pager>
+                      <dxo-search-panel [visible]="false"></dxo-search-panel>
+                      <dxo-filter-row [visible]="false"></dxo-filter-row>
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      
+                      <dxi-column 
+                        dataField="assemblyNumber" 
+                        [width]="120"
+                        headerCellTemplate="assemblyHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'assemblyHeaderTemplate'">
+                        <modus-wc-icon name="tag" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Assembly #</span>
+                      </div>
+                      <dxi-column 
+                        dataField="name" 
+                        [width]="250"
+                        headerCellTemplate="nameHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'nameHeaderTemplate'">
+                        <modus-wc-icon name="description" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Name</span>
+                      </div>
+                      
+                      <dxi-column 
+                        dataField="type" 
+                        [width]="120"
+                        headerCellTemplate="typeHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'typeHeaderTemplate'">
+                        <modus-wc-icon name="category" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Type</span>
+                      </div>
+                      
+                      <dxi-column 
+                        dataField="quantity" 
+                        [width]="100"
+                        alignment="right"
+                        headerCellTemplate="quantityHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'quantityHeaderTemplate'">
+                        <modus-wc-icon name="format_list_numbered" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label"># of Parts</span>
+                      </div>
+                      
+                      <dxi-column 
+                        dataField="nominalSize" 
+                        [width]="140"
+                        alignment="right"
+                        headerCellTemplate="nominalSizeHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'nominalSizeHeaderTemplate'">
+                        <modus-wc-icon name="straighten" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Nominal Size</span>
+                      </div>
+                      
+                      <dxi-column 
+                        dataField="length" 
+                        [width]="120"
+                        alignment="right"
+                        headerCellTemplate="lengthHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'lengthHeaderTemplate'">
+                        <modus-wc-icon name="height" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Length</span>
+                      </div>
+                      
+                      <dxi-column 
+                        dataField="pieceNumber" 
+                        [width]="100"
+                        headerCellTemplate="pieceNumberHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'pieceNumberHeaderTemplate'">
+                        <modus-wc-icon name="inventory" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Piece #</span>
+                      </div>
+                      
+                      <!-- Status Column -->
+                      <dxi-column 
+                        dataField="status" 
+                        [width]="120"
+                        cellTemplate="statusCellTemplate"
+                        headerCellTemplate="statusHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'statusHeaderTemplate'">
+                        <modus-wc-icon name="speed" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Status</span>
+                      </div>
+                      <div *dxTemplate="let assembly of 'statusCellTemplate'">
+                        <fabui-label-badge 
+                          [label]="assembly.data.status || 'Not Started'"
+                          [color]="getAssemblyStatusColor(assembly.data.status)">
+                        </fabui-label-badge>
+                      </div>
+                      
+                      <!-- Material Column -->
+                      <dxi-column 
+                        dataField="material" 
+                        [width]="120"
+                        headerCellTemplate="materialHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'materialHeaderTemplate'">
+                        <modus-wc-icon name="texture" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Material</span>
+                      </div>
+                      
+                      <!-- Weight Column -->
+                      <dxi-column 
+                        dataField="weight" 
+                        [width]="100"
+                        alignment="right"
+                        headerCellTemplate="weightHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'weightHeaderTemplate'">
+                        <modus-wc-icon name="scale" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Weight (lbs)</span>
+                      </div>
+                      
+                      <!-- Location Column -->
+                      <dxi-column 
+                        dataField="location" 
+                        [width]="120"
+                        headerCellTemplate="locationHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'locationHeaderTemplate'">
+                        <modus-wc-icon name="place" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Location</span>
+                      </div>
+                      
+                      <!-- Priority Column -->
+                      <dxi-column 
+                        dataField="priority" 
+                        [width]="100"
+                        cellTemplate="priorityCellTemplate"
+                        headerCellTemplate="priorityHeaderTemplate">
+                        <dxo-header-filter [visible]="true"></dxo-header-filter>
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'priorityHeaderTemplate'">
+                        <modus-wc-icon name="priority_high" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                        <span class="table-header-label">Priority</span>
+                      </div>
+                      <div *dxTemplate="let assembly of 'priorityCellTemplate'">
+                        <modus-wc-badge
+                          [color]="getPriorityBadgeColor(assembly.data.priority)"
+                          size="sm">
+                          {{ assembly.data.priority || 'Medium' }}
+                        </modus-wc-badge>
+                      </div>
+                      
+                      <!-- View Column -->
+                      <dxi-column 
+                        [width]="80"
+                        [allowFiltering]="false"
+                        [allowSorting]="false"
+                        cellTemplate="viewModelTemplate"
+                        headerCellTemplate="viewModelHeaderTemplate">
+                      </dxi-column>
+                      <div *dxTemplate="let data of 'viewModelHeaderTemplate'">
+                        <span class="table-header-label">View</span>
+                      </div>
+                      <div *dxTemplate="let assembly of 'viewModelTemplate'">
+                        <modus-wc-button
+                          variant="icon-only"
+                          color="primary"
+                          size="sm"
+                          (buttonClick)="onViewModel(assembly.data)">
+                          <modus-wc-icon name="cube" decorative size="sm"></modus-wc-icon>
+                        </modus-wc-button>
+                      </div>
+                    </dx-data-grid>
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- Unassigned Assemblies Accordion -->
+            @if (unassignedAssemblies().length > 0) {
+              <div class="wp-accordion unassigned-accordion">
+                <!-- Accordion Header -->
+                <div 
+                  class="wp-accordion-header"
+                  (click)="toggleUnassignedAccordion()">
+                  <div class="wp-header-left">
+                    <modus-wc-icon [name]="unassignedExpanded() ? 'expand_less' : 'expand_more'" decorative size="sm" class="expand-icon"></modus-wc-icon>
+                    <div class="wp-header-info">
+                      <h3 class="wp-name">Unassigned Assemblies</h3>
+                      <p class="wp-description">Assemblies not yet assigned to any work package</p>
+                  </div>
+                </div>
+                <div class="wp-header-right" (click)="$event.stopPropagation()">
+                  <div class="wp-stats">
+                    <span class="stat-item">
+                      <modus-wc-icon name="inventory_2" decorative size="sm"></modus-wc-icon>
+                      {{ unassignedAssemblies().length }} Assemblies
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Accordion Content (DevExtreme Grid) -->
+              @if (unassignedExpanded()) {
+                <div class="wp-accordion-content">
+                  <dx-data-grid
+                    [dataSource]="unassignedAssemblies()"
+                    [showBorders]="true"
+                    [columnAutoWidth]="true"
+                    [hoverStateEnabled]="true"
+                    [allowColumnResizing]="true"
+                    columnResizingMode="widget">
+                    <dxo-paging [pageSize]="10"></dxo-paging>
+                    <dxo-pager 
+                      [showPageSizeSelector]="true"
+                      [allowedPageSizes]="[10, 25, 50]"
+                      [showInfo]="true">
+                    </dxo-pager>
+                    <dxo-search-panel [visible]="false"></dxo-search-panel>
+                    <dxo-filter-row [visible]="false"></dxo-filter-row>
+                    <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    
+                    <dxi-column 
+                      dataField="assemblyNumber" 
+                      [width]="120"
+                      headerCellTemplate="unassignedAssemblyHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedAssemblyHeaderTemplate'">
+                      <modus-wc-icon name="tag" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Assembly #</span>
+                    </div>
+                    
+                    <dxi-column 
+                      dataField="name" 
+                      [width]="250"
+                      headerCellTemplate="unassignedNameHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedNameHeaderTemplate'">
+                      <modus-wc-icon name="description" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Name</span>
+                    </div>
+                    
+                    <dxi-column 
+                      dataField="type" 
+                      [width]="120"
+                      headerCellTemplate="unassignedTypeHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedTypeHeaderTemplate'">
+                      <modus-wc-icon name="category" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Type</span>
+                    </div>
+                    
+                    <dxi-column 
+                      dataField="quantity" 
+                      [width]="100"
+                      alignment="right"
+                      headerCellTemplate="unassignedQuantityHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedQuantityHeaderTemplate'">
+                      <modus-wc-icon name="format_list_numbered" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label"># of Parts</span>
+                    </div>
+                    
+                    <dxi-column 
+                      dataField="nominalSize" 
+                      [width]="140"
+                      alignment="right"
+                      headerCellTemplate="unassignedNominalSizeHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedNominalSizeHeaderTemplate'">
+                      <modus-wc-icon name="straighten" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Nominal Size</span>
+                    </div>
+                    
+                    <dxi-column 
+                      dataField="length" 
+                      [width]="120"
+                      alignment="right"
+                      headerCellTemplate="unassignedLengthHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedLengthHeaderTemplate'">
+                      <modus-wc-icon name="height" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Length</span>
+                    </div>
+                    
+                    <dxi-column 
+                      dataField="pieceNumber" 
+                      [width]="100"
+                      headerCellTemplate="unassignedPieceNumberHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedPieceNumberHeaderTemplate'">
+                      <modus-wc-icon name="inventory" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Piece #</span>
+                    </div>
+                    
+                    <!-- Status Column -->
+                    <dxi-column 
+                      dataField="status" 
+                      [width]="120"
+                      cellTemplate="unassignedStatusCellTemplate"
+                      headerCellTemplate="unassignedStatusHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedStatusHeaderTemplate'">
+                      <modus-wc-icon name="speed" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Status</span>
+                    </div>
+                    <div *dxTemplate="let assembly of 'unassignedStatusCellTemplate'">
+                      <fabui-label-badge 
+                        [label]="assembly.data.status || 'Not Started'"
+                        [color]="getAssemblyStatusColor(assembly.data.status)">
+                      </fabui-label-badge>
+                    </div>
+                    
+                    <!-- Material Column -->
+                    <dxi-column 
+                      dataField="material" 
+                      [width]="120"
+                      headerCellTemplate="unassignedMaterialHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedMaterialHeaderTemplate'">
+                      <modus-wc-icon name="texture" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Material</span>
+                    </div>
+                    
+                    <!-- Weight Column -->
+                    <dxi-column 
+                      dataField="weight" 
+                      [width]="100"
+                      alignment="right"
+                      headerCellTemplate="unassignedWeightHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedWeightHeaderTemplate'">
+                      <modus-wc-icon name="scale" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Weight (lbs)</span>
+                    </div>
+                    
+                    <!-- Location Column -->
+                    <dxi-column 
+                      dataField="location" 
+                      [width]="120"
+                      headerCellTemplate="unassignedLocationHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedLocationHeaderTemplate'">
+                      <modus-wc-icon name="place" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Location</span>
+                    </div>
+                    
+                    <!-- Priority Column -->
+                    <dxi-column 
+                      dataField="priority" 
+                      [width]="100"
+                      cellTemplate="unassignedPriorityCellTemplate"
+                      headerCellTemplate="unassignedPriorityHeaderTemplate">
+                      <dxo-header-filter [visible]="true"></dxo-header-filter>
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedPriorityHeaderTemplate'">
+                      <modus-wc-icon name="priority_high" decorative size="sm" class="table-header-icon"></modus-wc-icon>
+                      <span class="table-header-label">Priority</span>
+                    </div>
+                    <div *dxTemplate="let assembly of 'unassignedPriorityCellTemplate'">
+                      <modus-wc-badge
+                        [color]="getPriorityBadgeColor(assembly.data.priority)"
+                        size="sm">
+                        {{ assembly.data.priority || 'Medium' }}
+                      </modus-wc-badge>
+                    </div>
+                    
+                    <!-- View Column -->
+                    <dxi-column 
+                      [width]="80"
+                      [allowFiltering]="false"
+                      [allowSorting]="false"
+                      cellTemplate="unassignedViewModelTemplate"
+                      headerCellTemplate="unassignedViewModelHeaderTemplate">
+                    </dxi-column>
+                    <div *dxTemplate="let data of 'unassignedViewModelHeaderTemplate'">
+                      <span class="table-header-label">View</span>
+                    </div>
+                    <div *dxTemplate="let assembly of 'unassignedViewModelTemplate'">
+                      <modus-wc-button
+                        variant="icon-only"
+                        color="primary"
+                        size="sm"
+                        aria-label="View in 3D"
+                        (buttonClick)="onViewModel(assembly.data)">
+                        <modus-wc-icon name="cube" decorative size="sm"></modus-wc-icon>
+                      </modus-wc-button>
+                    </div>
+                  </dx-data-grid>
+                </div>
+              }
+              </div>
+            }
+
+            <!-- Empty State: All Assemblies Assigned -->
+            @if (unassignedAssemblies().length === 0 && workPackages().length > 0) {
+              <div class="empty-state success">
+                <modus-wc-icon name="check_circle" decorative size="lg" class="empty-icon success"></modus-wc-icon>
+                <h3 class="empty-title">All Assemblies Organized!</h3>
+                <p class="empty-description">
+                  Great work! All assemblies have been assigned to work packages.
+                </p>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Activity Tab -->
+      <!-- Fallback: When Corsa Views tab is disabled -->
+      @if (activeTab() === 'corsa-views' && !showCorsaViews()) {
+        <div class="fallback-content">
+          <div class="fallback-message">
+            <modus-wc-icon name="view_in_ar" decorative size="lg" class="fallback-icon"></modus-wc-icon>
+            <h3>Corsa Views</h3>
+            <p>This feature is currently unavailable.</p>
+          </div>
+        </div>
+      }
+      
+      @if (activeTab() === 'activity') {
+        <div class="tab-content">
+          <div class="coming-soon">
+            <modus-wc-icon name="schedule" decorative size="sm"></modus-wc-icon>
+            <h3>Activity Timeline</h3>
+            <p>View project activity history and recent changes</p>
+          </div>
+        </div>
+      }
+      </div>
+      </div>
+    </div>
+    
+    <!-- Docked Panel Container with Toolbar (Right Side) -->
+    <fabui-project-details-toolbar-panel
+      #toolbarPanel
+      [project]="proj"
+      position="right"
+      mode="docked"
+      [totalModels]="totalModels()"
+      [totalWorkPackages]="totalWorkPackages()"
+      [completedWorkPackages]="completedWorkPackages()"
+      [activeWorkPackages]="activeWorkPackages()"
+      [progressPercentage]="progressPercentage()"
+      [teamMembers]="teamMembers()"
+      [projectManager]="projectManager()"
+      [foreman]="foreman()"
+      [priority]="priority()"
+      [projectTags]="projectTags()"
+      [createdDate]="createdDate()"
+      [lastModifiedDate]="lastModifiedDate()"
+      (opened)="onToolbarPanelOpened()"
+      (closing)="onToolbarPanelClosing()"
+      (closed)="onToolbarPanelClosed()"
+      (resizeChanged)="onToolbarPanelResizeChanged($event)">
+    </fabui-project-details-toolbar-panel>
+  }
+</div>

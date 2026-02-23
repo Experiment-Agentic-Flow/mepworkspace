@@ -23,7 +23,6 @@ export class WbsFacade {
   wbsNodes$ = this.store.select(wbsQuery.getFilteredActiveNodes);
   wbsNodes = this.store.selectSignal(wbsQuery.getFilteredActiveNodes);
   deletedWbsNodes$ = this.store.select(wbsQuery.getDeletedNodes);
-  isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
@@ -68,22 +67,6 @@ export class WbsFacade {
 
   bulkUpdateNodes(wbsNodes: WbsNode[], forestId: string, treeId: string) {
     this.store.dispatch(WbsActions.bulkUpdateNodes({ nodes: wbsNodes, forestId: forestId, treeId: treeId }));
-  }
-
-  getWbsReferenceData(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData> {
-    return this.store.select(wbsQuery.getWbsReferenceDataTree, {
-      region: wbsTreeFilter.region,
-      industry: wbsTreeFilter.industry,
-      tier: wbsTreeFilter.tier,
-      treeName: wbsTreeFilter.treeName,
-    });
-  }
-
-  getRegionalWbsReferenceDataByTier(region: Region, tier: Tier): Observable<WbsReferenceData[]> {
-    return this.store.select(wbsQuery.getWbsByRegionTier, {
-      region: region,
-      tier: tier,
-    });
   }
 
   getRegionalWbsReferenceData(region: Region): Observable<WbsReferenceData[]> {
