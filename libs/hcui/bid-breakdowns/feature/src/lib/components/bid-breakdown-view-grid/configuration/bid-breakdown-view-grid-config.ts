@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { BidBreakdownViewDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
@@ -12,7 +12,7 @@ export class BidBreakdownViewGridConfig {
   private readonly regionService = inject(RegionService);
   private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
 
-  getGridOptions(dataSource: DataSource | BidBreakdownViewDefinition[]): MEPGridOptions {
+  getGridOptions(dataSource: DataSource | BidBreakdownView[]): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,
       height: '100%',
@@ -38,6 +38,7 @@ export class BidBreakdownViewGridConfig {
     // Setup toolbar options
     options.toolbarOptions.visible = true;
     options.toolbarOptions.showColumnPicker = true;
+    options.toolbarOptions.columnPickerLocation = 'right';
 
     return options;
   }

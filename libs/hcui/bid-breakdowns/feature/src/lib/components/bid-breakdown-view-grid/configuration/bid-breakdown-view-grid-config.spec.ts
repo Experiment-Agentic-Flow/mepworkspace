@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdownViewDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -49,7 +49,7 @@ describe('BidBreakdownViewGridConfig', () => {
     { dataField: 'adjustmentsPerQty', caption: 'Adjustments/Qty' },
   ];
 
-  const mockBidBreakdownViewData: BidBreakdownViewDefinition[] = [
+  const mockBidBreakdownViewData: BidBreakdownView[] = [
     {
       description: 'Test Item 1',
       total: 1000,
@@ -171,8 +171,9 @@ describe('BidBreakdownViewGridConfig', () => {
       const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
 
       expect(gridOptions.toolbarOptions).toBeDefined();
-      expect(gridOptions.toolbarOptions.visible).toBeDefined();
-      expect(gridOptions.toolbarOptions.showColumnPicker).toBeDefined();
+      expect(gridOptions.toolbarOptions.visible).toBe(true);
+      expect(gridOptions.toolbarOptions.showColumnPicker).toBe(true);
+      expect(gridOptions.toolbarOptions.columnPickerLocation).toBe('right');
     });
   });
 
