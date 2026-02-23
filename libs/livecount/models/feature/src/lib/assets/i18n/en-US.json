@@ -5,6 +5,7 @@
   },
   "newModelList": {
     "name": "Name",
+    "version": "Version",
     "status": "Status",
     "dateFormat": "MM/dd/yyyy",
     "uploaded": "Uploaded",

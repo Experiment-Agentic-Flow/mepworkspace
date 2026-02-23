@@ -24,7 +24,7 @@ import { OriginType, ArchitecturalItemTypes } from '@hcworkspace/livecount/quant
 import { QuantityTakeoffGridsCoordinatorService } from '../../../services/quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../../services/quantity-takeoff-grids-new-row-management.service';
-
+import }
 describe('TakeoffElementGridComponent', () => {
   let component: TakeoffElementGridComponent;
   let fixture: ComponentFixture<TakeoffElementGridComponent>;
