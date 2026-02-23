@@ -34,22 +34,9 @@ export const syncDeletedAnnotationGroups = createAction(
   (deletedMeasurementIds: string[]) => ({ deletedMeasurementIds })
 );
 
-export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
-  '[Annotations API] Delete Annotation Groups By Item Ids From Typical',
-  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({
-    deletedLineItemIdsWithLinkedAnnotations,
-    typicalHeaderId,
-  })
-);
-
 export const updateAnnotationGroupsUpdateTakeoffSagaSuccess = createAction(
   '[Annotations API] Update Annotation Group Update Takeoff Saga Success',
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
-);
-
-export const syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
-  '[Annotations API] Sync Delete Annotation Groups By Item Ids From Typical Success',
-  (payload: string[]) => ({ payload })
 );
 
 export const reloadAnnotationGroups = createAction('[Annotations API] Reload Annotation Groups');
@@ -64,9 +51,7 @@ export const AnnotationCommands = {
   syncUnlinkedAnnotationGroup,
   syncSavedAnnotationGroups,
   syncDeletedAnnotationGroups,
-  deleteAnnotationGroupsByItemIdsFromTypical,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
-  syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   reloadAnnotationGroups,
   loadAnnotationGroupsForDrawing,
 };

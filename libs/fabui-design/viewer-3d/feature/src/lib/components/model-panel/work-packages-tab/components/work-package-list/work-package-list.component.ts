@@ -1,8 +1,7 @@
-import { Component, input, output, signal, computed } from '@angular/core';
+import { Component, input, output, signal, computed, HostListener, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcTextInputComponent,
-  ModusWcBadgeComponent,
   ModusWcIconComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
@@ -14,70 +13,12 @@ import { WorkPackageListItemComponent } from '../work-package-list-item/work-pac
   imports: [
     CommonModule,
     ModusWcTextInputComponent,
-    ModusWcBadgeComponent,
     ModusWcIconComponent,
     WorkPackageListItemComponent,
   ],
-  template: `
-    <div class="wp-list-container" [class.disabled]="disabled()">
-      <!-- List Header -->
-      <div class="list-header">
-        <div class="header-left">
-          <h4>Work Packages</h4>
-          @if (workPackages().length > 0) {
-            <modus-wc-badge color="tertiary" size="sm">
-              {{ workPackages().length }}
-            </modus-wc-badge>
-          }
-        </div>
-      </div>
-
-      <!-- Search Bar -->
-      @if (workPackages().length > 5) {
-        <div class="search-bar">
-          <modus-wc-text-input
-            [value]="searchTerm()"
-            placeholder="Search work packages..."
-            size="md"
-            include-search
-            include-clear
-            (inputChange)="onSearchChange($event)">
-          </modus-wc-text-input>
-        </div>
-      }
-
-      <!-- WP Items -->
-      <div class="wp-items">
-        @if (filteredWorkPackages().length === 0) {
-          @if (workPackages().length === 0) {
-            <div class="empty-state">
-              <modus-wc-icon name="work" decorative size="lg"></modus-wc-icon>
-              <p>No work packages created</p>
-              <span class="hint">Create a work package to group assemblies and loose parts for delivery</span>
-            </div>
-          } @else {
-            <div class="empty-state">
-              <modus-wc-icon name="cancel_circle" decorative size="lg"></modus-wc-icon>
-              <p>No results found</p>
-              <span class="hint">Try a different search term</span>
-            </div>
-          }
-        } @else {
-          @for (wp of filteredWorkPackages(); track wp.id) {
-            <fabui-work-package-list-item
-              [workPackage]="wp"
-              [isActive]="activeWorkPackageId() === wp.id"
-              [assemblyCount]="getAssemblyCount(wp.id)"
-              (itemClicked)="workPackageClicked.emit($event)"
-              (editRequested)="editRequested.emit($event)"
-              (deleteRequested)="deleteRequested.emit($event)">
-            </fabui-work-package-list-item>
-          }
-        }
-      </div>
-    </div>
-  `,
+  templateUrl: './work-package-list.component.html',
   styleUrl: './work-package-list.component.scss',
+  host: { 'tabindex': '0', 'class': 'keyboard-navigable-list' },
 })
 export class WorkPackageListComponent {
   // Inputs
@@ -93,6 +34,7 @@ export class WorkPackageListComponent {
 
   // Local state
   readonly searchTerm = signal<string>('');
+  readonly focusedIndex = signal<number>(-1);
 
   // Computed
   readonly filteredWorkPackages = computed(() => {
@@ -106,6 +48,48 @@ export class WorkPackageListComponent {
     );
   });
 
+  constructor() {
+    effect(() => {
+      const activeId = this.activeWorkPackageId();
+      if (activeId) {
+        const idx = this.filteredWorkPackages().findIndex(wp => wp.id === activeId);
+        if (idx >= 0) this.focusedIndex.set(idx);
+      }
+    });
+  }
+
+  @HostListener('keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    const items = this.filteredWorkPackages();
+    if (items.length === 0) return;
+
+    switch (event.key) {
+      case 'ArrowDown': {
+        event.preventDefault();
+        const next = Math.min(this.focusedIndex() + 1, items.length - 1);
+        this.focusedIndex.set(next);
+        this.workPackageClicked.emit(items[next]);
+        this.scrollItemIntoView(next);
+        break;
+      }
+      case 'ArrowUp': {
+        event.preventDefault();
+        const prev = Math.max(this.focusedIndex() - 1, 0);
+        this.focusedIndex.set(prev);
+        this.workPackageClicked.emit(items[prev]);
+        this.scrollItemIntoView(prev);
+        break;
+      }
+    }
+  }
+
+  private scrollItemIntoView(index: number): void {
+    requestAnimationFrame(() => {
+      const items = document.querySelectorAll('fabui-work-package-list .wp-item');
+      items[index]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+
   getAssemblyCount(workPackageId: string): number {
     return this.allAssemblies().filter(
       (a) => a.workPackageId === workPackageId
@@ -118,5 +102,6 @@ export class WorkPackageListComponent {
         ? event
         : event.target?.value ?? event.detail?.value ?? event.detail ?? '';
     this.searchTerm.set(value);
+    this.focusedIndex.set(-1);
   }
 }

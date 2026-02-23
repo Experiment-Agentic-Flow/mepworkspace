@@ -65,7 +65,7 @@ describe('ModusWcStaticToolbarComponent', () => {
   });
 
   it('should emit itemClick when a non-disabled item is clicked', () => {
-    const spy = spyOn(component.itemClick, 'emit');
+    const spy = jest.spyOn(component.itemClick, 'emit');
     const item: FloatingToolbarItem = { id: 'home', icon: 'home', label: 'Home' };
 
     component.onItemClick(item);
@@ -74,7 +74,7 @@ describe('ModusWcStaticToolbarComponent', () => {
   });
 
   it('should not emit itemClick when a disabled item is clicked', () => {
-    const spy = spyOn(component.itemClick, 'emit');
+    const spy = jest.spyOn(component.itemClick, 'emit');
     const item: FloatingToolbarItem = { id: 'home', icon: 'home', label: 'Home', disabled: true };
 
     component.onItemClick(item);
@@ -96,10 +96,10 @@ describe('ModusWcStaticToolbarComponent', () => {
   });
 
   it('should handle keyboard Enter to trigger item click', () => {
-    const spy = spyOn(component.itemClick, 'emit');
+    const spy = jest.spyOn(component.itemClick, 'emit');
     const item: FloatingToolbarItem = { id: 'home', icon: 'home', label: 'Home' };
     const event = new KeyboardEvent('keydown', { key: 'Enter' });
-    spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'preventDefault');
 
     component.onKeyDown(event, item);
 
@@ -108,10 +108,10 @@ describe('ModusWcStaticToolbarComponent', () => {
   });
 
   it('should handle keyboard Space to trigger item click', () => {
-    const spy = spyOn(component.itemClick, 'emit');
+    const spy = jest.spyOn(component.itemClick, 'emit');
     const item: FloatingToolbarItem = { id: 'home', icon: 'home', label: 'Home' };
     const event = new KeyboardEvent('keydown', { key: ' ' });
-    spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'preventDefault');
 
     component.onKeyDown(event, item);
 

@@ -16,98 +16,14 @@ import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
     ModusWcIconComponent,
     ModusWcModalComponent,
   ],
-  template: `
-    <div
-      class="wp-item"
-      [class.active]="isActive()"
-      (click)="onItemClick()">
-
-      <!-- Color indicator -->
-      <div
-        class="color-indicator"
-        [style.background-color]="workPackage().workPackageColor || '#6a6e79'">
-      </div>
-
-      <!-- WP info -->
-      <div class="wp-info">
-        <div class="wp-name">{{ workPackage().name }}</div>
-        <div class="wp-meta">
-          <span class="date-range">
-            <modus-wc-icon name="calendar" decorative size="sm"></modus-wc-icon>
-            {{ formatDateRange() }}
-          </span>
-          <span class="counts">
-            {{ assemblyCount() }} assemblies
-            @if (loosePartCount() > 0) {
-              · {{ loosePartCount() }} loose
-            }
-          </span>
-        </div>
-      </div>
-
-      <!-- Actions (show on hover) -->
-      <div class="wp-actions">
-        <modus-wc-button
-          variant="borderless"
-          color="tertiary"
-          size="xs"
-          icon-only
-          aria-label="Edit work package"
-          title="Edit work package"
-          (buttonClick)="onEdit($event)">
-          <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
-        </modus-wc-button>
-        <modus-wc-button
-          variant="borderless"
-          color="danger"
-          size="xs"
-          icon-only
-          aria-label="Delete work package"
-          title="Delete work package"
-          (buttonClick)="onDeleteClick($event)">
-          <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
-        </modus-wc-button>
-      </div>
-    </div>
-
-    <!-- Delete confirmation modal -->
-    <modus-wc-modal
-      [attr.modal-id]="'delete-wp-' + workPackage().id"
-      (close)="onDeleteModalClose()">
-      <span slot="header">Delete Work Package</span>
-      <div slot="content">
-        <p>Are you sure you want to delete <strong>{{ workPackage().name }}</strong>?</p>
-        <p class="delete-warning">
-          All {{ assemblyCount() }} assemblies will become unassigned.
-          @if (loosePartCount() > 0) {
-            {{ loosePartCount() }} loose parts will also be removed.
-          }
-        </p>
-      </div>
-      <div slot="footer" class="modal-footer">
-        <modus-wc-button
-          color="secondary"
-          variant="outlined"
-          size="md"
-          (buttonClick)="onDeleteCancel()">
-          Cancel
-        </modus-wc-button>
-        <modus-wc-button
-          color="danger"
-          variant="filled"
-          size="md"
-          (buttonClick)="onDeleteConfirm()">
-          Delete
-        </modus-wc-button>
-      </div>
-    </modus-wc-modal>
-  `,
+  templateUrl: './work-package-list-item.component.html',
   styleUrl: './work-package-list-item.component.scss',
 })
 export class WorkPackageListItemComponent {
   // Inputs
   readonly workPackage = input.required<IFabItem>();
   readonly isActive = input<boolean>(false);
+  readonly isFocused = input<boolean>(false);
   readonly assemblyCount = input<number>(0);
 
   // Outputs

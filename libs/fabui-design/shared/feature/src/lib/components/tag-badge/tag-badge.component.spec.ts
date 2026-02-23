@@ -91,7 +91,7 @@ describe('TagBadgeComponent', () => {
     it('should render map marker icon', () => {
       const icon = fixture.nativeElement.querySelector('.department-tag modus-wc-icon');
       expect(icon).toBeTruthy();
-      expect(icon.textContent.trim()).toBe('map_marker');
+      expect(icon.getAttribute('name')).toBe('map_marker');
     });
 
     it('should apply custom color as CSS variable', () => {

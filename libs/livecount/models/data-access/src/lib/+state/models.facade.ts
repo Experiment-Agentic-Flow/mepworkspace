@@ -3,7 +3,12 @@ import { Store, select } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import * as ModelsOrchestratorActions from './models-orchestrator/models-orchestrator.actions';
 import { ModelsQuery } from './models.selectors';
-import { AddModelDetails, Model3D, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import {
+  AddModelDetails,
+  Model3D,
+  Template,
+  Update3DModelRequest,
+} from '@hcworkspace/livecount/models/model';
 import { map, merge } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
 
@@ -20,6 +25,7 @@ export class ModelsFacade {
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
   templates$ = this.store.select(ModelsQuery.getTemplates);
   templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
+  modelConversionInProgress = this.store.selectSignal(ModelsQuery.getModelConversionInProgress);
   templateSaveResponse$ = merge(
     this.actions$.pipe(
       ofType(ModelsActions.saveTemplateSuccess),
@@ -120,4 +126,5 @@ export class ModelsFacade {
   disconnectDeleteModelsSignalR() {
     this.store.dispatch(ModelsActions.disconnectDeleteModelsSignalR());
   }
+
 }

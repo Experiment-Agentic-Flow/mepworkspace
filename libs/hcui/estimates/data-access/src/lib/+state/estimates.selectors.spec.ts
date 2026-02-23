@@ -1,5 +1,5 @@
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DRAFT, LaborUnits, MeasurementSystem, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
@@ -266,24 +266,6 @@ describe('Hcui Estimates Selectors', () => {
 
       const result = hcuiEstimatesQuery.getWbsTreeList(updatedState);
       expect(result).toEqual([]);
-    });
-
-    describe('getPendingEstimate()', () => {
-      it('should return the pending estimate', () => {
-        storeState.estimates.pendingEstimate = { id: 'test' };
-        const result = hcuiEstimatesQuery.getPendingEstimate(storeState);
-
-        expect(result).toEqual(<any>{ id: 'test' });
-      });
-    });
-
-    describe('getPendingEstimateMode()', () => {
-      it('should return the pending estimate mode', () => {
-        storeState.estimates.pendingEstimateMode = PendingEstimateMode.Create;
-        const result = hcuiEstimatesQuery.getPendingEstimateMode(storeState);
-
-        expect(result).toEqual(PendingEstimateMode.Create);
-      });
     });
 
     describe('getCreateEstimateInformation()', () => {

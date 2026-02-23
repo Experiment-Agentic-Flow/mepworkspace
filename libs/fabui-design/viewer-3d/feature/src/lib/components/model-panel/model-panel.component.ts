@@ -1,10 +1,13 @@
-import { Component, signal, output, input, ViewChild, computed, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, signal, output, input, ViewChild, computed, AfterViewInit, OnDestroy, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, ModusWcStaticToolbarComponent, FloatingToolbarItem, PanelMode, MOBILE_BREAKPOINT, PanelPosition, SidePanelHeaderAction, StaticToolbarDockPosition } from '@hcworkspace/fabui-design/shared/feature';
+import { AssemblyFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModelPanelContentComponent } from './model-panel-content/model-panel-content.component';
 import { BomPanelComponent } from '../bom-panel/bom-panel.component';
 import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.models';
 import { ColorByMode } from './appearance-tab/appearance.models';
+import { map } from 'rxjs';
 
 /**
  * ModelPanelComponent - Thin wrapper around SidePanel + ModelPanelContentComponent
@@ -27,325 +30,8 @@ import { ColorByMode } from './appearance-tab/appearance.models';
     ModelPanelContentComponent,
     BomPanelComponent
   ],
-  template: `
-    <!-- Mobile: Floating FAB toolbar (separate from panel) -->
-    @if (isMobileViewport()) {
-      <modus-wc-floating-toolbar
-        class="mobile-fab-toolbar"
-        [items]="toolbarItems()"
-        [fabMode]="true"
-        [fabPosition]="'bottom-right'"
-        [fabOffset]="16"
-        [variant]="'light-gray'"
-        (itemClick)="onToolbarItemClick($event)">
-      </modus-wc-floating-toolbar>
-      
-      <!-- Mobile: Side Panel (will auto-switch to sheet mode) -->
-      @if (shouldShowPanel()) {
-        <modus-wc-side-panel
-          [mode]="mode()"
-          [position]="position()"
-          [isOpen]="isOpen"
-          [title]="panelTitle()"
-          [headerActions]="headerActions()"
-          [resizable]="false"
-          [draggable]="false"
-          [collapsible]="false"
-          [enableMobileSheet]="true"
-          [sheetMaxHeightPercent]="0.85"
-          [showSheetBackdrop]="false"
-          [panelId]="panelId() + '-mobile'"
-          (panelClose)="onPanelClosed()"
-          (layoutChanged)="onLayoutChanged($event)"
-          (resizeChanged)="onResizeChanged($event)">
-          @if (activeView() !== 'bom') {
-            <fabui-model-panel-content
-              #content
-              [activeView]="activeView()"
-              [modelVisibility]="modelVisibilityState()"
-              [modelLoading]="modelLoadingState()"
-              [filterStateInput]="filterState()"
-              [assemblyShowCreateFormInput]="assemblyShowCreateForm()"
-              [assemblyBatchModeEnabledInput]="assemblyBatchModeEnabled()"
-              (closeRequested)="onCloseRequested()"
-              (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
-              (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
-              (modelLoadingStateChanged)="modelLoadingState.set($event)"
-              (projectSelected)="projectSelected.emit($event)"
-              (activeFilterCountChanged)="activeFilterCount.set($event)"
-              (filterStateChanged)="filterState.set($event)"
-              (assemblyShowCreateFormChanged)="assemblyShowCreateForm.set($event)"
-              (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)"
-              (colorByModeOutput)="onColorByModeChanged($event)" />
-          } @else {
-            <fabui-bom-panel
-              #bomPanel
-              [panelLayout]="'side'"
-              [showHeader]="false"
-              (panelDetached)="onBomDetached()"
-              (closeRequested)="onCloseRequested()" />
-          }
-        </modus-wc-side-panel>
-      }
-    } @else {
-      <!-- Desktop: Fixed toolbar + sliding panel -->
-      <div class="fixed-toolbar-layout"
-           [class]="'position-' + position()"
-           [class.panel-open]="shouldShowPanel()">
-        <!-- Static Toolbar — anchored, never moves -->
-        <div class="toolbar-wrapper">
-          <modus-wc-static-toolbar
-            [items]="toolbarItems()"
-            [dockPosition]="toolbarDockPosition()"
-            [compact]="true"
-            [spacious]="true"
-            [showLabels]="false"
-            [variant]="'light-gray'"
-            (itemClick)="onToolbarItemClick($event)">
-          </modus-wc-static-toolbar>
-        </div>
-
-        <!-- Panel slider — animates width to reveal/hide panel -->
-        <div class="panel-slider"
-             [class.animations-enabled]="animationsEnabled() || isClosing()"
-             [class.closing]="isClosing()"
-             [class.fully-open]="panelFullyOpen()"
-             [ngStyle]="panelSliderStyle()">
-          <div class="panel-area" [style.width.px]="panelWidth()">
-            @if (shouldShowPanel()) {
-              <modus-wc-side-panel
-                [mode]="mode()"
-                [position]="position()"
-                [isOpen]="isOpen"
-                [title]="panelTitle()"
-                [headerActions]="headerActions()"
-                [resizable]="true"
-                [draggable]="mode() === 'floating'"
-                [collapsible]="false"
-                [minWidth]="280"
-                [maxWidth]="maxWidth70vw()"
-                [defaultWidth]="374"
-                [floatingOffsetX]="0"
-                [floatingOffsetY]="0"
-                [enableMobileSheet]="false"
-                [panelId]="panelId()"
-                (panelClose)="onPanelClosed()"
-                (layoutChanged)="onLayoutChanged($event)"
-                (resizeChanged)="onResizeChanged($event)">
-                @if (activeView() !== 'bom') {
-                  <fabui-model-panel-content
-                    #content
-                    [activeView]="activeView()"
-                    [modelVisibility]="modelVisibilityState()"
-                    [modelLoading]="modelLoadingState()"
-                    [filterStateInput]="filterState()"
-                    [assemblyShowCreateFormInput]="assemblyShowCreateForm()"
-                    [assemblyBatchModeEnabledInput]="assemblyBatchModeEnabled()"
-                    (closeRequested)="onCloseRequested()"
-                    (modelVisibilityChanged)="modelVisibilityChanged.emit($event)"
-                    (modelVisibilityStateChanged)="modelVisibilityState.set($event)"
-                    (modelLoadingStateChanged)="modelLoadingState.set($event)"
-                    (projectSelected)="projectSelected.emit($event)"
-                    (activeFilterCountChanged)="activeFilterCount.set($event)"
-                    (filterStateChanged)="filterState.set($event)"
-                    (assemblyShowCreateFormChanged)="assemblyShowCreateForm.set($event)"
-                    (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)"
-                    (colorByModeOutput)="onColorByModeChanged($event)" />
-                } @else {
-                  <fabui-bom-panel
-                    #bomPanel
-                    [panelLayout]="'side'"
-                    [showHeader]="false"
-                    (panelDetached)="onBomDetached()"
-                    (closeRequested)="onCloseRequested()" />
-                }
-              </modus-wc-side-panel>
-            }
-          </div>
-        </div>
-      </div>
-    }
-  `,
-  styles: [`
-    :host {
-      display: block;
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      z-index: 1001;
-      pointer-events: none;
-      overflow: visible;
-      width: fit-content;
-    }
-    
-    /* Position-specific host positioning */
-    :host(.position-left) {
-      left: 0;
-      right: auto;
-    }
-    
-    :host(.position-right) {
-      right: 0;
-      left: auto;
-    }
-
-    /* ── Fixed-toolbar layout ───────────────────────────── */
-    .fixed-toolbar-layout {
-      display: flex;
-      height: 100%;
-      pointer-events: none;
-      position: relative;
-      z-index: 1001;
-    }
-
-    /* Right: toolbar at right edge, panel opens leftward
-       DOM: [toolbar][panel-slider] → row-reverse so panel sits left of toolbar */
-    .fixed-toolbar-layout.position-right {
-      flex-direction: row-reverse;
-    }
-
-    /* Left: toolbar at left edge, panel opens rightward
-       DOM: [toolbar][panel-slider] → row (natural order) */
-    .fixed-toolbar-layout.position-left {
-      flex-direction: row;
-    }
-
-    /* Toolbar wrapper — stays put, never translates */
-    .toolbar-wrapper {
-      position: relative;
-      height: 100%;
-      flex-shrink: 0;
-      z-index: 1002;
-      pointer-events: auto;
-      display: flex;
-      align-items: stretch;
-    }
-
-    /* Toolbar shadow when panel is collapsed (matches sidenav) */
-    .position-right .toolbar-wrapper { box-shadow: -1px 0 4px rgba(0, 0, 0, 0.08); }
-    .position-left .toolbar-wrapper { box-shadow: 1px 0 4px rgba(0, 0, 0, 0.08); }
-    /* Hide toolbar shadow when panel is open (panel takes over) */
-    .panel-open .toolbar-wrapper { box-shadow: none; }
-
-    /* Panel slider — animates width between 0 and panelWidth */
-    .panel-slider {
-      height: 100%;
-      flex-shrink: 0;
-      overflow: hidden;
-      position: relative;
-      z-index: 1000;
-      pointer-events: auto;
-      display: flex;
-    }
-
-    /* Right-docked: panel content anchored to right edge (toolbar side),
-       reveal expands leftward */
-    .position-right .panel-slider {
-      justify-content: flex-end;
-    }
-
-    /* Left-docked: panel content anchored to left edge (toolbar side),
-       reveal expands rightward (default) */
-    .position-left .panel-slider {
-      justify-content: flex-start;
-    }
-
-    /* Panel shadow handled by modus-wc-side-panel component */
-
-    .panel-slider.animations-enabled {
-      transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out);
-    }
-
-    .panel-slider.closing {
-      transition: width var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-exit, ease-in);
-    }
-
-    /* After open animation completes, allow overflow so resize handle is accessible
-       and disable transitions so resize width changes apply instantly */
-    .panel-slider.fully-open {
-      overflow: visible;
-      transition: none !important;
-    }
-
-    .panel-area {
-      height: 100%;
-      flex-shrink: 0;
-      position: relative;
-      z-index: 1000;
-      pointer-events: auto;
-      /* Fixed min-width prevents content reflow during the reveal animation */
-      min-width: inherit;
-    }
-
-    /* Desktop panel styles — host element (no ::ng-deep needed) */
-    .panel-slider modus-wc-side-panel {
-      position: relative !important;
-      height: 100%;
-    }
-
-    .panel-slider ::ng-deep .modus-side-panel {
-      position: relative !important;
-      animation: none !important; /* Panel-slider handles animation */
-      z-index: 1001 !important;
-      height: 100% !important;
-    }
-    
-    /* Mobile sheet mode - allow animations */
-    :host ::ng-deep .modus-side-panel.mode-sheet {
-      position: fixed !important;
-      animation: slideInSheet 0.35s cubic-bezier(0.32, 0.72, 0, 1) both !important;
-      
-      &.closing {
-        animation: slideOutSheet 0.25s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
-      }
-      
-      &.sheet-dragging {
-        animation: none !important;
-      }
-    }
-    
-    /* Mobile FAB toolbar positioning */
-    .mobile-fab-toolbar {
-      z-index: 1040;
-      pointer-events: auto !important;
-    }
-    
-    :host ::ng-deep .mobile-fab-toolbar .floating-toolbar {
-      pointer-events: auto !important;
-    }
-    
-    :host ::ng-deep .mobile-fab-toolbar .toolbar-item {
-      pointer-events: auto !important;
-      cursor: pointer;
-    }
-    
-    :host ::ng-deep modus-wc-side-panel.mode-sheet {
-      z-index: 1050;
-    }
-    
-    /* Sheet animation keyframes */
-    @keyframes slideInSheet {
-      from {
-        transform: translateY(100%);
-        opacity: 0;
-      }
-      to {
-        transform: translateY(0);
-        opacity: 1;
-      }
-    }
-    
-    @keyframes slideOutSheet {
-      from {
-        transform: translateY(0);
-        opacity: 1;
-      }
-      to {
-        transform: translateY(100%);
-        opacity: 0;
-      }
-    }
-  `],
+  templateUrl: './model-panel.component.html',
+  styleUrls: ['./model-panel.component.scss'],
   host: {
     '[class.position-left]': 'position() === "left"',
     '[class.position-right]': 'position() === "right"',
@@ -354,9 +40,13 @@ import { ColorByMode } from './appearance-tab/appearance.models';
 export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   private readonly panelAnimationMs = 200;
   private readonly panelOpenBufferMs = 30;
+  private readonly assemblyFacade = inject(AssemblyFacade);
 
   @ViewChild(ModelPanelContentComponent) contentComponent?: ModelPanelContentComponent;
   @ViewChild('bomPanel') bomComponent?: BomPanelComponent;
+
+  private assemblyCount = toSignal(this.assemblyFacade.allAssemblies$.pipe(map(a => a.length)), { initialValue: 0 });
+  private workPackageCount = toSignal(this.assemblyFacade.allWorkPackages$.pipe(map(wp => wp.length)), { initialValue: 0 });
   
   // Animation flag - disabled on initial load, enabled after first render
   animationsEnabled = signal<boolean>(false);
@@ -507,12 +197,18 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   bomDetached = output<void>(); // Emitted when BOM panel is detached
   colorByModeChanged = output<ColorByMode>(); // Emitted when color-by mode changes from within the panel
 
-  // Panel title based on active view
+  // Panel title based on active view, with item counts for assemblies/WPs
   panelTitle = computed(() => {
     switch (this.activeView()) {
       case 'models': return 'Project Data';
-      case 'assemblies': return 'Assemblies';
-      case 'workPackages': return 'Work Packages';
+      case 'assemblies': {
+        const count = this.assemblyCount();
+        return count > 0 ? `Assemblies (${count})` : 'Assemblies';
+      }
+      case 'workPackages': {
+        const count = this.workPackageCount();
+        return count > 0 ? `Work Packages (${count})` : 'Work Packages';
+      }
       case 'filters': return 'Filters';
       case 'bom': return 'Bill of Materials';
       case 'appearance': return 'Appearance';
@@ -614,6 +310,14 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
+   * Cancel any in-progress assembly or WP creation before closing.
+   */
+  private cancelActiveCreation(): void {
+    this.contentComponent?.cancelActiveCreation();
+    this.assemblyShowCreateForm.set(false);
+  }
+
+  /**
    * Open the panel
    */
   open(): void {
@@ -635,6 +339,8 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
    * Close the panel
    */
   close(): void {
+    this.cancelActiveCreation();
+
     // Cancel any pending open-animation timer and re-enable clipping
     if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
     this.panelFullyOpen.set(false);
@@ -659,6 +365,8 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
    * Handle panel closed event from SidePanel
    */
   onPanelClosed(): void {
+    this.cancelActiveCreation();
+
     // Re-enable clipping before starting close animation
     if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
     this.panelFullyOpen.set(false);

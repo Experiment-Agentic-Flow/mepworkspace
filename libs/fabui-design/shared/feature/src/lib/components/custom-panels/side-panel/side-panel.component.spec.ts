@@ -13,7 +13,7 @@ describe('ModusWcSidePanelComponent', () => {
 
     fixture = TestBed.createComponent(ModusWcSidePanelComponent);
     component = fixture.componentInstance;
-    component.isOpen = signal(true);
+    fixture.componentRef.setInput('isOpen', signal(true));
     fixture.detectChanges();
   });
 

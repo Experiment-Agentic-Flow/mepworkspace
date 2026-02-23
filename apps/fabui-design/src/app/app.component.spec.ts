@@ -23,7 +23,20 @@ describe('AppComponent', () => {
   let mockActionsSubject: any;
 
   beforeEach(async () => {
-    // Mock services
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: jest.fn().mockImplementation(query => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: jest.fn(),
+        removeListener: jest.fn(),
+        addEventListener: jest.fn(),
+        removeEventListener: jest.fn(),
+        dispatchEvent: jest.fn(),
+      })),
+    });
+
     mockNavigationFacade = {
       isSidebarExpandedOverride$: new BehaviorSubject<boolean>(false),
       setIsSidebarExpanded: jest.fn(),
