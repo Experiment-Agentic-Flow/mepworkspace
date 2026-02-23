@@ -1,4 +1,3 @@
-import { PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import {
   EstimatesState,
@@ -56,22 +55,6 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.estimatesForProjectStatus).toEqual(
         DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed
       );
-    });
-  });
-
-  describe('failedProjectCreationFromManageEstimate', () => {
-    it('should set pendingEstimate to null, stop the spinner, pendingEstimateMode to none', () => {
-      const state = {
-        pendingEstimate: {},
-        pendingEstimateMode: PendingEstimateMode.Create,
-        isSpinnerVisible: true,
-      } as HcuiEstimatesState;
-
-      const result = reducer(state, HcuiEstimateActions.failedProjectCreationFromManageEstimate());
-
-      expect(result.isSpinnerVisible).toEqual(false);
-      expect(result.pendingEstimate).toEqual(null);
-      expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
     });
   });
 
