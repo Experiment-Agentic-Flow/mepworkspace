@@ -1,0 +1,58 @@
+<dialog #dialog class="api-messages-modal" (click)="onDialogClick($event)">
+  @if (presenter.activeModal(); as modal) {
+    <div class="api-messages-modal__content" role="dialog" aria-modal="true">
+      <header class="api-messages-modal__header">
+        <h2 class="api-messages-modal__title">{{ modal.title || 'Message' }}</h2>
+      </header>
+      <section class="api-messages-modal__body">
+        <p class="api-messages-modal__message">{{ modal.message }}</p>
+        @if (modal.details) {
+          <ul class="api-messages-modal__details">
+            @for (entry of modal.details | keyvalue; track entry.key) {
+              <li class="api-messages-modal__detail-item">
+                <strong class="api-messages-modal__detail-key">{{ entry.key }}</strong>
+                <ul class="api-messages-modal__detail-list">
+                  @for (detail of entry.value; track detail) {
+                    <li class="api-messages-modal__detail-text">{{ detail }}</li>
+                  }
+                </ul>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+      <footer class="api-messages-modal__footer">
+        @if (modal.options?.requireConfirmation) {
+          <modus-wc-button
+            color="secondary"
+            size="md"
+            type="button"
+            variant="outlined"
+            (buttonClick)="presenter.cancelActive()"
+          >
+            {{ modal.options?.cancelText || 'Cancel' }}
+          </modus-wc-button>
+          <modus-wc-button
+            color="primary"
+            size="md"
+            type="button"
+            variant="filled"
+            (buttonClick)="presenter.confirmActive()"
+          >
+            {{ modal.options?.confirmText || 'Confirm' }}
+          </modus-wc-button>
+        } @else {
+          <modus-wc-button
+            color="primary"
+            size="md"
+            type="button"
+            variant="filled"
+            (buttonClick)="presenter.confirmActive()"
+          >
+            {{ modal.options?.confirmText || 'OK' }}
+          </modus-wc-button>
+        }
+      </footer>
+    </div>
+  }
+</dialog>

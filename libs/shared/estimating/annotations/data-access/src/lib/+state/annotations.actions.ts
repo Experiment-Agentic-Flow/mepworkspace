@@ -5,6 +5,7 @@ import {
   AnnotationGroupSaveObject,
   DescriptionByTakeoffIds,
   OrderDirection,
+  TakeoffAnnotationGroup,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
@@ -389,16 +390,12 @@ export const setOrderAndSaveAnnotationGroups = createAction(
 
 export const linkedAnnotationGroupsPersistenceRequiresHandling = createAction(
   '[Annotations] Linked Annotation Groups Persistence Requires Handling',
-  (data: AnnotationGroupPersistenceData) => ({
-    data,
-  })
+  (data: AnnotationGroupPersistenceData) => ({ data })
 );
 
 export const linkedAnnotationGroupsDeletionRequiresHandling = createAction(
   '[Annotations] Linked Annotation Groups Deletion Requires Handling',
-  (data: AnnotationGroup) => ({
-    data,
-  })
+  (data: TakeoffAnnotationGroup) => ({ data })
 );
 
 export const updateAnnotationGroupsUpdateTakeoffSagaSuccess = createAction(

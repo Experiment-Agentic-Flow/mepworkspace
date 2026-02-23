@@ -18,7 +18,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@BlackPanthers          gayathri_manivannan@trimble.com vijayabaskar_e@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
 @@@SysQue                 mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com emanuela_suciu@trimble.com teodora_anton@trimble.com nitin_jambhale@trimble.com dhiraj_patil@trimble.com divya_g@trimble.com
 @@@Fireflies              anastasiia_derkach@trimble.com marius_golea@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com andrei_tabacaru@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com austin_greer@trimble.com
-@@@SoftServe              anastasiia_derkach@trimble.com
+@@@SoftServe              anastasiia_derkach@trimble.com vitalii_politylo@trimble.com
 @@@CoreDependenciesGroup  marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com
 @@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ILia_ILiev@Tradeservice.com iordan_iordanov@trimble.com steve_harding@trimble.com
 @@@Corsa                  adrian.matlack@trimble.com mike_warden@trimble.com andrew_kowalski@trimble.com  mihai.tesu@trimble.com olga_cherpec@trimble.com heath_hodgert@trimble.com
@@ -30,12 +30,14 @@ Check(@@CoreDependenciesGroup >= 1)
 
 apps/ai-support-assistant/                          @@A-Team
 apps/analytics-portal/                              @@Analytics
+apps/building-materials/                            @@SoftServe  
 apps/csui/                                          @@Atom
 apps/ctui/                                          @@Beethoven
 apps/ecui/                                          @@Atom
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
 apps/fabui/                                         @@Corsa
+apps/fabui-design/                                  @@Corsa
 apps/fmsconnect/                                    @@A-Team
 apps/hangers-e2e/                                   @@Pulsar
 apps/hangers/                                       @@Pulsar
@@ -64,6 +66,7 @@ libs/admin-assist-portal/                           @@ConArtist
 libs/analytics-portal/data-sharing/                 @@Analytics
 libs/ctui/                                          @@Beethoven
 libs/fabui/                                         @@Corsa
+libs/fabui-design/                                  @@Corsa
 libs/hangers/                                       @@Pulsar
 libs/data-models/                                   @@EstimationMepGroup
 libs/ecui/                                          @@Atom
@@ -77,6 +80,7 @@ libs/fmsconnect/                                    @@A-Team
 
 libs/hcui/                                          @@EstimationMepGroup
 libs/hcui/application-settings/                     @@Willow
+libs/hcui/bid-breakdowns/                           @@Beethoven
 libs/hcui/closeout/                                 @@EstimationMepGroup
 libs/hcui/content-provider/                         @@Willow
 libs/hcui/content-providers/                        @@Willow
@@ -102,7 +106,7 @@ libs/hcui/takeoff/orchestrator/                     @@Quantum
 libs/hcui/takeoff/split-window/                     @@Beethoven
 libs/hcui/shared/reports                            @@Beethoven
 libs/hcui/shared/                                   @@Quantum @@Willow @@Beethoven @@Phoenix
-libs/hcui/typicals/                                 @@Quantum
+libs/hcui/takeoff/typicals/                                 @@Quantum
 libs/hcui/wbs/                                      @@Quantum
 
 libs/livecount/                                     @@PinkPanther @@BlackPanthers @@Phoenix
@@ -154,6 +158,8 @@ libs/shared/platform/mep-license/                   @@EstimationMepGroup @@Quant
 libs/shared/platform/projects/                      @@Beethoven @@Blaze @@Phoenix @@PinkPanther
 libs/shared/platform/project-files/                 @@PinkPanther @@BlackPanthers
 libs/shared/platform/terms-of-service/              @@Quantum
+
+libs/shared/profile-panel/                          @@Beethoven
 
 libs/shared/user-interface/                         @@EstimationMepGroup
 libs/shared/user-interface/icons/                   @@PinkPanther

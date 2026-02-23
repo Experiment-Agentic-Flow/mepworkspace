@@ -1,3 +1,8 @@
+import {
+  CommonAnnotationGroupProps,
+  CommonMaybeInWorkspaceGroupProps,
+  CommonTakeoffAnnotationGroupProps,
+} from '../annotation-group';
 import { AnnotationGroupType } from '../enums/annotation-group-type';
 import { CircleStyle } from '../enums/circle-style';
 import {
@@ -43,3 +48,12 @@ export type LengthTakeoffLineAnnotation = CommonLengthTakeoffAnnotationProps &
   };
 
 export type LengthTakeoffAnnotation = LengthTakeoffCircleAnnotation | LengthTakeoffLineAnnotation;
+
+export type LengthTakeoffAnnotationGroup = CommonAnnotationGroupProps<LengthTakeoffAnnotation> &
+  CommonTakeoffAnnotationGroupProps &
+  CommonMaybeInWorkspaceGroupProps & {
+    multiPageId?: string;
+    totalIsoLength?: number;
+    /** @deprecated */
+    sourceName?: string;
+  };

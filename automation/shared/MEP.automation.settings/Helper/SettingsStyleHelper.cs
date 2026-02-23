@@ -43,13 +43,9 @@ namespace MEP.automation.settings.Helper
       {
         _settingsStylePage.ClickCompanyStylesLink();
       }
-      _waitHelper.PowerNap("large");
       DeleteEditStyleIfOneExists();
       DeleteCustomStyleIfOneExists();
-      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickCreateNewStyleButton();
-      // small sleep to let dialog render
-      _waitHelper.PowerNap("large");
       DefineStyleName(customStyleProperties.styleName);
       SelectStyleIndustry(customStyleProperties.industry);
       SelectStylePointStyle();
@@ -61,39 +57,29 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.MoveTransparencySlider(customStyleProperties.transparencyTwentyPercent);
       SelectStyleColorProperties();
       CreateCustomStyle();
-      _waitHelper.PowerNap("large");
     }
 
     public void DefineStyleName(string styleName)
     {
       _settingsStylePage.SendKeysStyleNameField(styleName);
-      _waitHelper.PowerNap("medium");
     }
 
     public void DeleteAnyStyleByName(string styleName)
     {
-      _waitHelper.PowerNap("large");
       _settingsStylePage.SendKeysStylesListSearchField(styleName);
-      _waitHelper.PowerNap("large");
       _settingsStylePage.IsLcnCustomStyleVisible();
       _settingsStylePage.ClickCustomLcnStyle();
-      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickDeleteStyleButton();
       _settingsStylePage.ClickConfirmDeleteStyleButton();
       _settingsStylePage.WaitUntilCustomStyleElementRemoved();
-      // adding a small sleep to ensure style is actually deleted server side for next run
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
     }
 
     public void DeleteCanvasStyleByName(string styleName)
     {
       _settingsStylePage.SendKeysStylesListSearchField(styleName);
-      _waitHelper.PowerNap("large");
       _settingsStylePage.IsCanvasCustomStyleVisible();
       _settingsStylePage.ClickCanvasLcnStyle();
       _settingsStylePage.ClickCanvasLcnStyle();
-      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickDeleteStyleButton();
       _settingsStylePage.ClickConfirmDeleteStyleButton();
       _settingsStylePage.WaitUntilCanvasStyleElementRemoved();
@@ -107,26 +93,18 @@ namespace MEP.automation.settings.Helper
       if (_scenarioContext.ScenarioInfo.Tags.Contains("companyStyles"))
       {
         _settingsStylePage.ClickCompanyStylesLink();
-        // small sleep to allow grid to load
-        _waitHelper.PowerNap("large");
       }
 
       var customStyleVisible = _settingsStylePage.IsLcnCustomStyleVisible();
       if (customStyleVisible == true)
       {
-        //custom style exists and is visible in grid
-        _waitHelper.PowerNap("large");
         _settingsStylePage.ClickCustomLcnStyle();
         _settingsStylePage.ClickDeleteStyleButton();
         _settingsStylePage.ClickConfirmDeleteStyleButton();
-        _waitHelper.PowerNap("large");
-        // small sleep to allow grid to load
-        _waitHelper.PowerNap("large");
       }
       if (customStyleVisible == false)
       {
         //custom style exists and is not visible in grid
-        _waitHelper.PowerNap("large");
         _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.styleName);
         var filteredCustomStyleVisible = _settingsStylePage.IsLcnCustomStyleVisible();
         if (filteredCustomStyleVisible == true)
@@ -134,7 +112,6 @@ namespace MEP.automation.settings.Helper
           _settingsStylePage.ClickCustomLcnStyle();
           _settingsStylePage.ClickDeleteStyleButton();
           _settingsStylePage.ClickConfirmDeleteStyleButton();
-          _waitHelper.PowerNap("large");
         }
         // when no custom style exists, then move on to to create new custom style
       }
@@ -145,10 +122,8 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClearStylesListSearchField();
       _settingsStylePage.SendKeysStylesListSearchField(customStyleProperties.duplicateCompanyStyleName);
       _settingsStylePage.IsDuplicatedCustomStyleVisible();
-      _waitHelper.PowerNap("medium");
       _settingsStylePage.ClickDuplicatedCustomStyle();
       _settingsStylePage.ClickDeleteStyleButton();
-      _waitHelper.PowerNap("medium");
       _settingsStylePage.ClickConfirmDeleteStyleButton();
       _settingsStylePage.WaitUntilDuplicateStyleElementRemoved();
       _settingsStylePage.ClearStylesListSearchField();
@@ -159,15 +134,12 @@ namespace MEP.automation.settings.Helper
     {
       _settingsStylePage.ClickSettingsStyleTab();
       _settingsStylePage.ClickJobStylesLink();
-      _waitHelper.PowerNap("large");
       _settingsStylePage.SendKeysStylesListSearchField(editStyleProperties.styleName);
-      _waitHelper.PowerNap("large");
       _settingsStylePage.IsLcnEditStyleVisible();
       _settingsStylePage.ClickEditLcnStyle();
       _settingsStylePage.ClickDeleteStyleButton();
       _settingsStylePage.ClickConfirmDeleteStyleButton();
       _settingsStylePage.WaitUntilCustomStyleElementRemoved();
-      _waitHelper.PowerNap("large");
 
       if (_scenarioContext.ScenarioInfo.Tags.Contains("companyStyles"))
       {
@@ -178,9 +150,7 @@ namespace MEP.automation.settings.Helper
         _settingsStylePage.ClearEditStyleNameField();
         DefineStyleName(customStyleProperties.styleName);
         CreateCustomStyle();
-        _waitHelper.PowerNap("large");
         DeleteCustomStyleIfOneExists();
-        _waitHelper.PowerNap("large");
       }
     }
 
@@ -192,7 +162,6 @@ namespace MEP.automation.settings.Helper
         _settingsStylePage.ClickEditLcnStyle();
         _settingsStylePage.ClickDeleteStyleButton();
         _settingsStylePage.ClickConfirmDeleteStyleButton();
-        _waitHelper.PowerNap("large");
       }
     }
 
@@ -235,17 +204,14 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.MoveTransparencySlider(editStyleProperties.transparencyFiftyPercent);
       EditCompanyStyleColor();
       CreateCustomStyle();
-      _waitHelper.PowerNap("large");
     }
 
     public void ImportCompanyStyleToJobStyles()
     {
       _settingsStylePage.ClickJobStylesLink();
       _settingsStylePage.ClickImportStylesButton();
-      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickSelectAllCompanyStylesCheckBox();
       _settingsStylePage.ClickAddStylesButton();
-      _waitHelper.PowerNap("large");
     }
 
     public void NavigateToStylePageDeleteStyleByName()

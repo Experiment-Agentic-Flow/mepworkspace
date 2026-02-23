@@ -45,4 +45,6 @@ export * from './lib/rename-menu-options.enum';
 export * from './lib/scale-constants';
 export * from './lib/select-takeoffs-request';
 export * from './lib/selection-info';
+export * from './lib/toolbar-button-data';
+export * from './lib/toolbar-button-data-group';
 import './lib/fabric-objects/fabric-types';

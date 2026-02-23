@@ -1,4 +1,14 @@
-import { Component, OnInit, AfterViewInit, ViewChild, inject, Output, EventEmitter, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  inject,
+  Output,
+  EventEmitter,
+  OnDestroy,
+  ElementRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -25,12 +35,14 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @Output() itemCountChanged = new EventEmitter<number>();
   @Output() selectionChanged = new EventEmitter<number>();
+  @Output() filterCountChanged = new EventEmitter<number>();
   private readonly gridConfig = inject(CostAllocationGridConfig);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly translocoService = inject(TranslocoService);
+  private readonly elementRef = inject(ElementRef);
   private observer: MutationObserver | null = null;
   private messageElement: Element | null = null;
 
@@ -40,47 +52,46 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     const mockData: CostAllocationItem[] = this.generateMockData();
     this.gridOptions = this.gridConfig.getGridOptions(mockData);
     this.gridOptions.showSelectedItemsCount = true;
+    this.gridOptions.showFiltersCount = true;
     this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
     this.gridOptions.onSelectionChanged = (e: any) => {
       const selectedCount = e.selectedRowKeys?.length || 0;
       this.selectionChanged.emit(selectedCount);
     };
+    this.gridOptions.onContentReady = (e: any) => {
+      setTimeout(() => {
+        this.updateFilterCount();
+      }, 0);
+    };
     this.itemCountChanged.emit(mockData.length);
   }
 
   ngAfterViewInit(): void {
-    // Apply filter from navigation state if present
     this.applyNavigationFilter();
 
-    // Use MutationObserver to detect when infographic appears in DOM
     this.observer = new MutationObserver(() => {
-      const infographic = document.getElementById('noDataInfographic');
+      const infographic = this.elementRef.nativeElement.querySelector('#noDataInfographic');
       if (infographic) {
         this.observer.disconnect();
         setTimeout(() => this.addNoDataText(), 100);
       }
     });
 
-    // Observe the document for changes
-    this.observer.observe(document.body, {
+    this.observer.observe(this.elementRef.nativeElement, {
       childList: true,
       subtree: true,
     });
 
-    // Fallback: try immediately in case it's already there
     setTimeout(() => {
-      if (document.getElementById('noDataInfographic')) {
+      if (this.elementRef.nativeElement.querySelector('#noDataInfographic')) {
         this.observer.disconnect();
         this.addNoDataText();
       }
     }, 200);
   }
-
-  /* istanbul ignore next */
   private generateMockData(): CostAllocationItem[] {
     const mockData: CostAllocationItem[] = [];
     const costCategories = ['IndirectLabor', 'Overhead', 'Prelims', 'Quotes', 'SubContractor'];
-    const allocationStatuses = ['Allocated', 'PartlyAllocated', 'NotAllocated', 'All'];
     const descriptions = [
       'Labor costs - General',
       'Equipment rental',
@@ -104,7 +115,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       'Permits and licenses',
     ];
 
-    // Get WBS trees to generate appropriate columns
     const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList() || [];
 
     for (let i = 0; i < 100; i++) {
@@ -115,26 +125,21 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
         cost: Math.round((Math.random() * 50000 + 1000) * 100) / 100,
       };
 
-      // Generate realistic allocation patterns:
-      // ~30% fully allocated, ~30% not allocated, ~40% partly allocated
       const rand = Math.random();
 
       if (rand < 0.3) {
-        // Fully allocated - all WBS columns are "Allocated"
         wbsTrees.forEach((tree) => {
           const dataField =
             tree.name === 'Work Breakdown' ? 'workBreakdown1' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
           item[dataField] = 'Allocated';
         });
       } else if (rand < 0.6) {
-        // Not allocated - all WBS columns are "NotAllocated"
         wbsTrees.forEach((tree) => {
           const dataField =
             tree.name === 'Work Breakdown' ? 'workBreakdown1' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
           item[dataField] = 'NotAllocated';
         });
       } else {
-        // Partly allocated - mix of statuses across WBS columns
         wbsTrees.forEach((tree) => {
           const dataField =
             tree.name === 'Work Breakdown' ? 'workBreakdown1' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
@@ -153,7 +158,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       mockData.push(item);
     }
 
-    // Check if URL query parameter 'mode=empty' for testing empty state
     const queryParams = this.route.snapshot.queryParams;
     const isEmptyMode = queryParams['mode'] === 'empty';
 
@@ -197,7 +201,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       `${createLink('links.subContractors', '/estimate-closeout/sub-contractors')} ` +
       `${t('noDataDescriptionOr')} ${createLink('links.quotes', '/estimate-closeout/quotes')}.`;
 
-     this.messageElement.innerHTML = message;
+    this.messageElement.innerHTML = message;
     this.messageElement.addEventListener('navigate', this.handleNavigate);
   }
 
@@ -214,11 +218,28 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     }
   }
 
+  private updateFilterCount(): void {
+    if (!this.mepGrid?.dxGrid?.instance) return;
+
+    const visibleColumns = this.mepGrid.dxGrid.instance.getVisibleColumns();
+    if (!visibleColumns?.length) {
+      this.filterCountChanged.emit(0);
+      return;
+    }
+
+    const activeFiltersCount = visibleColumns.filter((column) => {
+      const hasFilterValue =
+        column.filterValue !== null && column.filterValue !== undefined && column.filterValue !== '';
+      const hasFilterValues = Array.isArray(column.filterValues) && column.filterValues.length > 0;
+      return hasFilterValue || hasFilterValues;
+    }).length;
+
+    this.filterCountChanged.emit(activeFiltersCount);
+  }
+
   ngOnDestroy(): void {
-    // Clean up observer
     this.observer?.disconnect();
 
-    // Clean up event listener and restore original message
     if (this.messageElement) {
       this.messageElement.removeEventListener('navigate', this.handleNavigate);
       this.messageElement.innerHTML = '';

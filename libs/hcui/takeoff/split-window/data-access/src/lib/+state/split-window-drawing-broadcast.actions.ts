@@ -4,6 +4,7 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
+  TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props } from '@ngrx/store';
@@ -92,7 +93,7 @@ export const broadcastUpdateLineItemsByChangingAnnotationGroups = createAction(
   '[Split Window Drawing Broadcast] Update Line Items By Changing Annotation Groups',
   (payload: {
     batchToSend: {
-      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      annotationDetails: { annotationGroup: TakeoffAnnotationGroup; countedCount: number; countedLength: number };
     }[];
   }) => ({ payload })
 );

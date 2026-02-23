@@ -1,0 +1,31 @@
+{
+  "name": "building-materials-file-processing-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/building-materials/file-processing/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:building-materials", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/building-materials/file-processing/feature/**/*.ts",
+          "libs/building-materials/file-processing/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/building-materials/file-processing/feature/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/building-materials-file-processing-feature"]
+    }
+  }
+}

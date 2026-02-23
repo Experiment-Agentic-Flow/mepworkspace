@@ -25,6 +25,18 @@ describe('AssembliesGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'key',
+        expected: {
+          dataField: 'key',
+          caption: 'caption',
+          allowSorting: false,
+          allowFiltering: false,
+          allowResizing: true,
+          width: '5%',
+          minWidth: 100,
+        },
+      },
+      {
         propertyName: 'designationDescription',
         expected: {
           dataField: 'description',
@@ -32,7 +44,7 @@ describe('AssembliesGridColumnDefinition', () => {
           allowSorting: false,
           allowFiltering: false,
           allowResizing: true,
-          width: '40%',
+          width: '35%',
           minWidth: 150,
         },
       },

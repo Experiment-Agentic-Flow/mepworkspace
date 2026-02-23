@@ -12,7 +12,6 @@ import {
   LATEST_ANNOTATION_VERSION,
   OrderDirection,
   SCALE_TO_BE_CALIBRATED_ID,
-  UngroupedAnnotation,
   WorkspaceDetailScale,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, getStyleOpacity } from '@hcworkspace/shared/estimating/annotations/util';
@@ -653,36 +652,6 @@ export class CanvasManager {
     return true;
   }
 
-  /**
-   * Converts json annotation objects into fabric objects
-   */
-  enlivenObjects(annotations: UngroupedAnnotation[]) {
-    const enlivenedObjects = [];
-    annotations.forEach((obj) => {
-      try {
-        if (!obj || !obj.type) {
-          throw new Error('The type of the object to be enlivened is falsy.');
-        }
-
-        const klass = fabric.util.getKlass(obj.type, undefined);
-        klass.fromObject(obj, function (enlivened, error) {
-          if (error) {
-            throw error;
-          }
-          if (!enlivened) {
-            throw new Error('Enlivened object is falsy.');
-          }
-
-          enlivenedObjects.push(enlivened);
-        });
-      } catch (err) {
-        this.logger.error('Failed to enliven deserialized annotation object.', err);
-      }
-    });
-
-    return enlivenedObjects;
-  }
-
   private setAllObjectsSpecialStyle() {
     const objects = ActiveCanvas.canvas.getObjects();
 
@@ -749,7 +718,7 @@ export class CanvasManager {
       return;
     }
 
-    let objectsToSave = [];
+    let objectsToSave: FabricAnnotation[] = [];
     let canSave = false;
 
     const objectGroup = Selector.getObjectGroup(properties.groupId);
@@ -829,8 +798,8 @@ export class CanvasManager {
     objects.forEach((obj) => ActiveCanvas.canvas.bringToFront(obj));
   }
 
-  changeAnnotationZOrder(object, direction: OrderDirection) {
-    let changeOrderFuncName;
+  changeAnnotationZOrder(object: FabricAnnotation, direction: OrderDirection) {
+    let changeOrderFuncName: 'bringForward' | 'sendBackwards' | 'bringToFront' | 'sendToBack';
     switch (direction) {
       case 'forward':
         changeOrderFuncName = 'bringForward';
@@ -1046,7 +1015,7 @@ export class CanvasManager {
     options.ordinal = 0;
     options.version = LATEST_ANNOTATION_VERSION;
 
-    const reviewAnnotations = [];
+    const reviewAnnotations: FabricReviewCircle[] = [];
     matches.forEach((match) => {
       if (match.counted) {
         options.selected = false;
