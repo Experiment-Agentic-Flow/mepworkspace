@@ -8,9 +8,6 @@ import { AppModule } from './app/app.module';
 // The defineCustomElements() call IS needed to register the web components!
 defineCustomElements();
 
-// Force light mode until dark mode is fully implemented
-document.documentElement.setAttribute('data-theme', 'modus-modern-light');
-
 // Set DevExtreme to use browser's locale for date formatting
 locale(navigator.language);
 

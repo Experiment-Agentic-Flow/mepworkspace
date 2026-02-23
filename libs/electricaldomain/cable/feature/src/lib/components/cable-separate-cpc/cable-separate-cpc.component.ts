@@ -7,7 +7,7 @@ import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/c
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { EVENT_ED_SEPARATE_CPC_MODE_TOGGLED, EVENT_ED_SEPARATE_CPC_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { NumberWithUnitsPipe } from 'libs/electricaldomain/common/pipes/numberWithUnits.pipe';
 import { Observable } from 'rxjs';
 
@@ -38,18 +38,16 @@ export class CableSeparateCpcComponent {
   onUpdateIsChecked(cpc: SeparateCpcConductor, checked: boolean){
     cpc.isUsed = checked;
     this.cableFacade.updateSeparateCpc(cpc);
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_SEPARATE_CPC_TOGGLED, { 
-      ProjectId: this.cableFacade.projectIdSignal(), 
-      CableId: this.cableFacade.cableIdSignal(),
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+      ComponentId: this.cableFacade.cableIdSignal(),
       IsChecked: checked });
   }
 
   onUpdateIsAuto(cpc: SeparateCpcConductor, isAuto: boolean){
     cpc.isAuto = !isAuto;
     this.cableFacade.updateSeparateCpc(cpc);
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_SEPARATE_CPC_MODE_TOGGLED, { 
-      ProjectId: this.cableFacade.projectIdSignal(), 
-      CableId: this.cableFacade.cableIdSignal(),
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+      ComponentId: this.cableFacade.cableIdSignal(),
       IsAuto: isAuto });
   }
 

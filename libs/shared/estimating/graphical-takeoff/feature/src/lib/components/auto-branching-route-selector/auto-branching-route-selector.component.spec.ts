@@ -94,6 +94,8 @@ describe('AutoBranchingRouteSelectorComponent', () => {
       loadedDrawingScaleMultiplier: scaleMultiplierSignal,
       loadedDrawing: loadedDrawingSignal,
       setAutoBranchingRoutesInfo: jest.fn(),
+      highlightAnnotationGroupOnHover: jest.fn(),
+      clearAnnotationGroupHighlight: jest.fn(),
     });
 
     outsideClickService = MockService(OutsideClickService, {
@@ -132,11 +134,6 @@ describe('AutoBranchingRouteSelectorComponent', () => {
     fixture.detectChanges();
     return component;
   }
-
-  it('should create', () => {
-    createComponent();
-    expect(component).toBeTruthy();
-  });
 
   describe('coords computed', () => {
     it('should return undefined when no routes available', () => {
@@ -534,6 +531,22 @@ describe('AutoBranchingRouteSelectorComponent', () => {
       createComponent();
 
       expect(sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo).toHaveBeenCalledWith(undefined);
+    });
+  });
+
+  describe('onPathwayHover', () => {
+    it('should call sharedGraphicalTakeoffFacade.highlightAnnotationGroupOnHover', () => {
+      createComponent().onPathwayHover('id');
+
+      expect(sharedGraphicalTakeoffFacade.highlightAnnotationGroupOnHover).toHaveBeenCalledWith('id');
+    });
+  });
+
+  describe('onPathwayLeave', () => {
+    it('should call sharedGraphicalTakeoffFacade.clearAnnotationGroupHighlight', () => {
+      createComponent().onPathwayLeave();
+
+      expect(sharedGraphicalTakeoffFacade.clearAnnotationGroupHighlight).toHaveBeenCalled();
     });
   });
 

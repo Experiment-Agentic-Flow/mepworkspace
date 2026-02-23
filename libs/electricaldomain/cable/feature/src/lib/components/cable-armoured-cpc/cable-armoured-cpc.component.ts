@@ -5,7 +5,7 @@ import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions } from '@h
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { EVENT_ED_ARMOURED_CPC_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { Observable } from 'rxjs';
 
 defineCustomElements();
@@ -34,9 +34,8 @@ export class CableArmouredCpcComponent {
   updateArmouredCpc(armouredCpc: GenericCpcConductor, isChecked: boolean) : void {
     armouredCpc.isUsed = isChecked;
     this.cableFacade.updateArmouredCpc(armouredCpc);
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_ARMOURED_CPC_TOGGLED, { 
-      ProjectId: this.cableFacade.projectIdSignal(),
-      CableId: this.cableFacade.cableIdSignal(),
-      IsChecked: isChecked });
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
+      ComponentId: this.cableFacade.cableIdSignal(),
+      IsArmouredSelected : isChecked });
   }
 }

@@ -93,7 +93,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   @ViewChild('ecuiAnnotationPropertiesTakeoff') takeoffCalculator: TakeoffCalculatorComponent;
   showAnnotationDetails = false;
 
-  private multiWindowsManager: MultiWindowManager = inject(MultiWindowManager);
+  private readonly multiWindowsManager: MultiWindowManager = inject(MultiWindowManager);
 
   constructor(
     public stateService: StateService,

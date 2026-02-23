@@ -48,6 +48,13 @@
         max-width: 380px;
         margin: 0 10px 0 10px;
       }
+
+      .infographic-actions {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+      }
     }
   }
 }

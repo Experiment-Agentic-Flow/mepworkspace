@@ -1,4 +1,14 @@
-import { Component, OnInit, AfterViewInit, ViewChild, inject, Output, EventEmitter, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  inject,
+  Output,
+  EventEmitter,
+  OnDestroy,
+  ElementRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -25,12 +35,14 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @Output() itemCountChanged = new EventEmitter<number>();
   @Output() selectionChanged = new EventEmitter<number>();
+  @Output() filterCountChanged = new EventEmitter<number>();
   private readonly gridConfig = inject(CostAllocationGridConfig);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly translocoService = inject(TranslocoService);
+  private readonly elementRef = inject(ElementRef);
   private observer: MutationObserver | null = null;
   private messageElement: Element | null = null;
   private lastSelectedRowKeys: any[] = [];
@@ -41,6 +53,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     const mockData: CostAllocationItem[] = this.generateMockData();
     this.gridOptions = this.gridConfig.getGridOptions(mockData);
     this.gridOptions.showSelectedItemsCount = true;
+    this.gridOptions.showFiltersCount = true;
     this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
     this.gridOptions.onSelectionChanged = (e: any) => {
       this.lastSelectedRowKeys = [...(e.selectedRowKeys || [])];
@@ -48,6 +61,11 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       this.selectionChanged.emit(selectedCount);
     };
     this.gridOptions.onCellClick = (e: any) => this.handleReadOnlyCellClick(e);
+    this.gridOptions.onContentReady = (e: any) => {
+      setTimeout(() => {
+        this.updateFilterCount();
+      }, 0);
+    };
     this.itemCountChanged.emit(mockData.length);
   }
 
@@ -215,6 +233,25 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     } else {
       this.mepGrid?.dxGrid?.instance?.clearFilter();
     }
+  }
+  
+    private updateFilterCount(): void {
+    if (!this.mepGrid?.dxGrid?.instance) return;
+
+    const visibleColumns = this.mepGrid.dxGrid.instance.getVisibleColumns();
+    if (!visibleColumns?.length) {
+      this.filterCountChanged.emit(0);
+      return;
+    }
+
+    const activeFiltersCount = visibleColumns.filter((column) => {
+      const hasFilterValue =
+        column.filterValue !== null && column.filterValue !== undefined && column.filterValue !== '';
+      const hasFilterValues = Array.isArray(column.filterValues) && column.filterValues.length > 0;
+      return hasFilterValue || hasFilterValues;
+    }).length;
+
+    this.filterCountChanged.emit(activeFiltersCount);
   }
 
   /**

@@ -41,4 +41,10 @@ export class AptrinsicService {
       window['aptrinsic']('kcb', event, parameters);
     }
   }
+
+  aptrinsicSetGlobalContext(globalContext: object) {
+    if (window['aptrinsic']) {
+      window['aptrinsic']('set', 'globalContext', globalContext);
+    }
+  }
 }

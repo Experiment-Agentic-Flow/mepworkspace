@@ -3,6 +3,7 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationWith,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
   ManualCountTakeoffAnnotation,
@@ -160,7 +161,9 @@ export class LegendItemProcessor {
    * Takes the annotation group's description and attaches it to the legend item.
    */
   private setDescriptionFromGroup(annotationGroup: AnnotationGroup, legendItem: LegendItem) {
-    const description = annotationGroup.description || annotationGroup.customDescription;
+    const description =
+      ('description' in annotationGroup && annotationGroup.description) ||
+      ('customDescription' in annotationGroup && annotationGroup.customDescription);
     if (!description) {
       return;
     }
@@ -337,8 +340,8 @@ export class LegendItemProcessor {
         'angle',
         'flipX',
         'flipY',
-      ] as (keyof LengthTakeoffCircleAnnotation | ManualCountTakeoffAnnotation)[],
-    };
+      ],
+    } as const;
     const styleModels = [circleStyleModel, lineStyleModel];
 
     styleModels.forEach((styleModel) => {
@@ -346,7 +349,7 @@ export class LegendItemProcessor {
         return;
       }
 
-      const style = {};
+      const style: Record<string, any> = {};
       const propertyNames = styleModel.properties;
 
       styleModel.annotationPropertiesToRead.forEach((annotationPropertyName, i) => {
@@ -358,7 +361,7 @@ export class LegendItemProcessor {
           style[propertyName] =
             annotation.strokeWidth > this.maxStrokeWidth ? this.maxStrokeWidth : annotation.strokeWidth;
         } else {
-          style[propertyName] = annotation[annotationPropertyName];
+          style[propertyName] = (annotation as any)[annotationPropertyName];
         }
       });
 
@@ -377,7 +380,11 @@ export class LegendItemProcessor {
    * @param type annotation's type from which style is extracted
    * @param style style extracted from annotation
    */
-  private updateVoteMap(voteMap: { type: string; styles: { style: string; votes: number }[] }[], type: string, style) {
+  private updateVoteMap(
+    voteMap: { type: string; styles: { style: string; votes: number }[] }[],
+    type: string,
+    style: Record<string, any>
+  ) {
     let voteMapItem = voteMap.find((item) => item.type === type);
     const styleString = JSON.stringify(style);
 

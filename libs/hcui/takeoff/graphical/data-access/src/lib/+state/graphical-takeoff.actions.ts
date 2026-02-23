@@ -1,5 +1,5 @@
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
 export const saveAnnotationsFailure = createAction(
@@ -21,7 +21,7 @@ export const updateLineItemsAnnotationGroups = createAction(
   '[GraphicalTakeoff] Update Line Items Annotation Groups',
   props<{
     updateLineItemsBatch: {
-      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      annotationDetails: { annotationGroup: TakeoffAnnotationGroup; countedCount: number; countedLength: number };
     }[];
   }>()
 );
@@ -30,7 +30,7 @@ export const updateLineItemsByChangingAnnotationGroups = createAction(
   '[GraphicalTakeoff] Update Line Items By Changing Annotation Groups',
   props<{
     updateLineItemsBatch: {
-      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      annotationDetails: { annotationGroup: TakeoffAnnotationGroup; countedCount: number; countedLength: number };
     }[];
   }>()
 );

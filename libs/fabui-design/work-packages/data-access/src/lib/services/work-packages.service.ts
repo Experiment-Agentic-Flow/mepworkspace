@@ -1,0 +1,972 @@
+import { Injectable, signal, computed } from '@angular/core';
+import { Observable, of, delay, map } from 'rxjs';
+import {
+  WorkPackage,
+  WorkPackageStatus,
+  Material,
+  WorkshopAssignment,
+} from '../models/work-package.model';
+import { Project } from '../models/project.model';
+import { Workshop, DEFAULT_WORKSHOPS } from '../models/workshop.model';
+import {
+  MOCK_WORK_PACKAGES,
+  MOCK_PROJECTS,
+  getProjectById,
+} from '../mock-data/work-packages.mock';
+
+/**
+ * Filter criteria for work packages
+ */
+export type DueDateRange = 'all' | '7days' | '30days' | '60days' | 'overdue' | 'today' | 'this-week' | 'next-week' | 'this-month';
+
+export interface WorkPackageFilter {
+  projectId?: string;
+  projectIds?: string[];
+  workshopSlug?: string;
+  workshopSlugs?: string[];
+  statuses?: WorkPackageStatus[];
+  materials?: Material[];
+  tags?: string[];
+  searchTerm?: string;
+  /** Filter by Package ID (partial match, case-insensitive) */
+  packageIdSearch?: string;
+  dueDateRange?: DueDateRange;
+  /** Custom date range - "from" date (ISO string) for Need By Date filtering */
+  needByDateFrom?: string | null;
+  /** Custom date range - "to" date (ISO string) for Need By Date filtering */
+  needByDateTo?: string | null;
+  /** Filter by released to shop status: true = released only, false = not released only, undefined = all */
+  isReleasedToShop?: boolean;
+  /** Filter by assignment status: true = assigned to workshop, false = unassigned, undefined = all */
+  isAssigned?: boolean;
+}
+
+/**
+ * Pagination options
+ */
+export interface PaginationOptions {
+  page: number;
+  pageSize: number;
+}
+
+/**
+ * Paginated response
+ */
+export interface PaginatedResponse<T> {
+  items: T[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+/**
+ * Bulk action result
+ */
+export interface BulkActionResult {
+  successCount: number;
+  skippedCount: number;
+  skippedIds: string[];
+  successIds: string[];
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class WorkPackagesService {
+  // Internal state using signals for reactivity
+  private workPackagesSignal = signal<WorkPackage[]>([...MOCK_WORK_PACKAGES]);
+  private projectsSignal = signal<Project[]>([...MOCK_PROJECTS]);
+  private workshopsSignal = signal<Workshop[]>([...DEFAULT_WORKSHOPS]);
+
+  // Public readonly signals
+  readonly workPackages = this.workPackagesSignal.asReadonly();
+  readonly projects = this.projectsSignal.asReadonly();
+  readonly workshops = this.workshopsSignal.asReadonly();
+
+  // Computed signals for quick access
+  readonly workPackageCount = computed(() => this.workPackagesSignal().length);
+
+  /**
+   * Simulate API delay for realistic behavior
+   */
+  private simulateDelay<T>(data: T, delayMs = 800): Observable<T> {
+    return of(data).pipe(delay(delayMs));
+  }
+
+  // ============================================
+  // READ OPERATIONS
+  // ============================================
+
+  /**
+   * Get all work packages with optional filtering
+   */
+  getWorkPackages(filter?: WorkPackageFilter): Observable<WorkPackage[]> {
+    let packages = [...this.workPackagesSignal()];
+
+    if (filter) {
+      packages = this.applyFilters(packages, filter);
+    }
+
+    // Sort by priority
+    packages.sort((a, b) => a.priority - b.priority);
+
+    return this.simulateDelay(packages);
+  }
+
+  /**
+   * Get work packages with pagination
+   */
+  getWorkPackagesPaginated(
+    filter?: WorkPackageFilter,
+    pagination?: PaginationOptions
+  ): Observable<PaginatedResponse<WorkPackage>> {
+    let packages = [...this.workPackagesSignal()];
+
+    if (filter) {
+      packages = this.applyFilters(packages, filter);
+    }
+
+    // Sort by priority
+    packages.sort((a, b) => a.priority - b.priority);
+
+    const page = pagination?.page ?? 1;
+    const pageSize = pagination?.pageSize ?? 25;
+    const totalCount = packages.length;
+    const totalPages = Math.ceil(totalCount / pageSize);
+
+    const startIndex = (page - 1) * pageSize;
+    const items = packages.slice(startIndex, startIndex + pageSize);
+
+    return this.simulateDelay({
+      items,
+      totalCount,
+      page,
+      pageSize,
+      totalPages,
+    });
+  }
+
+  /**
+   * Get a single work package by ID
+   */
+  getWorkPackageById(id: string): Observable<WorkPackage | undefined> {
+    const wp = this.workPackagesSignal().find((p) => p.id === id);
+    return this.simulateDelay(wp);
+  }
+
+  /**
+   * Get all projects
+   */
+  getProjects(): Observable<Project[]> {
+    return this.simulateDelay([...this.projectsSignal()]);
+  }
+
+  /**
+   * Get project by ID
+   */
+  getProjectById(id: string): Project | undefined {
+    return this.projectsSignal().find((p) => p.id === id);
+  }
+
+  /**
+   * Get all workshops
+   */
+  getWorkshops(): Observable<Workshop[]> {
+    return this.simulateDelay([...this.workshopsSignal()]);
+  }
+
+  /**
+   * Get work packages grouped by workshop
+   */
+  getWorkPackagesByWorkshop(filter?: WorkPackageFilter): Observable<Map<string, WorkPackage[]>> {
+    return this.getWorkPackages(filter).pipe(
+      map((packages) => {
+        const grouped = new Map<string, WorkPackage[]>();
+
+        // Initialize all workshops
+        this.workshopsSignal().forEach((ws) => {
+          grouped.set(ws.slug, []);
+        });
+
+        // Group packages (a package can appear in multiple workshops)
+        packages.forEach((wp) => {
+          wp.workshopAssignments.forEach((assignment) => {
+            const list = grouped.get(assignment.workshopSlug) ?? [];
+            list.push(wp);
+            grouped.set(assignment.workshopSlug, list);
+          });
+        });
+
+        // Sort each group by priority
+        grouped.forEach((list) => {
+          list.sort((a, b) => a.priority - b.priority);
+        });
+
+        return grouped;
+      })
+    );
+  }
+
+  // ============================================
+  // UPDATE OPERATIONS
+  // ============================================
+
+  /**
+   * Update work package status
+   */
+  updateStatus(id: string, status: WorkPackageStatus): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(undefined);
+    }
+
+    const updated = {
+      ...packages[index],
+      status,
+      updatedAt: new Date(),
+    };
+
+    const newPackages = [...packages];
+    newPackages[index] = updated;
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(updated);
+  }
+
+  /**
+   * Update work package priority
+   */
+  updatePriority(id: string, newPriority: number): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(undefined);
+    }
+
+    const updated = {
+      ...packages[index],
+      priority: newPriority,
+      updatedAt: new Date(),
+    };
+
+    const newPackages = [...packages];
+    newPackages[index] = updated;
+
+    // Reorder other packages to maintain unique priorities
+    this.reorderPriorities(newPackages, id, newPriority);
+
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(updated);
+  }
+
+  /**
+   * Update work package progress
+   */
+  updateProgress(id: string, progress: number): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(undefined);
+    }
+
+    const updated = {
+      ...packages[index],
+      progress: Math.max(0, Math.min(100, progress)),
+      updatedAt: new Date(),
+    };
+
+    const newPackages = [...packages];
+    newPackages[index] = updated;
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(updated);
+  }
+
+  /**
+   * Assign work package to workshop(s)
+   */
+  assignToWorkshop(id: string, workshopSlugs: string[]): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(undefined);
+    }
+
+    const assignments: WorkshopAssignment[] = workshopSlugs.map((slug) => ({
+      workshopSlug: slug,
+      assignedAt: new Date(),
+    }));
+
+    const updated = {
+      ...packages[index],
+      workshopAssignments: assignments,
+      updatedAt: new Date(),
+    };
+
+    const newPackages = [...packages];
+    newPackages[index] = updated;
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(updated);
+  }
+
+  /**
+   * Add workshop assignment to a package
+   */
+  addWorkshopAssignment(id: string, workshopSlug: string): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(undefined);
+    }
+
+    const wp = packages[index];
+
+    // Check if already assigned
+    if (wp.workshopAssignments.some((a) => a.workshopSlug === workshopSlug)) {
+      return this.simulateDelay(wp);
+    }
+
+    const updated = {
+      ...wp,
+      workshopAssignments: [
+        ...wp.workshopAssignments,
+        { workshopSlug, assignedAt: new Date() },
+      ],
+      updatedAt: new Date(),
+    };
+
+    const newPackages = [...packages];
+    newPackages[index] = updated;
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(updated);
+  }
+
+  /**
+   * Remove workshop assignment from a package (must keep at least one)
+   */
+  removeWorkshopAssignment(id: string, workshopSlug: string): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(undefined);
+    }
+
+    const wp = packages[index];
+
+    // Cannot remove if only one assignment
+    if (wp.workshopAssignments.length <= 1) {
+      return this.simulateDelay(wp);
+    }
+
+    const updated = {
+      ...wp,
+      workshopAssignments: wp.workshopAssignments.filter(
+        (a) => a.workshopSlug !== workshopSlug
+      ),
+      updatedAt: new Date(),
+    };
+
+    const newPackages = [...packages];
+    newPackages[index] = updated;
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(updated);
+  }
+
+  // ============================================
+  // BULK OPERATIONS
+  // ============================================
+
+  /**
+   * Release multiple packages to shop - sets isReleasedToShop flag
+   * This makes WPs appear in the Prioritize view's Unassigned column
+   */
+  releaseToShop(ids: string[]): Observable<BulkActionResult> {
+    const packages = this.workPackagesSignal();
+    const successIds: string[] = [];
+    const skippedIds: string[] = [];
+    const now = new Date();
+
+    const newPackages = packages.map((wp) => {
+      if (!ids.includes(wp.id)) {
+        return wp;
+      }
+
+      // Skip if already released
+      if (wp.isReleasedToShop) {
+        skippedIds.push(wp.id);
+        return wp;
+      }
+
+      successIds.push(wp.id);
+      return {
+        ...wp,
+        isReleasedToShop: true,
+        releasedAt: now,
+        releasedBy: 'Manager',
+        // Also set status to Ready if it was Draft
+        status: wp.status === 'Draft' ? 'Ready' as WorkPackageStatus : wp.status,
+        updatedAt: now,
+      };
+    });
+
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay({
+      successCount: successIds.length,
+      skippedCount: skippedIds.length,
+      successIds,
+      skippedIds,
+    });
+  }
+
+  /**
+   * Unrelease packages from shop - clears isReleasedToShop flag
+   */
+  unreleaseFromShop(ids: string[]): Observable<BulkActionResult> {
+    const packages = this.workPackagesSignal();
+    const successIds: string[] = [];
+    const skippedIds: string[] = [];
+    const now = new Date();
+
+    const newPackages = packages.map((wp) => {
+      if (!ids.includes(wp.id)) {
+        return wp;
+      }
+
+      // Skip if not released
+      if (!wp.isReleasedToShop) {
+        skippedIds.push(wp.id);
+        return wp;
+      }
+
+      successIds.push(wp.id);
+      return {
+        ...wp,
+        isReleasedToShop: false,
+        releasedAt: undefined,
+        releasedBy: undefined,
+        updatedAt: now,
+      };
+    });
+
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay({
+      successCount: successIds.length,
+      skippedCount: skippedIds.length,
+      successIds,
+      skippedIds,
+    });
+  }
+
+  /**
+   * Put multiple packages on hold
+   */
+  putOnHold(ids: string[]): Observable<BulkActionResult> {
+    const packages = this.workPackagesSignal();
+    const successIds: string[] = [];
+    const skippedIds: string[] = [];
+
+    const newPackages = packages.map((wp) => {
+      if (!ids.includes(wp.id)) {
+        return wp;
+      }
+
+      // Hold works on any status
+      successIds.push(wp.id);
+      return {
+        ...wp,
+        status: 'Hold' as WorkPackageStatus,
+        updatedAt: new Date(),
+      };
+    });
+
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay({
+      successCount: successIds.length,
+      skippedCount: skippedIds.length,
+      successIds,
+      skippedIds,
+    });
+  }
+
+  /**
+   * Bulk update status for multiple packages
+   */
+  bulkUpdateStatus(ids: string[], status: WorkPackageStatus): Observable<BulkActionResult> {
+    const packages = this.workPackagesSignal();
+    const successIds: string[] = [];
+    const skippedIds: string[] = [];
+
+    const newPackages = packages.map((wp) => {
+      if (!ids.includes(wp.id)) {
+        return wp;
+      }
+
+      successIds.push(wp.id);
+      return {
+        ...wp,
+        status,
+        updatedAt: new Date(),
+      };
+    });
+
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay({
+      successCount: successIds.length,
+      skippedCount: skippedIds.length,
+      successIds,
+      skippedIds,
+    });
+  }
+
+  // ============================================
+  // SPLIT AND MERGE OPERATIONS
+  // ============================================
+
+  /**
+   * Split a work package into multiple copies (for assigning to different workshops)
+   * Only available for unassigned WPs. Creates copies with same ID but isSplit flag.
+   * @param id The WP ID to split
+   * @param count Number of splits to create (default 2)
+   */
+  splitWorkPackage(id: string, count: number = 2): Observable<WorkPackage[]> {
+    const packages = this.workPackagesSignal();
+    const wp = packages.find((p) => p.id === id);
+
+    if (!wp) {
+      return this.simulateDelay([]);
+    }
+
+    // Can only split unassigned WPs
+    if (wp.workshopAssignments.length > 0) {
+      return this.simulateDelay([wp]);
+    }
+
+    // Create split copies
+    const now = new Date();
+    const splits: WorkPackage[] = [];
+    
+    for (let i = 0; i < count; i++) {
+      splits.push({
+        ...wp,
+        isSplit: true,
+        splitFromId: wp.isSplit ? wp.splitFromId : wp.id, // Keep original ID reference
+        updatedAt: now,
+      });
+    }
+
+    // Remove original and add splits
+    const newPackages = packages.filter((p) => p.id !== id);
+    newPackages.push(...splits);
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(splits);
+  }
+
+  /**
+   * Merge split work packages back into a single WP
+   * Only works for WPs that share the same splitFromId
+   * @param ids Array of split WP IDs to merge
+   */
+  mergeWorkPackages(ids: string[]): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const toMerge = packages.filter((p) => ids.includes(p.id));
+
+    if (toMerge.length < 2) {
+      return this.simulateDelay(undefined);
+    }
+
+    // Verify all are splits from the same original
+    const originalId = toMerge[0].splitFromId || toMerge[0].id;
+    const allFromSame = toMerge.every((wp) => 
+      (wp.splitFromId || wp.id) === originalId && wp.isSplit
+    );
+
+    if (!allFromSame) {
+      return this.simulateDelay(undefined);
+    }
+
+    // Create merged WP (use first one as base)
+    const now = new Date();
+    const merged: WorkPackage = {
+      ...toMerge[0],
+      isSplit: false,
+      splitFromId: undefined,
+      workshopAssignments: [], // Back to unassigned
+      updatedAt: now,
+    };
+
+    // Remove splits and add merged
+    const newPackages = packages.filter((p) => !ids.includes(p.id));
+    newPackages.push(merged);
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(merged);
+  }
+
+  /**
+   * Get all split siblings of a work package (for highlighting in UI)
+   */
+  getSplitSiblings(id: string): WorkPackage[] {
+    const packages = this.workPackagesSignal();
+    const wp = packages.find((p) => p.id === id);
+
+    if (!wp || !wp.isSplit) {
+      return [];
+    }
+
+    const originalId = wp.splitFromId || wp.id;
+    return packages.filter(
+      (p) => p.id !== id && p.isSplit && (p.splitFromId || p.id) === originalId
+    );
+  }
+
+  // ============================================
+  // AUTO-ASSIGNMENT LOGIC
+  // ============================================
+
+  /**
+   * Auto-assign a work package to workshop(s) based on materials and tags
+   *
+   * Rules (priority order):
+   * 1. Hanger/Support tags → Hangers workshop
+   * 2. Copper material → Copper workshop
+   * 3. PVC material → PVC workshop
+   * 4. Threading tags → Threaded workshop
+   * 5. Welding tags → Welded workshop
+   * 6. Duct/HVAC with Aluminum → Duct workshop
+   * 7. Default (Carbon/Stainless/Malleable/Alloy) → Threaded workshop
+   */
+  autoAssign(id: string): Observable<WorkPackage | undefined> {
+    const packages = this.workPackagesSignal();
+    const index = packages.findIndex((p) => p.id === id);
+
+    if (index === -1) {
+      return this.simulateDelay(undefined);
+    }
+
+    const wp = packages[index];
+    const workshops = this.calculateAutoAssignments(wp);
+
+    if (workshops.length === 0) {
+      return this.simulateDelay(wp);
+    }
+
+    const assignments: WorkshopAssignment[] = workshops.map((slug) => ({
+      workshopSlug: slug,
+      assignedAt: new Date(),
+    }));
+
+    const updated = {
+      ...wp,
+      workshopAssignments: assignments,
+      updatedAt: new Date(),
+    };
+
+    const newPackages = [...packages];
+    newPackages[index] = updated;
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay(updated);
+  }
+
+  /**
+   * Auto-assign all unassigned released packages based on their workshop tags
+   * Only processes WPs that are released to shop but have no workshop assignments
+   */
+  autoAssignAll(): Observable<BulkActionResult> {
+    const packages = this.workPackagesSignal();
+    const successIds: string[] = [];
+    const skippedIds: string[] = [];
+
+    const newPackages = packages.map((wp) => {
+      // Only auto-assign if released to shop and currently unassigned
+      if (wp.isReleasedToShop && wp.workshopAssignments.length === 0) {
+        const workshops = this.calculateAutoAssignments(wp);
+
+        if (workshops.length > 0 && !workshops.includes('unassigned')) {
+          successIds.push(wp.id);
+          return {
+            ...wp,
+            workshopAssignments: workshops.map((slug) => ({
+              workshopSlug: slug,
+              assignedAt: new Date(),
+            })),
+            updatedAt: new Date(),
+          };
+        }
+      }
+
+      skippedIds.push(wp.id);
+      return wp;
+    });
+
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay({
+      successCount: successIds.length,
+      skippedCount: skippedIds.length,
+      successIds,
+      skippedIds,
+    });
+  }
+
+  /**
+   * Auto-assign specific WP IDs
+   */
+  autoAssignSelected(ids: string[]): Observable<BulkActionResult> {
+    const packages = this.workPackagesSignal();
+    const successIds: string[] = [];
+    const skippedIds: string[] = [];
+
+    const newPackages = packages.map((wp) => {
+      if (!ids.includes(wp.id)) {
+        return wp;
+      }
+
+      // Only auto-assign if currently unassigned
+      if (wp.workshopAssignments.length === 0) {
+        const workshops = this.calculateAutoAssignments(wp);
+
+        if (workshops.length > 0 && !workshops.includes('unassigned')) {
+          successIds.push(wp.id);
+          return {
+            ...wp,
+            workshopAssignments: workshops.map((slug) => ({
+              workshopSlug: slug,
+              assignedAt: new Date(),
+            })),
+            updatedAt: new Date(),
+          };
+        }
+      }
+
+      skippedIds.push(wp.id);
+      return wp;
+    });
+
+    this.workPackagesSignal.set(newPackages);
+
+    return this.simulateDelay({
+      successCount: successIds.length,
+      skippedCount: skippedIds.length,
+      successIds,
+      skippedIds,
+    });
+  }
+
+  /**
+   * Calculate workshop assignments based on materials and tags
+   */
+  private calculateAutoAssignments(wp: WorkPackage): string[] {
+    const workshops = new Set<string>();
+    const tags = wp.tags.map((t) => t.toLowerCase());
+    const materials = wp.materials;
+
+    // Rule 1: Hanger/Support tags → Hangers
+    if (tags.some((t) => t.includes('hanger') || t.includes('support'))) {
+      workshops.add('hangers');
+    }
+
+    // Rule 2: Copper material → Copper
+    if (materials.includes('Copper')) {
+      workshops.add('copper');
+    }
+
+    // Rule 3: PVC material → PVC
+    if (materials.includes('PVC')) {
+      workshops.add('pvc');
+    }
+
+    // Rule 4: Threading tags → Threaded
+    if (tags.some((t) => t.includes('threaded') || t.includes('thread'))) {
+      workshops.add('threaded');
+    }
+
+    // Rule 5: Welding tags → Welded
+    if (tags.some((t) => t.includes('welded') || t.includes('weld'))) {
+      workshops.add('welded');
+    }
+
+    // Rule 6: Duct/HVAC with Aluminum → Duct
+    if (materials.includes('Aluminum') && tags.some((t) => t.includes('hvac') || t.includes('duct'))) {
+      workshops.add('duct');
+    }
+
+    // Rule 7: Default for Carbon/Stainless/Malleable/Alloy → Threaded
+    if (workshops.size === 0) {
+      const defaultMaterials: Material[] = ['Carbon', 'Stainless', 'Malleable', 'Alloy'];
+      if (materials.some((m) => defaultMaterials.includes(m))) {
+        workshops.add('threaded');
+      }
+    }
+
+    // If still no assignments, keep unassigned
+    if (workshops.size === 0) {
+      return ['unassigned'];
+    }
+
+    return Array.from(workshops);
+  }
+
+  // ============================================
+  // HELPER METHODS
+  // ============================================
+
+  /**
+   * Apply filters to work packages
+   */
+  private applyFilters(packages: WorkPackage[], filter: WorkPackageFilter): WorkPackage[] {
+    let result = packages;
+
+    // Project filter (single or array)
+    if (filter.projectId) {
+      result = result.filter((wp) => wp.projectId === filter.projectId);
+    } else if (filter.projectIds && filter.projectIds.length > 0) {
+      result = result.filter((wp) => filter.projectIds!.includes(wp.projectId));
+    }
+
+    // Workshop filter (single or array)
+    if (filter.workshopSlug) {
+      result = result.filter((wp) =>
+        wp.workshopAssignments.some((a) => a.workshopSlug === filter.workshopSlug)
+      );
+    } else if (filter.workshopSlugs && filter.workshopSlugs.length > 0) {
+      result = result.filter((wp) =>
+        wp.workshopAssignments.some((a) => filter.workshopSlugs!.includes(a.workshopSlug))
+      );
+    }
+
+    if (filter.statuses && filter.statuses.length > 0) {
+      result = result.filter((wp) => filter.statuses!.includes(wp.status));
+    }
+
+    if (filter.materials && filter.materials.length > 0) {
+      result = result.filter((wp) =>
+        wp.materials.some((m) => filter.materials!.includes(m))
+      );
+    }
+
+    if (filter.tags && filter.tags.length > 0) {
+      result = result.filter((wp) =>
+        wp.tags.some((t) => filter.tags!.includes(t))
+      );
+    }
+
+    if (filter.searchTerm) {
+      const term = filter.searchTerm.toLowerCase();
+      result = result.filter(
+        (wp) =>
+          wp.name.toLowerCase().includes(term) ||
+          wp.packageId.toLowerCase().includes(term) ||
+          this.getProjectById(wp.projectId)?.name.toLowerCase().includes(term) ||
+          wp.tags.some((t) => t.toLowerCase().includes(term))
+      );
+    }
+
+    // Package ID specific filter (partial match, case-insensitive)
+    if (filter.packageIdSearch) {
+      const packageIdTerm = filter.packageIdSearch.toLowerCase();
+      result = result.filter((wp) =>
+        wp.packageId.toLowerCase().includes(packageIdTerm)
+      );
+    }
+
+    if (filter.dueDateRange && filter.dueDateRange !== 'all') {
+      const now = new Date();
+      let maxDate: Date;
+
+      switch (filter.dueDateRange) {
+        case '7days':
+          maxDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+          break;
+        case '30days':
+          maxDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+          break;
+        case '60days':
+          maxDate = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
+          break;
+      }
+
+      result = result.filter((wp) => wp.needByDate <= maxDate!);
+    }
+
+    // Custom date range filter (needByDateFrom/needByDateTo)
+    if (filter.needByDateFrom) {
+      const fromDate = new Date(filter.needByDateFrom);
+      if (!isNaN(fromDate.getTime())) {
+        // Set to start of day for inclusive filtering
+        fromDate.setHours(0, 0, 0, 0);
+        result = result.filter((wp) => wp.needByDate >= fromDate);
+      }
+    }
+
+    if (filter.needByDateTo) {
+      const toDate = new Date(filter.needByDateTo);
+      if (!isNaN(toDate.getTime())) {
+        // Set to end of day for inclusive filtering
+        toDate.setHours(23, 59, 59, 999);
+        result = result.filter((wp) => wp.needByDate <= toDate);
+      }
+    }
+
+    // Filter by released to shop status
+    if (filter.isReleasedToShop !== undefined) {
+      result = result.filter((wp) => wp.isReleasedToShop === filter.isReleasedToShop);
+    }
+
+    // Filter by assignment status (has workshop assignments or not)
+    if (filter.isAssigned !== undefined) {
+      if (filter.isAssigned) {
+        // Has workshop assignments
+        result = result.filter((wp) => wp.workshopAssignments.length > 0);
+      } else {
+        // No workshop assignments (unassigned)
+        result = result.filter((wp) => wp.workshopAssignments.length === 0);
+      }
+    }
+
+    return result;
+  }
+
+  /**
+   * Reorder priorities after a priority change
+   */
+  private reorderPriorities(
+    packages: WorkPackage[],
+    changedId: string,
+    newPriority: number
+  ): void {
+    // Sort by current priority
+    packages.sort((a, b) => a.priority - b.priority);
+
+    // Reassign sequential priorities
+    let priority = 1;
+    packages.forEach((wp) => {
+      if (wp.id === changedId) {
+        wp.priority = newPriority;
+      } else {
+        if (priority === newPriority) {
+          priority++;
+        }
+        wp.priority = priority;
+        priority++;
+      }
+    });
+  }
+}

@@ -1,4 +1,4 @@
-import { QueryList, signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, QueryList, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router, UrlTree } from '@angular/router';
@@ -17,8 +17,11 @@ import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
+  CountTakeoffAnnotationGroup,
   CrudOperation,
   DescriptionByTakeoffIds,
+  ManualCountTakeoffAnnotationGroup,
+  TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -52,7 +55,6 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
-import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 describe('GraphicalTakeoffComponent', () => {
@@ -229,7 +231,7 @@ describe('GraphicalTakeoffComponent', () => {
       clearSelectedAnnotations: jest.fn(),
       persistGroups: jest.fn(),
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
-      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
+      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<TakeoffAnnotationGroup>(),
     });
 
     mepDialogService = MockService(MepDialogService, {
@@ -296,7 +298,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: AuthenticateApi, useValue: mepAuthenticationApi },
         { provide: GridRefreshService, useValue: gridRefreshService },
         { provide: AnnotationPersistencePreparationService, useValue: annotationPersistencePreparationService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -1518,7 +1520,7 @@ describe('GraphicalTakeoffComponent', () => {
             estimateId: 'estimateId',
             sourceName: 'receptacles',
             drawingId: 'drawing-1',
-          } as AnnotationGroup;
+          } as CountTakeoffAnnotationGroup;
           const annotationGroupPersistenceData = {
             groupsToSave: [annotationGroup],
             groupIdsToDelete: [],
@@ -1606,7 +1608,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         it('should stop the spinner when linkErrorInformation$ emits', () => {
           stateService.linkSuccessResult$ = EMPTY;
-          takeoffOrchestratorApi.linkErrorInformation$ = of({ linkErrorInformation: { errorMessage: 'error' } });
+          takeoffOrchestratorApi.linkErrorInformation$ = of(undefined);
 
           const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
           const component = fixture.componentInstance;
@@ -1694,7 +1696,7 @@ describe('GraphicalTakeoffComponent', () => {
                 },
               },
             ],
-          } as AnnotationGroup;
+          } as ManualCountTakeoffAnnotationGroup;
 
           const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
           const component = fixture.componentInstance;
@@ -1820,7 +1822,7 @@ describe('GraphicalTakeoffComponent', () => {
           id: 'annotationGroupId',
           estimateId: 'estimateId',
           estimateLineItemId: 'estimateLineItemId',
-        } as AnnotationGroup;
+        } as TakeoffAnnotationGroup;
 
         const selectedEstimateId = signal('selectedEstimateId');
 

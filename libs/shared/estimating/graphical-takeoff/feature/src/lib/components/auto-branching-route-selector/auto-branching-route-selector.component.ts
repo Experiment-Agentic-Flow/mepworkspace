@@ -2,7 +2,11 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, effect, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroupType,
+  AnnotationType,
+  PathwayAnnotationGroup,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AutoBranchingRoutesInfo,
   ColorUtilities,
@@ -37,7 +41,11 @@ import { NgSelectModule } from '@ng-select/ng-select';
           [placeholder]="routeType()"
         >
           <ng-template ng-option-tmp let-item="item">
-            <label (click)="drawPathwayRoute(item.id)">
+            <label
+              (mouseenter)="onPathwayHover(item.id)"
+              (mouseleave)="onPathwayLeave()"
+              (click)="drawPathwayRoute(item.id)"
+            >
               {{ item.description }}
 
               <span>
@@ -84,7 +92,9 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
   readonly pathways = computed(() => {
     return this.annotationsApi
       .annotationGroups()
-      .filter((group) => group.annotations[0].groupType === AnnotationGroupType.pathway);
+      .filter(
+        (group): group is PathwayAnnotationGroup => group.annotations[0].groupType === AnnotationGroupType.pathway
+      );
   });
 
   readonly routeType = computed(() => {
@@ -155,6 +165,14 @@ export class AutoBranchingRouteSelectorComponent implements OnDestroy {
         this.hide();
       }
     });
+  }
+
+  onPathwayHover(pathwayId: string) {
+    this.sharedGraphicalTakeoffFacade.highlightAnnotationGroupOnHover(pathwayId);
+  }
+
+  onPathwayLeave() {
+    this.sharedGraphicalTakeoffFacade.clearAnnotationGroupHighlight();
   }
 
   drawPathwayRoute(pathwayId: string) {
