@@ -118,12 +118,8 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       this.refreshGrid(items);
     });
 
-    // this.wbsApi.createNodeSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-    //   this.loadBreakdownItems();
-    // });
-
     this.initializeTabs();
-    this.gridOptions = this.gridConfig.getGridOptions([]);
+    this.gridOptions = this.gridConfig.getGridOptions([], () => this.onCreateNewTagClick());
   }
 
   ngAfterViewInit(): void {
@@ -206,10 +202,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       instance.option('dataSource', items);
       instance.refresh();
     } else {
-      this.gridOptions = this.gridConfig.getGridOptions(
-        items,
-        () => this.onCreateNewTagClick()
-      );
+      this.gridOptions = this.gridConfig.getGridOptions(items, () => this.onCreateNewTagClick());
     }
   }
 
