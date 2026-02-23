@@ -95,19 +95,19 @@ describe('HeaderButtonsComponent', () => {
     [
       {
         category: 'Prelims',
-        expectedTooltip: 'closeoutFeature.costAllocationGrid.wbsCostAllocation.allocatePrelimsTooltip',
+        expectedTooltip: 'closeoutFeature.allocatePrelimsTooltip',
       },
       {
         category: 'Overhead',
-        expectedTooltip: 'closeoutFeature.costAllocationGrid.wbsCostAllocation.allocateOverheadTooltip',
+        expectedTooltip: 'closeoutFeature.allocateOverheadTooltip',
       },
       {
         category: 'IndirectLabor',
-        expectedTooltip: 'closeoutFeature.costAllocationGrid.wbsCostAllocation.allocateIndirectLaborTooltip',
+        expectedTooltip: 'closeoutFeature.allocateIndirectLaborTooltip',
       },
       {
         category: 'SubContractor',
-        expectedTooltip: 'closeoutFeature.costAllocationGrid.wbsCostAllocation.allocateSubContractorsTooltip',
+        expectedTooltip: 'closeoutFeature.allocateSubContractorsTooltip',
       },
       { category: 'Unknown', expectedTooltip: null },
     ].forEach(({ category, expectedTooltip }) => {
