@@ -4,8 +4,7 @@ import { WbsService } from './wbs.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { CONNECT_ECOM_URI, ORGANIZER_URI, WBS_REFERENCE_DATA_BASE_URI } from '@hcworkspace/hcui/wbs/tokens';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { WbsFilter } from '../models/wbsFilter';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { of } from 'rxjs';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsTreeToCreate } from '../models/wbsTreeToCreate';
@@ -69,37 +68,6 @@ describe('WbsService', () => {
     expect(req.request.method).toEqual('GET');
   }));
 
-  it('should emit the wbs estimate trees when successfully fetched from API endpoint', fakeAsync(() => {
-    const wbsDataReferenceURI = 'http://wbsConfig.service';
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: WbsService = TestBed.inject(WbsService);
-
-    const wbsFilter = <WbsFilter>{
-      industry: Industry.Electrical,
-      region: 'US',
-      customerForestId: 'customertest',
-      estimateId: 'estimate1',
-    };
-
-    const wbsEstimateDataResponse: WorkBreakdownTree[] = [
-      <any>{
-        id: 'testId',
-        name: 'testTreeName',
-      },
-    ];
-
-    let treeResponse = [];
-    subject.createEstimateWbs(wbsFilter).subscribe((response) => treeResponse.push(response));
-
-    const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/estimatewbs`);
-    req.flush(wbsEstimateDataResponse);
-
-    expect(treeResponse[0]).toBeDefined();
-    expect(treeResponse[0]).toEqual(wbsEstimateDataResponse);
-    expect(req.request.method).toEqual('POST');
-    expect(req.request.body).toEqual(wbsFilter);
-  }));
-
   it('should emit the wbs tags when successfully fetched from API endpoint', fakeAsync(() => {
     const wbsDataReferenceURI = 'http://wbsConfig.service';
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -137,38 +105,6 @@ describe('WbsService', () => {
     expect(tagsResponse[0]).toBeDefined();
     expect(tagsResponse[0]).toEqual(wbsTagsResponse);
     expect(req.request.method).toEqual('POST');
-  }));
-
-  it('should load the wbs categories when successfully fetched from API endpoint', fakeAsync(() => {
-    const wbsDataReferenceURI = 'http://wbsConfig.service';
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: WbsService = TestBed.inject(WbsService);
-
-    const forestId = 'testForestId';
-    const wbsCategoriesResponse: WbsTreeResponse[] = [
-      <WbsTreeResponse>{
-        forestId: forestId,
-        industry: Industry.Electrical,
-        id: 'categoryId1',
-        name: 'category1',
-      },
-      <WbsTreeResponse>{
-        forestId: forestId,
-        industry: Industry.Electrical,
-        id: 'categoryId2',
-        name: 'category2',
-      },
-    ];
-
-    let categoryResponse = [];
-    subject.listCategories(forestId).subscribe((response) => categoryResponse.push(response));
-
-    const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/categories/${forestId}`);
-    req.flush(wbsCategoriesResponse);
-
-    expect(categoryResponse[0]).toBeDefined();
-    expect(categoryResponse[0]).toEqual(wbsCategoriesResponse);
-    expect(req.request.method).toEqual('GET');
   }));
 
   it('should load the category when successfully fetched from API endpoint', fakeAsync(() => {

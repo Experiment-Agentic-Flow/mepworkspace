@@ -64,6 +64,9 @@
     "selectContextMenu": {
       "all": "Tous"
     },
+    "modelConversion": {
+      "processingModel": "Traitement du modèle 3D"
+    },
     "addModelTemplate": {
       "templateDropdownLabel": "Modèle",
       "savedTemplates": "Modèles enregistrés",

@@ -40,23 +40,15 @@ describe('WbsEffects', () => {
 
     let wbsServiceStub: WbsService = <any>{
       loadReferenceData() {},
-      createEstimateWbs() {},
       updateWbsTags() {},
       loadTags() {},
       createForest() {},
       createCategories() {},
-      listCategories() {},
       getCategory() {},
       listTrees() {},
     };
 
     const wbsFacade: WbsFacade = <any>{
-      getWbsReferenceData() {
-        return of();
-      },
-      getRegionalWbsReferenceDataByTier() {
-        return of();
-      },
       getRegionalWbsReferenceData() {
         return of();
       },
