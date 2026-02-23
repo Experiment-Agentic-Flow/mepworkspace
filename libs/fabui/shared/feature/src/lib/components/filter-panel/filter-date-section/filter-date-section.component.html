@@ -12,10 +12,11 @@
     <!-- Clear Button -->
     <div class="clear-button-row">
       <modus-wc-button
-        variant="borderless"
+        variant="outlined"
         color="primary"
         size="xs"
         [disabled]="!canClear()"
+        title=""
         (buttonClick)="onClearDate()">
         Clear
       </modus-wc-button>
@@ -27,9 +28,9 @@
       <div class="date-field">
         <modus-wc-input-label [labelText]="dateFromLabel()" size="md"></modus-wc-input-label>
         <modus-wc-date
-          [value]="currentDateFrom() ?? ''"
+          [value]="(currentDateFrom() || '')|modusWcDateFormat:detectedDateFormat():'datepicker'"
           [format]="detectedDateFormat()"
-          (valueChange)="onDateFromChange($event)">
+          (inputChange)="onDateFromChange($event)">
         </modus-wc-date>
       </div>
       
@@ -37,10 +38,10 @@
       <div class="date-field">
         <modus-wc-input-label [labelText]="dateToLabel()" size="md"></modus-wc-input-label>
         <modus-wc-date
-          [value]="currentDateTo() ?? ''"
+          [value]="(currentDateTo() || '')|modusWcDateFormat:detectedDateFormat():'datepicker'"
           [format]="detectedDateFormat()"
           [min]="minDateTo()"
-          (valueChange)="onDateToChange($event)">
+          (inputChange)="onDateToChange($event)">
         </modus-wc-date>
       </div>
     </div>
@@ -53,8 +54,8 @@
     }
     
     <!-- Date Hint Badge -->
-    <div class="date-hint">
+    <!-- <div class="date-hint">
       <modus-wc-badge variant="text" color="secondary" size="sm">{{ dateHint() }}</modus-wc-badge>
-    </div>
+    </div> -->
   </div>
 </modus-wc-collapse>

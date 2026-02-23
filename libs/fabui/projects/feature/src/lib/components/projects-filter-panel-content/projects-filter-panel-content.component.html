@@ -54,57 +54,13 @@
     
     <!-- Due Date Range Section (after Priority) -->
     @if (showDueDateSection()) {
-      <modus-wc-collapse
-        [expanded]="false"
-        [bordered]="true">
-        <div slot="header" class="filter-section-header">
-          <span class="filter-section-title">Due Date</span>
-          @if (hasDateRangeFilter()) {
-            <span class="filter-section-indicator">●</span>
-          }
-        </div>
-        <div slot="content" class="date-range-section">
-          <!-- Clear Button -->
-          <div class="select-controls">
-            <modus-wc-button
-              variant="outlined"
-              color="primary"
-              size="xs"
-              [disabled]="!hasDateRangeFilter()"
-              (buttonClick)="onClearDueDate()">
-              Clear
-            </modus-wc-button>
-          </div>
-          
-          <div class="date-inputs">
-            <modus-wc-date
-              label="From"
-              placeholder="Select start date"
-              [format]="datePickerFormat()"
-              [value]="dueDateFrom() | modusWcDateFormat:datePickerFormat():'datepicker'"
-              (inputChange)="onDueDateFromChange($event)"
-              size="sm">
-            </modus-wc-date>
-            
-            <modus-wc-date
-              label="To"
-              placeholder="Select end date"
-              [format]="datePickerFormat()"
-              [value]="dueDateTo() | modusWcDateFormat:datePickerFormat():'datepicker'"
-              [min]="dueDateFrom() | modusWcDateFormat:datePickerFormat():'datepicker'"
-              (inputChange)="onDueDateToChange($event)"
-              size="sm">
-            </modus-wc-date>
-          </div>
-          
-          @if (dateRangeError(); as error) {
-            <div class="validation-error">
-              <span class="validation-error-icon">!</span>
-              <span class="validation-error-text">{{ error }}</span>
-            </div>
-          }
-        </div>
-      </modus-wc-collapse>
+      <fabui-filter-date-section
+        title="Due Date"
+        [dateFrom]="dueDateFrom()"
+        [dateTo]="dueDateTo()"
+        (dateChanged)="onDueDateChanged($event)"
+        (clearDate)="onClearDueDate()">
+      </fabui-filter-date-section>
     }
     
     <!-- Other Filter Sections -->
