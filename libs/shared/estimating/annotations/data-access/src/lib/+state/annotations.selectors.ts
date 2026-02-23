@@ -141,11 +141,6 @@ export class AnnotationsSelectors {
     (state: AnnotationsState) => state.promptDeleteLinkedGroupId
   );
 
-  readonly getIsAnnotationGroupsUpdated = createSelector(
-    this.getAnnotationsState,
-    (state: AnnotationsState) => state.isAnnotationGroupsUpdated
-  );
-
   readonly getIsAnnotationGroupDeleted = createSelector(
     this.getAnnotationsState,
     (state: AnnotationsState) => state.isAnnotationGroupDeleted
