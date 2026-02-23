@@ -105,6 +105,8 @@ export class CableFacade {
   euroClassificationSignal = this.store.selectSignal(CableSelectors.euroClassification);
 
   neutralCableSizeIdSignal = this.store.selectSignal(CableSelectors.neutralCableSizeId);
+  
+  sizeIdSignal = this.store.selectSignal(CableSelectors.cableSizeId);
 
   projectIdSignal = this.store.selectSignal(CableSelectors.projectId);
 

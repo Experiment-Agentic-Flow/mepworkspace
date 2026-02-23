@@ -1,0 +1,31 @@
+{
+  "name": "fabui-design-shared-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/fabui-design/shared/feature/src",
+  "prefix": "mep",
+  "tags": ["domain:fabui", "type:feature", "scope:lib"],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui-design/shared/feature/**/*.ts", "libs/fabui-design/shared/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui-design/shared/feature/jest.config.ts",
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/fabui-design/src/styles", "trimbleThemes"]
+        }
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-design-shared-feature"]
+    }
+  }
+}

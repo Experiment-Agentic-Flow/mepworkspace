@@ -10,6 +10,7 @@ import {
   DRAWINGS_HOST_URI_OVERRIDE,
   NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { DRAWING_COMPARE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/drawing-compare/tokens';
 import {
   COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE,
   ESTIMATE_DATA_HOST_URI_OVERRIDE,
@@ -32,6 +33,7 @@ import { LIST_MANAGEMENT_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/l
   providers: [
     // Overrides
     // { provide: ANNOTATIONS_HOST_URI_OVERRIDE, useValue: 'http://localhost:12485' },
+    // { provide: DRAWING_COMPARE_HOST_URI_OVERRIDE, useValue: 'https://localhost:47353' },
     // { provide: DRAWINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:29791' },
     // { provide: CONVERSION_HOST_URI_OVERRIDE, useValue: 'http://localhost:47162' },
     // { provide: COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'http://localhost:59445' },

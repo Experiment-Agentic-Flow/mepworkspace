@@ -1,0 +1,26 @@
+@switch (tagType()) {
+  @case (TagType.Status) {
+    <modus-wc-badge [color]="modusColor()" size="md">{{ name() }}</modus-wc-badge>
+  }
+  @case (TagType.Priority) {
+    <modus-wc-badge [color]="modusColor()" size="md">{{ name() }}</modus-wc-badge>
+  }
+  @case (TagType.Department) {
+    <span class="department-tag" [style.--dept-color]="color()">
+      <modus-wc-icon name="map_marker" decorative size="sm"></modus-wc-icon>
+      {{ name() }}
+    </span>
+  }
+  @case (TagType.Scope) {
+    <span class="scope-badge" [style.border-color]="color()" [style.color]="color()">
+      {{ name() }}
+    </span>
+  }
+  @case (TagType.Count) {
+    <modus-wc-badge [color]="modusColor()" size="md" variant="counter">{{ name() }}</modus-wc-badge>
+  }
+  @default {
+    <!-- User Defined: Pills with counter variant -->
+    <modus-wc-badge color="tertiary" size="md" variant="counter">{{ name() }}</modus-wc-badge>
+  }
+}
