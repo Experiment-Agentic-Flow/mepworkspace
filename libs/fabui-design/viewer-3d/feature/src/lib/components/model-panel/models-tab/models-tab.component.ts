@@ -8,7 +8,10 @@ import { FSObject } from 'trimble-connect-sdk';
   standalone: true,
   imports: [CommonModule, ModusWcButtonComponent, ModusWcTextInputComponent, ModusWcIconComponent],
   templateUrl: './models-tab.component.html',
-  styleUrl: '../model-panel-content/model-panel-content.component.scss'
+  styleUrls: [
+    '../model-panel-content/model-panel-content.component.scss',
+    './models-tab.component.scss',
+  ]
 })
 export class ModelsTabComponent {
   // Inputs

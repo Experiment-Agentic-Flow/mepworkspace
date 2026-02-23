@@ -100,16 +100,6 @@ export const deleteAnnotationGroupByIdError = createAction(
   (groupId: string) => ({ groupId })
 );
 
-export const updateAnnotationGroups = createAction(
-  '[Annotations] Update AnnotationGroups',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
-);
-
-export const updateAnnotationGroupsSuccess = createAction(
-  '[Annotations] Update Annotation Groups Success',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
-);
-
 export const updateAnnotationScale = createAction(
   '[Annotations] Update Annotations Scale',
   (drawingId: string, scaleMultiplierRatio: number) => ({ drawingId, scaleMultiplierRatio })
@@ -363,23 +353,6 @@ export const deleteAnnotationGroupsByItemIdsError = createAction(
   '[Annotations] Delete Annotation Groups By Item ids Error'
 );
 
-export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
-  '[Annotations] Delete Annotation Groups By Item ids from typical',
-  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({
-    deletedLineItemIdsWithLinkedAnnotations,
-    typicalHeaderId,
-  })
-);
-
-export const deleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
-  '[Annotations] Delete Annotation Groups By Item ids from typical Success',
-  (payload: string[], typicalHeaderId: string) => ({ payload, typicalHeaderId })
-);
-
-export const deleteAnnotationGroupsByItemIdsFromTypicalError = createAction(
-  '[Annotations] Delete Annotation Groups By Item ids from typical Error'
-);
-
 export const setOrderAndSaveAnnotationGroups = createAction(
   '[Annotations] Set Order And Save Annotation Groups',
   (groupIds: string[], orderDirection: OrderDirection) => ({
@@ -414,8 +387,6 @@ const allAnnotationActions = union({
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdSuccess,
   deleteAnnotationGroupByIdError,
-  updateAnnotationGroups,
-  updateAnnotationGroupsSuccess,
   updateAnnotationScale,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
@@ -478,9 +449,6 @@ const allAnnotationActions = union({
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteAnnotationGroupsByItemIdsError,
-  deleteAnnotationGroupsByItemIdsFromTypical,
-  deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
-  deleteAnnotationGroupsByItemIdsFromTypicalError,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
 });
 

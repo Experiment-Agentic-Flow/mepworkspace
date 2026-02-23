@@ -44,15 +44,6 @@ export const deleteAllEstimatesForProjectFailure = createAction(
   props<{ error: any }>()
 );
 
-export const loadEstimatesByProjectId = createAction(
-  '[Estimates] Load Estimates By ProjectId',
-  props<{ projectId: string }>()
-);
-
-export const failedProjectCreationFromManageEstimate = createAction(
-  '[Estimates] Failed Project Creation From Manage Estimate'
-);
-
 export const createEstimateByOrchestratorSuccess = createAction(
   '[Estimates] Create Estimate By Orchestrator Success',
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()

@@ -1,18 +1,4 @@
 <div class="assembly-list-container">
-  <!-- List Header -->
-  <div class="list-header">
-    <div class="header-left">
-      <h4>Assemblies</h4>
-      @if (assemblies().length > 0) {
-        <modus-wc-badge color="tertiary" size="sm">
-          {{ assemblies().length }}
-        </modus-wc-badge>
-      }
-    </div>
-    <div class="header-actions">
-    </div>
-  </div>
-
   <!-- Search Bar -->
   @if (assemblies().length > 5) {
     <div class="search-bar">
@@ -44,10 +30,11 @@
         </div>
       }
     } @else {
-      @for (assembly of filteredAssemblies(); track assembly.id) {
+      @for (assembly of filteredAssemblies(); track assembly.id; let i = $index) {
         <fabui-assembly-list-item
           [assembly]="assembly"
           [isActive]="activeAssemblyId() === assembly.id"
+          [isFocused]="focusedIndex() === i"
           [disabled]="disabled()"
           (itemClicked)="assemblyClicked.emit($event)"
           (editRequested)="editRequested.emit($event)"

@@ -113,32 +113,6 @@ export const initialCloseoutState: CloseoutState = {
   costAllocations: [],
 };
 
-export class PricedItemCopy {
-  id: string;
-  fittingId: string;
-  system: string;
-  material: string;
-  materialImage: string;
-  itemDescription: string;
-  itemType: string;
-  manufacturer: string;
-  size: string;
-  quantity: number;
-  quantityUnit: string;
-  price: number;
-  priceUnit: string;
-  discountMultiplier: number;
-  discountMultiplierManuallyChanged: boolean;
-  netPrice: number;
-  netPriceManuallyChanged: boolean;
-  laborHours: number;
-  laborHoursManuallyChanged: boolean;
-  vendor: string;
-  laborFactor: number;
-  subProductName = 'default';
-  drawingName: string;
-}
-
 const reducer = createReducer(
   initialCloseoutState,
   on(CloseoutActions.loadBreakdownUsingLineItemSuccess, (state, action) => ({

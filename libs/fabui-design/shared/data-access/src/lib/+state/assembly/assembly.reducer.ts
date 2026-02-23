@@ -198,19 +198,69 @@ export const assemblyReducer = createReducer(
     error: null,
   })),
 
-  on(AssemblyActions.loadAssemblyDataSuccess, (state, { items }) => ({
-    ...state,
-    modelItems: items,
-    assemblyMap: buildAssemblyMap(items),
-    loading: false,
-    error: null,
-  })),
+  on(AssemblyActions.loadAssemblyDataSuccess, (state, { modelId, items }) => {
+    // Keep items from other models, replace items for this model
+    const otherModelItems = state.modelItems.filter(
+      item => item.modelInfo?.modelId !== modelId
+    );
+    const mergedItems = [...otherModelItems, ...items];
+
+    // Merge assemblyMap: keep entries from other models + user-created, add new model's entries
+    const otherAssemblies: Record<string, IFabItem> = {};
+    for (const [id, assembly] of Object.entries(state.assemblyMap)) {
+      if (assembly.modelInfo?.modelId !== modelId) {
+        otherAssemblies[id] = assembly;
+      }
+    }
+
+    return {
+      ...state,
+      modelItems: mergedItems,
+      assemblyMap: { ...otherAssemblies, ...buildAssemblyMap(items) },
+      loading: false,
+      error: null,
+    };
+  }),
 
   on(AssemblyActions.loadAssemblyDataFailure, (state, { error }) => ({
     ...state,
     loading: false,
     error,
   })),
+
+  // ----------------------------------------
+  // CLEAR / UNLOAD MODEL DATA
+  // ----------------------------------------
+  on(AssemblyActions.clearModelData, () => ({
+    ...initialAssemblyState,
+  })),
+
+  on(AssemblyActions.unloadModelData, (state, { modelId }) => {
+    const modelItems = state.modelItems.filter(
+      item => item.modelInfo?.modelId !== modelId
+    );
+
+    const assemblyMap: Record<string, IFabItem> = {};
+    for (const [id, assembly] of Object.entries(state.assemblyMap)) {
+      if (assembly.modelInfo?.modelId !== modelId) {
+        assemblyMap[id] = assembly;
+      }
+    }
+
+    const workPackageMap: Record<string, IFabItem> = {};
+    for (const [id, wp] of Object.entries(state.workPackageMap)) {
+      if (wp.modelInfo?.modelId !== modelId) {
+        workPackageMap[id] = wp;
+      }
+    }
+
+    return {
+      ...state,
+      modelItems,
+      assemblyMap,
+      workPackageMap,
+    };
+  }),
 
   // ----------------------------------------
   // SELECTION
@@ -467,16 +517,26 @@ export const assemblyReducer = createReducer(
     workPackageError: null,
   })),
 
-  on(AssemblyActions.loadWorkPackageDataSuccess, (state, { items }) => {
-    const workPackageMap: Record<string, IFabItem> = {};
-    for (const item of items) {
-      if (item.fabItemType === 'wp') {
-        workPackageMap[item.id] = item;
+  on(AssemblyActions.loadWorkPackageDataSuccess, (state, { modelId, items }) => {
+    // Keep WPs from other models + user-created WPs (no modelInfo)
+    const otherWps: Record<string, IFabItem> = {};
+    for (const [id, wp] of Object.entries(state.workPackageMap)) {
+      if (wp.modelInfo?.modelId !== modelId) {
+        otherWps[id] = wp;
       }
     }
+
+    // Add new WPs from this model
+    const newWps: Record<string, IFabItem> = {};
+    for (const item of items) {
+      if (item.fabItemType === 'wp') {
+        newWps[item.id] = item;
+      }
+    }
+
     return {
       ...state,
-      workPackageMap,
+      workPackageMap: { ...otherWps, ...newWps },
       workPackageLoading: false,
       workPackageError: null,
     };
