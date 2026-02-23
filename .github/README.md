@@ -38,20 +38,12 @@ This directory contains:
 │   ├── review-branch-changes.prompt.md               # Branch-level review workflow
 │   └── snippet-ts.prompt.md                          # Angular/TypeScript templates
 ├── skills/                                           # Domain-specific knowledge modules
+│   ├── angular-patterns/                             # Angular 20+ patterns & RxJS best practices
 │   ├── backend-service-discovery/                    # Auto-discover backend APIs
-│   └── google-docs-extraction/                       # Extract content from Google Docs
-└── templates/                                        # Spec section building blocks
-    ├── spec-section-architecture.template.md         # Spec architecture section
-    ├── spec-section-background.template.md           # Spec background section
-    ├── spec-section-epic-children.template.md        # Epic child ticket section
-    ├── spec-section-epic-overview.template.md        # Epic overview/milestones section
-    ├── spec-section-implementation.template.md       # Implementation section
-    ├── spec-section-overview.template.md             # Spec overview section
-    ├── spec-section-requirements.template.md         # Requirements section
-    ├── spec-section-risk.template.md                 # Risk section
-    ├── spec-section-security.template.md             # Security section
-    ├── spec-section-spike-details.template.md        # Spike structure section
-    └── spec-section-testing.template.md              # Testing/acceptance section
+│   ├── google-docs-extraction/                       # Extract content from Google Docs
+│   ├── nx-patterns/                                  # Nx monorepo architecture & layering rules
+│   ├── security-practices/                           # Security patterns & threat mitigation
+│   └── specs-generation-templates/                   # Spec section templates (consolidated)
 ```
 
 ## Key Features

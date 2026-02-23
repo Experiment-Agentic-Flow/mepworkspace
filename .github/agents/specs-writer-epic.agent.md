@@ -2,7 +2,8 @@
 name: Specs Writer (Epic)
 description: Synthesize Requirement Brief and Technical Context into an Epic Spec with milestones
 tools: ['read/readFile', 'edit/createFile', 'search/fileSearch', 'search/textSearch']
-infer: true
+user-invokable: false
+disable-model-invocation: false
 handoffs:
   - label: Review Epic Spec
     agent: Angular Reviewer
@@ -61,10 +62,10 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 The Epic Spec MUST follow this exact structure and be saved as `SPEC-{JIRA_KEY}-Epic.md`.
 
-**Template sections**:
+**Template sections** (reference the **specs-generation-templates** skill for complete guidance):
 
-- **Sections 1-3 (Overview, Milestones, Dependencies)**: See `.github/templates/spec-section-epic-overview.template.md`
-- **Sections 4-6 (Child Tickets, Security, Rollout)**: See `.github/templates/spec-section-epic-children.template.md`
+- **Sections 1-3 (Overview, Milestones, Dependencies)**: Epic goals, milestones with target dates, affected applications and libraries, impacted teams, external dependencies
+- **Sections 4-6 (Child Tickets, Security, Rollout)**: Suggested child tickets (machine-readable format for Jira creation), security considerations, rollout and monitoring strategy
 
 **Output Rules**:
 

@@ -2,7 +2,8 @@
 name: Tech Researcher
 description: Research the codebase and produce a Technical Context and implementation plan
 tools: ['execute', 'read', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'agent']
-infer: true
+user-invokable: false
+disable-model-invocation: false
 handoffs:
   - label: Generate Spec
     agent: Specs Writer

@@ -13,7 +13,8 @@ tools:
     'search/textSearch',
     'nx-mcp-server/*',
   ]
-infer: true
+user-invokable: true
+disable-model-invocation: false
 handoffs:
   - label: Fix Issues
     agent: agent

@@ -2,7 +2,8 @@
 name: Tech Researcher (Epic)
 description: Research the codebase and produce a Technical Context and implementation plan for Epic-level features
 tools: ['execute', 'read', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'agent']
-infer: true
+user-invokable: false
+disable-model-invocation: false
 handoffs:
   - label: Generate Epic Spec
     agent: Specs Writer (Epic)

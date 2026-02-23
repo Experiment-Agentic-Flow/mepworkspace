@@ -2,7 +2,8 @@
 name: Specs Workflow Orchestrator
 description: Orchestrates the multi-agent Specs generation workflow from Jira ticket to committed Spec file
 tools: ['agent', 'read/readFile', 'edit/createFile', 'mcp-atlassian/jira_get_issue', 'nx-mcp-server/*']
-infer: true
+user-invokable: true
+disable-model-invocation: false
 handoffs:
   - label: "Step 1: Analyze Requirements"
     agent: Jira Analyst
