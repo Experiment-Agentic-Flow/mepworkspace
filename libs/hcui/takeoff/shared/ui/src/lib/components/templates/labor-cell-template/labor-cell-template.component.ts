@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, Input, Signal } from '@angular/core';
 import {
-  amberCellNotificationOption,
   BaseCellTemplateComponent,
   createMEPCellNotification,
   MEPExtensionMethods,
@@ -67,7 +66,11 @@ export class LaborCellTemplateComponent extends BaseCellTemplateComponent {
   showCellNotification = (cell: { data?: any; column?: Column }) => {
     if (cell.column.dataField === 'labor') {
       // Skip notifications for designation items in specific fields
-      if (cell.data?.isDesignation && (!this.isDesignationsEditPriceLaborEnabled() || cell.data.assemblyType !== AssemblyType.Count)) return;
+      if (
+        cell.data?.isDesignation &&
+        (!this.isDesignationsEditPriceLaborEnabled() || cell.data.assemblyType !== AssemblyType.Count)
+      )
+        return;
       if (cell.data.laborManuallyChanged) {
         return this.showLaborCellNotification();
       }
@@ -76,9 +79,13 @@ export class LaborCellTemplateComponent extends BaseCellTemplateComponent {
   };
 
   private showMissingValueCellNotification(cell) {
-    const notification = amberCellNotificationOption();
-    notification.visible = !(cell.data[cell.column.dataField] > 0);
-    return notification;
+    return createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: 'assets/shared/images/priority-amber.svg',
+      notificationCssClass: 'notification',
+      tooltip: this.translocoService.translateObject(`${featureScopeName}.notifications.missingLaborTooltip`),
+      visible: !(cell.data[cell.column.dataField] > 0),
+    });
   }
 
   private showLaborCellNotification() {

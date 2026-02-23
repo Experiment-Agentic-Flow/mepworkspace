@@ -1,17 +1,34 @@
-import { Directive, ElementRef, Input, OnChanges, Renderer2, SimpleChange, SimpleChanges } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  Input,
+  OnChanges,
+  OnDestroy,
+  Renderer2,
+  SimpleChange,
+  SimpleChanges,
+} from '@angular/core';
 import { createMEPCellNotification } from '../options/mep-cell-notification-options';
+import dxTooltip from 'devextreme/ui/tooltip';
+
+let nextNotificationTooltipId = 0;
 
 @Directive({
   selector: '[mepCellNotification]',
   exportAs: 'mepCellNotification',
-  standalone: false
+  standalone: false,
 })
-export class MEPCellNotificationDirective implements OnChanges {
+export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
   @Input() notificationOption = createMEPCellNotification();
 
   private hostElement: HTMLElement;
+  private tooltipInstance: dxTooltip | null = null;
+  private tooltipContainer: HTMLElement | null = null;
 
-  constructor(private elementRef: ElementRef, private renderer: Renderer2) {}
+  constructor(
+    private elementRef: ElementRef,
+    private renderer: Renderer2
+  ) {}
 
   ngOnInit() {
     this.hostElement = this.elementRef.nativeElement;
@@ -25,8 +42,25 @@ export class MEPCellNotificationDirective implements OnChanges {
     this.showNoticationElement();
   }
 
+  ngOnDestroy() {
+    this.disposeTooltip();
+  }
+
+  private disposeTooltip() {
+    if (this.tooltipInstance) {
+      this.tooltipInstance.dispose();
+      this.tooltipInstance = null;
+    }
+    if (this.tooltipContainer) {
+      this.tooltipContainer.remove();
+      this.tooltipContainer = null;
+    }
+  }
+
   private showNoticationElement() {
     if (this.hostElement && this.notificationOption?.visible) {
+      this.disposeTooltip();
+
       const row = this.renderer.createElement('div') as HTMLDivElement;
       row.className = 'row no-gutters flex-nowrap';
       const cellText = this.renderer.createElement('div') as HTMLDivElement;
@@ -37,7 +71,6 @@ export class MEPCellNotificationDirective implements OnChanges {
       row.classList.add(...this.notificationOption.notificationCssClass.split(' '));
       const noticationIcon = this.renderer.createElement('div') as HTMLDivElement;
       noticationIcon.className = 'col-auto';
-      noticationIcon.title = this.notificationOption.tooltip || '';
 
       if (this.notificationOption.iconMode === 'image') {
         const iconElement = this.renderer.createElement('img');
@@ -58,6 +91,24 @@ export class MEPCellNotificationDirective implements OnChanges {
       }
 
       this.hostElement.replaceChild(row, this.hostElement.childNodes[0]);
+
+      if (this.notificationOption.tooltip) {
+        const tooltipId = `mep-cell-notification-tooltip-target-${nextNotificationTooltipId++}`;
+        noticationIcon.setAttribute('id', tooltipId);
+
+        this.tooltipContainer = this.renderer.createElement('div') as HTMLDivElement;
+        document.body.appendChild(this.tooltipContainer);
+
+        this.tooltipInstance = new dxTooltip(this.tooltipContainer, {
+          target: `#${tooltipId}`,
+          showEvent: 'mouseenter',
+          hideEvent: 'mouseleave',
+          position: 'top',
+          contentTemplate: (container: Element) => {
+            container.textContent = this.notificationOption.tooltip;
+          },
+        });
+      }
     }
   }
 }
