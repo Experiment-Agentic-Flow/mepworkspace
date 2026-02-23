@@ -834,6 +834,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       )
       .subscribe((response) => {
         if (response.isSuccess) {
+          this.annotationsApi.reloadAnnotationGroups();
           this.takeoffItems.reload().then(() => {
             this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
             
