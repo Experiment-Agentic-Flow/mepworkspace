@@ -1,0 +1,24 @@
+{
+  "name": "building-materials-file-processing-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/building-materials/file-processing/model/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:=building-materials", "type:model"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/building-materials/file-processing/model/**/*.ts",
+          "libs/building-materials/file-processing/model/**/*.html"
+        ]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  }
+}

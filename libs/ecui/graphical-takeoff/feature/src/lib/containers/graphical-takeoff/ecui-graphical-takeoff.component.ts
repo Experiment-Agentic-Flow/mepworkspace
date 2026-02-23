@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal, ViewChild, WritableSignal, TemplateRef, effect, untracked } from '@angular/core';
 import { EstimateItemModel, LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import {
@@ -17,6 +17,7 @@ import { Guid } from 'guid-typescript';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { GraphicalTakeoffCalculatorToggler } from '../../application-services/graphical-takeoff-calculator-toggler';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -30,6 +31,9 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedAnnotationGroup: AnnotationGroup;
   annotationGroups: AnnotationGroup[];
 
+  @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
+  @ViewChild('rightCanvasPanelHeaderTemplate') rightCanvasPanelHeaderTemplate: TemplateRef<any>;
+
   @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
   @ViewChild('noAddedItemVisible') noAddedItemVisible: BsSimpleModalComponent;
 
@@ -37,7 +41,9 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   selectedEstimateItem: EstimateItemModel;
 
-  private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+  private readonly multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+  private readonly toggler = inject(GraphicalTakeoffCalculatorToggler);
+
   customPanelTitle: WritableSignal<string> = signal('canvasSidePanel.itemCalculator'); // Will be translated in ngOnInit
 
   public autoLinkEnabled = false;
@@ -88,6 +94,23 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((data) => {
         this.annotationsApi.persistGroups(data);
       });
+
+     effect(() => {
+      const isTakeoffCalculatorPanelOpen = this.toggler.isTakeoffCalculatorPanelOpen();
+      if (isTakeoffCalculatorPanelOpen) {
+        this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+          id: GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId,
+          title: this.translation.translate('canvasSidePanel.itemCalculator'),
+          templateRef: this.rightCanvasPanelTemplate,
+          headerTemplateRef: this.rightCanvasPanelHeaderTemplate,
+          onClose: () => {
+            untracked(() => this.toggler.closeTakeoffCalculatorPanel());
+          },
+        });
+      } else {
+        this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId);
+      }
+    });
   }
 
   linkedAnnotationQuantitiesChanged(annotationGroup: AnnotationGroup) {

@@ -22,9 +22,10 @@
                         type="number" 
                         [placeholder]="t('load.loading.designCurrent')"
                         #designCurrentModel="ngModel"
-                        [(ngModel)]="designCurrent" 
+                        [(ngModel)]="loading.current" 
                         (input)="onDesignCurrentEditing(designCurrentModel)"
                         (change)="onDesignCurrentEditComplete(designCurrentModel.value)"
+                        autocomplete="off"
                         />
                 </div>
                 @if (!isValidDesignCurrent) {
