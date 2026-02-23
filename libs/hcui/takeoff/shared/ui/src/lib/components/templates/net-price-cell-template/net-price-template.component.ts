@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, Input, Signal } from '@angular/core';
 import {
+  amberCellNotificationOption,
   BaseCellTemplateComponent,
   createMEPCellNotification,
   MEPExtensionMethods,
@@ -85,13 +86,12 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
   };
 
   private showMissingValueCellNotification() {
-    return createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: 'assets/shared/images/priority-amber.svg',
-      notificationCssClass: 'notification',
-      tooltip: this.translocoService.translateObject(`${featureScopeName}.notifications.missingPriceTooltip`),
-      visible: true,
-    });
+    const notification = amberCellNotificationOption();
+    notification.visible = true;
+    notification.tooltip = this.translocoService.translateObject(
+      `${featureScopeName}.notifications.missingPriceTooltip`
+    );
+    return notification;
   }
 
   private showSupplierPricedCellNotification() {

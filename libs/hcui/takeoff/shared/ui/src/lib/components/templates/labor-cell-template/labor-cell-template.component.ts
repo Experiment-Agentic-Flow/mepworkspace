@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, Input, Signal } from '@angular/core';
 import {
+  amberCellNotificationOption,
   BaseCellTemplateComponent,
   createMEPCellNotification,
   MEPExtensionMethods,
@@ -79,13 +80,12 @@ export class LaborCellTemplateComponent extends BaseCellTemplateComponent {
   };
 
   private showMissingValueCellNotification(cell) {
-    return createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: 'assets/shared/images/priority-amber.svg',
-      notificationCssClass: 'notification',
-      tooltip: this.translocoService.translateObject(`${featureScopeName}.notifications.missingLaborTooltip`),
-      visible: !(cell.data[cell.column.dataField] > 0),
-    });
+    const notification = amberCellNotificationOption();
+    notification.visible = !(cell.data[cell.column.dataField] > 0);
+    notification.tooltip = this.translocoService.translateObject(
+      `${featureScopeName}.notifications.missingLaborTooltip`
+    );
+    return notification;
   }
 
   private showLaborCellNotification() {
