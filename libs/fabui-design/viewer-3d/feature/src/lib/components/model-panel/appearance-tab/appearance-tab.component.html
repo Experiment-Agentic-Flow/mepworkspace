@@ -1,0 +1,162 @@
+<div class="appearance-tab">
+
+  <!-- ========== COLOR BY ========== -->
+  <div class="section">
+    <modus-wc-input-label label-text="Color by" size="md"></modus-wc-input-label>
+    <modus-wc-button-group
+      selection-type="single"
+      variant="outlined"
+      color="primary">
+      <modus-wc-button
+        size="sm"
+        [pressed]="colorByMode() === 'default'"
+        (buttonClick)="onColorByChange('default')">
+        Default
+      </modus-wc-button>
+      <modus-wc-button
+        size="sm"
+        [pressed]="colorByMode() === 'assemblies'"
+        (buttonClick)="onColorByChange('assemblies')">
+        Assemblies
+      </modus-wc-button>
+      <modus-wc-button
+        size="sm"
+        [pressed]="colorByMode() === 'workPackages'"
+        (buttonClick)="onColorByChange('workPackages')">
+        WP
+      </modus-wc-button>
+      <modus-wc-button
+        size="sm"
+        [pressed]="colorByMode() === 'status'"
+        (buttonClick)="onColorByChange('status')">
+        Status
+      </modus-wc-button>
+    </modus-wc-button-group>
+  </div>
+
+  @if (legendItems().length > 0) {
+    <div class="section">
+      <modus-wc-input-label label-text="Legend" size="md"></modus-wc-input-label>
+      <fabui-color-legend [items]="legendItems()" />
+    </div>
+  }
+
+  <hr class="section-divider" />
+
+  <!-- ========== TAGS ========== -->
+  <div class="section">
+    <modus-wc-input-label label-text="Tags" size="md">
+      <modus-wc-icon name="label" decorative size="xs"></modus-wc-icon>
+    </modus-wc-input-label>
+    <div class="toggle-row">
+      <modus-wc-input-label label-text="Assembly Name" size="md"></modus-wc-input-label>
+      <modus-wc-switch
+        size="sm"
+        [value]="tagsSettings().showAssemblyName"
+        (inputChange)="onTagToggle('showAssemblyName', $event)">
+      </modus-wc-switch>
+    </div>
+    <div class="toggle-row">
+      <modus-wc-input-label label-text="Work Package" size="md"></modus-wc-input-label>
+      <modus-wc-switch
+        size="sm"
+        [value]="tagsSettings().showWorkPackage"
+        (inputChange)="onTagToggle('showWorkPackage', $event)">
+      </modus-wc-switch>
+    </div>
+    <div class="toggle-row">
+      <modus-wc-input-label label-text="Part Number" size="md"></modus-wc-input-label>
+      <modus-wc-switch
+        size="sm"
+        [value]="tagsSettings().showPartNumber"
+        (inputChange)="onTagToggle('showPartNumber', $event)">
+      </modus-wc-switch>
+    </div>
+  </div>
+
+  <hr class="section-divider" />
+
+  <!-- ========== MEASUREMENTS ========== -->
+  <div class="section">
+    <modus-wc-input-label label-text="Measurements" size="md">
+      <modus-wc-icon name="straighten" decorative size="xs"></modus-wc-icon>
+    </modus-wc-input-label>
+    <div class="toggle-row">
+      <modus-wc-input-label label-text="Show Measurements" size="md"></modus-wc-input-label>
+      <modus-wc-switch
+        size="sm"
+        [value]="measurementsSettings().showMeasurements"
+        (inputChange)="onMeasurementsToggle($event)">
+      </modus-wc-switch>
+    </div>
+  </div>
+
+  <hr class="section-divider" />
+
+  <!-- ========== TRANSPARENCY ========== -->
+  <div class="section">
+    <modus-wc-input-label label-text="Transparency" size="md">
+      <modus-wc-icon name="visibility" decorative size="xs"></modus-wc-icon>
+    </modus-wc-input-label>
+    <div class="toggle-row">
+      <modus-wc-input-label label-text="Ghost Unassigned" size="md"></modus-wc-input-label>
+      <modus-wc-switch
+        size="sm"
+        [value]="transparencySettings().ghostUnassigned"
+        (inputChange)="onGhostToggle($event)">
+      </modus-wc-switch>
+    </div>
+    @if (transparencySettings().ghostUnassigned) {
+      <div class="opacity-row">
+        <modus-wc-input-label label-text="Opacity" size="md"></modus-wc-input-label>
+        <div class="opacity-control">
+          <input
+            type="range"
+            class="opacity-slider"
+            min="0"
+            max="100"
+            step="5"
+            [value]="transparencySettings().ghostOpacity"
+            (input)="onOpacityChange($event)" />
+          <span class="opacity-value">{{ transparencySettings().ghostOpacity }}%</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <hr class="section-divider" />
+
+  <!-- ========== SELECTION INFO ========== -->
+  <div class="section">
+    <modus-wc-input-label label-text="Selection Info" size="md">
+      <modus-wc-icon name="info_outlined" decorative size="xs"></modus-wc-icon>
+    </modus-wc-input-label>
+    @if (selectionInfo(); as info) {
+      <div class="info-cards">
+        @if (info.assemblyName) {
+          <div class="info-card">
+            <div class="info-swatch" [style.background-color]="info.assemblyColor || '#ccc'"></div>
+            <div class="info-details">
+              <span class="info-type">Assembly</span>
+              <span class="info-name">{{ info.assemblyName }}</span>
+            </div>
+          </div>
+        }
+        @if (info.workPackageName) {
+          <div class="info-card">
+            <div class="info-swatch" [style.background-color]="info.workPackageColor || '#ccc'"></div>
+            <div class="info-details">
+              <span class="info-type">Work Package</span>
+              <span class="info-name">{{ info.workPackageName }}</span>
+            </div>
+          </div>
+        }
+        @if (!info.assemblyName && !info.workPackageName) {
+          <span class="info-empty">Not assigned to any assembly or work package</span>
+        }
+      </div>
+    } @else {
+      <span class="info-empty">Select an element to see its assignment</span>
+    }
+  </div>
+</div>

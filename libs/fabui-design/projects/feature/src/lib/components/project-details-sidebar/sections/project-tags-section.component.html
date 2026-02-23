@@ -1,0 +1,10 @@
+@if (projectTags().length > 0) {
+  <div class="tags-section">
+    <h4 class="details-section-title">Tags</h4>
+    <div class="tags-list">
+      @for (tag of projectTags(); track tag) {
+        <fabui-project-tag-badge [tag]="tag"></fabui-project-tag-badge>
+      }
+    </div>
+  </div>
+}

@@ -1,5 +1,6 @@
 {
   "scheduleReader": {
+    "key": "Key",
     "description": "Description",
     "processSchedulesButton": "Create Designations",
     "cancel": "Cancel",

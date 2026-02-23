@@ -1,0 +1,23 @@
+@if (isOpen()) {
+  <div class="resizable-bom-panel" 
+       [class.layout-side]="panelLayout() === 'side'"
+       [class.layout-bottom]="panelLayout() === 'bottom'"
+       [style.width.px]="panelLayout() === 'side' ? panelWidth() : null"
+       [style.height.px]="panelLayout() === 'bottom' ? panelHeight() : null">
+    <!-- Resize Handle -->
+    <div class="resize-handle" (mousedown)="onResizeStart($event)">
+      <div class="resize-indicator"></div>
+    </div>
+    
+    <!-- BOM Panel Content (header is now inside bom-panel) -->
+    <div class="panel-content">
+      <fabui-bom-panel 
+        [panelLayout]="panelLayout()"
+        (panelDetached)="close()"
+        (closeRequested)="close()"
+        (layoutToggled)="toggleLayout($event)">
+      </fabui-bom-panel>
+    </div>
+  </div>
+}
+
