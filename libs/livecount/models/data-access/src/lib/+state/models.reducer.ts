@@ -21,6 +21,7 @@ export interface ModelsState {
   templates: Template[];
   templatesLoaded?: boolean;
   modelsOrchestratorState: ModelsOrchestratorState;
+  modelConversionInProgress?: number;
 }
 export const initialState: ModelsState = {
   modelsList: [],
@@ -32,6 +33,7 @@ export const initialState: ModelsState = {
   properties: undefined,
   templates: [],
   templatesLoaded: false,
+  modelConversionInProgress: undefined,
   modelsOrchestratorState: modelsOrchestratorInitialState,
 };
 
@@ -45,6 +47,7 @@ export const partialModelsReducer = createReducer<ModelsState>(
       modelsLoadError: undefined,
       model3DTakeoffItemsAdded: undefined,
       isModelsOperationInProgress: false,
+      modelConversionInProgress: undefined,
       selectedConnectFileId: state.selectedConnectFileId,
       modelsOrchestratorState: modelsOrchestratorInitialState,
     };
@@ -63,18 +66,18 @@ export const partialModelsReducer = createReducer<ModelsState>(
   on(ModelsActions.addModel, (state, action) => ({
     ...state,
     model3DTakeoffItemsAdded: undefined,
-    isModelsOperationInProgress: true,
+    modelConversionInProgress: 0,
   })),
   on(ModelsActions.addModelSuccess, (state, action) => ({
     ...state,
     modelsList: [...(state.modelsList ?? []), action.model],
     model3DTakeoffItemsAdded: action.model.isModelConverted === true ? true : undefined,
-    isModelsOperationInProgress: !action.model.isModelConverted,
+    modelConversionInProgress: action.model.isModelConverted ? 100 : state.modelConversionInProgress,
   })),
   on(ModelsActions.addModelError, (state, action) => ({
     ...state,
     model3DTakeoffItemsAdded: false,
-    isModelsOperationInProgress: false,
+    modelConversionInProgress: undefined,
   })),
   on(ModelsActions.selectedModel, (state, action) => ({
     ...state,
@@ -140,13 +143,19 @@ export const partialModelsReducer = createReducer<ModelsState>(
     ),
     model3DTakeoffItemsAdded: true,
     isModelsOperationInProgress: false,
+    modelConversionInProgress: undefined,
   })),
   on(ModelsActions.handleModelConversionFailure, (state, action) => ({
     ...state,
     isModelsOperationInProgress: false,
     modelsList: state.modelsList.filter((model) => model.id !== action.jobModelId),
     model3DTakeoffItemsAdded: false,
-  }))
+    modelConversionInProgress: undefined,
+  })),
+  on(ModelsActions.updateModelConversionInProgress, (state, action) => ({
+    ...state,
+    modelConversionInProgress: action.percentage,
+  })),
 );
 
 // // If you want to combine reducers, export a root reducer function instead:
