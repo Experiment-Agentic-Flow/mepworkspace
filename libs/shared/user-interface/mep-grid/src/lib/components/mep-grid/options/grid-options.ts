@@ -26,7 +26,14 @@ export interface MEPGridOptions
   columnAutoWidth?: boolean;
   toolbarOptions?: MEPToolbarOptions;
   selection?: MEPSelectionOptions;
-  noDataInfoGraphic?: { imageSrc: string; title?: string; message: string; showOnlyOnInitialLoad?: boolean };
+  noDataInfoGraphic?: {
+    imageSrc: string;
+    title?: string;
+    message: string;
+    showOnlyOnInitialLoad?: boolean;
+    buttonText?: string;
+    buttonAction?: () => void;
+  };
   grouping?: MEPGroupingOptions;
   showColumnHeaderTooltips?: boolean;
   disableCellEditor?: (dataField: string, rowIndex: number, rowData: any) => boolean;

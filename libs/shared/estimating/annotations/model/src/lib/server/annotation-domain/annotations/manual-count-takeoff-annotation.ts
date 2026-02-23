@@ -1,3 +1,8 @@
+import {
+  CommonAnnotationGroupProps,
+  CommonMaybeInWorkspaceGroupProps,
+  CommonTakeoffAnnotationGroupProps,
+} from '../annotation-group';
 import { AnnotationGroupType } from '../enums/annotation-group-type';
 import { CircleStyle } from '../enums/circle-style';
 import {
@@ -23,4 +28,12 @@ export type ManualCountTakeoffAnnotation = CommonCircleAnnotationProps &
     /** NOT USED for count takeoff, but it exists because every circle defines the area. */
     area: number;
     endPoint?: EndPoint;
+  };
+
+export type ManualCountTakeoffAnnotationGroup = CommonAnnotationGroupProps<ManualCountTakeoffAnnotation> &
+  CommonTakeoffAnnotationGroupProps &
+  CommonMaybeInWorkspaceGroupProps & {
+    multiPageId?: string;
+    /** @deprecated */
+    sourceName?: string;
   };

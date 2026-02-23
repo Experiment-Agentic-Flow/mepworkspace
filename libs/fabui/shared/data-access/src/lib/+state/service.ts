@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { API_SERVICE_BASE_URI } from '../../tokens';
+import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class DataAccessService {

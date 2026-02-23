@@ -1,0 +1,133 @@
+// fabui-modal: Wrapper around modus-wc-modal preserving declarative [visible]/(closed) API
+// Custom sizing via CSS variables (modus-wc-modal uses .modus-wc-modal-box for the dialog box)
+
+.fabui-modal-wrapper {
+  /* TODO(modus-upstream): Need CSS custom properties for modal width/height (--modus-modal-width, --modus-modal-max-width, --modus-modal-max-height) */
+  ::ng-deep .modus-wc-modal-box {
+    width: var(--fabui-modal-width, 800px) !important;
+    max-width: var(--fabui-modal-max-width, 90vw) !important;
+    max-height: var(--fabui-modal-max-height, 90vh) !important;
+    min-height: 300px;
+  }
+}
+
+// Header slot content (projected into modus-wc-modal)
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.5rem 1.5rem 1rem 1.5rem;
+  border-bottom: 1px solid var(--fab-color-surface-secondary);
+  gap: 1rem;
+  background: var(--fab-color-surface-primary);
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.modal-header-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--fab-color-text-primary);
+  margin: 0 0 0.25rem 0;
+  line-height: 1.33;
+}
+
+.modal-subtitle {
+  font-size: 0.875rem;
+  color: var(--fab-color-text-secondary);
+  margin: 0;
+  line-height: 1.43;
+}
+
+.modal-close-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--fab-radius-sm);
+  color: var(--fab-color-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--fab-color-surface-secondary);
+    color: var(--fab-color-text-primary);
+  }
+
+  &:active {
+    background: var(--fab-color-border-default);
+    transform: scale(0.95);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fab-color-interactive-primary);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+}
+
+// Body slot content
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--fab-color-surface-secondary);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--fab-color-border-default);
+    border-radius: var(--fab-radius-sm);
+
+    &:hover {
+      background: var(--fab-color-border-default);
+    }
+  }
+}
+
+// Footer slot content
+.modal-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--fab-color-border-default);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  background: var(--fab-color-surface-primary);
+
+  &:empty {
+    display: none;
+  }
+
+  // modus-wc-button defaults to inline-flex; no override needed
+}
+
+// Responsive (modus-wc-modal handles overlay; we adjust our slot styling)
+@media (max-width: 768px) {
+  .modal-header,
+  .modal-footer {
+    padding: 1rem;
+  }
+}
