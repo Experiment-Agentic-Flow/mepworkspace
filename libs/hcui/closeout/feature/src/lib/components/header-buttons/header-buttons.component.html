@@ -3,7 +3,7 @@
     id="btnAllocateCost"
     class="btn theme-button-primary-outline"
     type="button"
-    [title]="'closeoutFeature.quotesGrid.allocateCost' | transloco"
+    [title]="costAllocationTooltip() | transloco"
     (click)="onCostAllocationClick()"
   >
     {{ 'closeoutFeature.quotesGrid.allocateCost' | transloco }}
