@@ -374,12 +374,10 @@ Before returning results, perform these checks:
 
 See [backend-service-discovery/examples/](../skills/backend-service-discovery/examples/) for real-world examples demonstrating complete service discovery output including API endpoints, authentication requirements, and data models from MEP platform services.
 
-## Integration with Tech Researcher Agents
+## Integration with Tech Researcher Agent
 
-This agent is invoked by Tech Researcher variants in Step 3: Backend Service Discovery of their workflows:
-- `tech-researcher.agent.md` (Step 3)
-- `tech-researcher-epic.agent.md` (Step 3)
-- `tech-researcher-spike.agent.md` (Step 3)
+This agent is invoked by the polymorphic `tech-researcher` agent in Step 3: Backend Service Discovery of its workflow.
+- `tech-researcher.agent.md` (Step 3) — Handles Story/Task/Bug/Epic/Spike variants automatically
 
 ### Invocation Pattern (per `.github/agents/_shared/subagent-invocation-guide.md`)
 

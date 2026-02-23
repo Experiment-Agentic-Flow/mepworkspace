@@ -23,12 +23,9 @@ This directory contains:
 │   ├── backend-service-discovery.agent.md            # Automates Swagger/OpenAPI extraction
 │   ├── git-operator.agent.md                         # Manage branches, commits, and pushes
 │   ├── jira-analyst.agent.md                         # Extract requirements from Jira tickets
-│   ├── specs-writer.agent.md                         # Generate Story/Task Specs
-│   ├── specs-writer-epic.agent.md                    # Generate Epic Specs with milestones
-│   ├── specs-writer-spike.agent.md                   # Generate Spike research documents
-│   ├── tech-researcher.agent.md                      # Analyze codebase & plan implementation
-│   ├── tech-researcher-epic.agent.md                 # Epic-specific technical research
-│   └── tech-researcher-spike.agent.md                # Spike-specific research agent
+│   ├── specs-writer.agent.md                         # Generate Story/Epic/Spike Specs (polymorphic)
+│   ├── tech-researcher.agent.md                      # Analyze codebase & plan implementation (polymorphic)
+│   └── specs-workflow-orchestrator.agent.md          # Orchestrate end-to-end Specs generation
 ├── instructions/                                     # Documented workflows & standards
 │   ├── nx.instructions.md                            # Nx architecture, layering, conventions
 │   ├── security.instructions.md                      # Security practices & threat patterns
