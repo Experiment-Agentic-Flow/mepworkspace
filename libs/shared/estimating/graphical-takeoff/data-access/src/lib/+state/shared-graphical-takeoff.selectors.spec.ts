@@ -3,7 +3,6 @@ import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimatin
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  MODES,
   MultiPageRunInfo,
   PendingCalibration,
   PendingCalibrationScale,
@@ -26,7 +25,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         ...initialSharedGraphicalTakeoffState,
         isMigratingCompanyStylesInProgress: true,
         showAddImageNoProjectPopup: true,
-        canvasMode: MODES.select,
         verticalLengthEnabled: false,
         canvasTool: undefined,
         loadedDrawing: {
@@ -81,7 +79,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getSelectionRectangleInProgress() should return the selection rectangle that currently has a status of inProgress', () => {
     const newState = {
       [SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY]: {
-        ...state,
+        ...state[SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY],
         selectionRectangles: [
           { id: '123456', status: SelectionRectangleStatus.InProgress } as any,
           { id: '654321', status: SelectionRectangleStatus.Success } as any,
@@ -94,9 +92,36 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     expect(result).toEqual({ id: '123456', status: SelectionRectangleStatus.InProgress });
   });
 
-  it('getCanvasMode() should return canvasMode value', () => {
-    const result = SharedGraphicalTakeoffSelectors.getCanvasMode(state);
-    expect(result).toBe(MODES.select);
+  it('getSelectionRectangleInProgress() should return the selection rectangle that currently has a status of NoResultsFound', () => {
+    const newState = {
+      [SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY]: {
+        ...state[SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY],
+        selectionRectangles: [
+          { id: '123456', status: SelectionRectangleStatus.NoResultsFound } as any,
+          { id: '654321', status: SelectionRectangleStatus.Success } as any,
+        ],
+      },
+    };
+
+    const result = SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress(newState);
+
+    expect(result).toEqual({ id: '123456', status: SelectionRectangleStatus.NoResultsFound });
+  });
+
+  it('getSelectionRectangleInProgress() should return null when no rectangles have InProgress or NoResultsFound status', () => {
+    const newState = {
+      [SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY]: {
+        ...state[SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY],
+        selectionRectangles: [
+          { id: '123456', status: SelectionRectangleStatus.Success } as any,
+          { id: '654321', status: SelectionRectangleStatus.Success } as any,
+        ],
+      },
+    };
+
+    const result = SharedGraphicalTakeoffSelectors.getSelectionRectangleInProgress(newState);
+
+    expect(result).toBeNull();
   });
 
   it('getVerticalLengthEnabled() should return verticalLengthEnabled value', () => {

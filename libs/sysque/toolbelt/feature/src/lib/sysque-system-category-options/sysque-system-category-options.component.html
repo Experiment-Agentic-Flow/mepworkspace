@@ -18,24 +18,27 @@
         (input)="onUserInputChanged()"
       />
     </div>
-    <dx-select-box
-      *ngIf="!shown"
-      class="input-selectbox"
-      [items]="categories"
-      displayExpr="text"
-      [showClearButton]="true"
-      [placeholder]="'System Type'"
-      (onValueChanged)="getSelectedValue($event)"
-      [disabled]="shouldDisableShapeSelection()"
-      [value]="categories[categoryIndex]"
-    >
-      <div *dxTemplate="let data of 'item'">
-        {{ data.text }}
-      </div>
-    </dx-select-box>
+    @if (!shown) {
+      <dx-select-box
+        class="input-selectbox"
+        [items]="categories"
+        displayExpr="text"
+        [showClearButton]="true"
+        [placeholder]="'System Type'"
+        (onValueChanged)="getSelectedValue($event)"
+        [disabled]="shouldDisableShapeSelection()"
+        [value]="categories[categoryIndex]"
+      >
+        <div *dxTemplate="let data of 'item'">
+          {{ data.text }}
+        </div>
+      </dx-select-box>
+    }
 
     <div style="margin-top: 20px; width: 100%">
-      <alert *ngIf="isAlertOn" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+      @if (isAlertOn) {
+        <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+      }
     </div>
   </div>
 

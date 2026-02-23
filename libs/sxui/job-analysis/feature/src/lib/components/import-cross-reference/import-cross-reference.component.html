@@ -24,57 +24,84 @@
               mepDragDrop
               [files]="importedFile"
             >
-              <div class="dropzone" [ngClass]="disableUploadDiv()" *ngIf="!isProgressBar" id="importCrossReferenceFileDropzone">
-                <div><i class="modus-icons">cloud_upload</i></div>
-                {{ t('drag') }}
-                <input id="importCrossReferenceInput" type="file" accept=".xls,.xlsx,.tsv,.csv,.txt" (change)="fileDropOrUpload($event, false)" (click)="clearEvent($event)" />
-                <label id="importCrossReferenceBrowse">{{ t('browse') }}</label>
-                {{ t('toUpload') }}
-                <p class="import-hint" id="importCrossReferenceSupportedFiles">
-                  {{ t('supportedFiles') }}<sup>{{ t('tm') }}</sup
-                  >{{ t('tabDelimited') }}
-                  <span class="import-hint">{{ t('commaSeparated') }}</span>
-                </p>
-              </div>
+              @if (!isProgressBar) {
+                <div class="dropzone" [ngClass]="disableUploadDiv()" id="importCrossReferenceFileDropzone">
+                  <div><i class="modus-icons">cloud_upload</i></div>
+                  {{ t('drag') }}
+                  <input
+                    id="importCrossReferenceInput"
+                    type="file"
+                    accept=".xls,.xlsx,.tsv,.csv,.txt"
+                    (change)="fileDropOrUpload($event, false)"
+                    (click)="clearEvent($event)"
+                  />
+                  <label id="importCrossReferenceBrowse">{{ t('browse') }}</label>
+                  {{ t('toUpload') }}
+                  <p class="import-hint" id="importCrossReferenceSupportedFiles">
+                    {{ t('supportedFiles') }}<sup>{{ t('tm') }}</sup
+                    >{{ t('tabDelimited') }}
+                    <span class="import-hint">{{ t('commaSeparated') }}</span>
+                  </p>
+                </div>
+              }
 
-              <div class="dropzone" *ngIf="isProgressBar">
-                <div id="importCrossReferenceFileName" class="file-name">{{ fileName }}</div>
-                <dx-progress-bar
-                  id="importProgressBar"
-                  [min]="intialValue"
-                  [max]="maxValue"
-                  [class.complete]="progressValue === maxValue"
-                  [value]="progressValue"
-                  width="100%"
-                >
-                </dx-progress-bar>
-              </div>
+              @if (isProgressBar) {
+                <div class="dropzone">
+                  <div id="importCrossReferenceFileName" class="file-name">{{ fileName }}</div>
+                  <dx-progress-bar
+                    id="importProgressBar"
+                    [min]="intialValue"
+                    [max]="maxValue"
+                    [class.complete]="progressValue === maxValue"
+                    [value]="progressValue"
+                    width="100%"
+                  >
+                  </dx-progress-bar>
+                </div>
+              }
             </div>
           </div>
           <div class="fx-layout-row">
-            <div *ngIf="importedFile.length > 0" class="file-info-wrapper">
-              <div class="file-info" *ngFor="let file of importedFile; let i = index">
-                <div class="d-flex">
-                  <div class="d-flex file-info-name">
-                    <div id="importCrossReferenceSelectedFileName" class="file-info-name1">{{ file.name }}</div>
+            @if (importedFile.length > 0) {
+              <div class="file-info-wrapper">
+                @for (file of importedFile; track file; let i = $index) {
+                  <div class="file-info">
+                    <div class="d-flex">
+                      <div class="d-flex file-info-name">
+                        <div id="importCrossReferenceSelectedFileName" class="file-info-name1">{{ file.name }}</div>
+                      </div>
+                      <div id="importCrossReferenceFileRemove" class="file-info-icon" (click)="onRemoveFile()">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                      </div>
+                    </div>
                   </div>
-                  <div id="importCrossReferenceFileRemove" class="file-info-icon" (click)="onRemoveFile()">
-                    <i class="fa fa-times" aria-hidden="true"></i>
-                  </div>
-                </div>
+                }
               </div>
-            </div>
+            }
           </div>
         </div>
       </div>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="importCrossReferenceFileCancel" type="button" class="btn btn-outline-dark" (click)="onUploadPopUpClose()">{{ t('cancel') }}</button>
+      <button
+        id="importCrossReferenceFileCancel"
+        type="button"
+        class="btn btn-outline-dark"
+        (click)="onUploadPopUpClose()"
+      >
+        {{ t('cancel') }}
+      </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="importCrossReferenceFileImport" type="button" class="btn btn-primary" [disabled]="disabledUploadButton()" (click)="onImport()">
+      <button
+        id="importCrossReferenceFileImport"
+        type="button"
+        class="btn btn-primary"
+        [disabled]="disabledUploadButton()"
+        (click)="onImport()"
+      >
         {{ t('import') }}
       </button>
     </dxi-toolbar-item>

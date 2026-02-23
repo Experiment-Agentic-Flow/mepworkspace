@@ -393,8 +393,6 @@ export class BreakdownLoadError implements Action {
   constructor(public payload: any) {}
 }
 
-//END BREAKDOWN
-
 export class CreateBreakdownPayloadModel implements Action {
   readonly type = CloseoutActionTypes.CreateBreakdownPayloadModel;
   constructor(public payload: BreakdownPayloadModel) {}

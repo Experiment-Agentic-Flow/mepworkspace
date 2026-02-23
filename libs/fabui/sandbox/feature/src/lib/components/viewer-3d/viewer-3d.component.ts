@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
   Component,
@@ -18,7 +17,7 @@ import { ModelPanelComponent } from './components/model-panel/model-panel.compon
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent],
+  imports: [ModelPanelComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
   styleUrls: ['./viewer-3d.component.scss', './viewer-3d-formatting-fix.scss'],
@@ -59,7 +58,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
     const theme = document.documentElement.getAttribute('data-theme');
     const isDark = theme?.includes('dark') ?? false;
     this.currentTheme = signal<'light' | 'dark'>(isDark ? 'dark' : 'light');
-    
+
     // Initialize feature flag in constructor (Mike's pattern)
     this.show3DViewer = this.featureFlagsApi.getFlagStatus('Corsa_ProjectDetails_3DViewer');
   }
@@ -533,7 +532,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
       const xhr = new XMLHttpRequest();
       xhr.open('GET', url, true);
       xhr.responseType = 'arraybuffer';
-      
+
       xhr.onload = () => {
         if (xhr.status >= 200 && xhr.status < 300) {
           resolve(xhr.response as ArrayBuffer);
@@ -541,7 +540,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
           reject(new Error(`Failed to download model: HTTP ${xhr.status}`));
         }
       };
-      
+
       xhr.onerror = () => reject(new Error('Network error during model download'));
       xhr.send();
     });
@@ -731,12 +730,12 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
         }
 
         // Wait for the SolidJS effect to process
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await new Promise((resolve) => setTimeout(resolve, 500));
 
         // Dispatch resize events to help viewer render
         for (let i = 0; i < 5; i++) {
           window.dispatchEvent(new Event('resize'));
-          await new Promise(resolve => setTimeout(resolve, 100));
+          await new Promise((resolve) => setTimeout(resolve, 100));
         }
 
         // Poll for model to appear with timeout
@@ -744,21 +743,19 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
         const maxWait = 30000;
         let modelFound = false;
 
-        while (!modelFound && (Date.now() - pollStart) < maxWait) {
+        while (!modelFound && Date.now() - pollStart < maxWait) {
           // Keep forcing resize
           window.dispatchEvent(new Event('resize'));
           if (this.viewerInstance?.invalidate) this.viewerInstance.invalidate();
 
-          await new Promise(resolve => setTimeout(resolve, 500));
+          await new Promise((resolve) => setTimeout(resolve, 500));
 
           // Check if model appeared
           try {
             const models = this.viewerInstance?.getModels?.() || [];
             // Look for our model by various ID patterns
-            modelFound = models.some((m: any) => 
-              m.modelId === viewerModelId || 
-              m.modelId === modelId ||
-              m.modelId?.includes(modelId)
+            modelFound = models.some(
+              (m: any) => m.modelId === viewerModelId || m.modelId === modelId || m.modelId?.includes(modelId)
             );
 
             // Also check if there are more models than just markup
@@ -772,7 +769,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit {
         }
 
         if (!modelFound) {
-          throw new Error(`Model ${modelId} did not appear within ${maxWait/1000}s`);
+          throw new Error(`Model ${modelId} did not appear within ${maxWait / 1000}s`);
         }
 
         console.log(`✅ Model loaded successfully`);

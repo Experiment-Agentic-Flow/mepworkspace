@@ -1,5 +1,5 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { TagBadgeComponent } from './tag-badge.component';
 import { TagCategory } from '@hcworkspace/fabui/shared/data-access';
 
@@ -17,16 +17,16 @@ import { TagCategory } from '@hcworkspace/fabui/shared/data-access';
 @Component({
   selector: 'fabui-project-tag-badge',
   standalone: true,
-  imports: [CommonModule, TagBadgeComponent],
+  imports: [TagBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <fabui-tag-badge
-      [name]="tag()"
-      [category]="TagCategory.Custom"
-      color="#6a6e79">
-    </fabui-tag-badge>
-  `,
-  styles: [`:host { display: inline-flex; }`]
+  template: ` <fabui-tag-badge [name]="tag()" [category]="TagCategory.Custom" color="#6a6e79"> </fabui-tag-badge> `,
+  styles: [
+    `
+      :host {
+        display: inline-flex;
+      }
+    `,
+  ],
 })
 export class ProjectTagBadgeComponent {
   tag = input.required<string>();

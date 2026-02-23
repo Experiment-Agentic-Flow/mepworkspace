@@ -1,17 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import {
-  DevextremeTestDoublesModule,
-  DxPopupTestDoubleComponent,
-  DxTemplateTestDoubleDirective,
-} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { SvgIconComponent } from 'angular-svg-icon';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { KeyboardShortcutsComponent } from '../keyboard-shortcuts/keyboard-shortcuts.component';
-import { ToolbarButtonData, ToolbarButtonDataGroup, ToolbarButtonsComponent } from './toolbar-buttons.component';
+import { ToolbarButtonsComponent } from './toolbar-buttons.component';
 import { DxPopupModule, DxTooltipComponent } from 'devextreme-angular';
+import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('ToolbarButtonsComponent', () => {
   let component: ToolbarButtonsComponent;

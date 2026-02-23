@@ -1,0 +1,29 @@
+:host {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  z-index: 1000;
+  pointer-events: none;
+  overflow: visible;
+  padding-right: 1rem;
+
+  modus-wc-side-panel {
+    position: relative !important;
+    height: 100%;
+    pointer-events: auto;
+  }
+}
+
+/* Web component shadow DOM styling - ::ng-deep required
+ * Target: .modus-side-panel (internal class in modus-wc-side-panel)
+ * Reason: Shadow DOM boundary prevents normal CSS cascade
+ * Alternative: None until Modus exposes CSS variables for these properties
+ */
+:host ::ng-deep .modus-side-panel {
+  position: relative !important;
+  animation: none !important;
+  z-index: 1000 !important;
+  height: 100% !important;
+}

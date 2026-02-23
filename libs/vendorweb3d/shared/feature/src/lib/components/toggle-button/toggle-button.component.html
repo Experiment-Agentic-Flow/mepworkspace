@@ -1,11 +1,7 @@
 <div class="toggle-button">
-  <ng-container *ngFor="let button of buttons; let i = index">
-    <div
-      [class.active]="button.isSelected"
-      (click)="onSelectedChange(button)"
-      class="toggle-switch-option"
-    >
+  @for (button of buttons; track button; let i = $index) {
+    <div [class.active]="button.isSelected" (click)="onSelectedChange(button)" class="toggle-switch-option">
       {{ button.label }}
     </div>
-  </ng-container>
+  }
 </div>

@@ -63,9 +63,11 @@ namespace liveCount_e2e.Steps.JobsSteps
       Assert.Equal(_jobsHelper.JobName, _jobsPage.ReturnJobNameTextHeader());
     }
 
-    [When(@"the estimator creates a new (.*) job")]
-    public void WhenTheUserCreatesANewJob(string unitOfMeasure)
+    [When(@"the estimator creates a new job")]
+    public void WhenTheEstimatorCreatesANewJob()
     {
+      var unitOfMeasure = "Imperial (feet, inches)";
+
       _jobsHelper.CreateJob(unitOfMeasure);
     }
 

@@ -16,40 +16,49 @@
       (onItemClick)="onTabSelect()"
     >
     </dx-tabs>
-    <div *ngIf="totalResultCount && !loading" class="uploads-actions">
-      <mep-refresh-uploads [lastLoadedAt]="lastLoadedAt" (reload)="reloadUploads()"></mep-refresh-uploads>
-      <mep-generate-analytics *ngIf="selectedTabIndex === UploadTypesTab.Reports" [hasSelectedReports]="resultUploadIds.length >= 2" (generate)="generateAnalytics()" [analyticsGeneratingInProgress]="analyticsGeneratingInProgress"></mep-generate-analytics>
-      <mep-upload-csv-file [isFileUploading]="isFileUploading" [allowMultiple]="selectedTabIndex === UploadTypesTab.Reports"></mep-upload-csv-file>
-    </div>
+    @if (totalResultCount && !loading) {
+      <div class="uploads-actions">
+        <mep-refresh-uploads [lastLoadedAt]="lastLoadedAt" (reload)="reloadUploads()"></mep-refresh-uploads>
+        @if (selectedTabIndex === UploadTypesTab.Reports) {
+          <mep-generate-analytics
+            [hasSelectedReports]="resultUploadIds.length >= 2"
+            (generate)="generateAnalytics()"
+            [analyticsGeneratingInProgress]="analyticsGeneratingInProgress"
+          ></mep-generate-analytics>
+        }
+        <mep-upload-csv-file
+          [isFileUploading]="isFileUploading"
+          [allowMultiple]="selectedTabIndex === UploadTypesTab.Reports"
+        ></mep-upload-csv-file>
+      </div>
+    }
   </div>
   <div>
-    <ng-container *ngIf="selectedTabIndex === UploadTypesTab.Uploads">
+    @if (selectedTabIndex === UploadTypesTab.Uploads) {
       <div class="grid-container">
         <mep-uploads-grid (totalResultCountChange)="setTotalResultCount($event)"></mep-uploads-grid>
 
-        <ng-container *ngIf="!totalResultCount && !loading">
+        @if (!totalResultCount && !loading) {
           <mep-empty-page [isFileUploading]="isFileUploading"></mep-empty-page>
-        </ng-container>
+        }
       </div>
-    </ng-container>
+    }
 
-    <ng-container *ngIf="selectedTabIndex === UploadTypesTab.Reports">
+    @if (selectedTabIndex === UploadTypesTab.Reports) {
       <div class="grid-container">
         <mep-reports-grid (totalResultCountChange)="setTotalResultCount($event)"></mep-reports-grid>
 
-        <ng-container *ngIf="!totalResultCount && !loading">
+        @if (!totalResultCount && !loading) {
           <mep-empty-page [isCsvUploading]="isCsvUploading" [allowMultiple]="true"></mep-empty-page>
-        </ng-container>
+        }
       </div>
-    </ng-container>
+    }
   </div>
 
   <div class="toast-container">
-    <mep-toast
-      *ngIf="showToastNotification"
-      [toastConfig]="toastConfig"
-      (showToastNotificationChange)="showToastNotificationChange($event)"
-    >
-    </mep-toast>
+    @if (showToastNotification) {
+      <mep-toast [toastConfig]="toastConfig" (showToastNotificationChange)="showToastNotificationChange($event)">
+      </mep-toast>
+    }
   </div>
 </div>
