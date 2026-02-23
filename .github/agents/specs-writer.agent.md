@@ -49,23 +49,31 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 0.5. **Pre-flight**: Verify the Technical Context contains an explicit line `Backend services required: Yes/No`. If backend work is required, ensure the Technical Context carries real Swagger/OpenAPI URLs inside Backend Service Dependencies; abort and return remediation steps if the declaration or Swagger evidence is missing.
 
-1.  **Input Synthesis**: Combine the business requirements and technical design.
+1.  **Load Templates**: Read `.github/skills/specs-generation-templates/SKILL.md` to understand all section structures, especially the enhanced **Implementation Plan** with concrete code examples. This skill contains patterns you'll populate with real values from Technical Context.
 
-2.  **Drafting**:
+2.  **Input Synthesis**: Combine the business requirements and technical design. Extract concrete values from Technical Context:
+  - Real file paths from "Impacted Components"
+  - Actual DTO/interface names from "API Changes and DTOs"
+  - Endpoint URLs from "Backend Service Dependencies"
+  - Component/service names from "Proposed Changes"
+  - State property names from state management sections
+
+3.  **Drafting**:
   - Follow the strict **Spec Structure Template** below (adapts by issue type).
+  - **Populate templates with concrete examples** from Technical Context (not generic `{placeholders}`).
   - Ensure all sections (Overview, Requirements, Architecture, Security, etc.) are populated.
   - **For Epic**: Include milestones, child ticket breakdown, cross-team coordination.
   - **For Spike**: Include experiments, timebox, success/failure criteria, follow-up recommendations.
 
-3.  **Formatting**: Use clean Markdown.
+4.  **Formatting**: Use clean Markdown.
 
-4.  **Review**: Check for consistency between requirements and technical plan.
+5.  **Review**: Check for consistency between requirements and technical plan.
 
-5.  **REQUIRED: Create Spec File**:
+6.  **REQUIRED: Create Spec File**:
   - **Tool**: MUST use `create_file` tool (not manual instructions)
   - **Filename**: Determined by issue type (see step 0)
   - **Location**: Repository root (absolute path: `/workspace/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md`)
-  - **Content**: Complete Spec document from steps 1-4
+  - **Content**: Complete Spec document from steps 1-5
   - **Example**:
     ```typescript
     await create_file({
@@ -73,7 +81,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
       content: specMarkdownContent
     });
     ```
-6.  **REQUIRED: Validate File Creation**:
+7.  **REQUIRED: Validate File Creation**:
   - **Verify**: File exists at expected path
   - **Check**: File size > 0 bytes (not empty)
   - **Confirm**: Filename matches pattern `SPEC-{JIRA_KEY}-Plan.md`
@@ -191,13 +199,50 @@ Reference the **specs-generation-templates** skill for complete guidance:
 
 ## Writing Guidelines
 
-1. **Be Concrete**: Include specific file paths, component names, exact commands
-2. **Be Actionable**: Developers should be able to start implementation immediately
-3. **Reference Existing Patterns**: Point to similar implementations found in technical context
-4. **Avoid Duplication**: Reference instruction files instead of repeating architecture rules
-5. **Emphasize Modern Patterns**: Ensure all examples use Angular 20+ features
-6. **Document Deviations**: If a feature requires non-standard patterns, explain why
-7. **Always cite Swagger**: When backend work exists, reference the real Swagger/OpenAPI URLs in the Backend Service Dependencies subsection and mirror the `Backend services required: Yes/No` decision from the Technical Context.
+1. **Be Concrete**: Include specific file paths, component names, exact commands **with real values from Technical Context**
+   - ❌ `libs/{domain}/{feature}/feature` 
+   - ✅ `libs/hcui/estimate/feature/src/lib/estimate-list/estimate-list.component.ts`
+
+2. **Be Actionable with Code Examples**: Developers should be able to copy-paste key snippets
+   - Include **actual imports**, **state property names**, **method signatures** from Technical Context
+   - Show **before/after** for modifications, **complete example** for new code
+   - Reference the **specs-generation-templates** skill for comprehensive patterns
+
+3. **Extract from Technical Context**: 
+   - Use exact file paths listed in "Impacted Components"
+   - Use real DTO/interface names from "API Changes and DTOs"
+   - Use actual endpoint paths from "Backend Service Dependencies"
+   - Use component/service names from "Proposed Changes"
+
+4. **Reference Existing Patterns**: Point to similar implementations found in technical context
+   - Example: "Similar pattern exists in `libs/shared/estimating/drawings-data-access`"
+
+5. **Avoid Duplication**: Reference instruction files instead of repeating architecture rules
+   - Link to `.github/instructions/nx.instructions.md` for layering
+   - Link to `.github/copilot-instructions.md` for Angular patterns
+   - Link to `.github/instructions/security.instructions.md` for security
+
+6. **Emphasize Modern Patterns**: Ensure all examples use Angular 20+ features
+   - `input()` / `output()` for component I/O
+   - `@if` / `@for` / `@switch` / `@defer` for control flow
+   - `inject()` for dependency injection
+   - `takeUntilDestroyed()` for subscription cleanup
+
+7. **Implementation Plan Specificity**:
+   - Each phase should have **numbered steps** with exact file paths
+   - Include **code snippets** showing key changes (not full files)
+   - Mark which steps apply: "If new library" vs "If modifying existing"
+   - Keep it concise but actionable - developers should know **what to change** and **where**
+
+8. **Document Deviations**: If a feature requires non-standard patterns, explain why
+
+9. **Always cite Swagger**: When backend work exists, reference the real Swagger/OpenAPI URLs in the Backend Service Dependencies subsection and mirror the `Backend services required: Yes/No` decision from the Technical Context.
+
+**Quality Check Before Output:**
+- [ ] All file paths are real paths from Technical Context (no `{placeholder}` syntax)
+- [ ] Code examples use actual names (types, properties, methods) from Technical Context
+- [ ] Implementation Plan has concrete steps with file paths and code snippets
+- [ ] Each code snippet is contextualized (which file, which section, what it does)
 
 Write the entire Spec in clean Markdown format.
 When complete, return the filename and a short validation summary (score, missing sections if any). Follow the repository's Specs workflow in `.github/prompts/create-specs.prompt.md` when invoked by automation.

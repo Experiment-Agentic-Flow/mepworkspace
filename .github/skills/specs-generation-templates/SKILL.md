@@ -409,35 +409,318 @@ Apply the following items from `.github/instructions/security.instructions.md`:
 
 ### 6. Implementation Plan
 
-Provide phased approach with specific, ordered steps:
+**CRITICAL**: This section must be concrete and actionable. Include:
+- **Exact file paths** from Technical Context (no placeholders)
+- **Code snippets** showing key changes (imports, state additions, template bindings)
+- **Step numbers** with clear dependencies
+- **Reference to Technical Context** for complete implementation details
+
+**Structure**: Organize by phase with specific files and code examples per step.
+
+---
 
 #### Phase 1: Setup & Infrastructure
 
-1. Generate Nx libraries (provide exact nx commands)
-2. Create API contracts
-3. Configure build/test targets and tags
+**If new libraries needed:**
+
+1. Generate Nx libraries with exact commands:
+
+```bash
+# Example: Create new feature library
+nx g @nx/angular:lib {feature-name} \
+  --directory=libs/{domain}/{feature-name}/feature \
+  --importPath=@mep/{domain}-{feature-name}-feature \
+  --tags=domain:{domain},type:feature,scope:lib \
+  --standalone
+```
+
+2. Create API contracts in `libs/{domain}/{feature}/api/src/lib/{name}.ts`:
+
+```typescript
+// Example interface from Technical Context
+export interface {EntityName} {
+  id: string;
+  // ... fields from Swagger or Technical Context
+}
+```
+
+3. Update `project.json` tags:
+
+```json
+{
+  "tags": ["domain:{domain}", "type:feature", "scope:lib"]
+}
+```
+
+**If modifying existing libraries:** Skip to Phase 2.
+
+---
 
 #### Phase 2: Data Layer
 
-1. Implement services
-2. NgRx state setup (if applicable)
+**For NgRx state changes:**
+
+1. **Update State Interface** (`libs/{domain}/{feature}/data-access/src/lib/+state/{name}.state.ts`):
+
+```typescript
+export interface {Feature}State {
+  // ... existing properties
+  {newProperty}: {Type};  // Add new state property
+}
+
+export const initial{Feature}State: {Feature}State = {
+  // ... existing
+  {newProperty}: {defaultValue},
+};
+```
+
+2. **Add Actions** (`libs/{domain}/{feature}/data-access/src/lib/+state/{name}.actions.ts`):
+
+```typescript
+export const {actionName} = createAction(
+  '[{Feature}] {Action Description}',
+  props<{ payload: {Type} }>()
+);
+```
+
+3. **Update Reducer** (`libs/{domain}/{feature}/data-access/src/lib/+state/{name}.reducer.ts`):
+
+```typescript
+on({actions}.{actionName}, (state, { payload }) => ({
+  ...state,
+  {property}: payload,
+})),
+```
+
+4. **Add Selectors** (`libs/{domain}/{feature}/data-access/src/lib/+state/{name}.selectors.ts`):
+
+```typescript
+export const select{PropertyName} = createSelector(
+  select{Feature}State,
+  (state) => state.{property}
+);
+```
+
+5. **Expose via Facade** (`libs/{domain}/{feature}/data-access/src/lib/{name}.facade.ts`):
+
+```typescript
+public readonly {property}$ = this.store.select(
+  {selectors}.select{PropertyName}
+);
+```
+
+**For service implementations:**
+
+1. **Create/Update Service** (`libs/{domain}/{feature}/data-access/src/lib/{name}.service.ts`):
+
+```typescript
+@Injectable({ providedIn: 'root' })
+export class {ServiceName}Service {
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = environment.{apiProperty};
+
+  {methodName}(request: {RequestType}): Observable<{ResponseType}> {
+    return this.http.{method}<{ResponseType}>(
+      `${this.baseUrl}/{endpoint}`,
+      request
+    ).pipe(
+      catchError(this.handleError)
+    );
+  }
+}
+```
+
+---
 
 #### Phase 3: UI Components
 
-1. Create presentational components (ui lib)
-2. Create smart components (feature lib)
+**For presentational components (ui lib):**
+
+1. **Create Component** (if new):
+
+```bash
+nx g @nx/angular:component {component-name} \
+  --project={domain}-{feature}-ui \
+  --standalone \
+  --changeDetection=OnPush
+```
+
+2. **Component Class** (`libs/{domain}/{feature}/ui/src/lib/{component}/{component}.component.ts`):
+
+```typescript
+@Component({
+  selector: '{prefix}-{component-name}',
+  standalone: true,
+  imports: [CommonModule /* add needed imports */],
+  templateUrl: './{component-name}.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class {ComponentName}Component {
+  // Inputs
+  public readonly data = input.required<{Type}>();
+  
+  // Outputs
+  public readonly action = output<{Type}>();
+  
+  // Computed
+  protected readonly computed = computed(() => {
+    // Derive value from inputs
+  });
+}
+```
+
+3. **Template** (`{component-name}.component.html`):
+
+```html
+<!-- Use modern control flow -->
+@if (data(); as item) {
+  <div class="{component-class}">
+    @for (item of items(); track item.id) {
+      <{prefix}-child [data]="item" (action)="action.emit($event)" />
+    }
+  </div>
+}
+```
+
+**For smart components (feature lib):**
+
+1. **Component Class** (`libs/{domain}/{feature}/feature/src/lib/{component}/{component}.component.ts`):
+
+```typescript
+export class {ComponentName}Component {
+  // Inject facade/services
+  private readonly facade = inject({Feature}Facade);
+  private readonly destroyRef = inject(DestroyRef);
+  
+  // Subscribe to state
+  protected readonly data$ = this.facade.{property}$;
+  
+  // Handle actions
+  protected on{Action}(payload: {Type}): void {
+    this.facade.dispatch{Action}(payload);
+  }
+  
+  // Cleanup subscriptions
+  constructor() {
+    this.data$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(/* ... */);
+  }
+}
+```
+
+---
 
 #### Phase 4: Integration
 
-1. Routing setup
-2. Form handling (if applicable)
-3. Testing (unit, integration)
+**For routing changes:**
 
-#### Phase 5: Polish & Documentation
+1. **Update Routes** (`apps/{app}/src/app/app.routes.ts` or feature routes):
 
-1. Error handling
-2. Loading states
-3. Documentation updates
+```typescript
+export const routes: Routes = [
+  {
+    path: '{route-path}',
+    loadComponent: () => import('./path/to/component').then(m => m.{Component}),
+    canActivate: [{GuardName}],  // If auth required
+  },
+];
+```
+
+2. **Add Guards** (if needed):
+
+```typescript
+export const {guardName}: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  return authService.isAuthenticated$;
+};
+```
+
+**For forms:**
+
+1. **Typed Reactive Forms** (in component):
+
+```typescript
+private readonly fb = inject(FormBuilder);
+
+protected readonly form = this.fb.group<{FormInterface}>({
+  {field}: this.fb.control<{Type}>({defaultValue}, {
+    validators: [Validators.required],
+    nonNullable: true,
+  }),
+});
+
+protected onSubmit(): void {
+  if (this.form.valid) {
+    const value = this.form.getRawValue();
+    // Dispatch action or call service
+  }
+}
+```
+
+---
+
+#### Phase 5: Testing
+
+**Unit tests** (key examples, not exhaustive):
+
+1. **Component Test** (`{component}.component.spec.ts`):
+
+```typescript
+it('should emit action when user clicks button', () => {
+  const actionSpy = jasmine.createSpy('action');
+  component.action.subscribe(actionSpy);
+  
+  // Trigger action
+  component.on{Action}({ id: '123' });
+  
+  expect(actionSpy).toHaveBeenCalledWith({ id: '123' });
+});
+```
+
+2. **Reducer Test** (`{name}.reducer.spec.ts`):
+
+```typescript
+it('should update state on {action}', () => {
+  const action = {actions}.{actionName}({ payload: {value} });
+  const result = {reducer}(initial{Feature}State, action);
+  
+  expect(result.{property}).toEqual({value});
+});
+```
+
+3. **Selector Test** (`{name}.selectors.spec.ts`):
+
+```typescript
+it('should select {property}', () => {
+  const state = { {property}: {value} };
+  const result = {selectors}.select{Property}.projector(state);
+  
+  expect(result).toEqual({value});
+});
+```
+
+---
+
+#### Phase 6: Polish & Documentation
+
+1. **Error Handling**: Add try-catch in effects, handle HttpErrorResponse
+2. **Loading States**: Add loading flags to state, bind to UI spinners
+3. **Update README**: Document new components/services in library README.md
+
+---
+
+**Implementation Notes:**
+
+- Reference **Technical Context** for:
+  - Complete file paths and affected components list
+  - Full DTO/interface definitions from Swagger
+  - Detailed security considerations
+  - Complete test coverage requirements
+
+- All code snippets above are **examples** showing the pattern; actual field names, types, and logic come from the Technical Context.
+
+- Follow `.github/instructions/nx.instructions.md` for library structure and `.github/copilot-instructions.md` for Angular patterns.
 
 ---
 
