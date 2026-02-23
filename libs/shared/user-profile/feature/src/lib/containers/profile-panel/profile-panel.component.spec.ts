@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProfilePanelComponent } from './profile-panel.component';
 import {
-  ProfileFacade,
+  UserProfileFacade,
   MY_TRIMBLE_PROFILE_URL,
   TRIMBLE_PRIVACY_NOTICE_URL,
   TRIMBLE_TERMS_OF_USE_URL,
@@ -21,7 +21,7 @@ import { MockService } from 'ng-mocks';
 describe('ProfilePanelComponent', () => {
   let component: ProfilePanelComponent;
   let fixture: ComponentFixture<ProfilePanelComponent>;
-  let mockProfileFacade: ProfileFacade;
+  let mockProfileFacade: UserProfileFacade;
   let mockToastService: MepToastService;
   let mockAuthenticateApi: AuthenticateApi;
   let mockDialogService: MepDialogService;
@@ -38,7 +38,7 @@ describe('ProfilePanelComponent', () => {
   beforeEach(async () => {
     consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-    mockProfileFacade = MockService(ProfileFacade, {
+    mockProfileFacade = MockService(UserProfileFacade, {
       profile: signal<UserProfile | null>(null),
       error: signal<string | null>(null),
       loadUserProfile: jest.fn(),
@@ -71,7 +71,7 @@ describe('ProfilePanelComponent', () => {
         }),
       ],
       providers: [
-        { provide: ProfileFacade, useValue: mockProfileFacade },
+        { provide: UserProfileFacade, useValue: mockProfileFacade },
         { provide: MepToastService, useValue: mockToastService },
         { provide: AuthenticateApi, useValue: mockAuthenticateApi },
         { provide: MepDialogService, useValue: mockDialogService },

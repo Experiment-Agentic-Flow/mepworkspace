@@ -7,7 +7,7 @@ const getProfile = createSelector(selectUserProfileState, (state: UserProfileSta
 
 const getError = createSelector(selectUserProfileState, (state: UserProfileState) => state.error);
 
-export const ProfilePanelSelectors = {
+export const UserProfileSelectors = {
   getProfile,
   getError,
 };
