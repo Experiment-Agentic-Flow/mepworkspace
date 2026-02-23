@@ -101,7 +101,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private generateMockData(): CostAllocationItem[] {
     const mockData: CostAllocationItem[] = [];
     const costCategories = ['IndirectLabor', 'Overhead', 'Prelims', 'Quotes', 'SubContractor'];
-    const allocationStatuses = ['Allocated', 'PartlyAllocated', 'NotAllocated', 'All'];
     const descriptions = [
       'Labor costs - General',
       'Equipment rental',
@@ -218,7 +217,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       `${createLink('links.subContractors', '/estimate-closeout/sub-contractors')} ` +
       `${t('noDataDescriptionOr')} ${createLink('links.quotes', '/estimate-closeout/quotes')}.`;
 
-     this.messageElement.innerHTML = message;
+    this.messageElement.innerHTML = message;
     this.messageElement.addEventListener('navigate', this.handleNavigate);
   }
 
@@ -234,8 +233,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       this.mepGrid?.dxGrid?.instance?.clearFilter();
     }
   }
-  
-    private updateFilterCount(): void {
+
+  private updateFilterCount(): void {
     if (!this.mepGrid?.dxGrid?.instance) return;
 
     const visibleColumns = this.mepGrid.dxGrid.instance.getVisibleColumns();
@@ -257,8 +256,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   /**
    * Handles cell clicks on read-only cells to select/deselect rows
    * Implements behavior matching the Audit Trail grid:
-    * - Normal Click: if 0-1 row selected, replace selection; if 2+ rows selected, add clicked row
-    * - CTRL+Click: toggle clicked row (add/remove) while keeping other selections
+   * - Normal Click: if 0-1 row selected, replace selection; if 2+ rows selected, add clicked row
+   * - CTRL+Click: toggle clicked row (add/remove) while keeping other selections
    * - SHIFT+Click: Select range from last selected to current
    */
   handleReadOnlyCellClick(e: any): void {
