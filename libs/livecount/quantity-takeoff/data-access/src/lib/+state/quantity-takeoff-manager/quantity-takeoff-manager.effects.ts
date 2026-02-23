@@ -275,7 +275,7 @@ export class QuantityTakeoffManagerEffects {
               this.pendingAsyncSave = { manualTakeoffEntries, parentToUpdate };
 
               // Discard pending annotation groups from state after API confirms save was queued
-              const groupIds = Object.values(pendingGroups).map((group) => group.id);
+              const groupIds = Object.values(pendingGroups).map((group) => (group as TakeoffAnnotationGroup).id);
               this.annotationsApi.discardPendingAnnotationGroups(groupIds);
 
               // Wait for SignalR event; return NO_ACTION to avoid dispatching anything yet
@@ -991,3 +991,4 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 }
+

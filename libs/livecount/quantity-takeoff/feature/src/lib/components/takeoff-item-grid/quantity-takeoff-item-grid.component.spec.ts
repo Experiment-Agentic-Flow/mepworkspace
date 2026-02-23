@@ -4150,6 +4150,32 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(mockGridInstance.state).toHaveBeenCalledWith(component.currentGridStateInfo);
     }));
 
+    it('should call reloadAnnotationGroups on successful add takeoff entry', fakeAsync(() => {
+      mockDxGridInstance();
+      
+      // Mock takeoffItems with reload method
+      component.takeoffItems = {
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([{ id: 'item1' }]),
+      } as any;
+
+      // Spy on annotationsApi.reloadAnnotationGroups
+      const annotationsApiService = TestBed.inject(AnnotationsApi);
+      jest.spyOn(annotationsApiService, 'reloadAnnotationGroups');
+
+      // Clear any previous calls
+      jest.clearAllMocks();
+
+      // Trigger successful add takeoff entry
+      mockAddTakeoffEntryResponseSubject.next({ isSuccess: true });
+
+      // Wait for async operations including the reload promise
+      tick();
+
+      // Verify reloadAnnotationGroups was called
+      expect(annotationsApiService.reloadAnnotationGroups).toHaveBeenCalled();
+    }));
+
     it('should show error toast on failed add takeoff entry response', () => {
       mockDxGridInstance();
       const toastService = TestBed.inject(MepToastService);
