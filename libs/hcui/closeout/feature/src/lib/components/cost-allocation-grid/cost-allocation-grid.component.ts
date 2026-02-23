@@ -83,7 +83,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     });
 
     // Observe the document for changes
-    this.observer.observe(document.body, {
+    this.observer.observe(this.elementRef.nativeElement, {
       childList: true,
       subtree: true,
     });
