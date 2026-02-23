@@ -70,3 +70,8 @@
     gap: 12px;
     align-self: stretch;
 }
+
+::ng-deep .common-chip .mdc-evolution-chip__cell,
+::ng-deep .common-chip .mdc-evolution-chip__action {
+    height: auto !important;
+}
