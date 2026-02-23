@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of, throwError } from 'rxjs';
-import { ProfilePanelEffects } from './user-profile.effects';
-import * as ProfilePanelActions from './user-profile.actions';
+import { UserProfileEffects } from './user-profile.effects';
+import * as UserProfileActions from './user-profile.actions';
 import { UserProfileService } from '../services/user-profile.service';
 import { UserProfile } from '@hcworkspace/shared/user-profile/model';
 import { MockService } from 'ng-mocks';
 
-describe('ProfilePanelEffects', () => {
+describe('UserProfileEffects', () => {
   let actions$: Observable<any>;
-  let effects: ProfilePanelEffects;
+  let effects: UserProfileEffects;
   let userProfileService: UserProfileService;
 
   const mockUserProfile: UserProfile = {
@@ -30,24 +30,24 @@ describe('ProfilePanelEffects', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        ProfilePanelEffects,
+        UserProfileEffects,
         provideMockActions(() => actions$),
         { provide: UserProfileService, useValue: userProfileService },
       ],
     });
 
-    effects = TestBed.inject(ProfilePanelEffects);
+    effects = TestBed.inject(UserProfileEffects);
   });
 
   describe('loadUserProfile$', () => {
     it('should dispatch loadUserProfileSuccess with accountName when both API calls succeed', (done) => {
       (userProfileService.getUserProfile as jest.Mock).mockReturnValue(of(mockUserProfile));
       (userProfileService.getAccountName as jest.Mock).mockReturnValue(of(mockAccountName));
-      actions$ = of(ProfilePanelActions.loadUserProfile());
+      actions$ = of(UserProfileActions.loadUserProfile());
 
       effects.loadUserProfile$.subscribe((action) => {
         expect(action).toEqual(
-          ProfilePanelActions.loadUserProfileSuccess({
+          UserProfileActions.loadUserProfileSuccess({
             profile: { ...mockUserProfile, accountName: mockAccountName },
           })
         );
@@ -62,12 +62,12 @@ describe('ProfilePanelEffects', () => {
       (userProfileService.getAccountName as jest.Mock).mockReturnValue(
         throwError(() => new Error('Account not found'))
       );
-      actions$ = of(ProfilePanelActions.loadUserProfile());
+      actions$ = of(UserProfileActions.loadUserProfile());
 
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
       effects.loadUserProfile$.subscribe((action) => {
-        expect(action).toEqual(ProfilePanelActions.loadUserProfileSuccess({ profile: mockUserProfile }));
+        expect(action).toEqual(UserProfileActions.loadUserProfileSuccess({ profile: mockUserProfile }));
         expect(userProfileService.getUserProfile).toHaveBeenCalledTimes(1);
         expect(userProfileService.getAccountName).toHaveBeenCalledWith('account-123');
         expect(consoleSpy).toHaveBeenCalledWith('Failed to fetch account name for user profile');
@@ -80,10 +80,10 @@ describe('ProfilePanelEffects', () => {
       const errorMessage = 'Failed to load profile';
       const error = new Error(errorMessage);
       (userProfileService.getUserProfile as jest.Mock).mockReturnValue(throwError(() => error));
-      actions$ = of(ProfilePanelActions.loadUserProfile());
+      actions$ = of(UserProfileActions.loadUserProfile());
 
       effects.loadUserProfile$.subscribe((action) => {
-        expect(action).toEqual(ProfilePanelActions.loadUserProfileFailure({ error: errorMessage }));
+        expect(action).toEqual(UserProfileActions.loadUserProfileFailure({ error: errorMessage }));
         expect(userProfileService.getUserProfile).toHaveBeenCalledTimes(1);
         expect(userProfileService.getAccountName).not.toHaveBeenCalled();
         done();
@@ -93,10 +93,10 @@ describe('ProfilePanelEffects', () => {
     it('should handle error without message property', (done) => {
       const error = new Error();
       (userProfileService.getUserProfile as jest.Mock).mockReturnValue(throwError(() => error));
-      actions$ = of(ProfilePanelActions.loadUserProfile());
+      actions$ = of(UserProfileActions.loadUserProfile());
 
       effects.loadUserProfile$.subscribe((action) => {
-        expect(action).toEqual(ProfilePanelActions.loadUserProfileFailure({ error: 'Failed to load user profile' }));
+        expect(action).toEqual(UserProfileActions.loadUserProfileFailure({ error: 'Failed to load user profile' }));
         expect(userProfileService.getAccountName).not.toHaveBeenCalled();
         done();
       });

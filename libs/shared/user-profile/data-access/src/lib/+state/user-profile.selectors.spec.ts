@@ -1,15 +1,15 @@
-import { ProfilePanelSelectors } from './user-profile.selectors';
+import { UserProfileSelectors } from './user-profile.selectors';
 import { UserProfileState } from './user-profile.reducer';
 import { UserProfile } from '@hcworkspace/shared/user-profile/model';
 
-describe('ProfilePanel Selectors', () => {
+describe('UserProfile Selectors', () => {
   const mockUserProfile: UserProfile = {
     firstName: 'John',
     lastName: 'Doe',
     email: 'john.doe@example.com',
     profilePictureUrl: 'https://example.com/picture.jpg',
     accountName: 'Trimble Inc.',
-    accountId: ''
+    accountId: '',
   };
 
   describe('getProfile', () => {
@@ -19,7 +19,7 @@ describe('ProfilePanel Selectors', () => {
         error: null,
       };
 
-      const result = ProfilePanelSelectors.getProfile.projector(state);
+      const result = UserProfileSelectors.getProfile.projector(state);
       expect(result).toEqual(mockUserProfile);
     });
 
@@ -29,7 +29,7 @@ describe('ProfilePanel Selectors', () => {
         error: null,
       };
 
-      const result = ProfilePanelSelectors.getProfile.projector(state);
+      const result = UserProfileSelectors.getProfile.projector(state);
       expect(result).toBeNull();
     });
   });
@@ -42,7 +42,7 @@ describe('ProfilePanel Selectors', () => {
         error: errorMessage,
       };
 
-      const result = ProfilePanelSelectors.getError.projector(state);
+      const result = UserProfileSelectors.getError.projector(state);
       expect(result).toBe(errorMessage);
     });
 
@@ -52,7 +52,7 @@ describe('ProfilePanel Selectors', () => {
         error: null,
       };
 
-      const result = ProfilePanelSelectors.getError.projector(state);
+      const result = UserProfileSelectors.getError.projector(state);
       expect(result).toBeNull();
     });
   });
@@ -65,8 +65,8 @@ describe('ProfilePanel Selectors', () => {
         error: errorMessage,
       };
 
-      expect(ProfilePanelSelectors.getProfile.projector(state)).toEqual(mockUserProfile);
-      expect(ProfilePanelSelectors.getError.projector(state)).toBe(errorMessage);
+      expect(UserProfileSelectors.getProfile.projector(state)).toEqual(mockUserProfile);
+      expect(UserProfileSelectors.getError.projector(state)).toBe(errorMessage);
     });
 
     it('should handle initial state', () => {
@@ -75,8 +75,8 @@ describe('ProfilePanel Selectors', () => {
         error: null,
       };
 
-      expect(ProfilePanelSelectors.getProfile.projector(initialState)).toBeNull();
-      expect(ProfilePanelSelectors.getError.projector(initialState)).toBeNull();
+      expect(UserProfileSelectors.getProfile.projector(initialState)).toBeNull();
+      expect(UserProfileSelectors.getError.projector(initialState)).toBeNull();
     });
   });
 });

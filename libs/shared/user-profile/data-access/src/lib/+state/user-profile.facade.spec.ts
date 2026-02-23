@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ProfileFacade } from './user-profile.facade';
-import * as ProfilePanelActions from './user-profile.actions';
-import { ProfilePanelSelectors } from './user-profile.selectors';
+import { UserProfileFacade } from './user-profile.facade';
+import * as UserProfileActions from './user-profile.actions';
+import { UserProfileSelectors } from './user-profile.selectors';
 import { UserProfile } from '@hcworkspace/shared/user-profile/model';
 
-describe('ProfileFacade', () => {
-  let facade: ProfileFacade;
+describe('UserProfileFacade', () => {
+  let facade: UserProfileFacade;
   let store: MockStore;
 
   const mockUserProfile: UserProfile = {
@@ -28,10 +28,10 @@ describe('ProfileFacade', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ProfileFacade, provideMockStore({ initialState })],
+      providers: [UserProfileFacade, provideMockStore({ initialState })],
     });
 
-    facade = TestBed.inject(ProfileFacade);
+    facade = TestBed.inject(UserProfileFacade);
     store = TestBed.inject(Store) as MockStore;
   });
 
@@ -45,7 +45,7 @@ describe('ProfileFacade', () => {
 
   describe('selectors', () => {
     it('should expose profile signal', () => {
-      store.overrideSelector(ProfilePanelSelectors.getProfile, mockUserProfile);
+      store.overrideSelector(UserProfileSelectors.getProfile, mockUserProfile);
       store.refreshState();
 
       expect(facade.profile()).toEqual(mockUserProfile);
@@ -53,7 +53,7 @@ describe('ProfileFacade', () => {
 
     it('should expose error signal', () => {
       const errorMessage = 'Failed to load profile';
-      store.overrideSelector(ProfilePanelSelectors.getError, errorMessage);
+      store.overrideSelector(UserProfileSelectors.getError, errorMessage);
       store.refreshState();
 
       expect(facade.error()).toBe(errorMessage);
@@ -61,13 +61,13 @@ describe('ProfileFacade', () => {
 
     it('should update signals when state changes', () => {
       // Initial state
-      store.overrideSelector(ProfilePanelSelectors.getProfile, null);
+      store.overrideSelector(UserProfileSelectors.getProfile, null);
       store.refreshState();
 
       expect(facade.profile()).toBeNull();
 
       // Loaded state
-      store.overrideSelector(ProfilePanelSelectors.getProfile, mockUserProfile);
+      store.overrideSelector(UserProfileSelectors.getProfile, mockUserProfile);
       store.refreshState();
 
       expect(facade.profile()).toEqual(mockUserProfile);
@@ -80,7 +80,7 @@ describe('ProfileFacade', () => {
 
       facade.loadUserProfile();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ProfilePanelActions.loadUserProfile());
+      expect(dispatchSpy).toHaveBeenCalledWith(UserProfileActions.loadUserProfile());
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
     });
   });

@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy, inject, OnInit, input, effect, Dest
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
-import { ProfileFacade, MY_TRIMBLE_PROFILE_URL } from '@hcworkspace/shared/user-profile/data-access';
+import { UserProfileFacade, MY_TRIMBLE_PROFILE_URL } from '@hcworkspace/shared/user-profile/data-access';
 import { ProfileDetailsComponent } from '../../components/profile-details/profile-details.component';
 import { LegalDetailsComponent } from '../../components/legal-details/legal-details.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -30,7 +30,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfilePanelComponent implements OnInit {
-  private readonly profileFacade = inject(ProfileFacade);
+  private readonly profileFacade = inject(UserProfileFacade);
   private readonly toastService = inject(MepToastService);
   private readonly translocoService = inject(TranslocoService);
   private readonly authenticationApi = inject(AuthenticateApi);

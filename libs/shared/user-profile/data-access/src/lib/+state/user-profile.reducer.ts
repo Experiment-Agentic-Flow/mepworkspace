@@ -1,6 +1,6 @@
 import { UserProfile } from '@hcworkspace/shared/user-profile/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import * as ProfilePanelActions from './user-profile.actions';
+import * as UserProfileActions from './user-profile.actions';
 
 export const USER_PROFILE_FEATURE_KEY = 'userProfile';
 
@@ -18,26 +18,26 @@ export const initialState: UserProfileState = {
   error: null,
 };
 
-const profilePanelReducer = createReducer(
+const userProfileReducer = createReducer(
   initialState,
 
-  on(ProfilePanelActions.loadUserProfile, (state) => ({
+  on(UserProfileActions.loadUserProfile, (state) => ({
     ...state,
     error: null,
   })),
 
-  on(ProfilePanelActions.loadUserProfileSuccess, (state, { profile }) => ({
+  on(UserProfileActions.loadUserProfileSuccess, (state, { profile }) => ({
     ...state,
     profile,
     error: null,
   })),
 
-  on(ProfilePanelActions.loadUserProfileFailure, (state, { error }) => ({
+  on(UserProfileActions.loadUserProfileFailure, (state, { error }) => ({
     ...state,
     error,
   }))
 );
 
 export function reducer(state: UserProfileState | undefined, action: Action) {
-  return profilePanelReducer(state, action);
+  return userProfileReducer(state, action);
 }
