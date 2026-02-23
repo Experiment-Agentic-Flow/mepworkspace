@@ -35,7 +35,7 @@ export class BidBreakdownGridComponent implements OnInit {
     this.gridOptions.onRowDblClick = this.onRowDblClick;
   }
 
-  private onRowDblClick = (e: RowDblClickEvent<BidBreakdownDefinition>) => {
+  private readonly onRowDblClick = (e: RowDblClickEvent<BidBreakdownDefinition>) => {
     this.bidBreakdownFacade.selectBidBreakdownDefinition(e.data);
     this.router.navigate([`/${BID_BREAKDOWN_VIEW_PATH}`]);
   };
