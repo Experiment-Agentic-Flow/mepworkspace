@@ -1,7 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Project, ProjectAggregateStats, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/projects/models';
-import { environment } from 'apps/fabui/src/environments/environment';
+import { environment } from 'apps/fabui-design/src/environments/environment';
 import { ProjectsService } from './projects.service';
 
 describe('ProjectsService', () => {
