@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, OnInit, input, effect, DestroyRef, Signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, OnInit, input, effect, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
@@ -9,6 +9,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { featureScopeFactory } from '../../transloco.scope';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { UserProfileFeatureConfigService } from '../../config/user-profile-feature.config';
 
 /**
  * Container component for the profile panel
@@ -37,12 +38,13 @@ export class UserProfilePanelComponent implements OnInit {
   private readonly myTrimbleProfileUrl = inject(MY_TRIMBLE_PROFILE_URL);
   private readonly mepDialogService = inject(MepDialogService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly userProfileFeatureConfigService = inject(UserProfileFeatureConfigService);
 
   readonly isOpen = input.required<boolean>();
 
   readonly profile = this.profileFacade.profile;
   readonly error = this.profileFacade.error;
-  readonly canSignOut: Signal<boolean> = this.authenticationApi.hasIdToken;
+  readonly canSignOut = this.userProfileFeatureConfigService.canSignOut;
   readonly currentYear = new Date().getFullYear();
 
   constructor() {
