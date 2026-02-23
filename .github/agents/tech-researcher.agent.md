@@ -91,11 +91,12 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - On unavailability or Swagger access failure: document the limitation as a blocker and flag for manual API review (do **not** fabricate endpoints or schemas)
    - **See**: `.github/agents/backend-service-discovery.agent.md` for full invocation guidance
 
-4. Impact Analysis:
-   - Enumerate existing files to modify (exact file paths).
-   - List new files/components to create and their intended locations.
-   - List external dependencies and NPM packages to add (if any).
-   - List backend service endpoints required (from step 3, if applicable).
+4. **Impact Analysis (Be Concrete)**:
+   - Enumerate existing files to modify with **exact file paths** (not `{placeholders}`)
+   - List new files/components to create with **intended absolute paths**
+   - Include **actual class/component/service names** (e.g., `EstimateListComponent`, `EstimateDataService`)
+   - List external dependencies and NPM packages to add (if any)
+   - List backend service endpoints required (from step 3, if applicable)
 
 5. Invoke Plan Agent (**REQUIRED**):
    - Use `runSubagent` to call planning with clear prompt including Requirement Brief and impacted projects
@@ -103,8 +104,12 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - Embed output verbatim in Technical Context under "Plan Agent Output" section
    - On unavailability: Include minimal manual plan (3-10 steps) with error documentation
 
-6. Technical Design:
-   - Propose API changes, DTOs, component hierarchy, and state management approach (NgRx vs signals) with file path suggestions.
+6. **Technical Design (Be Specific)**:
+   - Propose API changes with **actual interface/type names and property names** (e.g., `interface EstimateDTO { id: string; ... }`)
+   - Component hierarchy with **exact component selectors** (e.g., `mep-estimate-list`, `mep-estimate-item`)
+   - State management approach (NgRx vs signals) with **actual state property names** (e.g., `estimates: EstimateDTO[]`, `loading: boolean`)
+   - Include **exact file paths** where each change/creation should happen
+   - DTOs should match Swagger schemas (from step 3, if backend work exists)
 
 7. Feasibility & Risk:
    - Assess complexity (Low/Medium/High), list risks, and provide mitigation suggestions.
@@ -122,9 +127,17 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 - `Technical Context` (Markdown) that includes:
   - **Issue Type**: Story/Epic/Spike (detected from Requirement Brief)
   - Backend services required: Yes/No (must be called out prominently near the top of the document)
-  - Impacted Components (exact file paths)
-  - Proposed Changes (per component)
-  - New Components (with purpose + path)
+  - **Impacted Components** - exact file paths with **specific changes**:
+    - Example: `libs/hcui/estimate/feature/src/lib/estimate-list/estimate-list.component.ts`
+      - Add `estimateFilter: FormControl<EstimateFilter>` property
+      - Add `onFilterChange()` method
+      - Update template to include filter dropdown
+  - **Proposed Changes** - per component with **concrete names**:
+    - Actual class names (e.g., `EstimateListComponent`, `EstimateDataService`)
+    - Method signatures (e.g., `getEstimates(filter: EstimateFilter): Observable<EstimateDTO[]>`)
+    - Property names and types (e.g., `estimates$: Observable<EstimateDTO[]>`)
+  - **New Components** - with **absolute paths** and **class names**:
+    - Example: `libs/hcui/estimate/ui/src/lib/estimate-filter/estimate-filter.component.ts` (`EstimateFilterComponent`)
   - **Backend Service Dependencies** (if applicable):
     - Service name, app, dev/stg/prod URLs
     - Swagger/OpenAPI spec location
