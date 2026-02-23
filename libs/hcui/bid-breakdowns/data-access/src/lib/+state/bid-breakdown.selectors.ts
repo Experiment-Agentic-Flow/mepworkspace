@@ -5,12 +5,18 @@ const getBidBreakdownState = createFeatureSelector<BidBreakdownState>(BID_BREAKD
 
 const getLoaded = createSelector(getBidBreakdownState, (state: BidBreakdownState) => state.loaded);
 
-const getBidBreakdowns = createSelector(getBidBreakdownState, getLoaded, (state: BidBreakdownState, isLoaded) => {
-  return isLoaded ? state.bidBreakdowns : [];
+const getBidBreakdownDefinitions = createSelector(getBidBreakdownState, getLoaded, (state: BidBreakdownState, isLoaded) => {
+  return isLoaded ? state.bidBreakdownDefinitions : [];
 });
+
+const getSelectedBidBreakdownDefinition = createSelector(
+  getBidBreakdownState,
+  (state: BidBreakdownState) => state.selectedBidBreakdownDefinition
+);
 
 export const bidBreakdownQuery = {
   getBidBreakdownState,
   getLoaded,
-  getBidBreakdowns,
+  getBidBreakdownDefinitions,
+  getSelectedBidBreakdownDefinition,
 };

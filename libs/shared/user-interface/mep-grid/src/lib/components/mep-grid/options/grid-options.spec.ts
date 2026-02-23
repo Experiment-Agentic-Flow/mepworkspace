@@ -57,6 +57,7 @@ describe('createGridOptions', () => {
   it('should maintain configured column options over their defaults', () => {
     const onContentReady = (event) => {};
     const onEditorPreparing = (event) => {};
+    const buttonAction = () => {};
 
     const options = createGridOptions({
       dataSource: [{}],
@@ -82,7 +83,7 @@ describe('createGridOptions', () => {
         groupItems: [],
       },
       columnMinWidth: 20,
-      noDataInfoGraphic: { imageSrc: '', message: '' },
+      noDataInfoGraphic: { imageSrc: '', message: '', buttonText: 'Click Me', buttonAction: buttonAction },
       showSelectedItemsCount: true,
       showFiltersCount: true,
     });
@@ -115,7 +116,12 @@ describe('createGridOptions', () => {
       groupItems: [],
     });
     expect(options.columnMinWidth).toEqual(20);
-    expect(options.noDataInfoGraphic).toEqual({ imageSrc: '', message: '' });
+    expect(options.noDataInfoGraphic).toEqual({
+      imageSrc: '',
+      message: '',
+      buttonText: 'Click Me',
+      buttonAction: buttonAction,
+    });
     expect(options.showSelectedItemsCount).toEqual(true);
     expect(options.showFiltersCount).toEqual(true);
   });

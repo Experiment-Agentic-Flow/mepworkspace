@@ -1,0 +1,126 @@
+<div class="filter-panel">
+  <!-- Quick Filters -->
+  @if (currentConfig().showQuickFilters !== false && currentConfig().quickFilters && currentConfig().quickFilters.length > 0) {
+    <fabui-quick-filters
+      [filters]="currentConfig().quickFilters!"
+      (quickFilterClicked)="quickFilterClicked.emit($event)">
+    </fabui-quick-filters>
+  }
+  
+  <!-- Filter Summary Header -->
+  @if (currentConfig().showFilterSummary !== false && hasActiveFilters()) {
+    <fabui-filter-summary [activeChips]="activeChips()"></fabui-filter-summary>
+  }
+  
+  <!-- Active Filters Bar -->
+  @if (currentConfig().showActiveFiltersBar !== false) {
+    <fabui-active-filters-bar
+      [activeChips]="activeChips()"
+      (chipRemoved)="onChipRemoved($event)"
+      (clearAll)="onClearAllFilters()">
+    </fabui-active-filters-bar>
+  }
+  
+  <!-- Main Search -->
+  @if (currentConfig().showMainSearch !== false) {
+    <div class="main-search">
+      <modus-wc-text-input
+        [placeholder]="currentConfig().mainSearchPlaceholder || 'Search filters...'"
+        [value]="mainSearchTerm()"
+        (inputChange)="onMainSearchChange($any($event).target?.value ?? '')"
+        [includeSearch]="true"
+        [includeClear]="true"
+        size="md">
+      </modus-wc-text-input>
+    </div>
+  }
+  
+  <!-- Filter Sections -->
+  <div class="filter-sections">
+    @if (!hasData()) {
+      <div class="empty-state">
+        <p>{{ currentConfig().emptyStateMessage || 'No filter data available' }}</p>
+        @if (currentConfig().emptyStateHint) {
+          <span class="hint">{{ currentConfig().emptyStateHint }}</span>
+        }
+      </div>
+    } @else {
+      @for (section of visibleSections(); track section.id) {
+        @if (section.sectionType === 'range') {
+          <!-- Range Section -->
+          <fabui-filter-range-section
+            [title]="section.title"
+            [rangeMin]="section.rangeMin ?? 0"
+            [rangeMax]="section.rangeMax ?? 100"
+            [currentMin]="section.currentMin ?? null"
+            [currentMax]="section.currentMax ?? null"
+            [unit]="section.rangeUnit ?? ''"
+            [step]="section.rangeStep ?? 1"
+            [expanded]="section.expanded ?? false"
+            [mode]="section.rangeMode ?? 'simple'"
+            (rangeChanged)="onSectionRangeChange(section.id, $event.minValue, $event.maxValue)"
+            (clearRange)="onSectionClearRange(section.id)"
+            (validationChanged)="onRangeValidationChange(section.id, $event.isValid, $event.error)">
+          </fabui-filter-range-section>
+        } @else if (section.sectionType === 'date') {
+          <!-- Date Section -->
+          <fabui-filter-date-section
+            [title]="section.title"
+            [dateFrom]="section.dateFrom ?? null"
+            [dateTo]="section.dateTo ?? null"
+            [dateFormat]="section.dateFormat"
+            [dateFromLabel]="section.dateFromLabel ?? 'From'"
+            [dateToLabel]="section.dateToLabel ?? 'To'"
+            [expanded]="section.expanded ?? false"
+            (dateChanged)="onSectionDateChange(section.id, $event.dateFrom, $event.dateTo)"
+            (clearDate)="onSectionClearDate(section.id)"
+            (validationChanged)="onRangeValidationChange(section.id, $event.isValid, $event.error)">
+          </fabui-filter-date-section>
+        } @else if (section.sectionType === 'chips') {
+          <!-- Chips Section -->
+          <fabui-filter-chips-section
+            [title]="section.title"
+            [options]="section.options"
+            [selectedValues]="section.selectedValues"
+            [showSearch]="section.showSearch ?? (section.options.length > 8)"
+            [expanded]="section.expanded ?? true"
+            [mode]="section.chipsMode ?? 'multi'"
+            [allowDeselect]="section.chipsAllowDeselect ?? true"
+            (selectionChanged)="onSectionFilterChange(section.id, $event.value, $event.selected)"
+            (selectAll)="onSectionSelectAll(section.id, true)"
+            (deselectAll)="onSectionSelectAll(section.id, false)">
+          </fabui-filter-chips-section>
+        } @else if (section.options.length > 0) {
+          <!-- Checkbox Section (default) -->
+          <fabui-filter-section
+            [title]="section.title"
+            [options]="section.options"
+            [selectedValues]="section.selectedValues"
+            [showSearch]="section.showSearch ?? (section.options.length > 8)"
+            [expanded]="section.expanded ?? false"
+            (selectionChanged)="onSectionFilterChange(section.id, $event.value, $event.selected)"
+            (selectAll)="onSectionSelectAll(section.id, true)"
+            (deselectAll)="onSectionSelectAll(section.id, false)">
+          </fabui-filter-section>
+        }
+      }
+    }
+  </div>
+  
+  <!-- Batch Mode Footer -->
+  @if (isBatchMode() && hasPendingChanges()) {
+    <div class="filter-panel-footer">
+      <modus-wc-button 
+        variant="outlined" 
+        (buttonClick)="onCancelChanges()">
+        {{ currentConfig().cancelButtonLabel || 'Cancel' }}
+      </modus-wc-button>
+      <modus-wc-button 
+        color="primary" 
+        [disabled]="hasValidationErrors()"
+        (buttonClick)="onApplyFilters()">
+        {{ currentConfig().applyButtonLabel || 'Apply Filters' }}
+      </modus-wc-button>
+    </div>
+  }
+</div>

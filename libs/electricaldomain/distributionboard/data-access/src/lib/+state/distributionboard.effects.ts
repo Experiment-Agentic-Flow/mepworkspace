@@ -11,7 +11,7 @@ import { DistributionBoardService } from '../services/distributionboard.services
 import * as DistributionBoardActions from './distributionboard.actions';
 import { DistributionBoardFacade } from './distributionboard.facade';
 import { DistributionBoardEntity } from './distributionboard.models';
-import { EVENT_ED_DISTRIBUTION_BOARD_CHANGES_APPLIED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_APPLY_BUTTON_PRESSED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Injectable()
 export class DistributionBoardEffects {
@@ -70,13 +70,11 @@ export class DistributionBoardEffects {
               (response: ApplyResponse) => {
                 const aptrinsicParams = {
                   AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-                  Activity: "Apply command has been called for distribution board",
-                  Level: "Item",
                   ProjectId: action.projectId,
                   ComponentId: action.dbId,
-                  Type: "Distribution Board"
+                  ComponentType: "Distribution Board"
                 };
-                this.aptrinsicService.aptrinsicTrack(EVENT_ED_DISTRIBUTION_BOARD_CHANGES_APPLIED, aptrinsicParams);
+                this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
                 return DistributionBoardActions.applyDbChangesSuccess({ applyResponse: response })}
             ),
             catchError((error) => {
