@@ -75,18 +75,6 @@
   gap: 0.25rem;
 }
 
-// .date-label styling now handled by modus-wc-input-label
-
-// NOTE: modus-wc-date width/display are set globally in styles.scss
-
-/* TODO(modus-upstream): Requires ::part(input) or --modus-wc-date-input-width token for .modus-date/.modus-date-input width */
-::ng-deep modus-wc-date {
-  .modus-date,
-  .modus-date-input {
-    width: 100%;
-  }
-}
-
 // Date hint badge
 .date-hint {
   margin-top: 0.25rem;

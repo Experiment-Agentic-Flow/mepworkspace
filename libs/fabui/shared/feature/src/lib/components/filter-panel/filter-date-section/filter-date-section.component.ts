@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   ModusWcBadgeComponent,
@@ -8,6 +8,7 @@ import {
   ModusWcDateComponent,
   ModusWcInputLabelComponent,
 } from '@hcworkspace/fabui/shared/ui-modus-components';
+import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
 
 /**
  * Reusable filter date section component
@@ -30,7 +31,9 @@ import {
     ModusWcButtonComponent,
     ModusWcCollapseComponent,
     ModusWcInputLabelComponent,
+    ModusWcDateFormatPipe,
   ],
+  providers: [ModusWcDateFormatPipe],
   templateUrl: './filter-date-section.component.html',
   styleUrls: ['./filter-date-section.component.scss'],
 })
@@ -39,7 +42,6 @@ export class FilterDateSectionComponent {
   readonly title = input<string>('Date');
   readonly dateFrom = input<string | null>(null);
   readonly dateTo = input<string | null>(null);
-  readonly dateFormat = input<string | undefined>(undefined);
   readonly dateFromLabel = input<string>('From');
   readonly dateToLabel = input<string>('To');
   readonly expanded = input<boolean>(false);
@@ -62,6 +64,8 @@ export class FilterDateSectionComponent {
   // Track previous input values to detect parent changes
   private prevDateFrom: string | null = null;
   private prevDateTo: string | null = null;
+
+  private readonly modusWcDateFormatPipe = inject(ModusWcDateFormatPipe);
 
   constructor() {
     // Effect to sync internal state when parent values change
@@ -91,9 +95,6 @@ export class FilterDateSectionComponent {
 
   // Computed: Detect date format based on locale (US = mm/dd/yyyy, others = dd/mm/yyyy)
   readonly detectedDateFormat = computed(() => {
-    const format = this.dateFormat();
-    if (format) return format;
-
     // Auto-detect based on browser locale
     const isUSLocale = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('en-us');
     return isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy';
@@ -192,14 +193,16 @@ export class FilterDateSectionComponent {
   // Event handlers
   onDateFromChange(event: any): void {
     const value = this.extractDateValue(event);
-    this.pendingDateFrom.set(value);
+    const dateISO = this.modusWcDateFormatPipe.transform(value, this.detectedDateFormat(), 'iso8601');
+    this.pendingDateFrom.set(dateISO);
     this.hasCleared.set(false);
     this.emitDateChange();
   }
 
   onDateToChange(event: any): void {
     const value = this.extractDateValue(event);
-    this.pendingDateTo.set(value);
+    const dateISO = this.modusWcDateFormatPipe.transform(value, this.detectedDateFormat(), 'iso8601');
+    this.pendingDateTo.set(dateISO);
     this.hasCleared.set(false);
     this.emitDateChange();
   }
@@ -208,8 +211,8 @@ export class FilterDateSectionComponent {
    * Extract date value from modus-wc-date event
    */
   private extractDateValue(event: any): string | null {
-    // modus-wc-date valueChange event structure
-    const value = event?.detail?.value ?? event?.target?.value ?? event?.detail;
+    // modus-wc-date inputChange event: value is on the target input element
+    const value = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail?.value ?? null;
     if (!value || value === '') {
       return null;
     }
