@@ -1,5 +1,4 @@
 <div *transloco="let tl" class="hidescrollbar takeoff-calculator-container">
-  @if (!isLoading() && this.formula()) {
     <div class="row ">
       <div class="col">
         <span class="formula-name">{{ tl('editFormula.testCalculation') }}</span>
@@ -125,13 +124,4 @@
         </div>
       }
     </div>
-  }
-
-  @if (isLoading() || !this.formula()) {
-    <div class="row loading-row">
-      <div class="col">
-        <span>{{ tl('takeoffCalculator.loading') }}</span>
-      </div>
-    </div>
-  }
 </div>
