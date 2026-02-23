@@ -261,51 +261,42 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
    * - SHIFT+Click: Select range from last selected to current
    */
   handleReadOnlyCellClick(e: any): void {
-    const rowIndex = e.rowIndex;
-
-    // Only handle data row clicks
-    if (rowIndex === undefined || e.rowType !== 'data') {
+    if (e.rowIndex === undefined || e.rowType !== 'data') {
       return;
     }
-
-    // Handle checkbox/selection column clicks manually (toggle row)
     if (e.column?.type === 'selection') {
-      const gridInstance = e.component;
-      const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
-      if (!clickedRowKey) {
-        return;
-      }
-      const selectedRowKeys = this.lastSelectedRowKeys.length
-        ? this.lastSelectedRowKeys
-        : gridInstance.getSelectedRowKeys() || [];
-      if (selectedRowKeys.includes(clickedRowKey)) {
-        gridInstance.deselectRows([clickedRowKey]);
-      } else {
-        gridInstance.selectRows([clickedRowKey], true);
-      }
+      this.handleSelectionColumnClick(e.rowIndex, e.component);
       return;
     }
-
-    // Skip command columns
-    if (e.column?.command) {
+    if (e.column?.command || e.event?.ctrlKey || e.event?.metaKey || e.event?.shiftKey) {
       return;
     }
+    this.handleNormalCellClick(e.rowIndex, e.component, e.event);
+  }
 
-    // Let DevExtreme handle CTRL/SHIFT/META clicks natively
-    if (e.event?.ctrlKey || e.event?.metaKey || e.event?.shiftKey) {
-      return;
-    }
-
-    const gridInstance = e.component;
+  private handleSelectionColumnClick(rowIndex: number, gridInstance: any): void {
     const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
     if (!clickedRowKey) {
       return;
     }
+    const selectedRowKeys = this.lastSelectedRowKeys.length
+      ? this.lastSelectedRowKeys
+      : gridInstance.getSelectedRowKeys() || [];
+    if (selectedRowKeys.includes(clickedRowKey)) {
+      gridInstance.deselectRows([clickedRowKey]);
+    } else {
+      gridInstance.selectRows([clickedRowKey], true);
+    }
+  }
 
-    // Block DevExtreme default selection only for normal clicks
-    e.event?.preventDefault?.();
-    e.event?.stopPropagation?.();
-    e.event?.stopImmediatePropagation?.();
+  private handleNormalCellClick(rowIndex: number, gridInstance: any, event: any): void {
+    const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
+    if (!clickedRowKey) {
+      return;
+    }
+    event?.preventDefault?.();
+    event?.stopPropagation?.();
+    event?.stopImmediatePropagation?.();
 
     const selectedRowKeys = this.lastSelectedRowKeys.length
       ? this.lastSelectedRowKeys
