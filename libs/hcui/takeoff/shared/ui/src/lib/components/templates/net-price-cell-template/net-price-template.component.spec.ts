@@ -37,7 +37,7 @@ describe('NetPriceCellTemplateComponent', () => {
           },
         },
         { provide: DxTemplateHost, useClass: MockDxTemplateHost },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -114,6 +114,13 @@ describe('NetPriceCellTemplateComponent', () => {
     });
 
     it('should show missing value notification when netPrice is zero', () => {
+      translocoService.translate = jest
+        .fn()
+        .mockReturnValue('')
+        .mockImplementation(() => {
+          ['takeoffSharedUi.notifications.missingPriceTooltip', undefined, 'en'];
+        })
+        .mockReturnValue('Price is missing');
       const cell = {
         column: { dataField: 'netPrice' },
         data: {
@@ -128,7 +135,8 @@ describe('NetPriceCellTemplateComponent', () => {
       expect(result.visible).toBe(true);
       expect(result.iconMode).toBe('image');
       expect(result.iconImageUrl).toBe('assets/shared/images/priority-amber.svg');
-      expect(result.notificationCssClass).toContain('amber');
+      expect(result.notificationCssClass).toBe('notification');
+      expect(result.tooltip).toBe('Price is missing');
     });
 
     it('should not return a missing value notification when netPrice is greater than zero', () => {

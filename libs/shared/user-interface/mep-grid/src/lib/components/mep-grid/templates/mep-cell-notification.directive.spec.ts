@@ -7,23 +7,19 @@ import { MEPCellNotificationDirective } from './mep-cell-notification.directive'
 
 @Component({
   template: ` <div mepCellNotification [notificationOption]="notificationOption">0.000</div> `,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   notificationOption = createMEPCellNotification();
 }
 describe('MEPCellNotificationDirective', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [CommonModule],
-        declarations: [WrapperComponent, MEPCellNotificationDirective],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [CommonModule],
+      declarations: [WrapperComponent, MEPCellNotificationDirective],
+      providers: [provideZoneChangeDetection()],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -110,8 +106,9 @@ describe('MEPCellNotificationDirective', () => {
       });
       fixture.detectChanges();
 
-      const notificationIcon = (fixture.debugElement.query(By.css('.row'))
-        .nativeElement as HTMLDivElement).children[1].querySelector('img');
+      const notificationIcon = (
+        fixture.debugElement.query(By.css('.row')).nativeElement as HTMLDivElement
+      ).children[1].querySelector('img');
       expect(notificationIcon).not.toBeNull();
     });
 
@@ -128,8 +125,9 @@ describe('MEPCellNotificationDirective', () => {
       });
       fixture.detectChanges();
 
-      const notificationIcon = (fixture.debugElement.query(By.css('.row'))
-        .nativeElement as HTMLDivElement).children[0].querySelector('img');
+      const notificationIcon = (
+        fixture.debugElement.query(By.css('.row')).nativeElement as HTMLDivElement
+      ).children[0].querySelector('img');
       expect(notificationIcon).not.toBeNull();
     });
 
@@ -153,7 +151,7 @@ describe('MEPCellNotificationDirective', () => {
       expect(notificationIcon.className).toContain('ticons ticons-priority_high');
     });
 
-    it('should set the notification icon title if tooltip configured', () => {
+    it('should create a tooltip when tooltip is configured', () => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -169,10 +167,10 @@ describe('MEPCellNotificationDirective', () => {
 
       const notificationIcon = fixture.debugElement.query(By.css('.col-auto')).nativeElement as HTMLDivElement;
 
-      expect(notificationIcon.title).toContain('tooltip');
+      expect(notificationIcon.id).toContain('mep-cell-notification-tooltip-target-');
     });
 
-    it('should NOT set the notification icon title if tooltip is not configured', () => {
+    it('should NOT create a tooltip when tooltip is not configured', () => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -187,7 +185,7 @@ describe('MEPCellNotificationDirective', () => {
 
       const notificationIcon = fixture.debugElement.query(By.css('.col-auto')).nativeElement as HTMLDivElement;
 
-      expect(notificationIcon.title).toEqual('');
+      expect(notificationIcon.id).toEqual('');
     });
   });
 });
