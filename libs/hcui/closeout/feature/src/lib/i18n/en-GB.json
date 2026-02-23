@@ -81,7 +81,11 @@
     },
     "wbsCostAllocation": {
       "noCostSelectedPlaceholderTitle": "No Cost Selected",
-      "noCostSelectedPlaceholderMessage": "Select one or more rows to allocate costs to work breakdowns."
+      "noCostSelectedPlaceholderMessage": "Select one or more rows to allocate costs to work breakdowns.",
+      "allocatePrelimsTooltip": "Allocate prelims to work breakdowns",
+      "allocateOverheadTooltip": "Allocate overheads to work breakdowns",
+      "allocateIndirectLaborTooltip": "Allocate indirect labour to work breakdowns",
+      "allocateSubContractorsTooltip": "Allocate sub-contractors to work breakdowns"
     }
   }
 }
