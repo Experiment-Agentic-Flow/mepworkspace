@@ -5,14 +5,14 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { of, Subject } from 'rxjs';
-import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
+import { of } from 'rxjs';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { DxToolbarModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('CostAllocationWbsTabsComponent', () => {
   let component: CostAllocationWbsTabsComponent;
@@ -24,7 +24,7 @@ describe('CostAllocationWbsTabsComponent', () => {
   const mockWbsTrees = [
     { name: 'Area', id: '1', color: '#000000' },
     { name: 'Phase', id: '2', color: '#000000' },
-    { name: 'System', id: '3', color: '#000000' }
+    { name: 'System', id: '3', color: '#000000' },
   ];
 
   const mockWbsNodes = [
@@ -35,11 +35,19 @@ describe('CostAllocationWbsTabsComponent', () => {
   ];
 
   const mockGridConfig = {
-    getGridOptions: jest.fn().mockReturnValue({
-      dataSource: [],
+    getGridOptions: jest.fn().mockImplementation((_dataSource: any, onCreateNewTag: () => void) => ({
+      dataSource: _dataSource,
       keyExpr: 'tagId',
       columns: [],
-    }),
+      noDataInfoGraphic: {
+        imageSrc: '',
+        title: 'No breakdowns',
+        message: 'No breakdowns message',
+        showOnlyOnInitialLoad: false,
+        buttonText: 'New Breakdown Tag',
+        buttonAction: onCreateNewTag,
+      },
+    })),
   };
 
   const mockColumnDef = {
@@ -98,6 +106,7 @@ describe('CostAllocationWbsTabsComponent', () => {
           provide: UserSettingsApi,
           useValue: { userSettings: signal({}), updateUserSettings: jest.fn() },
         },
+        { provide: EstimatesFacade, useValue: {} },
         provideZoneChangeDetection(),
       ],
     })
@@ -167,6 +176,16 @@ describe('CostAllocationWbsTabsComponent', () => {
 
     it('should set activeTabId to first sorted tab by default', () => {
       expect(component.activeTabId()).toBe(component.tabs()[0].id);
+    });
+
+    it('should produce empty tabs and undefined activeTabId when estimateWbsTreeList returns null', () => {
+      mockEstimatesApi.estimateWbsTreeList = signal(null) as any;
+
+      const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+      const newComponent = newFixture.componentInstance;
+
+      expect(newComponent.tabs()).toEqual([]);
+      expect(newComponent.activeTabId()).toBeUndefined();
     });
   });
 
@@ -331,7 +350,18 @@ describe('CostAllocationWbsTabsComponent', () => {
 
       const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
       const newComponent = newFixture.componentInstance;
-      
+
+      newComponent.activeTabId.set('area');
+
+      expect(newComponent.wbsCostItems()).toEqual([]);
+    });
+
+    it('should not populate allWbsTagsByTree when estimateWbsTreeList is empty', () => {
+      mockEstimatesApi.estimateWbsTreeList = signal([]) as any;
+
+      const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+      const newComponent = newFixture.componentInstance;
+      newFixture.detectChanges();
       newComponent.activeTabId.set('area');
 
       expect(newComponent.wbsCostItems()).toEqual([]);
@@ -356,6 +386,57 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
   });
 
+  describe('selectedCostsCount effect (allocatedCost column visibility)', () => {
+    let mockColumnOption: jest.Mock;
+    let mockInstance: any;
+
+    beforeEach(() => {
+      mockColumnOption = jest.fn();
+      mockInstance = {
+        columnOption: mockColumnOption,
+        option: jest.fn(),
+        refresh: jest.fn(),
+      };
+      component.mepGrid = { dxGrid: { instance: mockInstance } } as any;
+    });
+
+    it('should call columnOption with visible=true when selectedCostsCount is 0 (<=1)', () => {
+      fixture.componentRef.setInput('selectedCostsCount', 0);
+      fixture.detectChanges();
+
+      expect(mockColumnOption).toHaveBeenCalledWith('allocatedCost', 'visible', true);
+    });
+
+    it('should call columnOption with visible=true when selectedCostsCount is 1 (<=1)', () => {
+      fixture.componentRef.setInput('selectedCostsCount', 1);
+      fixture.detectChanges();
+
+      expect(mockColumnOption).toHaveBeenCalledWith('allocatedCost', 'visible', true);
+    });
+
+    it('should call columnOption with visible=false when selectedCostsCount is greater than 1', () => {
+      fixture.componentRef.setInput('selectedCostsCount', 2);
+      fixture.detectChanges();
+
+      expect(mockColumnOption).toHaveBeenCalledWith('allocatedCost', 'visible', false);
+    });
+
+    it('should not call columnOption when mepGrid is not available', () => {
+      component.mepGrid = undefined as any;
+      fixture.componentRef.setInput('selectedCostsCount', 2);
+      fixture.detectChanges();
+
+      expect(mockColumnOption).not.toHaveBeenCalled();
+    });
+
+    it('should not throw when columnOption is not a function', () => {
+      mockInstance.columnOption = 'not-a-function';
+      fixture.componentRef.setInput('selectedCostsCount', 2);
+
+      expect(() => fixture.detectChanges()).not.toThrow();
+    });
+  });
+
   describe('ngAfterViewInit / refreshGrid', () => {
     it('should not throw when mepGrid is undefined', () => {
       component.mepGrid = undefined as any;
@@ -375,6 +456,41 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(mockOption).toHaveBeenCalledWith('dataSource', expect.any(Array));
       expect(mockRefresh).toHaveBeenCalled();
     });
+
+    it('should call getGridOptions with items and update gridOptions when mepGrid is absent', () => {
+      component.mepGrid = undefined as any;
+      mockGridConfig.getGridOptions.mockClear();
+
+      component.ngAfterViewInit();
+
+      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(expect.any(Array), expect.any(Function));
+      expect(component.gridOptions).toBeDefined();
+    });
+
+    it('should pass the current wbsCostItems to getGridOptions in the else branch', () => {
+      component.mepGrid = undefined as any;
+      component.activeTabId.set('area');
+      fixture.detectChanges();
+      mockGridConfig.getGridOptions.mockClear();
+
+      component.ngAfterViewInit();
+
+      const [passedItems] = mockGridConfig.getGridOptions.mock.calls[0];
+      expect(passedItems).toEqual(component.wbsCostItems());
+    });
+
+    it('should pass a callback to getGridOptions that invokes onCreateNewTagClick', () => {
+      component.mepGrid = undefined as any;
+      mockGridConfig.getGridOptions.mockClear();
+      const onCreateSpy = jest.spyOn(component, 'onCreateNewTagClick');
+
+      component.ngAfterViewInit();
+
+      const callback = mockGridConfig.getGridOptions.mock.calls[0][1];
+      callback();
+
+      expect(onCreateSpy).toHaveBeenCalled();
+    });
   });
 
   describe('gridOptions', () => {
@@ -393,15 +509,12 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
 
     it('should be set to true by onCreateNewTagClick when activeTab and tree exist', () => {
-      component.ngOnInit();
-
       component.onCreateNewTagClick();
 
       expect(component.isCreateWbsPopupVisible()).toBe(true);
     });
 
     it('should be set to false by closeCreateNewTagPopUp', () => {
-      component.ngOnInit();
       component.onCreateNewTagClick();
       expect(component.isCreateWbsPopupVisible()).toBe(true);
 
@@ -413,13 +526,14 @@ describe('CostAllocationWbsTabsComponent', () => {
 
   describe('onCreateNewTagClick', () => {
     it('should not open popup when no active tab', () => {
+      component.activeTabId.set(null);
+
       component.onCreateNewTagClick();
 
       expect(component.isCreateWbsPopupVisible()).toBe(false);
     });
 
     it('should set categoryWbsTagId on wbsApi and open popup when active tree found', () => {
-      component.ngOnInit();
       component.onCreateNewTagClick();
 
       expect(mockWbsApi.categoryWbsTagId()).toBeTruthy();
@@ -427,7 +541,6 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
 
     it('should not open popup when active tab has no matching tree', () => {
-      component.ngOnInit();
       component['activeTabId'].set('nonExistentTab');
 
       component.onCreateNewTagClick();
@@ -438,7 +551,6 @@ describe('CostAllocationWbsTabsComponent', () => {
     it('should set categoryWbsTagId to the id of the active WBS tree', () => {
       const areaTree = { name: 'Area', id: 'area-tree-id', color: '#000000' };
       mockEstimatesApi.estimateWbsTreeList.mockReturnValue([areaTree]);
-      component.ngOnInit();
 
       component.onCreateNewTagClick();
 
@@ -448,7 +560,6 @@ describe('CostAllocationWbsTabsComponent', () => {
 
   describe('closeCreateNewTagPopUp', () => {
     it('should set isCreateWbsPopupVisible to false', () => {
-      component.ngOnInit();
       component['isCreateWbsPopupVisible'].set(true);
 
       component.closeCreateNewTagPopUp();
@@ -457,28 +568,8 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
   });
 
-  describe('createNodeSuccess$ subscription', () => {
-    it('should reload breakdown items when createNodeSuccess$ emits', () => {
-      const createNodeSuccess$ = new Subject<void>();
-      mockWbsApi.createNodeSuccess$ = createNodeSuccess$.asObservable();
-
-      fixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
-      component = fixture.componentInstance;
-      component.ngOnInit();
-
-      const initialItems = component.breakdownItems();
-      const loadBreakdownSpy = jest.spyOn(component as any, 'loadBreakdownItems');
-
-      createNodeSuccess$.next();
-
-      expect(loadBreakdownSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('noDataInfoGraphic button configuration', () => {
     it('should configure noDataInfoGraphic with buttonText and buttonAction', () => {
-      component.ngOnInit();
-
       const noDataConfig = component.gridOptions?.noDataInfoGraphic;
 
       expect(noDataConfig).toBeDefined();
@@ -487,8 +578,6 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
 
     it('should open create popup when buttonAction is called', () => {
-      component.ngOnInit();
-
       const noDataConfig = component.gridOptions?.noDataInfoGraphic;
       noDataConfig?.buttonAction?.();
 
