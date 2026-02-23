@@ -36,7 +36,6 @@ export class AssembliesCalculatorComponent {
   public assembliesCalculatorVariablesList: AssembliesCalculatorVariable[] = [];
 
   public readonly resultUnit = computed(() => this.assembliesCalculatorState.formulaResult().unit);
-  public readonly isLoading = computed(() => this.assembliesCalculatorState.status() === AssembliesCalculatorStatus.Loading);
 
   private statusTextLoading = '';
   private statusTextCalculating = '';

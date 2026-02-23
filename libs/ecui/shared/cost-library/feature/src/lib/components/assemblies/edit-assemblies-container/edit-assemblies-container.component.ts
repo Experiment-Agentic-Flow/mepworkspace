@@ -94,7 +94,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   private _hierWbsTypes: WbsHierarchy[] = [];
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>("code");
   formulaForCalculator: Formula;  
-  private testCalculationLabel = "";
   public chooseItemDialogLabel = "";
   protected ButtonTypes = ButtonTypes;
 
@@ -107,7 +106,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
       formulaForCalculator.unit = this.assembly.unit;
       formulaForCalculator.variables = this.assembly.variables ? [...this.assembly.variables] : [];
       
-      formulaForCalculator.name = this.testCalculationLabel;
       return formulaForCalculator;
     }
     return null;
@@ -282,7 +280,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
     this.createColumnInfos();
     this.loadMemberMoreMenuItems();
     this.initializeEmptyStates();
-    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation"); 
     this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToAddForAssembly");       
     this.setupTitleBarItem();
   }

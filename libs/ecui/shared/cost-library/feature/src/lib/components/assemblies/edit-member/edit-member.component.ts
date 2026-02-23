@@ -59,7 +59,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   @Output() fieldChanged = new EventEmitter<{ fieldName: string, value: string | number | boolean | object, isAddItem?: boolean }>();
   @Output() tabSelectionReset = new EventEmitter<boolean>();
   private translationLanguageChanged: TranslationLanguageChanged;
-  private testCalculationLabel = "";
   public chooseItemDialogLabel = "";
 
   constructor(
@@ -75,7 +74,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   }
 
   languageChanged() {
-    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
     this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToUpdateForAssembly");
   }
 
@@ -102,8 +100,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
       formulaForCalculator.formulaMetaData = new FormulaMetaData(this.assemblyMember.formulaMetaData);
       formulaForCalculator.unit = this.assemblyMember.unit;
       formulaForCalculator.variables = this.variables ? [...this.variables] : [];
-      
-      formulaForCalculator.name = this.testCalculationLabel;
     }
     return formulaForCalculator;
   }
