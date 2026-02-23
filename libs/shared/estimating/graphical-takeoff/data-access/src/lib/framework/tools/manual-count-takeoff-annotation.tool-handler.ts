@@ -368,7 +368,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     return data;
   }
 
-  isActive(methodName?: keyof CanvasToolHandler): boolean {
+  isActive(methodName: keyof CanvasToolHandler): boolean {
     return (
       super.isActive() &&
       this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.manualCountTakeoff &&
