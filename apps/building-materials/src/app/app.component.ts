@@ -28,11 +28,9 @@ export class AppComponent implements OnInit {
   AdminAssistPortalRoutes = {
     FileProcessing: 'file-processing',
   };
-  userCard: any = {
+  userCard: { name: string; email: string; avatarSrc?: string; initials?: string } = {
     name: '',
     email: '',
-    avatarSrc: undefined,
-    initials: 'AA',
   };
 
   navBarItems = { mainMenu: true, user: false };
@@ -90,6 +88,7 @@ export class AppComponent implements OnInit {
   }
 
   toggleProfileUserMenu() {
+    console.log('toggleProfileUserMenu');
     this.isProfileMenuOpen = !this.isProfileMenuOpen;
   }
 
