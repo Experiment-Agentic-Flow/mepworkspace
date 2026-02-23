@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, input } from '@angular/core';
-import { BidBreakdownViewDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { BidBreakdownViewGridColumnDefinition } from './configuration/bid-breakdown-view-grid-column-definition';
@@ -15,7 +15,7 @@ import { BidBreakdownViewGridConfig } from './configuration/bid-breakdown-view-g
   providers: [BidBreakdownViewGridConfig, BidBreakdownViewGridColumnDefinition],
 })
 export class BidBreakdownViewGridComponent implements OnInit {
-  data = input<BidBreakdownViewDefinition[]>([]);
+  data = input<BidBreakdownView[]>([]);
 
   private readonly gridConfig = inject(BidBreakdownViewGridConfig);
   private readonly authenticateApi = inject(AuthenticateApi);

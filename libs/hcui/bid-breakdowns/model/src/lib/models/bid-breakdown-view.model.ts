@@ -1,4 +1,4 @@
-export interface BidBreakdownViewDefinition {
+export interface BidBreakdownView {
   description: string;
   total: number;
   totalPerQty: number;

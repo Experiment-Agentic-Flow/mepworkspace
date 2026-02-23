@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BidBreakdownViewDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -14,7 +14,7 @@ jest.unmock('./bid-breakdown-view-grid.component');
 @Injectable()
 class MockBidBreakdownViewGridConfig {
   getGridOptions = jest.fn(
-    (data: BidBreakdownViewDefinition[]) =>
+    (data: BidBreakdownView[]) =>
       ({
         dataSource: data,
         keyExpr: 'description',
@@ -35,7 +35,7 @@ describe('BidBreakdownViewGridComponent', () => {
   let mockGridConfig: MockBidBreakdownViewGridConfig;
   let mockAuthenticateApi: AuthenticateApi;
 
-  const mockBidBreakdownViewData: BidBreakdownViewDefinition[] = [
+  const mockBidBreakdownViewData: BidBreakdownView[] = [
     {
       description: 'Test Item 1',
       total: 1000,
@@ -179,7 +179,7 @@ describe('BidBreakdownViewGridComponent', () => {
       const firstCallArgs = mockGridConfig.getGridOptions.mock.calls[0][0];
       expect(firstCallArgs).toBe(mockBidBreakdownViewData);
 
-      const newData: BidBreakdownViewDefinition[] = [
+      const newData: BidBreakdownView[] = [
         {
           description: 'Test Item 3',
           total: 1500,
@@ -238,7 +238,7 @@ describe('BidBreakdownViewGridComponent', () => {
   });
 
   describe('data input', () => {
-    it('should accept BidBreakdownViewDefinition array', () => {
+    it('should accept BidBreakdownView array', () => {
       fixture.componentRef.setInput('data', mockBidBreakdownViewData);
       expect(component.data()).toEqual(mockBidBreakdownViewData);
     });

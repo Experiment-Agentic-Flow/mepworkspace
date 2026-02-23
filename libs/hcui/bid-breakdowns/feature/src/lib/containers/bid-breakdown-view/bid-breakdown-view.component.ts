@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
-import { BidBreakdownViewDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { BidBreakdownViewGridComponent } from '../../components/bid-breakdown-view-grid/bid-breakdown-view-grid.component';
 
@@ -15,7 +15,7 @@ import { BidBreakdownViewGridComponent } from '../../components/bid-breakdown-vi
 export class BidBreakdownViewComponent implements CanComponentDeactivate {
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
 
-  gridData: BidBreakdownViewDefinition[] = [];
+  gridData: BidBreakdownView[] = [];
 
   canDeactivate(): boolean {
     // Clear selected bid breakdown when leaving the view.
