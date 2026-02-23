@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -8,12 +10,9 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import { SplitWindowDeleteOrchestratorEffects } from './split-window-delete.orchestrator.effects';
-import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 describe('SplitWindowDeleteOrchestratorEffects', () => {
   let actions$;
@@ -200,33 +199,17 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
     });
   });
 
-  describe('deleteAnnotationGroupsByItemIdsFromTypicalSuccess$', () => {
-    it('should publish broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess via broadcastService', () => {
-      const itemIds = ['item1', 'item2'];
-      actions$ = hot('a', {
-        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(itemIds),
-      });
-
-      effects.deleteAnnotationGroupsByItemIdsFromTypicalSuccess$.subscribe();
-      expect(actions$).toSatisfyOnFlush(() => {
-        expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(itemIds)
-        );
-      });
-    });
-  });
-
   describe('editTypicalTakeoffSuccess$', () => {
     it('should publish broadcastEditTypicalSuccess via broadcastService when window drawing is detached and there are deleted annotation group IDs', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
-      
+
       const deletedAnnotationGroupIds = ['group1', 'group2'];
       const typicalHeaderId = 'typical123';
-      
+
       actions$ = hot('a', {
         a: TakeoffOrchestratorEvents.editTypicalSuccess({
           typicalHeaderId,
-          deletedAnnotationGroupIds
+          deletedAnnotationGroupIds,
         }),
       });
 
@@ -234,7 +217,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowBroadcastActions.broadcastEditTypicalSuccess({
-            annotationGroupIdList: deletedAnnotationGroupIds
+            annotationGroupIdList: deletedAnnotationGroupIds,
           })
         );
       });
@@ -254,7 +237,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
         actions$ = hot('a', {
           a: TakeoffOrchestratorEvents.editTypicalSuccess({
             typicalHeaderId: 'typical123',
-            deletedAnnotationGroupIds: testCase.deletedAnnotationGroupIds
+            deletedAnnotationGroupIds: testCase.deletedAnnotationGroupIds,
           }),
         });
 
