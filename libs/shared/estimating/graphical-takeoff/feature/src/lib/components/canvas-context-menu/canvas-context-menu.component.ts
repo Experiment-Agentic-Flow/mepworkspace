@@ -246,15 +246,15 @@ export class CanvasContextMenuComponent {
       text: this.translocoService.translate(`${featureScopeName}.contextMenu.connectToEndpoint`),
       callback: () => {},
     };
+    const endpointsItems: ContextMenuItem[] = [];
+
     if (notSelectedEndPoints.length > 0) {
-      const endpointsItems: ContextMenuItem[] = [
-        {
-          id: 'endpointsSubHeader',
-          text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.endpoints`),
-          disabled: true,
-          isHeader: true,
-        },
-      ];
+      endpointsItems.push({
+        id: 'endpointsSubHeader',
+        text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.endpoints`),
+        disabled: true,
+        isHeader: true,
+      });
 
       const { lastContextMenuPointer } = contextInfo.objects.find((obj) => obj.lastContextMenuPointer);
 
@@ -273,30 +273,28 @@ export class CanvasContextMenuComponent {
       );
 
       endpointsItems[endpointsItems.length - 1].bottomDivider = true;
-
-      endpointsItems.push({
-        id: 'selectOnDrawing',
-        text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.selectOnDrawing`),
-        iconClass: 'select-icon',
-        callback: () => {
-          this.sharedGraphicalTakeoffFacade.activateSelectEndpointMode(selectedObjectIds);
-        },
-      });
-      endpointsItems.push({
-        id: 'newEndpoint',
-        text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.newEndpoint`),
-        iconClass: 'new-endpoint-icon',
-        callback: () => {
-          this.sharedGraphicalTakeoffFacade.activateCreateEndpointOnDrawing(selectedObjectIds);
-        },
-      });
-
-      connectToEndpointItem.items = endpointsItems;
-      this.items.push(connectToEndpointItem);
-    } else {
-      connectToEndpointItem.disabled = true;
-      this.items.push(connectToEndpointItem);
     }
+
+    endpointsItems.push({
+      id: 'selectOnDrawing',
+      text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.selectOnDrawing`),
+      iconClass: 'select-icon',
+      disabled: notSelectedEndPoints.length === 0,
+      callback: () => {
+        this.sharedGraphicalTakeoffFacade.activateSelectEndpointMode(selectedObjectIds);
+      },
+    });
+    endpointsItems.push({
+      id: 'newEndpoint',
+      text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.newEndpoint`),
+      iconClass: 'new-endpoint-icon',
+      callback: () => {
+        this.sharedGraphicalTakeoffFacade.activateCreateEndpointOnDrawing(selectedObjectIds);
+      },
+    });
+
+    connectToEndpointItem.items = endpointsItems;
+    this.items.push(connectToEndpointItem);
   }
 
   private addItem_setAsEndpoint(contextInfo: ContextInfo) {
