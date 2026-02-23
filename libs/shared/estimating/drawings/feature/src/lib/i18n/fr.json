@@ -179,7 +179,8 @@
       "doneCountOutOfTotalCountUploaded": "{{ doneCount }} sur {{ totalCount }} ont été téléchargés.",
       "totalCountUploaded": "{{ totalCount }} ont été téléchargés.",
       "failCountFailedToUpload": "{{ failCount }} ont échoué lors du téléchargement.",
-      "publishWithAnnotationsToTrimbleConnect": "Publier avec annotations sur Trimble Connect"
+      "publishWithAnnotationsToTrimbleConnect": "Publier avec annotations sur Trimble Connect",
+      "syncDrawingsNameToTrimbleConnect": "Synchroniser les noms des dessins avec Trimble Connect"
     },
     "versionDrawings": "Pour versionner des dessins",
     "cannotSetScaleMultipleDrawings": {
