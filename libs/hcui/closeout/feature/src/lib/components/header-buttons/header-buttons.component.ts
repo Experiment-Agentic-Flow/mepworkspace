@@ -30,10 +30,10 @@ export class HeaderButtonsComponent {
     const category = this.costAllocationFilter['filterByCostCategory'];
 
     const tooltipMap: Record<string, string> = {
-      Prelims: 'closeoutFeature.costAllocationGrid.wbsCostAllocation.allocatePrelimsTooltip',
-      Overhead: 'closeoutFeature.costAllocationGrid.wbsCostAllocation.allocateOverheadTooltip',
-      IndirectLabor: 'closeoutFeature.costAllocationGrid.wbsCostAllocation.allocateIndirectLaborTooltip',
-      SubContractor: 'closeoutFeature.costAllocationGrid.wbsCostAllocation.allocateSubContractorsTooltip',
+      Prelims: 'closeoutFeature.allocatePrelimsTooltip',
+      Overhead: 'closeoutFeature.allocateOverheadTooltip',
+      IndirectLabor: 'closeoutFeature.allocateIndirectLaborTooltip',
+      SubContractor: 'closeoutFeature.allocateSubContractorsTooltip',
     };
 
     return tooltipMap[category as string] || null;
