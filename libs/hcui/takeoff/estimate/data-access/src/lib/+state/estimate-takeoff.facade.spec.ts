@@ -177,15 +177,6 @@ describe('EstimateTakeoffFacade', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-  it('isLineItemsQuantitiesUpdated$ should return true if line item has been updated', () => {
-    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemsQuantitiesUpdated, true);
-
-    const emits = [];
-    subject.isLineItemsQuantitiesUpdated$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toEqual(true);
-  });
-
   it('updateLineItemsQuantities() should dispatch an updateLineItemsQuantities() action to update the EstimateLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
 

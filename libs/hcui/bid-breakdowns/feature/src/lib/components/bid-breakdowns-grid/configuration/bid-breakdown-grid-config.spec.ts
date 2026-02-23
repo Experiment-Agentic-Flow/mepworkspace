@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -115,8 +115,8 @@ describe('BidBreakdownGridConfig', () => {
       expect(mockRegionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalledWith('US');
     });
 
-    it('should accept array of BidBreakdownItem as dataSource', () => {
-      const mockData: BidBreakdownItem[] = [
+    it('should accept array of BidBreakdownDefinition as dataSource', () => {
+      const mockData: BidBreakdownDefinition[] = [
         {
           name: 'System',
           unallocatedCost: 9999,

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { CreateTypicalRequest, TypicalDefinition } from '@hcworkspace/hcui/takeoff/typicals/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -11,21 +11,17 @@ import { typicalsQuery } from './typicals.selectors';
   providedIn: 'root',
 })
 export class TypicalsFacade {
+  private readonly store = inject(Store<TypicalsPartialState>);
+  private readonly actions$ = inject(Actions);
+
   isTypicalSuccessfullyCreated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyCreated);
   isTypicalSuccessfullyUpdated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyUpdated);
   itemsSuccesfullyAddedToTypical$ = this.store.select(typicalsQuery.getItemsSuccesfullyAddedToTypical);
   isExistingTypical$ = this.store.select(typicalsQuery.getIsExistingTypical);
   typicalDefinition$ = this.store.select(typicalsQuery.getTypicalDefinition);
   isErrorOnTypical$ = this.store.select(typicalsQuery.getIsErrorOnTypical);
-  editTypicalSuccess$ = this.actions$.pipe(
-    ofType(TypicalsActions.editTypicalSuccess, TakeoffOrchestratorEvents.editTypicalSuccess)
-  );
+  editTypicalSuccess$ = this.actions$.pipe(ofType(TakeoffOrchestratorEvents.editTypicalSuccess));
   addItemsToTypicalSuccess$ = this.actions$.pipe(ofType(TypicalsActions.addItemsToTypicalSuccess));
-
-  constructor(
-    private store: Store<TypicalsPartialState>,
-    private actions$: Actions
-  ) {}
 
   createTypical(typicalData: CreateTypicalRequest) {
     this.store.dispatch(TypicalsActions.createTypical({ typicalData }));

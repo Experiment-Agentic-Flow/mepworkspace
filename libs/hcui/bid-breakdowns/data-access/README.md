@@ -78,7 +78,7 @@ export class BidBreakdownsComponent implements OnInit {
 ### Properties (Signals)
 
 - `loaded: Signal<boolean>` - Loading state
-- `bidBreakdowns: Signal<BidBreakdownItem[]>` - Bid breakdown data
+- `bidBreakdowns: Signal<BidBreakdownDefinition[]>` - Bid breakdown data
 
 ### Methods
 
@@ -94,7 +94,7 @@ export class BidBreakdownsComponent implements OnInit {
 
 ```typescript
 interface BidBreakdownState {
-  bidBreakdowns: BidBreakdownItem[];
+  bidBreakdowns: BidBreakdownDefinition[];
   loaded: boolean;
 }
 ```
