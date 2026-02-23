@@ -1,7 +1,7 @@
 {
-  "name": "ui-components",
+  "name": "ui-modus-components",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/fabui/shared/ui-components/src",
+  "sourceRoot": "libs/fabui/shared/ui-modus-components/src",
   "prefix": "lib",
   "tags": ["domain:fabui", "type:feature", "scope:lib"],
   "projectType": "library",
@@ -15,14 +15,14 @@
       "executor": "@nx/angular:ng-packagr-lite",
       "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
       "options": {
-        "project": "libs/fabui/shared/ui-components/ng-package.json"
+        "project": "libs/fabui/shared/ui-modus-components/ng-package.json"
       },
       "configurations": {
         "production": {
-          "tsConfig": "libs/fabui/shared/ui-components/tsconfig.lib.prod.json"
+          "tsConfig": "libs/fabui/shared/ui-modus-components/tsconfig.lib.prod.json"
         },
         "development": {
-          "tsConfig": "libs/fabui/shared/ui-components/tsconfig.lib.json"
+          "tsConfig": "libs/fabui/shared/ui-modus-components/tsconfig.lib.json"
         }
       },
       "defaultConfiguration": "production"
@@ -30,18 +30,18 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/fabui/shared/ui-components/**/*.ts", "libs/fabui/shared/ui-components/**/*.html"]
+        "lintFilePatterns": ["libs/fabui/shared/ui-modus-components/**/*.ts", "libs/fabui/shared/ui-modus-components/**/*.html"]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/fabui/shared/ui-components/jest.config.ts",
+        "jestConfig": "libs/fabui/shared/ui-modus-components/jest.config.ts",
         "stylePreprocessorOptions": {
           "includePaths": ["apps/fabui/src/styles", "trimbleThemes"]
         }
       },
-      "outputs": ["{workspaceRoot}/testreports/fabui-ui-components"]
+      "outputs": ["{workspaceRoot}/testreports/fabui-ui-modus-components"]
     }
   }
 }

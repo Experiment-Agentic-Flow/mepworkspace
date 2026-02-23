@@ -6,7 +6,7 @@ const baseModuleNameMapper = pathsToModuleNameMapper(compilerOptions.paths, {
   prefix: '<rootDir>/../../../../',
 });
 
-export default jestConfigBuilder('fabui/shared/ui-components', {
+export default jestConfigBuilder('fabui/shared/ui-modus-components', {
   moduleNameMapper: {
     ...baseModuleNameMapper,
     '^apps/fabui/src/environments/environment$': '<rootDir>/../../../../apps/fabui/src/environments/environment.ts',
