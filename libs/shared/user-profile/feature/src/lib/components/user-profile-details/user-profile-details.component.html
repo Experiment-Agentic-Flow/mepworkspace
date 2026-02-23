@@ -1,6 +1,6 @@
 @if (profile(); as prof) {
   <div class="profile-content">
-    <mep-profile-avatar [imageUrl]="prof.profilePictureUrl" [userNames]="getNames()"> </mep-profile-avatar>
+    <mep-user-profile-avatar [imageUrl]="prof.profilePictureUrl" [userNames]="getNames()"> </mep-user-profile-avatar>
 
     <div class="profile-info">
       @if (prof.accountName) {
@@ -13,7 +13,7 @@
 
       <a
         href="#"
-        (click)="handleManageTidClick(); $event.preventDefault()"
+        (click)="handleManageTrimbleIdClick(); $event.preventDefault()"
         class="manage-tid-link"
         target="_blank"
         rel="noopener noreferrer"

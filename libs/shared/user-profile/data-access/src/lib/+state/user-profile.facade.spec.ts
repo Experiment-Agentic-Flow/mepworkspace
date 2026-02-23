@@ -20,7 +20,7 @@ describe('UserProfileFacade', () => {
   };
 
   const initialState = {
-    profilePanel: {
+    userProfileState: {
       profile: null,
       error: null,
     },

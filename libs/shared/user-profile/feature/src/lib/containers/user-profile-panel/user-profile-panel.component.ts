@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { UserProfileFacade, MY_TRIMBLE_PROFILE_URL } from '@hcworkspace/shared/user-profile/data-access';
-import { ProfileDetailsComponent } from '../../components/profile-details/profile-details.component';
+import { UserProfileDetailsComponent } from '../../components/user-profile-details/user-profile-details.component';
 import { LegalDetailsComponent } from '../../components/legal-details/legal-details.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -15,11 +15,11 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
  * Manages feature flag logic, state, and user interactions
  */
 @Component({
-  selector: 'mep-profile-panel',
+  selector: 'mep-user-profile-panel',
   standalone: true,
-  imports: [CommonModule, ProfileDetailsComponent, LegalDetailsComponent, TranslocoModule, TranslocoDirective],
-  templateUrl: './profile-panel.component.html',
-  styleUrls: ['./profile-panel.component.scss'],
+  imports: [CommonModule, UserProfileDetailsComponent, LegalDetailsComponent, TranslocoModule, TranslocoDirective],
+  templateUrl: './user-profile-panel.component.html',
+  styleUrls: ['./user-profile-panel.component.scss'],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -29,7 +29,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProfilePanelComponent implements OnInit {
+export class UserProfilePanelComponent implements OnInit {
   private readonly profileFacade = inject(UserProfileFacade);
   private readonly toastService = inject(MepToastService);
   private readonly translocoService = inject(TranslocoService);
@@ -59,7 +59,7 @@ export class ProfilePanelComponent implements OnInit {
     this.profileFacade.loadUserProfile();
   }
 
-  handleManageTidClick(): void {
+  handleManageTrimbleIdClick(): void {
     window.open(this.myTrimbleProfileUrl, '_blank');
   }
 

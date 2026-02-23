@@ -5,14 +5,14 @@ import { CommonModule } from '@angular/common';
  * Presentational component for rendering user avatar with fallback
  */
 @Component({
-  selector: 'mep-profile-avatar',
+  selector: 'mep-user-profile-avatar',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './profile-avatar.component.html',
-  styleUrls: ['./profile-avatar.component.scss'],
+  templateUrl: './user-profile-avatar.component.html',
+  styleUrls: ['./user-profile-avatar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProfileAvatarComponent {
+export class UserProfileAvatarComponent {
   readonly imageUrl = input<string | null>(null);
   readonly userNames = input.required<[string, string] | null>();
 

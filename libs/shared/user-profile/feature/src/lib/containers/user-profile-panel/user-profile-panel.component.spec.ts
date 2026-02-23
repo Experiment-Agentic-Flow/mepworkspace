@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProfilePanelComponent } from './profile-panel.component';
+import { UserProfilePanelComponent } from './user-profile-panel.component';
 import {
   UserProfileFacade,
   MY_TRIMBLE_PROFILE_URL,
@@ -18,9 +18,9 @@ import { of } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
 import { MockService } from 'ng-mocks';
 
-describe('ProfilePanelComponent', () => {
-  let component: ProfilePanelComponent;
-  let fixture: ComponentFixture<ProfilePanelComponent>;
+describe('UserProfilePanelComponent', () => {
+  let component: UserProfilePanelComponent;
+  let fixture: ComponentFixture<UserProfilePanelComponent>;
   let mockProfileFacade: UserProfileFacade;
   let mockToastService: MepToastService;
   let mockAuthenticateApi: AuthenticateApi;
@@ -61,7 +61,7 @@ describe('ProfilePanelComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        ProfilePanelComponent,
+        UserProfilePanelComponent,
         TranslocoTestingModule.forRoot({
           langs: { 'en-US': {} },
           translocoConfig: {
@@ -84,7 +84,7 @@ describe('ProfilePanelComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ProfilePanelComponent);
+    fixture = TestBed.createComponent(UserProfilePanelComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('isOpen', false);
   });
@@ -144,7 +144,7 @@ describe('ProfilePanelComponent', () => {
       fixture.componentRef.setInput('isOpen', false);
       fixture.detectChanges();
 
-      const profileDetails = fixture.nativeElement.querySelector('mep-profile-details');
+      const profileDetails = fixture.nativeElement.querySelector('mep-user-profile-details');
       expect(profileDetails).toBeNull();
     });
 
@@ -158,7 +158,7 @@ describe('ProfilePanelComponent', () => {
       await fixture.whenStable();
       fixture.detectChanges();
 
-      const overlay = fixture.nativeElement.querySelector('mep-profile-details');
+      const overlay = fixture.nativeElement.querySelector('mep-user-profile-details');
       expect(overlay).toBeTruthy();
 
       const legalDetails = fixture.nativeElement.querySelector('mep-legal-details');
@@ -166,11 +166,11 @@ describe('ProfilePanelComponent', () => {
     });
   });
 
-  describe('handleManageTidClick', () => {
+  describe('handleManageTrimbleIdClick', () => {
     it('should open myTrimbleProfileUrl in new window', () => {
       const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation();
 
-      component.handleManageTidClick();
+      component.handleManageTrimbleIdClick();
 
       expect(windowOpenSpy).toHaveBeenCalledWith('https://test.myprofile.trimble.com', '_blank');
 

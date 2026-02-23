@@ -2,7 +2,7 @@
 <ng-container *transloco="let t; read: 'userProfile'">
   @if (isOpen()) {
     <div class="profile-panel-overlay">
-      <mep-profile-details [profile]="profile()" (manageTidClick)="handleManageTidClick()"> </mep-profile-details>
+      <mep-user-profile-details [profile]="profile()" (manageTrimbleIdClick)="handleManageTrimbleIdClick()"> </mep-user-profile-details>
 
       <div class="separator"></div>
 
