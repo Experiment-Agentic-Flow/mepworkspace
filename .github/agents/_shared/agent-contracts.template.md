@@ -179,4 +179,5 @@ When defining contracts for a new workflow:
 6. **Use universal error contract** for all agents
 
 See workflow-specific orchestrator files for complete contract examples:
+
 - \`specs-workflow-orchestrator.agent.md\` - Specs generation workflow contracts

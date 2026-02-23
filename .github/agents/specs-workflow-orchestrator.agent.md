@@ -133,10 +133,12 @@ artifacts:
 
 **Routing Table**:
 
+**Note**: Both `tech-researcher` and `specs-writer` are polymorphic agents that auto-detect issue type. No explicit variant routing needed.
+
 | issueType | Tech Researcher | Specs Writer | Spec Filename |
 |-----------|-----------------|--------------|---------------|
-| `Epic` | `tech-researcher-epic` | `specs-writer-epic` | `SPEC-{KEY}-Epic.md` |
-| `Spike` | `tech-researcher-spike` | `specs-writer-spike` | `SPEC-{KEY}-Spike.md` |
+| `Epic` | `tech-researcher` (auto) | `specs-writer` (auto) | `SPEC-{KEY}-Epic.md` |
+| `Spike` | `tech-researcher` (auto) | `specs-writer` (auto) | `SPEC-{KEY}-Spike.md` |
 | `Story` | `tech-researcher` | `specs-writer` | `SPEC-{KEY}-Plan.md` |
 | `Task` | `tech-researcher` | `specs-writer` | `SPEC-{KEY}-Plan.md` |
 | `Bug` | `tech-researcher` | `specs-writer` | `SPEC-{KEY}-Plan.md` |
@@ -157,7 +159,7 @@ routing:
 
 ### Step 2: Technical Research (RESEARCH)
 
-**Agent**: `tech-researcher` | `tech-researcher-epic` | `tech-researcher-spike` (based on routing)
+**Agent**: `tech-researcher` (polymorphic: auto-detects Story/Epic/Spike from Requirement Brief)
 
 **Action**:
 1. Pass Requirement Brief and workflow state to selected Tech Researcher
@@ -185,7 +187,7 @@ validation:
 
 ### Step 3: Generate Spec (GENERATE)
 
-**Agent**: `specs-writer` | `specs-writer-epic` | `specs-writer-spike` (based on routing)
+**Agent**: `specs-writer` (polymorphic: auto-detects Story/Epic/Spike from Technical Context)
 
 **Action**:
 1. Pass Requirement Brief, Technical Context, and workflow state to selected Specs Writer
@@ -384,20 +386,20 @@ const requirementBrief = await runSubagent({
 });
 ```
 
-### Example: Route to Tech Researcher Variant
+### Example: Route to Tech Researcher (Polymorphic)
+
+**Note**: The `tech-researcher` agent is now polymorphic and automatically adapts based on `issueType`. No explicit routing to variants is needed.
 
 ```typescript
-const techResearcherAgent = routing.isEpic 
-  ? 'tech-researcher-epic' 
-  : routing.isSpike 
-    ? 'tech-researcher-spike' 
-    : 'tech-researcher';
-
 const technicalContext = await runSubagent({
   description: "Technical Research",
   prompt: `
     Requirement Brief:
     ${requirementBrief}
+    
+    The tech-researcher agent will auto-detect issue type and adapt behavior accordingly.
+    Follow tech-researcher.agent.md guidelines.
+    Return Technical Context with backend service validation.
     
     Follow ${techResearcherAgent}.agent.md guidelines.
     Return Technical Context with:
@@ -475,8 +477,8 @@ ticket:
 routing:
   isEpic: true | false
   isSpike: true | false
-  techResearcherVariant: tech-researcher | tech-researcher-epic | tech-researcher-spike
-  specsWriterVariant: specs-writer | specs-writer-epic | specs-writer-spike
+  techResearcherAgent: tech-researcher  # Polymorphic
+  specsWriterAgent: specs-writer  # Polymorphic
   specFilename: SPEC-{KEY}-Plan.md | SPEC-{KEY}-Epic.md | SPEC-{KEY}-Spike.md
 
 # Artifacts (populated as workflow progresses)

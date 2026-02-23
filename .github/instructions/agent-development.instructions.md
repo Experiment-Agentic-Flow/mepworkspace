@@ -52,9 +52,7 @@ See `.github/agents/_shared/validation-gate.template.md` for detailed validation
 ```
 
 **Example agents using this**:
-- `tech-researcher.agent.md` (Section 8)
-- `tech-researcher-epic.agent.md` (Section 8, Epic Variant)
-- `tech-researcher-spike.agent.md` (Section 6, Spike Variant)
+- `tech-researcher.agent.md` (Section 8) — Polymorphic agent handles Story/Epic/Spike variants
 
 ### 2. `subagent-invocation-guide.md`
 

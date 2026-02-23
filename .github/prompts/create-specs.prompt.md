@@ -67,12 +67,12 @@ The workflow produces exactly **one Spec file** in the repository root:
 
 ## Routing
 
-Issue type determines which agent variants are used:
+**Note**: Both `tech-researcher` and `specs-writer` agents are now polymorphic and automatically adapt their behavior based on the `issueType` field detected in the Requirement Brief. No explicit routing to variant agents is needed.
 
 | Issue Type | Tech Researcher | Specs Writer |
-|------------|-----------------|--------------|
-| `Epic` | `tech-researcher-epic` | `specs-writer-epic` |
-| `Spike` | `tech-researcher-spike` | `specs-writer-spike` |
+|------------|-----------------|--------------||
+| `Epic` | `tech-researcher` (auto-detects Epic) | `specs-writer` (auto-detects Epic) |
+| `Spike` | `tech-researcher` (auto-detects Spike) | `specs-writer` (auto-detects Spike) |
 | `Story` | `tech-researcher` | `specs-writer` |
 | `Task` | `tech-researcher` | `specs-writer` |
 | `Bug` | `tech-researcher` | `specs-writer` |
@@ -142,11 +142,7 @@ See [error-handling-guidelines.md](../agents/_shared/error-handling-guidelines.m
 | Agent | Purpose |
 |-------|---------|
 | [jira-analyst](../agents/jira-analyst.agent.md) | Extract requirements from Jira |
-| [tech-researcher](../agents/tech-researcher.agent.md) | Technical planning (Story/Task/Bug) |
-| [tech-researcher-epic](../agents/tech-researcher-epic.agent.md) | Epic-level planning |
-| [tech-researcher-spike](../agents/tech-researcher-spike.agent.md) | Spike research planning |
-| [specs-writer](../agents/specs-writer.agent.md) | Generate Spec (Story/Task/Bug) |
-| [specs-writer-epic](../agents/specs-writer-epic.agent.md) | Generate Epic Spec |
-| [specs-writer-spike](../agents/specs-writer-spike.agent.md) | Generate Spike Spec |
+| [tech-researcher](../agents/tech-researcher.agent.md) | Polymorphic: Technical planning for Story/Task/Bug/Epic/Spike |
+| [specs-writer](../agents/specs-writer.agent.md) | Polymorphic: Generate Spec for Story/Task/Bug/Epic/Spike |
 | [git-operator](../agents/git-operator.agent.md) | Branch and commit operations |
 | [angular-reviewer](../agents/angular-reviewer.agent.md) | Quality validation |
