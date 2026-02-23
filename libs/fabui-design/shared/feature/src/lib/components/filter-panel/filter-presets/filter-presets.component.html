@@ -1,0 +1,30 @@
+<div class="filter-presets">
+  <div class="presets-controls">
+    <modus-wc-select
+      [options]="presetOptions()"
+      [value]="selectedPresetId()"
+      placeholder="Load preset..."
+      size="sm"
+      (inputChange)="onPresetSelected($event.detail?.value ?? $event.detail ?? $event.target?.value ?? '')">
+    </modus-wc-select>
+
+    <modus-wc-button
+      variant="outlined"
+      color="primary"
+      size="sm"
+      [disabled]="!canSave()"
+      (buttonClick)="onSavePreset()">
+      <modus-wc-icon name="save" decorative size="sm"></modus-wc-icon>
+      Save
+    </modus-wc-button>
+
+    <modus-wc-button
+      variant="text"
+      color="secondary"
+      size="sm"
+      [disabled]="!selectedPresetId()"
+      (buttonClick)="onDeletePreset()">
+      <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+    </modus-wc-button>
+  </div>
+</div>

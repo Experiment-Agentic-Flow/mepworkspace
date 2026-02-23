@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { Observable, of } from 'rxjs';
 
 @Injectable({
@@ -7,9 +7,9 @@ import { Observable, of } from 'rxjs';
 })
 export class BidBreakdownService {
 
-  getBidBreakdowns(): Observable<BidBreakdownItem[]> {
+  getBidBreakdowns(): Observable<BidBreakdownDefinition[]> {
     // Mock data - replace with actual HTTP call when backend is ready
-    const mockData: BidBreakdownItem[] = [
+    const mockData: BidBreakdownDefinition[] = [
       {
         name: 'System',
         unallocatedCost: 9999,

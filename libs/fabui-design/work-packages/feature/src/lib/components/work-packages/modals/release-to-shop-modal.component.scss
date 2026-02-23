@@ -1,0 +1,127 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  display: block;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  width: 100%;
+
+  h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--modus-wc-color-base-content, #252a2e);
+  }
+}
+
+.modal-content {
+  padding: 1.5rem;
+}
+
+.summary-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.summary-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+
+  &.success {
+    background-color: rgba(30, 138, 68, 0.1);
+
+    ::ng-deep modus-wc-icon {
+      color: var(--modus-wc-color-success, #1e8a44);
+    }
+  }
+
+  &.warning {
+    background-color: rgba(255, 191, 0, 0.1);
+
+    ::ng-deep modus-wc-icon {
+      color: var(--modus-wc-color-warning, #fbad26);
+    }
+  }
+}
+
+.summary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.count {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--modus-wc-color-base-content, #252a2e);
+}
+
+.label {
+  font-size: 0.875rem;
+  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+}
+
+.packages-list {
+  h4 {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--modus-wc-color-base-content, #252a2e);
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+
+  li {
+    padding: 0.25rem 0;
+    font-size: 0.875rem;
+    color: var(--modus-wc-color-base-content, #252a2e);
+  }
+
+  &.skipped {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+
+    li {
+      color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    }
+  }
+}
+
+.status-label {
+  font-size: 0.75rem;
+  opacity: 0.8;
+  margin-left: 0.25rem;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+  width: 100%;
+}
+
+:host ::ng-deep .modus-wc-modal-box.release-to-shop-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 80vh;
+}

@@ -174,6 +174,17 @@
       "@hcworkspace/electricaldomain/supply/data-access": ["libs/electricaldomain/supply/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/feature": ["libs/electricaldomain/supply/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/model": ["libs/electricaldomain/supply/model/src/index.ts"],
+      "@hcworkspace/fabui-design/projects/data-access": ["libs/fabui-design/projects/data-access/src/index.ts"],
+      "@hcworkspace/fabui-design/projects/feature": ["libs/fabui-design/projects/feature/src/index.ts"],
+      "@hcworkspace/fabui-design/projects/models": ["libs/fabui-design/projects/model/src/index.ts"],
+      "@hcworkspace/fabui-design/settings/feature": ["libs/fabui-design/settings/feature/src/index.ts"],
+      "@hcworkspace/fabui-design/shared/data-access": ["libs/fabui-design/shared/data-access/src/index.ts"],
+      "@hcworkspace/fabui-design/shared/feature": ["libs/fabui-design/shared/feature/src/index.ts"],
+      "@hcworkspace/fabui-design/shared/util": ["libs/fabui-design/shared/util/src/index.ts"],
+      "@hcworkspace/fabui-design/ui-components": ["libs/fabui-design/ui-components/src/index.ts"],
+      "@hcworkspace/fabui-design/viewer-3d/feature": ["libs/fabui-design/viewer-3d/feature/src/index.ts"],
+      "@hcworkspace/fabui-design/work-packages/data-access": ["libs/fabui-design/work-packages/data-access/src/index.ts"],
+      "@hcworkspace/fabui-design/work-packages/feature": ["libs/fabui-design/work-packages/feature/src/index.ts"],
       "@hcworkspace/fmsconnect/data-access": ["libs/fmsconnect/data-access/src/index.ts"],
       "@hcworkspace/fmsconnect/feature": ["libs/fmsconnect/feature/src/index.ts"],
       "@hcworkspace/fmsconnect/model": ["libs/fmsconnect/model/src/index.ts"],
@@ -558,6 +569,7 @@
       "@hcworkspace/shared/estimating/drawing-compare/model": [
         "libs/shared/estimating/drawing-compare/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/drawing-compare/tokens": ["libs/shared/estimating/drawing-compare/tokens.ts"],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
       ],
@@ -910,6 +922,9 @@
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "mep-tile": ["libs/shared/user-interface/mep-tile/src/index.ts"],
+      "@hcworkspace/shared/profile-panel/model": ["libs/shared/profile-panel/model/src/index.ts"],
+      "@hcworkspace/shared/profile-panel/data-access": ["libs/shared/profile-panel/data-access/src/index.ts"],
+      "@hcworkspace/shared/profile-panel/feature": ["libs/shared/profile-panel/feature/src/index.ts"],
       "sld": ["libs/electricaldomain/sld/src/index.ts"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
       "wijmo-validator": ["wijmo-license-validator.ts"]

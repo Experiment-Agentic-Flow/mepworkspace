@@ -154,8 +154,13 @@ export const reducer = createReducer(
     ...state,
     selectedProjectId: undefined,
     selectedProject: undefined,
+    filesAndFolders: [],
   })),
   on(ProjectsActions.getFilesAndFoldersSuccess, (state, action) => {
+    if (state.selectedProjectId !== action.projectId) {
+      return state;
+    }
+
     const permissionDeniedProjectsIds = state.permissionDeniedProjectsIds.includes(state.selectedProjectId)
       ? state.permissionDeniedProjectsIds.filter((id) => id !== state.selectedProjectId)
       : state.permissionDeniedProjectsIds;

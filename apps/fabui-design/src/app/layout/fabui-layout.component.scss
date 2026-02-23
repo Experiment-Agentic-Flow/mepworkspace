@@ -1,0 +1,186 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+// ===== Main Layout =====
+.fabui-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  
+  // Prevent bounce/overscroll for entire app
+  overscroll-behavior: contain;
+}
+
+// ===== Modus Navbar Customizations =====
+modus-wc-navbar {
+  // Override background to white (navbar uses --modus-wc-color-base-page internally)
+  --modus-wc-color-base-page: var(--fab-color-surface-primary);
+
+  // Shadow is applied to the internal .modus-wc-navbar layer in global styles.
+  // Avoid double-rendering (host + inner) which looks harsher.
+  box-shadow: none;
+  position: relative;
+  z-index: var(--fab-z-navbar);
+}
+
+/* TODO(modus-upstream): Requires visibility.mainMenu to hide dropdown only (keep hamburger) or slot-only mode - we use side nav instead of navbar dropdown */
+// Hide the navbar's main-menu dropdown (pierce shadow DOM)
+::ng-deep modus-wc-navbar {
+  .main-menu {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+
+// ===== Layout Container (Side Nav + Main Content) =====
+.layout-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+// ===== Side Navigation - Push Layout =====
+// Use position: relative for flex-based push layout (not overlay)
+modus-wc-side-navigation {
+  position: relative !important;
+  display: block;
+  flex-shrink: 0;
+  height: 100%;
+  z-index: var(--fab-z-sidenav);
+  
+  // Keep a single consistent shadow source on the host in both states.
+  // Avoid per-state visual drift from inner-element rendering differences.
+  box-shadow: var(--fab-shadow-panel-docked);
+  
+  // Collapsed width
+  width: var(--fab-sidenav-collapsed-width);
+  
+  // Shared motion token for sidenav desktop width animation.
+  transition: width var(--fab-motion-duration-sidenav) var(--fab-motion-ease-standard);
+  
+  // Expanded state
+  &.is-expanded {
+    width: var(--fab-sidenav-width);
+  }
+  
+  // Ensure menu and items are clickable
+  modus-wc-menu {
+    pointer-events: auto !important;
+  }
+  
+  // Fix menu item text wrapping and ensure clickable
+  modus-wc-menu-item {
+    white-space: nowrap;
+    overflow: hidden;
+    pointer-events: auto !important;
+    cursor: pointer;
+  }
+  
+  // Clip any text bleeding through when collapsed
+  &:not(.is-expanded) {
+    overflow: hidden;
+  }
+  
+  // Reduce icon sizes and ensure clicks pass through to parent
+  modus-wc-icon {
+    font-size: 20px !important;
+    pointer-events: none;
+  }
+}
+
+// ===== Mobile Side Navigation - Overlay Layout (<=768px) =====
+modus-wc-side-navigation.is-mobile {
+  // Switch to fixed overlay positioning on mobile
+  position: fixed !important;
+  top: var(--fab-navbar-height);
+  left: 0;
+  bottom: 0;
+  height: auto;
+  z-index: var(--fab-z-panel);
+  
+  // Default: hidden off-screen
+  width: var(--fab-sidenav-width);
+  transform: translateX(-100%);
+  
+  // Shared motion token for sidenav mobile slide animation.
+  transition: transform var(--fab-motion-duration-sidenav) var(--fab-motion-ease-standard);
+  
+  // Expanded state: slide into view
+  &.is-expanded {
+    transform: translateX(0);
+    width: var(--fab-sidenav-width);
+    box-shadow: var(--fab-shadow-panel-floating);
+  }
+}
+
+// Mobile: main content takes full width (sidenav is fixed overlay)
+@media (max-width: 768px) {
+  .main-content {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+}
+
+// ===== Main Content =====
+// Flex layout handles push - sidenav width changes push content automatically
+// z-index: 1 creates a stacking context so all page content (including sticky headers
+// with z-index 1005) stays BELOW the top navbar (1002). Otherwise the navbar's drop
+// shadow is painted behind the page and never visible.
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--fab-color-surface-page);
+  position: relative;
+  z-index: 1;
+
+  // Reset any margin the component might try to set
+  margin-left: 0 !important;
+
+  // Fix for scroll bounce on iOS/Mac
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+// ===== Navbar Brand (Logo + App Name) =====
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  
+  .app-logo {
+    height: 24px;
+    width: auto;
+  }
+
+  .app-name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--fab-color-text-primary);
+  }
+}
+
+// ===== Menu Divider =====
+.menu-divider {
+  height: 1px;
+  background-color: var(--fab-color-border-default);
+  margin: 0.75rem 0;
+  width: 100%;
+}
+
+// ===== Mobile Navigation Backdrop =====
+.mobile-nav-backdrop {
+  position: fixed;
+  top: var(--fab-navbar-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--fab-overlay-backdrop);
+  z-index: var(--fab-z-overlay);
+  animation: none;
+}
+
+// Dark mode handled automatically via --fab-* global variables

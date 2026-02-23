@@ -27,17 +27,13 @@ namespace MEP.automation.drawingUpload.Helper
 
     public void ClickScaleDropdownUpdateScale(int index, string drawingScale)
     {
-      _waitHelper.PowerNap("medium");
       _drawingsPage.ClickAssignedDrawingScale(index);
-      _waitHelper.PowerNap("medium");
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 
     public void ClickStatusDropdownSelectStatus(int index, string drawingStatus)
     {
-      _waitHelper.PowerNap();
       _drawingsPage.ClickNonActivatedStatusComboBox(0);
-      _waitHelper.PowerNap();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
       _drawingsPage.ClickSpecificStatusInDropdown(drawingStatus);
     }
@@ -122,11 +118,8 @@ namespace MEP.automation.drawingUpload.Helper
     public void UploadFromDocumentManagerToJob(string drawingName)
     {
       _drawingsPage.ClickAddDrawingsButton();
-      _waitHelper.PowerNap("large");
       _drawingsPage.ClickRootFolder(0);
-      _waitHelper.PowerNap("large");
       _drawingsPage.ClickFileItemLabel(0);
-      _waitHelper.PowerNap("large");
       _drawingsPage.ClickAddDrawingsConfirmButton();
       WaitForDrawingToBeUploaded(drawingName);
     }
