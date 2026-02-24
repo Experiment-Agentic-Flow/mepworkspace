@@ -1,7 +1,6 @@
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateLoadData } from './estimate-load-data.test-utils';
-import { Estimate } from '../../../..';
-import { TotalsPageItem } from '../../../data/totalspageitem';
+import { EstimateComponent } from '../../../..';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 /**
@@ -158,9 +157,11 @@ export function importEstimateLoadData(jsonText: string): EstimateLoadData {
   return exportData;
 }
 
-export function exportEstimateOutput(
-  estimate: Estimate
-): string {
+export function getEstimateFieldsToExport(estimateComponent: EstimateComponent):
+{ metadataKeysToRemove : Set<string>, 
+  circularKeysToRemove : Set<string>,
+  output : unknown
+} {
   const metadataKeysToRemove = new Set([
     'lastModified', 'lastModifiedBy', 'lastModifiedById',
     'created', 'createdBy', 'createdById', 'lastModifiedOn', 'createdOn'
@@ -168,23 +169,36 @@ export function exportEstimateOutput(
 
   // Properties that carry circular back-references into the Estimate object graph.
   const circularKeysToRemove = new Set([
-    'estimate', 'estimateItems', 'totalsPageItems',
+    'estimate', 'estimateItems',
   ]);
 
-  const totalsPageItemDtos = estimate.totalsPageItems.getAll().map(tpi => TotalsPageItem.toDto(tpi));
-
+  const totals = estimateComponent.statusbarEntries.map(entry => {
+    return { 
+      field: entry.fieldName,
+      text: estimateComponent.statusbarEntryTextGetter(entry) // this getter may have side effects of calculating totals for the entry, which we want to include in the export
+    };
+  });
   const output = {
-    items: estimate.estimateItems.getAll(),
-    totals: totalsPageItemDtos,
+    items: estimateComponent.estimate.estimateItems.getAll(),
+    total: estimateComponent.estimate.total,
+    totals: totals,
+    footer: estimateComponent.viewState.getFooterRow(),
   };
+  return { metadataKeysToRemove, circularKeysToRemove, output };
+}
+
+export function exportEstimateOutput(
+  estimateComponent: EstimateComponent
+): string {
+  const { metadataKeysToRemove, circularKeysToRemove, output } = getEstimateFieldsToExport(estimateComponent);
 
   const json = JSON.stringify(output, (key, value) => {
     if (metadataKeysToRemove.has(key) || circularKeysToRemove.has(key)) {
       return undefined;
     }
-    // if (value === null) {
-    //   return undefined;
-    // }
+    if (value === null) {
+      return undefined;
+    }
     return value;
   }, 2);
 

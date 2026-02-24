@@ -461,7 +461,6 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     if (!this.totalsPageEngine) {
       this.totalsPageEngine = new TotalsPageEngine();
       this.totalsPageEngineSub = this.totalsPageEngine.done$.subscribe((event) => {
-        const tpe = event as TotalsPageEngine;
         const tpiTotal = this.estimate.totalsPageItems.find((tpi) => tpi.isGrandTotal);
         this.estimate.total = tpiTotal ? tpiTotal.calculatedTotals.total : 0;
         this.estimate.loadNetCostsFromItems();
