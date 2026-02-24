@@ -1,11 +1,11 @@
 <div *transloco="let tl" class="hidescrollbar takeoff-calculator-container">
-    <div class="row ">
+    <div class="row">
       <div class="col">
         <span class="formula-name">{{ tl('editFormula.testCalculation') }}</span>
       </div>
     </div>
     <div id="variableField" [class]="isEditMember() ? 'variables-container variables-container--edit-member' : 'variables-container variables-container--edit-assemblies'">
-      @for (item of assembliesCalculatorVariablesList; track item.id(); let ix = $index) {
+      @for (item of assembliesFormulaCalculatorVariablesList; track item.id(); let ix = $index) {
         <div class="variable-item">
           <div class="row justify-content-between align-items-end mb-1">
             <div class="col-12">
@@ -52,13 +52,13 @@
             </div>
 
             @if (
-              assembliesCalculatorVariablesList.length < 5 &&
-              assembliesCalculatorVariablesList.length - 1 == ix &&
+              assembliesFormulaCalculatorVariablesList.length < 5 &&
+              assembliesFormulaCalculatorVariablesList.length - 1 == ix &&
               ((item.textInputLogic.hasError && item.textInputLogic.focused) || item.textInputLogic.hoverErrorIcon)
             ) {
               <div class="variable-error-spacer"></div>
             }
-            @if (assembliesCalculatorVariablesList.length >= 5 && assembliesCalculatorVariablesList.length - 1 == ix && item.textInputLogic.hasError) {
+            @if (assembliesFormulaCalculatorVariablesList.length >= 5 && assembliesFormulaCalculatorVariablesList.length - 1 == ix && item.textInputLogic.hasError) {
               <div class="variable-error-spacer"></div>
             }
           </div>
@@ -86,7 +86,7 @@
         </div>
       </div>
 
-      @if (assembliesCalculatorState.errorMessage()) {
+      @if (assembliesFormulaCalculatorState.errorMessage()) {
         <div class="row justify-content-between message-row">
           <div class="col">
             <div class="mb-0">
@@ -97,7 +97,7 @@
                 class="form-control text-area-error"
                 id="errorFieldControlTextarea"
                 rows="3"
-                [value]="assembliesCalculatorState.errorMessage()"
+                [value]="assembliesFormulaCalculatorState.errorMessage()"
                 readonly
               ></textarea>
             </div>
@@ -105,7 +105,7 @@
         </div>
       }
 
-      @if (assembliesCalculatorState.warningMessage()) {
+      @if (assembliesFormulaCalculatorState.warningMessage()) {
         <div class="row justify-content-between message-row">
           <div class="col">
             <div class="mb-0">
@@ -116,7 +116,7 @@
                 class="form-control text-area-warning"
                 id="warningMessageTextarea"
                 rows="3"
-                [value]="assembliesCalculatorState.warningMessage()"
+                [value]="assembliesFormulaCalculatorState.warningMessage()"
                 readonly
               ></textarea>
             </div>

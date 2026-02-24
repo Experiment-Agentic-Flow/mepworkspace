@@ -9,43 +9,43 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { SuggestionSelection, TextInputLogic, TextInputLogicMode, TextInputComponent, AutoCompleteComponent } from '@hcworkspace/ecui/ui-common';
 import { ErrorMessageUtils, RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
-import { AssembliesCalculatorState } from '@hcworkspace/ecui/shared/assemblies-calculator/data-access';
-import { AssembliesCalculatorStatus } from '@hcworkspace/ecui/shared/assemblies-calculator/model';
-import { AssembliesCalculatorVariable } from './assemblies-calculator-variable';
+import { AssembliesFormulaCalculatorState } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/data-access';
+import { AssembliesFormulaCalculatorStatus } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/model';
+import { AssembliesFormulaCalculatorVariable } from './assemblies-formula-calculator-variable';
 
 @Component({
-  selector: 'twineworkspace-assemblies-calculator',
+  selector: 'twineworkspace-assemblies-formula-calculator',
   imports: [TranslocoModule, TextInputComponent, AutoCompleteComponent],
-  providers: [AssembliesCalculatorState],
-  templateUrl: './assemblies-calculator.component.html',
-  styleUrl: './assemblies-calculator.component.scss',
+  providers: [AssembliesFormulaCalculatorState],
+  templateUrl: './assemblies-formula-calculator.component.html',
+  styleUrl: './assemblies-formula-calculator.component.scss',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AssembliesCalculatorComponent {
+export class AssembliesFormulaCalculatorComponent {
   public formula = input.required<Formula>();
   public readonly unitByCodeRepository = input.required<RepositoryByKey<UnitWithCode>>();
   public readonly isEditMember = input<boolean>(false);
 
-  public readonly assembliesCalculatorState = inject(AssembliesCalculatorState);
+  public readonly assembliesFormulaCalculatorState = inject(AssembliesFormulaCalculatorState);
   private readonly formulaEngineManager = inject(FormulaEngineManager);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translation = inject(TranslocoService);
 
   public calculationResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, 'V6:Z-');
-  public assembliesCalculatorVariablesList: AssembliesCalculatorVariable[] = [];
+  public assembliesFormulaCalculatorVariablesList: AssembliesFormulaCalculatorVariable[] = [];
 
-  public readonly resultUnit = computed(() => this.assembliesCalculatorState.formulaResult().unit);
+  public readonly resultUnit = computed(() => this.assembliesFormulaCalculatorState.formulaResult().unit);
 
   private statusTextLoading = '';
   private statusTextCalculating = '';
   public calculationResultLabel = signal('');
 
   public readonly resultPlaceholder = computed(() => {
-    if (this.assembliesCalculatorState.status() === AssembliesCalculatorStatus.Calculating) {
+    if (this.assembliesFormulaCalculatorState.status() === AssembliesFormulaCalculatorStatus.Calculating) {
       return this.statusTextCalculating;
     }
-    if (this.assembliesCalculatorState.status() === AssembliesCalculatorStatus.Loading) {
+    if (this.assembliesFormulaCalculatorState.status() === AssembliesFormulaCalculatorStatus.Loading) {
       return this.statusTextLoading;
     }
     return '';
@@ -55,7 +55,7 @@ export class AssembliesCalculatorComponent {
     new TranslationLanguageChanged(this.translation, () => this.languageChanged(), this.destroyRef);
 
     effect(() => {
-      const formulaResult = this.assembliesCalculatorState.formulaResult();
+      const formulaResult = this.assembliesFormulaCalculatorState.formulaResult();
       this.calculationResultLogic.setValueDirect(formulaResult.value);
     });
 
@@ -64,7 +64,7 @@ export class AssembliesCalculatorComponent {
 
       untracked(() => {
         if (formula) {
-          if (formula.formulaDefinition !== this.assembliesCalculatorState.formulaDefinition() || formula?.unit !== this.resultUnit()) {
+          if (formula.formulaDefinition !== this.assembliesFormulaCalculatorState.formulaDefinition() || formula?.unit !== this.resultUnit()) {
             this.setFormula(formula);
           }
         }
@@ -72,11 +72,11 @@ export class AssembliesCalculatorComponent {
     });
   }
 
-  onEnteringVariableValue(_event: KeyboardEvent, _variable: AssembliesCalculatorVariable): void {
-    this.assembliesCalculatorState.setFormulaResultValue(0);
+  onEnteringVariableValue(_event: KeyboardEvent, _variable: AssembliesFormulaCalculatorVariable): void {
+    this.assembliesFormulaCalculatorState.setFormulaResultValue(0);
   }
 
-  onChangeVariableValue(variable: AssembliesCalculatorVariable): void {
+  onChangeVariableValue(variable: AssembliesFormulaCalculatorVariable): void {
     if (variable.textInputLogic.hasError) {
       return;
     }
@@ -96,15 +96,15 @@ export class AssembliesCalculatorComponent {
       }
     }
 
-    this.assembliesCalculatorState.updateValueChange(variable.variable.name, value, choiceName);
+    this.assembliesFormulaCalculatorState.updateValueChange(variable.variable.name, value, choiceName);
 
     if (!this.hasOtherFieldsError()) {
-      this.assembliesCalculatorState.setFormulaResultValue(0);
+      this.assembliesFormulaCalculatorState.setFormulaResultValue(0);
       this.calculate();
     }
   }
 
-  onVariableChoiceSelected(selected: SuggestionSelection, assemblyVariable: AssembliesCalculatorVariable) {
+  onVariableChoiceSelected(selected: SuggestionSelection, assemblyVariable: AssembliesFormulaCalculatorVariable) {
     const newChoice = assemblyVariable.choicesSearchProvider.getSelectedObject(selected);
     if (newChoice) {
       assemblyVariable.textInputLogic.setValueDirect(newChoice.code);
@@ -113,7 +113,7 @@ export class AssembliesCalculatorComponent {
     }
   }
 
-  onVariableChoiceEntered(assemblyVariable: AssembliesCalculatorVariable) {
+  onVariableChoiceEntered(assemblyVariable: AssembliesFormulaCalculatorVariable) {
     assemblyVariable.textInputLogic.errorCode = '';
     if (assemblyVariable.textInputLogic.hasValue) {
       const match = assemblyVariable.variable.choices.find(
@@ -127,19 +127,19 @@ export class AssembliesCalculatorComponent {
     }
   }
 
-  private validateVariable(variable: AssembliesCalculatorVariable): boolean {
+  private validateVariable(variable: AssembliesFormulaCalculatorVariable): boolean {
     variable.validateValue();
     const errorCode = variable.textInputLogic.errorCode;
     return (
       errorCode !== '' &&
-      errorCode !== AssembliesCalculatorVariable.valueBelowMinWarnCode &&
-      errorCode !== AssembliesCalculatorVariable.valueAboveMaxWarnCode
+      errorCode !== AssembliesFormulaCalculatorVariable.valueBelowMinWarnCode &&
+      errorCode !== AssembliesFormulaCalculatorVariable.valueAboveMaxWarnCode
     );
   }
 
   private setFormula(formula: Formula) {
-    this.assembliesCalculatorState.formulaLoaded(formula);
-    this.assembliesCalculatorVariablesList = this.assembliesCalculatorState.variablesList().map((variable) => new AssembliesCalculatorVariable(variable));
+    this.assembliesFormulaCalculatorState.formulaLoaded(formula);
+    this.assembliesFormulaCalculatorVariablesList = this.assembliesFormulaCalculatorState.variablesList().map((variable) => new AssembliesFormulaCalculatorVariable(variable));
 
     if (this.allVariablesHaveValues()) {
       this.calculate();
@@ -147,18 +147,18 @@ export class AssembliesCalculatorComponent {
   }
 
   private allVariablesHaveValues(): boolean {
-    return this.assembliesCalculatorVariablesList.length > 0 &&
-           this.assembliesCalculatorVariablesList.every(v => v.textInputLogic.hasValue);
+    return this.assembliesFormulaCalculatorVariablesList.length > 0 &&
+           this.assembliesFormulaCalculatorVariablesList.every(v => v.textInputLogic.hasValue);
   }
 
   private hasOtherFieldsError(): boolean {
-      const variables = this.assembliesCalculatorVariablesList;
+      const variables = this.assembliesFormulaCalculatorVariablesList;
       for (const v of variables) {
         const code = v.textInputLogic.errorCode;
         if (
           code !== '' &&
-          code !== AssembliesCalculatorVariable.valueBelowMinWarnCode &&
-          code !== AssembliesCalculatorVariable.valueAboveMaxWarnCode
+          code !== AssembliesFormulaCalculatorVariable.valueBelowMinWarnCode &&
+          code !== AssembliesFormulaCalculatorVariable.valueAboveMaxWarnCode
         ) {
           return true;
         }
@@ -172,14 +172,14 @@ export class AssembliesCalculatorComponent {
       return;
     }
 
-    this.assembliesCalculatorState.setStatus(AssembliesCalculatorStatus.Loading);
-    this.assembliesCalculatorState.setMessages('', '');
+    this.assembliesFormulaCalculatorState.setStatus(AssembliesFormulaCalculatorStatus.Loading);
+    this.assembliesFormulaCalculatorState.setMessages('', '');
 
     if (!formula.formulaDefinition) {
       const result = this.formulaEngineManager.emptyFormulaEvaluateResult(formula);
-      this.assembliesCalculatorState.setStatus(AssembliesCalculatorStatus.None);
-      this.assembliesCalculatorState.setMessages('', '');
-      this.assembliesCalculatorState.setFormulaResult(
+      this.assembliesFormulaCalculatorState.setStatus(AssembliesFormulaCalculatorStatus.None);
+      this.assembliesFormulaCalculatorState.setMessages('', '');
+      this.assembliesFormulaCalculatorState.setFormulaResult(
         new FormulaResult(
           formula.id,
           formula.name,
@@ -190,11 +190,11 @@ export class AssembliesCalculatorComponent {
       return;
     }
 
-    this.assembliesCalculatorState.setStatus(AssembliesCalculatorStatus.Calculating);
+    this.assembliesFormulaCalculatorState.setStatus(AssembliesFormulaCalculatorStatus.Calculating);
 
     const unitRepository = this.unitByCodeRepository();
     this.formulaEngineManager
-      .evaluateFormula(formula, this.assembliesCalculatorState.valuesList(), (unit: string) => unitRepository.getByKey(unit) as UnitWithCode)
+      .evaluateFormula(formula, this.assembliesFormulaCalculatorState.valuesList(), (unit: string) => unitRepository.getByKey(unit) as UnitWithCode)
       .pipe(take(1))
       .subscribe({
         next: (result) => {
@@ -226,17 +226,17 @@ export class AssembliesCalculatorComponent {
             );
           }
 
-          this.assembliesCalculatorState.setStatus(AssembliesCalculatorStatus.None);
-          this.assembliesCalculatorState.setMessages(primaryErrorMessage, primaryWarningMessage);
+          this.assembliesFormulaCalculatorState.setStatus(AssembliesFormulaCalculatorStatus.None);
+          this.assembliesFormulaCalculatorState.setMessages(primaryErrorMessage, primaryWarningMessage);
           if(result.resultVariableValue) {
-            this.assembliesCalculatorState.setFormulaResultValue(result.resultVariableValue.value);
+            this.assembliesFormulaCalculatorState.setFormulaResultValue(result.resultVariableValue.value);
           }
         },
         error: (error) => {
           const primaryErrorMessage = this.getErrorMessage(error);
-          this.assembliesCalculatorState.setStatus(AssembliesCalculatorStatus.None);
-          this.assembliesCalculatorState.setMessages(primaryErrorMessage, '');
-          this.assembliesCalculatorState.setFormulaResultValue(0);
+          this.assembliesFormulaCalculatorState.setStatus(AssembliesFormulaCalculatorStatus.None);
+          this.assembliesFormulaCalculatorState.setMessages(primaryErrorMessage, '');
+          this.assembliesFormulaCalculatorState.setFormulaResultValue(0);
         }
       });
   }
@@ -246,7 +246,7 @@ export class AssembliesCalculatorComponent {
     this.statusTextLoading = this.translation.translate('takeoffCalculator.loading');
     this.statusTextCalculating = this.translation.translate('takeoffCalculator.calculating');
     this.calculationResultLogic.localeChanged();
-    this.assembliesCalculatorVariablesList.forEach((v) => v.textInputLogic.localeChanged());
+    this.assembliesFormulaCalculatorVariablesList.forEach((v) => v.textInputLogic.localeChanged());
   }
 
   private getErrorMessage(error: unknown): string {

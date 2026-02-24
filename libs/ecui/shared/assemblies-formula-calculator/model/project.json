@@ -1,8 +1,8 @@
 {
-  "name": "ecui-shared-assemblies-calculator-model",
+  "name": "ecui-shared-assemblies-formula-calculator-model",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/ecui/shared/assemblies-calculator/model/src",
+  "sourceRoot": "libs/ecui/shared/assemblies-formula-calculator/model/src",
   "prefix": "twineworkspace",
   "tags": ["scope:ecui-shared", "type:model"],
   "targets": {
@@ -10,8 +10,8 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/ecui/shared/assemblies-calculator/model/**/*.ts",
-          "libs/ecui/shared/assemblies-calculator/model/**/*.html"
+          "libs/ecui/shared/assemblies-formula-calculator/model/**/*.ts",
+          "libs/ecui/shared/assemblies-formula-calculator/model/**/*.html"
         ]
       }
     }

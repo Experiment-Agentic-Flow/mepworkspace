@@ -2,30 +2,30 @@ import { computed } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
-import { AssembliesCalculatorStatus } from '@hcworkspace/ecui/shared/assemblies-calculator/model';
+import { AssembliesFormulaCalculatorStatus } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/model';
 import { ErrorMessageUtils } from '@hcworkspace/ecui/utils-common';
 
-type AssembliesCalculatorInternalState = {
+type AssembliesFormulaCalculatorInternalState = {
   formulaResult: FormulaResult;
   variablesList: Variable[];
   valuesList: VariableValue[];
-  status: AssembliesCalculatorStatus;
+  status: AssembliesFormulaCalculatorStatus;
   primaryErrorMessage: string;
   primaryWarningMessage: string;
   formulaDefinition: string;
 };
 
-const initialState: AssembliesCalculatorInternalState = {
+const initialState: AssembliesFormulaCalculatorInternalState = {
   formulaResult: new FormulaResult(),
   variablesList: [],
   valuesList: [],
-  status: AssembliesCalculatorStatus.None,
+  status: AssembliesFormulaCalculatorStatus.None,
   primaryErrorMessage: '',
   primaryWarningMessage: '',
   formulaDefinition: '',
 };
 
-export const AssembliesCalculatorState = signalStore(
+export const AssembliesFormulaCalculatorState = signalStore(
   withState(initialState),
   withComputed(({ primaryWarningMessage, primaryErrorMessage }) => ({
     warningMessage: computed(() => {
@@ -46,14 +46,14 @@ export const AssembliesCalculatorState = signalStore(
       if (formula.formulaMetaData?.variablesUsed) {
         variables = variables.filter((v) => formula.formulaMetaData?.variablesUsed?.indexOf(v.name) >= 0);
       }
-
+      console.log(formula.formulaDefinition);
       const valuesList = variables.map((variable) => Variable.toVariableValue(variable));
 
       patchState(store, {
         formulaResult: new FormulaResult(formula.id, formula.name, 0, formula.unit),
         variablesList: variables,
         valuesList,
-        status: AssembliesCalculatorStatus.None,
+        status: AssembliesFormulaCalculatorStatus.None,
         primaryErrorMessage: '',
         primaryWarningMessage: '',
         formulaDefinition: formula.formulaDefinition,
@@ -74,7 +74,7 @@ export const AssembliesCalculatorState = signalStore(
       );
       patchState(store, { valuesList: newValues });
     },
-    setStatus(status: AssembliesCalculatorStatus): void {
+    setStatus(status: AssembliesFormulaCalculatorStatus): void {
       patchState(store, { status });
     },
     setFormulaResult(formulaResult: FormulaResult): void {

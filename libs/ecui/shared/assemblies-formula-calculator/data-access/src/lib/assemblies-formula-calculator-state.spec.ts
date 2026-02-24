@@ -1,22 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { AssembliesCalculatorStatus } from '@hcworkspace/ecui/shared/assemblies-calculator/model';
-import { AssembliesCalculatorState } from './assemblies-calculator-state';
+import { AssembliesFormulaCalculatorStatus } from '@hcworkspace/ecui/shared/assemblies-formula-calculator/model';
+import { AssembliesFormulaCalculatorState } from './assemblies-formula-calculator-state';
 
-describe('AssembliesCalculatorState', () => {
+describe('AssembliesFormulaCalculatorState', () => {
   const createState = () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [AssembliesCalculatorState],
+      providers: [AssembliesFormulaCalculatorState],
     });
 
-    return TestBed.inject(AssembliesCalculatorState);
+    return TestBed.inject(AssembliesFormulaCalculatorState);
   };
 
   describe('initial state', () => {
     it('should initialize with default status None', () => {
       const state = createState();
-      expect(state.status()).toBe(AssembliesCalculatorStatus.None);
+      expect(state.status()).toBe(AssembliesFormulaCalculatorStatus.None);
     });
 
     it('should initialize with empty variablesList', () => {
@@ -91,7 +91,7 @@ describe('AssembliesCalculatorState', () => {
     it('should reset status to None', () => {
       const state = createState();
 
-      state.setStatus(AssembliesCalculatorStatus.Calculating);
+      state.setStatus(AssembliesFormulaCalculatorStatus.Calculating);
 
       const formula = new Formula();
       formula.id = 'test-id';
@@ -100,7 +100,7 @@ describe('AssembliesCalculatorState', () => {
 
       state.formulaLoaded(formula);
 
-      expect(state.status()).toBe(AssembliesCalculatorStatus.None);
+      expect(state.status()).toBe(AssembliesFormulaCalculatorStatus.None);
     });
 
     it('should clear error and warning messages', () => {
@@ -133,7 +133,7 @@ describe('AssembliesCalculatorState', () => {
       expect(result.name).toBe('');
       expect(result.value).toBe(0);
       expect(result.unit).toBe('');
-      expect(state.status()).toBe(AssembliesCalculatorStatus.None);
+      expect(state.status()).toBe(AssembliesFormulaCalculatorStatus.None);
     });
 
     it('should sort variables by order', () => {
@@ -174,26 +174,26 @@ describe('AssembliesCalculatorState', () => {
     it('should update status to Calculating', () => {
       const state = createState();
 
-      state.setStatus(AssembliesCalculatorStatus.Calculating);
+      state.setStatus(AssembliesFormulaCalculatorStatus.Calculating);
 
-      expect(state.status()).toBe(AssembliesCalculatorStatus.Calculating);
+      expect(state.status()).toBe(AssembliesFormulaCalculatorStatus.Calculating);
     });
 
     it('should update status to Loading', () => {
       const state = createState();
 
-      state.setStatus(AssembliesCalculatorStatus.Loading);
+      state.setStatus(AssembliesFormulaCalculatorStatus.Loading);
 
-      expect(state.status()).toBe(AssembliesCalculatorStatus.Loading);
+      expect(state.status()).toBe(AssembliesFormulaCalculatorStatus.Loading);
     });
 
     it('should reset status back to None', () => {
       const state = createState();
 
-      state.setStatus(AssembliesCalculatorStatus.Calculating);
-      state.setStatus(AssembliesCalculatorStatus.None);
+      state.setStatus(AssembliesFormulaCalculatorStatus.Calculating);
+      state.setStatus(AssembliesFormulaCalculatorStatus.None);
 
-      expect(state.status()).toBe(AssembliesCalculatorStatus.None);
+      expect(state.status()).toBe(AssembliesFormulaCalculatorStatus.None);
     });
   });
 
