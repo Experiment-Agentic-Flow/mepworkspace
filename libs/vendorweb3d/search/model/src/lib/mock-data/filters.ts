@@ -39,8 +39,8 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
       },
       {
         key: 'Manufacturer1',
-        field: 'Manufacturer1',
-        value: 'Manufacturers: Manufacturer1',
+        field: 'Manufacturer1 Alt',
+        value: 'Manufacturers: Manufacturer1 Alt',
       },
     ],
   },
@@ -117,6 +117,7 @@ export const FILTERS_TEST_DATA_MOCK = {
   manufacturers: [
     {
       name: 'Manufacturer1',
+      alternativeName: 'Manufacturer1 Alt',
       value: 'Manufacturer1',
       count: null,
     },
