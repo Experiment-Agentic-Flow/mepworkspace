@@ -337,6 +337,136 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
     });
   });
 
+  describe('replaceIllegalFilenameCharacters', () => {
+    it('should trim spaces and leading/trailing dots', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('  ..My Plan..  ');
+
+      expect(result).toBe('My Plan');
+    });
+
+    it('should remove asterisks and encode reserved characters', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('Plan *#1?.pdf');
+
+      expect(result).toBe('Plan %231%3F.pdf');
+    });
+
+    it('should remove only asterisks when they are present', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A*B*C.txt');
+
+      expect(result).toBe('ABC.txt');
+    });
+
+    it('should remove leading dots and keep inner dots', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('..v1.2.3');
+
+      expect(result).toBe('v1.2.3');
+    });
+
+    it('should remove trailing dots and keep inner dots', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('v1.2.3...');
+
+      expect(result).toBe('v1.2.3');
+    });
+
+    it('should keep inner double dots unchanged', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A..B');
+
+      expect(result).toBe('A..B');
+    });
+
+    it('should keep spaces unencoded after encoding', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('My Plan 01.pdf');
+
+      expect(result).toBe('My Plan 01.pdf');
+    });
+
+    it('should encode < character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A<B');
+
+      expect(result).toBe('A%3CB');
+    });
+
+    it('should encode > character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A>B');
+
+      expect(result).toBe('A%3EB');
+    });
+
+    it('should encode : character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A:B');
+
+      expect(result).toBe('A%3AB');
+    });
+
+    it('should encode " character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A"B');
+
+      expect(result).toBe('A%22B');
+    });
+
+    it('should encode / character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A/B');
+
+      expect(result).toBe('A%2FB');
+    });
+
+    it('should encode \\ character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A\\B');
+
+      expect(result).toBe('A%5CB');
+    });
+
+    it('should encode | character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A|B');
+
+      expect(result).toBe('A%7CB');
+    });
+
+    it('should encode ? character', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('A?B');
+
+      expect(result).toBe('A%3FB');
+    });
+
+    it('should remove trailing dot after characters', () => {
+      createComponent({ target: '#testTargetId', selectedDrawings: [] });
+
+      const result = (component as any).replaceIllegalFilenameCharacters('ABC..');
+
+      expect(result).toBe('ABC');
+    });
+  });
+
   describe('syncDrawingsNameToTrimbleConnect', () => {
     it('should not sync drawing names to trimble connect if there are not differences', async () => {
       const selectedProject = { rootId: 'root-id_1' } as ProjectResponse;

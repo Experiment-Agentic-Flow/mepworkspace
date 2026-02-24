@@ -245,7 +245,8 @@ export class ConnectDrawingsSyncMenuComponent {
   private getDrawingFileName(drawing: Drawing): string {
     const drawingTitle = this.getDrawingTitle(drawing);
     const extension = drawing.pdfPath ? 'pdf' : 'png';
-    return this.replaceIllegalFilenameCharacters(`${drawingTitle}.${extension}`);
+    const sanitizedFileName = this.replaceIllegalFilenameCharacters(drawingTitle);
+    return `${sanitizedFileName.trim()}.${extension}`;
   }
 
   private getUniqueDrawingFileName(drawingFileName: string, folderId: string): string {
@@ -272,13 +273,12 @@ export class ConnectDrawingsSyncMenuComponent {
   }
 
   private replaceIllegalFilenameCharacters(filename: string): string {
-    let result = encodeURIComponent(filename);
-    result = this.stringReplaceAll(result, '%20', ' '); // space is ok, add it back after encoding
+    const trim = filename.trim();
+    const trimmedDots = trim.replace(/^\.+|\.+$/g, ''); // remove leading and trailing dots
+    const removedIllegalChars = trimmedDots.replace(/[*]/g, ''); // remove illegal characters inside of name
+    const encoded = encodeURIComponent(removedIllegalChars);
+    const result = encoded.replace(/%20/g, ' '); // space is ok, add it back after encoding
     return result;
-  }
-
-  private stringReplaceAll(str: string, search: string, replacement: string): string {
-    return str.split(search).join(replacement);
   }
 
   private translate(key: string, params?: Record<string, any>): string {
