@@ -13,7 +13,7 @@ Modern Angular development guidance for the MEP workspace.
 |---------|---------|---------|
 | **Components** | Standalone by default | `@Component({ standalone: true, imports: [...] })` |
 | **State (Local)** | Signals for component state | `count = signal(0);` |
-| **State (Global)** | NgRx for shared state | Store, selectors, effects |
+| **State (Global)** | NgRx for shared state | Store, selectors, effects, actions, facade |
 | **Forms** | Fully typed reactive forms | `FormControl<string>()` with `FormGroup<...>` |
 | **Reactive Programming** | RxJS with `takeUntilDestroyed` | `.pipe(takeUntilDestroyed(this.destroyRef))` |
 | **Dependency Injection** | `inject()` function | `private http = inject(HttpClient);` |
@@ -78,10 +78,13 @@ export class CounterComponent {
 ### Global State with NgRx
 
 Use NgRx for shared, app-wide state:
+- **Actions**: Define events that trigger state changes
+- **Api**: Facade wrapper exposing component methods outside this lib
 - **Store**: Centralized state container
 - **Selectors**: Typed, memoized queries
 - **Effects**: Handle side effects (API calls, navigation)
 - **Reducers**: Pure state transitions
+- **Facade**: Encapsulates store interactions for components inside this lib
 
 ```typescript
 // In data-access lib
