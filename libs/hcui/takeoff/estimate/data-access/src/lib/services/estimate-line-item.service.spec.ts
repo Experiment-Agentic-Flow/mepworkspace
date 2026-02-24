@@ -1071,7 +1071,7 @@ describe('EstimateLineItemService', () => {
       expect(result.key()).toEqual('id');
     });
 
-    it('should append token on header before making request', () => {
+    it('should append authorization token on header before making request', () => {
       const getStore = (options: any) => {
         const store = new CustomStore(options);
         store.load = (): any => {
