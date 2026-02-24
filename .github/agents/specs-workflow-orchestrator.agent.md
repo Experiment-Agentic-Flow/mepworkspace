@@ -444,7 +444,7 @@ After each agent returns:
 ## Workspace Policy References
 
 - See `.github/prompts/create-specs.prompt.md` for user-facing command documentation
-- See `.github/instructions/nx.instructions.md` for Nx layering conventions
+- See `.github/skills/nx-patterns/SKILL.md` for Nx layering conventions
 - See `.github/instructions/security.instructions.md` for security requirements
 - See `.github/agents/_shared/` for shared templates and patterns
 

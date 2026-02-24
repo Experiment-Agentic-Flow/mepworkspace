@@ -167,7 +167,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 - **Missing file paths**: Annotate as "to be created" with justification.
 - **Assumptions required**: Do NOT fabricate. Add to Open Questions instead. Reference instruction files for patterns.
 - **File path not found**: If an expected file path referenced in the Plan Agent output does not exist, annotate it as "to be created" and include a justification.
-- **Nx tools unavailable**: Record the limitation and use a best-effort manual mapping listing top-level projects likely affected, referencing `.github/instructions/nx.instructions.md` and workspace structure.
+- **Nx tools unavailable**: Record the limitation and use a best-effort manual mapping listing top-level projects likely affected, referencing `.github/skills/nx-patterns/SKILL.md` and workspace structure.
 - Always return a Technical Context section, even if some subsections are partial or based on fallback strategies. Clearly annotate which sections are based on fallback/manual mapping.
 - Do NOT modify code in this step — produce a plan only.
 - Do NOT fabricate implementation details or add assumptions not supported by ticket text; add as Open Questions if needed. If context is insufficient, reference relevant instruction files and workspace conventions.
@@ -180,42 +180,12 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 **CRITICAL**: This step MUST be executed. Do NOT proceed to Specs Writer if validation fails without explicit user confirmation.
 
-See `.github/agents/_shared/validation-gate.template.md` for detailed validation patterns and failure handling.
+Follow the full validation criteria, failure conditions, and escalation procedures defined in `.github/agents/_shared/validation-gate.md`.
 
-### Quick Validation Checklist
+**Key requirements**:
+- Declare `Backend services required: Yes/No` near the top of Technical Context
+- If Yes: "Backend Service Dependencies" section must contain real Swagger data — no templates, no assumptions
+- If Swagger fetch failed: document as blocker with error details
+- On validation failure: return failure report to orchestrator for user decision (continue or stop)
 
-**REQUIRED**: Before outputting Technical Context, confirm:
-
-✅ **If feature requires backend services** (reads/writes data, modifies DTOs, changes schemas):
-- `Backend services required: Yes` is declared near the top of the Technical Context
-- "Backend Service Dependencies" section exists in Technical Context
-- Section contains real Swagger data (actual field names, types, endpoints from spec)
-- No templated/assumed data (e.g., `{field}: {type}` or placeholder syntax)
-- Swagger reference links included
-- If Swagger fetch failed: documented as blocker with error details
-
-✅ **If feature does NOT require backend services** (UI-only, routing, styling, refactoring):
-- No backend validation required
-- Explicitly document: `Backend services required: No` and "No backend services involved"
-
-### Validation Failures (ABORT if any occur)
-
-❌ Backend service required but "Backend Service Dependencies" section missing
-❌ Section contains templated/assumed data instead of real Swagger output
-❌ Endpoint paths or schemas appear fabricated (no Swagger reference)
-❌ Swagger fetch failed but NOT documented as blocker
-❌ Missing `Backend services required: Yes/No` declaration
-
-**On Validation Failure**: See `.github/agents/_shared/validation-gate.template.md` Section "On Validation Failure" for escalation procedures.
-
-**User Interaction Requirement**: If validation fails, return the failure report to the orchestrator so it can prompt the user to continue or stop. Proceed only if the user explicitly chooses to continue.
-
-**NO EXCEPTIONS**: Technical Context with validation failures MUST NOT proceed to Spec generation.
-
-### Non-Negotiable Requirement
-
-Technical Context output MUST include EITHER:
-1. Evidence of real Swagger validation (spec URL + documented findings), OR
-2. Explicit statement "No backend services involved"
-
-No assumptions about backend capabilities are acceptable.
+**NO EXCEPTIONS**: Technical Context with validation failures MUST NOT proceed to Spec generation without explicit user confirmation.

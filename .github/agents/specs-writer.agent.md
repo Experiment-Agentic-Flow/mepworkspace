@@ -146,7 +146,7 @@ Workflow BLOCKED - cannot proceed to Git Operator.
 Before generating the Spec, familiarize yourself with these established patterns:
 
 - **Angular 20+ Patterns**: `.github/copilot-instructions.md` (standalone components, signals, modern control flow)
-- **Nx Architecture**: `.github/instructions/nx.instructions.md` (library types, layering, dependencies)
+- **Nx Architecture**: `.github/skills/nx-patterns/SKILL.md` (library types, layering, dependencies)
 - **Security Standards**: `.github/instructions/security.instructions.md` (XSS, CSRF, authentication)
 - **Code Templates**: `.github/prompts/snippet-ts.prompt.md` (component, service, test patterns)
 
@@ -218,7 +218,7 @@ Reference the **specs-generation-templates** skill for complete guidance:
    - Example: "Similar pattern exists in `libs/shared/estimating/drawings-data-access`"
 
 5. **Avoid Duplication**: Reference instruction files instead of repeating architecture rules
-   - Link to `.github/instructions/nx.instructions.md` for layering
+  - Link to `.github/skills/nx-patterns/SKILL.md` for layering
    - Link to `.github/copilot-instructions.md` for Angular patterns
    - Link to `.github/instructions/security.instructions.md` for security
 

@@ -27,7 +27,7 @@ This directory contains:
 │   ├── tech-researcher.agent.md                      # Analyze codebase & plan implementation (polymorphic)
 │   └── specs-workflow-orchestrator.agent.md          # Orchestrate end-to-end Specs generation
 ├── instructions/                                     # Documented workflows & standards
-│   ├── nx.instructions.md                            # Nx architecture, layering, conventions
+│   ├── nx.instructions.md                            # Nx tooling guidance (MCP, generators, tasks)
 │   ├── security.instructions.md                      # Security practices & threat patterns
 │   └── workspace-context.instructions.md             # Workspace structure & naming conventions
 ├── prompts/                                          # Code templates & snippets
@@ -115,7 +115,7 @@ Returns structured review with:
 
 - **[copilot-instructions.md](copilot-instructions.md)** — Complete Copilot configuration, command reference, PR review workflow
 - **[AGENTS.md](../AGENTS.md)** — Daily workflow snapshot, Nx conventions at a glance
-- **[instructions/nx.instructions.md](instructions/nx.instructions.md)** — Library layering, domain patterns, dependency rules
+- **[skills/nx-patterns/SKILL.md](skills/nx-patterns/SKILL.md)** — Library layering, domain patterns, dependency rules
 
 ### For Code Quality & Security
 
@@ -126,7 +126,7 @@ Returns structured review with:
 
 - **[instructions/workspace-context.instructions.md](instructions/workspace-context.instructions.md)** — Workspace structure, naming conventions
 - **[prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md)** — Code templates for components, services, tests
-- **[templates/spec-section-overview.template.md](templates/spec-section-overview.template.md)** — Spec section building blocks
+- **[skills/specs-generation-templates/SKILL.md](skills/specs-generation-templates/SKILL.md)** — Spec section building blocks
 
 ### For Automation
 
@@ -196,12 +196,12 @@ npx nx lint <project>            # Validate code quality
 | ------- | ------ |
 | Copilot Commands | [copilot-instructions.md](copilot-instructions.md) |
 | Daily Workflow | [AGENTS.md](../AGENTS.md) |
-| Nx Conventions | [instructions/nx.instructions.md](instructions/nx.instructions.md) |
+| Nx Conventions | [skills/nx-patterns/SKILL.md](skills/nx-patterns/SKILL.md) |
 | Security Practices | [instructions/security.instructions.md](instructions/security.instructions.md) |
 | Specs Workflow | [prompts/create-specs.prompt.md](prompts/create-specs.prompt.md) |
 | Code Templates | [prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md) |
 | Branch Review Prompt | [prompts/review-branch-changes.prompt.md](prompts/review-branch-changes.prompt.md) |
-| Spec Section Templates | [templates/spec-section-overview.template.md](templates/spec-section-overview.template.md) |
+| Spec Section Templates | [skills/specs-generation-templates/SKILL.md](skills/specs-generation-templates/SKILL.md) |
 | Agent Personas | [agents/](agents) |
 
 ## Version Information

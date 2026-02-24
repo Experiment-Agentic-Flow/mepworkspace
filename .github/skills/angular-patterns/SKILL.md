@@ -331,7 +331,9 @@ export class EstimateComponent {
 // ✅ Smart - in feature/ lib
 @Component({
   selector: 'mep-estimate-list',
-  template: `<mep-estimate-card *ngFor="let e of estimates$ | async" [estimate]="e" />`
+  template: `@for (e of estimates$ | async; track e.id) {
+    <mep-estimate-card [estimate]="e" />
+  }`
 })
 export class EstimateListComponent {
   constructor(private facade: EstimateFacade) {}

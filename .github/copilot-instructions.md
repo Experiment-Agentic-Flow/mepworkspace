@@ -8,9 +8,7 @@ applyTo: '**'
 
 ## Tech Stack
 
-![Angular](https://img.shields.io/badge/Angular-20+-DD0031?style=flat&logo=angular&logoColor=white)
-![RxJS](https://img.shields.io/badge/RxJS-7.8+-B7178C?style=flat&logo=reactivex&logoColor=white)
-![NX](https://img.shields.io/badge/NX-21+-143055?style=flat&logo=nx&logoColor=white)
+Angular 20+ · Nx 21.2.1 · RxJS 7.8+ · TypeScript (see `workspace-context.instructions.md` for versions)
 
 ## Core Patterns
 
@@ -36,6 +34,10 @@ applyTo: '**'
 
 - **Angular Reviewer** (`agents/angular-reviewer.agent.md`): Architecture, patterns, security, performance, testing
 - **Specs Workflow Orchestrator** (`agents/specs-workflow-orchestrator.agent.md`): Jira → Specs generation pipeline
+- **Git Operator** (`agents/git-operator.agent.md`): Branch creation, commits, pushes with safety checks
+- **Jira Analyst** (`agents/jira-analyst.agent.md`): Extract requirements from Jira tickets
+- **Tech Researcher** (`agents/tech-researcher.agent.md`): Codebase analysis & implementation planning
+- **Specs Writer** (`agents/specs-writer.agent.md`): Generate Story/Epic/Spike Spec documents
 - **Backend Service Discovery** (`agents/backend-service-discovery.agent.md`): Automate Swagger/OpenAPI extraction
 
 ## Ignored Paths

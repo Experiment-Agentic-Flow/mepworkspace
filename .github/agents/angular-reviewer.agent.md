@@ -98,7 +98,7 @@ Operates over: single file | staged diff | Bitbucket Pull Request.
 
 ## Workspace Policy References
 
-- See `.github/instructions/nx.instructions.md` and `.github/copilot-instructions.md` for layering and Angular patterns.
+- See `.github/skills/nx-patterns/SKILL.md` and `.github/copilot-instructions.md` for layering and Angular patterns.
 - See `.github/instructions/security.instructions.md` for security standards.
 
 ## Risk Scoring
