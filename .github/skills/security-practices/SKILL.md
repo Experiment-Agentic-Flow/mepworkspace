@@ -328,7 +328,7 @@ The following patterns should be **flagged immediately** during code review and 
 | `accessToken: "..."` Hardcoded string | Access token in source | **Critical** | Move to environment variables; rotate token |
 | `password: "..."` String literal | Password in source | **Critical** | Remove; use env var or vault |
 | `[innerHTML]="userInput"` | XSS vulnerability | **High** | Use text binding or sanitize with `DomSanitizer` |
-| `bypassSecurityTrust*` without comment | Security bypass | **High** | Document reason; validate source ownership |
+| `bypassSecurityTrust*` without comment | Security bypass | **Critical** | Document reason; validate source ownership |
 | Unmanaged `.subscribe()` | Memory leak (also perf impact) | **Medium** | Use `takeUntilDestroyed()` |
 | Secret in URL/query param | Token/key exposure in browser history | **Critical** | Use POST body or secure cookie |
 | No CSRF token in POST | CSRF vulnerability | **High** | Enable `HttpClientXsrfModule` |

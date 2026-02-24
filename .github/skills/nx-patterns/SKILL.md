@@ -7,6 +7,8 @@ description: Nx monorepo architecture, library layering, naming conventions, and
 
 This skill provides comprehensive architectural guidance for the MEP workspace Nx 21+ monorepo.
 
+**Canonical Source**: Keep all Nx architecture, layering, naming, and command guidance here. Avoid duplicating this content in instruction files.
+
 ## Workspace Structure
 
 | Pattern Type            | Path Format                           | Notes                                                             |

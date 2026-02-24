@@ -8,6 +8,8 @@ applyTo: '**'
 
 - Configuration version: 1
 - Angular version: ^20.0.0
+- Nx version: 21.2.1
+- RxJS version: 7.8+
 
 ## Project Overview
 
@@ -21,16 +23,23 @@ applyTo: '**'
 
 The following standalone applications are included in the `apps/` directory:
 
+- admin-assist-portal
+- ai-support-assistant
 - analytics-portal
+- building-materials
 - csui
 - ctui
 - ecui
 - electricaldomain
+- fabui
+- fabui-design
 - fmsconnect
 - hangers
 - hcui
 - livecount
 - livecount-studio
+- materials-gpt
+- quick-adds-assistant
 - spdui
 - sxmobile
 - sxui
@@ -40,7 +49,6 @@ The following standalone applications are included in the `apps/` directory:
 ### Other Workspace Areas
 
 - **libs/**: Contains all shared libraries and feature modules
-- **platform/**: Core platform utilities
 - **tools/**: Development and workspace tools
 - **automation/**: Testing and automation scripts
 
@@ -57,17 +65,4 @@ The following standalone applications are included in the `apps/` directory:
 
 ### Architecture Patterns
 
-Refer to `.github/instructions/nx.instructions.md` for the full layering model, domain slicing, and generator strategy that govern this workspace.
-
-## Ignored Paths
-
-The following paths are excluded from Copilot suggestions:
-
-```text
-**/node_modules/**
-**/dist/**
-**/.angular/**
-**/coverage/**
-**/testreports/**
-**/tmp/**
-```
+Refer to `.github/skills/nx-patterns/SKILL.md` for the full layering model, domain slicing, and generator strategy that govern this workspace.

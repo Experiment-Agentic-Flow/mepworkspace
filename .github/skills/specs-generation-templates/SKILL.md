@@ -73,7 +73,7 @@ This skill consolidates all template sections for Specs generation. Use these te
 
 #### 4.1 Nx Library Structure
 
-> **Reference**: Follow library types, naming, and layering rules defined in `.github/instructions/nx.instructions.md`
+> **Reference**: Follow library types, naming, and layering rules defined in `.github/skills/nx-patterns/SKILL.md`
 
 **New Libraries to Create**:
 
@@ -720,7 +720,7 @@ it('should select {property}', () => {
 
 - All code snippets above are **examples** showing the pattern; actual field names, types, and logic come from the Technical Context.
 
-- Follow `.github/instructions/nx.instructions.md` for library structure and `.github/copilot-instructions.md` for Angular patterns.
+- Follow `.github/skills/nx-patterns/SKILL.md` for library structure and `.github/copilot-instructions.md` for Angular patterns.
 
 ---
 

@@ -67,56 +67,13 @@ The workflow produces exactly **one Spec file** in the repository root:
 
 ## Routing
 
-**Note**: Both `tech-researcher` and `specs-writer` agents are now polymorphic and automatically adapt their behavior based on the `issueType` field detected in the Requirement Brief. No explicit routing to variant agents is needed.
+Both `tech-researcher` and `specs-writer` agents are polymorphic — they automatically adapt based on the `issueType` detected in the Requirement Brief. No explicit variant routing is needed.
 
-| Issue Type | Tech Researcher | Specs Writer |
-|------------|-----------------|--------------||
-| `Epic` | `tech-researcher` (auto-detects Epic) | `specs-writer` (auto-detects Epic) |
-| `Spike` | `tech-researcher` (auto-detects Spike) | `specs-writer` (auto-detects Spike) |
-| `Story` | `tech-researcher` | `specs-writer` |
-| `Task` | `tech-researcher` | `specs-writer` |
-| `Bug` | `tech-researcher` | `specs-writer` |
-
-## Quality Gates
-
-### Validation Checkpoints
-
-1. **Issue Type Validation** (Step 1.5): `issueType` must be extracted and valid
-2. **Backend Service Validation** (Step 2): If backend services required, Swagger documentation must be present
-3. **Spec Quality Validation** (Step 5): Quality score determines workflow outcome
-
-**User Interaction**: If backend validation fails, the workflow pauses and asks whether to continue without verified backend contracts or stop and apply remediation.
-
-### Quality Score Buckets
-
-| Score | Bucket | Action |
-|-------|--------|--------|
-| ≥ 80 | ✅ Proceed | High quality, ready for review |
-| 60-79 | ⚠️ Iterate | Apply improvements (max 2 cycles) |
-| < 60 | ❌ Abort | Requires human review |
+See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) for routing details and quality gate thresholds.
 
 ## Expected Output
 
-On successful completion:
-
-```markdown
-✅ Specs Generation Complete
-
-**Ticket**: HON-123
-**Issue Type**: Story
-**Branch**: feature/HON-123
-**Spec File**: SPEC-HON-123-Plan.md
-**Quality Score**: 85/100
-**Complexity**: Medium
-**Risk**: Low
-
-**View Branch**: https://bitbucket.example.com/projects/MP/repos/mepworkspace/browse?at=refs/heads/feature/HON-123
-
-### Next Steps
-1. Review the Specs in the branch
-2. Discuss in grooming/planning session
-3. Begin implementation once approved
-```
+On successful completion, the orchestrator produces a summary with ticket info, branch name, spec filename, quality score, complexity, and risk level. See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) for the full output format.
 
 ## Error Handling
 
@@ -133,7 +90,7 @@ See [error-handling-guidelines.md](../agents/_shared/error-handling-guidelines.m
 
 ## Workspace Policy References
 
-- [nx.instructions.md](../instructions/nx.instructions.md) — Nx layering and naming conventions
+- [nx-patterns/SKILL.md](../skills/nx-patterns/SKILL.md) — Nx layering and naming conventions
 - [security.instructions.md](../instructions/security.instructions.md) — Security checklist
 - [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) — Orchestrator implementation, state schema, and agent contracts
 
