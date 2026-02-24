@@ -64,9 +64,7 @@ export class AssembliesFormulaCalculatorComponent {
 
       untracked(() => {
         if (formula) {
-          if (formula.formulaDefinition !== this.assembliesFormulaCalculatorState.formulaDefinition() || formula?.unit !== this.resultUnit()) {
-            this.setFormula(formula);
-          }
+          this.setFormula(formula);
         }
       });
     });
