@@ -24,6 +24,7 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
   private hostElement: HTMLElement;
   private tooltipInstance: dxTooltip | null = null;
   private tooltipContainer: HTMLElement | null = null;
+  private prevTooltip: string | null = null;
 
   constructor(
     private elementRef: ElementRef,
@@ -59,7 +60,10 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
 
   private showNoticationElement() {
     if (this.hostElement && this.notificationOption?.visible) {
-      this.disposeTooltip();
+      if (!this.notificationOption.tooltip && this.tooltipInstance) {
+        this.disposeTooltip();
+        this.prevTooltip = null;
+      }
 
       const row = this.renderer.createElement('div') as HTMLDivElement;
       row.className = 'row no-gutters flex-nowrap';
@@ -96,18 +100,25 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
         const tooltipId = `mep-cell-notification-tooltip-target-${nextNotificationTooltipId++}`;
         noticationIcon.setAttribute('id', tooltipId);
 
-        this.tooltipContainer = this.renderer.createElement('div') as HTMLDivElement;
-        document.body.appendChild(this.tooltipContainer);
-
-        this.tooltipInstance = new dxTooltip(this.tooltipContainer, {
-          target: `#${tooltipId}`,
-          showEvent: 'mouseenter',
-          hideEvent: 'mouseleave',
-          position: 'top',
-          contentTemplate: (container: Element) => {
+        if (this.prevTooltip !== this.notificationOption.tooltip) {
+          this.disposeTooltip();
+          this.tooltipContainer = this.renderer.createElement('div') as HTMLDivElement;
+          document.body.appendChild(this.tooltipContainer);
+          this.tooltipInstance = new dxTooltip(this.tooltipContainer, {
+            target: `#${tooltipId}`,
+            showEvent: 'mouseenter',
+            hideEvent: 'mouseleave',
+            position: 'top',
+            contentTemplate: (container: Element) => {
+              container.textContent = this.notificationOption.tooltip;
+            },
+          });
+          this.prevTooltip = this.notificationOption.tooltip;
+        } else if (this.tooltipInstance) {
+          this.tooltipInstance.option('contentTemplate', (container: Element) => {
             container.textContent = this.notificationOption.tooltip;
-          },
-        });
+          });
+        }
       }
     }
   }
