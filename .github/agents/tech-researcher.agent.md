@@ -100,7 +100,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 5. Invoke Plan Agent (**REQUIRED**):
    - Use `runSubagent` to call planning with clear prompt including Requirement Brief and impacted projects
-   - Follow invocation pattern in `.github/agents/_shared/subagent-invocation-guide.md`
+   - Follow invocation pattern in `.github/agents/_specs-workflow/subagent-invocation-guide.md`
    - Embed output verbatim in Technical Context under "Plan Agent Output" section
    - On unavailability: Include minimal manual plan (3-10 steps) with error documentation
 
@@ -180,7 +180,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 **CRITICAL**: This step MUST be executed. Do NOT proceed to Specs Writer if validation fails without explicit user confirmation.
 
-Follow the full validation criteria, failure conditions, and escalation procedures defined in `.github/agents/_shared/validation-gate.md`.
+Follow the full validation criteria, failure conditions, and escalation procedures defined in `.github/agents/_specs-workflow/validation-gate.md`.
 
 **Key requirements**:
 - Declare `Backend services required: Yes/No` near the top of Technical Context

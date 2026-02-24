@@ -86,7 +86,7 @@ The orchestrator handles errors at each step:
 - **File creation errors**: Check write permissions
 - **Git errors**: Resolve conflicts or stash unrelated changes
 
-See [error-handling-guidelines.md](../agents/_shared/error-handling-guidelines.md) for detailed error patterns.
+See [error-handling-guidelines.md](../agents/_specs-workflow/error-handling-guidelines.md) for detailed error patterns.
 
 ## Workspace Policy References
 
