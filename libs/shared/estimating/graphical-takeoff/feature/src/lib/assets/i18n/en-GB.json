@@ -1,4 +1,11 @@
 {
+  "cancel": "Cancel",
+  "annotationMergeToast": {
+    "toastContent": "Select annotation to merge"
+  },
+  "annotationSplitToast": {
+    "toastContent": "Select section to keep linked to estimating"
+  },
   "contextMenu": {
     "addPoint": "Add Point",
     "split": "Split",
@@ -69,13 +76,8 @@
     "nameLabel": "Name"
   },
   "linkedView": {
-    "secondStepInstructions": {
-      "content": "Navigate to the drawing and area where you would like to place the second node."
-    },
-    "firstStepInstructions": {
-      "content": "Place the first node on the drawing.",
-      "cancelButton": "Cancel"
-    }
+    "secondStepInstructions": "Navigate to the drawing and area where you would like to place the second node.",
+    "firstStepInstructions": "Place the first node on the drawing."
   },
   "projectsWithoutConnect": {
     "title": "Add Image",
@@ -212,7 +214,6 @@
     "orthogonalRoutes": "Orthogonal Routes",
     "snackbar": {
       "selectEndpoint": "Select the endpoint you want to connect to.",
-      "cancelButton": "Cancel",
       "createEndpointOnDrawing": "Draw and name the new endpoint you want to connect to."
     },
     "toast": {
