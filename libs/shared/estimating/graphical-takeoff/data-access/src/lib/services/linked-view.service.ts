@@ -95,11 +95,6 @@ export class LinkedViewService implements OnDestroy {
     );
   }
 
-  cancel() {
-    this.temporaryLinks = [];
-    this.sharedGraphicalTakeoffFacade.cancelRun(false);
-  }
-
   isLinkingInProgress(): boolean {
     const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
     if (canvasTool?.name !== AnnotationGroupType.linkedView) {
