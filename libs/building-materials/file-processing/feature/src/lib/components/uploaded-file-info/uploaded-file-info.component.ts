@@ -12,12 +12,17 @@ import { UploadFileStatus } from '@hcworkspace/building-materials/file-processin
 })
 export class UploadedFileInfoComponent {
   uploadedFile = input<File | null>();
-  uploadStatus = input<UploadFileStatus>(UploadFileStatus.Done);
+  uploadStatus = input<UploadFileStatus | null>();
   cancelUpload = output<void>();
+  fileDelete = output<void>();
 
   readonly uploadFileStatus = UploadFileStatus;
 
   onCancelUpload(): void {
     this.cancelUpload.emit();
+  }
+
+  onFileDelete(): void {
+    this.fileDelete.emit();
   }
 }

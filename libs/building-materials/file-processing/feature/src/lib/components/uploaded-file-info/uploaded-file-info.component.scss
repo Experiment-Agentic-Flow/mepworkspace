@@ -10,6 +10,16 @@
   border: 1px solid $col_neutral_gray_0;
   border-radius: 8px;
 
+  .upload-status-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-right: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .uploaded-file-name {
     font-weight: 400;
   }
@@ -37,26 +47,15 @@
 }
 
 :host ::ng-deep {
-  modus-wc-loader .upload-file-loader {
-    transform: scale(1.125);
-    transform-origin: center;
-    height: 24px;
-    margin-right: 8px;
-  }
-
   .cancel-upload-file {
     cursor: pointer;
   }
 
   .done-upload-file {
     color: $col_green_dark;
-    margin-right: 8px;
-    height: 24px;
   }
 
   .failed-upload-file {
     color: $col_red_dark;
-    margin-right: 8px;
-    height: 24px;
   }
 }
