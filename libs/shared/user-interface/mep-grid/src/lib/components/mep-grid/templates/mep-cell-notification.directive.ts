@@ -60,6 +60,7 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
 
   private showNoticationElement() {
     if (this.hostElement && this.notificationOption?.visible) {
+      // Dispose tooltip if tooltip is removed or notification is hidden
       if (!this.notificationOption.tooltip && this.tooltipInstance) {
         this.disposeTooltip();
         this.prevTooltip = null;
@@ -100,8 +101,7 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
         const tooltipId = `mep-cell-notification-tooltip-target-${nextNotificationTooltipId++}`;
         noticationIcon.setAttribute('id', tooltipId);
 
-        if (this.prevTooltip !== this.notificationOption.tooltip) {
-          this.disposeTooltip();
+        if (!this.tooltipInstance) {
           this.tooltipContainer = this.renderer.createElement('div') as HTMLDivElement;
           document.body.appendChild(this.tooltipContainer);
           this.tooltipInstance = new dxTooltip(this.tooltipContainer, {
@@ -113,12 +113,13 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
               container.textContent = this.notificationOption.tooltip;
             },
           });
-          this.prevTooltip = this.notificationOption.tooltip;
-        } else if (this.tooltipInstance) {
+        } else {
+          this.tooltipInstance.option('target', `#${tooltipId}`);
           this.tooltipInstance.option('contentTemplate', (container: Element) => {
             container.textContent = this.notificationOption.tooltip;
           });
         }
+        this.prevTooltip = this.notificationOption.tooltip;
       }
     }
   }
