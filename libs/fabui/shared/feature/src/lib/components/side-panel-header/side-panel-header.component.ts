@@ -4,7 +4,7 @@ import {
   ModusWcButtonComponent,
   ModusWcBadgeComponent,
   ModusWcIconComponent,
-} from '@hcworkspace/fabui/shared/ui-modus-components';
+} from '@hcworkspace/fabui/shared/ui-components';
 import { PanelPosition } from '../custom-panels';
 
 // Re-export for backward compatibility

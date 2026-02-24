@@ -11,7 +11,7 @@ import {
   FilterSectionComponent,
   FilterSelectAllEvent,
 } from '@hcworkspace/fabui/shared/feature';
-import { ModusWcTextInputComponent } from '@hcworkspace/fabui/shared/ui-modus-components';
+import { ModusWcTextInputComponent } from '@hcworkspace/fabui/shared/ui-components';
 import { DataAccessFacade } from 'libs/fabui/shared/data-access/src/lib/+state/facade';
 import { combineLatest } from 'rxjs';
 import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';

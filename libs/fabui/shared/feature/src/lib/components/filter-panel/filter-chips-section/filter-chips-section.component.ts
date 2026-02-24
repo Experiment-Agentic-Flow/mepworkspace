@@ -5,7 +5,7 @@ import {
   ModusWcChipComponent,
   ModusWcCollapseComponent,
   ModusWcTextInputComponent,
-} from '@hcworkspace/fabui/shared/ui-modus-components';
+} from '@hcworkspace/fabui/shared/ui-components';
 import { FilterOption } from '../filter-panel.models';
 
 /**

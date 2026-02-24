@@ -2,15 +2,15 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { Project } from '@hcworkspace/fabui/projects/models';
 import {
+  ModusWcBadgeComponent,
   ModusWcButtonComponent,
   ModusWcButtonGroupComponent,
-  ModusWcTextInputComponent,
-  ModusWcSelectComponent,
   ModusWcCheckboxComponent,
-  ModusWcBadgeComponent,
   ModusWcIconComponent,
-} from '@hcworkspace/fabui/shared/ui-modus-components';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+  ModusWcSelectComponent,
+  ModusWcTextInputComponent,
+} from '@hcworkspace/fabui/shared/ui-components';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 
 // Select options interface

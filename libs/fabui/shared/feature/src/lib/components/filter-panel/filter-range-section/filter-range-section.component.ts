@@ -5,7 +5,7 @@ import {
   ModusWcButtonComponent,
   ModusWcCollapseComponent,
   ModusWcNumberInputComponent,
-} from '@hcworkspace/fabui/shared/ui-modus-components';
+} from '@hcworkspace/fabui/shared/ui-components';
 import { RangeInputMode } from '../filter-panel.models';
 
 /**
