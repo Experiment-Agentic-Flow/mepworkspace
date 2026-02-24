@@ -19,7 +19,7 @@ export interface EstimateLoadData {
 
   // WBS hierarchies with nested types and items, as returned by `WbsLoadSaveService.getWbsHierarchies()`.
   // This object is used when exporting "real" UI estimates to a file, but is not serialized directly.
-  // It will be split in wbsItemDtos and wbsTypeDtos for the serialisable EstimateExportData.
+  // It will be split in wbsItemDtos and wbsTypeDtos for the serializable EstimateExportData.
   wbsHierarchies: WbsHierarchy[];
   wbsTypeDtos: WbsTypeDto[];
   wbsItemDtos: WbsItemDto[];

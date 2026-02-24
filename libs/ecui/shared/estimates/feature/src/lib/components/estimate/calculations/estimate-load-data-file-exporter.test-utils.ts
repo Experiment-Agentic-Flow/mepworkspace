@@ -1,12 +1,13 @@
-import { EstimateLoadData } from './estimate-load-data';
-import { exportEstimateLoadData, exportEstimateOutput } from './estimate-data-importer-exporter';
+import { EstimateLoadData } from './estimate-load-data.test-utils';
+import { exportEstimateLoadData, exportEstimateOutput } from './estimate-data-importer-exporter.test-utils';
 import { Estimate } from '../../../data/Estimate';
 
-/**
- * Serialises an `EstimateLoadData` snapshot to a JSON file and triggers a
- * browser download named `estimate-load-data.json`.
- * 
- * This method is intended for ad-hoc use during development to export the current state
+/** 
+ * This method is intended for ad-hoc use during development to export the data received from the backend services
+ * when an estimate is loaded.
+ * This method can be used in the production (browser) environment.
+ * It serializes the data to a json file and triggers a download in the browser.
+ * The exported data is sanitized to remove metadata fields and other fields.
  */
 export function exportEstimateLoadDataToFile(data: EstimateLoadData) : void {  
   const json = exportEstimateLoadData(data);
@@ -21,10 +22,9 @@ export function exportEstimateLoadDataToFile(data: EstimateLoadData) : void {
 }
 
 /**
- * Serialises an `EstimateLoadData` snapshot to a JSON file and triggers a
- * browser download named `estimate-load-data.json`.
- * 
- * This method is intended for ad-hoc use during development to export the current state
+ * This method is intended for ad-hoc use during development to export the current state of the estimate
+ * after changes were applied on it.
+ * This method can be used in the production (browser) environment.
  */
 export function exportEstimateOutputToFile(estimate: Estimate) : void {  
   const json = exportEstimateOutput(estimate);
