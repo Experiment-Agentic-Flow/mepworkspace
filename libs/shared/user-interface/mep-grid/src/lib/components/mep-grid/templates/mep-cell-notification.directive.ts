@@ -60,7 +60,6 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
 
   private showNoticationElement() {
     if (this.hostElement && this.notificationOption?.visible) {
-      // Dispose tooltip if tooltip is removed or notification is hidden
       if (!this.notificationOption.tooltip && this.tooltipInstance) {
         this.disposeTooltip();
         this.prevTooltip = null;
