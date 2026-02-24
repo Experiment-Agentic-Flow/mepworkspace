@@ -93,42 +93,19 @@ export class MainGraphicalTakeoffSnackbarComponent {
 
     const canvasTool = this.sharedGraphicalTakeoffApi.canvasTool();
     if (canvasTool?.name === AnnotationGroupType.linkedView) {
-      if (canvasTool.currentStep === LinkedViewStep.started) {
-        return {
-          id: 'linkedViewFirstStep',
-          content: this.translocoService.translate(
-            'sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.content'
-          ),
-          type: 'snack-info',
-          cancelBtnText: this.translocoService.translate(
-            'sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.cancelButton'
-          ),
-          onCancel: () => this.sharedGraphicalTakeoffApi.cancelRun(false),
-        };
-      }
-
-      if (canvasTool.currentStep === LinkedViewStep.firstLinkAdded) {
-        return {
-          id: 'linkedViewSecondStep',
-          content: this.translocoService.translate(
-            'sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.content'
-          ),
-          type: 'snack-info',
-          okBtnText: this.translocoService.translate(
-            'sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.nextButton'
-          ),
-          onOk: () => {
-            const tool = this.sharedGraphicalTakeoffApi.canvasTool();
-            if (tool && 'paused' in tool) {
-              this.sharedGraphicalTakeoffApi.setCanvasTool({ ...tool, paused: false }, false);
-            }
-          },
-          cancelBtnText: this.translocoService.translate(
-            'sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.cancelButton'
-          ),
-          onCancel: () => this.sharedGraphicalTakeoffApi.cancelRun(false),
-        };
-      }
+      return {
+        id: 'linkedView',
+        content: this.translocoService.translate(
+          canvasTool.currentStep === LinkedViewStep.addingFirstLink
+            ? 'sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.content'
+            : 'sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.content'
+        ),
+        type: 'snack-info',
+        cancelBtnText: this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.cancelButton'
+        ),
+        onCancel: () => this.sharedGraphicalTakeoffApi.cancelRun(false),
+      };
     }
 
     if (canvasTool?.name === patternSearchToolName && canvasTool.source === CanvasToolSource.customSymbolPoint) {
