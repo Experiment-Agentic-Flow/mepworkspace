@@ -4,9 +4,9 @@ import { Component, computed, HostListener, OnInit, OnDestroy, signal, viewChild
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTabsComponent, ModusWcCheckboxComponent, ModusWcSelectComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTabsComponent, ModusWcCheckboxComponent, ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
-import { CountBadgeComponent, StatusChipComponent, LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
+import { CountBadgeComponent, StatusChipComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
 
 // File and folder interfaces
