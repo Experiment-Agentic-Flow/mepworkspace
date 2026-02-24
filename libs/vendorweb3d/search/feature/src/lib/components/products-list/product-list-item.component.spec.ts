@@ -11,6 +11,7 @@ const MOCK_ITEM: ProductDetails = {
   id: 1,
   manufacturer: 'Manufacturer 1',
   alternativeManufName: 'Alt Manufacturer 1',
+  brand: 'Brand 1',
   description: 'Material 1',
   productLine: 'Line 1',
   image: 'Image 1',

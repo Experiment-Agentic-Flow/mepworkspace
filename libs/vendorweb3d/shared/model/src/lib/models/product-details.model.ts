@@ -9,6 +9,7 @@ export interface ProductDetails {
   material: string;
   manufacturer: string;
   alternativeManufName: string;
+  brand: string;
   path: string;
   downloadPath: DownloadPath;
   productLine: string;
