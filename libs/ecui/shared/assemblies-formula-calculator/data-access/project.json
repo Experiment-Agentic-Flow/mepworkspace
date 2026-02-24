@@ -1,8 +1,8 @@
 {
-  "name": "ecui-shared-assemblies-calculator-data-access",
+  "name": "ecui-shared-assemblies-formula-calculator-data-access",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/ecui/shared/assemblies-calculator/data-access/src",
+  "sourceRoot": "libs/ecui/shared/assemblies-formula-calculator/data-access/src",
   "prefix": "twineworkspace",
   "tags": ["scope:ecui-shared", "type:data-access"],
   "targets": {
@@ -10,8 +10,8 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/ecui/shared/assemblies-calculator/data-access/**/*.ts",
-          "libs/ecui/shared/assemblies-calculator/data-access/**/*.html"
+          "libs/ecui/shared/assemblies-formula-calculator/data-access/**/*.ts",
+          "libs/ecui/shared/assemblies-formula-calculator/data-access/**/*.html"
         ]
       }
     },
@@ -19,7 +19,7 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "libs/ecui/shared/assemblies-calculator/data-access/jest.config.ts"
+        "jestConfig": "libs/ecui/shared/assemblies-formula-calculator/data-access/jest.config.ts"
       }
     }
   },

@@ -1,6 +1,6 @@
 import jestConfigBuilder from '../../../../../jest.config-builder';
 
-export default jestConfigBuilder('ecui/shared/assemblies-calculator/feature', {
+export default jestConfigBuilder('ecui/shared/assemblies-formula-calculator/data-access', {
 	coverageThreshold: {
 		global: {
 			statements: 0,
