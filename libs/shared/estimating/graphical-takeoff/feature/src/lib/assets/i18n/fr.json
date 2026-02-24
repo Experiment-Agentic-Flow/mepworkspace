@@ -70,9 +70,7 @@
   },
   "linkedView": {
     "secondStepInstructions": {
-      "content": "Accédez au dessin et à la zone dans laquelle vous souhaitez placer le deuxième nœud. Lorsque vous êtes prêt, appuyez sur le bouton Suivant puis placez le deuxième nœud.",
-      "nextButton": "Suivant",
-      "cancelButton": "Annuler"
+      "content": "Accédez au dessin et à la zone dans laquelle vous souhaitez placer le deuxième nœud."
     },
     "firstStepInstructions": {
       "content": "Placez le premier nœud sur le dessin.",

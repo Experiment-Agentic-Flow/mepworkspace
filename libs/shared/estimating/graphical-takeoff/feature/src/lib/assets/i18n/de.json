@@ -68,9 +68,7 @@
   },
   "linkedView": {
     "secondStepInstructions": {
-      "content": "Navigieren Sie zu der Zeichnung und dem Bereich, in dem Sie den zweiten Knoten platzieren möchten. Wenn Sie fertig sind, drücken Sie die Schaltfläche Weiter und platzieren Sie den zweiten Knoten.",
-      "nextButton": "Weiter",
-      "cancelButton": "Abbrechen"
+      "content": "Navigieren Sie zu der Zeichnung und dem Bereich, in dem Sie den zweiten Knoten platzieren möchten."
     },
     "firstStepInstructions": {
       "content": "Platzieren Sie den ersten Knoten auf der Zeichnung.",

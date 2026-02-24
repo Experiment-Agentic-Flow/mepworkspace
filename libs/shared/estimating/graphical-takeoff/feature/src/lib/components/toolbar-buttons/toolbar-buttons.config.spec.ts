@@ -2117,7 +2117,7 @@ describe('ToolbarButtonsConfig', () => {
       sharedGraphicalTakeoffFacade.canvasTool$ = of({
         name: AnnotationGroupType.linkedView,
         paused: false,
-        currentStep: LinkedViewStep.started,
+        currentStep: LinkedViewStep.addingFirstLink,
       });
 
       const config = TestBed.inject(ToolbarButtonsConfig);
