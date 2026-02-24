@@ -940,7 +940,7 @@ describe('CostAllocationGridComponent', () => {
     });
 
     it('should not handle command column clicks', () => {
-      mockEvent.column.command = 'edit';
+      mockEvent.column.type = 'buttons';
       component.handleReadOnlyCellClick(mockEvent);
       expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
     });
