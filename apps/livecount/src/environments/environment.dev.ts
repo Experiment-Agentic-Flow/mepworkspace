@@ -10,7 +10,7 @@ export const environment: IEnvironment = {
   production: false,
   productId: '35b3b9a7-1b4a-4b6c-95db-5169312f339c',
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-dev&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-dev%20iam&response_type=code&redirect_uri=',
   redirectUrl: 'https://dev-livecountapp.mepdevelopment.com/login',
   clientIdQ: '&client_id=',
   consumerKey: 'b5d3af03-1a3b-45db-a2fa-24d8051bd727',
@@ -34,7 +34,7 @@ export const environment: IEnvironment = {
     subJobs: true,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
-    isProjectAddressVisible: false,    
+    isProjectAddressVisible: false,
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

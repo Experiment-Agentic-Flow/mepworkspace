@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -13,7 +13,7 @@ describe('BidBreakdownEffects', () => {
   let effects: BidBreakdownEffects;
   let bidBreakdownService: BidBreakdownService;
 
-  const mockBidBreakdowns: BidBreakdownItem[] = [
+  const mockBidBreakdowns: BidBreakdownDefinition[] = [
     {
       name: 'System',
       unallocatedCost: 9999,
@@ -42,7 +42,7 @@ describe('BidBreakdownEffects', () => {
       actions$ = of(BidBreakdownActions.loadBidBreakdowns());
       jest.spyOn(bidBreakdownService, 'getBidBreakdowns').mockReturnValue(of(mockBidBreakdowns));
       effects.loadBidBreakdowns$.subscribe((action) => {
-        expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdowns: mockBidBreakdowns }));
+        expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdownDefinitions: mockBidBreakdowns }));
         expect(bidBreakdownService.getBidBreakdowns).toHaveBeenCalled();
         done();
       });

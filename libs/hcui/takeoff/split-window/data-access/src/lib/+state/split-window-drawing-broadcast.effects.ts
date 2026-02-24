@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
@@ -13,12 +13,10 @@ import * as SplitWindowDrawingActions from './split-window-drawing.actions';
 
 @Injectable()
 export class SplitWindowDrawingBroadcastEffects {
-  constructor(
-    private actions$: Actions,
-    private broadcastService: BroadcastService,
-    private translocoService: TranslocoService,
-    private toastService: MepToastService
-  ) {}
+  private readonly actions$ = inject(Actions);
+  private readonly broadcastService = inject(BroadcastService);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly toastService = inject(MepToastService);
 
   combineWindowDrawing$ = createEffect(
     () =>
@@ -114,21 +112,6 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateLineItemsByChangingAnnotationGroups$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups),
-        map((action) =>
-          this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
-              batchToSend: action.payload.batchToSend,
-            })
-          )
-        )
-      ),
-    { dispatch: false }
-  );
-
   broadcastUpdateTakeoffWithSaga$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -144,20 +127,6 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateAnnotationGroupsSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess),
-      map((action) => {
-        this.toastService.success(
-          this.translocoService.translate(
-            'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
-          )
-        );
-        return AnnotationCommands.syncSavedAnnotationGroups(action.payload.annotationGroups);
-      })
-    )
-  );
-
   broadcastUpdateTakeoffSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess),
@@ -168,20 +137,6 @@ export class SplitWindowDrawingBroadcastEffects {
           )
         );
         return AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(action.payload);
-      })
-    )
-  );
-
-  broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure),
-      map(() => {
-        this.toastService.error(
-          this.translocoService.translate(
-            'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure'
-          )
-        );
-        return AnnotationCommands.reloadAnnotationGroups();
       })
     )
   );

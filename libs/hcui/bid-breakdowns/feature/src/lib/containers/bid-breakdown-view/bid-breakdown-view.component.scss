@@ -1,0 +1,7 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.bid-breakdown-view-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}

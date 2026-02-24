@@ -418,6 +418,7 @@ describe('CableDetailsComponent', () => {
     soilThermalResistivityWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
     overrideCsWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
     overriddenDesignAllowanceSignal: signal<number | undefined>(undefined),
+    sizeIdSignal: signal<number | undefined>(undefined),
     neutralCableSizeIdSignal: signal<number | undefined>(undefined),
     euroClassificationSignal: signal<number | undefined>(undefined),
     projectIdSignal: signal<string | undefined>(undefined),
