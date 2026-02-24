@@ -84,7 +84,6 @@ export { ModusWcSkeleton as ModusWcSkeletonComponent } from '@trimble-oss/modusw
 export {
   ModusWcSidePanelComponent,
   ModusWcFloatingToolbarComponent,
-  ModusWcDockedPanelContainerComponent,
   // Types
   PanelMode,
   PanelPosition,
@@ -95,7 +94,6 @@ export {
   ToolbarPosition,
   ToolbarOrientation,
   ToolbarVariant,
-  DockedPanelPosition,
 } from '@hcworkspace/fabui/shared/feature';
 
 // Type aliases for backward compatibility
