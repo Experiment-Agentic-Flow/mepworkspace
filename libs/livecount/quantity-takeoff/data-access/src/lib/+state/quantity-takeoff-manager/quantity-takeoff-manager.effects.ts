@@ -1,8 +1,20 @@
 import { Injectable, Inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { catchError, concatMap, debounceTime, exhaustMap, filter, groupBy, map, mergeMap, retry, switchMap, take, withLatestFrom } from 'rxjs/operators';
-import { asyncScheduler, firstValueFrom, Observable, of, timer, merge } from 'rxjs';
+import {
+  catchError,
+  concatMap,
+  debounceTime,
+  exhaustMap,
+  filter,
+  groupBy,
+  map,
+  mergeMap,
+  retry,
+  switchMap,
+  take,
+} from 'rxjs/operators';
+import { firstValueFrom, Observable, of, timer, merge } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -100,7 +112,7 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  // child elements -> highlight the single model index 
+  // child elements -> highlight the single model index
   highlightChildElement$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.rowSelected),
@@ -123,23 +135,23 @@ export class QuantityTakeoffManagerEffects {
   );
 
   removePropertyChangeset$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(QuantityTakeoffManagerAction.removePropertyChangeset),
-    switchMap((action) =>
-      this.quantityTakeoffService.updateTakeoffItem(action.removePropertyChangesetRequest).pipe(
-        map((result) => {
-          if (!result) {
-            return QuantityTakeoffManagerAction.setPropertyChangesetRemovalFailure({ error: 'Changeset removal failed' });
-          }
-          return QuantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess();
-        }),
-        catchError((error) =>
-          of(QuantityTakeoffManagerAction.setPropertyChangesetRemovalFailure({ error }))
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.removePropertyChangeset),
+      switchMap((action) =>
+        this.quantityTakeoffService.updateTakeoffItem(action.removePropertyChangesetRequest).pipe(
+          map((result) => {
+            if (!result) {
+              return QuantityTakeoffManagerAction.setPropertyChangesetRemovalFailure({
+                error: 'Changeset removal failed',
+              });
+            }
+            return QuantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess();
+          }),
+          catchError((error) => of(QuantityTakeoffManagerAction.setPropertyChangesetRemovalFailure({ error })))
         )
       )
     )
-  )
-);
+  );
 
   drawingSelected$ = createEffect(() =>
     this.actions$.pipe(
@@ -196,17 +208,15 @@ export class QuantityTakeoffManagerEffects {
       exhaustMap(({ takeoffDataPublishRequest }) =>
         this.quantityTakeoffOPFSService.loadEstimateItems(takeoffDataPublishRequest.activeColumns).pipe(
           switchMap((connectFileItems) =>
-            this.quantityTakeoffService
-              .publishTakeoffData(connectFileItems)
-              .pipe(
-                map((result) =>
-                  result
-                    ? QuantityTakeoffManagerAction.publishTakeoffDataSuccess({ result })
-                    : QuantityTakeoffManagerAction.publishTakeoffDataFailure({
-                        error: new Error('Failed to publish takeoff data'),
-                      })
-                )
+            this.quantityTakeoffService.publishTakeoffData(connectFileItems).pipe(
+              map((result) =>
+                result
+                  ? QuantityTakeoffManagerAction.publishTakeoffDataSuccess({ result })
+                  : QuantityTakeoffManagerAction.publishTakeoffDataFailure({
+                      error: new Error('Failed to publish takeoff data'),
+                    })
               )
+            )
           ),
           catchError((error) => of(QuantityTakeoffManagerAction.publishTakeoffDataFailure({ error })))
         )
@@ -225,32 +235,34 @@ export class QuantityTakeoffManagerEffects {
                 error: new Error('Failed to add takeoff Entries'),
               });
             }
-            
+
             // Separate entries by type: elements (with parentId) and new parents (without parentId or jobModelId)
-            const elements = manualTakeoffEntries.filter(entry => !!entry.parentId);
-            const newParents = manualTakeoffEntries.filter(entry => !entry.parentId && !entry.jobModelId && !parentToUpdate);
-            
+            const elements = manualTakeoffEntries.filter((entry) => !!entry.parentId);
+            const newParents = manualTakeoffEntries.filter(
+              (entry) => !entry.parentId && !entry.jobModelId && !parentToUpdate
+            );
+
             // Persist elements and new parents in parallel
             const [elementsSuccess, newParentsSuccess, parentUpdateSuccess] = await Promise.all([
               firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(elements)),
-              newParents.length > 0 
+              newParents.length > 0
                 ? firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(newParents))
                 : Promise.resolve(true),
-              parentToUpdate 
+              parentToUpdate
                 ? this.quantityTakeoffOPFSService.replaceEstimateItem(parentToUpdate)
-                : Promise.resolve(true)
+                : Promise.resolve(true),
             ]);
-            
+
             // Calculate overall success
             const allSuccess = elementsSuccess && newParentsSuccess && parentUpdateSuccess;
-            
+
             // Return appropriate action based on OPFS success
             if (!allSuccess) {
               return QuantityTakeoffManagerAction.addTakeoffEntryFailure({
-                error: new Error('Failed to update OPFS after adding takeoff entries')
+                error: new Error('Failed to update OPFS after adding takeoff entries'),
               });
             }
-            
+
             return QuantityTakeoffManagerAction.addTakeoffEntrySuccess({ result: true });
           }),
           catchError((error) => of(QuantityTakeoffManagerAction.addTakeoffEntryFailure({ error })))
@@ -266,10 +278,10 @@ export class QuantityTakeoffManagerEffects {
         // Only 3D element deletions are synchronous
         // All other deletions (manual item/element, 3D parent) are async with SignalR
         const is3DElement = itemToDelete.origin !== OriginType.manual && !!itemToDelete.parentId;
-        
+
         // Determine API call based on item origin
         const apiCall$ = this.executeDeleteApiCall(itemToDelete, parentToUpdate);
-        
+
         return apiCall$.pipe(
           concatMap(async (result) => {
             if (!result) {
@@ -277,23 +289,23 @@ export class QuantityTakeoffManagerEffects {
                 error: new Error('Failed to delete takeoff entry'),
               });
             }
-            
+
             // For 3D element deletions only, process synchronously
             if (is3DElement) {
               const opfsSuccess = await this.quantityTakeoffOPFSService.performTakeoffDeletion(
                 itemToDelete.id,
                 parentToUpdate
               );
-              
+
               if (!opfsSuccess) {
                 return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
                   error: new Error('Failed to update OPFS after takeoff deletion'),
                 });
               }
-              
+
               return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess();
             }
-            
+
             // For async deletions (manual items/elements, 3D parent):
             // API just published the message - actual deletion happens async
             // Store deletion context for SignalR success handler to access parentToUpdate
@@ -313,7 +325,7 @@ export class QuantityTakeoffManagerEffects {
       concatMap(({ itemToUpdate, propertyName, parentToUpdate }) => {
         // Determine API call based on item origin
         const apiCall$ = this.executeUpdateApiCall(itemToUpdate, propertyName, parentToUpdate);
-        
+
         return apiCall$.pipe(
           concatMap(async (result) => {
             if (!result) {
@@ -321,16 +333,16 @@ export class QuantityTakeoffManagerEffects {
                 error: new Error('Failed to update takeoff entry'),
               });
             }
-            
+
             // API succeeded - now update OPFS
             const opfsSuccess = await this.updateOPFSAfterEntryUpdate(itemToUpdate, propertyName, parentToUpdate);
-            
+
             if (!opfsSuccess) {
               return QuantityTakeoffManagerAction.updateTakeoffEntryFailure({
                 error: new Error('Failed to update OPFS after takeoff entry update'),
               });
             }
-            
+
             return QuantityTakeoffManagerAction.updateTakeoffEntrySuccess({ result: true });
           }),
           catchError((error) => of(QuantityTakeoffManagerAction.updateTakeoffEntryFailure({ error })))
@@ -342,12 +354,9 @@ export class QuantityTakeoffManagerEffects {
   /**
    * Executes the appropriate deletion API call based on item origin (manual vs 3D model)
    */
-  private executeDeleteApiCall(
-    itemToDelete: ConnectFileItem,
-    parentToUpdate?: ConnectFileItem
-  ): Observable<boolean> {
+  private executeDeleteApiCall(itemToDelete: ConnectFileItem, parentToUpdate?: ConnectFileItem): Observable<boolean> {
     const isManualTakeoff = itemToDelete.origin === OriginType.manual;
-    
+
     if (isManualTakeoff) {
       return this.executeManualTakeoffDelete(itemToDelete, parentToUpdate);
     } else {
@@ -363,40 +372,35 @@ export class QuantityTakeoffManagerEffects {
     parentToUpdate?: ConnectFileItem
   ): Observable<boolean> {
     // Only include parentToUpdate if it's a manual item (manual origin AND no jobModelId)
-    const itemsToUpsert = 
-      parentToUpdate?.origin === OriginType.manual && !parentToUpdate.jobModelId
-        ? [parentToUpdate]
-        : undefined;
-    
+    const itemsToUpsert =
+      parentToUpdate?.origin === OriginType.manual && !parentToUpdate.jobModelId ? [parentToUpdate] : undefined;
+
     const request: ManualTakeoffBatchModificationRequest = {
       jobId: this.estimatesApi.selectedEstimateId(),
       groupId: this.getDeleteTakeoffEntryGroupId(),
       idToDelete: itemToDelete.id,
-      itemsToUpsert
+      itemsToUpsert,
     };
-    
+
     return this.quantityTakeoffService.applyTakeoffChanges(request);
   }
 
   /**
    * Executes API call for 3D model takeoff deletion using updateTakeoffItem
    */
-  private execute3DModelDelete(
-    itemToDelete: ConnectFileItem,
-    parentToUpdate?: ConnectFileItem
-  ): Observable<boolean> {
+  private execute3DModelDelete(itemToDelete: ConnectFileItem, parentToUpdate?: ConnectFileItem): Observable<boolean> {
     // Only 3D parent deletions (no parentId) need SignalR groupId for async processing
     const is3DParentDeletion = !itemToDelete.parentId;
-    
+
     const deleteRequest: ChangeSetUpdateRequest = {
       id: itemToDelete.id,
       estimateId: this.estimatesApi.selectedEstimateId(),
       parentId: parentToUpdate?.id ?? null,
       isDeleted: true,
       // Include groupId only for 3D parent deletions (async with SignalR)
-      ...(is3DParentDeletion && { groupId: this.getDeleteTakeoffEntryGroupId() })
+      ...(is3DParentDeletion && { groupId: this.getDeleteTakeoffEntryGroupId() }),
     };
-    
+
     return this.quantityTakeoffService.updateTakeoffItem(deleteRequest);
   }
 
@@ -409,7 +413,7 @@ export class QuantityTakeoffManagerEffects {
     parentToUpdate?: ConnectFileItem
   ): Observable<boolean> {
     const isManualTakeoff = itemToUpdate.origin === OriginType.manual;
-    
+
     if (isManualTakeoff) {
       return this.executeManualTakeoffUpdate(itemToUpdate, propertyName, parentToUpdate);
     } else {
@@ -430,20 +434,20 @@ export class QuantityTakeoffManagerEffects {
         {
           id: itemToUpdate.id,
           field: propertyName,
-          updatedValue: itemToUpdate[propertyName]
-        }
-      ]
+          updatedValue: itemToUpdate[propertyName],
+        },
+      ],
     };
-    
+
     // If a parent exists with a manual origin (and no jobModelId), include it for updates (element edits)
     if (parentToUpdate?.origin === OriginType.manual && !parentToUpdate.jobModelId) {
       request.itemPatches.push({
         id: parentToUpdate.id,
         field: propertyName,
-        updatedValue: parentToUpdate[propertyName]
+        updatedValue: parentToUpdate[propertyName],
       });
     }
-    
+
     return this.quantityTakeoffService.applyTakeoffChanges(request);
   }
 
@@ -452,16 +456,12 @@ export class QuantityTakeoffManagerEffects {
    * Note: The 3D model API expects all changeset values as serialized strings,
    * unlike the manual takeoff API which accepts typed primitives
    */
-  private execute3DModelUpdate(
-    itemToUpdate: ConnectFileItem,
-    propertyName: string
-  ): Observable<boolean> {
+  private execute3DModelUpdate(itemToUpdate: ConnectFileItem, propertyName: string): Observable<boolean> {
     const propertyValue = itemToUpdate[propertyName];
     const rawValue = this.extractPrimitiveValue(propertyValue);
-    
-    const serializedValue = rawValue === null 
-      ? null 
-      : (typeof rawValue === 'string' ? rawValue : JSON.stringify(rawValue));
+
+    const serializedValue =
+      rawValue === null ? null : typeof rawValue === 'string' ? rawValue : JSON.stringify(rawValue);
 
     // 3D model changeset API expects string representation
     // Numbers are JSON.stringified, strings are passed as-is, null remains null
@@ -474,7 +474,7 @@ export class QuantityTakeoffManagerEffects {
         value: serializedValue,
       },
     };
-    
+
     return this.quantityTakeoffService.updateTakeoffItem(changeSetRequest);
   }
 
@@ -497,13 +497,13 @@ export class QuantityTakeoffManagerEffects {
     parentToUpdate?: ConnectFileItem
   ): Promise<boolean> {
     const isElement = !!itemToUpdate.parentId;
-    
+
     // Update the item/element itself
     const itemUpdateSuccess = await this.updateItemInOPFS(itemToUpdate, propertyName, isElement);
     if (!itemUpdateSuccess) {
       return false;
     }
-    
+
     // If itemType changed on a parent, propagate to children
     if (!isElement && propertyName === 'itemType') {
       const propagateSuccess = await this.quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
@@ -511,12 +511,12 @@ export class QuantityTakeoffManagerEffects {
         propertyName,
         itemToUpdate[propertyName]
       );
-      
+
       if (!propagateSuccess) {
         return false;
       }
     }
-    
+
     // Update parent if provided (element edits)
     if (parentToUpdate && isElement) {
       return await this.quantityTakeoffOPFSService.updateEstimateItem(
@@ -525,18 +525,14 @@ export class QuantityTakeoffManagerEffects {
         parentToUpdate[propertyName]
       );
     }
-    
+
     return true;
   }
 
   /**
    * Updates a single item or element in OPFS
    */
-  private async updateItemInOPFS(
-    item: ConnectFileItem,
-    propertyName: string,
-    isElement: boolean
-  ): Promise<boolean> {
+  private async updateItemInOPFS(item: ConnectFileItem, propertyName: string, isElement: boolean): Promise<boolean> {
     if (isElement) {
       return await this.quantityTakeoffOPFSService.updateEstimateElement(
         item.id,
@@ -545,24 +541,20 @@ export class QuantityTakeoffManagerEffects {
         item[propertyName]
       );
     } else {
-      return await this.quantityTakeoffOPFSService.updateEstimateItem(
-        item.id,
-        propertyName,
-        item[propertyName]
-      );
+      return await this.quantityTakeoffOPFSService.updateEstimateItem(item.id, propertyName, item[propertyName]);
     }
   }
 
   /**
    * Automatically syncs takeoff data to WinEst after changes with independent timers per estimate.
-   * 
+   *
    * Behavior:
    * - Triggers on add/update/delete, model processing, changeset removal, grid state changes
    * - Each estimate gets independent 30-second debounce timer
    * - Batches rapid edits into single sync per estimate
    * - Retries up to 3 times with exponential backoff (1s, 2s, 3s)
    * - Cancels stale syncs if new changes arrive (always publishes latest data)
-   * 
+   *
    * Example: Editing multiple estimates simultaneously
    * t=0s:  Edit Estimate A → Start timer A (30s)
    * t=15s: Edit Estimate B → Start timer B (30s, independent from A)
@@ -576,20 +568,20 @@ export class QuantityTakeoffManagerEffects {
         QuantityTakeoffManagerAction.addTakeoffEntrySuccess,
         QuantityTakeoffManagerAction.updateTakeoffEntrySuccess,
         QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess,
-        
+
         // Model processing events - add/update models
         QuantityTakeoffManagerAction.processConnectModelsDataSuccess,
-        
+
         // Property changeset removal
         QuantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess,
-        
+
         // Grid state changes (activating properties)
         QuantityTakeoffManagerAction.setCurrentGridState
       ),
-      
+
       // Capture estimate ID IMMEDIATELY when action fires
       map(() => this.estimatesApi.selectedEstimateId()),
-      
+
       // Filter: Skip if no estimate selected
       filter((estimateId) => {
         const hasEstimate = !!estimateId;
@@ -598,22 +590,21 @@ export class QuantityTakeoffManagerEffects {
         }
         return hasEstimate;
       }),
-      
+
       // Group by estimate ID - creates independent observable stream per estimate
       // Each estimate gets its own debounce timer and sync queue
       groupBy((estimateId) => estimateId),
-      
+
       // Process each estimate group independently
-      mergeMap(estimateGroup$ =>
+      mergeMap((estimateGroup$) =>
         estimateGroup$.pipe(
           // Debounce: Wait 30 seconds after last change for THIS estimate
           // Independent timer per estimate - editing estimate B doesn't reset estimate A's timer
           debounceTime(30000),
-          
+
           // SwitchMap: Cancel in-flight syncs and start fresh with latest data
           // Safe because we always load fresh data from OPFS; latest sync has most current state
           switchMap((estimateId) => {
-            
             // Get active columns from grid state
             return this.getActiveColumns$().pipe(
               switchMap((activeColumns) => {
@@ -628,7 +619,7 @@ export class QuantityTakeoffManagerEffects {
                         } else {
                           return QuantityTakeoffManagerAction.autoPublishTakeoffDataFailure({
                             error: new Error('Publish returned false'),
-                            estimateId
+                            estimateId,
                           });
                         }
                       })
@@ -637,9 +628,9 @@ export class QuantityTakeoffManagerEffects {
                   // Retry with exponential backoff on failure
                   retry({
                     count: 3,
-                    delay: (error, retryCount) => timer(retryCount * 1000) // 1s, 2s, 3s delays
+                    delay: (error, retryCount) => timer(retryCount * 1000), // 1s, 2s, 3s delays
                   }),
-                  catchError((error) => 
+                  catchError((error) =>
                     of(QuantityTakeoffManagerAction.autoPublishTakeoffDataFailure({ error, estimateId }))
                   )
                 );
@@ -663,15 +654,15 @@ export class QuantityTakeoffManagerEffects {
       take(1),
       map((gridState) => {
         const requiredColumns = ['id', 'jobModelId', 'estimateId'];
-        
+
         if (!gridState?.columns) {
           return requiredColumns;
         }
-        
+
         const activeColumns = gridState.columns
           .filter((col) => col.name !== 'documentName' && col.name !== 'origin' && col.name !== 'rowSelector')
           .map((col: any) => col.name);
-        
+
         return [...requiredColumns, ...activeColumns];
       })
     );
@@ -697,7 +688,7 @@ export class QuantityTakeoffManagerEffects {
     return {
       url: `${this.quantityTakeoffBaseURI}/deletetakeoffentryhub?groupId=${groupId}`,
       hubName: 'DeleteTakeoffEntryHub',
-      options: { automaticReconnect: true }
+      options: { automaticReconnect: true },
     };
   }
 
@@ -769,7 +760,7 @@ export class QuantityTakeoffManagerEffects {
         // Retrieve and remove parentToUpdate context stored when deletion was initiated
         const parentToUpdate = this.pendingAsyncDeletions.get(takeoffEntryId);
         this.pendingAsyncDeletions.delete(takeoffEntryId);
-        
+
         // Async deletion confirmed by backend - perform OPFS cleanup
         // For element deletions: parentToUpdate contains reaggregated parent values
         // For parent deletions: parentToUpdate is undefined
@@ -777,13 +768,13 @@ export class QuantityTakeoffManagerEffects {
           takeoffEntryId,
           parentToUpdate
         );
-        
+
         if (!opfsSuccess) {
           return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
             error: new Error('Failed to update OPFS after SignalR delete confirmation'),
           });
         }
-        
+
         return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess();
       }),
       catchError((error) => of(QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error })))
