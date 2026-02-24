@@ -4,7 +4,7 @@ import {
   ModusWcButtonComponent,
   ModusWcChipComponent,
   ModusWcIconComponent,
-} from '@hcworkspace/fabui/shared/ui-modus-components';
+} from '@hcworkspace/fabui/shared/ui-components';
 import { ActiveFilterChip } from '../filter-panel.models';
 
 /**

@@ -7,7 +7,7 @@ import {
   ModusWcCollapseComponent,
   ModusWcDateComponent,
   ModusWcInputLabelComponent,
-} from '@hcworkspace/fabui/shared/ui-modus-components';
+} from '@hcworkspace/fabui/shared/ui-components';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
 
 /**
