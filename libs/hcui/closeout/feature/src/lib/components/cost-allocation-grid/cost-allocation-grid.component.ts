@@ -22,6 +22,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
 import { CostAllocationItem } from '@hcworkspace/hcui/closeout/model';
+import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
 @Component({
   selector: 'mep-cost-allocation-grid',
@@ -55,13 +56,13 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.showSelectedItemsCount = true;
     this.gridOptions.showFiltersCount = true;
     this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
-    this.gridOptions.onSelectionChanged = (e: any) => {
+    this.gridOptions.onSelectionChanged = (e: DxDataGridTypes.SelectionChangedEvent<CostAllocationItem, string>) => {
       this.lastSelectedRowKeys = [...(e.selectedRowKeys || [])];
       const selectedCount = e.selectedRowKeys?.length || 0;
       this.selectionChanged.emit(selectedCount);
     };
-    this.gridOptions.onCellClick = (e: any) => this.handleReadOnlyCellClick(e);
-    this.gridOptions.onContentReady = (e: any) => {
+    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationItem, string>) => this.handleReadOnlyCellClick(e);
+    this.gridOptions.onContentReady = (e: DxDataGridTypes.ContentReadyEvent<CostAllocationItem, string>) => {
       setTimeout(() => {
         this.updateFilterCount();
       }, 0);
@@ -75,6 +76,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
 
     // Use MutationObserver to detect when infographic appears in DOM
     this.observer = new MutationObserver(() => {
+      // Using document.getElementById because #noDataInfographic is rendered
+      // by DevExtreme inside the grid, outside the component's direct DOM subtree
       const infographic = document.getElementById('noDataInfographic');
       if (infographic) {
         this.observer.disconnect();
@@ -260,7 +263,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
    * - CTRL+Click: toggle clicked row (add/remove) while keeping other selections
    * - SHIFT+Click: Select range from last selected to current
    */
-  handleReadOnlyCellClick(e: any): void {
+  handleReadOnlyCellClick(e: DxDataGridTypes.CellClickEvent<CostAllocationItem, string>): void {
     if (e.rowIndex === undefined || e.rowType !== 'data') {
       return;
     }
@@ -268,7 +271,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       this.handleSelectionColumnClick(e.rowIndex, e.component);
       return;
     }
-    if (e.column?.command || e.event?.ctrlKey || e.event?.metaKey || e.event?.shiftKey) {
+    // Skip all other command columns (adaptive, buttons, detailExpand, etc.) — they have 'type' set
+    if (e.column?.type || e.event?.ctrlKey || e.event?.metaKey || e.event?.shiftKey) {
       return;
     }
     this.handleNormalCellClick(e.rowIndex, e.component, e.event);
