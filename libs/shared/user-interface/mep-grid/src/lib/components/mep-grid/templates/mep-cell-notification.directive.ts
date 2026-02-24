@@ -106,8 +106,12 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
       return;
     }
 
+    this.manageTooltip(noticationIcon, tooltipText);
+  }
+
+  private manageTooltip(targetElement: HTMLElement, tooltipText: string) {
     const tooltipId = `mep-cell-notification-tooltip-target-${nextNotificationTooltipId++}`;
-    noticationIcon.setAttribute('id', tooltipId);
+    targetElement.setAttribute('id', tooltipId);
 
     const createOrUpdateTooltip = async () => {
       if (!this.tooltipInstance) {
