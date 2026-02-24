@@ -59,7 +59,7 @@ export class CableFacade {
   cableConfig$ = this.store.pipe(select(CableSelectors.cableConfig));
 
   thermalSettings$ = this.store.pipe(select(CableSelectors.thermalSettings));
-  
+
   length$ = this.store.pipe(select(CableSelectors.length));
   size$ = this.store.pipe(select(CableSelectors.size));
 
@@ -113,6 +113,10 @@ export class CableFacade {
   cableIdSignal = this.store.selectSignal(CableSelectors.cableId);
 
   cableTypeIdSignal = this.store.selectSignal(CableSelectors.cableTypeId);
+
+  bulkCablesSignal = this.store.selectSignal(CableSelectors.selectBulkCables);
+
+  bulkCablesLoadedSignal = this.store.selectSignal(CableSelectors.selectBulkCablesLoaded);
 
   //=============================================================================================================================
 
@@ -271,7 +275,7 @@ export class CableFacade {
   updateSpacedMoreThanTwo(isSpacedMoreThanTwo: boolean): void { this.store.dispatch(CableActions.setIsSpacedMoreThanTwo({ isSpacedMoreThanTwo })) }
 
   updateNoInGroup(noInGroup: number): void {
-     this.store.dispatch(CableActions.setNoGroupedCircuits({ noGroupedCircuits: noInGroup })) 
+     this.store.dispatch(CableActions.setNoGroupedCircuits({ noGroupedCircuits: noInGroup }))
   };
 
   updateIsSimLoad(isSimLoad: boolean): void { this.store.dispatch(CableActions.setLiableToSimOverload({ isLiableToSimOverload: isSimLoad })) };
@@ -286,12 +290,12 @@ export class CableFacade {
 
   updateSpacing(spacing: number): void { this.store.dispatch(CableActions.setSpacing({ spacing })) };
 
-  updateSeparateCpc(cpc: SeparateCpcConductor): void { 
-    this.store.dispatch(CableActions.setSeparateCpc({ separateCpc: cpc })); 
+  updateSeparateCpc(cpc: SeparateCpcConductor): void {
+    this.store.dispatch(CableActions.setSeparateCpc({ separateCpc: cpc }));
   }
 
-  updateIntegralCpc(cpc: GenericCpcConductor): void { 
-    this.store.dispatch(CableActions.setIntegralCpc({ integralCpc: cpc })); 
+  updateIntegralCpc(cpc: GenericCpcConductor): void {
+    this.store.dispatch(CableActions.setIntegralCpc({ integralCpc: cpc }));
   }
 
   updateArmouredCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setArmouredCpc({ armouredCpc: cpc })); }
@@ -306,37 +310,41 @@ export class CableFacade {
 
   updateMetallicConduitCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setMetallicConduitCpc({ metallicConduitCpc: cpc })); }
 
-  updateCndTrnkMat(cndTrnkMat: ConduitTrunkingMaterial): void { 
+  updateCndTrnkMat(cndTrnkMat: ConduitTrunkingMaterial): void {
     this.store.dispatch(CableActions.initCpc());
-    this.store.dispatch(CableActions.updateConduitTrunkingMaterial({ctMat: cndTrnkMat})); 
+    this.store.dispatch(CableActions.updateConduitTrunkingMaterial({ctMat: cndTrnkMat}));
   }
 
   updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
     this.store.dispatch(
-      CableActions.validityChecked({ 
+      CableActions.validityChecked({
         isValid: isValid, validationSection: 'Details', validationGroup: validationGroup, controlName: controlName })
     );
   }
 
   updateConnectionValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
     this.store.dispatch(
-      CableActions.validityChecked({ 
+      CableActions.validityChecked({
         isValid: isValid, validationSection: 'Connection', validationGroup: validationGroup, controlName: controlName })
     );
   }
 
   updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
     this.store.dispatch(
-      CableActions.validityChecked({ 
+      CableActions.validityChecked({
         isValid: isValid, validationSection: 'Grouping', validationGroup: validationGroup, controlName: controlName })
     );
   }
 
   updateCpcValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
     this.store.dispatch(
-      CableActions.validityChecked({ 
+      CableActions.validityChecked({
         isValid: isValid, validationSection: 'CPC', validationGroup: validationGroup, controlName: controlName })
     );
+  }
+
+  getBulkCables(projectId: string): void {
+    this.store.dispatch(CableActions.getBulkCables({ projectId }));
   }
 
   isSepAndIntChecked(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
