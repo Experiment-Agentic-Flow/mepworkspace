@@ -28,9 +28,9 @@ export class MainGraphicalTakeoffSnackbarComponent {
     if (this.sharedGraphicalTakeoffApi.mergeMode()) {
       return {
         id: 'annotationMerge',
-        content: this.translocoService.translate('graphicalTakeoff.annotationMergeToast.toastContent'),
+        content: this.translocoService.translate('sharedGraphicalTakeoffFeature.annotationMergeToast.toastContent'),
         type: 'snack-info',
-        cancelBtnText: this.translocoService.translate('graphicalTakeoff.annotationMergeToast.cancelButton'),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.cancel'),
         onCancel: () => this.sharedGraphicalTakeoffApi.setMergeMode(false),
       };
     }
@@ -38,9 +38,9 @@ export class MainGraphicalTakeoffSnackbarComponent {
     if (this.sharedGraphicalTakeoffApi.splitMode()) {
       return {
         id: 'annotationSplit',
-        content: this.translocoService.translate('graphicalTakeoff.annotationSplitToast.toastContent'),
+        content: this.translocoService.translate('sharedGraphicalTakeoffFeature.annotationSplitToast.toastContent'),
         type: 'snack-info',
-        cancelBtnText: this.translocoService.translate('graphicalTakeoff.annotationSplitToast.cancelButton'),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.cancel'),
         onCancel: () => this.sharedGraphicalTakeoffApi.setSplitMode(false),
       };
     }
@@ -52,9 +52,7 @@ export class MainGraphicalTakeoffSnackbarComponent {
           'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.selectEndpoint'
         ),
         type: 'snack-info',
-        cancelBtnText: this.translocoService.translate(
-          'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.cancelButton'
-        ),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.cancel'),
         onCancel: () => this.sharedGraphicalTakeoffApi.cancelSelectEndpointMode(),
       };
     }
@@ -66,9 +64,7 @@ export class MainGraphicalTakeoffSnackbarComponent {
           'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.createEndpointOnDrawing'
         ),
         type: 'snack-info',
-        cancelBtnText: this.translocoService.translate(
-          'sharedGraphicalTakeoffFeature.autoBranchingRoutes.snackbar.cancelButton'
-        ),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.cancel'),
         onCancel: () => this.sharedGraphicalTakeoffApi.cancelCreateEndpointOnDrawing(),
       };
     }
@@ -86,7 +82,7 @@ export class MainGraphicalTakeoffSnackbarComponent {
               : 'sharedAnnotations.multiPageRun.toast.multiPageRunInprogress'
         ),
         type: 'snack-info',
-        cancelBtnText: this.translocoService.translate('sharedAnnotations.multiPageRun.toast.cancelButton'),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.cancel'),
         onCancel: () => this.sharedGraphicalTakeoffApi.cancelRun(false),
       };
     }
@@ -97,13 +93,11 @@ export class MainGraphicalTakeoffSnackbarComponent {
         id: 'linkedView',
         content: this.translocoService.translate(
           canvasTool.currentStep === LinkedViewStep.addingFirstLink
-            ? 'sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.content'
-            : 'sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.content'
+            ? 'sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions'
+            : 'sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions'
         ),
         type: 'snack-info',
-        cancelBtnText: this.translocoService.translate(
-          'sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.cancelButton'
-        ),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.cancel'),
         onCancel: () => this.sharedGraphicalTakeoffApi.cancelRun(false),
       };
     }
@@ -113,7 +107,7 @@ export class MainGraphicalTakeoffSnackbarComponent {
         id: 'manageSymbolPoints',
         content: this.translocoService.translate('symbolPoints.toast.drawCustomSymbolPointToastContent'),
         type: 'snack-info',
-        cancelBtnText: this.translocoService.translate('symbolPoints.toast.cancelButton'),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.cancel'),
         onCancel: () => this.sharedGraphicalTakeoffApi.cancelRun(false),
       };
     }
@@ -128,7 +122,7 @@ export class MainGraphicalTakeoffSnackbarComponent {
             : 'sharedAnnotations.linkTakeoff.drawNewAnnotationAndCommit'
         ),
         type: 'snack-info' as const,
-        cancelBtnText: this.translocoService.translate('sharedAnnotations.linkTakeoff.cancel'),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.cancel'),
         onCancel: () => this.sharedGraphicalTakeoffApi.cancelRun(false),
       };
     }
