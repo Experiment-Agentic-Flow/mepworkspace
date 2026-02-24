@@ -20,7 +20,8 @@ import {
   Material,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
-import { MOBILE_BREAKPOINT, ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
 import { WorkPackagesModusTableComponent } from './table/work-packages-modus-table.component';

@@ -20,11 +20,11 @@ import {
   ProjectStatus,
   projectNameToSlug,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { CardComponent, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
+import { CardComponent, ModalComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { getProjectAddress, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsFilterComponent, ProjectsFilterState } from './projects-filter/projects-filter.component';
 import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
-import { ModusWcAccordionComponent, ModusWcButtonComponent, ModusWcCollapseComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent, ModusWcRadioComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcAccordionComponent, ModusWcButtonComponent, ModusWcCollapseComponent, ModusWcTextInputComponent, ModusWcSelectComponent, ModusWcCheckboxComponent, ModusWcTextareaComponent, ModusWcNumberInputComponent, ModusWcBadgeComponent, ModusWcDateComponent, ModusWcSkeletonComponent, ModusWcRadioComponent, ModusWcChipComponent, ModusWcIconComponent, ModusWcInputLabelComponent } from '@hcworkspace/fabui-design/ui-components';
 import { DxDataGridModule } from 'devextreme-angular';
 import { combineLatest } from 'rxjs';
 import { ModusWcDateFormatPipe } from '../../../../../../shared/util/src/lib/pipes/modus-wc-date.pipe';
