@@ -14,7 +14,6 @@ import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeo
 import {
   QuantityTakeoffService,
   QuantityTakeoffOPFSService,
-  loadTakeoffManager,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
@@ -51,7 +50,7 @@ describe('TakeoffItemGridConfig', () => {
     show3DView$: new Subject<boolean>(),
     getFieldsToProject$: of([]),
     isPropertyChangesetRemoved$: new Subject<boolean>(),
-    selectedRowItem$: new Subject<QuantityTakeoffItem>(),
+    selectedRowItem$: new Subject<QuantityTakeoffItem>()
   });
 
   const storeMock = {
@@ -748,9 +747,20 @@ describe('TakeoffItemGridConfig', () => {
     });
 
     it('should dispatch loadTakeoffManager action when called', () => {
+      jest.spyOn(quantityTakeoffManagerFacadeStub, 'loadTakeoffManager');
       const spy = jest.spyOn(TakeoffItemDataSourceConfig.prototype, 'getDataSourceConfiguration');
       config.getDataSourceConfiguration();
-      expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
+      expect(quantityTakeoffManagerFacadeStub.loadTakeoffManager).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
+      expect(console.warn).toHaveBeenCalledWith('getDataSourceConfiguration called without a valid estimate ID');
+    });
+
+     it('should dispatch loadTakeoffManager with parentId', () => {
+      jest.spyOn(quantityTakeoffManagerFacadeStub, 'loadTakeoffManager');
+      const parentId = 'parent-id-1';
+      const spy = jest.spyOn(TakeoffItemDataSourceConfig.prototype, 'getDataSourceConfiguration');
+      config.getDataSourceConfiguration(parentId);
+      expect(quantityTakeoffManagerFacadeStub.loadTakeoffManager).toHaveBeenCalledWith(parentId);
       expect(spy).toHaveBeenCalled();
       expect(console.warn).toHaveBeenCalledWith('getDataSourceConfiguration called without a valid estimate ID');
     });
