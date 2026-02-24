@@ -18,22 +18,16 @@ Angular 20+ · Nx 21.2.1 · RxJS 7.8+ · TypeScript (see `workspace-context.inst
 
 **Security**: XSS prevention, CSRF protection, token handling. See `.github/skills/security-practices/` for comprehensive patterns.
 
-## Quick Commands
+## Repository Configuration
 
-| Command | Purpose |
-|---------|---------|
-| `/snippet component` | Generate standalone Angular component |
-| `/snippet service` | Generate service with DI patterns |
-| `/snippet test` | Generate test boilerplate |
-| `/review` | Code review (file or staged changes) |
-| `/review branch` | Compare current branch vs develop |
-| `/review security` | Security vulnerability check |
-| `/create-specs <JIRA-KEY>` | Generate implementation Spec from Jira ticket |
+**Bitbucket Project:** `MP`  
+**Bitbucket Repository:** `mepworkspace`
 
+These values are used by Bitbucket MCP-enabled review commands (`/review pr <id>`, `/fix pr <id>`) to automatically identify the correct project and repository when interacting with pull requests.
 ### Agents (Multi-Step Workflows)
 
 - **Angular Reviewer** (`agents/angular-reviewer.agent.md`): Architecture, patterns, security, performance, testing
-- **Specs Workflow Orchestrator** (`agents/specs-workflow-orchestrator.agent.md`): Jira → Specs generation pipeline
+- **Specs Workflow Orchestrator** (`agents/specs-workflow-orchestrator.agent.md`): Jira → Specs generation pipeline (converts Epic/Spike/Story tickets to Specs)
 - **Git Operator** (`agents/git-operator.agent.md`): Branch creation, commits, pushes with safety checks
 - **Jira Analyst** (`agents/jira-analyst.agent.md`): Extract requirements from Jira tickets
 - **Tech Researcher** (`agents/tech-researcher.agent.md`): Codebase analysis & implementation planning
@@ -42,7 +36,7 @@ Angular 20+ · Nx 21.2.1 · RxJS 7.8+ · TypeScript (see `workspace-context.inst
 
 ## Ignored Paths
 
-```
+```bash
 **/node_modules/**
 **/dist/**
 **/.angular/**
@@ -56,3 +50,4 @@ Angular 20+ · Nx 21.2.1 · RxJS 7.8+ · TypeScript (see `workspace-context.inst
 - `.github/instructions/` – Detailed reference documentation
 - `.github/prompts/` – Reusable slash commands & templates
 - `.github/skills/` – Specialized knowledge modules (loaded on-demand)
+- `.github/agents/` – Multi-agent workflow definitions

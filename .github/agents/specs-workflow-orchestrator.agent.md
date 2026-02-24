@@ -286,7 +286,7 @@ artifacts:
 
 ### Error Classification
 
-See `.github/agents/_shared/error-handling-guidelines.md` for standard error patterns.
+See `.github/agents/_specs-workflow/error-handling-guidelines.md` for standard error patterns.
 
 | Error Type | Action | Max Retries |
 |------------|--------|-------------|
@@ -363,7 +363,7 @@ See `.github/agents/_shared/error-handling-guidelines.md` for standard error pat
 
 ## Agent Invocation Patterns
 
-See `.github/agents/_shared/subagent-invocation-guide.md` for detailed invocation patterns.
+See `.github/agents/_specs-workflow/subagent-invocation-guide.md` for detailed invocation patterns.
 
 ### Example: Invoke Jira Analyst
 
@@ -446,7 +446,7 @@ After each agent returns:
 - See `.github/prompts/create-specs.prompt.md` for user-facing command documentation
 - See `.github/skills/nx-patterns/SKILL.md` for Nx layering conventions
 - See `.github/instructions/security.instructions.md` for security requirements
-- See `.github/agents/_shared/` for shared templates and patterns
+- See `.github/agents/_specs-workflow/` for specs workflow templates and patterns
 
 ---
 

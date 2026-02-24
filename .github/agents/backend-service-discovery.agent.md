@@ -379,7 +379,7 @@ See [backend-service-discovery/examples/](../skills/backend-service-discovery/ex
 This agent is invoked by the polymorphic `tech-researcher` agent in Step 3: Backend Service Discovery of its workflow.
 - `tech-researcher.agent.md` (Step 3) — Handles Story/Task/Bug/Epic/Spike variants automatically
 
-### Invocation Pattern (per `.github/agents/_shared/subagent-invocation-guide.md`)
+### Invocation Pattern (per `.github/agents/_specs-workflow/subagent-invocation-guide.md`)
 
 **Standard Template** (Story/Task):
 
@@ -435,7 +435,7 @@ Include sample request/response examples for validation:
 2. On success: Proceed to next step; section becomes reference for developers
 3. On unavailability: Document limitation with error details; flag as requiring manual API documentation review; proceed with limitation note
 
-For detailed invocation guidance and output integration, see `.github/agents/_shared/subagent-invocation-guide.md` and `.github/agents/_shared/error-handling-guidelines.md`.
+For detailed invocation guidance and output integration, see `.github/agents/_specs-workflow/subagent-invocation-guide.md` and `.github/agents/_specs-workflow/error-handling-guidelines.md`.
 
 ## Constraints
 
