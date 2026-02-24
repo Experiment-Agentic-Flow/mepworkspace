@@ -85,7 +85,6 @@ export class AnnotationsFacade {
   );
 
   currentAnnotation$ = this.store.select(this.annotationsSelectors.getCurrentAnnotationGroup);
-  isAnnotationGroupsUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupsUpdated);
   isAnnotationGroupDeleted$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupError);
   isAnnotationScaleUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationScaleUpdated);
@@ -258,10 +257,6 @@ export class AnnotationsFacade {
 
   resetCurrentAnnotationGroup() {
     this.store.dispatch(AnnotationActions.resetCurrentAnnotationGroup());
-  }
-
-  updateAnnotationsGroups(annotationGroups: AnnotationGroupSaveObject[]) {
-    this.store.dispatch(AnnotationActions.updateAnnotationGroups(annotationGroups));
   }
 
   loadAnnotationsForDrawing(drawingId: string) {

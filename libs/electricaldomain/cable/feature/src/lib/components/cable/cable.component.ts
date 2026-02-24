@@ -7,6 +7,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import { applyCableChanges, getCableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
@@ -18,7 +19,7 @@ import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/
 import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
-import { Observable, switchMap, tap } from 'rxjs';
+import { Observable, switchMap } from 'rxjs';
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { CableEntity, ViewCable } from "../../../../../data-access/src/lib/+state/cable.models";
 import { loader, providerUiConfig } from '../../transloco.scope';
@@ -59,6 +60,7 @@ defineCustomElements();
 
 export class CableComponent {
   private readonly gainsightHelperService = inject(GainsightHelperService);
+  private readonly aptrinsicService: AptrinsicService = inject(AptrinsicService);
 
   projectId: string;
   cableId: string;
@@ -121,6 +123,7 @@ export class CableComponent {
           this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
         }
       });
+    this.aptrinsicService.aptrinsicSetGlobalContext({ ProjectId: this.projectId });
   }
 
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {

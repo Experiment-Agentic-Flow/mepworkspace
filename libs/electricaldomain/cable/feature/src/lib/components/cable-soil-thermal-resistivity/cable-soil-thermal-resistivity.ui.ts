@@ -7,7 +7,7 @@ import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcw
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { EVENT_ED_SET_SHOULD_OVERRIDE_CS } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
@@ -142,10 +142,9 @@ export class CableSoilThermalResistivityUi implements OnInit {
         CableSoilThermalResistivityUi.validationGroup, 
         this.csInputName);
     }
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_SET_SHOULD_OVERRIDE_CS, { 
-      ProjectId: this.cableFacade.projectIdSignal(), 
-      CableId: this.cableFacade.cableIdSignal(),
-      ShouldOverrideCs: shouldOverrideCs });
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, { 
+      ComponentId: this.cableFacade.cableIdSignal(),
+      IsSoilThermalResistivityManual: shouldOverrideCs });
   }
 
   onUpdateStr(event: MatSelectChange) : void {

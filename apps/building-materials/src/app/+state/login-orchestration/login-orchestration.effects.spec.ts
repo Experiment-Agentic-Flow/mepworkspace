@@ -42,7 +42,7 @@ describe('LoginOrchestrationEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  it('should navigate to the file-processing page on setToken action', () => {
+  it('should navigate to the file-processing on setToken action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
     const effects = TestBed.inject(LoginOrchestrationEffects);
@@ -53,7 +53,7 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should redirect to the file-processing page after the token has been set', () => {
+  it('should redirect to the file-processing after the token has been set', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
