@@ -49,7 +49,12 @@
     </div>
 
     <div class="product-info">
-      <div class="manufacturers">{{ item.alternativeManufName }}</div>
+      <div class="manufacturers-container">
+        <div class="manufacturers">{{ item.alternativeManufName }}</div>
+        @if (item.brand) {
+          <div class="brand">{{ item.brand }}</div>
+        }
+      </div>
       <div
         mepCheckTruncation
         (isTruncated)="descriptionTooltip = $event"

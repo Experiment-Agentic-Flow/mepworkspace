@@ -20,6 +20,7 @@ export const PRODUCT_DETAILS_MOCK = {
   material: 'Test material',
   manufacturer: 'Test manufacturer',
   alternativeManufName: 'Test alternative manufacturer',
+  brand: 'Test brand',
   path: '/test/path',
   downloadPath: {
     advanced: '/test/path',
