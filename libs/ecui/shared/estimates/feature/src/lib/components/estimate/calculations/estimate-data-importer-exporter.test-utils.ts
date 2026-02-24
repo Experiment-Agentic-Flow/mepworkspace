@@ -1,5 +1,5 @@
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
-import { EstimateLoadData } from './estimate-load-data';
+import { EstimateLoadData } from './estimate-load-data.test-utils';
 import { Estimate } from '../../../..';
 import { TotalsPageItem } from '../../../data/totalspageitem';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';

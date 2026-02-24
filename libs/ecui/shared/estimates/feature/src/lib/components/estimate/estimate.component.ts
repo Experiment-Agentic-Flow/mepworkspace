@@ -221,7 +221,6 @@ import { EstimateItemPassModifier } from './estimate-item-pass-modifier';
 import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
 import { LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
-import { exportEstimateLoadDataToFile, exportEstimateOutputToFile } from './calculations/estimate-load-data-file-exporter';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -1405,16 +1404,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.labEqDataLoader.loadAll()
     ])
       .subscribe(([costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData]) => {
-        exportEstimateLoadDataToFile({
-           costTypes, keyQuantityTypes, 
-           wbsHierarchies, wbsItemDtos: [], wbsTypeDtos: [],
-           wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData }); //TODOSS
+        // Uncomment the lines below to download the loaded estimate data to a file for testing and development purposes.
+        // Note that you should remove the file from the list of ignore .ts files from tsconfig.lib.json
+        // exportEstimateLoadDataToFile({
+        //    costTypes, keyQuantityTypes, 
+        //    wbsHierarchies, wbsItemDtos: [], wbsTypeDtos: [],
+        //    wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData });
         CostType.cleanupCostTypes(costTypes);
         this.gotEstimateData(costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData);      
 
         setTimeout(() => {
-          exportEstimateOutputToFile(this.estimate);
-
           this.estimateIsLoading.set(false);
         }, 1000);
       });
