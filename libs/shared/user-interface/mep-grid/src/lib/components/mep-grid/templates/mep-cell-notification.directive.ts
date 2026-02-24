@@ -9,7 +9,7 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { createMEPCellNotification } from '../options/mep-cell-notification-options';
-import dxTooltip from 'devextreme/ui/tooltip';
+import type dxTooltip from 'devextreme/ui/tooltip';
 
 let nextNotificationTooltipId = 0;
 
@@ -25,6 +25,7 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
   private tooltipInstance: dxTooltip | null = null;
   private tooltipContainer: HTMLElement | null = null;
   private prevTooltip: string | null = null;
+  private prevTooltipTargetId: string | null = null;
 
   constructor(
     private elementRef: ElementRef,
@@ -56,70 +57,85 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
       this.tooltipContainer.remove();
       this.tooltipContainer = null;
     }
+    this.prevTooltip = null;
+    this.prevTooltipTargetId = null;
   }
 
   private showNoticationElement() {
-    if (this.hostElement && this.notificationOption?.visible) {
-      if (!this.notificationOption.tooltip && this.tooltipInstance) {
-        this.disposeTooltip();
-        this.prevTooltip = null;
-      }
+    if (!this.hostElement) return;
 
-      const row = this.renderer.createElement('div') as HTMLDivElement;
-      row.className = 'row no-gutters flex-nowrap';
-      const cellText = this.renderer.createElement('div') as HTMLDivElement;
-      cellText.className = 'col text-truncate';
-      cellText.innerHTML = this.hostElement.innerText;
-      row.append(cellText);
+    if (!this.notificationOption?.visible) {
+      this.disposeTooltip();
+      return;
+    }
 
-      row.classList.add(...this.notificationOption.notificationCssClass.split(' '));
-      const noticationIcon = this.renderer.createElement('div') as HTMLDivElement;
-      noticationIcon.className = 'col-auto';
+    const row = this.renderer.createElement('div') as HTMLDivElement;
+    row.className = 'row no-gutters flex-nowrap';
+    const cellText = this.renderer.createElement('div') as HTMLDivElement;
+    cellText.className = 'col text-truncate';
+    cellText.innerHTML = this.hostElement.innerText;
+    row.append(cellText);
 
-      if (this.notificationOption.iconMode === 'image') {
-        const iconElement = this.renderer.createElement('img');
-        iconElement.setAttribute('src', `${this.notificationOption.iconImageUrl}`);
-        noticationIcon.append(iconElement);
+    row.classList.add(...this.notificationOption.notificationCssClass.split(' '));
+    const noticationIcon = this.renderer.createElement('div') as HTMLDivElement;
+    noticationIcon.className = 'col-auto';
+
+    if (this.notificationOption.iconMode === 'image') {
+      const iconElement = this.renderer.createElement('img');
+      iconElement.setAttribute('src', `${this.notificationOption.iconImageUrl}`);
+      noticationIcon.append(iconElement);
+    } else {
+      const iconElement = this.renderer.createElement('i');
+      iconElement.className = this.notificationOption.iconCssClass;
+      noticationIcon.append(iconElement);
+    }
+
+    if (this.notificationOption.iconPosition === 'left') {
+      noticationIcon.classList.add('mr-2');
+      row.insertAdjacentElement('afterbegin', noticationIcon);
+    } else {
+      noticationIcon.classList.add('ml-2');
+      row.insertAdjacentElement('beforeend', noticationIcon);
+    }
+
+    this.hostElement.replaceChild(row, this.hostElement.childNodes[0]);
+
+    const tooltipText = this.notificationOption.tooltip;
+    if (!tooltipText) {
+      this.disposeTooltip();
+      return;
+    }
+
+    const tooltipId = `mep-cell-notification-tooltip-target-${nextNotificationTooltipId++}`;
+    noticationIcon.setAttribute('id', tooltipId);
+
+    const createOrUpdateTooltip = async () => {
+      if (!this.tooltipInstance) {
+        const dxTooltipModule = await import('devextreme/ui/tooltip');
+        const TooltipCtor = dxTooltipModule.default;
+        this.tooltipContainer = this.renderer.createElement('div') as HTMLDivElement;
+        document.body.appendChild(this.tooltipContainer);
+        this.tooltipInstance = new TooltipCtor(this.tooltipContainer, {
+          target: `#${tooltipId}`,
+          showEvent: 'mouseenter',
+          hideEvent: 'mouseleave',
+          position: 'top',
+          contentTemplate: (container: Element) => {
+            container.textContent = tooltipText;
+          },
+        });
       } else {
-        const iconElement = this.renderer.createElement('i');
-        iconElement.className = this.notificationOption.iconCssClass;
-        noticationIcon.append(iconElement);
-      }
-
-      if (this.notificationOption.iconPosition === 'left') {
-        noticationIcon.classList.add('mr-2');
-        row.insertAdjacentElement('afterbegin', noticationIcon);
-      } else {
-        noticationIcon.classList.add('ml-2');
-        row.insertAdjacentElement('beforeend', noticationIcon);
-      }
-
-      this.hostElement.replaceChild(row, this.hostElement.childNodes[0]);
-
-      if (this.notificationOption.tooltip) {
-        const tooltipId = `mep-cell-notification-tooltip-target-${nextNotificationTooltipId++}`;
-        noticationIcon.setAttribute('id', tooltipId);
-
-        if (!this.tooltipInstance) {
-          this.tooltipContainer = this.renderer.createElement('div') as HTMLDivElement;
-          document.body.appendChild(this.tooltipContainer);
-          this.tooltipInstance = new dxTooltip(this.tooltipContainer, {
-            target: `#${tooltipId}`,
-            showEvent: 'mouseenter',
-            hideEvent: 'mouseleave',
-            position: 'top',
-            contentTemplate: (container: Element) => {
-              container.textContent = this.notificationOption.tooltip;
-            },
-          });
-        } else {
+        if (this.prevTooltip !== tooltipText || this.prevTooltipTargetId !== tooltipId) {
           this.tooltipInstance.option('target', `#${tooltipId}`);
           this.tooltipInstance.option('contentTemplate', (container: Element) => {
-            container.textContent = this.notificationOption.tooltip;
+            container.textContent = tooltipText;
           });
         }
-        this.prevTooltip = this.notificationOption.tooltip;
       }
-    }
+      this.prevTooltip = tooltipText;
+      this.prevTooltipTargetId = tooltipId;
+    };
+
+    createOrUpdateTooltip();
   }
 }
