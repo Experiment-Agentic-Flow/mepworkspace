@@ -20,7 +20,12 @@
       custom-class="file-upload-content-label"
     ></modus-wc-input-label>
     @if (selectedFile) {
-      <mep-uploaded-file-info [uploadedFile]="selectedFile" (cancelUpload)="onCancelUpload()"></mep-uploaded-file-info>
+      <mep-uploaded-file-info
+        [uploadedFile]="selectedFile"
+        [uploadStatus]="uploadFileStatus()"
+        (cancelUpload)="onCancelUpload()"
+        (fileDelete)="onFileDelete()"
+      ></mep-uploaded-file-info>
     } @else {
       <modus-wc-file-dropzone
         max-total-file-size-bytes="104857600"

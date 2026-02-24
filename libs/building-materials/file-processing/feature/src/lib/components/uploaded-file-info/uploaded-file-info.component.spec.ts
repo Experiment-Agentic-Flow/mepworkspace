@@ -13,10 +13,36 @@ describe('UploadedFileInfoComponent', () => {
 
     fixture = TestBed.createComponent(UploadedFileInfoComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
+    fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('should expose the UploadFileStatus enum', () => {
+    expect(component.uploadFileStatus).toBe(UploadFileStatus);
+  });
+
+  describe('onCancelUpload()', () => {
+    it('should emit cancelUpload', () => {
+      let emitted = false;
+      component.cancelUpload.subscribe(() => (emitted = true));
+
+      component.onCancelUpload();
+
+      expect(emitted).toBe(true);
+    });
+  });
+
+  describe('onFileDelete()', () => {
+    it('should emit fileDelete', () => {
+      let emitted = false;
+      component.fileDelete.subscribe(() => (emitted = true));
+
+      component.onFileDelete();
+
+      expect(emitted).toBe(true);
+    });
   });
 });
