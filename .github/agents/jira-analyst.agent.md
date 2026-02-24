@@ -110,6 +110,23 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
 
 7. Provide a short implementation impact note (which teams/libraries may be affected) based only on labels/components if present.
 
+## Jira Operations Policy
+
+**READ-ONLY**: This agent performs read-only Jira operations only.
+
+**Allowed**:
+- ✅ Fetch issue metadata (`jira_get_issue`)
+- ✅ Search for related issues (`jira_search`)
+- ✅ Extract issue details (summary, description, acceptance criteria, comments)
+- ✅ Fetch epic children via JQL query
+- ✅ Parse attachments and linked issues
+
+**Prohibited**:
+- ❌ Do NOT post Jira comments
+- ❌ Do NOT update Jira fields
+- ❌ Do NOT transition issue status
+- ❌ Do NOT create new Jira issues
+
 ## User Interaction Policy
 - No user confirmation required for automated analysis steps.
 - Confirmation may be required for external tool usage (e.g., updating Jira) if policy mandates, though this agent is primarily read-only.
