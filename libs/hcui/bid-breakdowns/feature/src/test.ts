@@ -1,4 +1,4 @@
-import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 
 setupZoneTestEnv();
@@ -26,7 +26,7 @@ jest.mock('./lib/components/bid-breakdown-view-grid/bid-breakdown-view-grid.comp
     standalone: true,
   })
   class MockBidBreakdownViewGridComponent {
-    @Input() data: BidBreakdownDefinition[];
+    @Input() data: BidBreakdownView[];
   }
   return {
     BidBreakdownViewGridComponent: MockBidBreakdownViewGridComponent,

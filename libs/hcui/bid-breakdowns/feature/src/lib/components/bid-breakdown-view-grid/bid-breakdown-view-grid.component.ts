@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, input } from '@angular/core';
+import { Component, OnInit, effect, inject, input } from '@angular/core';
 import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -23,8 +23,7 @@ export class BidBreakdownViewGridComponent implements OnInit {
   gridOptions!: MEPGridOptions;
 
   ngOnInit(): void {
-    const bidBreakdownViewData = this.data();
-    this.gridOptions = this.gridConfig.getGridOptions(bidBreakdownViewData);
+    this.gridOptions = this.gridConfig.getGridOptions(this.data());
     this.gridOptions.stateStoring.storageKey = `bid-breakdown-view-grid-user-state-${this.authenticateApi.userId()}`;
   }
 }
