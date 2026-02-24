@@ -437,6 +437,19 @@ Include sample request/response examples for validation:
 
 For detailed invocation guidance and output integration, see `.github/agents/_specs-workflow/subagent-invocation-guide.md` and `.github/agents/_specs-workflow/error-handling-guidelines.md`.
 
+## Jira Operations Policy
+
+**NO JIRA OPERATIONS**: This agent does not interact with Jira.
+
+**Scope**: Backend service discovery and API documentation only.
+
+**Prohibited**:
+- ❌ Do NOT post Jira comments
+- ❌ Do NOT invoke any Jira MCP tools
+- ❌ Do NOT update Jira fields or status
+
+**Why**: This agent is invoked by Tech Researcher as a subagent. All output must be embedded in Technical Context Markdown file only.
+
 ## Constraints
 
 - **Always fetch real Swagger specs** - never assume or template

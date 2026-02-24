@@ -353,6 +353,23 @@ See `.github/agents/_specs-workflow/error-handling-guidelines.md` for standard e
 - **Quality Gate**: Step 4 (Validate) may trigger iteration if score is 60-79
 - **Confirmation Required**: Step 5 (Commit) prompts for push confirmation unless `--push` flag
 
+## Jira Operations Policy
+
+**CRITICAL**: This orchestrator and all agents in the Specs workflow are **READ-ONLY** for Jira operations.
+
+**Allowed Jira Operations**:
+- ✅ Read Jira issue metadata (`jira_get_issue`, `jira_search`)
+- ✅ Extract issue details for Requirement Brief (Jira Analyst only)
+- ✅ Fetch linked issues and epic children (Jira Analyst only)
+
+**Prohibited Jira Operations**:
+- ❌ Post Jira comments on tickets
+- ❌ Transition issue status
+- ❌ Update Jira fields or custom fields
+- ❌ Create new Jira issues (including child tickets)
+- ❌ Link issues
+- ❌ Change assignee, priority, or labels
+
 ## Workflow Flags
 
 | Flag | Effect |

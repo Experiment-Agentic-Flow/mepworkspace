@@ -88,6 +88,17 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
   - **On Failure**: STOP, report error, do NOT proceed to Git Operator
   - **On Success**: Output validation summary with filename and file size
 
+## Jira Operations Policy
+
+**NO JIRA OPERATIONS**: This agent does not interact with Jira at all.
+
+**Scope**: File-based operations only (reading templates, creating Spec file).
+
+**Prohibited**:
+- ❌ Do NOT post Jira comments
+- ❌ Do NOT invoke any Jira MCP tools
+- ❌ Do NOT reference Jira issue keys beyond the filename
+
 ## User Interaction Policy
 - No user confirmation required for automated Spec generation.
 - Confirmation may be required for external tool usage (e.g., git operations) if policy mandates.

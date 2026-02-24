@@ -58,6 +58,17 @@ Operates over: single file | staged diff | Bitbucket Pull Request.
 11. Testing: verify new logic accompanied by or covered by specs; list missing tests and suggested test targets.
 12. Summarize, compute risk score, produce prioritized fixes and follow-up tasks.
 
+## Jira Operations Policy
+
+**NO JIRA OPERATIONS**: This agent does not interact with Jira.
+
+**Scope**: File-based analysis and review reporting only.
+
+**Prohibited**:
+- ❌ Do NOT post Jira comments
+- ❌ Do NOT invoke any Jira MCP tools
+- ❌ Do NOT update Jira fields or status
+
 ## User Interaction Policy
 
 - No user confirmation required for automated review steps.
