@@ -74,6 +74,7 @@ describe('Result Filter Effects', () => {
           name: 'provider-1',
           searchAdapter: {
             loadResultFilters(searchText: string, categoryFilters: SearchFilterCategory[]) {},
+            resultsFilteringSupported: true
           } as ContentSearchAdapter,
         };
         const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
@@ -119,6 +120,7 @@ describe('Result Filter Effects', () => {
         name: 'provider-1',
         searchAdapter: {
           loadResultFilters(searchText: string, categoryFilters: SearchFilterCategory[]) {},
+          resultsFilteringSupported: true
         } as ContentSearchAdapter,
       };
       jest
@@ -146,7 +148,7 @@ describe('Result Filter Effects', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.searchTerm$ = of('steel');
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-      searchFilterFacade.selectedFilterCategories$ = of([
+      searchFilterFacade.combinedSelectedFilterCategories$ = of([
         { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
       ]);
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
@@ -154,7 +156,7 @@ describe('Result Filter Effects', () => {
         id: 'provider-1',
         key: 'provider-1',
         name: 'provider-1',
-        searchAdapter: {} as ContentSearchAdapter,
+        searchAdapter: {resultsFilteringSupported: true} as ContentSearchAdapter,
       };
            
       searchProviderFacade.selectedSearchProvider$ = of(provider);
@@ -184,6 +186,7 @@ describe('Result Filter Effects', () => {
         name: 'provider-1',
         searchAdapter: {
           loadResultFilters(searchText: string, categoryFilters: SearchFilterCategory[]) {},
+          resultsFilteringSupported: true
         } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
@@ -212,6 +215,34 @@ describe('Result Filter Effects', () => {
         ...ResultFilterActions.loadResultFiltersCancelled(),
       });
     }));
+
+    it('should not emit if the adapter does not support result filtering', () => {
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.searchTerm$ = of('steel');
+      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+      searchFilterFacade.combinedSelectedFilterCategories$ = of([]);
+
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      const provider = {
+        id: 'provider-1',
+        key: 'provider-1',
+        name: 'provider-1',
+        searchAdapter: {
+          resultsFilteringSupported: false,
+        } as ContentSearchAdapter,
+      };
+           
+      searchProviderFacade.selectedSearchProvider$ = of(provider);
+      const emits = [];
+      const subject = TestBed.inject(ResultFilterEffects);
+      subject.loadResultFilters$.subscribe((result) => emits.push(result));
+
+      // Create and dispatch the action
+      const action = SearchActions.loadSearchResultsSuccess(<any>{});
+      actions$.next(action);
+
+      expect(emits).toEqual([]);
+    });
   });
 
   describe('reloadloadResultFilters$', () => {
