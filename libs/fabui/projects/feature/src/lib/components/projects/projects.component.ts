@@ -15,7 +15,7 @@ import { Router } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import { DataAccessFacade, ICard } from '@hcworkspace/fabui/shared/data-access';
-import { CardComponent } from '@hcworkspace/fabui/shared/feature';
+import { CardComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui/shared/feature';
 import { ModusWcDateFormatPipe, getDateFormatFromLocale, getProjectAddress } from '@hcworkspace/fabui/shared/util';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
@@ -118,6 +118,11 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Toolbar width (always visible) - compact static toolbar is 48px
   readonly toolbarWidth = 48;
+
+  // Mobile viewport detection (for conditional margin application)
+  isMobileViewport = signal<boolean>(false);
+  private mediaQuery?: MediaQueryList;
+  private mediaQueryHandler?: (event: MediaQueryListEvent) => void;
 
   // Computed active filter count from current filter state
   activeFilterCount = computed(() => {
@@ -337,6 +342,9 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Initialize mobile viewport detection
+    this.initMobileDetection();
+
     if (!this.sharedFacade.picklistsRead()) {
       this.sharedFacade.getPicklists([
         'LocationRegion',
@@ -351,6 +359,25 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     // Load first page of projects
     this.loadingMore.set(true);
     this.projectsFacade.getProjects(this.currentPage(), this.pageSize());
+  }
+
+  private initMobileDetection(): void {
+    // Check initial state
+    this.isMobileViewport.set(window.innerWidth <= MOBILE_BREAKPOINT);
+
+    // Set up media query listener for responsive updates
+    this.mediaQuery = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+    this.mediaQueryHandler = (event: MediaQueryListEvent) => {
+      this.isMobileViewport.set(event.matches);
+    };
+
+    // Use addEventListener for better browser support
+    if (this.mediaQuery.addEventListener) {
+      this.mediaQuery.addEventListener('change', this.mediaQueryHandler);
+    } else {
+      // Fallback for older browsers
+      this.mediaQuery.addListener(this.mediaQueryHandler);
+    }
   }
 
   ngAfterViewInit(): void {

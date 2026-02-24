@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
-  ModusWcBadgeComponent,
   ModusWcButtonComponent,
   ModusWcCollapseComponent,
   ModusWcDateComponent,
@@ -26,7 +25,6 @@ import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
   imports: [
     CommonModule,
     FormsModule,
-    ModusWcBadgeComponent,
     ModusWcDateComponent,
     ModusWcButtonComponent,
     ModusWcCollapseComponent,
