@@ -235,7 +235,7 @@
       },
       "costItemsByCode": {
         "Equipment": {
-          "id": "@8d2af8b5-942b-753f-cbd7-a34775148b51",
+          "id": "@1618ad53-712a-6d74-6a5b-8d6004463d44",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -267,7 +267,7 @@
           "flags": 0
         },
         "Labor": {
-          "id": "@0e6df094-23ae-2036-25ab-f457c4a97dee",
+          "id": "@88bdb683-33e7-43da-0bbd-8434026c53fe",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -299,7 +299,7 @@
           "flags": 0
         },
         "Material": {
-          "id": "@3725f95f-51be-2945-d41a-bd2a59dc0396",
+          "id": "@b46de60a-134e-7456-ccf5-8b92cbb31461",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -333,7 +333,7 @@
       },
       "wbsItemsByCode": {
         "RSMeans#1": {
-          "id": "97077809-17e4-b5b9-ccdd-883b910cc0f3",
+          "id": "aa423126-a8b2-a59a-218c-f2ea91ad9928",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
@@ -343,10 +343,10 @@
           "wbsFlags": 1
         },
         "RSMeans#2": {
-          "id": "71eee531-39b0-8f8e-a38d-240155d69e15",
+          "id": "b9fe0cff-1fc2-0720-3c4a-8933c0c384b2",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "97077809-17e4-b5b9-ccdd-883b910cc0f3",
+          "parentWbsItemId": "aa423126-a8b2-a59a-218c-f2ea91ad9928",
           "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
           "order": 0,
           "code": "",
@@ -354,10 +354,10 @@
           "wbsFlags": 1
         },
         "RSMeans#3": {
-          "id": "ee874d5b-fa93-7aba-7d76-ba5b2e111a5c",
+          "id": "c74c43da-6520-e853-dcdf-1cc8c7ba6fed",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "71eee531-39b0-8f8e-a38d-240155d69e15",
+          "parentWbsItemId": "b9fe0cff-1fc2-0720-3c4a-8933c0c384b2",
           "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
           "order": 0,
           "code": "",
@@ -365,10 +365,10 @@
           "wbsFlags": 1
         },
         "RSMeans#4": {
-          "id": "09edfe13-8e73-708d-f89d-4823c280ec0d",
+          "id": "bd7efe06-4bd9-2463-f8ef-6226cf868b31",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "ee874d5b-fa93-7aba-7d76-ba5b2e111a5c",
+          "parentWbsItemId": "c74c43da-6520-e853-dcdf-1cc8c7ba6fed",
           "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
           "order": 0,
           "code": "",
@@ -416,7 +416,7 @@
       "costItemsByCode": {},
       "wbsItemsByCode": {
         "RSMeans#1": {
-          "id": "97077809-17e4-b5b9-ccdd-883b910cc0f3",
+          "id": "aa423126-a8b2-a59a-218c-f2ea91ad9928",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
@@ -426,10 +426,10 @@
           "wbsFlags": 1
         },
         "RSMeans#2": {
-          "id": "71eee531-39b0-8f8e-a38d-240155d69e15",
+          "id": "b9fe0cff-1fc2-0720-3c4a-8933c0c384b2",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "97077809-17e4-b5b9-ccdd-883b910cc0f3",
+          "parentWbsItemId": "aa423126-a8b2-a59a-218c-f2ea91ad9928",
           "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
           "order": 0,
           "code": "",
@@ -437,10 +437,10 @@
           "wbsFlags": 1
         },
         "RSMeans#3": {
-          "id": "ee874d5b-fa93-7aba-7d76-ba5b2e111a5c",
+          "id": "c74c43da-6520-e853-dcdf-1cc8c7ba6fed",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "71eee531-39b0-8f8e-a38d-240155d69e15",
+          "parentWbsItemId": "b9fe0cff-1fc2-0720-3c4a-8933c0c384b2",
           "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
           "order": 0,
           "code": "",
@@ -448,10 +448,10 @@
           "wbsFlags": 1
         },
         "RSMeans#4": {
-          "id": "09edfe13-8e73-708d-f89d-4823c280ec0d",
+          "id": "bd7efe06-4bd9-2463-f8ef-6226cf868b31",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "ee874d5b-fa93-7aba-7d76-ba5b2e111a5c",
+          "parentWbsItemId": "c74c43da-6520-e853-dcdf-1cc8c7ba6fed",
           "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
           "order": 0,
           "code": "",
@@ -499,7 +499,7 @@
       "costItemsByCode": {},
       "wbsItemsByCode": {
         "RSMeans#1": {
-          "id": "97077809-17e4-b5b9-ccdd-883b910cc0f3",
+          "id": "aa423126-a8b2-a59a-218c-f2ea91ad9928",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
@@ -509,10 +509,10 @@
           "wbsFlags": 1
         },
         "RSMeans#2": {
-          "id": "71eee531-39b0-8f8e-a38d-240155d69e15",
+          "id": "b9fe0cff-1fc2-0720-3c4a-8933c0c384b2",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "97077809-17e4-b5b9-ccdd-883b910cc0f3",
+          "parentWbsItemId": "aa423126-a8b2-a59a-218c-f2ea91ad9928",
           "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
           "order": 0,
           "code": "",
@@ -520,10 +520,10 @@
           "wbsFlags": 1
         },
         "RSMeans#3": {
-          "id": "ee874d5b-fa93-7aba-7d76-ba5b2e111a5c",
+          "id": "c74c43da-6520-e853-dcdf-1cc8c7ba6fed",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "71eee531-39b0-8f8e-a38d-240155d69e15",
+          "parentWbsItemId": "b9fe0cff-1fc2-0720-3c4a-8933c0c384b2",
           "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
           "order": 0,
           "code": "",
@@ -531,10 +531,10 @@
           "wbsFlags": 1
         },
         "RSMeans#4": {
-          "id": "09edfe13-8e73-708d-f89d-4823c280ec0d",
+          "id": "bd7efe06-4bd9-2463-f8ef-6226cf868b31",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "ee874d5b-fa93-7aba-7d76-ba5b2e111a5c",
+          "parentWbsItemId": "c74c43da-6520-e853-dcdf-1cc8c7ba6fed",
           "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
           "order": 0,
           "code": "",
@@ -582,7 +582,7 @@
       "costItemsByCode": {},
       "wbsItemsByCode": {
         "RSMeans#1": {
-          "id": "97077809-17e4-b5b9-ccdd-883b910cc0f3",
+          "id": "aa423126-a8b2-a59a-218c-f2ea91ad9928",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
@@ -592,10 +592,10 @@
           "wbsFlags": 1
         },
         "RSMeans#2": {
-          "id": "71eee531-39b0-8f8e-a38d-240155d69e15",
+          "id": "b9fe0cff-1fc2-0720-3c4a-8933c0c384b2",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "97077809-17e4-b5b9-ccdd-883b910cc0f3",
+          "parentWbsItemId": "aa423126-a8b2-a59a-218c-f2ea91ad9928",
           "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
           "order": 0,
           "code": "",
@@ -603,10 +603,10 @@
           "wbsFlags": 1
         },
         "RSMeans#3": {
-          "id": "ee874d5b-fa93-7aba-7d76-ba5b2e111a5c",
+          "id": "c74c43da-6520-e853-dcdf-1cc8c7ba6fed",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "71eee531-39b0-8f8e-a38d-240155d69e15",
+          "parentWbsItemId": "b9fe0cff-1fc2-0720-3c4a-8933c0c384b2",
           "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
           "order": 0,
           "code": "",
@@ -614,10 +614,10 @@
           "wbsFlags": 1
         },
         "RSMeans#4": {
-          "id": "09edfe13-8e73-708d-f89d-4823c280ec0d",
+          "id": "bd7efe06-4bd9-2463-f8ef-6226cf868b31",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "ee874d5b-fa93-7aba-7d76-ba5b2e111a5c",
+          "parentWbsItemId": "c74c43da-6520-e853-dcdf-1cc8c7ba6fed",
           "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
           "order": 0,
           "code": "",
@@ -676,7 +676,7 @@
       },
       "costItemsByCode": {
         "Labor": {
-          "id": "@1fd2aaf5-899c-6af2-c8f2-3d77b17fde10",
+          "id": "@3af8a0ad-080a-ab91-f258-9e44585d5bbb",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -708,7 +708,7 @@
           "flags": 0
         },
         "Material": {
-          "id": "@80fbc3d2-a1ee-c219-ad70-e56f7ee74e0e",
+          "id": "@1970458f-4c7b-5b87-8002-9fbcaaa6be92",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -828,7 +828,7 @@
       "passesByNumber": {},
       "costItemsByCode": {
         "Equipment": {
-          "id": "@00da1384-e7e4-24d9-7e99-62752f4ac6c2",
+          "id": "@a4a7886c-d963-b38c-6d0f-1213bfa268a8",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -948,7 +948,7 @@
       "passesByNumber": {},
       "costItemsByCode": {
         "Equipment": {
-          "id": "@be5bce5d-cca8-e1be-e15c-9a2c46b46674",
+          "id": "@1c5109b4-445c-5b7e-57e7-63144eef3810",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -1068,7 +1068,7 @@
       "passesByNumber": {},
       "costItemsByCode": {
         "Equipment": {
-          "id": "@624c6b8e-3e36-c670-93f1-a708474d0a07",
+          "id": "@f130f9c7-00ca-2ae7-47ec-a8d4aab6a27c",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -1208,7 +1208,7 @@
       },
       "costItemsByCode": {
         "Labor": {
-          "id": "@88c2a61b-98d4-2155-bde1-0d6c77c6ad8d",
+          "id": "@289b8a35-6759-825d-d26d-2a3e0a0c80de",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -1240,7 +1240,7 @@
           "flags": 0
         },
         "Material": {
-          "id": "@6c22bf5c-d6e6-53f1-7f72-65b20f6db17f",
+          "id": "@20da3166-6933-f077-239d-1d25b058b120",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -1391,7 +1391,7 @@
       },
       "costItemsByCode": {
         "Labor": {
-          "id": "@b8bf54bb-9328-6e29-6625-88a0bcc47c8d",
+          "id": "@df9fdf35-aece-f49a-4dbe-cf117e042ced",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -1423,7 +1423,7 @@
           "flags": 0
         },
         "Material": {
-          "id": "@be5c6f3e-ccab-5b97-cdef-e9ba7279d462",
+          "id": "@e831c466-b881-32b1-56e8-07a95af74dce",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -1455,7 +1455,7 @@
           "flags": 0
         },
         "Equipment": {
-          "id": "@54541075-588c-4b83-b608-a0366e6bfd49",
+          "id": "@309acf00-0a79-618b-39d1-cbe5ee0fa120",
           "isDeleted": false,
           "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
           "itemId": "",
@@ -1543,48 +1543,162 @@
       "isAssemblyHeaderOrFooter": false
     }
   ],
+  "total": 785.40069968972,
   "totals": [
     {
-      "id": "fb5cefb4-04e1-05be-ffb7-5d8bd73e20e6",
-      "isDeleted": false,
-      "order": 0,
-      "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-      "name": "Net Costs",
-      "value": 0,
-      "type": 3,
-      "calcType": 0,
-      "tag": "",
-      "active": true,
-      "allocatable": false,
-      "excludeFromReports": false,
-      "applyToOnlyTaxableItems": false,
-      "compoundingSubtotal": false,
-      "restrictToCostTypes": [],
-      "applyToMarkupsAndTotals": [],
-      "conditions": [],
-      "colorItemText": "",
-      "colorItemBkgd": ""
+      "field": "estimate.total",
+      "text": "$785"
     },
     {
-      "id": "3df34b13-d8fe-7c4b-e76a-8ce3fcad2a10",
-      "isDeleted": false,
-      "order": 0,
-      "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-      "name": "Grand Total",
-      "value": 0,
-      "type": 4,
-      "calcType": 0,
-      "tag": "",
-      "active": true,
-      "allocatable": false,
-      "excludeFromReports": false,
-      "applyToOnlyTaxableItems": false,
-      "compoundingSubtotal": false,
-      "restrictToCostTypes": [],
-      "applyToMarkupsAndTotals": [],
-      "conditions": [],
-      "colorItemText": "",
-      "colorItemBkgd": ""
+      "field": "estimate.unitCost",
+      "text": "$0.00"
+    },
+    {
+      "field": "estimate.netCostsByCostCode.Labor.quantity",
+      "text": "22"
+    },
+    {
+      "field": "estimateItem.total",
+      "text": "$220.00"
+    },
+    {
+      "field": "estimateItem.totalUnitCost",
+      "text": "$11.00"
+    },
+    {
+      "field": "estimateItem.costItemsByCode.Labor.quantityAdjusted",
+      "text": "20.0"
     }
-  ]
+  ],
+  "footer": {
+    "_sz": 30,
+    "_pos": 0,
+    "_antipos": 0,
+    "_idx": -1,
+    "_idxVis": -1,
+    "_idxData": -1,
+    "gridChanged": {
+      "_handlers": []
+    },
+    "resizedManually": false,
+    "_f": 23,
+    "_data": {
+      "id": "@d61a0f8b-8b45-00b8-0b99-047ac828611a",
+      "isDeleted": false,
+      "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
+      "order": 0,
+      "code": "",
+      "description": "spreadsheet.footerText.totals_for_this_view",
+      "takeoffQuantity": 0,
+      "takeoffUnit": "",
+      "takeoffQuantityAdjusted": 0,
+      "takeoffQuantityMultiplier": 0,
+      "total": 785.40069968972,
+      "grossUnitCost": 0,
+      "grossTotal": 785.40069968972,
+      "passesByNumber": {},
+      "costItemsByCode": {
+        "Labor": {
+          "id": "@8d1e0fad-c7a2-c8d1-1233-6021c7e45833",
+          "isDeleted": false,
+          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
+          "itemId": "@d61a0f8b-8b45-00b8-0b99-047ac828611a",
+          "costTypeId": "1d757a5f-c9d6-4625-a90d-a864b907f94a",
+          "costCategory": "labor",
+          "conversion": 0,
+          "conversionAdjusted": 0,
+          "quantity": 22.243022999999997,
+          "quantityAdjustment": 0,
+          "quantityAdjustmentMethod": 1,
+          "quantityAdjusted": 22.243022999999997,
+          "rate": 0,
+          "costAdjustment": 0,
+          "costAdjustmentMethod": 1,
+          "rateAdjusted": 0,
+          "unitCost": 0,
+          "unitCostAdjusted": 0,
+          "total": 379.26114534372,
+          "totalAdjusted": 379.26114534372,
+          "grossTotal": 379.26114534372,
+          "grossUnitCost": 0
+        },
+        "Equipment": {
+          "id": "@ef594f2c-ca8f-6342-5742-bd15afa81205",
+          "isDeleted": false,
+          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
+          "itemId": "@d61a0f8b-8b45-00b8-0b99-047ac828611a",
+          "costTypeId": "7956514e-81a7-464b-aa69-1843e2d17e47",
+          "costCategory": "equipment",
+          "conversion": 0,
+          "conversionAdjusted": 0,
+          "quantity": 20.10259,
+          "quantityAdjustment": 0,
+          "quantityAdjustmentMethod": 1,
+          "quantityAdjusted": 20.10259,
+          "rate": 0,
+          "costAdjustment": 0,
+          "costAdjustmentMethod": 1,
+          "rateAdjusted": 0,
+          "unitCost": 0,
+          "unitCostAdjusted": 0,
+          "total": 41.139554346000004,
+          "totalAdjusted": 41.139554346000004,
+          "grossTotal": 41.139554346000004,
+          "grossUnitCost": 0
+        }
+      },
+      "wbsItemsByCode": {
+        "RSMeans#1": {
+          "id": "aa423126-a8b2-a59a-218c-f2ea91ad9928",
+          "isDeleted": false,
+          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
+          "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
+          "order": 0,
+          "code": "",
+          "name": "",
+          "wbsFlags": 1
+        },
+        "RSMeans#2": {
+          "id": "b9fe0cff-1fc2-0720-3c4a-8933c0c384b2",
+          "isDeleted": false,
+          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
+          "parentWbsItemId": "aa423126-a8b2-a59a-218c-f2ea91ad9928",
+          "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
+          "order": 0,
+          "code": "",
+          "name": "",
+          "wbsFlags": 1
+        },
+        "RSMeans#3": {
+          "id": "c74c43da-6520-e853-dcdf-1cc8c7ba6fed",
+          "isDeleted": false,
+          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
+          "parentWbsItemId": "b9fe0cff-1fc2-0720-3c4a-8933c0c384b2",
+          "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
+          "order": 0,
+          "code": "",
+          "name": "",
+          "wbsFlags": 1
+        },
+        "RSMeans#4": {
+          "id": "bd7efe06-4bd9-2463-f8ef-6226cf868b31",
+          "isDeleted": false,
+          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
+          "parentWbsItemId": "c74c43da-6520-e853-dcdf-1cc8c7ba6fed",
+          "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
+          "order": 0,
+          "code": "",
+          "name": "",
+          "wbsFlags": 1
+        }
+      },
+      "isCombinedTotalItem": false,
+      "isAssemblyHeader": false,
+      "isAssemblyFooter": false,
+      "isAssemblyMember": false,
+      "isAssemblyHeaderOrFooter": false
+    },
+    "_level": 0,
+    "_isSummary": false
+  }
 }

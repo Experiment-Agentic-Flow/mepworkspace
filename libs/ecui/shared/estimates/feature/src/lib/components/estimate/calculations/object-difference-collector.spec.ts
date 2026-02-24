@@ -203,4 +203,114 @@ describe('collectDeepDifferences', () => {
     expect(differences.length).toBe(1);
     expect(differences[0]).toContain('$.estimate.totals.id');
   });
+
+  it('should ignore parentWbsItemId differences matched by wbsItemsByCode wildcard path', () => {
+    const expected = {
+      items: [
+        {
+          wbsItemsByCode: {
+            'RSMeans#2': {
+              parentWbsItemId: 'expected-parent-id',
+            },
+          },
+        },
+      ],
+    };
+    const actual = {
+      items: [
+        {
+          wbsItemsByCode: {
+            'RSMeans#2': {
+              parentWbsItemId: 'actual-parent-id',
+            },
+          },
+        },
+      ],
+    };
+
+    const differences = collectDeepDifferences(
+      expected,
+      actual,
+      metadataKeysToRemove,
+      circularKeys,
+      ['**.wbsItemsByCode.*.parentWbsItemId']
+    );
+
+    expect(differences).toEqual([]);
+  });
+
+  it('should not ignore itemId with current estimate ignore patterns', () => {
+    const expected = {
+      footer: {
+        _data: {
+          costItemsByCode: {
+            Labor: {
+              itemId: '@expected-item-id',
+            },
+          },
+        },
+      },
+    };
+    const actual = {
+      footer: {
+        _data: {
+          costItemsByCode: {
+            Labor: {
+              itemId: '@actual-item-id',
+            },
+          },
+        },
+      },
+    };
+
+    const differences = collectDeepDifferences(
+      expected,
+      actual,
+      metadataKeysToRemove,
+      circularKeys,
+      [
+        '**.costItemsByCode.*.id',
+        '**.wbsItemsByCode.*.id',
+        '**.wbsItemsByCode.*.parentWbsItemId'
+      ]
+    );
+
+    expect(differences.length).toBe(1);
+    expect(differences[0]).toContain('$.footer._data.costItemsByCode.Labor.itemId');
+  });
+
+  it('should ignore itemId when explicitly matched by ignore pattern', () => {
+    const expected = {
+      footer: {
+        _data: {
+          costItemsByCode: {
+            Labor: {
+              itemId: '@expected-item-id',
+            },
+          },
+        },
+      },
+    };
+    const actual = {
+      footer: {
+        _data: {
+          costItemsByCode: {
+            Labor: {
+              itemId: '@actual-item-id',
+            },
+          },
+        },
+      },
+    };
+
+    const differences = collectDeepDifferences(
+      expected,
+      actual,
+      metadataKeysToRemove,
+      circularKeys,
+      ['**.itemId']
+    );
+
+    expect(differences).toEqual([]);
+  });
 });
