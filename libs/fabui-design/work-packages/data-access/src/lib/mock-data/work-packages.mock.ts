@@ -6,7 +6,7 @@ import { WorkPackage, Material, WorkPackageStatus } from '../models/work-package
  * IDs of projects that have work packages assigned to them
  * These correspond to PROJ-007 to PROJ-012 in the shared mock database
  */
-const WORK_PACKAGE_PROJECT_IDS = ['PROJ-007', 'PROJ-008', 'PROJ-009', 'PROJ-010', 'PROJ-011', 'PROJ-012'];
+const WORK_PACKAGE_PROJECT_IDS = ['PROJ-006', 'PROJ-007', 'PROJ-008', 'PROJ-009', 'PROJ-010', 'PROJ-011', 'PROJ-012'];
 
 /**
  * Mock Projects for Work Packages - sourced from shared mock database

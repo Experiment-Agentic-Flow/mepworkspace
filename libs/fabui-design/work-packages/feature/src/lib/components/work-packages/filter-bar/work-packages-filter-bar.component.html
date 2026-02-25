@@ -1,7 +1,7 @@
 <div class="filter-toolbar">
   <div class="filter-toolbar-main">
     <!-- View Toggle - wrapped to prevent initial flicker -->
-    @if (viewMode(); as vm) {
+    @if (showViewToggle() && viewMode(); as vm) {
       <modus-wc-button-group
         [class.view-toggle-group]="true"
         [class.transitions-enabled]="transitionsEnabled()"

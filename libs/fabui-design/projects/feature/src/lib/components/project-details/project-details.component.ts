@@ -1,13 +1,14 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { CommonModule } from '@angular/common';
-import { Component, computed, HostListener, OnInit, OnDestroy, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, HostListener, OnInit, OnDestroy, signal, viewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataAccessFacade, Project, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTabsComponent, ModusWcCheckboxComponent, ModusWcSelectComponent } from '@hcworkspace/fabui-design/ui-components';
-import { DxDataGridModule } from 'devextreme-angular';
-import { CountBadgeComponent, StatusChipComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
+import { ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcTextInputComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTabsComponent, ModusWcCheckboxComponent } from '@hcworkspace/fabui-design/ui-components';
+import { CountBadgeComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
+import { WorkPackagesComponent } from '@hcworkspace/fabui-design/work-packages/feature';
+import { WorkPackagesService, WorkPackage as WpWorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 // File and folder interfaces
 interface FileItem {
@@ -83,43 +84,6 @@ interface CorsaView {
   lastModified: string;
 }
 
-// Assembly interface
-interface Assembly {
-  id: string;
-  assemblyNumber: string;
-  name: string;
-  type: 'Duct' | 'Pipe' | 'Conduit' | 'Cable Tray' | 'Hangers' | 'Equipment';
-  quantity: number;
-  nominalSize: number; // in inches
-  length: number; // in inches
-  pieceNumber: string;
-  status?: 'Not Started' | 'In Fab' | 'QA' | 'Complete';
-  material?: 'Steel' | 'Aluminum' | 'Stainless Steel' | 'Copper' | 'PVC';
-  weight?: number; // in lbs
-  location?: string; // Zone or location
-  priority?: 'High' | 'Medium' | 'Low';
-  selected?: boolean; // For bulk operations
-}
-
-// Work Package interface
-interface WorkPackage {
-  id: string;
-  name: string;
-  description?: string;
-  status: 'Not Started' | 'In Progress' | 'In Review' | 'Complete' | 'On Hold';
-  progress: number;
-  dueDate: string;
-  assignedTo: string;
-  createdDate: string;
-  lastModified: string;
-  assemblies: Assembly[]; // Assemblies assigned to this work package
-  expanded?: boolean; // For accordion state
-  priority?: 'High' | 'Medium' | 'Low';
-  estimatedHours?: number;
-  materialsRequired?: string[];
-  dependencies?: string[]; // IDs of dependent work packages
-}
-
 // Filter option interface
 interface FilterOption {
   label: string;
@@ -129,7 +93,7 @@ interface FilterOption {
 @Component({
   selector: 'fabui-project-details',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTextInputComponent, ModusWcTabsComponent, ModusWcCheckboxComponent, ModusWcSelectComponent, DxDataGridModule, CountBadgeComponent, StatusChipComponent, LabelBadgeComponent, ProjectDetailsToolbarPanelComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcButtonGroupComponent, ModusWcBadgeComponent, ModusWcIconComponent, ModusWcTextInputComponent, ModusWcTabsComponent, ModusWcCheckboxComponent, CountBadgeComponent, LabelBadgeComponent, ProjectDetailsToolbarPanelComponent, WorkPackagesComponent],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
   animations: [
@@ -142,6 +106,9 @@ interface FilterOption {
   ],
 })
 export class ProjectDetailsComponent implements OnInit, OnDestroy {
+  private workPackagesService = inject(WorkPackagesService);
+  private destroyRef = inject(DestroyRef);
+
   // Toolbar Panel
   toolbarPanel = viewChild<ProjectDetailsToolbarPanelComponent>('toolbarPanel');
   toolbarPanelOpen = signal<boolean>(false);
@@ -358,500 +325,8 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     },
   ]);
 
-  // Mock Work Packages Data
-  workPackages = signal<WorkPackage[]>([
-    {
-      id: 'wp-001',
-      name: 'Ductwork - Level 1',
-      description: 'HVAC ductwork fabrication and installation for first floor',
-      status: 'In Progress',
-      progress: 65,
-      dueDate: '2025-12-15T00:00:00Z',
-      assignedTo: 'Mike Johnson',
-      createdDate: '2025-11-01T09:00:00Z',
-      lastModified: '2025-11-18T14:30:00Z',
-      expanded: false,
-      priority: 'High',
-      estimatedHours: 120,
-      materialsRequired: ['Galvanized Steel', 'Sealant', 'Hangers'],
-      assemblies: [
-        {
-          id: 'asm-001',
-          assemblyNumber: 'DU-001',
-          name: 'Main Supply Duct',
-          type: 'Duct',
-          quantity: 12,
-          nominalSize: 24,
-          length: 120,
-          pieceNumber: 'P-001',
-          status: 'In Fab',
-          material: 'Steel',
-          weight: 450,
-          location: 'Zone A',
-          priority: 'High',
-        },
-        {
-          id: 'asm-002',
-          assemblyNumber: 'DU-002',
-          name: 'Return Air Duct',
-          type: 'Duct',
-          quantity: 8,
-          nominalSize: 20,
-          length: 96,
-          pieceNumber: 'P-002',
-          status: 'Complete',
-          material: 'Steel',
-          weight: 320,
-          location: 'Zone A',
-          priority: 'High',
-        },
-        {
-          id: 'asm-003',
-          assemblyNumber: 'DU-003',
-          name: 'Branch Duct - East Wing',
-          type: 'Duct',
-          quantity: 15,
-          nominalSize: 12,
-          length: 60,
-          pieceNumber: 'P-003',
-          status: 'In Fab',
-          material: 'Aluminum',
-          weight: 180,
-          location: 'Zone B',
-          priority: 'Medium',
-        },
-        {
-          id: 'asm-004',
-          assemblyNumber: 'DU-004',
-          name: 'Flex Duct Connector',
-          type: 'Duct',
-          quantity: 24,
-          nominalSize: 8,
-          length: 36,
-          pieceNumber: 'P-004',
-          status: 'Not Started',
-          material: 'Aluminum',
-          weight: 120,
-          location: 'Zone B',
-          priority: 'Low',
-        },
-      ],
-    },
-    {
-      id: 'wp-002',
-      name: 'Piping - Mechanical Room',
-      description: 'Hot and cold water piping systems for mechanical room',
-      status: 'In Progress',
-      progress: 45,
-      dueDate: '2025-12-10T00:00:00Z',
-      assignedTo: 'Sarah Williams',
-      createdDate: '2025-10-28T10:00:00Z',
-      lastModified: '2025-11-18T11:20:00Z',
-      expanded: false,
-      priority: 'High',
-      estimatedHours: 80,
-      materialsRequired: ['Copper Pipe', 'Insulation', 'Fittings'],
-      assemblies: [
-        {
-          id: 'asm-005',
-          assemblyNumber: 'PI-001',
-          name: 'Hot Water Supply Main',
-          type: 'Pipe',
-          quantity: 6,
-          nominalSize: 4,
-          length: 240,
-          pieceNumber: 'P-005',
-          status: 'In Fab',
-          material: 'Copper',
-          weight: 280,
-          location: 'Mech Room',
-          priority: 'High',
-        },
-        {
-          id: 'asm-006',
-          assemblyNumber: 'PI-002',
-          name: 'Cold Water Return',
-          type: 'Pipe',
-          quantity: 6,
-          nominalSize: 4,
-          length: 240,
-          pieceNumber: 'P-006',
-          status: 'QA',
-          material: 'Copper',
-          weight: 280,
-          location: 'Mech Room',
-          priority: 'High',
-        },
-        {
-          id: 'asm-007',
-          assemblyNumber: 'PI-003',
-          name: 'Domestic Water Branch',
-          type: 'Pipe',
-          quantity: 10,
-          nominalSize: 2,
-          length: 120,
-          pieceNumber: 'P-007',
-          status: 'Not Started',
-          material: 'Copper',
-          weight: 150,
-          location: 'Zone C',
-          priority: 'Medium',
-        },
-      ],
-    },
-    {
-      id: 'wp-003',
-      name: 'Electrical Conduit - Level 2',
-      description: 'Electrical conduit runs and panel connections for second floor',
-      status: 'Not Started',
-      progress: 0,
-      dueDate: '2025-12-20T00:00:00Z',
-      assignedTo: 'Tom Anderson',
-      createdDate: '2025-11-05T08:00:00Z',
-      lastModified: '2025-11-15T09:00:00Z',
-      expanded: false,
-      priority: 'Medium',
-      estimatedHours: 100,
-      materialsRequired: ['EMT Conduit', 'PVC Conduit', 'Cable Tray'],
-      assemblies: [
-        {
-          id: 'asm-008',
-          assemblyNumber: 'EC-001',
-          name: 'Power Distribution Conduit',
-          type: 'Conduit',
-          quantity: 20,
-          nominalSize: 2,
-          length: 144,
-          pieceNumber: 'P-008',
-          status: 'Not Started',
-          material: 'Steel',
-          weight: 240,
-          location: 'Level 2',
-          priority: 'Medium',
-        },
-        {
-          id: 'asm-009',
-          assemblyNumber: 'EC-002',
-          name: 'Lighting Circuit Conduit',
-          type: 'Conduit',
-          quantity: 30,
-          nominalSize: 1,
-          length: 96,
-          pieceNumber: 'P-009',
-          status: 'Not Started',
-          material: 'PVC',
-          weight: 90,
-          location: 'Level 2',
-          priority: 'Low',
-        },
-        {
-          id: 'asm-010',
-          assemblyNumber: 'EC-003',
-          name: 'Data Cable Conduit',
-          type: 'Conduit',
-          quantity: 15,
-          nominalSize: 1.5,
-          length: 120,
-          pieceNumber: 'P-010',
-          status: 'Not Started',
-          material: 'PVC',
-          weight: 120,
-          location: 'Level 2',
-          priority: 'Low',
-        },
-        {
-          id: 'asm-011',
-          assemblyNumber: 'CT-001',
-          name: 'Main Cable Tray Run',
-          type: 'Cable Tray',
-          quantity: 8,
-          nominalSize: 12,
-          length: 240,
-          pieceNumber: 'P-011',
-          status: 'Not Started',
-          material: 'Aluminum',
-          weight: 320,
-          location: 'Level 2',
-          priority: 'Medium',
-        },
-      ],
-    },
-    {
-      id: 'wp-004',
-      name: 'Fire Protection - Full Building',
-      description: 'Fire sprinkler system installation across all floors',
-      status: 'In Review',
-      progress: 90,
-      dueDate: '2025-11-25T00:00:00Z',
-      assignedTo: 'Lisa Chen',
-      createdDate: '2025-10-20T07:00:00Z',
-      lastModified: '2025-11-17T16:45:00Z',
-      expanded: false,
-      priority: 'High',
-      estimatedHours: 160,
-      materialsRequired: ['Black Steel Pipe', 'Sprinkler Heads', 'Hangers'],
-      dependencies: ['wp-002'],
-      assemblies: [
-        {
-          id: 'asm-012',
-          assemblyNumber: 'FP-001',
-          name: 'Sprinkler Main Header',
-          type: 'Pipe',
-          quantity: 4,
-          nominalSize: 6,
-          length: 360,
-          pieceNumber: 'P-012',
-          status: 'Complete',
-          material: 'Steel',
-          weight: 850,
-          location: 'All Floors',
-          priority: 'High',
-        },
-        {
-          id: 'asm-013',
-          assemblyNumber: 'FP-002',
-          name: 'Branch Lines - North',
-          type: 'Pipe',
-          quantity: 12,
-          nominalSize: 2,
-          length: 180,
-          pieceNumber: 'P-013',
-          status: 'Complete',
-          material: 'Steel',
-          weight: 420,
-          location: 'All Floors',
-          priority: 'High',
-        },
-        {
-          id: 'asm-014',
-          assemblyNumber: 'FP-003',
-          name: 'Branch Lines - South',
-          type: 'Pipe',
-          quantity: 12,
-          nominalSize: 2,
-          length: 180,
-          pieceNumber: 'P-014',
-          status: 'QA',
-          material: 'Steel',
-          weight: 420,
-          location: 'All Floors',
-          priority: 'High',
-        },
-        {
-          id: 'asm-015',
-          assemblyNumber: 'FP-004',
-          name: 'Drop Lines',
-          type: 'Pipe',
-          quantity: 48,
-          nominalSize: 1,
-          length: 72,
-          pieceNumber: 'P-015',
-          status: 'In Fab',
-          material: 'Steel',
-          weight: 680,
-          location: 'All Floors',
-          priority: 'Medium',
-        },
-      ],
-    },
-  ]);
-
-  // Unassigned Assemblies
-  unassignedAssemblies = signal<Assembly[]>([
-    {
-      id: 'asm-016',
-      assemblyNumber: 'UN-001',
-      name: 'Spare Duct Section',
-      type: 'Duct',
-      quantity: 5,
-      nominalSize: 16,
-      length: 84,
-      pieceNumber: 'P-016',
-      status: 'Not Started',
-      material: 'Steel',
-      weight: 160,
-      location: 'Warehouse',
-      priority: 'Low',
-    },
-    {
-      id: 'asm-017',
-      assemblyNumber: 'UN-002',
-      name: 'Emergency Bypass Pipe',
-      type: 'Pipe',
-      quantity: 2,
-      nominalSize: 3,
-      length: 180,
-      pieceNumber: 'P-017',
-      status: 'Not Started',
-      material: 'Stainless Steel',
-      weight: 95,
-      location: 'Zone D',
-      priority: 'High',
-    },
-    {
-      id: 'asm-018',
-      assemblyNumber: 'UN-003',
-      name: 'Additional Conduit Run',
-      type: 'Conduit',
-      quantity: 10,
-      nominalSize: 1.5,
-      length: 120,
-      pieceNumber: 'P-018',
-      status: 'Not Started',
-      material: 'PVC',
-      weight: 80,
-      location: 'Zone E',
-      priority: 'Low',
-    },
-    {
-      id: 'asm-019',
-      assemblyNumber: 'UN-004',
-      name: 'Cable Tray Extension',
-      type: 'Cable Tray',
-      quantity: 4,
-      nominalSize: 6,
-      length: 144,
-      pieceNumber: 'P-019',
-      status: 'Not Started',
-      material: 'Aluminum',
-      weight: 120,
-      location: 'Zone E',
-      priority: 'Medium',
-    },
-    {
-      id: 'asm-020',
-      assemblyNumber: 'UN-005',
-      name: 'Equipment Hangers',
-      type: 'Hangers',
-      quantity: 50,
-      nominalSize: 0,
-      length: 24,
-      pieceNumber: 'P-020',
-      status: 'Not Started',
-      material: 'Steel',
-      weight: 200,
-      location: 'Various',
-      priority: 'Medium',
-    },
-  ]);
-
-  // Unassigned accordion state
-  unassignedExpanded = signal(false);
-
-  // ===== Work Package Filters =====
-  wpSearchTerm = signal('');
-  wpStatusFilter = signal<WorkPackage['status'] | 'All'>('All');
-  wpPriorityFilter = signal<'All' | 'High' | 'Medium' | 'Low'>('All');
-  wpAssignedToFilter = signal<string>('All');
-
-  // Filter dropdown states
-  showWpStatusDropdown = signal(false);
-  showWpPriorityDropdown = signal(false);
-  showWpAssignedToDropdown = signal(false);
-
-  // Select options for Modus selects
-  readonly wpStatusOptions = [
-    { label: 'All Status', value: 'All' },
-    { label: 'Not Started', value: 'Not Started' },
-    { label: 'In Progress', value: 'In Progress' },
-    { label: 'In Review', value: 'In Review' },
-    { label: 'Complete', value: 'Complete' },
-    { label: 'On Hold', value: 'On Hold' },
-  ];
-
-  readonly wpPriorityOptions = [
-    { label: 'All Priority', value: 'All' },
-    { label: 'High', value: 'High' },
-    { label: 'Medium', value: 'Medium' },
-    { label: 'Low', value: 'Low' },
-  ];
-
-  // ===== Work Package Summary Computed Values =====
-
-  // Total assemblies across all work packages
-  totalAssignedAssemblies = computed(() => {
-    return this.workPackages().reduce((sum, wp) => sum + wp.assemblies.length, 0);
-  });
-
-  // Total unassigned assemblies
-  totalUnassignedAssemblies = computed(() => {
-    return this.unassignedAssemblies().length;
-  });
-
-  // Total of all assemblies (assigned + unassigned)
-  totalAllAssemblies = computed(() => {
-    return this.totalAssignedAssemblies() + this.totalUnassignedAssemblies();
-  });
-
-  // Count of completed assemblies
-  totalCompletedAssemblies = computed(() => {
-    return this.workPackages().reduce((sum, wp) => {
-      const completedCount = wp.assemblies.filter((a) => a.status === 'Complete').length;
-      return sum + completedCount;
-    }, 0);
-  });
-
-  // Work packages by status
-  wpStatusCounts = computed(() => {
-    const wps = this.workPackages();
-    return {
-      'Not Started': wps.filter((wp) => wp.status === 'Not Started').length,
-      'In Progress': wps.filter((wp) => wp.status === 'In Progress').length,
-      'In Review': wps.filter((wp) => wp.status === 'In Review').length,
-      Complete: wps.filter((wp) => wp.status === 'Complete').length,
-      'On Hold': wps.filter((wp) => wp.status === 'On Hold').length,
-    };
-  });
-
-  // Overall fabrication progress percentage
-  overallProgressPercent = computed(() => {
-    const total = this.totalAllAssemblies();
-    const assigned = this.totalAssignedAssemblies();
-    if (total === 0) return 0;
-    return Math.round((assigned / total) * 100);
-  });
-
-  // Filtered work packages based on search and filters
-  filteredWorkPackages = computed(() => {
-    let packages = this.workPackages();
-
-    // Search filter
-    const searchTerm = this.wpSearchTerm().toLowerCase();
-    if (searchTerm) {
-      packages = packages.filter(
-        (wp) =>
-          wp.name.toLowerCase().includes(searchTerm) ||
-          wp.description?.toLowerCase().includes(searchTerm) ||
-          wp.assignedTo.toLowerCase().includes(searchTerm)
-      );
-    }
-
-    // Status filter
-    const statusFilter = this.wpStatusFilter();
-    if (statusFilter !== 'All') {
-      packages = packages.filter((wp) => wp.status === statusFilter);
-    }
-
-    // Priority filter
-    const priorityFilter = this.wpPriorityFilter();
-    if (priorityFilter !== 'All') {
-      packages = packages.filter((wp) => wp.priority === priorityFilter);
-    }
-
-    // Assigned to filter
-    const assignedToFilter = this.wpAssignedToFilter();
-    if (assignedToFilter !== 'All') {
-      packages = packages.filter((wp) => wp.assignedTo === assignedToFilter);
-    }
-
-    return packages;
-  });
-
-  // Get unique assignees for filter dropdown
-  uniqueAssignees = computed(() => {
-    const assignees = this.workPackages().map((wp) => wp.assignedTo);
-    return Array.from(new Set(assignees)).sort();
-  });
+  // Work packages stats from the service (for sidebar)
+  private projectWorkPackages = signal<WpWorkPackage[]>([]);
 
   // Computed values
   filteredFiles = computed(() => {
@@ -883,15 +358,15 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   });
 
   totalWorkPackages = computed(() => {
-    return this.workPackages().length;
+    return this.projectWorkPackages().length;
   });
 
   completedWorkPackages = computed(() => {
-    return this.workPackages().filter(wp => wp.status === 'Complete').length;
+    return this.projectWorkPackages().filter(wp => wp.status === 'Complete').length;
   });
 
   activeWorkPackages = computed(() => {
-    return this.workPackages().filter(wp => wp.status === 'In Progress' || wp.status === 'In Review').length;
+    return this.projectWorkPackages().filter(wp => wp.status === 'In Progress' || wp.status === 'At Risk').length;
   });
 
   progressPercentage = computed(() => this.project()?.completion || 0);
@@ -956,11 +431,12 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
       const currentSlug = this.projectSlug();
       if (currentSlug && projects.length > 0) {
-        // Find project by matching slug
         const foundProject = projects.find((p) => projectNameToSlug(p.name) === currentSlug);
         this.project.set(foundProject || null);
 
-        if (!foundProject) {
+        if (foundProject) {
+          this.loadProjectWorkPackages(foundProject.id);
+        } else {
           this.error.set(`Project "${currentSlug}" not found`);
         }
       }
@@ -1542,12 +1018,6 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     }, 0);
   });
 
-  // View 3D model for an assembly
-  onViewModel(assembly: Assembly): void {
-    console.log('View 3D model for assembly:', assembly);
-    // TODO: Open 3D viewer with the specific assembly model
-  }
-
   // Count selected 3D models (IFC, RVT, TRB, NWD, NWC, SKP, FBX, OBJ, DAE, STL, 3DS)
   selected3DModels = computed(() => {
     const model3DTypes = ['ifc', 'rvt', 'trb', 'nwd', 'nwc', 'skp', 'fbx', 'obj', 'dae', 'stl', '3ds'];
@@ -1591,16 +1061,6 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       month: 'short',
       day: 'numeric',
     });
-  }
-
-  // Map priority text to Modus badge color
-  getPriorityBadgeColor(priority: string | undefined): string {
-    if (!priority) return 'tertiary';
-    const p = priority.toLowerCase();
-    if (p === 'high' || p === 'urgent' || p === 'critical') return 'danger';
-    if (p === 'medium' || p === 'normal') return 'warning';
-    if (p === 'low') return 'tertiary';
-    return 'secondary';
   }
 
   formatFileSize(bytes: number): string {
@@ -1839,106 +1299,14 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     }, 0);
   });
 
-  // ===== Work Packages Methods =====
+  // ===== Work Packages Data Loading =====
 
-  onCreateWorkPackage(): void {
-    console.log('Create new work package');
-    // TODO: Open work package creation modal
+  private loadProjectWorkPackages(projectId: string): void {
+    this.workPackagesService
+      .getWorkPackages({ projectId })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((wps) => this.projectWorkPackages.set(wps));
   }
-
-  toggleWorkPackage(wp: WorkPackage): void {
-    this.workPackages.update((packages) => packages.map((p) => (p.id === wp.id ? { ...p, expanded: !p.expanded } : p)));
-  }
-
-  toggleUnassignedAccordion(): void {
-    this.unassignedExpanded.update((val) => !val);
-  }
-
-  getWorkPackageStatusColor(status: WorkPackage['status']): 'primary' | 'secondary' | 'success' | 'warning' | 'danger' {
-    const colorMap: Record<WorkPackage['status'], 'primary' | 'secondary' | 'success' | 'warning' | 'danger'> = {
-      'Not Started': 'secondary',
-      'In Progress': 'primary',
-      'In Review': 'warning',
-      Complete: 'success',
-      'On Hold': 'danger',
-    };
-    return colorMap[status];
-  }
-
-  getAssemblyStatusColor(status?: Assembly['status']): 'primary' | 'secondary' | 'success' | 'warning' | 'danger' {
-    if (!status) return 'secondary';
-    const colorMap: Record<
-      NonNullable<Assembly['status']>,
-      'primary' | 'secondary' | 'success' | 'warning' | 'danger'
-    > = {
-      'Not Started': 'secondary',
-      'In Fab': 'primary',
-      QA: 'warning',
-      Complete: 'success',
-    };
-    return colorMap[status];
-  }
-
-  // ===== Work Package Filter Methods =====
-
-  onWpSearchChange(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.wpSearchTerm.set(input.value);
-  }
-
-  onWpSearchInputChange(event: any): void {
-    const value = event?.target?.value ?? '';
-    this.wpSearchTerm.set(value);
-  }
-
-  onWpStatusFilterChange(status: WorkPackage['status'] | 'All'): void {
-    this.wpStatusFilter.set(status);
-    this.showWpStatusDropdown.set(false);
-  }
-
-  onWpPriorityFilterChange(priority: 'All' | 'High' | 'Medium' | 'Low'): void {
-    this.wpPriorityFilter.set(priority);
-    this.showWpPriorityDropdown.set(false);
-  }
-
-  onWpAssignedToFilterChange(assignee: string): void {
-    this.wpAssignedToFilter.set(assignee);
-    this.showWpAssignedToDropdown.set(false);
-  }
-
-  toggleWpStatusDropdown(): void {
-    this.showWpStatusDropdown.update((v) => !v);
-    this.showWpPriorityDropdown.set(false);
-    this.showWpAssignedToDropdown.set(false);
-  }
-
-  toggleWpPriorityDropdown(): void {
-    this.showWpPriorityDropdown.update((v) => !v);
-    this.showWpStatusDropdown.set(false);
-    this.showWpAssignedToDropdown.set(false);
-  }
-
-  toggleWpAssignedToDropdown(): void {
-    this.showWpAssignedToDropdown.update((v) => !v);
-    this.showWpStatusDropdown.set(false);
-    this.showWpPriorityDropdown.set(false);
-  }
-
-  clearWpFilters(): void {
-    this.wpSearchTerm.set('');
-    this.wpStatusFilter.set('All');
-    this.wpPriorityFilter.set('All');
-    this.wpAssignedToFilter.set('All');
-  }
-
-  hasActiveWpFilters = computed(() => {
-    return (
-      this.wpSearchTerm() !== '' ||
-      this.wpStatusFilter() !== 'All' ||
-      this.wpPriorityFilter() !== 'All' ||
-      this.wpAssignedToFilter() !== 'All'
-    );
-  });
 
   // ============================================================
   // Toolbar Panel Event Handlers

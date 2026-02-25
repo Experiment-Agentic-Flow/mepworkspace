@@ -172,57 +172,13 @@
     
     <!-- Need By Date Range Section -->
     @if (showNeedByDateSection()) {
-      <modus-wc-collapse
-        [expanded]="false"
-        [bordered]="true">
-        <div slot="header" class="filter-section-header">
-          <modus-wc-input-label label-text="Need By Date" size="md" custom-class="filter-section-title"></modus-wc-input-label>
-          @if (hasDateRangeFilter()) {
-            <span class="filter-section-indicator">●</span>
-          }
-        </div>
-        <div slot="content" class="date-range-section">
-          <!-- Clear Button -->
-          <div class="select-controls">
-            <modus-wc-button
-              variant="outlined"
-              color="primary"
-              size="xs"
-              [disabled]="!hasDateRangeFilter()"
-              (buttonClick)="onClearNeedByDate()">
-              Clear
-            </modus-wc-button>
-          </div>
-          
-          <div class="date-inputs">
-            <modus-wc-date
-              label="From"
-              placeholder="Select start date"
-              [format]="datePickerFormat()"
-              [value]="needByDateFrom() | modusWcDateFormat:datePickerFormat():'datepicker'"
-              (inputChange)="onNeedByDateFromChange($event)"
-              size="sm">
-            </modus-wc-date>
-            
-            <modus-wc-date
-              label="To"
-              placeholder="Select end date"
-              [format]="datePickerFormat()"
-              [value]="needByDateTo() | modusWcDateFormat:datePickerFormat():'datepicker'"
-              [min]="needByDateFrom() | modusWcDateFormat:datePickerFormat():'datepicker'"
-              (inputChange)="onNeedByDateToChange($event)"
-              size="sm">
-            </modus-wc-date>
-          </div>
-          
-          @if (dateRangeError(); as error) {
-            <div class="validation-error">
-              <span class="validation-error-icon">!</span>
-              <span class="validation-error-text">{{ error }}</span>
-            </div>
-          }
-        </div>
-      </modus-wc-collapse>
+      <fabui-filter-date-section
+        title="Need By Date"
+        [dateFrom]="needByDateFrom()"
+        [dateTo]="needByDateTo()"
+        (dateChanged)="onNeedByDateChanged($event)"
+        (clearDate)="onClearNeedByDate()">
+      </fabui-filter-date-section>
     }
     
     <!-- Materials Filter -->
