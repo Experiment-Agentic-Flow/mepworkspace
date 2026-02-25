@@ -1,9 +1,9 @@
 {
-  "name": "ui-components",
+  "name": "fabui-design-ui-components",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/fabui-design/ui-components/src",
   "prefix": "lib",
-  "tags": ["domain:fabui", "type:feature", "scope:lib"],
+  "tags": ["domain:fabui-design", "type:ui", "scope:lib"],
   "projectType": "library",
   "generators": {
     "@nx/angular:component": {

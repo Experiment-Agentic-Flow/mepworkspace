@@ -5,6 +5,7 @@
   },
   "newModelList": {
     "name": "Name",
+    "version": "Version",
     "status": "Status",
     "dateFormat": "MM/dd/yyyy",
     "uploaded": "Uploaded",
@@ -63,6 +64,9 @@
     },
     "selectContextMenu": {
       "all": "All"
+    },
+    "modelConversion": {
+      "processingModel": "Processing 3D model"
     },
     "addModelTemplate": {
       "templateDropdownLabel": "Template",

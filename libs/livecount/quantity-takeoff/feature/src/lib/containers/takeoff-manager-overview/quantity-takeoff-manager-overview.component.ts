@@ -1,8 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
-import {
-  FilterOptions,
-  QuantityTakeoffManagerFacade,
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { FilterOptions, QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Observable } from 'rxjs';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
@@ -28,7 +25,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private mepGridViewsApiService: MepGridViewsApi
   ) {
-    this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
     this.mepGridViewsApiService.checkApplicationSettingsGroupExists();
   }
 
@@ -44,7 +40,7 @@ export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.resizedGridHeight) {
-       this.takeoffItemGrid?.mepGrid.dxGrid.instance.updateDimensions();
+      this.takeoffItemGrid?.mepGrid.dxGrid.instance.updateDimensions();
     }
   }
 
