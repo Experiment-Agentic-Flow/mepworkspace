@@ -51,18 +51,6 @@ export class ConsumeAnnotationCommandsEffects {
     );
   });
 
-  deleteAnnotationGroupsByItemIdsFromTypical$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical),
-      map((action) => {
-        return AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical(
-          action.deletedLineItemIdsWithLinkedAnnotations,
-          action.typicalHeaderId
-        );
-      })
-    );
-  });
-
   updateAnnotationGroupsUpdateTakeoffSagaSuccess$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess),

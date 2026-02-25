@@ -39,7 +39,7 @@
     //5
     // Scenario : Secondary Search Original Rotation
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "103/103"
+    "secondaryAutoCountSearchCount": "104/104"
   },
 
   {
@@ -54,7 +54,7 @@
     //7
     // Scenario : Secondary Search 90 Rotation
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "103/103"
+    "secondaryAutoCountSearchCount": "104/104"
   },
 
   {
@@ -114,12 +114,12 @@
   {
     //17
     // Scenario : Count of secondary search points drawn with original rotation
-    "secondaryAutoCountSearchCount": "103 of 103"
+    "secondaryAutoCountSearchCount": "104 of 104"
   },
   {
     //18
     // Scenario : Count of secondary search points drawn with 90 rotation
-    "secondaryAutoCountSearchCount": "103 of 103"
+    "secondaryAutoCountSearchCount": "104 of 104"
   },
   {
     //19
@@ -144,7 +144,7 @@
     "primaryAutoCountSearchName": "A1 Original 50%",
     "primaryAutoCountSearchCount": "199/199",
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "153/153"
+    "secondaryAutoCountSearchCount": "159/159"
   },
   {
     //23
@@ -209,13 +209,13 @@
   {
     // 34
     // Scenario : Secondary Search Review On Drawing Selected Results Drawn
-    "secondaryAutoCountSearchCount": "99 of 99"
+    "secondaryAutoCountSearchCount": "100 of 100"
   },
   {
     // 35
     // Scenario : Secondary Search Review On Drawing Selected Results Drawn
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "5/103"
+    "secondaryAutoCountSearchCount": "5/104"
   }
 
 ]

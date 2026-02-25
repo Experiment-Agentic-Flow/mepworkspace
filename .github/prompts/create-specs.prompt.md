@@ -67,56 +67,13 @@ The workflow produces exactly **one Spec file** in the repository root:
 
 ## Routing
 
-Issue type determines which agent variants are used:
+Both `tech-researcher` and `specs-writer` agents are polymorphic — they automatically adapt based on the `issueType` detected in the Requirement Brief. No explicit variant routing is needed.
 
-| Issue Type | Tech Researcher | Specs Writer |
-|------------|-----------------|--------------|
-| `Epic` | `tech-researcher-epic` | `specs-writer-epic` |
-| `Spike` | `tech-researcher-spike` | `specs-writer-spike` |
-| `Story` | `tech-researcher` | `specs-writer` |
-| `Task` | `tech-researcher` | `specs-writer` |
-| `Bug` | `tech-researcher` | `specs-writer` |
-
-## Quality Gates
-
-### Validation Checkpoints
-
-1. **Issue Type Validation** (Step 1.5): `issueType` must be extracted and valid
-2. **Backend Service Validation** (Step 2): If backend services required, Swagger documentation must be present
-3. **Spec Quality Validation** (Step 5): Quality score determines workflow outcome
-
-**User Interaction**: If backend validation fails, the workflow pauses and asks whether to continue without verified backend contracts or stop and apply remediation.
-
-### Quality Score Buckets
-
-| Score | Bucket | Action |
-|-------|--------|--------|
-| ≥ 80 | ✅ Proceed | High quality, ready for review |
-| 60-79 | ⚠️ Iterate | Apply improvements (max 2 cycles) |
-| < 60 | ❌ Abort | Requires human review |
+See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) for routing details and quality gate thresholds.
 
 ## Expected Output
 
-On successful completion:
-
-```markdown
-✅ Specs Generation Complete
-
-**Ticket**: HON-123
-**Issue Type**: Story
-**Branch**: feature/HON-123
-**Spec File**: SPEC-HON-123-Plan.md
-**Quality Score**: 85/100
-**Complexity**: Medium
-**Risk**: Low
-
-**View Branch**: https://bitbucket.example.com/projects/MP/repos/mepworkspace/browse?at=refs/heads/feature/HON-123
-
-### Next Steps
-1. Review the Specs in the branch
-2. Discuss in grooming/planning session
-3. Begin implementation once approved
-```
+On successful completion, the orchestrator produces a summary with ticket info, branch name, spec filename, quality score, complexity, and risk level. See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) for the full output format.
 
 ## Error Handling
 
@@ -129,11 +86,11 @@ The orchestrator handles errors at each step:
 - **File creation errors**: Check write permissions
 - **Git errors**: Resolve conflicts or stash unrelated changes
 
-See [error-handling-guidelines.md](../agents/_shared/error-handling-guidelines.md) for detailed error patterns.
+See [error-handling-guidelines.md](../agents/_specs-workflow/error-handling-guidelines.md) for detailed error patterns.
 
 ## Workspace Policy References
 
-- [nx.instructions.md](../instructions/nx.instructions.md) — Nx layering and naming conventions
+- [nx-patterns/SKILL.md](../skills/nx-patterns/SKILL.md) — Nx layering and naming conventions
 - [security.instructions.md](../instructions/security.instructions.md) — Security checklist
 - [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) — Orchestrator implementation, state schema, and agent contracts
 
@@ -142,11 +99,7 @@ See [error-handling-guidelines.md](../agents/_shared/error-handling-guidelines.m
 | Agent | Purpose |
 |-------|---------|
 | [jira-analyst](../agents/jira-analyst.agent.md) | Extract requirements from Jira |
-| [tech-researcher](../agents/tech-researcher.agent.md) | Technical planning (Story/Task/Bug) |
-| [tech-researcher-epic](../agents/tech-researcher-epic.agent.md) | Epic-level planning |
-| [tech-researcher-spike](../agents/tech-researcher-spike.agent.md) | Spike research planning |
-| [specs-writer](../agents/specs-writer.agent.md) | Generate Spec (Story/Task/Bug) |
-| [specs-writer-epic](../agents/specs-writer-epic.agent.md) | Generate Epic Spec |
-| [specs-writer-spike](../agents/specs-writer-spike.agent.md) | Generate Spike Spec |
+| [tech-researcher](../agents/tech-researcher.agent.md) | Polymorphic: Technical planning for Story/Task/Bug/Epic/Spike |
+| [specs-writer](../agents/specs-writer.agent.md) | Polymorphic: Generate Spec for Story/Task/Bug/Epic/Spike |
 | [git-operator](../agents/git-operator.agent.md) | Branch and commit operations |
 | [angular-reviewer](../agents/angular-reviewer.agent.md) | Quality validation |

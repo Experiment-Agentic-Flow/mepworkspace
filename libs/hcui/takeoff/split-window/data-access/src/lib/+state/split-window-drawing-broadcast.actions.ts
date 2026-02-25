@@ -89,32 +89,14 @@ export const broadcastCountCleared = createAction('[Split Window Drawing Broadca
 
 export const broadcastLengthCleared = createAction('[Split Window Drawing Broadcast Takeoff Measure] Length Cleared');
 
-export const broadcastUpdateLineItemsByChangingAnnotationGroups = createAction(
-  '[Split Window Drawing Broadcast] Update Line Items By Changing Annotation Groups',
-  (payload: {
-    batchToSend: {
-      annotationDetails: { annotationGroup: TakeoffAnnotationGroup; countedCount: number; countedLength: number };
-    }[];
-  }) => ({ payload })
-);
-
 export const broadcastUpdateTakeoffWithSaga = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff With Saga',
   (payload: { updateTakeoffInformation: UpdateTakeoffSagaRequest }) => ({ payload })
 );
 
-export const broadcastUpdateAnnotationGroupsSuccess = createAction(
-  '[Split Window Drawing Broadcast] Update Annotation Groups Success',
-  (payload: { annotationGroups: AnnotationGroup[] }) => ({ payload })
-);
-
 export const broadcastUpdateTakeoffSuccess = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff Success',
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
-);
-
-export const broadcastUpdateLineItemsByChangingAnnotationGroupsFailure = createAction(
-  '[Split Window Drawing Broadcast] Update Line Item Annotation Group Failure'
 );
 
 export const broadcastCancelLinkAnnotation = createAction('[Split Window Drawing Broadcast] Cancel Link Annotation');
@@ -186,11 +168,6 @@ export const broadcastDeleteTakeoffSuccess = createAction(
   props<{ annotationGroupIdList: string[] }>()
 );
 
-export const broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
-  '[Split Window Drawing Broadcast] Delete Annotation Groups By Item Ids From Typical Success',
-  (deletedLineItemIdsWithLinkedAnnotations: string[]) => ({ deletedLineItemIdsWithLinkedAnnotations })
-);
-
 export const broadcastUpdateTakeoffByScaleChange = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff By Scale Change',
   props<{ estimateId: string; scale: Scale; drawingId: string; scaleMultiplier: number }>()
@@ -231,9 +208,7 @@ export const SplitWindowBroadcastActions = {
   broadcastSelectAnnotationByEstimateLineItemId,
   broadcastCountCleared,
   broadcastLengthCleared,
-  broadcastUpdateLineItemsByChangingAnnotationGroups,
   broadcastUpdateTakeoffWithSaga,
-  broadcastUpdateLineItemsByChangingAnnotationGroupsFailure,
   broadcastCancelLinkAnnotation,
   broadcastToggleTakeoffOnDrawingCompare,
   broadcastTakeoffSuccess,
@@ -249,9 +224,7 @@ export const SplitWindowBroadcastActions = {
   broadcastUnlinkLineItemAnnotationSuccess,
   broadcastLinkLineItemAnnotationSuccess,
   broadcastDeleteTakeoffSuccess,
-  broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   broadcastUpdateTakeoffByScaleChange,
-  broadcastUpdateAnnotationGroupsSuccess,
   broadcastUpdateTakeoffSuccess,
   broadcastUpdateTakeoffByScaleChangeSuccess,
   broadcastUpdateTakeoffByScaleChangeFailed,

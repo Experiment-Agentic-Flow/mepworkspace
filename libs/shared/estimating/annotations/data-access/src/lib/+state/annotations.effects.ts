@@ -99,23 +99,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  updateAnnotationGroups$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.updateAnnotationGroups),
-      concatMap((action) => {
-        return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
-          map((_) => {
-            this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.updateAnnotationGroupsSuccess(action.payload);
-          }),
-          catchError((_) => {
-            return of(AnnotationActions.annotationsError());
-          })
-        );
-      })
-    )
-  );
-
   updateLinkedViewAnnotation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.updateLinkedViewAnnotation),
@@ -659,34 +642,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             return of(AnnotationActions.deleteAnnotationGroupsByItemIdsError());
           })
         );
-      })
-    )
-  );
-
-  deleteAnnotationGroupsByItemIdsFromTypical$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical),
-      concatMap((action) => {
-        return this.annotationsService
-          .deleteAnnotationGroupsByItemIds(action.deletedLineItemIdsWithLinkedAnnotations)
-          .pipe(
-            mergeMap(() => [
-              AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(
-                action.deletedLineItemIdsWithLinkedAnnotations,
-                action.typicalHeaderId
-              ),
-              AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(
-                action.deletedLineItemIdsWithLinkedAnnotations,
-                action.typicalHeaderId
-              ),
-            ]),
-            catchError((_) => {
-              return of(
-                AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
-                AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError()
-              );
-            })
-          );
       })
     )
   );

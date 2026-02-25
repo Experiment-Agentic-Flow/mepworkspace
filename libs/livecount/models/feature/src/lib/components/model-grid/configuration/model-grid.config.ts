@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StateService } from '../../../application-services/state.service';
 import { map, take } from 'rxjs/operators';
+import {FeatureFlagsApi} from "@hcworkspace/shared/feature-flags/api";
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -14,6 +15,7 @@ export class ModelGridConfig {
   options: MEPGridOptions;
   constructor(private columnDefinitions: ModelGridColumnDefinition, 
     private stateService: StateService,
+    private featureFlagsApi: FeatureFlagsApi
     ) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
@@ -33,7 +35,8 @@ export class ModelGridConfig {
   }
 
   private getGridColumns() {
-    const { selection, thumbnailPath, name, status, uploaded } = this.columnDefinitions;
-    return [selection, thumbnailPath, name, status, uploaded];
+    const { selection, thumbnailPath, name, version, status, uploaded } = this.columnDefinitions;
+    const hasModelVersionsFeatureFlag = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ModelVersions')();
+    return [selection, thumbnailPath, name, ...(hasModelVersionsFeatureFlag ? [version] : []), status, uploaded];
   }
 }
