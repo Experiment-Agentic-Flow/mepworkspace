@@ -1,5 +1,5 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed, fakeAsync } from '@angular/core/testing';
 import { FileUploadResponse, PARENT_TYPE, STATUS, TYPE } from '@hcworkspace/shared/platform/projects/model';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { ProjectFilesService } from './project-files.service';
@@ -388,6 +388,47 @@ describe('ProjectFilesService', () => {
 
         postRequest.flush(null);
       });
+    });
+  });
+
+  describe('renameFileInConnect', () => {
+    it('should rename the file in Trimble Connect', (done) => {
+      const fileId = 'file-id';
+      const newFileName = 'new-file-name';
+      const response = { id: fileId, name: newFileName };
+
+      const service: ProjectFilesService = TestBed.inject(ProjectFilesService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.renameFileInConnect(fileId, newFileName).then((result) => {
+        expect(result).toEqual(response);
+        done();
+      });
+
+      const patchRequest = httpTestingController.expectOne(`${connectURI}/files/${fileId}`);
+      expect(patchRequest.request.method).toEqual('PATCH');
+      expect(patchRequest.request.body).toEqual({ name: newFileName });
+
+      patchRequest.flush(response);
+    });
+
+    it('should handle error when renaming the file in Trimble Connect', (done) => {
+      const fileId = 'file-id';
+      const newFileName = 'new-file-name';
+
+      const service: ProjectFilesService = TestBed.inject(ProjectFilesService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.renameFileInConnect(fileId, newFileName).catch((error) => {
+        expect(error).toBeTruthy();
+        done();
+      });
+
+      const patchRequest = httpTestingController.expectOne(`${connectURI}/files/${fileId}`);
+      expect(patchRequest.request.method).toEqual('PATCH');
+      expect(patchRequest.request.body).toEqual({ name: newFileName });
+
+      patchRequest.flush(null, { status: 500, statusText: 'Internal Server Error' });
     });
   });
 });

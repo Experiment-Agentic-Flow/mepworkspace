@@ -168,6 +168,65 @@ export class EstimateLineItemService {
     return datasource;
   }
 
+  getAuditTrailDataSourceConfiguration(datasource: DataSource, estimateId: string) {
+    if (!estimateId)
+      throw new Error('Invalid options provided: estimate id was not provided!');
+
+    let errorHandler: (error) => void;
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {
+        options.cache = true;
+
+        if (method === 'update' && options.data?.values) {
+          options.data.estimateId = estimateId;
+
+          const parsed = JSON.parse(options.data.values);
+
+          const propertyName = Object.keys(parsed)[0];
+          switch (propertyName) {
+            case 'netPrice':
+            case 'labor':
+            case 'discountMultiplier':
+              this.updateRequestWithComponentIdentifiers(datasource, options);
+              break;
+          }
+        }
+
+        errorHandler = (error) => this.onErrorHandler(method, error);
+        return this.authenticateApi.accessToken$
+          .pipe(
+            tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
+            take(1)
+          )
+          .toPromise();
+      },
+      loadUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/audittrail`,
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
+      errorHandler: (error) => errorHandler(error),
+    };
+
+    options.loadParams = {
+      estimateId: estimateId,
+    };
+    const store = AspNetData.createStore(options);
+    const loadFunction = this.auditTrailLoadService.getLoadFunction();
+
+    if (loadFunction !== undefined) {
+      store.load = loadFunction;
+    }
+
+    datasource = new DataSource({
+      store: store,
+      onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
+      reshapeOnPush: true,
+    });
+
+    this.auditTrailDataSource = datasource;
+
+    return datasource;
+  }
+
   private updateRequestWithComponentIdentifiers(dataSource: DataSource<any, any>, options: any) {
     // Find the item in the current data source that matches the composite key sent in the update request125
     let updateItem;
@@ -246,8 +305,8 @@ export class EstimateLineItemService {
     } else {
       this.toastService.error(error.message);
     }
-  }
-
+    }
+    
   private buildFilter(filterOptions: FilterOptions) {
     const filter = [['estimateId', '=', filterOptions.estimateId]];
     if (filterOptions.catalog) {

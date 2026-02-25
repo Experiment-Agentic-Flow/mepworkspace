@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { FolderResponse, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
@@ -23,13 +24,8 @@ describe('ProjectFilesFacade', () => {
       selectedProject$: EMPTY,
     });
 
-    projectFilesService = MockService(ProjectFilesService, {
-      uploadFileToConnect: jest.fn(),
-      getConnectFileId: jest.fn(),
-      downloadConnectFile: jest.fn(),
-      getConnectFileDownloadUrl: jest.fn(),
-      getOrCreateFolder: jest.fn(),
-    });
+    projectFilesService = MockService(ProjectFilesService);
+    spyOnAllFunctions(projectFilesService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -184,6 +180,20 @@ describe('ProjectFilesFacade', () => {
         'toastError',
         5000
       );
+    });
+  });
+
+  describe('renameFileInConnect', () => {
+    it('should rename file in Trimble Connect based on file id and new file name', async () => {
+      const subject = TestBed.inject(ProjectFilesFacade);
+      const response = { id: 'test-file-id', name: 'new-file-name' };
+      jest.spyOn(projectFilesService, 'renameFileInConnect').mockResolvedValue(response);
+
+      const fileId = 'test-file-id';
+      const newFileName = 'new-file-name';
+      const result = await subject.renameFileInConnect(fileId, newFileName);
+      expect(result).toBe(response);
+      expect(projectFilesService.renameFileInConnect).toHaveBeenCalledWith(fileId, newFileName);
     });
   });
 });
