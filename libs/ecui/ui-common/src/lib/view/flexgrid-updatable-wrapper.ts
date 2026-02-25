@@ -42,9 +42,8 @@ export class FlexGridUpdatableWrapper {
       _flexGrid.autoSizeMode = AutoSizeMode.Both;
 
       _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
-        const postDragColumns = this._flexGrid.columns.map((c => this.loadFromFlexGridColumn(c)));
         this.reloadColumnsFromGrid();
-        this._viewState.getViewStateColumns().reorderColumns(postDragColumns);
+        this._viewState.getViewStateColumns().reorderColumns(this.columns);
       });
 
       _flexGrid.resizedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
@@ -307,19 +306,13 @@ export class FlexGridUpdatableWrapper {
   // our control (for example, when user uses grids native UI to reorder or resize columns)
   private reloadColumnsFromGrid() {
     const wijmoColumns = new Array<WijmoColumn>();
-    if (this._flexGrid)
-        this._flexGrid.columns.forEach((c) => wijmoColumns.push(c));
-    this._wijmoColumns = wijmoColumns;
-    const columns = new Array<ColumnInfo>();
-    wijmoColumns.forEach((wjColumn) => {
-      const match = this._columns.find((vc) => vc.fieldName === wjColumn.name);
-      if (match) {
-        match.width = wjColumn.width;
-        columns.push(match);
-      }
-    });
 
-    this._columns = columns;
+    if (this._flexGrid) {
+        this._flexGrid.columns.forEach((c) => wijmoColumns.push(c));
+    }
+
+    this._wijmoColumns = wijmoColumns;
+    this._columns = wijmoColumns.map((c) => this.loadFromFlexGridColumn(c));
   }
 
   private getFlexGridColumns(viewColumns: ColumnInfo[]): WijmoColumn[] {
