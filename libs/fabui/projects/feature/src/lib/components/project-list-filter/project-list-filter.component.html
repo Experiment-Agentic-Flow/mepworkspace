@@ -46,7 +46,6 @@
     <!-- Sort By - Hidden in table view as table has its own sorting -->
     @if (viewMode() !== 'table') {
       <modus-wc-select
-        [options]="sortOptions"
         [value]="sortBy()"
         (inputChange)="onSortChange($event)"
         size="md"

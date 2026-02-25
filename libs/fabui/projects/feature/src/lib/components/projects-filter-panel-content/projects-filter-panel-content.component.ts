@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/fabui/shared/feature';
 import { ModusWcTextInputComponent } from '@hcworkspace/fabui/shared/ui-components';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { DataAccessFacade } from 'libs/fabui/shared/data-access/src/lib/+state/facade';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { combineLatest } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
 import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
