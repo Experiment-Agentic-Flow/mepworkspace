@@ -6,13 +6,13 @@ import * as fromNavigation from './+state/navigation.reducer';
 import { NavigationEffects } from './+state/navigation.effects';
 import { NavigationFacade } from './+state/navigation.facade';
 import { NavigationConfig } from './config/navigation-config';
-import { ProfilePanelDataAccessModule } from '@hcworkspace/shared/profile-panel/data-access';
+import { SharedUserProfileDataAccessModule } from '@hcworkspace/shared/user-profile/data-access';
 
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(fromNavigation.NAVIGATION_FEATURE_KEY, fromNavigation.reducer),
-    ProfilePanelDataAccessModule,
+    SharedUserProfileDataAccessModule,
     EffectsModule.forFeature([NavigationEffects]),
   ],
   providers: [NavigationFacade],

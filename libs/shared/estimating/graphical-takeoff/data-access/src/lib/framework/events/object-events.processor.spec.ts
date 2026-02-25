@@ -1597,14 +1597,18 @@ describe('ObjectEventsProcessor', () => {
   });
 
   describe('handleEndpointSelection', () => {
+    let canvas;
     beforeEach(() => {
+      canvas = ActiveCanvas.canvas;
       jest.spyOn(ActiveCanvas.canvas, 'discardActiveObject').mockImplementation();
       jest.spyOn(sharedGraphicalTakeoffFacade, 'isSelectingEndpointOnDrawing').mockReturnValue(true);
     });
     it('should show warning and discard active object if object does not have endPoint property', () => {
-      const objectWithoutEndpoint = { id: 'test-id' } as FabricObject;
+      const objectWithoutEndpoint = { id: 'test-id', canvas } as FabricObject;
 
-      objectEventsProcessor.onMouseDown({ target: objectWithoutEndpoint });
+      jest.spyOn(canvas, 'getActiveObjects').mockReturnValue([objectWithoutEndpoint]);
+
+      objectEventsProcessor.onObjectSelected({ selected: [objectWithoutEndpoint] });
 
       expect(mepToastService.warning).toHaveBeenCalledWith(
         'sharedGraphicalTakeoffFeature.autoBranchingRoutes.toast.validEndPoint'
@@ -1613,11 +1617,13 @@ describe('ObjectEventsProcessor', () => {
       expect(autoBranchingManager.connectPointsToEndpoint).not.toHaveBeenCalled();
     });
     it('should show warning and discard active object when object has endPoint empty', () => {
-      const objectWithFalseEndpoint = { id: 'test-id' } as FabricObject;
+      const objectWithFalseEndpoint = { id: 'test-id', canvas } as FabricObject;
+
+      jest.spyOn(canvas, 'getActiveObjects').mockReturnValue([objectWithFalseEndpoint]);
 
       Object.assign(objectWithFalseEndpoint, { endPoint: '' });
 
-      objectEventsProcessor.onMouseDown({ target: objectWithFalseEndpoint });
+      objectEventsProcessor.onObjectSelected({ selected: [objectWithFalseEndpoint] });
 
       expect(mepToastService.warning).toHaveBeenCalledWith(
         'sharedGraphicalTakeoffFeature.autoBranchingRoutes.toast.validEndPoint'
@@ -1627,12 +1633,14 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should show warning and discard active object when clicked endpoint is in start points list', () => {
-      const clickedEndpoint = { id: 'testId1' } as FabricObject;
+      const clickedEndpoint = { id: 'testId1', canvas } as FabricObject;
       jest.spyOn(sharedGraphicalTakeoffFacade, 'startPointsForConnection').mockReturnValue(['testId1', 'testId1']);
 
       Object.assign(clickedEndpoint, { endPoint: 'testEndpoint1' });
 
-      objectEventsProcessor.onMouseDown({ target: clickedEndpoint });
+      jest.spyOn(canvas, 'getActiveObjects').mockReturnValue([clickedEndpoint]);
+
+      objectEventsProcessor.onObjectSelected({ selected: [clickedEndpoint] });
 
       expect(mepToastService.warning).toHaveBeenCalledWith(
         'sharedGraphicalTakeoffFeature.autoBranchingRoutes.toast.validEndPoint'
@@ -1642,12 +1650,14 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should connect points to endpoint, cancel select mode, and discard active object when valid endpoint is selected', () => {
-      const validEndpoint = { id: 'testId3' } as FabricObject;
+      const validEndpoint = { id: 'testId3', canvas } as FabricObject;
       Object.assign(validEndpoint, { endPoint: 'testEndpoint1' });
       const startPointIds = ['start1', 'start2'];
       jest.spyOn(sharedGraphicalTakeoffFacade, 'startPointsForConnection').mockReturnValue(startPointIds);
 
-      objectEventsProcessor.onMouseDown({ target: validEndpoint });
+      jest.spyOn(canvas, 'getActiveObjects').mockReturnValue([validEndpoint]);
+
+      objectEventsProcessor.onObjectSelected({ selected: [validEndpoint] });
 
       expect(autoBranchingManager.connectPointsToEndpoint).toHaveBeenCalledWith(startPointIds, 'testId3');
       expect(sharedGraphicalTakeoffFacade.cancelSelectEndpointMode).toHaveBeenCalled();
