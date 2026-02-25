@@ -204,7 +204,7 @@ describe('LaborCellTemplateComponent', () => {
       expect(result.visible).toBe(true);
       expect(result.iconMode).toBe('image');
       expect(result.iconImageUrl).toBe('assets/shared/images/priority-amber.svg');
-      expect(result.notificationCssClass).toBe('notification amber-notification');
+      expect(result.notificationCssClass).toBe('notification');
       expect(result.tooltip).toBe('Labor is missing');
     });
 

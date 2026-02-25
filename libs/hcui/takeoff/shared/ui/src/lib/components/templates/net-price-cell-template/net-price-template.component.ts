@@ -87,7 +87,6 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
 
   private showMissingValueCellNotification() {
     const notification = amberCellNotificationOption();
-    notification.notificationCssClass = 'notification';
     notification.tooltip = this.translocoService.translateObject(
       `${featureScopeName}.notifications.missingPriceTooltip`
     );

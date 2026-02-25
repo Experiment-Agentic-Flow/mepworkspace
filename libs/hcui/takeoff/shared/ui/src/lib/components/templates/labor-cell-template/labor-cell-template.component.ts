@@ -81,7 +81,6 @@ export class LaborCellTemplateComponent extends BaseCellTemplateComponent {
 
   private showMissingValueCellNotification(cell) {
     const notification = amberCellNotificationOption();
-    notification.notificationCssClass = 'notification';
     notification.tooltip = this.translocoService.translateObject(
       `${featureScopeName}.notifications.missingLaborTooltip`
     );
