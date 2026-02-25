@@ -1273,7 +1273,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
 
-  private addSingleItemToEstimate(
+  public addSingleItemToEstimate(
     whoAdded: string,
     costLibraryId: string,
     costLibraryItemId: string,
@@ -1548,7 +1548,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.transition.setEstimate(this.estimate, this.estimateDataAccess);
 
     if (this.estimate.projectId) {
-      this.estimatesFacade.loadAll(); // TODOSS- this seems inefficient to load all estimates for the project just to get the names for the title bar, but we need the estimate names to show in the title bar dropdown. We can optimize this later by having an API that just returns the estimate names and ids for a project.
+      // MEPTW-6343 it seems inefficient to load all estimates for the project just to get the names for the title bar, 
+      // but we need the estimate names to show in the title bar dropdown. We can optimize this later by having an API 
+      // that just returns the estimate names and ids for a project.
+      this.estimatesFacade.loadAll();
     }
 
     this.takeoffQuantityChange = new TakeoffQuantityChange(
@@ -1921,6 +1924,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.undoRedoActiveEntryChangedSubject) {
       this.undoRedoActiveEntryChangedSubject.unsubscribe();
       this.undoRedoActiveEntryChangedSubject = undefined;
+    }
+
+    if (this.estimateViewRecManager) {
+      this.estimateViewRecManager.destroy();
     }
 
     this.multiWindowManager.unregister();

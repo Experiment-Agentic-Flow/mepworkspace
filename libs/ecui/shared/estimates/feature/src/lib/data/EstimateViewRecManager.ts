@@ -38,7 +38,6 @@ import { SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/featu
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
 import { Pass } from '../data/pass';
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
-import { EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
 import { ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
 
 
@@ -146,6 +145,11 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
 
   trackableChangeHappened(trackableChange: TrackableChange) {
     this.trackableChangeHappenedSubject.next(trackableChange);
+  }
+
+  public destroy(): void {
+    this.totalsPageEngineSub?.unsubscribe();
+    this.totalsPageEngineSub = undefined;
   }
 
   private styleFieldValue(row: ViewRow, value: any, fieldName: string, dataType: DataType): CssStyleOverride {

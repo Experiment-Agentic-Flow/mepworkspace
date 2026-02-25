@@ -182,7 +182,7 @@ export function getEstimateFieldsToExport(estimateComponent: EstimateComponent):
     items: estimateComponent.estimate.estimateItems.getAll(),
     total: estimateComponent.estimate.total,
     totals: totals,
-    footer: estimateComponent.viewState.getFooterRow(),
+    footer: estimateComponent.viewState.getFooterRow().dataItem,
   };
   return { metadataKeysToRemove, circularKeysToRemove, output };
 }

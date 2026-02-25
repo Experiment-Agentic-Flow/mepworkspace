@@ -198,16 +198,12 @@ export class Transition {
         this.estimateDataSourceParts.costTypes = undefined;
     }
 
-    public addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[], alreadyWiredUp = false) { // TODOSS alreadyWiredUp
+    public addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[]) {
         if (estimateItems && estimateItems.length) {
             estimate.repairEstimateItemsOrder(estimateItems);
 
             // add the items to the estimate view model
-            if (alreadyWiredUp) {
-                estimateItems.forEach(ei => estimate.estimateItems.add(ei));
-            } else {
-                EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
-            }
+            EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
             this.viewState.gridDataHasChanged();
         }
     }
