@@ -73,22 +73,24 @@ export class LaborCellTemplateComponent extends BaseCellTemplateComponent {
       )
         return;
       if (cell.data.laborManuallyChanged) {
-        return this.showLaborCellNotification();
+        return this.createUserModifiedLaborNotification();
       }
-      return this.showMissingValueCellNotification(cell);
+      if (!(cell.data[cell.column.dataField] > 0)) {
+        return this.createMissingValueCellNotification();
+      }
     }
   };
 
-  private showMissingValueCellNotification(cell) {
+  private createMissingValueCellNotification() {
     const notification = amberCellNotificationOption();
     notification.tooltip = this.translocoService.translateObject(
       `${featureScopeName}.notifications.missingLaborTooltip`
     );
-    notification.visible = !(cell.data[cell.column.dataField] > 0);
+    notification.visible = true;
     return notification;
   }
 
-  private showLaborCellNotification() {
+  private createUserModifiedLaborNotification() {
     return createMEPCellNotification({
       iconMode: 'image',
       iconImageUrl: './assets/images/user-icon.svg',
