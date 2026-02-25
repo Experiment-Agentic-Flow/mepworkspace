@@ -62,6 +62,17 @@ export class ModelGridColumnDefinition implements OnDestroy {
     });
   }
 
+  get version(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'version',
+      caption: this.translocoService.translate('modelsFeature.newModelList.version'),
+      cssClass: 'read-only-cell',
+      width: '12%',
+      allowSorting: true,
+      allowEditing: false,
+    });
+  }
+
   get status(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'status',
@@ -88,7 +99,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
   }
 
   sortingMethod(value1, value2) {
-    if (!value1 && value2) return -1;
+    if (!value1 && value2) return -1;                          
     if (!value1 && !value2) return 0;
     if (value1 && !value2) return 1;
     // Determines whether two strings are equivalent in the current locale

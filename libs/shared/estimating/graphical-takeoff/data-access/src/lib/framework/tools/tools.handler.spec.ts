@@ -82,7 +82,7 @@ describe('CanvasToolsHandler', () => {
         isActive = false;
         handler(arg);
         expect(tool[handlerName]).not.toHaveBeenCalled();
-        expect(tool.isActive).toHaveBeenCalled();
+        expect(tool.isActive).toHaveBeenCalledWith(handlerName);
 
         isActive = true;
         handler(arg);

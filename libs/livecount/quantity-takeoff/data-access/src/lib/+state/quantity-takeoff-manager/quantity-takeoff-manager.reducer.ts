@@ -6,7 +6,6 @@ import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
-  isTakeoffManagerLoaded: boolean;
   currentGridState: any;
   isGridEdited: boolean;
   objects3DToBeHighlighted: Objects3DIdentifier;
@@ -23,7 +22,6 @@ export interface QuantityTakeoffManagerState {
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   selectedRowTakeoffItem: undefined,
-  isTakeoffManagerLoaded: false,
   currentGridState: undefined,
   isGridEdited: false,
   objects3DToBeHighlighted: undefined,
@@ -50,16 +48,7 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   })),
   on(quantityTakeoffManagerAction.takeoffManagerLoadedSuccess, (state) => ({
     ...state,
-    isTakeoffManagerLoaded: true,
     objects3DToBeHighlighted: undefined,
-  })),
-  on(quantityTakeoffManagerAction.loadTakeoffManager, (state) => ({
-    ...state,
-    isTakeoffManagerLoaded: false,
-  })),
-  on(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded, (state) => ({
-    ...state,
-    isTakeoffManagerLoaded: false,
   })),
   on(quantityTakeoffManagerAction.deleteTakeoffEntry, (state) => ({
       ...state,

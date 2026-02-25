@@ -1,0 +1,33 @@
+.loading-message,
+.empty-message {
+  padding: 16px;
+  color: #666;
+  font-style: italic;
+}
+
+h3 {
+  margin: 16px 0 8px;
+}
+
+.cable-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th,
+  td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  th {
+    background-color: #f5f5f5;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  tbody tr:hover {
+    background-color: #fafafa;
+  }
+}
