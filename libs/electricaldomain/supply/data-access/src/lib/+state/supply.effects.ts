@@ -215,7 +215,6 @@ export class SupplyEffects {
               );
               const aptrinsicParams = {
                 AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-                ProjectId: projectId,
                 SupplyId: supplyId,
                 Activity: "Change to Supply Fault Levels",
                 TypeOfFaultLevel: action.typeOfFaultLevel,
