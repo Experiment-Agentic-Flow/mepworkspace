@@ -1,4 +1,11 @@
 import { Route } from '@angular/router';
+import { BulkEditComponent,
+  BulkEditCableComponent,
+  BulkEditLoadComponent,
+  BulkEditSupplyComponent,
+  BulkEditDistributionBoardComponent,
+  BulkEditProtectiveDeviceComponent
+ } from '@hcworkspace/electricaldomain/bulkedit/feature';
 import {
   DistributionBoardComponent,
   DistributionBoardDetailsComponent,
@@ -82,6 +89,25 @@ export const appRoutes: Route[] = [
     data: {
       routeTranslationKey: 'project',
     },
+    canActivate: [DesktopAccessTokenGuard],
+  },
+  {
+    path: 'bulkedit/:projectId',
+    component: BulkEditComponent,
+    children: [
+      { path: 'cable', component: BulkEditCableComponent },
+      { path: 'cable/', redirectTo: 'cable', pathMatch: 'prefix' },
+      { path: 'load', component: BulkEditLoadComponent },
+      { path: 'load/', redirectTo: 'load', pathMatch: 'prefix' },
+      { path: 'supply', component: BulkEditSupplyComponent },
+      { path: 'supply/', redirectTo: 'supply', pathMatch: 'prefix' },
+      { path: 'db', component: BulkEditDistributionBoardComponent },
+      { path: 'db/', redirectTo: 'db', pathMatch: 'prefix' },
+      { path: 'pd', component: BulkEditProtectiveDeviceComponent },
+      { path: 'pd/', redirectTo: 'pd', pathMatch: 'prefix' },
+      { path: '', component: PageNotFoundComponent, pathMatch: 'full' },
+      { path: '**', component: PageNotFoundComponent, pathMatch: 'full'},
+    ],
     canActivate: [DesktopAccessTokenGuard],
   },
   {

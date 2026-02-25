@@ -83,8 +83,12 @@
       ],
       "@hcworkspace/ecui/shared/formulas/feature": ["libs/ecui/shared/formulas/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/model": ["libs/ecui/shared/formulas/model/src/index.ts"],
-      "@hcworkspace/ecui/shared/formulas-calculator/data-access": ["libs/ecui/shared/formulas-calculator/data-access/src/index.ts"],
-      "@hcworkspace/ecui/shared/formulas-calculator/feature": ["libs/ecui/shared/formulas-calculator/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/formulas-calculator/data-access": [
+        "libs/ecui/shared/formulas-calculator/data-access/src/index.ts"
+      ],
+      "@hcworkspace/ecui/shared/formulas-calculator/feature": [
+        "libs/ecui/shared/formulas-calculator/feature/src/index.ts"
+      ],
       "@hcworkspace/ecui/shared/formulas-calculator/model": ["libs/ecui/shared/formulas-calculator/model/src/index.ts"],
       "@hcworkspace/ecui/shared/keyquantitytypes/data-access": [
         "libs/ecui/shared/keyquantitytypes/data-access/src/index.ts"
@@ -122,6 +126,9 @@
       "@hcworkspace/ecui/ui-common-model": ["libs/ecui/ui-common-model/src/index.ts"],
       "@hcworkspace/ecui/utils-common": ["libs/ecui/utils-common/src/index.ts"],
       "@hcworkspace/ecui/utils-common-model": ["libs/ecui/utils-common-model/src/index.ts"],
+      "@hcworkspace/electricaldomain/bulkedit/data-access": ["libs/electricaldomain/bulkedit/data-access/src/index.ts"],
+      "@hcworkspace/electricaldomain/bulkedit/feature": ["libs/electricaldomain/bulkedit/feature/src/index.ts"],
+      "@hcworkspace/electricaldomain/bulkedit/model": ["libs/electricaldomain/bulkedit/model/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/data-access": ["libs/electricaldomain/cable/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/feature": ["libs/electricaldomain/cable/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/cable/model": ["libs/electricaldomain/cable/model/src/index.ts"],
@@ -925,9 +932,9 @@
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "mep-tile": ["libs/shared/user-interface/mep-tile/src/index.ts"],
-      "@hcworkspace/shared/profile-panel/model": ["libs/shared/profile-panel/model/src/index.ts"],
-      "@hcworkspace/shared/profile-panel/data-access": ["libs/shared/profile-panel/data-access/src/index.ts"],
-      "@hcworkspace/shared/profile-panel/feature": ["libs/shared/profile-panel/feature/src/index.ts"],
+      "@hcworkspace/shared/user-profile/model": ["libs/shared/user-profile/model/src/index.ts"],
+      "@hcworkspace/shared/user-profile/data-access": ["libs/shared/user-profile/data-access/src/index.ts"],
+      "@hcworkspace/shared/user-profile/feature": ["libs/shared/user-profile/feature/src/index.ts"],
       "sld": ["libs/electricaldomain/sld/src/index.ts"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
       "wijmo-validator": ["wijmo-license-validator.ts"]

@@ -5,6 +5,7 @@
   },
   "newModelList": {
     "name": "Naam",
+    "version": "Versie",
     "status": "Status",
     "dateFormat": "dd/mm/jjjj",
     "uploaded": "Geüpload",

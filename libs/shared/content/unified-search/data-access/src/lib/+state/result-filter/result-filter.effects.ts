@@ -37,6 +37,7 @@ export class ResultFilterEffects extends ScopedEffects {
         this.searchFacade.searchTerm$,
         this.searchFilterFacade.combinedSelectedFilterCategories$
       ),
+      filter(([_, selectedProvider]) => !!selectedProvider.searchAdapter.resultsFilteringSupported),
       switchMap(([_, selectedProvider, searchTerm, combinedSelectedFilterCategories]) => {
         return race(
           this.scopeActions$.pipe(
