@@ -2195,6 +2195,10 @@ describe('AnnotationsEffects', () => {
           description: 'description-1',
         },
         {
+          takeoffIds: undefined as unknown as string[],
+          description: 'description-undefined',
+        },
+        {
           takeoffIds: ['', '   ', '\n', null as unknown as string],
           description: 'description-2',
         },
