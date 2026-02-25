@@ -76,7 +76,6 @@ export class SupplyEffects {
           map((response: ApplyResponse) => {
             const aptrinsicParams = {
               AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-              ProjectId: action.projectId,
               ComponentId: action.supplyId,
               ComponentType: "Supply"
             };
