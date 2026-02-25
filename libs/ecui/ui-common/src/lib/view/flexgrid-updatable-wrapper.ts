@@ -16,7 +16,7 @@ import { ViewState } from './view-state';
 import { ViewRec } from './view-rec';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
 import { ViewColumn } from './view-column';
-import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
+import { AlignText, ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewSelection } from './view-selection';
 import { CssStyleOverride } from './view-rec-manager';
 
@@ -42,8 +42,9 @@ export class FlexGridUpdatableWrapper {
       _flexGrid.autoSizeMode = AutoSizeMode.Both;
 
       _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
+        const postDragColumns = this._flexGrid.columns.map((c => this.loadFromFlexGridColumn(c)));
         this.reloadColumnsFromGrid();
-        this._viewState.getViewStateColumns().reorderColumns(this.columns);
+        this._viewState.getViewStateColumns().reorderColumns(postDragColumns);
       });
 
       _flexGrid.resizedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
@@ -220,6 +221,19 @@ export class FlexGridUpdatableWrapper {
     }
   }
 
+  loadFromFlexGridColumn(infoFrom: WijmoColumn): ColumnInfo {
+    let col = {} as ColumnInfo;
+    col.fieldName = infoFrom.name;
+    col.fieldDisplayName = infoFrom.header;
+    col.width = infoFrom.width;
+    col.dataType = infoFrom.dataType;
+    col.align = infoFrom.align as AlignText;
+    col.format = infoFrom.format;
+    col.hidden = !infoFrom.visible;
+
+    return col;
+  }
+    
   static loadFlexGridColumn(col: WijmoColumn, infoFrom: ColumnInfo) {
     col.name = infoFrom.fieldName;
     col.header = infoFrom.label ? infoFrom.label : infoFrom.fieldDisplayName;
