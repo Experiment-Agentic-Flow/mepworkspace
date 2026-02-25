@@ -21,7 +21,7 @@ import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/g
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { firstValueFrom } from 'rxjs';
+import { combineLatest, firstValueFrom } from 'rxjs';
 import { delay, map, take, withLatestFrom } from 'rxjs/operators';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
@@ -127,8 +127,10 @@ export class DrawingsFacade {
 
   readonly isAutoRenameEnabled = this.store.selectSignal(drawingsQuery.getIsAutoRenameEnabled);
 
-  allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
-    withLatestFrom(this.estimatesApi.selectedEstimateId$),
+  allActiveDrawings$ = combineLatest([
+    this.store.select(drawingsQuery.getAllActiveDrawings),
+    this.estimatesApi.selectedEstimateId$,
+  ]).pipe(
     map(([drawings, estId]) => {
       return drawings.filter((drawing) => drawing.estimateId === estId);
     })
