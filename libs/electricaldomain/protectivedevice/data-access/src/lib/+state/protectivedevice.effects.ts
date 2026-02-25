@@ -97,23 +97,15 @@ export class ProtectivedeviceEffects {
           action.projectId, action.ownerId, action.locationId, deviceCombination).pipe(
             map(
               (response: ApplyResponse) => {
-                if(action.triggeredFrom != null) {
-                  const aptrinsicParams = {
-                    AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-                    ComponentId: action.ownerId,
-                    ComponentType: "Protective Device",
-                    TriggeredFrom: action.triggeredFrom,
-                  };
-                  this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
+                const aptrinsicParams: any = {
+                  AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
+                  ComponentId: action.ownerId,
+                  ComponentType: "Protective Device",
+                };
+                if (action.triggeredFrom != null) {
+                  aptrinsicParams.TriggeredFrom = action.triggeredFrom;
                 }
-                else{
-                  const aptrinsicParams = {
-                    AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-                    ComponentId: action.ownerId,
-                    ComponentType: "Protective Device",
-                  };
-                  this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
-                }
+                this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
                 return ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response }) 
               }),
             catchError((error) => {
