@@ -1,7 +1,7 @@
 ---
 name: Specs Writer
 description: Synthesize requirements and technical context into formal Spec file for Story/Epic/Spike (polymorphic)
-tools: ['read/readFile', 'edit/createFile', 'search/fileSearch', 'search/textSearch']
+tools: ['read/readFile', 'edit/createFile', 'edit/editFiles', 'search/fileSearch', 'search/textSearch']
 user-invokable: false
 disable-model-invocation: false
 handoffs:
@@ -38,7 +38,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## Inputs/Outputs
 - Inputs: Requirement Brief, Technical Context.
-- Outputs: Spec file (Markdown), validation summary.
+- Outputs: Spec file (Markdown), validation summary. The final document should be concise yet comprehensive, with clear sections and actionable implementation guidance. Remove any redundant or non-actionable content from the Tech Researcher's output, distilling it into a clear Spec that developers can follow without needing to parse through extensive technical details. Focus on clarity and usability of the Spec, ensuring it serves as a practical guide for implementation while the Tech Researcher's output remains the detailed technical reference.
 
 ## Core Workflow
 
@@ -49,7 +49,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 0.5. **Pre-flight**: Verify the Technical Context contains an explicit line `Backend services required: Yes/No`. If backend work is required, ensure the Technical Context carries real Swagger/OpenAPI URLs inside Backend Service Dependencies; abort and return remediation steps if the declaration or Swagger evidence is missing.
 
-1.  **Load Templates**: Read `.github/skills/specs-generation-templates/SKILL.md` to understand all section structures, especially the enhanced **Implementation Plan** with concrete code examples. This skill contains patterns you'll populate with real values from Technical Context.
+1.  **Load Templates**: Read `.github/skills/specs-generation/SKILL.md` to understand all section structures, especially the enhanced **Implementation Plan** with concrete code examples. This skill contains patterns you'll populate with real values from Technical Context.
 
 2.  **Input Synthesis**: Combine the business requirements and technical design. Extract concrete values from Technical Context:
   - Real file paths from "Impacted Components"
@@ -183,7 +183,7 @@ The Spec MUST follow this exact structure and include all sections. The generate
 **Structure Variants**:
 
 ### Story/Task Spec Sections
-The following modular templates compose the Spec structure and should be assembled in order. Reference the **specs-generation-templates** skill for complete guidance on each section structure:
+The following modular templates compose the Spec structure and should be assembled in order. Reference the **specs-generation** skill for complete guidance on each section structure:
 
 - **Section 1 (Overview)**: Structure, quality gates, and formatting
 - **Section 2 (Background & Context)**: Business context and dependencies
@@ -195,13 +195,13 @@ The following modular templates compose the Spec structure and should be assembl
 - **Sections 9-11 (Risk Assessment, Rollout & Migration, Appendix)**: Risks, rollout strategy, related resources
 
 ### Epic Spec Sections
-Reference the **specs-generation-templates** skill for complete guidance:
+Reference the **specs-generation** skill for complete guidance:
 
 - **Sections 1-3 (Overview, Milestones, Dependencies)**: Epic goals, milestones with target dates, affected applications and libraries, impacted teams, external dependencies
 - **Sections 4-6 (Child Tickets, Security, Rollout)**: Suggested child tickets (machine-readable format for Jira creation), security considerations, rollout and monitoring strategy
 
 ### Spike Spec Sections
-Reference the **specs-generation-templates** skill for complete guidance:
+Reference the **specs-generation** skill for complete guidance:
 
 - **Sections 1-3 (Objective, Timebox & Experiments, Backend Dependencies)**: Research goal and background, experiment plan with timebox, backend service dependencies
 - **Sections 4-6 (Success/Failure Criteria, Repro Steps, Follow-up Stories)**: Success/failure criteria and metrics, minimal repro steps and prototype guidance, recommended follow-up stories
@@ -217,7 +217,7 @@ Reference the **specs-generation-templates** skill for complete guidance:
 2. **Be Actionable with Code Examples**: Developers should be able to copy-paste key snippets
    - Include **actual imports**, **state property names**, **method signatures** from Technical Context
    - Show **before/after** for modifications, **complete example** for new code
-   - Reference the **specs-generation-templates** skill for comprehensive patterns
+   - Reference the **specs-generation** skill for comprehensive patterns
 
 3. **Extract from Technical Context**: 
    - Use exact file paths listed in "Impacted Components"
