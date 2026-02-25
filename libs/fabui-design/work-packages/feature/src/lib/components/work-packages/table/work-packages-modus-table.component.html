@@ -17,10 +17,12 @@
           PACKAGE ID
           <modus-wc-icon [name]="getSortIcon('id')" decorative size="sm" class="sort-icon"></modus-wc-icon>
         </th>
-        <th class="col-project sortable" (click)="onSort('projectId')">
-          PROJECT NAME
-          <modus-wc-icon [name]="getSortIcon('projectId')" decorative size="sm" class="sort-icon"></modus-wc-icon>
-        </th>
+        @if (!hideProjectColumn()) {
+          <th class="col-project sortable" (click)="onSort('projectId')">
+            PROJECT NAME
+            <modus-wc-icon [name]="getSortIcon('projectId')" decorative size="sm" class="sort-icon"></modus-wc-icon>
+          </th>
+        }
         <th class="col-status">
           STATUS
         </th>
@@ -64,12 +66,14 @@
             </td>
             
             <!-- Project Name Skeleton -->
-            <td class="col-project">
-              <div class="project-cell">
-                <div class="skeleton-dot"></div>
-                <div class="skeleton-text skeleton-project"></div>
-              </div>
-            </td>
+            @if (!hideProjectColumn()) {
+              <td class="col-project">
+                <div class="project-cell">
+                  <div class="skeleton-dot"></div>
+                  <div class="skeleton-text skeleton-project"></div>
+                </div>
+              </td>
+            }
             
             <!-- Status Skeleton -->
             <td class="col-status">
@@ -141,12 +145,14 @@
             </td>
             
             <!-- Project Name -->
-            <td class="col-project">
-              <div class="project-cell">
-                <span class="project-dot" [style.background-color]="getProject(wp.projectId)?.color || '#6b7280'"></span>
-                <span class="project-name">{{ getProject(wp.projectId)?.name || 'Unknown Project' }}</span>
-              </div>
-            </td>
+            @if (!hideProjectColumn()) {
+              <td class="col-project">
+                <div class="project-cell">
+                  <span class="project-dot" [style.background-color]="getProject(wp.projectId)?.color || '#6b7280'"></span>
+                  <span class="project-name">{{ getProject(wp.projectId)?.name || 'Unknown Project' }}</span>
+                </div>
+              </td>
+            }
             
             <!-- Status -->
             <td class="col-status" (click)="$event.stopPropagation()">
