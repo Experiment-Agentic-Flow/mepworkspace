@@ -909,32 +909,13 @@ describe('CostAllocationGridComponent', () => {
       expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
     });
 
-    it('should toggle selection on selection column click (select unselected row)', () => {
+    it('should not intercept selection column clicks (handled natively by DevExtreme)', () => {
       mockEvent.column.type = 'selection';
-      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
-      mockGridInstance.getSelectedRowKeys.mockReturnValue([]);
-
+      // DevExtreme processes checkbox toggle before onCellClick fires (via onSelectionChanged).
+      // Our handler must return early to avoid double-toggling the last selected row.
       component.handleReadOnlyCellClick(mockEvent);
 
-      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-2'], true);
-    });
-
-    it('should toggle selection on selection column click (deselect selected row)', () => {
-      mockEvent.column.type = 'selection';
-      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
-      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-2']);
-
-      component.handleReadOnlyCellClick(mockEvent);
-
-      expect(mockGridInstance.deselectRows).toHaveBeenCalledWith(['row-2']);
-    });
-
-    it('should not handle selection column click when row key is null', () => {
-      mockEvent.column.type = 'selection';
-      mockGridInstance.getKeyByRowIndex.mockReturnValue(null);
-
-      component.handleReadOnlyCellClick(mockEvent);
-
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
       expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
       expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
     });

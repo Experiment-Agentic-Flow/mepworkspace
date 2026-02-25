@@ -268,7 +268,10 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       return;
     }
     if (e.column?.type === 'selection') {
-      this.handleSelectionColumnClick(e.rowIndex, e.component);
+      // DevExtreme already toggled selection before onCellClick fires (via onSelectionChanged).
+      // Stop propagation to prevent a second row-click handler from double-toggling.
+      e.event?.stopPropagation?.();
+      e.event?.stopImmediatePropagation?.();
       return;
     }
     // Skip all other command columns (adaptive, buttons, detailExpand, etc.) — they have 'type' set
@@ -276,21 +279,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       return;
     }
     this.handleNormalCellClick(e.rowIndex, e.component, e.event);
-  }
-
-  private handleSelectionColumnClick(rowIndex: number, gridInstance: any): void {
-    const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
-    if (!clickedRowKey) {
-      return;
-    }
-    const selectedRowKeys = this.lastSelectedRowKeys.length
-      ? this.lastSelectedRowKeys
-      : gridInstance.getSelectedRowKeys() || [];
-    if (selectedRowKeys.includes(clickedRowKey)) {
-      gridInstance.deselectRows([clickedRowKey]);
-    } else {
-      gridInstance.selectRows([clickedRowKey], true);
-    }
   }
 
   private handleNormalCellClick(rowIndex: number, gridInstance: any, event: any): void {
