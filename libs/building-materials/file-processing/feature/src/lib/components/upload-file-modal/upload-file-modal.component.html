@@ -1,9 +1,10 @@
 <modus-wc-modal
   aria-label="Example modal"
+  backdrop="static"
   custom-class="upload-file-modal"
   fullscreen="false"
   modal-id="upload-file-modal"
-  backdrop="default"
+  backdrop="static"
   position="center"
   show-close="false"
   show-fullscreen-toggle="false"
@@ -19,9 +20,9 @@
       required="true"
       custom-class="file-upload-content-label"
     ></modus-wc-input-label>
-    @if (selectedFile) {
+    @if (selectedFile()) {
       <mep-uploaded-file-info
-        [uploadedFile]="selectedFile"
+        [uploadedFile]="selectedFile()"
         [uploadStatus]="uploadFileStatus()"
         (cancelUpload)="onCancelUpload()"
         (fileDelete)="onFileDelete()"
@@ -30,7 +31,6 @@
       <modus-wc-file-dropzone
         max-total-file-size-bytes="104857600"
         id="file-upload-dropzone"
-        accept-file-types=".xlsx, .xls"
         include-state-icon="false"
         file-dragged-over-instructions=""
         (fileSelect)="onFileSelect($event)"
@@ -46,5 +46,40 @@
     }
   </span>
   <modus-wc-button slot="footer" color="tertiary" id="close-modal-btn" (click)="closeModal()">Close</modus-wc-button>
-  <modus-wc-button slot="footer" id="save-modal-btn" disabled="true">Save</modus-wc-button>
+  <modus-wc-button slot="footer" color="primary" id="save-modal-btn" disabled="true">Save</modus-wc-button>
 </modus-wc-modal>
+
+<modus-wc-modal
+  aria-label="Discard changes modal"
+  custom-class="discard-upload-modal"
+  modal-id="discard-upload-modal"
+  backdrop="static"
+  position="center"
+  show-close="false"
+  show-fullscreen-toggle="false"
+>
+  <div slot="header" class="p-0">
+    <h4 class="m-0 file-upload-title">Discard Changes</h4>
+  </div>
+  <span slot="content" class="p-0">
+    <p class="">Are you sure you want to cancel? All entered metadata will be discarded.</p>
+  </span>
+  <modus-wc-button slot="footer" color="tertiary" custom-class="keep-editing-btn" (click)="closeDiscardModal()"
+    >Keep Editing</modus-wc-button
+  >
+  <modus-wc-button slot="footer" color="danger" custom-class="discard-btn" (click)="discardChanges()"
+    >Discard</modus-wc-button
+  >
+</modus-wc-modal>
+
+@if (showInvalidFileToast()) {
+  <modus-wc-toast position="bottom-center" custom-class="invalid-file-toast" [delay]="toastDismissDelay">
+    <modus-wc-alert
+      [alertTitle]="toastErrorMessage()"
+      custom-class="invalid-file-alert"
+      variant="error"
+      dismissible="true"
+      (dismissClick)="showInvalidFileToast.set(false)"
+    ></modus-wc-alert>
+  </modus-wc-toast>
+}
