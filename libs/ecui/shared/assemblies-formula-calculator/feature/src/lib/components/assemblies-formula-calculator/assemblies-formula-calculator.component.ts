@@ -174,6 +174,7 @@ export class AssembliesFormulaCalculatorComponent {
 
     if (!formula.formulaDefinition) {
       this.resetCalculatorResult();
+      return;
     }
 
     this.assembliesFormulaCalculatorState.setStatus(AssembliesFormulaCalculatorStatus.Calculating);
