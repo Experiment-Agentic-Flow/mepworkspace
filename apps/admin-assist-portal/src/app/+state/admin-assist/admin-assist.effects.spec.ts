@@ -5,11 +5,11 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { AdminAssistEffects } from './admin-assist.effects';
 import * as AdminAssistActions from './admin-assist.actions';
 import { AdminAssistFacade } from './admin-assist.facade';
-import { SummaryCounters } from '../../models/responses/summary-counters.model';
-import { DistributorSummary } from '../../models/responses/distributor-summary.model';
-import { CompanySummary } from '../../models/responses/company-summary.model';
-import { CompanySearchResults } from '../../models/responses/company-search-results.model';
-import { CompanyDetail } from '../../models/responses/company-detail.model';
+import { SummaryCounters } from '../../models/admin-assist-service/responses/summary-counters.model';
+import { DistributorSummary } from '../../models/admin-assist-service/responses/distributor-summary.model';
+import { CompanySummary } from '../../models/admin-assist-service/responses/company-summary.model';
+import { CompanySearchResults } from '../../models/admin-assist-service/responses/company-search-results.model';
+import { CompanyDetail } from '../../models/admin-assist-service/responses/company-detail.model';
 
 describe('AdminAssistEffects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;

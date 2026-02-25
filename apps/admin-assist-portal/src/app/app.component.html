@@ -1,4 +1,4 @@
-<ng-container *ngIf="showLayout; else onlyOutlet">
+@if (showLayout) {
   <div class="layout-with-navbar" *transloco="let t">
     <modus-wc-navbar [visibility]="navBarItems" (mainMenuOpenChange)="mainMenuOpenChange($event)">
       <div slot="start">
@@ -12,15 +12,12 @@
             imgSrc="{{ userCard.avatarSrc }}"
             initials="{{ userCard.initials }}"
             size="xs"
-            shape="circle">
+            shape="circle"
+          >
           </modus-wc-avatar>
         </div>
 
-        <modus-wc-card
-          id="custom-user-menu"
-          bordered="true"
-          [class.hidden]="!isProfileMenuOpen">
-
+        <modus-wc-card id="custom-user-menu" bordered="true" [class.hidden]="!isProfileMenuOpen">
           <div class="avatar-container">
             <modus-wc-avatar
               id="userAvatar"
@@ -28,7 +25,8 @@
               imgSrc="{{ userCard.avatarSrc }}"
               initials="{{ userCard.initials }}"
               size="md"
-              shape="circle">
+              shape="circle"
+            >
             </modus-wc-avatar>
           </div>
 
@@ -66,8 +64,8 @@
         mode="overlay"
         target-content=".panel-content"
         [expanded]="expanded"
-        (expandedChange)="onExpandedChange($event)">
-
+        (expandedChange)="onExpandedChange($event)"
+      >
         <modus-wc-menu size="lg">
           <modus-wc-tooltip [content]="t('home')" position="right">
             <modus-wc-menu-item
@@ -75,8 +73,9 @@
               [ngClass]="{ 'custom-width': !expanded }"
               [label]="expanded ? t('home') : ''"
               [selected]="selectedPath === adminAssistPortalRoutes.Home"
-              (itemSelect)="onSelectMenu(adminAssistPortalRoutes.Home)">
-                <modus-wc-icon slot="start-icon" name="home"></modus-wc-icon>
+              (itemSelect)="onSelectMenu(adminAssistPortalRoutes.Home)"
+            >
+              <modus-wc-icon slot="start-icon" name="home"></modus-wc-icon>
             </modus-wc-menu-item>
           </modus-wc-tooltip>
 
@@ -84,13 +83,14 @@
             <modus-wc-menu-item
               id="branchSearch"
               [ngClass]="{ 'custom-width': !expanded }"
-              [label]="expanded ? t('branchSearch') : ''" 
+              [label]="expanded ? t('branchSearch') : ''"
               [selected]="
                 selectedPath === adminAssistPortalRoutes.BranchSearch ||
-                selectedPath === adminAssistPortalRoutes.BranchConfig ||
-                selectedPath === adminAssistPortalRoutes.DeveloperBranchConfig" 
-              (itemSelect)="onSelectMenu(adminAssistPortalRoutes.BranchSearch)">
-                <modus-wc-icon slot="start-icon" name="tree_structure"></modus-wc-icon>
+                selectedPath === adminAssistPortalRoutes.BranchConfig
+              "
+              (itemSelect)="onSelectMenu(adminAssistPortalRoutes.BranchSearch)"
+            >
+              <modus-wc-icon slot="start-icon" name="tree_structure"></modus-wc-icon>
             </modus-wc-menu-item>
           </modus-wc-tooltip>
         </modus-wc-menu>
@@ -98,20 +98,31 @@
 
       <div class="page-content">
         <!-- Spinner -->
-        <div *ngIf="showSpinner" class="spinner-container">
-          <modus-wc-loader aria-label="Loading spinner" color="primary" custom-class="" size="lg" variant="bars"></modus-wc-loader>
-        </div>
+        @if (showSpinner) {
+          <div class="spinner-container">
+            <modus-wc-loader
+              aria-label="Loading spinner"
+              color="primary"
+              custom-class=""
+              size="lg"
+              variant="bars"
+            ></modus-wc-loader>
+          </div>
+        }
 
         <!-- Toast Message -->
-        <modus-wc-toast *ngIf="toastMessageConfig" [delay]="toastMessageConfig.delay" [position]="toastMessageConfig.position" [open]="true">
-          <modus-wc-alert [alertTitle]="toastMessageConfig.message" [variant]="toastMessageConfig.type"></modus-wc-alert>
-        </modus-wc-toast>
+        @if (toastMessageConfig) {
+          <modus-wc-toast [delay]="toastMessageConfig.delay" [position]="toastMessageConfig.position" [open]="true">
+            <modus-wc-alert
+              [alertTitle]="toastMessageConfig.message"
+              [variant]="toastMessageConfig.type"
+            ></modus-wc-alert>
+          </modus-wc-toast>
+        }
         <router-outlet></router-outlet>
       </div>
     </div>
   </div>
-</ng-container>
-
-<ng-template #onlyOutlet>
+} @else {
   <router-outlet></router-outlet>
-</ng-template>
+}

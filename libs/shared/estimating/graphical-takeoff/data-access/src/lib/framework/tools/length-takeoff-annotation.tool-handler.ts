@@ -3,10 +3,9 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
-  AnnotationGroup,
   AnnotationGroupType,
   DrawingCount,
-  LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
@@ -66,7 +65,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private readonly objectsToSave: FabricLengthTakeoffAnnotation[] = [];
   private runStarted = false;
 
-  isActive(methodName?: keyof CanvasToolHandler) {
+  isActive(methodName: keyof CanvasToolHandler) {
     return (
       super.isActive() &&
       this.sharedGraphicalTakeoffFacade.canvasTool()?.name === AnnotationGroupType.lengthTakeoff &&
@@ -81,7 +80,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       ordinal: 0,
       counted: true,
       locked: false,
-      detailScaleMultiplier: null,
+      detailScaleMultiplier: 1,
       workspaceId: '',
       elevation: 0,
       isIsometric: this.sharedGraphicalTakeoffFacade.isIsometric(),
@@ -149,11 +148,15 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.options.counted = false;
     }
 
-    let circle;
+    let circle: FabricLengthTakeoffCircleAnnotation;
 
     if (this.lines.length === 0) {
       const connection: ObjectConnection[] = [{ attach: 'start', line: this.lineInProgress }];
-      circle = this.objectFactory.buildCircle(this.options, this.lineInProgress.x1, this.lineInProgress.y1) as any;
+      circle = this.objectFactory.buildCircle(
+        this.options,
+        this.lineInProgress.x1,
+        this.lineInProgress.y1
+      ) as FabricLengthTakeoffCircleAnnotation;
 
       this.connection.connect(circle, connection);
 
@@ -168,17 +171,17 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
           thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
           allCounts: multiPageRunInfo.drawingCounts,
         };
-
-        const linkText = Decoration.drawLink({ position: 'left', multiDrawingLink: circle.multiDrawingLink });
-        this.decoration.attach(circle, linkText, true);
-        circle.showDecorations(true);
       }
     } else {
       const connections: ObjectConnection[] = [
         { attach: 'end', line: this.lines[this.lines.length - 1] },
         { attach: 'start', line: this.lineInProgress },
       ];
-      circle = this.objectFactory.buildCircle(this.options, this.lineInProgress.x1, this.lineInProgress.y1);
+      circle = this.objectFactory.buildCircle(
+        this.options,
+        this.lineInProgress.x1,
+        this.lineInProgress.y1
+      ) as FabricLengthTakeoffCircleAnnotation;
       this.connection.connect(circle, connections);
     }
 
@@ -195,6 +198,16 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.canvas.add(circle);
     this.canvas.add(this.lineInProgress);
+
+    // should attach link decoration to circle after the circle has been added to the canvas
+    // so that the decoration has set the canvas on the showDecorations call
+    if (continuedRun && circle.multiDrawingLink) {
+      const linkText = Decoration.drawLink({ position: 'left', multiDrawingLink: circle.multiDrawingLink });
+      this.decoration.attach(circle, linkText, true);
+      circle.showDecorations(true);
+
+      linkText.setCoords();
+    }
 
     // Call after adding circle so decorations get attached to the correct canvas
     const adder =
@@ -284,7 +297,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.options.elevation = args.elevation;
 
     // show elevation indicator if the run has at least one point
-    const lastObject = this.objectsToSave[this.objectsToSave.length - 1];
+    const lastObject = this.objectsToSave[this.objectsToSave.length - 1] as FabricLengthTakeoffCircleAnnotation;
     if (this.objectsToSave.length > 0 && lastObject.elevation !== args.elevation) {
       const pointText = this.annotationStylesApi.activeStyle().pointText;
       if (args.elevation && pointText) {
@@ -399,7 +412,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     if (continuedRun) {
       //update the first point with the continued run calculated length and count if this is a continued run
       firstCircle.multiDrawingLink.allCounts = drawingCounts;
-      firstCircle.supportHover = true;
     }
 
     if (args.continueRun) {
@@ -421,8 +433,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
         thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
         allCounts: drawingCounts,
       };
-
-      lastCircle.supportHover = true;
 
       const isNew = continuedRun ? multiPageRunInfo.isNew : !tool.addToGroupId;
 
@@ -451,7 +461,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     if (isIsometric) {
       const groups = this.fabricAnnotationConverter.toAnnotationGroups(objectsSnapshot);
-      this.sharedGraphicalTakeoffFacade.requestIsoInput(groups[0] as AnnotationGroup<LengthTakeoffAnnotation>);
+      this.sharedGraphicalTakeoffFacade.requestIsoInput(groups[0] as LengthTakeoffAnnotationGroup);
     } else if (this.sharedGraphicalTakeoffFacade.multiPageRunInfo()) {
       const groupsToSave = this.fabricAnnotationConverter.toAnnotationGroups(objectsSnapshot);
 
@@ -701,7 +711,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.lines.pop();
   }
 
-  private setElevationToElement(elevation, elevationPoint) {
+  private setElevationToElement(elevation: number, elevationPoint: FabricLengthTakeoffCircleAnnotation) {
     const increaseElevation = elevation >= elevationPoint.elevation;
 
     const bindInfo = {
@@ -743,7 +753,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       groupType: AnnotationGroupType.lengthTakeoff,
       ordinal: 0,
       counted: true,
-      detailScaleMultiplier: null,
+      detailScaleMultiplier: 1,
       workspaceId: '',
       elevation: 0,
       multiPageId: runInfo.multiPageId,

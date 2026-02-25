@@ -130,6 +130,9 @@ export class QuantityTakeoffGridsNewRowManagementService {
         groupsToSave: this.annotationGroups,
         groupIdsToDelete: [],
       } as AnnotationGroupPersistenceData);
+
+      // Clear the annotation groups after persisting
+      this.annotationGroups = [];
     }
 
     this.newRowGridInstance.saveEditData();
@@ -286,6 +289,20 @@ export class QuantityTakeoffGridsNewRowManagementService {
   private setupQuantityUpdateEffect(): void {
     effect(() => {
       const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
+
+      // NOTE: Angular effects only track (subscribe to) signals that are read
+      // during the effect's execution. Therefore the desired signal
+      // (here `this.sharedGraphicalTakeoffApi.takeoffInProgressQty()`) must be
+      // accessed at least once inside this effect so the reactive system will
+      // subscribe to its changes. If `currentAnnotationLinkingInfo` is null on
+      // the effect's initial run, the early return below prevents the signal
+      // from being read and the effect will not receive future signal updates.
+      // To avoid this, initialize `currentAnnotationLinkingInfo` before this
+      // effect runs or ensure the signal is read unconditionally so the effect
+      // can track its changes even when linking info is not yet available.
+      if (!this.currentAnnotationLinkingInfo) {
+        return;
+      }
 
       // Determine which quantity value to update based on annotation type
       const quantity = this.getQuantityUpdateFromProgress(qty);

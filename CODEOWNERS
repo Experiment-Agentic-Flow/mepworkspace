@@ -37,6 +37,7 @@ apps/ecui/                                          @@Atom
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
 apps/fabui/                                         @@Corsa
+apps/fabui-design/                                  @@Corsa
 apps/fmsconnect/                                    @@A-Team
 apps/hangers-e2e/                                   @@Pulsar
 apps/hangers/                                       @@Pulsar
@@ -65,6 +66,7 @@ libs/admin-assist-portal/                           @@ConArtist
 libs/analytics-portal/data-sharing/                 @@Analytics
 libs/ctui/                                          @@Beethoven
 libs/fabui/                                         @@Corsa
+libs/fabui-design/                                  @@Corsa
 libs/hangers/                                       @@Pulsar
 libs/data-models/                                   @@EstimationMepGroup
 libs/ecui/                                          @@Atom
@@ -78,6 +80,7 @@ libs/fmsconnect/                                    @@A-Team
 
 libs/hcui/                                          @@EstimationMepGroup
 libs/hcui/application-settings/                     @@Willow
+libs/hcui/bid-breakdowns/                           @@Beethoven
 libs/hcui/closeout/                                 @@EstimationMepGroup
 libs/hcui/content-provider/                         @@Willow
 libs/hcui/content-providers/                        @@Willow
@@ -103,7 +106,7 @@ libs/hcui/takeoff/orchestrator/                     @@Quantum
 libs/hcui/takeoff/split-window/                     @@Beethoven
 libs/hcui/shared/reports                            @@Beethoven
 libs/hcui/shared/                                   @@Quantum @@Willow @@Beethoven @@Phoenix
-libs/hcui/typicals/                                 @@Quantum
+libs/hcui/takeoff/typicals/                                 @@Quantum
 libs/hcui/wbs/                                      @@Quantum
 
 libs/livecount/                                     @@PinkPanther @@BlackPanthers @@Phoenix
@@ -155,6 +158,8 @@ libs/shared/platform/mep-license/                   @@EstimationMepGroup @@Quant
 libs/shared/platform/projects/                      @@Beethoven @@Blaze @@Phoenix @@PinkPanther
 libs/shared/platform/project-files/                 @@PinkPanther @@BlackPanthers
 libs/shared/platform/terms-of-service/              @@Quantum
+
+libs/shared/profile-panel/                          @@Beethoven
 
 libs/shared/user-interface/                         @@EstimationMepGroup
 libs/shared/user-interface/icons/                   @@PinkPanther

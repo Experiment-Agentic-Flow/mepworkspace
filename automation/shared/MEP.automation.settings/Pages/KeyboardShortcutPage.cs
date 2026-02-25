@@ -24,6 +24,7 @@ namespace MEP.automation.settings.Pages
     private By _byResetToDefaultsButton = By.CssSelector(".buttons-container .theme-button-ghost");
     private By _bySaveButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _bySettingsKeyboardShortcutsLink = By.CssSelector("[class=\"navigation-link\"]");
+    private By _byToastMessage = By.CssSelector("[class= \"dx-toast-message\"]");
 
     #endregion By Locators
 
@@ -56,6 +57,10 @@ namespace MEP.automation.settings.Pages
     public void WaitForCanvasKeyboardShortcutsList() => WaitHelper.WaitUntilElementIsVisible(_byCanvasKeyboardShortcutList);
 
     public void WaitForKeyboardShortcutsTable() => WaitHelper.WaitUntilElementIsVisible(_byKeyboardShortCutsTable);
+
+    public void WaitForInvisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsInvisible(_byToastMessage);
+
+    public void WaitForVisibilityOfToastMessage() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
 
     #endregion Methods
   }

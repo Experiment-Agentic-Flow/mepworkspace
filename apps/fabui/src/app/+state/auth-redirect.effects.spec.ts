@@ -13,6 +13,7 @@ describe('AuthRedirectEffects', () => {
   let mockActivatedRoute: any;
 
   beforeEach(() => {
+    sessionStorage.clear();
     mockRouter = {
       navigate: jest.fn().mockResolvedValue(true),
       navigateByUrl: jest.fn().mockResolvedValue(true),
@@ -52,6 +53,18 @@ describe('AuthRedirectEffects', () => {
 
       effects.loginSuccessRedirect$.subscribe(() => {
         expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
+        done();
+      });
+    });
+
+    it('should navigate to stored returnUrl when query param is missing', (done) => {
+      sessionStorage.setItem('fabui.returnUrl', '/projects/123');
+      const action = { type: MepAuthenticateActionTypes.SetToken };
+      mockActivatedRoute.snapshot.queryParams = {};
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe(() => {
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/projects/123');
         done();
       });
     });

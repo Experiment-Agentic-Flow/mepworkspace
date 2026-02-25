@@ -9,20 +9,6 @@ const getWbsState = createFeatureSelector<WbsState>(WBS_FEATURE_KEY);
 //WBS reference data
 const getAllWbsReferenceData = createSelector(getWbsState, (state) => state.wbsReferenceDataList);
 
-const getWbsReferenceDataTree = createSelector(
-  getAllWbsReferenceData,
-  (wbsReferenceData: WbsReferenceData[], props: { region: string; industry: string; tier: Tier; treeName: string }) =>
-    wbsReferenceData
-      ? wbsReferenceData.find(
-        (data) =>
-          data.region === props.region &&
-          data.industry === props.industry &&
-          data.tier === props.tier &&
-          data.treeName === props.treeName
-      )
-      : null
-);
-
 const getWbsByRegionTier = createSelector(
   getAllWbsReferenceData,
   (wbsReferenceData: WbsReferenceData[], props: { region: string; tier: Tier }) =>
@@ -82,15 +68,11 @@ const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopi
   )
 );
 
-//WBS progress
-const getIsWbsUpdateInProgress = createSelector(getWbsState, (state) => state.isWbsUpdateInProgress);
-
 const getSelectedCategory = createSelector(getWbsState, (state) => state.selectedCategory);
 const getCustomerTrees = createSelector(getWbsState, (state) => state.customerTrees);
 
 export const wbsQuery = {
   getAllWbsReferenceData,
-  getWbsReferenceDataTree,
   getWbsByRegionTier,
   getWbsByRegion,
   getWbsByIndustryRegionTier,
@@ -102,7 +84,6 @@ export const wbsQuery = {
   getDeletedNodes,
   getDefaultNodeCopies,
   getFilteredActiveNodes,
-  getIsWbsUpdateInProgress,
   getSuggestedTags,
   getSelectedTags,
   getSelectedCategory,

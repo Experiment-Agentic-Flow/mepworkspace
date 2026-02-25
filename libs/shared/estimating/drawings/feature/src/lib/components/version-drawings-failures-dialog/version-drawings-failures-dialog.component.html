@@ -22,26 +22,32 @@
           <div id="success-section">
             <div id="success-header">
               <i class="ticons ticons-check_circle check-icon"></i>
-              <div id="failures-text" >{{ t('batchDrawingVersioning.successes') }}</div>
+              <div id="failures-text">{{ t('batchDrawingVersioning.successes') }}</div>
               <div id="total-successes">{{ drawingVersioningResults.totalSuccesses }}</div>
             </div>
           </div>
 
-          <div id="failures-section" >
+          <div id="failures-section">
             <div id="failures-header">
               <i class="ticons ticons-cancel cancel-icon"></i>
-              <div id="failures-text" >{{ t('batchDrawingVersioning.failures') }}</div>
+              <div id="failures-text">{{ t('batchDrawingVersioning.failures') }}</div>
               <div id="total-failures">{{ drawingVersioningResults.failures.length }}</div>
             </div>
             <div id="failure-details">
-              <div id="failed-drawing-{{item.originalDrawingId}}" class="failed-drawing-name" *ngFor="let item of drawingVersioningResults.failures">
-                {{ item.originalDrawingName}}
-              </div>
+              @for (item of drawingVersioningResults.failures; track item) {
+                <div id="failed-drawing-{{ item.originalDrawingId }}" class="failed-drawing-name">
+                  {{ item.originalDrawingName }}
+                </div>
+              }
             </div>
           </div>
         </div>
         <div id="results-modal-buttons">
-          <button id="results-modal-close-button" class="theme-button-outline button-radius" (click)="onCloseClicked($event)">
+          <button
+            id="results-modal-close-button"
+            class="theme-button-outline button-radius"
+            (click)="onCloseClicked($event)"
+          >
             {{ t('batchDrawingVersioning.close') }}
           </button>
           <button

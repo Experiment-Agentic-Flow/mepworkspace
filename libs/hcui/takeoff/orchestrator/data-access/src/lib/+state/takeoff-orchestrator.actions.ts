@@ -1,5 +1,5 @@
 import { EditTypicalRequest, UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
@@ -9,17 +9,12 @@ export const generateLineItem = createAction(
   props<{ estimateLineItem: Partial<EstimateLineItem> }>()
 );
 
-export const editLineItem = createAction(
-  '[TakeoffOrchestrator] Edit Line Item',
-  props<{ estimateLineItem: Partial<EstimateLineItem> }>()
-);
-
 export const takeoffOrchestratorDisconnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Disconnected');
 
 export const takeoffCreated = createAction(
   '[TakeoffOrchestrator] Takeoff Created',
   props<{
-    takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] };
+    takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: TakeoffAnnotationGroup[] };
   }>()
 );
 
@@ -195,7 +190,7 @@ export const editTypicalFailed = createAction(
 
 export const setTakeoffAnnotationGroups = createAction(
   '[TakeoffOrchestrator] Set Takeoff Annotation Groups',
-  props<{ annotationGroups: AnnotationGroup[] }>()
+  props<{ annotationGroups: TakeoffAnnotationGroup[] }>()
 );
 
 const takeoffOrchestratorActions = union({

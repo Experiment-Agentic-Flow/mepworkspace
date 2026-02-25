@@ -1,50 +1,74 @@
 <!-- https://www.bootply.com/SiStiFFITU -->
-<div class="row" *ngIf="isInitFinalPricing">
-  <div class="col-xl-6 col-lg-12">
-    <div class="grey-border calc-section-holder">
-      <mep-finalmaterial [materialPricingModel]="materialPricingModel" (materialChanged)="onMaterialChanged($event)" [currencySymbol$]="currencySymbol$">
-      </mep-finalmaterial>
+@if (isInitFinalPricing) {
+  <div class="row">
+    <div class="col-xl-6 col-lg-12">
+      <div class="grey-border calc-section-holder">
+        <mep-finalmaterial
+          [materialPricingModel]="materialPricingModel"
+          (materialChanged)="onMaterialChanged($event)"
+          [currencySymbol$]="currencySymbol$"
+        >
+        </mep-finalmaterial>
+      </div>
+      <div class="grey-border calc-section-holder">
+        <mep-finallabor
+          [laborPricingModel]="laborPricingModel"
+          (laborChanged)="onLaborChanged($event)"
+          [currencySymbol$]="currencySymbol$"
+          [isV2Estimate]="isV2Estimate"
+        >
+        </mep-finallabor>
+      </div>
     </div>
-    <div class="grey-border calc-section-holder">
-      <mep-finallabor [laborPricingModel]="laborPricingModel" (laborChanged)="onLaborChanged($event)" [currencySymbol$]="currencySymbol$" [isV2Estimate]="isV2Estimate">
-      </mep-finallabor>
-    </div>
-  </div>
 
-
-  <div class="col-xl-6 col-lg-12">
-    <div>
-      <div class="small-section-holder">
-        <div class="grey-border">
-
-          <mep-finalrentalequipment [rentalEquipmentPricingModel]="rentalEquipmentPricingModel"
-            (rentalEquipmentChanged)="onRentalEquipmentChanged($event)" [currencySymbol$]="currencySymbol$" [isV2Estimate]="isV2Estimate">
-          </mep-finalrentalequipment>
-        </div>
-      </div>
-      <div class="small-section-holder">
-        <div class="grey-border">
-          <mep-finalgeneralexpense [generalExpensePricingModel]="generalExpensePricingModel"
-            (generalExpenseChanged)="onGeneralExpenseChanged($event)" [currencySymbol$]="currencySymbol$" [isV2Estimate]="isV2Estimate">
-          </mep-finalgeneralexpense>
-        </div>
-      </div>
-      <div class="small-section-holder">
-        <div class="grey-border">
-          <mep-finalsubcontractor [subContractorsPricingModel]="subContractorsPricingModel"
-            (subContractorsChanged)="onSubContractorsChanged($event)" [currencySymbol$]="currencySymbol$" [isV2Estimate]="isV2Estimate">
-          </mep-finalsubcontractor>
-        </div>
-      </div>
-      @if (quotesEnabled()) {
+    <div class="col-xl-6 col-lg-12">
+      <div>
         <div class="small-section-holder">
           <div class="grey-border">
-            <mep-finalquotes [quotesPricingModel]="quotesPricingModel"
-              (quotesPricingChanged)="onFinalQuotesChanged($event)" [currencySymbol$]="currencySymbol$">
-            </mep-finalquotes>
+            <mep-finalrentalequipment
+              [rentalEquipmentPricingModel]="rentalEquipmentPricingModel"
+              (rentalEquipmentChanged)="onRentalEquipmentChanged($event)"
+              [currencySymbol$]="currencySymbol$"
+              [isV2Estimate]="isV2Estimate"
+            >
+            </mep-finalrentalequipment>
           </div>
         </div>
-      }
+        <div class="small-section-holder">
+          <div class="grey-border">
+            <mep-finalgeneralexpense
+              [generalExpensePricingModel]="generalExpensePricingModel"
+              (generalExpenseChanged)="onGeneralExpenseChanged($event)"
+              [currencySymbol$]="currencySymbol$"
+              [isV2Estimate]="isV2Estimate"
+            >
+            </mep-finalgeneralexpense>
+          </div>
+        </div>
+        <div class="small-section-holder">
+          <div class="grey-border">
+            <mep-finalsubcontractor
+              [subContractorsPricingModel]="subContractorsPricingModel"
+              (subContractorsChanged)="onSubContractorsChanged($event)"
+              [currencySymbol$]="currencySymbol$"
+              [isV2Estimate]="isV2Estimate"
+            >
+            </mep-finalsubcontractor>
+          </div>
+        </div>
+        @if (quotesEnabled()) {
+          <div class="small-section-holder">
+            <div class="grey-border">
+              <mep-finalquotes
+                [quotesPricingModel]="quotesPricingModel"
+                (quotesPricingChanged)="onFinalQuotesChanged($event)"
+                [currencySymbol$]="currencySymbol$"
+              >
+              </mep-finalquotes>
+            </div>
+          </div>
+        }
+      </div>
     </div>
   </div>
-</div>
+}

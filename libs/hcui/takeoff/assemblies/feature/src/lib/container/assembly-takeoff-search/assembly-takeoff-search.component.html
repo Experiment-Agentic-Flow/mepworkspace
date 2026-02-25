@@ -7,7 +7,7 @@
     [pageSize]="pageSize"
     (takeoffClicked)="onTakeoffClicked($event)"
   ></mep-takeoff-search>
-  <ng-container *ngIf="isTakeoffPanelVisible">
+  @if (isTakeoffPanelVisible) {
     <mep-assembly-takeoff-panel [assemblyCategory]="assemblyCategory"></mep-assembly-takeoff-panel>
-  </ng-container>
+  }
 </div>

@@ -107,6 +107,10 @@ export class BranchSearchGridComponent implements OnInit, OnDestroy {
 
   onOptionChanged(e) {
     if (e.name === "sortOrder" || e.name === "sortIndex" || (e.fullName && e.fullName.includes("sortOrder"))) {
+      if(this.totalItems === 0) {
+        return; // No need to sort if there are no items
+      }
+
       const sortedColumn = e.component.getVisibleColumns().find(c => c.sortOrder);
 
       if (sortedColumn) {

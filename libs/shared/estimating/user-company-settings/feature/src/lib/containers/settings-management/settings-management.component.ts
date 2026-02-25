@@ -100,6 +100,14 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       dataProductId: 'companySettingsLayerTemplatesLink',
     });
 
+    if (this.userCompanySettingsFeatures.aiSymbolLibrary()) {
+      companySettingsSection.links.push({
+        template: 'aiSymbolLibrary',
+        name: 'aiSymbolLibrary',
+        dataProductId: 'companySettingsAiSymbolLibraryLink',
+      });
+    }
+
     userSettingsSection.links.push({
       template: 'keyboardShortcuts',
       name: 'keyboardShortcutsSettings.keyboardShortcuts',

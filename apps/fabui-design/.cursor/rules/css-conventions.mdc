@@ -1,0 +1,146 @@
+---
+description: CSS/SCSS conventions for FAB UI components. Follow these rules when writing or modifying component styles.
+globs:
+  - "apps/fabui-design/**/*.scss"
+  - "libs/fabui-design/**/*.scss"
+alwaysApply: false
+---
+
+# FAB CSS Conventions
+
+## Global Variables — The Single Source of Truth
+
+All theme-aware values (colors, shadows, overlays) are defined in `apps/fabui-design/src/styles/_global-variables.scss`. These CSS custom properties automatically switch between light and dark themes.
+
+See `apps/fabui-design/GLOBAL-VARIABLES.md` for the complete reference.
+
+## Rules
+
+### 1. Never hardcode hex colors in component SCSS
+
+```scss
+// BAD — hardcoded color
+.container { background: #fff; border: 1px solid #e0e1e9; }
+
+// GOOD — use global variables
+.container { background: var(--fab-color-surface-primary); border: 1px solid var(--fab-color-border-default); }
+```
+
+### 2. Never add `:host-context` for dark mode
+
+If you need a color that differs between light and dark mode, add it to `_global-variables.scss`. Components should never contain `:host-context([data-theme='modus-modern-dark'])` blocks for color/shadow theming.
+
+```scss
+// BAD — dark mode override in component
+:host-context([data-theme='modus-modern-dark']) {
+  .panel { background: #252a2e; }
+}
+
+// GOOD — global variables handle it automatically
+.panel { background: var(--fab-color-surface-primary); }
+```
+
+### 3. Always use `@use`, never `@import`
+
+```scss
+// BAD — deprecated
+@import 'page-header';
+
+// GOOD — modern module system
+@use 'page-header' as *;
+```
+
+### 4. Use shadow variables for all shadows
+
+```scss
+// BAD — hardcoded shadow
+.card { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+
+// GOOD — variable-based (auto-darkens in dark mode)
+.card { box-shadow: var(--fab-shadow-card); }
+```
+
+### 5. Use shared mixins for common visual patterns
+
+Check `apps/fabui-design/src/styles/_mixins.scss` before writing custom CSS:
+
+```scss
+@use 'mixins' as mix;
+
+.my-card { @include mix.card-surface; }         // background + border + radius + shadow
+.my-header { @include mix.panel-border(bottom); } // bottom border with variable color
+.my-scroll { @include mix.scrollable-panel; }    // overflow + page background
+```
+
+### 6. Variable naming convention
+
+| Need | Variable prefix |
+|---|---|
+| Background color | `--fab-color-surface-*` |
+| Text/icon color | `--fab-color-text-*` |
+| Border/divider | `--fab-color-border-*` |
+| Interactive element | `--fab-color-interactive-*` |
+| Status indicator | `--fab-color-status-*` |
+| Shadow/elevation | `--fab-shadow-*` |
+| Warning banner | `--fab-warning-*` |
+| Overlay/backdrop | `--fab-overlay-*` |
+| Z-index layer | `--fab-z-*` |
+| Border radius | `--fab-radius-*` |
+| Layout dimension | `--fab-navbar-height`, `--fab-sidenav-*` |
+
+### 7. Where to add new global variables
+
+If you need a new design value that changes between themes:
+1. Add it to `apps/fabui-design/src/styles/_global-variables.scss` (both light and dark sections)
+2. Update `apps/fabui-design/GLOBAL-VARIABLES.md` with the new variable
+3. Use `var(--fab-your-new-variable)` in the component
+
+### 8. Use z-index layer variables for layout-level stacking
+
+Never use magic numbers for z-index values at the layout level (999+). Use the named `--fab-z-*` variables from `_global-variables.scss`.
+
+```scss
+// BAD — magic number
+.my-panel { z-index: 1001; }
+.my-modal { z-index: 9999; }
+
+// GOOD — named layers
+.my-panel { z-index: var(--fab-z-panel); }
+.my-modal { z-index: var(--fab-z-modal); }
+```
+
+Component-local z-index values (1–100) are fine as raw numbers — they are relative stacking within a single component.
+
+### 9. Use border-radius scale variables
+
+Use the `--fab-radius-*` variables instead of hardcoded border-radius values.
+
+```scss
+// BAD — hardcoded
+.card { border-radius: 0.5rem; }
+.input { border-radius: 0.375rem; }
+.chip { border-radius: 4px; }
+
+// GOOD — scale variables
+.card { border-radius: var(--fab-radius-lg); }
+.input { border-radius: var(--fab-radius-md); }
+.chip { border-radius: var(--fab-radius-sm); }
+```
+
+Leave `border-radius: 50%` (circles) and `border-radius: 9999px` (pills) as-is — they are semantic.
+
+### 10. Use navbar height variable for layout calculations
+
+Never hardcode `56px` for the navbar height. Use `var(--fab-navbar-height)`.
+
+```scss
+// BAD — hardcoded
+.sidebar { top: 56px; height: calc(100vh - 56px); }
+
+// GOOD — variable
+.sidebar { top: var(--fab-navbar-height); height: calc(100vh - var(--fab-navbar-height)); }
+```
+
+### 11. DevExtreme exceptions
+
+DevExtreme overrides in `::ng-deep` blocks may still need `!important` and Modus WC variable references. This is acceptable. Don't use FAB variables inside DevExtreme override blocks unless the variables resolve correctly.

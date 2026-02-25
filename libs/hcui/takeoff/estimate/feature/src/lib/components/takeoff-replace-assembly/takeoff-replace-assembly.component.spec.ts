@@ -1459,14 +1459,46 @@ describe('TakeoffReplaceAssemblyComponent', () => {
             id: 'assembly-1',
             assemblyType: original,
           } as EstimateLineItem;
+
           selectedLineItemSubject.next({
             id: 'replacement-1',
             assemblyType: replacement,
           } as EstimateLineItem);
           flush();
+
           expect(component.canReplaceAssembly()).toBe(canReplace);
         }));
       });
+
+      it('should return false when selectedReplacementAssembly is null (initial state)', fakeAsync(() => {
+        selectedLineItemSubject.next(null);
+
+        const newFixture = TestBed.createComponent(TakeoffReplaceAssemblyComponent);
+        const newComponent = newFixture.componentInstance;
+
+        newComponent.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+
+        newFixture.detectChanges();
+        flush();
+
+        expect(newComponent.selectedReplacementAssembly()).toBeNull();
+        expect(newComponent.canReplaceAssembly()).toBe(false);
+      }));
+
+      it('should return false when selectedLineItem$ emits empty string', fakeAsync(() => {
+        component.assemblyToReplace = {
+          id: 'assembly-1',
+          assemblyType: AssemblyType.Count,
+        } as EstimateLineItem;
+
+        selectedLineItemSubject.next('' as any);
+        flush();
+
+        expect(component.canReplaceAssembly()).toBe(false);
+      }));
     });
 
     describe('selectedReplacementAssembly update via facade', () => {
