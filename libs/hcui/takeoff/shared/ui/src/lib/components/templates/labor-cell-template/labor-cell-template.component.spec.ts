@@ -219,8 +219,7 @@ describe('LaborCellTemplateComponent', () => {
 
       const result = component.showCellNotification(cell);
 
-      expect(result).toBeDefined();
-      expect(result.visible).toBe(false);
+      expect(result).toBeUndefined();
     });
 
     it('should return undefined for non-labor columns', () => {
