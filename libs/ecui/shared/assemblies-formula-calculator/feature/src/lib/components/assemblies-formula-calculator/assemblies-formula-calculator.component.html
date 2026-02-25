@@ -53,12 +53,12 @@
 
             @if (
               assembliesFormulaCalculatorVariablesList.length < 5 &&
-              assembliesFormulaCalculatorVariablesList.length - 1 == ix &&
+              assembliesFormulaCalculatorVariablesList.length - 1 === ix &&
               ((item.textInputLogic.hasError && item.textInputLogic.focused) || item.textInputLogic.hoverErrorIcon)
             ) {
               <div class="variable-error-spacer"></div>
             }
-            @if (assembliesFormulaCalculatorVariablesList.length >= 5 && assembliesFormulaCalculatorVariablesList.length - 1 == ix && item.textInputLogic.hasError) {
+            @if (assembliesFormulaCalculatorVariablesList.length >= 5 && assembliesFormulaCalculatorVariablesList.length - 1 === ix && item.textInputLogic.hasError) {
               <div class="variable-error-spacer"></div>
             }
           </div>

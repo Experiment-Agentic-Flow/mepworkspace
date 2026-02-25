@@ -54,12 +54,12 @@
 
             @if (
               formulasCalculatorVariablesList.length < 5 &&
-              formulasCalculatorVariablesList.length - 1 == ix &&
+              formulasCalculatorVariablesList.length - 1 === ix &&
               ((item.textInputLogic.hasError && item.textInputLogic.focused) || item.textInputLogic.hoverErrorIcon)
             ) {
               <div class="variable-error-spacer"></div>
             }
-            @if (formulasCalculatorVariablesList.length >= 5 && formulasCalculatorVariablesList.length - 1 == ix && item.textInputLogic.hasError) {
+            @if (formulasCalculatorVariablesList.length >= 5 && formulasCalculatorVariablesList.length - 1 === ix && item.textInputLogic.hasError) {
               <div class="variable-error-spacer"></div>
             }
           </div>
