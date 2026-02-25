@@ -72,12 +72,19 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   selectedProtectionOpts: Array<string> | undefined;
 
   private deviceUseCase: DeviceUseCase | null;
+  private regulation: Regulation;
+  private returnPathQueryParams: Params;
+  private static readonly CONTEXT_TYPE_MAP: Record<string, string> = {
+    'cable': 'Cable',
+    'db': 'Distribution Board',
+    'supply': 'Supply',
+    'combination': 'Combination',
+    'ocpd': 'OCPD',
+    'addonrcd': 'RCD',
+    'addonafdd': 'AFDD',
+  };
 
   isLayoutListMode: boolean = true;
-
-  private regulation: Regulation;
-
-  private returnPathQueryParams: Params;
 
   isInputEnabledSignal: Signal<boolean>;
 
@@ -136,8 +143,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
         type: this.navigationService.selectedDevice.protectiveDeviceType?.pdKey?.type,
         protection: this.navigationService.selectedDevice.protectiveDeviceType?.pdKey?.protection
       } as DeviceDataId;
-      console.log("PD KEY" ,this.navigationService.selectedDevice.protectiveDeviceType?.pdKey);
-      console.log("Getting currently selected device with id ", deviceId);
 
       let getDeviceRequest = {
         regulation: this.regulation,
@@ -290,7 +295,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       if (this.currentlySelectedDevice?.ratings?.includes(rating)) {
         return rating.toLocaleString(undefined, { useGrouping: true });
       }
-      console.log("Rating: " + rating);
     }
     return this.translocoService.translate("pd.general.auto");
 
@@ -463,30 +467,23 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
     for (const pattern of ROUTE_PATTERNS) {
       const match = path.match(pattern.regex);
+      context = this.buildContext(path);
       if (match) {
         componentId = match[2];
-        context = pattern.context;
         break;
       }
     }
-    if (!context) {
-      console.warn(
-        'Unable to extract project/component IDs from deviceCallerPath for Protective Device selection. Expected path to match one of the supported patterns.',
-        {
-          path,
-          expectedPatterns: [
-            '/cable/{projectId}/{componentId}/protection',
-            '/db/{projectId}/{componentId}/incomerprotection',
-            '/supply/{projectId}/{componentId}/protection',
-            '/pd/combination/{projectId}/{componentId}/{deviceId}',
-            '/pd/ocpd/{projectId}/{componentId}/{deviceId}',
-            '/pd/addonrcd/{projectId}/{componentId}/{deviceId}',
-            '/pd/addonafdd/{projectId}/{componentId}/{deviceId}',
-          ],
-        }
-      );
-    }
     return { context, componentId };
+  }
+
+  private buildContext(path: string): string | null {
+
+    const pathSegments = path.split('/').filter(Boolean);
+    const typeKey = pathSegments[0] === 'pd' ? pathSegments[1] : pathSegments[0];
+    const contextType = ProtectivedeviceSelectorComponent.CONTEXT_TYPE_MAP[typeKey];
+    return contextType
+      ? `Select command has been called for Protective Device (${contextType})`
+      : null;
   }
 
   onRatingChanged(rating: number): void {

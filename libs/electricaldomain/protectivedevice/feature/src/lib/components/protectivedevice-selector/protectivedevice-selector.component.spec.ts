@@ -448,19 +448,19 @@ describe('ProtectivedeviceSelectorComponent', () => {
         desc: 'ComponentId should be extracted from pd/ocpd path',
         path: '/pd/ocpd/proj1/comp1/loc1',
         expectedComponentId: 'comp1',
-        expectedContext: 'Select command has been called for Protective Device (AddOnOcpd)',
+        expectedContext: 'Select command has been called for Protective Device (OCPD)',
       },
       {
         desc: 'ComponentId should be extracted from pd/addonrcd path',
         path: '/pd/addonrcd/proj1/comp1/loc1',
         expectedComponentId: 'comp1',
-        expectedContext: 'Select command has been called for Protective Device (AddOnRcd)',
+        expectedContext: 'Select command has been called for Protective Device (RCD)',
       },
       {
         desc: 'ComponentId should be extracted from pd/addonafdd path',
         path: '/pd/addonafdd/proj1/comp1/loc1',
         expectedComponentId: 'comp1',
-        expectedContext: 'Select command has been called for Protective Device (AddOnAfdd)',
+        expectedContext: 'Select command has been called for Protective Device (AFDD)',
       },
       {
         desc: 'ComponentId should be "UNKNOWN" when path does not match any pattern',
@@ -644,6 +644,24 @@ describe('ProtectivedeviceSelectorComponent', () => {
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
         EVENT_ED_PD_SELECTOR,
         { ShowList: false }
+      );
+    });
+  });
+
+  describe('onRatingChanged', () => {
+    it('should track "Auto" when rating is -1', () => {
+      component.onRatingChanged(-1);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_SELECTOR,
+        { SelectedRating: 'Auto' }
+      );
+    });
+
+    it('should track rating string when rating is not -1', () => {
+      component.onRatingChanged(25);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_SELECTOR,
+        { SelectedRating: '25 A' }
       );
     });
   });

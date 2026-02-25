@@ -95,23 +95,11 @@ export class SelectorFilterComponent<T> {
 
     const basePayload = { IsSelected: isSelected };
     const filterType = SelectorFilterComponent.FILTER_MAP[this.filterId] || 'Unknown';
-
-    if(filterType){
-      return {
-        ...basePayload,
-        FilterType: filterType,
-        FilterValue: selectedValue
-      }
-    }
-    else{
-      console.warn(`Unknown filterId: ${this.filterId}. Using generic payload.`);
-      return {
-        ...basePayload,
-        FilterType: 'Unknown',
-        FilterId: this.filterId,
-        FilterValue: selectedValue
-      };
-    }
+    return {
+      ...basePayload,
+      FilterType: filterType,
+      FilterValue: selectedValue
+    };
   }
 
   onAccordionOpened(event: Event) {
