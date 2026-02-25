@@ -21,7 +21,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -233,6 +233,30 @@ describe('DrawingsFacade', () => {
       subject.allActiveDrawings$.subscribe((drawings) => emits.push(drawings));
       expect(emits[0].length).toEqual(1);
       expect(emits[0]).toEqual(<Drawing[]>[{ id: 'id1', estimateId: 'estimate-id-1' }]);
+    });
+
+    it('should re-emit with the correct drawings when switching jobs (selectedEstimateId$ changes)', () => {
+      const selectedEstimateId$ = new BehaviorSubject<string>('job-a');
+      TestBed.overrideProvider(EstimatesApi, {
+        useValue: MockService(EstimatesApi, { selectedEstimateId$ }),
+      });
+
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllActiveDrawings, <Drawing[]>[{ id: 'id1', estimateId: 'job-a' }]);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      const emits: Drawing[][] = [];
+
+      subject.allActiveDrawings$.subscribe((drawings) => emits.push(drawings));
+      expect(emits[0]).toEqual(<Drawing[]>[{ id: 'id1', estimateId: 'job-a' }]);
+
+      // drawings for job-b, but selectedEstimateId is still job-a
+      store.overrideSelector(drawingsQuery.getAllActiveDrawings, <Drawing[]>[{ id: 'id2', estimateId: 'job-b' }]);
+      store.refreshState();
+      expect(emits[1]).toEqual(<Drawing[]>[]);
+
+      selectedEstimateId$.next('job-b');
+      expect(emits[2]).toEqual(<Drawing[]>[{ id: 'id2', estimateId: 'job-b' }]);
     });
   });
 
