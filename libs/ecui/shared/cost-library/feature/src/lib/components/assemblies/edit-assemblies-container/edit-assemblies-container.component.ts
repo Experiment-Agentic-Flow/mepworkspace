@@ -570,6 +570,11 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy, Afte
   }
 
   public saveAssembly() {
+    // flush assemblyVariables into assembly.variables before saving as changes to variables are made to the assemblyVariables
+    // and not directly to the assembly.variables to avoid frozen store issues
+    if (this.assembly) {
+      this.assembly.variables = this.assemblyVariables;
+    }
     this.assemblyFormulaRepository.deleteAssembly(this.assembly); // delete so that it will will reload if needed (e.g Takeoff Calc)
     if (this.assembly) 
       this.assembliesFacade.addAssembly(this.assembly.toDto());

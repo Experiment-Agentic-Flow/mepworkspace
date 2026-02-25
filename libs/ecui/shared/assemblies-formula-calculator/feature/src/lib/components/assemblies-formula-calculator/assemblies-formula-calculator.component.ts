@@ -145,8 +145,7 @@ export class AssembliesFormulaCalculatorComponent {
   }
 
   private allVariablesHaveValues(): boolean {
-    return this.assembliesFormulaCalculatorVariablesList.length > 0 &&
-           this.assembliesFormulaCalculatorVariablesList.every(v => v.textInputLogic.hasValue);
+    return this.assembliesFormulaCalculatorState.variablesList().every((variable) => variable.initialValue || variable.initialValue === 0);
   }
 
   private hasOtherFieldsError(): boolean {
@@ -174,18 +173,7 @@ export class AssembliesFormulaCalculatorComponent {
     this.assembliesFormulaCalculatorState.setMessages('', '');
 
     if (!formula.formulaDefinition) {
-      const result = this.formulaEngineManager.emptyFormulaEvaluateResult(formula);
-      this.assembliesFormulaCalculatorState.setStatus(AssembliesFormulaCalculatorStatus.None);
-      this.assembliesFormulaCalculatorState.setMessages('', '');
-      this.assembliesFormulaCalculatorState.setFormulaResult(
-        new FormulaResult(
-          formula.id,
-          formula.name,
-          result.resultVariableValue.value ?? 0,
-          result.resultVariableValue.unit ?? ''
-        )
-      );
-      return;
+      this.resetCalculatorResult();
     }
 
     this.assembliesFormulaCalculatorState.setStatus(AssembliesFormulaCalculatorStatus.Calculating);
@@ -237,6 +225,21 @@ export class AssembliesFormulaCalculatorComponent {
           this.assembliesFormulaCalculatorState.setFormulaResultValue(0);
         }
       });
+  }
+
+  private resetCalculatorResult(): void {
+    const formula = this.formula();
+    const result = this.formulaEngineManager.emptyFormulaEvaluateResult(formula);
+    this.assembliesFormulaCalculatorState.setStatus(AssembliesFormulaCalculatorStatus.None);
+    this.assembliesFormulaCalculatorState.setMessages('', '');
+    this.assembliesFormulaCalculatorState.setFormulaResult(
+      new FormulaResult(
+        formula.id,
+        formula.name,
+        result.resultVariableValue.value ?? 0,
+        result.resultVariableValue.unit ?? ''
+      )
+    );
   }
 
   private languageChanged(): void {
