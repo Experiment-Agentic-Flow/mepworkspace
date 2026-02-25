@@ -10,8 +10,7 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/ecui/shared/formulas-calculator/data-access/**/*.ts",
-          "libs/ecui/shared/formulas-calculator/data-access/**/*.html"
+          "libs/ecui/shared/formulas-calculator/data-access/**/*.ts"
         ]
       }
     },
