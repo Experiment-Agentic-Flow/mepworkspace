@@ -5,6 +5,7 @@ import {
   signal,
   computed,
   inject,
+  input,
   DestroyRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -54,6 +55,12 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   private workPackagesService = inject(WorkPackagesService);
   private destroyRef = inject(DestroyRef);
   private toastService = inject(MepToastService);
+
+  /** When set, filters work packages to this project only */
+  readonly projectId = input<string | undefined>();
+
+  /** When true, hides the page header and toolbar panel for embedding in another page */
+  readonly embedded = input<boolean>(false);
 
   // Toolbar panel state
   toolbarPanelOpen = signal(false);
@@ -188,6 +195,12 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     this.loadWorkPackages();
   }
 
+  private buildFilter(): WorkPackageFilter {
+    const base = this.filter();
+    const pid = this.projectId();
+    return pid ? { ...base, projectId: pid } : base;
+  }
+
   private loadWorkPackages(): void {
     this.isLoading.set(true);
 
@@ -197,7 +210,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     };
 
     this.workPackagesService
-      .getWorkPackagesPaginated(this.filter(), pagination)
+      .getWorkPackagesPaginated(this.buildFilter(), pagination)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => {
         this.workPackages.set(response.items);
@@ -310,10 +323,9 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     };
 
     this.workPackagesService
-      .getWorkPackagesPaginated(this.filter(), pagination)
+      .getWorkPackagesPaginated(this.buildFilter(), pagination)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => {
-        // Append new items to existing
         this.workPackages.update(existing => [...existing, ...response.items]);
         this.totalCount.set(response.totalCount);
         this.isLoadingMore.set(false);

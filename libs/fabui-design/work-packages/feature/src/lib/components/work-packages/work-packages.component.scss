@@ -10,9 +10,9 @@
 
 .page-container {
   background-color: var(--fab-color-surface-page);
-  padding: 0; // Remove default padding - moved to child containers
-  height: 100%; // Fill parent height instead of min-height: 100vh
-  overflow: hidden; // Prevent page scroll - table scrolls internally
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
   position: relative;
   transition:
     margin-left var(--fab-motion-duration-panel, 200ms) var(--fab-motion-ease-standard, ease-out),
@@ -27,16 +27,28 @@
       var(--fab-motion-ease-exit, ease-in),
       var(--fab-motion-ease-exit, ease-in);
   }
+
+  &.embedded {
+    background-color: transparent;
+    margin-right: 0 !important;
+    transition: none;
+  }
 }
 
 // Fixed Header Container - Contains page header and filter toolbar
 .fixed-header-container {
   position: sticky;
   top: 0;
-  z-index: var(--fab-z-fixed-header); // Above toolbar panel so header stays on top when scrolling
+  z-index: var(--fab-z-fixed-header);
   background-color: var(--fab-color-surface-page);
   padding: 1.5rem 2rem 1rem 2rem;
   margin: 0;
+
+  .embedded & {
+    position: relative;
+    padding: 0 0 0.75rem 0;
+    background-color: transparent;
+  }
 }
 
 // Scrollable Content Area
@@ -44,6 +56,10 @@
   padding: 0 2rem 3rem 2rem;
   position: relative;
   z-index: 1;
+
+  .embedded & {
+    padding: 0;
+  }
 }
 
 .page-header {

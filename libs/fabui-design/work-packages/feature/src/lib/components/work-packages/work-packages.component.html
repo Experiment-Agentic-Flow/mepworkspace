@@ -1,34 +1,40 @@
-<!-- Toolbar Panel (right side - filters) -->
-<fabui-work-packages-toolbar-panel
-  #toolbarPanel
-  [currentFilter]="filter()"
-  [activeFilterCount]="activeFilterCount()"
-  (opened)="onToolbarPanelOpened()"
-  (closing)="onToolbarPanelClosing()"
-  (closed)="onToolbarPanelClosed()"
-  (filterChange)="onFilterChange($event)"
-  (resizeChanged)="onToolbarPanelResizeChanged($event)"
-/>
+<!-- Toolbar Panel (right side - filters) - hidden when embedded in another page -->
+@if (!embedded()) {
+  <fabui-work-packages-toolbar-panel
+    #toolbarPanel
+    [currentFilter]="filter()"
+    [activeFilterCount]="activeFilterCount()"
+    (opened)="onToolbarPanelOpened()"
+    (closing)="onToolbarPanelClosing()"
+    (closed)="onToolbarPanelClosed()"
+    (filterChange)="onFilterChange($event)"
+    (resizeChanged)="onToolbarPanelResizeChanged($event)"
+  />
+}
 
 <div class="page-container" 
-     [class.with-toolbar-panel]="toolbarPanelOpen() && !isMobileViewport()"
-     [class.panel-closing]="toolbarPanelClosing() && !isMobileViewport()"
-     [style.margin-right.px]="isMobileViewport() ? 0 : (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth)">
+     [class.with-toolbar-panel]="!embedded() && toolbarPanelOpen() && !isMobileViewport()"
+     [class.panel-closing]="!embedded() && toolbarPanelClosing() && !isMobileViewport()"
+     [class.embedded]="embedded()"
+     [style.margin-right.px]="embedded() ? 0 : (isMobileViewport() ? 0 : (toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth))">
   <!-- Fixed Header Container -->
   <div class="fixed-header-container">
-    <!-- Page Header -->
-    <div class="page-header">
-      <div class="header-content">
-        <div>
-          <h1>Work Packages</h1>
-          <p class="subtitle">Manage and prioritize fabrication work packages</p>
+    <!-- Page Header - hidden when embedded -->
+    @if (!embedded()) {
+      <div class="page-header">
+        <div class="header-content">
+          <div>
+            <h1>Work Packages</h1>
+            <p class="subtitle">Manage and prioritize fabrication work packages</p>
+          </div>
         </div>
       </div>
-    </div>
+    }
 
     <!-- Filter Bar -->
     <fabui-work-packages-filter-bar
       [viewMode]="viewMode()"
+      [showViewToggle]="!embedded()"
       [searchTerm]="searchTerm()"
       [selectedCount]="selectedCount()"
       [selectedDraftCount]="selectedDraftCount()"

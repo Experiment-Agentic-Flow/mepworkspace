@@ -6,10 +6,10 @@ import {
   FilterSelectAllEvent, 
   ActiveFilterChip, 
   ActiveFiltersBarComponent, 
-  FilterSectionComponent 
+  FilterSectionComponent,
+  FilterDateSectionComponent,
 } from '@hcworkspace/fabui-design/shared/feature';
-import { ModusWcTextInputComponent, ModusWcCollapseComponent, ModusWcButtonComponent, ModusWcDateComponent, ModusWcInputLabelComponent, ModusWcRadioComponent } from '@hcworkspace/fabui-design/ui-components';
-import { ModusWcDateFormatPipe } from '@hcworkspace/fabui-design/shared/util';
+import { ModusWcTextInputComponent, ModusWcCollapseComponent, ModusWcInputLabelComponent, ModusWcRadioComponent } from '@hcworkspace/fabui-design/ui-components';
 import { 
   WorkPackageFilter, 
   WorkPackageStatus, 
@@ -31,13 +31,11 @@ import {
     CommonModule,
     ModusWcTextInputComponent,
     ModusWcCollapseComponent,
-    ModusWcButtonComponent,
-    ModusWcDateComponent,
     ModusWcInputLabelComponent,
     ModusWcRadioComponent,
     ActiveFiltersBarComponent,
     FilterSectionComponent,
-    ModusWcDateFormatPipe,
+    FilterDateSectionComponent,
   ],
   templateUrl: './work-packages-filter-panel-content.component.html',
   styleUrls: ['./work-packages-filter-panel-content.component.scss']
@@ -70,14 +68,6 @@ export class WorkPackagesFilterPanelContentComponent {
   readonly needByDateFrom = signal<string | null>(null);
   readonly needByDateTo = signal<string | null>(null);
   
-  // Date picker format based on browser locale (US uses mm/dd/yyyy, others use dd/mm/yyyy)
-  private readonly isUSLocale = typeof navigator !== 'undefined' && navigator.language?.startsWith('en-US');
-  readonly datePickerFormat = signal<'dd-mm-yyyy' | 'dd/mm/yyyy' | 'mm-dd-yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd' | 'yyyy/mm/dd'>(
-    this.isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy'
-  );
-  
-  // Inject the date format pipe for converting picker format to ISO
-  private modusWcDateFormatPipe = new ModusWcDateFormatPipe();
   
   constructor() {
     // Initialize internal state from currentFilter input
@@ -410,29 +400,6 @@ export class WorkPackagesFilterPanelContentComponent {
     return !!(fromValid || toValid);
   });
   
-  // Computed: Date range validation error
-  readonly dateRangeError = computed(() => {
-    const from = this.needByDateFrom();
-    const to = this.needByDateTo();
-    
-    // Only validate if both dates are present
-    if (!from || !to) return null;
-    
-    const fromDate = new Date(from);
-    const toDate = new Date(to);
-    
-    // Check if both dates are valid
-    if (isNaN(fromDate.getTime()) || isNaN(toDate.getTime())) {
-      return null;
-    }
-    
-    // Check if from date is after to date
-    if (fromDate > toDate) {
-      return 'From date cannot be after To date';
-    }
-    
-    return null;
-  });
   
   // Event handlers
   onFilterChange(event: FilterChangeEvent): void {
@@ -524,42 +491,10 @@ export class WorkPackagesFilterPanelContentComponent {
     this.emitFilterChange();
   }
   
-  // Date range change handlers
-  onNeedByDateFromChange(event: any): void {
-    // modus-wc-date inputChange event: value can be in event.target.value or event.detail
-    const value = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? null;
-    
-    if (value && typeof value === 'string' && value.trim()) {
-      // Convert from picker format to ISO using the pipe
-      const isoValue = this.modusWcDateFormatPipe.transform(value, this.datePickerFormat(), 'iso8601');
-      if (isoValue) {
-        // Store as ISO format (full ISO string from pipe)
-        this.needByDateFrom.set(isoValue);
-      } else {
-        this.needByDateFrom.set(null);
-      }
-    } else {
-      this.needByDateFrom.set(null);
-    }
-    this.emitFilterChange();
-  }
-  
-  onNeedByDateToChange(event: any): void {
-    // modus-wc-date inputChange event: value can be in event.target.value or event.detail
-    const value = event?.target?.value ?? event?.detail?.target?.value ?? event?.detail ?? null;
-    
-    if (value && typeof value === 'string' && value.trim()) {
-      // Convert from picker format to ISO using the pipe
-      const isoValue = this.modusWcDateFormatPipe.transform(value, this.datePickerFormat(), 'iso8601');
-      if (isoValue) {
-        // Store as ISO format (full ISO string from pipe)
-        this.needByDateTo.set(isoValue);
-      } else {
-        this.needByDateTo.set(null);
-      }
-    } else {
-      this.needByDateTo.set(null);
-    }
+  // Date range change handler (shared component already emits ISO dates)
+  onNeedByDateChanged(event: { dateFrom: string | null; dateTo: string | null }): void {
+    this.needByDateFrom.set(event.dateFrom);
+    this.needByDateTo.set(event.dateTo);
     this.emitFilterChange();
   }
   
