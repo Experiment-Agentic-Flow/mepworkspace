@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { ViewRow } from './view-row';
 import {
     HitTestInfo,
+    Column as WijmoColumn,
     CellType,
     CellRange,
     CellRangeEventArgs,
@@ -128,6 +129,28 @@ describe('FlexGridUpdatableWrapper', () => {
         const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
 
         expect(flexGridUpdatableWrapper).toBeTruthy();
+    });
+
+    it('should loadFromFlexGridColumn', () => {
+      const viewState = new ViewState();
+      const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
+
+      const wjColumn = new WijmoColumn();
+      wjColumn.header = "name";
+      wjColumn.name = "Name";
+      wjColumn.width = 100;
+      wjColumn.dataType = DataType.String;
+      wjColumn.align = "right";
+      wjColumn.format = "A";
+      wjColumn.visible = false;
+
+      let column = flexGridUpdatableWrapper.loadFromFlexGridColumn(wjColumn);
+      expect(column.fieldName).toBe(wjColumn.name);
+      expect(column.fieldDisplayName).toBe(wjColumn.header);
+      expect(column.dataType).toBe(wjColumn.dataType);
+      expect(column.align).toBe(wjColumn.align);
+      expect(column.format).toBe(wjColumn.format);
+      expect(column.hidden).toBe(!wjColumn.visible);
     });
 
     it('should handle columns', () => {
