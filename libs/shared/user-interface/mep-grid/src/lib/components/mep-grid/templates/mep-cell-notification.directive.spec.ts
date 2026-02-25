@@ -187,5 +187,90 @@ describe('MEPCellNotificationDirective', () => {
 
       expect(notificationIcon.id).toEqual('');
     });
+
+    it('should render tooltip content via contentTemplate on creation', async () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.notificationOption = createMEPCellNotification({
+        visible: true,
+        tooltip: 'creation tooltip',
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const directiveEl = fixture.debugElement.query(By.directive(MEPCellNotificationDirective));
+      const directive = directiveEl.injector.get(MEPCellNotificationDirective);
+      const tooltipInstance = (directive as any).tooltipInstance;
+      expect(tooltipInstance).toBeTruthy();
+
+      const contentTemplate = tooltipInstance.option('contentTemplate');
+      const mockContainer = document.createElement('div');
+      contentTemplate(mockContainer);
+      expect(mockContainer.textContent).toBe('creation tooltip');
+    });
+
+    it('should update tooltip target when same tooltip text is re-rendered', async () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.notificationOption = createMEPCellNotification({
+        visible: true,
+        tooltip: 'same tooltip',
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const directiveEl = fixture.debugElement.query(By.directive(MEPCellNotificationDirective));
+      const directive = directiveEl.injector.get(MEPCellNotificationDirective);
+      const prevTargetId = (directive as any).prevTooltipTargetId;
+
+      component.notificationOption = createMEPCellNotification({
+        visible: true,
+        tooltip: 'same tooltip',
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const newTargetId = (directive as any).prevTooltipTargetId;
+      expect(newTargetId).not.toBe(prevTargetId);
+
+      const contentTemplate = (directive as any).tooltipInstance.option('contentTemplate');
+      const mockContainer = document.createElement('div');
+      contentTemplate(mockContainer);
+      expect(mockContainer.textContent).toBe('same tooltip');
+    });
+
+    it('should update existing tooltip and render new content when tooltip text changes', async () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.notificationOption = createMEPCellNotification({
+        visible: true,
+        tooltip: 'initial tooltip',
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.notificationOption = createMEPCellNotification({
+        visible: true,
+        tooltip: 'updated tooltip',
+      });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const directiveEl = fixture.debugElement.query(By.directive(MEPCellNotificationDirective));
+      const directive = directiveEl.injector.get(MEPCellNotificationDirective);
+      const tooltipInstance = (directive as any).tooltipInstance;
+      expect(tooltipInstance).toBeTruthy();
+
+      const contentTemplate = tooltipInstance.option('contentTemplate');
+      const mockContainer = document.createElement('div');
+      contentTemplate(mockContainer);
+      expect(mockContainer.textContent).toBe('updated tooltip');
+    });
   });
 });
