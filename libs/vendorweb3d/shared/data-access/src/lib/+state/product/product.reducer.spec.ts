@@ -17,7 +17,6 @@ describe('Product Reducer', () => {
           material: null,
           manufacturer: null,
           alternativeManufName: null,
-          brand: null,
           path: null,
           downloadPath: {
             advanced: null,
@@ -45,7 +44,6 @@ describe('Product Reducer', () => {
           material: null,
           manufacturer: null,
           alternativeManufName: null,
-          brand: null,
           path: null,
           downloadPath: {
             advanced: null,
@@ -69,7 +67,6 @@ describe('Product Reducer', () => {
           material: null,
           manufacturer: null,
           alternativeManufName: null,
-          brand: null,
           path: null,
           downloadPath: {
             advanced: null,

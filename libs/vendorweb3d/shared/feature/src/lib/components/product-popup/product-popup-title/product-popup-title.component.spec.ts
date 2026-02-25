@@ -46,7 +46,6 @@ describe('ProductPopupTitleComponent', () => {
       material: 'Test material',
       manufacturer: 'Test manufacturer',
       alternativeManufName: 'Test alt manufacturer',
-      brand: 'Test brand',
       path: '',
       downloadPath: { advanced: '', basic: '' },
       productLine: 'Test line',
