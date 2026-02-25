@@ -28,6 +28,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
   defaultFilters: Filters = {
     categories: [],
     manufacturers: [],
+    alternateManufacturers: [],
     materials: [],
     installTypes: [],
     productTypes: [],
@@ -115,7 +116,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
     }));
 
     data.sort((a, b) => a.field.localeCompare(b.field));
-    
+
     data.unshift({
       key: DEFAULT_FILTER_VALUE,
       field: `All ${capitalizedKey}`,
