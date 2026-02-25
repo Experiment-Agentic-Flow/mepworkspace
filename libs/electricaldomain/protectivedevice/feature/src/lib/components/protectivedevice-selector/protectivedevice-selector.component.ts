@@ -4,16 +4,20 @@ import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, Router } from '@angular/router';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
+import { getClientApplicationName, getDeviceUITypeName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { Subscription } from 'rxjs';
 import { SelectorFilterComponent } from '../../../../../../common/components/selector-filter/src/lib/selector-filter/selector-filter.component';
+import { EVENT_ED_PD_EDITOR, EVENT_ED_PD_SELECTOR, noExternalNavRequired } from '../../../../../../common/data-access/src/lib/common.constants';
 import { DefaultRegulation, DeviceDataId, DeviceUseCase, FilterOption, FilterOptions, NavigationServiceAction, Regulation, qpRegulation } from '../../../../../../common/data-access/src/lib/common.models';
+import { LocaleService } from '../../../../../../common/data-access/src/lib/i18n/locale.service';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { DeviceData, FilterResponseOption, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
+import { ROUTE_PATTERNS } from '../../../../../data-access/src/lib/+state/protectivedevice.helper';
 import { loader } from '../../transloco.scope';
-import { LocaleService } from '../../../../../../common/data-access/src/lib/i18n/locale.service';
-import { noExternalNavRequired } from '../../../../../../common/data-access/src/lib/common.constants';
 
 @Component({
     selector: 'mep-protectivedevice-selector',
@@ -75,10 +79,17 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   private returnPathQueryParams: Params;
 
-  isInputEnabledSignal: Signal<boolean>; 
+  isInputEnabledSignal: Signal<boolean>;
 
-  constructor(private protectivedeviceFacade: ProtectivedeviceFacade, private router: Router, route: ActivatedRoute, private translocoService: TranslocoService,
-    private navigationService: ProtectivedeviceSelectorNavigationService) {
+  constructor(
+    private protectivedeviceFacade: ProtectivedeviceFacade, 
+    private router: Router, 
+    private route: ActivatedRoute, 
+    private translocoService: TranslocoService,
+    private navigationService: ProtectivedeviceSelectorNavigationService,
+    private aptrinsicService: AptrinsicService,
+    private uiConfigReaderService: UiConfigReaderService) {
+
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     setupTransloco(translocoService, lang);
 
@@ -125,6 +136,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
         type: this.navigationService.selectedDevice.protectiveDeviceType?.pdKey?.type,
         protection: this.navigationService.selectedDevice.protectiveDeviceType?.pdKey?.protection
       } as DeviceDataId;
+      console.log("PD KEY" ,this.navigationService.selectedDevice.protectiveDeviceType?.pdKey);
+      console.log("Getting currently selected device with id ", deviceId);
 
       let getDeviceRequest = {
         regulation: this.regulation,
@@ -277,6 +290,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       if (this.currentlySelectedDevice?.ratings?.includes(rating)) {
         return rating.toLocaleString(undefined, { useGrouping: true });
       }
+      console.log("Rating: " + rating);
     }
     return this.translocoService.translate("pd.general.auto");
 
@@ -309,6 +323,9 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       useCase: this.getUseCase()
     };
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_SELECTOR, {
+      ShowMoreButtonClicked: 'Clicked',
+    });
   }
 
   onFilterUpdated(filterOpts: FilterOptions<string>, action: PdSelectorAction): void {
@@ -379,6 +396,10 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   select(selectionDevice: SelectionDevice): void {
+
+    let componentId: string | undefined;
+    let context: string | null | undefined;
+
     this.navigationService.action = NavigationServiceAction.Select;
 
     if (selectionDevice.deviceData.id !== null) {
@@ -386,6 +407,27 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     }
     this.navigationService.isAutoRating = selectionDevice.rating === -1;
     this.navigationService.rating = selectionDevice.rating;
+
+    const path = this.navigationService.deviceCallerPath;
+    ({ context, componentId } = this.extractComponentIdAndContext(path));
+
+    const previousRating = this.navigationService.selectedDevice?.rating;
+    const currentRating = selectionDevice.rating;
+    const aptrinsicObject = {
+      AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
+      TriggeredFrom: context,
+      ComponentId: componentId ?? 'UNKNOWN',
+      ComponentType: "Protective Device",
+      OldRating: previousRating === undefined || previousRating === -1 ? 'Auto' : previousRating.toString() + ' A',
+      NewRating: currentRating === -1 ? 'Auto' : currentRating.toString() + ' A',
+      Manufacturer: selectionDevice.deviceData.manufacturer,
+      Family: selectionDevice.deviceData.family,
+      DeviceType: selectionDevice.deviceData.type,
+      Protection: selectionDevice.deviceData.protection,
+      DeviceUIType: getDeviceUITypeName(this.navigationService.deviceType),
+      SelectedButtonClicked: 'Clicked'
+    };
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_SELECTOR, aptrinsicObject);
 
     this.router.navigate([this.navigationService.deviceCallerPath], { queryParams: this.returnPathQueryParams, state: { [noExternalNavRequired] : true  } });
   }
@@ -396,5 +438,61 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   cancel(): void {
     this.router.navigate([this.navigationService.deviceCallerPath], { queryParams: this.returnPathQueryParams, state: { [noExternalNavRequired]: true }  });
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_EDITOR, {
+      BackButtonClicked: 'Clicked',
+    });
+  }
+
+  setListLayout(): void {
+    this.isLayoutListMode = true;
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_SELECTOR, {
+      ShowList: true,
+    });
+  }
+
+  setGridLayout(): void {
+    this.isLayoutListMode = false;
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_SELECTOR, {
+      ShowList: false,
+    });
+  }
+
+  private extractComponentIdAndContext(path: string) : { context: string | null, componentId: string | undefined } {
+    let context: string | null = null;
+    let componentId: string | undefined;
+
+    for (const pattern of ROUTE_PATTERNS) {
+      const match = path.match(pattern.regex);
+      if (match) {
+        componentId = match[2];
+        context = pattern.context;
+        break;
+      }
+    }
+    if (!context) {
+      console.warn(
+        'Unable to extract project/component IDs from deviceCallerPath for Protective Device selection. Expected path to match one of the supported patterns.',
+        {
+          path,
+          expectedPatterns: [
+            '/cable/{projectId}/{componentId}/protection',
+            '/db/{projectId}/{componentId}/incomerprotection',
+            '/supply/{projectId}/{componentId}/protection',
+            '/pd/combination/{projectId}/{componentId}/{deviceId}',
+            '/pd/ocpd/{projectId}/{componentId}/{deviceId}',
+            '/pd/addonrcd/{projectId}/{componentId}/{deviceId}',
+            '/pd/addonafdd/{projectId}/{componentId}/{deviceId}',
+          ],
+        }
+      );
+    }
+    return { context, componentId };
+  }
+
+  onRatingChanged(rating: number): void {
+    const aptrinsicObject = {
+      SelectedRating: rating === -1 ? 'Auto' : rating.toString() + ' A',
+    };  
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_SELECTOR, aptrinsicObject);
   }
 }
