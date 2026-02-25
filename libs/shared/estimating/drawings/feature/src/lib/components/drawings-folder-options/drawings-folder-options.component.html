@@ -1,10 +1,9 @@
 <div *transloco="let t; read: 'drawingsFeature'">
   <div class="all-drawings-button" (click)="onSelectAll()">
     <span>{{ t('newDrawingList.allDrawings') }}</span>
-    <i
-      *ngIf="(this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'all'"
-      class="ticons ticons-check check-icon"
-    ></i>
+    @if ((this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'all') {
+      <i class="ticons ticons-check check-icon"></i>
+    }
   </div>
   <div class="tree-view-container">
     <mep-tree-view-folders
@@ -16,15 +15,12 @@
       (onFolderSelected)="onFolderSelectionChanged($event)"
     ></mep-tree-view-folders>
   </div>
-  <div
-    class="unmanaged-drawings-button"
-    *ngIf="(unmanagedActiveDrawings$ | async)?.length > 0"
-    (click)="onUnmanagedDrawingSelection()"
-  >
-    <span>{{ t('newDrawingList.unmanagedDrawings') }}</span>
-    <i
-      *ngIf="(this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'unmanaged'"
-      class="ticons ticons-check check-icon"
-    ></i>
-  </div>
+  @if ((unmanagedActiveDrawings$ | async)?.length > 0) {
+    <div class="unmanaged-drawings-button" (click)="onUnmanagedDrawingSelection()">
+      <span>{{ t('newDrawingList.unmanagedDrawings') }}</span>
+      @if ((this.drawingsFacade.currentDrawingsSelection$ | async)?.type === 'unmanaged') {
+        <i class="ticons ticons-check check-icon"></i>
+      }
+    </div>
+  }
 </div>

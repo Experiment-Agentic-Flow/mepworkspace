@@ -109,7 +109,8 @@ export class LoadLoadingComponent implements OnInit {
 
       //console.log("%ctruePowerOptions %o", "background: black; color: LightGreen", this.truePowerOptions);
 
-      this.isValidTruePower = this.hasVoltage();
+      this.isValidTruePower = this.truePowerOptions ? this.hasVoltage() && isNumberValid(this.calculatedTruePower, this.truePowerOptions) 
+                                                    : this.hasVoltage();
 
       this.truePowerPlaceholder = 
         this.isValidTruePower 
@@ -117,7 +118,7 @@ export class LoadLoadingComponent implements OnInit {
         : this.translocoService.translate("load.general.notApplicable");
 
       this.loadFacade.updateDetailsValidationErrors(
-        true,
+        this.isValidTruePower,
         LoadLoadingComponent.validationGroup,
         this.truePowerInputName
       );        
@@ -233,7 +234,7 @@ export class LoadLoadingComponent implements OnInit {
 
   onDesignCurrentEditComplete(designCurrent: number | null): void {
     
-    if (!this.loadingOptions?.current) { return; }
+    if (!this.loadingOptions?.current || !designCurrent) { return; }
 
     this.isValidDesignCurrent = isNumberValid(designCurrent, this.loadingOptions.current);
     
@@ -244,8 +245,8 @@ export class LoadLoadingComponent implements OnInit {
     if (this.isValidDesignCurrent) {
       this.formatDesignCurrent = false;
       this.formatCalculatedTruePower = true;
-      this.loadFacade.updateDesignCurrent(designCurrent!);
     }
+      this.loadFacade.updateDesignCurrent(designCurrent!);
   }
 
   get truePower(): number | null {
@@ -255,6 +256,7 @@ export class LoadLoadingComponent implements OnInit {
       ? this.calculatedTruePower
       : null;
   }
+
   set truePower(truePower: number | null){
     this.calculatedTruePower = truePower ?? 0;
   }
@@ -274,7 +276,8 @@ export class LoadLoadingComponent implements OnInit {
 
   onTruePowerEditComplete(truePower: number | null) {
     
-    if (!this.truePowerOptions) { return; }
+    if (!this.truePowerOptions || !truePower) { return; }    
+    this.loadFacade.updateTruePower(truePower!);
 
     this.isValidTruePower = isNumberValid(truePower, this.truePowerOptions);
 
@@ -285,8 +288,8 @@ export class LoadLoadingComponent implements OnInit {
     if (this.isValidTruePower) {
       this.formatDesignCurrent = true;
       this.formatCalculatedTruePower = false;
-      this.loadFacade.updateTruePower(truePower!);
     }
+
   }
 
   onPowerFactorEditing(model: NgModel) {
@@ -304,7 +307,8 @@ export class LoadLoadingComponent implements OnInit {
 
   onPowerFactorEditComplete(powerFactor: number | null) {
     
-    if (!this.loadingOptions?.powerFactor) { return; }
+    if (!this.loadingOptions?.powerFactor || !powerFactor) { return; }
+    this.loadFacade.updatePowerFactor(powerFactor!);
 
     this.isValidPowerFactor = isNumberValid(powerFactor, this.loadingOptions.powerFactor);
     
@@ -314,8 +318,8 @@ export class LoadLoadingComponent implements OnInit {
 
     if (this.isValidPowerFactor) {
       this.formatCalculatedTruePower = true;
-      this.loadFacade.updatePowerFactor(powerFactor!);
     }
+      
   }
 
   onThirdHarmonicEditing(model: NgModel) {
@@ -333,13 +337,10 @@ export class LoadLoadingComponent implements OnInit {
 
   onThirdHarmonicEditComplete(thirdHarmonic: number | null) {
     
-    if (!this.loadingOptions?.thirdHarmonic) { return; }
+    if (!this.loadingOptions?.thirdHarmonic || !thirdHarmonic) { return; }
 
+    this.loadFacade.updateThirdHarmonic(thirdHarmonic!);
     this.isValidThirdHarmonic = isNumberValid(thirdHarmonic, this.loadingOptions.thirdHarmonic);
-
-    if (this.isValidThirdHarmonic) {
-      this.loadFacade.updateThirdHarmonic(thirdHarmonic!);
-    }
   }
 
   getStringError(propertyName: string, numberOpts: NumberOptions): string {

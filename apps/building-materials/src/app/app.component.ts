@@ -5,7 +5,6 @@ import jwt_decode from 'jwt-decode';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CommonModule } from '@angular/common';
-import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 validateDevExtremeLicense();

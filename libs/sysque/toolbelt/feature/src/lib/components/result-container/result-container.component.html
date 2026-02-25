@@ -14,37 +14,39 @@
   style="display: flex; flex-direction: column; z-index: 1; position: relative"
 >
   <div class="result-container">
-    <div class="result-items-container" *ngFor="let item of resultInformation; index as i">
-      <div class="result-item-container">
-        <div class="mds-btn-img">
-          <div class="mds-btn">
-            <img
-              class="img-borderless"
-              id="f_{{ i }}"
-              src="{{ item.ImagePath }}"
-              style="transform: rotate(0deg)"
-              alt="logo"
-            />
-          </div>
-          <div class="image-label">{{ item.NameResult }}</div>
-          <dx-context-menu
-            [dataSource]="item.sizes"
-            target="#f_{{ i }}"
-            (onItemClick)="itemClick($event, item)"
-          >
-            <div *dxTemplate="let e of 'item'">
-              <div class="item-container">
-                <div></div>
-                <div>{{ e.text }}</div>
-                <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size" style="margin-left: auto"></span>
-              </div>
+    @for (item of resultInformation; track item; let i = $index) {
+      <div class="result-items-container">
+        <div class="result-item-container">
+          <div class="mds-btn-img">
+            <div class="mds-btn">
+              <img
+                class="img-borderless"
+                id="f_{{ i }}"
+                src="{{ item.ImagePath }}"
+                style="transform: rotate(0deg)"
+                alt="logo"
+              />
             </div>
-          </dx-context-menu>
+            <div class="image-label">{{ item.NameResult }}</div>
+            <dx-context-menu [dataSource]="item.sizes" target="#f_{{ i }}" (onItemClick)="itemClick($event, item)">
+              <div *dxTemplate="let e of 'item'">
+                <div class="item-container">
+                  <div></div>
+                  <div>{{ e.text }}</div>
+                  @if (e.items) {
+                    <span class="dx-icon-spinright menu-icon-font-size" style="margin-left: auto"></span>
+                  }
+                </div>
+              </div>
+            </dx-context-menu>
+          </div>
         </div>
       </div>
-    </div>
+    }
   </div>
-  <button id="showMoreBnt" *ngIf="showMoreBtn()" class="show-more-button-enable" (click)="getNext()">
-    <div class="show-more-label-enable">Show More..</div>
-  </button>
+  @if (showMoreBtn()) {
+    <button id="showMoreBnt" class="show-more-button-enable" (click)="getNext()">
+      <div class="show-more-label-enable">Show More..</div>
+    </button>
+  }
 </div>

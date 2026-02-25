@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
-import { CommonModule } from '@angular/common';
+
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
@@ -9,13 +9,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
   templateUrl: './pdf-preview-popup.component.html',
   styleUrls: ['./pdf-preview-popup.component.scss'],
   standalone: true,
-  imports: [
-    DxPopupModule,
-    CommonModule,
-    NgxExtendedPdfViewerModule,
-    DxButtonModule,
-    SharedUserInterfaceMepSpinnerModule,
-  ],
+  imports: [DxPopupModule, NgxExtendedPdfViewerModule, DxButtonModule, SharedUserInterfaceMepSpinnerModule],
 })
 export class PdfPreviewPopupComponent implements OnChanges {
   @Input() visible: boolean;

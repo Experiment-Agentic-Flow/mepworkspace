@@ -15,6 +15,7 @@ import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.
 import { LoadService } from '../services/load.services';
 import { LoadFacade } from './load.facade';
 import { CalculateCurrentRequest, CalculateTruePowerRequest, GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity } from './load.models';
+import { EVENT_ED_APPLY_BUTTON_PRESSED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 
 @Injectable()
@@ -72,12 +73,11 @@ export class LoadEffects {
             const aptrinsicParams = {
               AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
               Activity: "Apply command has been called for load",
-              Level: "Item",
               ProjectId: action.projectId,
               ComponentId: action.loadId,
-              Type: "Load"
+              ComponentType: "Load"
             };
-            this.aptrinsicService.aptrinsicTrack("ED_Load_Changes_Applied", aptrinsicParams);
+            this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
             return LoadActions.applyLoadChangesSuccess({ applyResponse: response })
           }),
           catchError((error) => {

@@ -18,7 +18,9 @@
     <label style="display: flex; align-items: center; flex-wrap: wrap">
       takeoffMode:
       <ng-select [(ngModel)]="takeoffMode" [clearable]="false">
-        <ng-option *ngFor="let t of takeoffModes" [value]="t">{{ t }}</ng-option>
+        @for (t of takeoffModes; track t) {
+          <ng-option [value]="t">{{ t }}</ng-option>
+        }
       </ng-select>
     </label>
   </div>
@@ -27,12 +29,13 @@
 
   <button (click)="readSelectedAnnotation()">Read Selected Annotation</button><br />
 
-  <div *ngIf="readingMouseOffset; else readingMouseOffsetButton">
-    <label style="margin: 5px">x:{{ canvasMouseX }}, y:{{ canvasMouseY }}</label>
-  </div>
-  <ng-template #readingMouseOffsetButton>
+  @if (readingMouseOffset) {
+    <div>
+      <label style="margin: 5px">x:{{ canvasMouseX }}, y:{{ canvasMouseY }}</label>
+    </div>
+  } @else {
     <button (click)="readMouseOffset()">Read Mouse Offset</button><br />
-  </ng-template>
+  }
 
   <hr />
 

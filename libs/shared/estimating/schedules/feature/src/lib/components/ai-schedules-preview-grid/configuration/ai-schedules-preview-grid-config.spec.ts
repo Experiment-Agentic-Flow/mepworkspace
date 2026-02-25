@@ -28,15 +28,17 @@ describe('AiDesignationsPreviewGridConfig', () => {
 
   describe('getGridColumns', () => {
     it('should provide the right columns to the grid', () => {
-      const dataFields = ['description'];
+      const dataFields = ['key','description'];
       const config = TestBed.inject(AiSchedulesPreviewGridConfig);
       const columnDefinitions = TestBed.inject(AiSchedulesPreviewGridColumnDefinition);
-      const designationSpy = jest.spyOn(columnDefinitions, 'designationDescription', 'get');
+      const designationKeySpy = jest.spyOn(columnDefinitions, 'designationKey', 'get');
+      const designationDescriptionSpy = jest.spyOn(columnDefinitions, 'designationDescription', 'get');
 
       const gridOptions = config.getGridOptions();
 
       expect(gridOptions.columns.length).toEqual(dataFields.length);
-      expect(designationSpy).toHaveBeenCalled();
+      expect(designationKeySpy).toHaveBeenCalled();
+      expect(designationDescriptionSpy).toHaveBeenCalled();
       dataFields.forEach((dataField, index) => {
         expect(gridOptions.columns[index].dataField).toEqual(dataField);
       });

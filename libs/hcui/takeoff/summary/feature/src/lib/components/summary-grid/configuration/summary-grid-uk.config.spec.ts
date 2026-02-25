@@ -7,6 +7,8 @@ import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridUkConfig } from './summary-grid-uk.config';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+
 
 describe('SummaryGridUkConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
@@ -24,7 +26,7 @@ describe('SummaryGridUkConfig', () => {
       estimateWbsTrees$: of(<any>[]),
       isSplitPriceLabourUnitEnabled$: of(false),
       selectedEstimateId: selectedEstimateIdSubject.asObservable(),
-      contentViewType$: of('default'),
+      contentViewType$: of(ContentViewType.UK),
     };
 
     TestBed.configureTestingModule({
@@ -90,7 +92,7 @@ describe('SummaryGridUkConfig', () => {
       'laborQuantity',
       'priceTotal',
       'laborTotal',
-      'componentProperties.priceCode',
+      'componentProperties.tsi',
       'workBreakdown2',
       'workBreakdown3',
       'workBreakdown4',

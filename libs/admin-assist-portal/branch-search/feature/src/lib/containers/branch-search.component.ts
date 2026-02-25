@@ -59,7 +59,7 @@ export class BranchSearchComponent implements OnInit {
   }
 
   constructor(private formBuilder: FormBuilder, private stateService: StateService, private router: Router) {
-    this.previousUrl = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
+    this.previousUrl = this.router.currentNavigation()?.previousNavigation?.finalUrl?.toString();
   }
 
   ngOnInit() { 

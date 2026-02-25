@@ -1,11 +1,10 @@
 import { effect, Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
-  AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   CrudOperation,
-  LinkedViewAnnotation,
+  LinkedViewAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -20,8 +19,7 @@ import { map, Subject } from 'rxjs';
 })
 export class LinkedViewService implements OnDestroy {
   readonly unsubscribe = new Subject<void>();
-  temporaryLinks: { linkedViewAnnotationGroup: AnnotationGroup<LinkedViewAnnotation>; viewport: TransformMatrix }[] =
-    [];
+  temporaryLinks: { linkedViewAnnotationGroup: LinkedViewAnnotationGroup; viewport: TransformMatrix }[] = [];
 
   readonly linkingProgress$ = this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
     map((tool) => (tool?.name === AnnotationGroupType.linkedView ? tool.currentStep : undefined))
@@ -32,7 +30,6 @@ export class LinkedViewService implements OnDestroy {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private canvasManager: CanvasManager
   ) {
-
     effect(() => {
       if (this.sharedGraphicalTakeoffFacade.canvasTool()?.name !== AnnotationGroupType.linkedView) {
         this.temporaryLinks = [];
@@ -60,7 +57,7 @@ export class LinkedViewService implements OnDestroy {
     this.sharedGraphicalTakeoffFacade.setCanvasTool({ ...canvasTool, currentStep }, false);
   }
 
-  linkAdded(linkedViewAnnotationGroup: AnnotationGroup<LinkedViewAnnotation>, viewport: TransformMatrix) {
+  linkAdded(linkedViewAnnotationGroup: LinkedViewAnnotationGroup, viewport: TransformMatrix) {
     this.temporaryLinks.push({ linkedViewAnnotationGroup, viewport });
     this.setCurrentStep();
 
@@ -80,7 +77,7 @@ export class LinkedViewService implements OnDestroy {
     }
   }
 
-  getTemporaryLinksForDrawing(drawingId) {
+  getTemporaryLinksForDrawing(drawingId: string) {
     return this.temporaryLinks
       .filter((x) => x.linkedViewAnnotationGroup.drawingId === drawingId)
       .map((temporaryLink) => temporaryLink.linkedViewAnnotationGroup);

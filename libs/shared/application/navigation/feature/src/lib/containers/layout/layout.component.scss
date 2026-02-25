@@ -18,12 +18,6 @@
 
 $sidebar-collapsed-width: 56px;
 $sidebar-expanded-width: 229px;
-$submenu-expanded-width: 230px;
-$submenu-base-width: 200px;
-$menu-toggle-arrow-size: 18px;
-$menu-icon-expanded-margin: 14px;
-$left-sidebar-arrow-offset: -28px;
-$menu-bottom-position: 90%;
 $main-content-min-height: 100px;
 $breadcrumb-height: 36px;
 
@@ -34,103 +28,12 @@ $breadcrumb-height: 36px;
     box-sizing: border-box;
     max-width: $sidebar-collapsed-width;
     min-width: $sidebar-collapsed-width;
-    ::ng-deep {
-      .menu-text {
-        display: none;
-      }
-      .sub-menu-text {
-        margin-left: $spacing-03;
-      }
-      .menu-text.menu-text-children {
-        display: inline-block;
-      }
-      .menu-icon {
-        padding-right: 0;
-      }
-      .menu-icon-children {
-        padding-left: $spacing-03;
-      }
-      .menu-item-content {
-        padding-left: 0;
-      }
-      .center {
-        text-align: center;
-      }
-      .menu-toggle-arrow {
-        font-size: $menu-toggle-arrow-size;
-      }
-      .menu-icon.menu-expanded {
-        margin-left: $menu-icon-expanded-margin;
-      }
-      .menu-children {
-        display: none;
-        position: fixed;
-        z-index: 2000;
-        margin-left: $sidebar-collapsed-width;
-        width: $submenu-base-width;
-        margin-top: -$spacing-06;
-        height: $spacing-06;
-        a {
-          width: 100%;
-          background: $col_blue_dark;
-        }
-      }
-      .menu-children.menu-children-expanded {
-        display: block;
-      }
-      .sub-menu {
-        display: flex;
-      }
-      #left-sidebar .menu-toggle-arrow {
-        margin: $left-sidebar-arrow-offset 0 0 0;
-      }
-      .menu-active .menu-icon-children {
-        padding-left: $spacing-03;
-      }
-      .menu-expanded .menu-children {
-        width: $submenu-expanded-width;
-      }
-      .menu-bottom .menu-children.menu-children-expanded {
-        top: $menu-bottom-position;
-      }
-    }
   }
   .sidebar-expanded {
     flex: 1 1 $sidebar-expanded-width;
     box-sizing: border-box;
     max-width: $sidebar-expanded-width;
     min-width: $sidebar-expanded-width;
-
-    ::ng-deep {
-      .menu-children {
-        display: none;
-        position: fixed;
-        z-index: 2000;
-        margin-left: $sidebar-expanded-width;
-        width: $submenu-base-width;
-        margin-top: -$spacing-06;
-        height: $spacing-06;
-        a {
-          width: 100%;
-          background: $col_blue_dark;
-        }
-      }
-      .menu-children .menu-item-content {
-        padding-left: 0;
-      }
-      .menu-children.menu-children-expanded {
-        display: block;
-      }
-      .menu-children.menu-children-expanded .sub-menu-text {
-        margin-left: $spacing-03;
-      }
-      .menu-expanded .menu-children {
-        width: $submenu-expanded-width;
-      }
-      .menu-bottom .menu-children.menu-children-expanded {
-        top: $menu-bottom-position;
-      }
-    }
   }
 }
 

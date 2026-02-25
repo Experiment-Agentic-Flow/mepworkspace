@@ -3,7 +3,8 @@
 :host {
   display: block;
   height: 100%;
-  max-width: 60%;
+  width: 100%;
+  max-width: 800px;
 }
 
 .wbs-tabs-container {
@@ -13,11 +14,11 @@
 
   .toolbar-button {
     margin-right: 8px;
+    background-color: transparent;
 
     &.active {
       color: $col_blue;
       border-bottom: 3px solid $col_blue;
-      background-color: unset;
     }
 
     &:hover:not(.active) {
@@ -30,7 +31,7 @@
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    padding: 0 0 8px;
+    padding: 0 0 16px;
   }
 
   .tab-panel {
@@ -46,6 +47,12 @@
 }
 
 ::ng-deep #wbsCostAllocationGrid {
+  position: relative;
+
+  &:has(#noDataInfographic) {
+    height: 300px;
+  }
+
   .dx-datagrid-headers {
     border-top: 0 !important;
     border-bottom: 0 !important;
@@ -235,6 +242,54 @@
       right: 16px;
       line-height: 32px;
       height: 32px;
+    }
+  }
+
+  #noDataInfographic {
+    position: absolute;
+    left: 24px;
+    top: 80px;
+    z-index: 10;
+
+    .infographic-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 170%;
+      padding: 26px;
+      width: 440px;
+      height: auto;
+    }
+
+    .infographic-text {
+      width: 100%;
+      text-align: center;
+    }
+
+    .infographic-content .infographic-text .infographic-title h2 {
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .infographic-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 160%;
+      max-height: 0%;
+      min-height: 0%;
+    }
+
+    .infographic-title {
+      margin-bottom: $spacing-03;
+    }
+
+    .infographic-message {
+      text-align: center;
+    }
+
+    .theme-button-primary-outline-small {
+      padding-right: 8px !important;
     }
   }
 }

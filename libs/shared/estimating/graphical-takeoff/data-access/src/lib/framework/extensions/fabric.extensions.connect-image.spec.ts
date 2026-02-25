@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ImageAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ImageAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { fabric } from 'fabric';
@@ -60,14 +60,11 @@ describe('FabricExtensionsConnectImage', () => {
     const testImage = new Image();
     jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(testImage);
 
-    fabric.ConnectImage.fromObject(
-      { connectFileId: 'test-id' } as UngroupedAnnotation<ImageAnnotation>,
-      (connectImage) => {
-        expect(connectImageCacheExtension.getImageFromCache).toHaveBeenCalledWith('test-id');
-        expect(connectImage.getElement()).toBe(testImage);
-        done();
-      }
-    );
+    fabric.ConnectImage.fromObject({ connectFileId: 'test-id' } as ImageAnnotation, (connectImage) => {
+      expect(connectImageCacheExtension.getImageFromCache).toHaveBeenCalledWith('test-id');
+      expect(connectImage.getElement()).toBe(testImage);
+      done();
+    });
   });
 
   it('should cache and set image if not available in cache', (done) => {
@@ -77,25 +74,22 @@ describe('FabricExtensionsConnectImage', () => {
     jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(undefined);
     jest.spyOn(connectImageCacheExtension, 'cacheImage').mockReturnValue(Promise.resolve(testImage));
 
-    fabric.ConnectImage.fromObject(
-      { connectFileId: 'test-id' } as UngroupedAnnotation<ImageAnnotation>,
-      (connectImage) => {
-        expect(connectImage.strokeWidth).toEqual(1);
-        expect(connectImage.stroke).toEqual('#bdbdbd');
-        expect(connectImage.backgroundColor).toEqual('#f1f1f6');
+    fabric.ConnectImage.fromObject({ connectFileId: 'test-id' } as ImageAnnotation, (connectImage) => {
+      expect(connectImage.strokeWidth).toEqual(1);
+      expect(connectImage.stroke).toEqual('#bdbdbd');
+      expect(connectImage.backgroundColor).toEqual('#f1f1f6');
 
-        setTimeout(() => {
-          expect(connectImage.strokeWidth).toBeFalsy();
-          expect(connectImage.stroke).toBeFalsy();
-          expect(connectImage.backgroundColor).toBeFalsy();
-          expect(connectImage.getElement()).toEqual(testImage);
+      setTimeout(() => {
+        expect(connectImage.strokeWidth).toBeFalsy();
+        expect(connectImage.stroke).toBeFalsy();
+        expect(connectImage.backgroundColor).toBeFalsy();
+        expect(connectImage.getElement()).toEqual(testImage);
 
-          expect(connectImageCacheExtension.cacheImage).toHaveBeenCalledWith('test-id');
-          expect(connectImageCacheExtension.getImageFromCache).toHaveBeenCalledWith('test-id');
-          done();
-        });
-      }
-    );
+        expect(connectImageCacheExtension.cacheImage).toHaveBeenCalledWith('test-id');
+        expect(connectImageCacheExtension.getImageFromCache).toHaveBeenCalledWith('test-id');
+        done();
+      });
+    });
   });
 
   it('should set object with placeholder values if cacheImage fails', (done) => {
@@ -104,21 +98,18 @@ describe('FabricExtensionsConnectImage', () => {
     jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(undefined);
     jest.spyOn(connectImageCacheExtension, 'cacheImage').mockReturnValue(Promise.reject());
 
-    fabric.ConnectImage.fromObject(
-      { connectFileId: 'test-id' } as UngroupedAnnotation<ImageAnnotation>,
-      (connectImage) => {
+    fabric.ConnectImage.fromObject({ connectFileId: 'test-id' } as ImageAnnotation, (connectImage) => {
+      expect(connectImage.strokeWidth).toEqual(1);
+      expect(connectImage.stroke).toEqual('#bdbdbd');
+      expect(connectImage.backgroundColor).toEqual('#f1f1f6');
+
+      setTimeout(() => {
         expect(connectImage.strokeWidth).toEqual(1);
         expect(connectImage.stroke).toEqual('#bdbdbd');
         expect(connectImage.backgroundColor).toEqual('#f1f1f6');
-
-        setTimeout(() => {
-          expect(connectImage.strokeWidth).toEqual(1);
-          expect(connectImage.stroke).toEqual('#bdbdbd');
-          expect(connectImage.backgroundColor).toEqual('#f1f1f6');
-          done();
-        });
-      }
-    );
+        done();
+      });
+    });
 
     expect(connectImageCacheExtension.cacheImage).toHaveBeenCalledWith('test-id');
     expect(connectImageCacheExtension.getImageFromCache).toHaveBeenCalledWith('test-id');
@@ -131,30 +122,27 @@ describe('FabricExtensionsConnectImage', () => {
     jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(undefined);
     jest.spyOn(connectImageCacheExtension, 'cacheImage').mockResolvedValue(testImage);
 
-    fabric.ConnectImage.fromObject(
-      { connectFileId: 'test-id' } as UngroupedAnnotation<ImageAnnotation>,
-      (connectImage) => {
-        setTimeout(() => {
-          jest.spyOn(connectImage, 'callSuper').mockImplementation();
-          expect(connectImage._hasNoImage).toEqual(false);
-          expect(svgRenderer.setCanvasContext).not.toHaveBeenCalled();
-          expect(svgRenderer.renderFromCacheByUrl).not.toHaveBeenCalled();
+    fabric.ConnectImage.fromObject({ connectFileId: 'test-id' } as ImageAnnotation, (connectImage) => {
+      setTimeout(() => {
+        jest.spyOn(connectImage, 'callSuper').mockImplementation();
+        expect(connectImage._hasNoImage).toEqual(false);
+        expect(svgRenderer.setCanvasContext).not.toHaveBeenCalled();
+        expect(svgRenderer.renderFromCacheByUrl).not.toHaveBeenCalled();
 
-          const ctx = {
-            fillText: jest.fn().mockName('ctx.fillText') as any,
-          } as CanvasRenderingContext2D;
+        const ctx = {
+          fillText: jest.fn().mockName('ctx.fillText') as any,
+        } as CanvasRenderingContext2D;
 
-          connectImage._render(ctx);
+        connectImage._render(ctx);
 
-          expect(ctx.font).toEqual(undefined);
-          expect(ctx.fillStyle).toEqual(undefined);
-          expect(ctx.textAlign).toEqual(undefined);
-          expect(ctx.fillText).not.toHaveBeenCalled();
+        expect(ctx.font).toEqual(undefined);
+        expect(ctx.fillStyle).toEqual(undefined);
+        expect(ctx.textAlign).toEqual(undefined);
+        expect(ctx.fillText).not.toHaveBeenCalled();
 
-          done();
-        });
-      }
-    );
+        done();
+      });
+    });
 
     expect(connectImageCacheExtension.cacheImage).toHaveBeenCalledWith('test-id');
     expect(connectImageCacheExtension.getImageFromCache).toHaveBeenCalledWith('test-id');
@@ -166,43 +154,40 @@ describe('FabricExtensionsConnectImage', () => {
     jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(undefined);
     jest.spyOn(connectImageCacheExtension, 'cacheImage').mockReturnValue(Promise.resolve(null));
 
-    fabric.ConnectImage.fromObject(
-      { connectFileId: 'test-id' } as UngroupedAnnotation<ImageAnnotation>,
-      (connectImage) => {
-        setTimeout(() => {
-          const ctx = {
-            fillText: jest.fn().mockName('ctx.fillText') as any,
-          } as CanvasRenderingContext2D;
-          jest.spyOn(connectImage, 'callSuper').mockImplementation();
+    fabric.ConnectImage.fromObject({ connectFileId: 'test-id' } as ImageAnnotation, (connectImage) => {
+      setTimeout(() => {
+        const ctx = {
+          fillText: jest.fn().mockName('ctx.fillText') as any,
+        } as CanvasRenderingContext2D;
+        jest.spyOn(connectImage, 'callSuper').mockImplementation();
 
-          connectImage._render(ctx);
+        connectImage._render(ctx);
 
-          expect(connectImage._hasNoImage).toEqual(true);
-          expect(svgRenderer.setCanvasContext).toHaveBeenCalledWith(ctx);
-          expect(svgRenderer.renderFromCacheByUrl).toHaveBeenCalledWith(
-            '/assets/estimation/images/no-image-available.svg',
-            0,
-            null,
-            null,
-            null,
-            0,
-            -0
-          );
+        expect(connectImage._hasNoImage).toEqual(true);
+        expect(svgRenderer.setCanvasContext).toHaveBeenCalledWith(ctx);
+        expect(svgRenderer.renderFromCacheByUrl).toHaveBeenCalledWith(
+          '/assets/estimation/images/no-image-available.svg',
+          0,
+          null,
+          null,
+          null,
+          0,
+          -0
+        );
 
-          expect(ctx.font).toEqual('bold 0px open sans');
-          expect(ctx.fillStyle).toEqual('#464B52');
-          expect(ctx.textAlign).toEqual('center');
-          expect(ctx.fillText).toHaveBeenCalledTimes(1);
-          expect(ctx.fillText).toHaveBeenCalledWith(
-            'graphicalTakeoffDataAccess.imageDeletedFromConnect.noImageAvailable',
-            0,
-            0
-          );
+        expect(ctx.font).toEqual('bold 0px open sans');
+        expect(ctx.fillStyle).toEqual('#464B52');
+        expect(ctx.textAlign).toEqual('center');
+        expect(ctx.fillText).toHaveBeenCalledTimes(1);
+        expect(ctx.fillText).toHaveBeenCalledWith(
+          'graphicalTakeoffDataAccess.imageDeletedFromConnect.noImageAvailable',
+          0,
+          0
+        );
 
-          done();
-        });
-      }
-    );
+        done();
+      });
+    });
 
     expect(connectImageCacheExtension.cacheImage).toHaveBeenCalledWith('test-id');
     expect(connectImageCacheExtension.getImageFromCache).toHaveBeenCalledWith('test-id');
@@ -220,45 +205,42 @@ describe('FabricExtensionsConnectImage', () => {
         throw new Error('failed to render image');
       });
 
-    fabric.ConnectImage.fromObject(
-      { connectFileId: 'test-id' } as UngroupedAnnotation<ImageAnnotation>,
-      (connectImage) => {
-        setTimeout(() => {
-          const ctx = {
-            fillText: jest.fn().mockName('ctx.fillText') as any,
-          } as CanvasRenderingContext2D;
-          jest.spyOn(connectImage, 'callSuper').mockImplementation();
+    fabric.ConnectImage.fromObject({ connectFileId: 'test-id' } as ImageAnnotation, (connectImage) => {
+      setTimeout(() => {
+        const ctx = {
+          fillText: jest.fn().mockName('ctx.fillText') as any,
+        } as CanvasRenderingContext2D;
+        jest.spyOn(connectImage, 'callSuper').mockImplementation();
 
-          connectImage._render(ctx);
+        connectImage._render(ctx);
 
-          expect(connectImage._hasNoImage).toEqual(true);
-          expect(svgRenderer.setCanvasContext).toHaveBeenCalledWith(ctx);
-          expect(svgRenderer.renderFromCacheByUrl).toHaveBeenCalledWith(
-            '/assets/estimation/images/no-image-available.svg',
-            0,
-            null,
-            null,
-            null,
-            0,
-            -0
-          );
+        expect(connectImage._hasNoImage).toEqual(true);
+        expect(svgRenderer.setCanvasContext).toHaveBeenCalledWith(ctx);
+        expect(svgRenderer.renderFromCacheByUrl).toHaveBeenCalledWith(
+          '/assets/estimation/images/no-image-available.svg',
+          0,
+          null,
+          null,
+          null,
+          0,
+          -0
+        );
 
-          expect(console.warn).toHaveBeenCalledTimes(1);
-          expect(console.warn).toHaveBeenCalledWith('connect image _render error', expect.any(Error));
+        expect(console.warn).toHaveBeenCalledTimes(1);
+        expect(console.warn).toHaveBeenCalledWith('connect image _render error', expect.any(Error));
 
-          expect(ctx.font).toEqual('bold 0px open sans');
-          expect(ctx.fillStyle).toEqual('#464B52');
-          expect(ctx.textAlign).toEqual('center');
-          expect(ctx.fillText).toHaveBeenCalledWith(
-            'graphicalTakeoffDataAccess.imageDeletedFromConnect.noImageAvailable',
-            0,
-            0
-          );
+        expect(ctx.font).toEqual('bold 0px open sans');
+        expect(ctx.fillStyle).toEqual('#464B52');
+        expect(ctx.textAlign).toEqual('center');
+        expect(ctx.fillText).toHaveBeenCalledWith(
+          'graphicalTakeoffDataAccess.imageDeletedFromConnect.noImageAvailable',
+          0,
+          0
+        );
 
-          done();
-        });
-      }
-    );
+        done();
+      });
+    });
 
     expect(connectImageCacheExtension.cacheImage).toHaveBeenCalledWith('test-id');
     expect(connectImageCacheExtension.getImageFromCache).toHaveBeenCalledWith('test-id');
@@ -270,7 +252,7 @@ describe('FabricExtensionsConnectImage', () => {
     jest.spyOn(connectImageCacheExtension, 'getImageFromCache').mockReturnValue(undefined);
     jest.spyOn(connectImageCacheExtension, 'cacheImage').mockReturnValue(null);
 
-    fabric.ConnectImage.fromObject({} as UngroupedAnnotation<ImageAnnotation>);
+    fabric.ConnectImage.fromObject({} as ImageAnnotation);
 
     expect(connectImageCacheExtension.cacheImage).not.toHaveBeenCalled();
     expect(connectImageCacheExtension.getImageFromCache).not.toHaveBeenCalled();

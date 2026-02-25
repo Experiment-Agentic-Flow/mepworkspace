@@ -1,4 +1,4 @@
-import { EstimateToCreate, HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus, HcuiProjectStatus } from '@hcworkspace/hcui/projects/model';
 import {
   EstimatesState,
@@ -14,8 +14,6 @@ export const ESTIMATES_FEATURE_KEY = 'estimates';
 
 export interface HcuiEstimatesState extends EstimatesState {
   estimatesForProjectStatus?: HcuiProjectStatus;
-  pendingEstimate?: HcuiEstimate;
-  pendingEstimateMode?: PendingEstimateMode;
   createEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   isOnManageEstimate?: boolean;
   isOnCopyEstimateWithTakeoff?: boolean;
@@ -30,8 +28,6 @@ export interface EstimatesPartialState {
 export const hcuiInitialState: HcuiEstimatesState = {
   ...initialState,
   estimatesForProjectStatus: null,
-  pendingEstimate: null,
-  pendingEstimateMode: PendingEstimateMode.None,
   createEstimateInformation: null,
   isOnManageEstimate: false,
   estimateToCreate: null,
@@ -53,12 +49,6 @@ const estimatesReducer = createReducer(
   on(HcuiEstimateActions.deleteAllEstimatesForProjectFailure, (state) => ({
     ...state,
     estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed,
-  })),
-  on(HcuiEstimateActions.failedProjectCreationFromManageEstimate, (state, action) => ({
-    ...state,
-    isSpinnerVisible: false,
-    pendingEstimate: null,
-    pendingEstimateMode: PendingEstimateMode.None,
   })),
   on(HcuiEstimateActions.createEstimateByOrchestratorSuccess, (state, action) => ({
     ...state,

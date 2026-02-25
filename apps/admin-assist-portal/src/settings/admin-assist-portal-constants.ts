@@ -4,4 +4,5 @@ export const AdminAssistPortalConstants = {
   LOGIN_ORCHESTRATION_FEATURE_KEY: 'userContext',
   ADMIN_ASSIST_FEATURE_KEY: 'adminAssist',
   COMPANY_BASE_DETAIL_KEY: 'companyBaseDetail',
+  ERP_REGISTRATION_FEATURE_KEY: 'erpRegistration',
 };

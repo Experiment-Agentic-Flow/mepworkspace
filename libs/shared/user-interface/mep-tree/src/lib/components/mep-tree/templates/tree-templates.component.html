@@ -11,7 +11,9 @@
 
 <!-- Example pulled from assembies folder tree - untested -->
 <div *dxTemplate="let row of 'selectedRowCheckMarkCellTemplate'">
-  <i *ngIf="isRowSelected(row.key, row.component)" class="ticons ticons-check"></i>
+  @if (isRowSelected(row.key, row.component)) {
+    <i class="ticons ticons-check"></i>
+  }
 </div>
 
 <!-- Figure out how to use something besides 'item' for dynamic templating -->

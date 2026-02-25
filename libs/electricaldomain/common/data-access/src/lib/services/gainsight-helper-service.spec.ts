@@ -1,7 +1,8 @@
+import { Injector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { environment } from 'apps/electricaldomain/src/environments/environment';
-import { AptrinsicService } from 'libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { SessionToken } from 'libs/shared/platform/mep-authenticate/data-access/src/lib/models/session-token.model';
 import { TokenParserService } from 'libs/shared/platform/mep-authenticate/data-access/src/lib/services/token-parser.service';
 import { accessModeExternal, ElectricalDomainAuthService } from '../auth.services';
@@ -11,11 +12,11 @@ jest.mock('libs/shared/platform/gainsight/model/src/lib/models/gainsight-account
     GainsightAccount: jest.fn().mockImplementation(() => ({}))
 }));
 
-jest.mock('libs/shared/platform/gainsight/model/src/lib/models/gainsight-user', () => ({
-    GainsightUser: jest.fn().mockImplementation(() => ({}))
+jest.mock('libs/electricaldomain/common/data-access/src/lib/gainsight-models/gainsight-user-electrical-domain', () => ({
+    ElectricalDomainGainSightUser: jest.fn().mockImplementation(() => ({}))
 }));
 
-jest.mock('libs/shared/platform/gainsight/util/src/lib/services/aptrinsic.service', () => ({
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
     AptrinsicService: jest.fn().mockImplementation(() => ({}))
 }));
 
@@ -42,6 +43,14 @@ describe('GainsightHelperService', () => {
         electricalDomainAuthService = {
             getAccessMode: jest.fn(),
             getAccessToken: jest.fn(),
+            clientAppInfo: {
+              pipe: jest.fn().mockReturnValue({
+                  subscribe: jest.fn((cb) => {
+                      cb({ appVersion: "unknown", appName: "unknown" });
+                      return { unsubscribe: jest.fn() };
+                  })
+              })
+            }
         } as unknown as jest.Mocked<ElectricalDomainAuthService>;
 
         tokenParserService = {
@@ -98,7 +107,10 @@ describe('GainsightHelperService', () => {
                 family_name: 'Doe'
             });
 
-            service.prepareGainsightWhenAccessModeExternal();
+            const injector = TestBed.inject(Injector);
+            runInInjectionContext(injector, () => {
+                service.prepareGainsightWhenAccessModeExternal();
+            });
 
             const expectedUser = {
                 id: 'user-id',
@@ -107,7 +119,9 @@ describe('GainsightHelperService', () => {
                 firstName: 'unknown',
                 isElectricalUser: true,
                 isMechanicalUser: false,
-                BrowserLanguage: getBrowserCultureLang()
+                BrowserLanguage: getBrowserCultureLang(),
+                clientAppName: "unknown",
+                clientAppVersion: "unknown",
             };
 
             const expectedAccount = {
@@ -148,7 +162,7 @@ describe('GainsightHelperService', () => {
                 firstName: 'John',
                 isElectricalUser: true,
                 isMechanicalUser: false,
-                BrowserLanguage: getBrowserCultureLang()
+                BrowserLanguage: getBrowserCultureLang(),
             };
 
             const expectedAccount = {
@@ -184,7 +198,7 @@ describe('GainsightHelperService', () => {
                 firstName: 'unknown',
                 isElectricalUser: true,
                 isMechanicalUser: false,
-                BrowserLanguage: getBrowserCultureLang()
+                BrowserLanguage: getBrowserCultureLang(),
             };
 
             const expectedAccount = {
@@ -220,7 +234,7 @@ describe('GainsightHelperService', () => {
                 firstName: 'unknown',
                 isElectricalUser: true,
                 isMechanicalUser: false,
-                BrowserLanguage: getBrowserCultureLang()
+                BrowserLanguage: getBrowserCultureLang(),
             };
 
             const expectedAccount = {

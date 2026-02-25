@@ -18,7 +18,7 @@ import {} from '../../api-services/models-orchestrator-api.service';
 import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
 import { of, merge } from 'rxjs';
 import { ModelsFacade } from '../models.facade';
-import { ModelConversionResponse } from '@hcworkspace/livecount/models/model';
+import { ModelConversionProgress, ModelConversionResponse, STAGE_PROGRESS_MAP as MODEL_CONVERSION_PROGRESS_MAP } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from '../models.actions';
 
 const ngrxSignalr = {
@@ -80,9 +80,18 @@ export class ModelsOrchestratorEffects {
             return ModelsActions.handleModelConversionFailure({ jobModelId });
           })
         );
+        const modelConversionInProgressStream$ = hub.on<ModelConversionProgress>('ModelConversionProgressUpdated').pipe(
+          map((progress) => {
+            const currentProgressPercentage = MODEL_CONVERSION_PROGRESS_MAP[progress.currentStage] ?? 0;
+            return ModelsActions.updateModelConversionInProgress({
+              percentage: currentProgressPercentage,
+            });
+          })
+        );
         return merge(
           onModelConversionSuccess$,
           onModelConversionFailure$,
+          modelConversionInProgressStream$,
           of(ngrxSignalr.startSignalRHub(hub))
         ); // this dispatches signalrConnected
       })

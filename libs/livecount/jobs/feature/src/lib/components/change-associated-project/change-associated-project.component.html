@@ -27,12 +27,13 @@
   </div>
 </dx-popup>
 
-<mep-manage-project
-  *ngIf="creatingNewProject"
-  id="create-new-popup-id"
-  [isNewProject]="true"
-  [isPopUpVisible]="true"
-  [newProjectName]="selectedEstimate?.name"
-  (close)="onCloseCreateProjectModal($event)"
->
-</mep-manage-project>
+@if (creatingNewProject) {
+  <mep-manage-project
+    id="create-new-popup-id"
+    [isNewProject]="true"
+    [isPopUpVisible]="true"
+    [newProjectName]="selectedEstimate?.name"
+    (close)="onCloseCreateProjectModal($event)"
+  >
+  </mep-manage-project>
+}

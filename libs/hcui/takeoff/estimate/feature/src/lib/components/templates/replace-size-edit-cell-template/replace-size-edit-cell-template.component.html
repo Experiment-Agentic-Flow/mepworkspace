@@ -5,22 +5,23 @@
   [attr.data-test-field]="cell.column.dataField"
 >
   <div class="size-string" id="sizeString" *transloco="let t; read: 'estimateTakeoffFeature.replaceItem'">
-    <div *ngIf="this.showMultipleSizes; else nonMultipleSizes">
-      <dx-select-box
-        id="sizeSelect"
-        class="replace-size-select"
-        placeholder="{{ t('selectSizePlaceholder') }}"
-        name="sizeString"
-        [items]="selectedItemData.sizes"
-        (onValueChanged)="onSizeChanged($event)"
-        [value]="selectedItemData.sizeString"
-      >
-      </dx-select-box>
-    </div>
-    <ng-template #nonMultipleSizes>
+    @if (this.showMultipleSizes) {
+      <div>
+        <dx-select-box
+          id="sizeSelect"
+          class="replace-size-select"
+          placeholder="{{ t('selectSizePlaceholder') }}"
+          name="sizeString"
+          [items]="selectedItemData.sizes"
+          (onValueChanged)="onSizeChanged($event)"
+          [value]="selectedItemData.sizeString"
+        >
+        </dx-select-box>
+      </div>
+    } @else {
       <div>
         {{ selectedItemData?.sizeString }}
       </div>
-    </ng-template>
+    }
   </div>
 </div>

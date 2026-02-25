@@ -24,3 +24,23 @@ export const ADMIN_ASSIST_HOST_OVERRIDE_URI = new InjectionToken<string>('ADMIN_
   providedIn: 'root',
   factory: () => '',
 });
+
+export const ERP_REGISTRATION_BASE_URI = new InjectionToken<string>('ERP_REGISTRATION_BASE_URI', {
+  providedIn: 'root',
+  factory: () => {
+    const serviceHostOverrideURI = inject(ERP_REGISTRATION_HOST_OVERRIDE_URI);
+    const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY_STAGE_DEFAULT);
+    const environment = inject(ENVIRONMENT_TYPE);
+    const region = inject(ENVIRONMENT_REGION);
+    const basePath = environment === "prod" ? 'erp-registration' : `erp-registration-${environment}`;
+
+    let cloudApiURI = `${uriFactory(environment, region)}/${basePath}`;
+    
+    return `${serviceHostOverrideURI || cloudApiURI}/v1`;
+  },
+});
+
+export const ERP_REGISTRATION_HOST_OVERRIDE_URI = new InjectionToken<string>('ERP_REGISTRATION_HOST_OVERRIDE_URI', {
+  providedIn: 'root',
+  factory: () => '',
+});

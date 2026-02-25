@@ -17,4 +17,9 @@ export interface ChangeSetUpdateRequest {
   parentId?: string;
   changeset?: ChangeSet;
   isDeleted?: boolean;
+  /**
+   * SignalR group ID for async delete notifications (3D parent deletions only).
+   * Format: {customerId}_{userId}_{estimateId}_DELETE_TAKEOFF_ENTRY
+   */
+  groupId?: string;
 }

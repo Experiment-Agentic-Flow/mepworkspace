@@ -75,8 +75,9 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should not include objects that are not selectable in selection', () => {
-      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id', {
-        selectable: false,
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, {
+        groupId: 'group-id',
+        extension: { selectable: false },
       });
 
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
@@ -86,7 +87,10 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should not include objects that are not visible in selection', () => {
-      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id', { visible: false });
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, {
+        groupId: 'group-id',
+        extension: { visible: false },
+      });
 
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
 
@@ -95,7 +99,7 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should not include lines in selection', () => {
-      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { groupId: 'group-id' });
 
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
 
@@ -105,7 +109,7 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should initialize with empty array if nothing is selectable', () => {
-      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { groupId: 'group-id' });
 
       const activeSelection = new fabric.ActiveSelection([annotations[1], annotations[3]], { canvas });
 
@@ -116,9 +120,9 @@ describe('FabricExtensionsActiveSelection', () => {
     it('should only select front most group, if cannot select multiple groups', () => {
       canSelectMultipleAnnotationGroupsSubject$.next(false);
 
-      const annotations = AnnotationsHelper.generateAnnotationObjects
-        .connectedLine(3, 'group-id-back')
-        .concat(AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front'));
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, {
+        groupId: 'group-id-back',
+      }).concat(AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(4, { groupId: 'group-id-front' }));
 
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
 
@@ -132,9 +136,9 @@ describe('FabricExtensionsActiveSelection', () => {
     it('should select all given groups, if can select multiple groups', () => {
       canSelectMultipleAnnotationGroupsSubject$.next(true);
 
-      const annotations = AnnotationsHelper.generateAnnotationObjects
-        .connectedLine(3, 'group-id-back')
-        .concat(AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front'));
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, {
+        groupId: 'group-id-back',
+      }).concat(AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(4, { groupId: 'group-id-front' }));
 
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
 
@@ -143,8 +147,9 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should lock movement if any objects are locked', () => {
-      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id', {
-        locked: true,
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, {
+        groupId: 'group-id',
+        extension: { locked: true },
       });
 
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
@@ -154,8 +159,9 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should NOT lock movement if NO objects are locked', () => {
-      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id', {
-        locked: false,
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, {
+        groupId: 'group-id',
+        extension: { locked: false },
       });
 
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
@@ -165,7 +171,7 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should not initialize again if base is already initialized', () => {
-      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { groupId: 'group-id' });
 
       const activeSelection = new fabric.ActiveSelection([annotations[1], annotations[3]], { canvas });
 
@@ -179,8 +185,8 @@ describe('FabricExtensionsActiveSelection', () => {
 
     describe('if active objects already exist', () => {
       it('should add items from the same group if there are any selectable', () => {
-        const backGroup = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id-back');
-        const frontGroup = AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front');
+        const backGroup = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { groupId: 'group-id-back' });
+        const frontGroup = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(4, { groupId: 'group-id-front' });
         const annotations = backGroup.concat(frontGroup);
         canvas.getActiveObjects = jest.fn().mockImplementation(() => [backGroup[2]]);
 
@@ -192,8 +198,8 @@ describe('FabricExtensionsActiveSelection', () => {
       });
 
       it('should retain existing if there are no selectable objects from the same group', () => {
-        const backGroup = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id-back');
-        const frontGroup = AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front');
+        const backGroup = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { groupId: 'group-id-back' });
+        const frontGroup = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(4, { groupId: 'group-id-front' });
         canvas.getActiveObjects = jest.fn().mockImplementation(() => [backGroup[2]]);
 
         const activeSelection = new fabric.ActiveSelection(frontGroup, { canvas });
@@ -210,7 +216,7 @@ describe('FabricExtensionsActiveSelection', () => {
         // see scenario of MEPLE-5161 (single click on line, then box-select other circles in the group)
         // see scenario of MEPLE-5235 (double click on line)
 
-        const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front');
+        const group = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(4, { groupId: 'group-id-front' });
         canvas.getActiveObjects = jest.fn().mockImplementation(() => [group[1]]); // line
 
         const activeSelection = new fabric.ActiveSelection(group, { canvas });
@@ -235,7 +241,7 @@ describe('FabricExtensionsActiveSelection', () => {
 
   describe('prototype.addWithUpdate()', () => {
     it('should not add line', () => {
-      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { groupId: 'group-id' });
       const activeSelection = new fabric.ActiveSelection([annotations[0], annotations[2]], { canvas });
 
       activeSelection.addWithUpdate(annotations[1]);
@@ -249,10 +255,12 @@ describe('FabricExtensionsActiveSelection', () => {
     it('should not add from the different group, if it cannot do so', () => {
       canSelectMultipleAnnotationGroupsSubject$.next(false);
 
-      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id-back');
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { groupId: 'group-id-back' });
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
 
-      const annotationToAdd = AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front')[0];
+      const annotationToAdd = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(4, {
+        groupId: 'group-id-front',
+      })[0];
       activeSelection.addWithUpdate(annotationToAdd);
 
       expect(toastService.warning).toHaveBeenCalledWith(
@@ -264,10 +272,12 @@ describe('FabricExtensionsActiveSelection', () => {
     it('should add from the different group, if it can do so', () => {
       canSelectMultipleAnnotationGroupsSubject$.next(true);
 
-      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id-back');
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { groupId: 'group-id-back' });
       const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
 
-      const annotationToAdd = AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id-front')[0];
+      const annotationToAdd = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(4, {
+        groupId: 'group-id-front',
+      })[0];
       activeSelection.addWithUpdate(annotationToAdd);
 
       expect(toastService.warning).not.toHaveBeenCalled();
@@ -275,7 +285,7 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should add from the same group', () => {
-      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(4, 'group-id');
+      const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(4, { groupId: 'group-id' });
       const activeSelection = new fabric.ActiveSelection([annotations[0], annotations[2]], { canvas });
 
       activeSelection.addWithUpdate(annotations[4]);
@@ -290,7 +300,7 @@ describe('FabricExtensionsActiveSelection', () => {
 
   describe('prototype.containsPoint()', () => {
     it('should return true if it contains a selected circle', () => {
-      const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+      const group = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { groupId: 'group-id' });
       const point = new fabric.Point(10, 20);
 
       canvas.searchPossibleTarget = jest.fn().mockImplementation((possibleTarget, pointer) => {
@@ -306,7 +316,7 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should return true if it contains line between selected circles', () => {
-      const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+      const group = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { groupId: 'group-id' });
       const point = new fabric.Point(10, 20);
 
       connection.isLineFullyConnectedToObjects = jest.fn().mockImplementation((line, objects: any[]) => {
@@ -330,7 +340,7 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should return false if it contains line, but the line is not between selected circles', () => {
-      const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+      const group = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { groupId: 'group-id' });
       const point = new fabric.Point(10, 20);
 
       connection.isLineFullyConnectedToObjects = jest.fn().mockImplementation((line, objects: any[]) => {
@@ -354,7 +364,7 @@ describe('FabricExtensionsActiveSelection', () => {
     });
 
     it('should return false if it contains no lines and no circles', () => {
-      const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+      const group = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(3, { groupId: 'group-id' });
       const point = new fabric.Point(10, 20);
 
       connection.isLineFullyConnectedToObjects = jest.fn().mockImplementation((line, objects: any[]) => {

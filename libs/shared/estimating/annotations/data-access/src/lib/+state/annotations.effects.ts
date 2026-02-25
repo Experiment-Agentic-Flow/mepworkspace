@@ -8,7 +8,7 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
   TakeOffIdsByDrawingIdAndMultiPageId,
-  TakeoffAnnotation,
+  TakeoffAnnotationGroup,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -93,23 +93,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
               'error'
             );
             return of(AnnotationActions.deleteAnnotationGroupByIdError(action.payload));
-          })
-        );
-      })
-    )
-  );
-
-  updateAnnotationGroups$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.updateAnnotationGroups),
-      concatMap((action) => {
-        return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
-          map((_) => {
-            this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.updateAnnotationGroupsSuccess(action.payload);
-          }),
-          catchError((_) => {
-            return of(AnnotationActions.annotationsError());
           })
         );
       })
@@ -208,7 +191,11 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           });
         });
 
-        if (annotationGroupSaveObjects.some((group) => group.annotationGroup.estimateLineItemId)) {
+        if (
+          annotationGroupSaveObjects.some(({ annotationGroup }) => {
+            return 'estimateLineItemId' in annotationGroup && annotationGroup.estimateLineItemId;
+          })
+        ) {
           const payload: AnnotationGroupPersistenceData = {
             groupsToSave: annotationGroupSaveObjects.map((obj) => obj.annotationGroup),
             actionType: ActionType.commitPendingAnnotations,
@@ -262,7 +249,9 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       withLatestFrom(this.annotationsFacade.pendingAnnotationGroupsById$),
       concatMap(([action, pendingGroupsById]) => {
         const pendingGroups = Object.values(pendingGroupsById);
-        const pendingMultiPageRunGroups = pendingGroups?.filter((group) => group.multiPageId === action.multiPageId);
+        const pendingMultiPageRunGroups = pendingGroups?.filter((group) => {
+          return 'multiPageId' in group && group.multiPageId === action.multiPageId;
+        });
         if (pendingMultiPageRunGroups?.length === 0) {
           console.error(`Failed to find pending annotation group by multi page id: ${action.multiPageId}`);
           return EMPTY;
@@ -554,9 +543,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       ofType(AnnotationActions.linkAnnotationGroup),
       withLatestFrom(this.annotationsFacade.annotationGroups$),
       concatMap(([action, annotationGroups]) => {
-        const group = cloneDeep(
-          annotationGroups.find((g) => g.id === action.groupId)
-        ) as AnnotationGroup<TakeoffAnnotation>;
+        const group = cloneDeep(annotationGroups.find((g) => g.id === action.groupId)) as TakeoffAnnotationGroup;
         if (!group) {
           return of(AnnotationActions.annotationsError());
         }
@@ -655,34 +642,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             return of(AnnotationActions.deleteAnnotationGroupsByItemIdsError());
           })
         );
-      })
-    )
-  );
-
-  deleteAnnotationGroupsByItemIdsFromTypical$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical),
-      concatMap((action) => {
-        return this.annotationsService
-          .deleteAnnotationGroupsByItemIds(action.deletedLineItemIdsWithLinkedAnnotations)
-          .pipe(
-            mergeMap(() => [
-              AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(
-                action.deletedLineItemIdsWithLinkedAnnotations,
-                action.typicalHeaderId
-              ),
-              AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(
-                action.deletedLineItemIdsWithLinkedAnnotations,
-                action.typicalHeaderId
-              ),
-            ]),
-            catchError((_) => {
-              return of(
-                AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
-                AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError()
-              );
-            })
-          );
       })
     )
   );
