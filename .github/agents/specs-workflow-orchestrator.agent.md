@@ -109,7 +109,7 @@ See "Specs Workflow State Schema" section below for the full state schema.
 
 **Agent**: `jira-analyst`
 
-**Output Folder**: Repository root only. File: `workspace/BRIEF-{JIRA_KEY}.md`
+**Output Folder**: Repository root only. File: `BRIEF-{JIRA_KEY}.md`
 
 **Action**:
 1. Invoke Jira Analyst with ticket key
@@ -163,7 +163,7 @@ routing:
 
 **Agent**: `tech-researcher` (polymorphic: auto-detects Story/Epic/Spike from Requirement Brief)
 
-**Output Folder**: Repository root only. File: `workspace/CONTEXT-{JIRA_KEY}.md`
+**Output Folder**: Repository root only. File: `CONTEXT-{JIRA_KEY}.md`
 
 **Action**:
 1. Pass Requirement Brief and workflow state to selected Tech Researcher
@@ -179,7 +179,7 @@ currentStep: generate
 previousStep: research
 artifacts:
   technicalContext: present
-  technicalContextPath: 'workspace/CONTEXT-{JIRA_KEY}.md'
+  technicalContextPath: 'CONTEXT-{JIRA_KEY}.md'
 validation:
   backendServicesRequired: {extracted}
   backendValidationPassed: {extracted}
@@ -206,7 +206,7 @@ currentStep: validate
 previousStep: generate
 artifacts:
   specFile: present
-  specFilePath: 'workspace/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md'
+  specFilePath: 'SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md'
 ```
 
 **Validation Gate**: If file creation fails, return with HARD STOP and remediation steps.
@@ -448,9 +448,9 @@ Artifacts are passed between agents via:
 | Artifact | Created By | Consumed By | Location |
 |----------|------------|-------------|----------|
 | Workflow State | Orchestrator | All agents | In-memory |
-| Requirement Brief | Jira Analyst | Tech Researcher, Specs Writer | `workspace/BRIEF-{JIRA_KEY}.md` |
-| Technical Context | Tech Researcher | Specs Writer, Reviewer | `workspace/CONTEXT-{JIRA_KEY}.md` |
-| Spec File | Specs Writer | Git Operator, Reviewer | `workspace/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md` |
+| Requirement Brief | Jira Analyst | Tech Researcher, Specs Writer | `BRIEF-{JIRA_KEY}.md` |
+| Technical Context | Tech Researcher | Specs Writer, Reviewer | `CONTEXT-{JIRA_KEY}.md` |
+| Spec File | Specs Writer | Git Operator, Reviewer | `SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md` |
 
 ## Contract Compliance
 
@@ -671,7 +671,7 @@ interface JiraAnalystOutput {
   issueType: 'Epic' | 'Story' | 'Task' | 'Spike' | 'Bug';
   isEpic: boolean;
   isSpike: boolean;
-  requirementBriefPath: string;       // REQUIRED: workspace/BRIEF-{JIRA_KEY}.md
+  requirementBriefPath: string;       // REQUIRED: BRIEF-{JIRA_KEY}.md
   requirementBrief: string;           // Markdown document content
   hasOpenQuestions: boolean;
   openQuestionsCount: number;
@@ -698,7 +698,7 @@ interface TechResearcherInput {
 interface TechResearcherOutput {
   backendServicesRequired: boolean;   // REQUIRED: Explicit declaration
   backendValidationPassed: boolean;   // REQUIRED: Swagger validation result
-  technicalContextPath: string;       // REQUIRED: workspace/CONTEXT-{JIRA_KEY}.md
+  technicalContextPath: string;       // REQUIRED: CONTEXT-{JIRA_KEY}.md
   technicalContext: string;           // Markdown document content
   planAgentOutput: string;            // Embedded plan or manual plan
   affectedProjectsCount: number;
@@ -725,7 +725,7 @@ interface SpecsWriterInput {
 
 ```typescript
 interface SpecsWriterOutput {
-  specFilePath: string;               // REQUIRED: workspace/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md
+  specFilePath: string;               // REQUIRED: SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md
   specFilename: string;               // REQUIRED: Filename only
   fileCreated: boolean;               // REQUIRED: Confirms file was created
   fileSizeBytes: number;              // REQUIRED: File size for validation

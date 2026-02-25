@@ -36,7 +36,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 - Inputs: Requirement Brief (from Jira Analyst), workspace context, codebase structure
 ## Output Format
 - Technical Context (Markdown file - MUST save using `create_file` tool)
-- File location: `workspace/CONTEXT-{JIRA_KEY}.md` (repository root only, no subdirectories)
+- File location: `CONTEXT-{JIRA_KEY}.md` (repository root only, no subdirectories)
 - Implementation plan, risk/feasibility notes
 - If blocked: Error message with remediation steps
 

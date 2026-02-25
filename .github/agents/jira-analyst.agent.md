@@ -166,5 +166,5 @@ Before returning Requirement Brief, verify:
 
 ## Output Format
 - Markdown requirement brief (MUST save to file using `create_file` tool)
-- File location: `workspace/BRIEF-{JIRA_KEY}.md` (repository root only, no subdirectories)
+- File location: `BRIEF-{JIRA_KEY}.md` (repository root only, no subdirectories)
 - Summary and checklist
