@@ -623,4 +623,28 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
     expect(component.selectedProtectionOpts!.length).toBe(0);
   })
+
+  describe('setListLayout', () => {
+    it('should set isLayoutListMode to true and track ShowList true', () => {
+      component['isLayoutListMode'] = false;
+      component.setListLayout();
+      expect(component['isLayoutListMode']).toBe(true);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_SELECTOR,
+        { ShowList: true }
+      );
+    });
+  });
+
+  describe('setGridLayout', () => {
+    it('should set isLayoutListMode to false and track ShowList false', () => {
+      component['isLayoutListMode'] = true;
+      component.setGridLayout();
+      expect(component['isLayoutListMode']).toBe(false);
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_SELECTOR,
+        { ShowList: false }
+      );
+    });
+  });
 });
