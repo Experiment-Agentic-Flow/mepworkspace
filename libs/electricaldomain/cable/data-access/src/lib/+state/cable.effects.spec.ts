@@ -53,6 +53,7 @@ describe('CableEffects', () => {
       getCalculatedCd: jest.fn(),
       getCalculatedCa: jest.fn(),
       getCalculatedCtg: jest.fn(),
+      getBulkCables: jest.fn(),
     } as unknown as jest.Mocked<CableService>;
 
     applyService = { applyAfterChangeState: false } as unknown as jest.Mocked<ApplyStateService>;
@@ -296,7 +297,7 @@ describe('CableEffects', () => {
      it('should dispatch getCalculatedCaFailure when getCalculatedCtg throws error', () => {
 
       isInGround = true;
-      TestBed.resetTestingModule();  
+      TestBed.resetTestingModule();
       TestBed.configureTestingModule({
       imports: [HttpClientModule,
       TranslocoTestingModule.forRoot({
@@ -330,8 +331,8 @@ describe('CableEffects', () => {
   });
 
     it('should dispatch updateCableOptions when setOverrideDesignAllowanceType is dispatched', () => {
-      const action = CableActions.setOverrideDesignAllowanceType({ 
-        overrideDesignAllowanceType: AllowanceType.Percentage 
+      const action = CableActions.setOverrideDesignAllowanceType({
+        overrideDesignAllowanceType: AllowanceType.Percentage
       });
       const expected = CableActions.updateCableOptions({
         projectId: mockProjectId,
@@ -343,4 +344,30 @@ describe('CableEffects', () => {
 
       expect(effects.callCableActionsUpdateCableOptions$).toBeObservable(cold('a', { a: expected }));
     });
+
+  describe('getBulkCables$', () => {
+    it('should dispatch getBulkCablesSuccess when service returns successfully', () => {
+      const action = CableActions.getBulkCables({ projectId: mockProjectId });
+      const response: CableEntity[] = [{ currentState: mockCable, options: null }];
+      const outcome = CableActions.getBulkCablesSuccess({ cables: response });
+      const expected = cold('a', { a: outcome });
+
+      actions$ = hot('a', { a: action });
+      cableService.getBulkCables.mockReturnValue(cold('a', { a: response }));
+
+      expect(effects.getBulkCables$).toBeObservable(expected);
+    });
+
+    it('should dispatch getBulkCablesFailure when service throws error', () => {
+      const action = CableActions.getBulkCables({ projectId: mockProjectId });
+      const error = new Error('fail');
+      const outcome = CableActions.getBulkCablesFailure({ error });
+      const expected = cold('a', { a: outcome });
+
+      actions$ = hot('a', { a: action });
+      cableService.getBulkCables.mockReturnValue(cold('#', {}, error));
+
+      expect(effects.getBulkCables$).toBeObservable(expected);
+    });
+  });
 });
