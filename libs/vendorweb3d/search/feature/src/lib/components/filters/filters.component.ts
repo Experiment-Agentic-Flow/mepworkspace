@@ -8,7 +8,6 @@ import {
   FERGUSON_FEATURED_LABEL,
   MIN_OPTIONS_TO_ENABLE_FILTER,
   SubFiltersItem,
-  ManufacturerSubFiltersItem,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -100,10 +99,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
 
   private createFilterData(type: string, items: SubFiltersItem[]): FilterData {
     const capitalizedKey = this.capitalizeFirstLetter(type);
-    const normalizedItems = type === 'manufacturers'
-      ? (items as ManufacturerSubFiltersItem[]).map((item) => ({ ...item, name: item.alternativeName }))
-      : items;
-    const data = this.createFilterItems(capitalizedKey, normalizedItems);
+    const data = this.createFilterItems(capitalizedKey, items);
 
     return {
       type: type,
@@ -119,7 +115,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
     }));
 
     data.sort((a, b) => a.field.localeCompare(b.field));
-
+    
     data.unshift({
       key: DEFAULT_FILTER_VALUE,
       field: `All ${capitalizedKey}`,

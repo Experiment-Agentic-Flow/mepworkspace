@@ -8,7 +8,6 @@ import { ImageFallbackDirective, SkeletonImageLoaderComponent } from '@hcworkspa
 const manufacturerMock = {
   id: 1,
   name: 'ABB',
-  alternativeName: 'ABB Alt',
   image: 'test-image-url',
 };
 
@@ -42,11 +41,5 @@ describe('ManufacturersItemComponent', () => {
   it('should render image with correct src attribute', () => {
     const imgElement = fixture.debugElement.query(By.css('img')).nativeElement;
     expect(imgElement.src).toContain(manufacturerMock.image);
-  });
-
-  it('should use alternativeName for image alt and title attributes', () => {
-    const imgElement = fixture.debugElement.query(By.css('img')).nativeElement;
-    expect(imgElement.alt).toBe(manufacturerMock.alternativeName);
-    expect(imgElement.title).toBe(manufacturerMock.alternativeName);
   });
 });
