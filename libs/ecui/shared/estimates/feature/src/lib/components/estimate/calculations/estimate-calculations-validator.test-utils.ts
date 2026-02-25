@@ -9,7 +9,8 @@ import { EstimateComponent } from "../estimate.component";
  */
 export function validateEstimateCalculations(
   estimateComponent: EstimateComponent,
-  expectedDataScenarioId: string
+  expectedDataScenarioId: string,
+  ignoreEstimateItemIds: boolean = false,
 ): void {
 
   const { metadataKeysToRemove, circularKeysToRemove, output } = getEstimateFieldsToExport(estimateComponent);
@@ -21,8 +22,11 @@ export function validateEstimateCalculations(
     // These ids can be generated at runtime for items with unnamed wbs items
     '**.wbsItemsByCode.*.id',
     '**.wbsItemsByCode.*.parentWbsItemId',
-    '$.footer._data.id'
+    '$.footer.id'
   ];
+  if (ignoreEstimateItemIds) {
+    keysToIgnore.push('**.items.*.id');
+  }
 
   const expectedRaw = require(`./${expectedDataScenarioId}.json`);
   const differences: string[] = collectDeepDifferences(
