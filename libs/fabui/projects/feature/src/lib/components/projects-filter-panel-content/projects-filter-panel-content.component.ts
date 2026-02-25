@@ -12,8 +12,10 @@ import {
   FilterSelectAllEvent,
 } from '@hcworkspace/fabui/shared/feature';
 import { ModusWcTextInputComponent } from '@hcworkspace/fabui/shared/ui-components';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DataAccessFacade } from 'libs/fabui/shared/data-access/src/lib/+state/facade';
 import { combineLatest } from 'rxjs';
+import { featureScopeFactory } from '../../transloco.scope';
 import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
 
 @Component({
@@ -21,15 +23,25 @@ import { ProjectsFilterState } from '../project-list-filter/project-list-filter.
   standalone: true,
   imports: [
     CommonModule,
+    TranslocoModule,
     ActiveFiltersBarComponent,
     FilterSectionComponent,
     FilterDateSectionComponent,
     ModusWcTextInputComponent,
   ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   templateUrl: './projects-filter-panel-content.component.html',
   styleUrls: ['./projects-filter-panel-content.component.scss'],
 })
 export class ProjectsFilterPanelContentComponent {
+  private readonly translocoService = inject(TranslocoService);
+
   // Inputs
   readonly projects = input<Project[]>([]);
   readonly currentFilterState = input<ProjectsFilterState>();
@@ -126,16 +138,32 @@ export class ProjectsFilterPanelContentComponent {
     const statusProjects = this.getProjectsExcludingFilter('status');
     const statusCounts = this.countByField(statusProjects, 'status');
     const statusOptions = [
-      { value: ProjectStatus.Planning, label: 'Pending', count: statusCounts[ProjectStatus.Planning] || 0 },
-      { value: ProjectStatus.Active, label: 'In Progress', count: statusCounts[ProjectStatus.Active] || 0 },
-      { value: ProjectStatus.OnHold, label: 'On Hold', count: statusCounts[ProjectStatus.OnHold] || 0 },
-      { value: ProjectStatus.Completed, label: 'Completed', count: statusCounts[ProjectStatus.Completed] || 0 },
+      {
+        value: ProjectStatus.Planning,
+        label: this.translocoService.translate('projects.picklists.status.planning'),
+        count: statusCounts[ProjectStatus.Planning] || 0,
+      },
+      {
+        value: ProjectStatus.Active,
+        label: this.translocoService.translate('projects.picklists.status.active'),
+        count: statusCounts[ProjectStatus.Active] || 0,
+      },
+      {
+        value: ProjectStatus.OnHold,
+        label: this.translocoService.translate('projects.picklists.status.onHold'),
+        count: statusCounts[ProjectStatus.OnHold] || 0,
+      },
+      {
+        value: ProjectStatus.Completed,
+        label: this.translocoService.translate('projects.picklists.status.completed'),
+        count: statusCounts[ProjectStatus.Completed] || 0,
+      },
     ].filter((opt) => opt.count > 0); // Only show options with matching projects
 
     if (statusOptions.length > 0) {
       sections.push({
         id: 'status',
-        title: 'Status',
+        title: this.translocoService.translate('projects.sidebar.status'),
         options: statusOptions,
         selectedValues:
           this.filterState()[`status`] ||
@@ -150,7 +178,7 @@ export class ProjectsFilterPanelContentComponent {
     const priorityOptions = this.priorityPicklist
       .map((p) => ({
         value: p.value,
-        label: p.label,
+        label: this.translocoService.translate(`projects.picklists.priority.${p.value}`),
         count: priorityCounts[p.value] || 0,
       }))
       .filter((opt) => opt.count > 0);
@@ -158,7 +186,7 @@ export class ProjectsFilterPanelContentComponent {
     if (priorityOptions.length > 0) {
       sections.push({
         id: 'priority',
-        title: 'Priority',
+        title: this.translocoService.translate('projects.sidebar.priority'),
         options: priorityOptions,
         selectedValues:
           this.filterState()[`priority`] ||
@@ -175,7 +203,7 @@ export class ProjectsFilterPanelContentComponent {
     const projectTypeOptions = this.projectTypePicklist
       .map((p) => ({
         value: p.value,
-        label: p.label,
+        label: this.translocoService.translate(`projects.picklists.projectType.${p.value}`),
         count: projectTypeCounts[p.value] || 0,
       }))
       .filter((opt) => opt.count > 0);
@@ -183,7 +211,7 @@ export class ProjectsFilterPanelContentComponent {
     if (projectTypeOptions.length > 0) {
       sections.push({
         id: 'projectType',
-        title: 'Project Type',
+        title: this.translocoService.translate('projects.filter.projectType'),
         options: projectTypeOptions,
         selectedValues:
           this.filterState()[`projectType`] ||
@@ -200,7 +228,7 @@ export class ProjectsFilterPanelContentComponent {
     const buildingTypeOptions = this.buildingTypePicklist
       .map((p) => ({
         value: p.value,
-        label: p.label,
+        label: this.translocoService.translate(`projects.picklists.buildingType.${p.value}`),
         count: buildingTypeCounts[p.value] || 0,
       }))
       .filter((opt) => opt.count > 0);
@@ -208,7 +236,7 @@ export class ProjectsFilterPanelContentComponent {
     if (buildingTypeOptions.length > 0) {
       sections.push({
         id: 'buildingType',
-        title: 'Building Type',
+        title: this.translocoService.translate('projects.filter.buildingType'),
         options: buildingTypeOptions,
         selectedValues:
           this.filterState()[`buildingType`] ||
@@ -237,7 +265,7 @@ export class ProjectsFilterPanelContentComponent {
       if (shopOptions.length > 0) {
         sections.push({
           id: 'assignedShop',
-          title: 'Assigned Shop',
+          title: this.translocoService.translate('projects.filter.assignedShop'),
           options: shopOptions,
           selectedValues:
             this.filterState()[`assignedShop`] ||
@@ -267,7 +295,7 @@ export class ProjectsFilterPanelContentComponent {
       if (companyOptions.length > 0) {
         sections.push({
           id: 'company',
-          title: 'Company',
+          title: this.translocoService.translate('projects.filter.company'),
           options: companyOptions,
           selectedValues:
             this.filterState()[`company`] ||
@@ -297,7 +325,7 @@ export class ProjectsFilterPanelContentComponent {
       if (contractorOptions.length > 0) {
         sections.push({
           id: 'generalContractor',
-          title: 'General Contractor',
+          title: this.translocoService.translate('projects.filter.generalContractor'),
           options: contractorOptions,
           selectedValues:
             this.filterState()[`generalContractor`] ||
@@ -325,7 +353,7 @@ export class ProjectsFilterPanelContentComponent {
       if (managerOptions.length > 0) {
         sections.push({
           id: 'projectManager',
-          title: 'Project Manager',
+          title: this.translocoService.translate('projects.filter.projectManager'),
           options: managerOptions,
           selectedValues:
             this.filterState()[`projectManager`] ||
@@ -353,7 +381,7 @@ export class ProjectsFilterPanelContentComponent {
       if (foremanOptions.length > 0) {
         sections.push({
           id: 'shopForeman',
-          title: 'Shop Foreman',
+          title: this.translocoService.translate('projects.filter.shopForeman'),
           options: foremanOptions,
           selectedValues:
             this.filterState()[`shopForeman`] ||
@@ -381,7 +409,7 @@ export class ProjectsFilterPanelContentComponent {
       if (superintendentOptions.length > 0) {
         sections.push({
           id: 'siteSuperintendent',
-          title: 'Site Superintendent',
+          title: this.translocoService.translate('projects.filter.siteSuperintendent'),
           options: superintendentOptions,
           selectedValues:
             this.filterState()[`siteSuperintendent`] ||
@@ -397,7 +425,7 @@ export class ProjectsFilterPanelContentComponent {
       sections,
       showActiveFiltersBar: true,
       showMainSearch: true,
-      mainSearchPlaceholder: 'Search filters...',
+      mainSearchPlaceholder: this.translocoService.translate('projects.filter.searchFiltersPlaceholder'),
       chipColors: {
         status: 'primary',
         priority: 'secondary',
@@ -739,7 +767,7 @@ export class ProjectsFilterPanelContentComponent {
           id: 'dueDate-from',
           sectionId: 'dueDate',
           value: 'from',
-          displayLabel: `From: ${formattedFrom}`,
+          displayLabel: `${this.translocoService.translate('projects.from')}: ${formattedFrom}`,
           color: config.chipColors?.['dueDate'] || 'tertiary',
         });
       }
@@ -754,7 +782,7 @@ export class ProjectsFilterPanelContentComponent {
           id: 'dueDate-to',
           sectionId: 'dueDate',
           value: 'to',
-          displayLabel: `To: ${formattedTo}`,
+          displayLabel: `${this.translocoService.translate('projects.to')}: ${formattedTo}`,
           color: config.chipColors?.['dueDate'] || 'tertiary',
         });
       }

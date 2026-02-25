@@ -5,6 +5,7 @@ import {
   ModusWcChipComponent,
   ModusWcIconComponent,
 } from '@hcworkspace/fabui/shared/ui-components';
+import { TranslocoModule } from '@jsverse/transloco';
 import { ActiveFilterChip } from '../filter-panel.models';
 
 /**
@@ -14,7 +15,7 @@ import { ActiveFilterChip } from '../filter-panel.models';
 @Component({
   selector: 'fabui-active-filters-bar',
   standalone: true,
-  imports: [CommonModule, ModusWcChipComponent, ModusWcButtonComponent, ModusWcIconComponent],
+  imports: [CommonModule, TranslocoModule, ModusWcChipComponent, ModusWcButtonComponent, ModusWcIconComponent],
   templateUrl: './active-filters-bar.component.html',
   styleUrls: ['./active-filters-bar.component.scss'],
 })

@@ -1,19 +1,19 @@
-import { Component, input, output, computed, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, computed, input, OnDestroy, OnInit, output, signal } from '@angular/core';
 import { ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 import {
   FloatingToolbarItem,
-  StaticToolbarDockPosition,
-  StaticToolbarAlignment,
   MOBILE_BREAKPOINT,
+  StaticToolbarAlignment,
+  StaticToolbarDockPosition,
 } from '../component-interfaces';
 
 // Re-export types for convenience
 export {
   FloatingToolbarItem,
-  StaticToolbarDockPosition,
-  StaticToolbarAlignment,
   MOBILE_BREAKPOINT,
+  StaticToolbarAlignment,
+  StaticToolbarDockPosition,
 } from '../component-interfaces';
 
 /**
