@@ -15,6 +15,7 @@ import { AddModelsComponent } from '../add-models/add-models.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
@@ -58,6 +59,10 @@ describe('ModelGridComponent', () => {
     disconnectHub: () => {},
     resetHubConnection: () => {},
   });
+
+  const featureFlagsApiStub = {
+    getFlagStatus: jest.fn(() => () => true),
+  };
 
   beforeEach(async () => {
     toastService = MockService(MepToastService);
@@ -125,6 +130,7 @@ describe('ModelGridComponent', () => {
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: MepToastService, useValue: toastService },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: ModelsOrchestratorFacade, useFactory: () => modelsOrchestratorFacade },
         provideZoneChangeDetection()
       ],

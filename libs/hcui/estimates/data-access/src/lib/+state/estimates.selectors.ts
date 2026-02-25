@@ -32,10 +32,6 @@ const getWbsTreeList = createSelector(
   }
 );
 
-const getPendingEstimate = createSelector(getEstimatesState, (state) => state.pendingEstimate);
-
-const getPendingEstimateMode = createSelector(getEstimatesState, (state) => state.pendingEstimateMode);
-
 const getCreateEstimateInformation = createSelector(getEstimatesState, (state) => state?.createEstimateInformation);
 
 const getIsOnManageEstimate = createSelector(getEstimatesState, (state) => state.isOnManageEstimate);
@@ -49,8 +45,6 @@ const getIsOnCopyEstimateWithTakeoff = createSelector(getEstimatesState, (state)
 export const hcuiEstimatesQuery = {
   getEstimatesForProjectStatus,
   getWbsTreeList,
-  getPendingEstimate,
-  getPendingEstimateMode,
   getCreateEstimateInformation,
   getIsOnManageEstimate,
   getIsInvalidMcaaToken,

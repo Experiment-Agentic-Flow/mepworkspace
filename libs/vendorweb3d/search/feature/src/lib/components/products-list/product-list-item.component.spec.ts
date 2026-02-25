@@ -10,6 +10,8 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
 const MOCK_ITEM: ProductDetails = {
   id: 1,
   manufacturer: 'Manufacturer 1',
+  alternativeManufName: 'Alt Manufacturer 1',
+  brand: 'Brand 1',
   description: 'Material 1',
   productLine: 'Line 1',
   image: 'Image 1',
@@ -109,12 +111,12 @@ describe('ProductListItemComponent', () => {
       { shiftKey: false, ctrlKey: true, selected: false, hasBasicAccess: true, hasExtendedAccess: false, expectedEmit: 'selectProducts', isShiftPressed: false },
       { shiftKey: true, ctrlKey: false, selected: true,  hasBasicAccess: true, hasExtendedAccess: false,  expectedEmit: 'removeSelectedProduct', isShiftPressed: true },
       { shiftKey: false, ctrlKey: true, selected: true,  hasBasicAccess: true, hasExtendedAccess: false, expectedEmit: 'removeSelectedProduct', isShiftPressed: false },
-      
+
       { shiftKey: true, ctrlKey: false, selected: false, hasBasicAccess: false, hasExtendedAccess: true,  expectedEmit: 'selectProducts', isShiftPressed: true },
       { shiftKey: false, ctrlKey: true, selected: false, hasBasicAccess: false, hasExtendedAccess: true, expectedEmit: 'selectProducts', isShiftPressed: false },
       { shiftKey: true, ctrlKey: false, selected: true,  hasBasicAccess: false, hasExtendedAccess: true, expectedEmit: 'removeSelectedProduct', isShiftPressed: true },
       { shiftKey: false, ctrlKey: true, selected: true,  hasBasicAccess: false, hasExtendedAccess: true, expectedEmit: 'removeSelectedProduct', isShiftPressed: false },
-    ])('should emit selectProducts when the product is clicked with shift and selected is false', 
+    ])('should emit selectProducts when the product is clicked with shift and selected is false',
        (testCase) => {
       const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
       const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
@@ -132,7 +134,7 @@ describe('ProductListItemComponent', () => {
       component.handleProductClick(mockEvent, mockData);
 
       expect(mockEvent.stopPropagation).toHaveBeenCalled();
-      
+
       if (testCase.expectedEmit === 'selectProducts') {
         expect(selectProductsSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: testCase.isShiftPressed });
         expect(removeSelectedProductSpy).not.toHaveBeenCalled();
@@ -140,7 +142,7 @@ describe('ProductListItemComponent', () => {
         expect(removeSelectedProductSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: testCase.isShiftPressed });
         expect(selectProductsSpy).not.toHaveBeenCalled();
       }
-      
+
       expect(productClickedSpy).not.toHaveBeenCalled();
     });
   });

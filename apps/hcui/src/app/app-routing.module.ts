@@ -3,7 +3,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import {
   BidBreakdownsComponent,
-  featureScopeName as bidBreakdownScope,
   BidBreakdownViewComponent,
   bidBreakdownBreadcrumbResolver,
 } from '@hcworkspace/hcui/bid-breakdowns/feature';

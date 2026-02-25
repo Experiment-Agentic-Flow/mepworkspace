@@ -5,6 +5,7 @@
   },
   "newModelList": {
     "name": "Naam",
+    "version": "Versie",
     "status": "Status",
     "dateFormat": "dd/mm/jjjj",
     "uploaded": "Geüpload",
@@ -63,6 +64,9 @@
     },
     "selectContextMenu": {
       "all": "Alle"
+    },
+    "modelConversion": {
+      "processingModel": "3D-model verwerken"
     },
     "addModelTemplate": {
       "templateDropdownLabel": "Template",

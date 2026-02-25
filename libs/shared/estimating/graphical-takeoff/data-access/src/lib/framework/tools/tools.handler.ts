@@ -20,7 +20,7 @@ export class CanvasToolsHandler {
     canvas.on(Constants.EVENTS.cancelRun, (args: any) => {
       const allData: CancelRunData[] = [];
       tools.forEach((tool) => {
-        if (tool.cancelRun && tool.isActive()) {
+        if (tool.cancelRun && tool.isActive('cancelRun')) {
           const data = tool.cancelRun(args);
           allData.push(data);
         }
@@ -87,7 +87,7 @@ export class CanvasToolsHandler {
    */
   private createSimpleHandler(tool: CanvasToolHandler, methodName: keyof CanvasToolHandler): (arg) => void {
     const simpleHandler = (eventArg) => {
-      if (tool.isActive()) {
+      if (tool.isActive(methodName)) {
         (tool[methodName] as (...args: any) => any)(eventArg);
       }
     };

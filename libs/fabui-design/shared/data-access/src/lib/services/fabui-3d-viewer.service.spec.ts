@@ -1,31 +1,45 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClient } from '@angular/common/http';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
-import { of, throwError } from 'rxjs';
+import { FileEntry, Project } from 'trimble-connect-sdk';
 import { FabUi3DViewerService } from './fabui-3d-viewer.service';
-import { Project, FileEntry } from 'trimble-connect-sdk';
 
 describe('FabUi3DViewerService', () => {
   let service: FabUi3DViewerService;
-  let httpClient: jest.Mocked<HttpClient>;
-  const mockConnectURI = 'https://api.connect.trimble.com/v2';
+  let httpClient: HttpClient;
+  let httpTestingController: HttpTestingController;
+  const mockConnectUri = 'https://api.connect.trimble.com';
+
+  const mockProject: Partial<Project> = {
+    id: 'test-project-id',
+  };
+
+  const mockFileEntry: FileEntry = {
+    id: 'test-file-id',
+    name: 'test-file.ifc',
+    versionId: 'test-version-id',
+    size: 1024,
+    created: new Date(),
+    modified: new Date(),
+    type: 'file',
+    origin: 'connect',
+  } as unknown as FileEntry;
 
   beforeEach(() => {
-    httpClient = {
-      get: jest.fn(),
-      post: jest.fn(),
-      put: jest.fn(),
-    } as any;
-
     TestBed.configureTestingModule({
-      providers: [
-        FabUi3DViewerService,
-        { provide: HttpClient, useValue: httpClient },
-        { provide: TRIMBLE_CONNECT_API_URI, useValue: mockConnectURI },
-      ],
+      imports: [HttpClientTestingModule],
+      providers: [FabUi3DViewerService, { provide: TRIMBLE_CONNECT_API_URI, useValue: mockConnectUri }],
     });
 
     service = TestBed.inject(FabUi3DViewerService);
+    httpClient = TestBed.inject(HttpClient);
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpTestingController.verify();
+    jest.restoreAllMocks();
   });
 
   it('should be created', () => {
@@ -33,158 +47,294 @@ describe('FabUi3DViewerService', () => {
   });
 
   describe('getConnectFileDownloadUrl', () => {
-    it('should get download URL without format parameter', async () => {
+    it('should return download URL without format parameter', async () => {
       const mockResponse = {
-        id: 'file123',
-        versionId: 'v1',
-        url: 'https://download.url/file',
+        id: 'test-file-id',
+        versionId: 'test-version-id',
+        url: 'https://fs-us1.staging-tdata-cdn.com/test-url',
       };
 
-      httpClient.get.mockReturnValue(of(mockResponse));
+      const promise = service.getConnectFileDownloadUrl('test-file-id');
 
-      const result = await service.getConnectFileDownloadUrl('file123');
+      const req = httpTestingController.expectOne(`${mockConnectUri}/files/fs/test-file-id/downloadurl`);
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse);
 
-      expect(httpClient.get).toHaveBeenCalledWith(`${mockConnectURI}/files/fs/file123/downloadurl`);
+      const result = await promise;
       expect(result).toEqual(mockResponse);
     });
 
-    it('should get download URL with format parameter', async () => {
+    it('should return download URL with format parameter', async () => {
       const mockResponse = {
-        id: 'file123',
-        versionId: 'v1',
-        url: 'https://download.url/file.trb',
+        id: 'test-file-id',
+        versionId: 'test-version-id',
+        url: 'https://fs-us1.staging-tdata-cdn.com/test-url-trb',
       };
 
-      httpClient.get.mockReturnValue(of(mockResponse));
+      const promise = service.getConnectFileDownloadUrl('test-file-id', 'trb');
 
-      const result = await service.getConnectFileDownloadUrl('file123', 'trb');
+      const req = httpTestingController.expectOne(`${mockConnectUri}/files/fs/test-file-id/downloadurl?format=trb`);
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse);
 
-      expect(httpClient.get).toHaveBeenCalledWith(`${mockConnectURI}/files/fs/file123/downloadurl?format=trb`);
+      const result = await promise;
       expect(result).toEqual(mockResponse);
     });
 
-    it('should handle errors when getting download URL', async () => {
-      httpClient.get.mockReturnValue(throwError(() => new Error('Network error')));
+    it('should propagate HTTP errors', async () => {
+      const promise = service.getConnectFileDownloadUrl('test-file-id');
 
-      await expect(service.getConnectFileDownloadUrl('file123')).rejects.toThrow();
+      const req = httpTestingController.expectOne(`${mockConnectUri}/files/fs/test-file-id/downloadurl`);
+      req.flush('Not Found', { status: 404, statusText: 'Not Found' });
+
+      await expect(promise).rejects.toBeDefined();
     });
   });
 
   describe('triggerFileConversion', () => {
-    let mockProject: Project;
-    let mockFile: FileEntry;
+    it('should trigger conversion successfully', async () => {
+      const promise = service.triggerFileConversion(mockProject as Project, mockFileEntry);
 
-    beforeEach(() => {
-      mockProject = { id: 'proj123' } as Project;
-      mockFile = { id: 'file123', name: 'test.ifc', versionId: 'v1' } as FileEntry;
+      const req = httpTestingController.expectOne(`${mockConnectUri}/files/test-file-id/process?format=TRB`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({});
+      req.flush({});
+
+      await expect(promise).resolves.toBeUndefined();
     });
 
-    it('should trigger file conversion successfully', async () => {
-      httpClient.post.mockReturnValue(of({}));
+    it('should throw error for HTTP 500 errors', async () => {
+      const promise = service.triggerFileConversion(mockProject as Project, mockFileEntry);
 
-      await service.triggerFileConversion(mockProject, mockFile);
+      const req = httpTestingController.expectOne(`${mockConnectUri}/files/test-file-id/process?format=TRB`);
+      req.flush('Server Error', { status: 500, statusText: 'Internal Server Error' });
 
-      expect(httpClient.post).toHaveBeenCalledWith(
-        `${mockConnectURI}/files/file123/process?format=TRB`,
-        {}
-      );
+      await expect(promise).rejects.toThrow(/Failed to trigger conversion/);
     });
 
-    it('should handle already processing files gracefully', async () => {
-      const error = {
-        response: { status: 400 },
-        errorCode: 'InvalidOperation',
-      };
-      httpClient.post.mockReturnValue(throwError(() => error));
+    it('should silently handle already-processing file (400 InvalidOperation)', async () => {
+      const promise = service.triggerFileConversion(mockProject as Project, mockFileEntry);
 
-      await expect(service.triggerFileConversion(mockProject, mockFile)).resolves.not.toThrow();
+      const req = httpTestingController.expectOne(`${mockConnectUri}/files/test-file-id/process?format=TRB`);
+      // Angular HttpErrorResponse: status on error.status, body on error.error
+      req.flush({ errorCode: 'InvalidOperation' }, { status: 400, statusText: 'Bad Request' });
+
+      await expect(promise).resolves.toBeUndefined();
     });
 
-    it('should throw error for other conversion failures', async () => {
-      httpClient.post.mockReturnValue(throwError(() => new Error('Conversion failed')));
+    it('should throw for 400 errors with a different errorCode', async () => {
+      const promise = service.triggerFileConversion(mockProject as Project, mockFileEntry);
 
-      await expect(service.triggerFileConversion(mockProject, mockFile)).rejects.toThrow(
-        'Failed to trigger conversion'
-      );
+      const req = httpTestingController.expectOne(`${mockConnectUri}/files/test-file-id/process?format=TRB`);
+      req.flush({ errorCode: 'SomeOtherError' }, { status: 400, statusText: 'Bad Request' });
+
+      await expect(promise).rejects.toThrow(/Failed to trigger conversion/);
+    });
+
+    it('should handle file without name', async () => {
+      const fileWithoutName = { ...mockFileEntry, name: undefined };
+
+      const promise = service.triggerFileConversion(mockProject as Project, fileWithoutName);
+
+      const req = httpTestingController.expectOne(`${mockConnectUri}/files/test-file-id/process?format=TRB`);
+      req.flush({});
+
+      await expect(promise).resolves.toBeUndefined();
+    });
+
+    it('should include error message from HTTP error in thrown error', async () => {
+      const promise = service.triggerFileConversion(mockProject as Project, mockFileEntry);
+
+      const req = httpTestingController.expectOne(`${mockConnectUri}/files/test-file-id/process?format=TRB`);
+      req.flush('Forbidden', { status: 403, statusText: 'Forbidden' });
+
+      await expect(promise).rejects.toThrow('Failed to trigger conversion');
     });
   });
 
   describe('pollConversionStatus', () => {
-    let mockProject: Project;
+    it('should return status 100 when conversion is immediately complete', async () => {
+      const promise = service.pollConversionStatus(mockProject as Project, 'test-file-id', 'test-version-id', 1, 100);
 
-    beforeEach(() => {
-      mockProject = { id: 'proj123' } as Project;
-    });
+      const req = httpTestingController.expectOne(
+        `${mockConnectUri}/files/test-file-id/status?versionId=test-version-id&format=trb`
+      );
+      expect(req.request.method).toBe('GET');
+      req.flush({ status: 100 });
 
-    it('should poll until conversion is complete', async () => {
-      httpClient.get
-        .mockReturnValueOnce(of({ status: 30 }))
-        .mockReturnValueOnce(of({ status: 60 }))
-        .mockReturnValueOnce(of({ status: 100 }));
-
-      const result = await service.pollConversionStatus(mockProject, 'file123', 'v1', 10, 0);
-
+      const result = await promise;
       expect(result).toBe(100);
-      expect(httpClient.get).toHaveBeenCalledTimes(3);
     });
 
-    it('should throw error if conversion status is negative', async () => {
-      httpClient.get.mockReturnValue(of({ status: -1 }));
+    it('should throw timeout error when max attempts exhausted with incomplete status', async () => {
+      const promise = service.pollConversionStatus(mockProject as Project, 'test-file-id', 'test-version-id', 1, 10);
 
-      await expect(service.pollConversionStatus(mockProject, 'file123', 'v1', 10, 0)).rejects.toThrow(
-        'Conversion failed with status: -1'
+      const req = httpTestingController.expectOne(
+        `${mockConnectUri}/files/test-file-id/status?versionId=test-version-id&format=trb`
       );
+      req.flush({ status: 50 });
+
+      await expect(promise).rejects.toThrow('Conversion timeout after 1 attempts');
     });
 
-    it('should throw error if polling times out', async () => {
-      httpClient.get.mockReturnValue(of({ status: 50 }));
+    it('should poll multiple times until completion', async () => {
+      const promise = service.pollConversionStatus(mockProject as Project, 'test-file-id', 'test-version-id', 3, 10);
 
-      await expect(service.pollConversionStatus(mockProject, 'file123', 'v1', 3, 0)).rejects.toThrow(
-        'Conversion timeout after 3 attempts'
+      // First poll - 25% progress
+      let req = httpTestingController.expectOne(
+        `${mockConnectUri}/files/test-file-id/status?versionId=test-version-id&format=trb`
       );
+      req.flush({ status: 25 });
+
+      setTimeout(() => {
+        // Second poll - 75% progress
+        req = httpTestingController.expectOne(
+          `${mockConnectUri}/files/test-file-id/status?versionId=test-version-id&format=trb`
+        );
+        req.flush({ status: 75 });
+
+        setTimeout(() => {
+          // Third poll - 100% complete
+          req = httpTestingController.expectOne(
+            `${mockConnectUri}/files/test-file-id/status?versionId=test-version-id&format=trb`
+          );
+          req.flush({ status: 100 });
+        }, 15);
+      }, 15);
+
+      const result = await promise;
+      expect(result).toBe(100);
     });
 
-    it('should throw error if status check fails', async () => {
-      httpClient.get.mockReturnValue(throwError(() => new Error('API error')));
+    it('should throw error for negative status (conversion failed)', async () => {
+      const promise = service.pollConversionStatus(mockProject as Project, 'test-file-id', 'test-version-id', 1, 100);
 
-      await expect(service.pollConversionStatus(mockProject, 'file123', 'v1', 10, 0)).rejects.toThrow(
-        'Failed to get file status'
+      const req = httpTestingController.expectOne(
+        `${mockConnectUri}/files/test-file-id/status?versionId=test-version-id&format=trb`
       );
+      req.flush({ status: -1 });
+
+      await expect(promise).rejects.toThrow('Conversion failed with status: -1');
+    });
+
+    it('should throw error for HTTP errors during polling', async () => {
+      const promise = service.pollConversionStatus(mockProject as Project, 'test-file-id', 'test-version-id', 1, 100);
+
+      const req = httpTestingController.expectOne(
+        `${mockConnectUri}/files/test-file-id/status?versionId=test-version-id&format=trb`
+      );
+      req.flush('Server Error', { status: 500, statusText: 'Internal Server Error' });
+
+      await expect(promise).rejects.toThrow(/Failed to get file status/);
+    });
+
+    it('should use default maxAttempts and pollInterval when not provided', async () => {
+      const promise = service.pollConversionStatus(mockProject as Project, 'test-file-id', 'test-version-id');
+
+      const req = httpTestingController.expectOne(
+        `${mockConnectUri}/files/test-file-id/status?versionId=test-version-id&format=trb`
+      );
+      req.flush({ status: 100 });
+
+      const result = await promise;
+      expect(result).toBe(100);
+    });
+
+    it('should timeout when response has no status property', async () => {
+      const promise = service.pollConversionStatus(mockProject as Project, 'test-file-id', 'test-version-id', 1, 10);
+
+      const req = httpTestingController.expectOne(
+        `${mockConnectUri}/files/test-file-id/status?versionId=test-version-id&format=trb`
+      );
+      req.flush({}); // missing status property → undefined, neither < 0 nor === 100
+
+      await expect(promise).rejects.toThrow('Conversion timeout after 1 attempts');
     });
   });
 
   describe('convertFileToTRB', () => {
-    let mockProject: Project;
-    let mockFile: FileEntry;
-
-    beforeEach(() => {
-      mockProject = { id: 'proj123' } as Project;
-      mockFile = { id: 'file123', name: 'test.ifc', versionId: 'v1' } as FileEntry;
-    });
-
     it('should trigger conversion and poll until complete', async () => {
       jest.spyOn(service, 'triggerFileConversion').mockResolvedValue();
       jest.spyOn(service, 'pollConversionStatus').mockResolvedValue(100);
 
-      await service.convertFileToTRB(mockProject, mockFile);
+      await service.convertFileToTRB(mockProject as Project, mockFileEntry);
 
-      expect(service.triggerFileConversion).toHaveBeenCalledWith(mockProject, mockFile);
-      expect(service.pollConversionStatus).toHaveBeenCalledWith(mockProject, 'file123', 'v1');
+      expect(service.triggerFileConversion).toHaveBeenCalledWith(mockProject as Project, mockFileEntry);
+      expect(service.pollConversionStatus).toHaveBeenCalledWith(
+        mockProject as Project,
+        mockFileEntry.id,
+        mockFileEntry.versionId
+      );
     });
 
-    it('should propagate errors from trigger phase', async () => {
-      jest.spyOn(service, 'triggerFileConversion').mockRejectedValue(new Error('Trigger failed'));
-
-      await expect(service.convertFileToTRB(mockProject, mockFile)).rejects.toThrow('Trigger failed');
-    });
-
-    it('should propagate errors from polling phase', async () => {
+    it('should use fileId as versionId fallback when versionId is undefined', async () => {
+      const fileWithoutVersionId = { ...mockFileEntry, versionId: undefined };
       jest.spyOn(service, 'triggerFileConversion').mockResolvedValue();
-      jest.spyOn(service, 'pollConversionStatus').mockRejectedValue(new Error('Polling failed'));
+      jest.spyOn(service, 'pollConversionStatus').mockResolvedValue(100);
 
-      await expect(service.convertFileToTRB(mockProject, mockFile)).rejects.toThrow('Polling failed');
+      await service.convertFileToTRB(mockProject as Project, fileWithoutVersionId);
+
+      expect(service.pollConversionStatus).toHaveBeenCalledWith(
+        mockProject as Project,
+        fileWithoutVersionId.id,
+        fileWithoutVersionId.id // fallback to id
+      );
+    });
+
+    it('should propagate errors from triggerFileConversion', async () => {
+      const error = new Error('Trigger failed');
+      jest.spyOn(service, 'triggerFileConversion').mockRejectedValue(error);
+      jest.spyOn(service, 'pollConversionStatus');
+
+      await expect(service.convertFileToTRB(mockProject as Project, mockFileEntry)).rejects.toThrow(error);
+      expect(service.pollConversionStatus).not.toHaveBeenCalled();
+    });
+
+    it('should propagate errors from pollConversionStatus', async () => {
+      const error = new Error('Polling failed');
+      jest.spyOn(service, 'triggerFileConversion').mockResolvedValue();
+      jest.spyOn(service, 'pollConversionStatus').mockRejectedValue(error);
+
+      await expect(service.convertFileToTRB(mockProject as Project, mockFileEntry)).rejects.toThrow(error);
+    });
+  });
+
+  describe('isFileConvertedToTRB', () => {
+    it('should return true when file has a download URL (converted)', async () => {
+      jest.spyOn(service, 'getConnectFileDownloadUrl').mockResolvedValue({
+        id: 'test-file-id',
+        versionId: 'test-version-id',
+        url: 'https://example.com/converted-file.trb',
+      });
+
+      const result = await service.isFileConvertedToTRB('test-file-id');
+
+      expect(result).toBe(true);
+      expect(service.getConnectFileDownloadUrl).toHaveBeenCalledWith('test-file-id', 'trb');
+    });
+
+    it('should return false when file returns 404 (not converted)', async () => {
+      jest.spyOn(service, 'getConnectFileDownloadUrl').mockRejectedValue({ status: 404 });
+
+      const result = await service.isFileConvertedToTRB('test-file-id');
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false for non-404 HTTP errors', async () => {
+      jest.spyOn(service, 'getConnectFileDownloadUrl').mockRejectedValue({ status: 500, message: 'Server Error' });
+
+      const result = await service.isFileConvertedToTRB('test-file-id');
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false for errors without a status property', async () => {
+      jest.spyOn(service, 'getConnectFileDownloadUrl').mockRejectedValue(new Error('Network Error'));
+
+      const result = await service.isFileConvertedToTRB('test-file-id');
+
+      expect(result).toBe(false);
     });
   });
 });
-
-
