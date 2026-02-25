@@ -11,6 +11,8 @@ import {
   CalibrationKnownLength,
   CircleStyle,
   ImageName,
+  LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
   OriginalImageConfig,
   RevisedImageConfig,
   SCALE_TO_BE_CALIBRATED_ID,
@@ -21,7 +23,6 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -3019,7 +3020,7 @@ describe('CanvasManager', () => {
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3057,7 +3058,7 @@ describe('CanvasManager', () => {
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3100,7 +3101,7 @@ describe('CanvasManager', () => {
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3588,12 +3589,12 @@ describe('CanvasManager', () => {
       jest.spyOn(canvasManager, 'bindObjectDecorations').mockClear();
       jest.spyOn(canvasManager, 'bindConnectedObjects');
 
-      const annotationGroups = <AnnotationGroup[]>[
+      const annotationGroups = [
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
-        },
+          annotations: objects as LengthTakeoffAnnotation[],
+        } as LengthTakeoffAnnotationGroup,
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue([]);
       await canvasManager.loadAnnotations(annotationGroups);
