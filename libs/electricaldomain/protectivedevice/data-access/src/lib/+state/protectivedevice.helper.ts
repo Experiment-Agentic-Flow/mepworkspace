@@ -12,3 +12,34 @@ export const updateCurrentStateProtectiveDevice = (state: ProtectivedeviceState,
         }
     }
 });
+
+export const ROUTE_PATTERNS = [
+  {
+    regex: /\/cable\/([^/]+)\/([^/]+)\/protection/,
+    context: 'Select command has been called for Protective Device (Cable)',
+  },
+  {
+    regex: /\/db\/([^/]+)\/([^/]+)\/incomerprotection/,
+    context: 'Select command has been called for Protective Device (Distribution Board)',
+  },
+  {
+    regex: /\/supply\/([^/]+)\/([^/]+)\/protection/,
+    context: 'Select command has been called for Protective Device (Supply)',
+  },
+  {
+    regex: /\/pd\/combination\/([^/]+)\/([^/]+)\/([^/]+)/,
+    context: 'Select command has been called for Protective Device (Combination)',
+  },
+  {
+    regex: /\/pd\/ocpd\/([^/]+)\/([^/]+)\/([^/]+)/,
+    context: 'Select command has been called for Protective Device (AddOnOcpd)',
+  },
+  {
+    regex: /\/pd\/addonrcd\/([^/]+)\/([^/]+)\/([^/]+)/,
+    context: 'Select command has been called for Protective Device (AddOnRcd)',
+  },
+  {
+    regex: /\/pd\/addonafdd\/([^/]+)\/([^/]+)\/([^/]+)/,
+    context: 'Select command has been called for Protective Device (AddOnAfdd)',
+  },
+];
