@@ -101,10 +101,6 @@ import {
   SharedUserInterfaceMepInfographicModule,
 } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import {
-  SharedUserInterfaceMepSnackbarModule,
-  SnackbarComponent,
-} from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -449,7 +445,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(MepInfographicComponent),
         MockComponent(RenameDrawingPopupComponent),
         MockComponent(SliderPanelComponent),
-        MockComponent(SnackbarComponent),
         MockComponent(SymbolPointCreateComponent),
         MockComponent(TakeoffInProgressComponent),
         MockComponent(ViewsPanelComponent),
@@ -468,7 +463,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MultiWindowModule,
         MockModule(SharedLegacyUiModule),
         RouterTestingModule,
-        MockModule(SharedUserInterfaceMepSnackbarModule),
         MockModule(SharedUserInterfaceMepInfographicModule),
         DxPopupTestDoubleComponent,
       ],
