@@ -46,7 +46,6 @@ export const AssembliesFormulaCalculatorState = signalStore(
       if (formula.formulaMetaData?.variablesUsed) {
         variables = variables.filter((v) => formula.formulaMetaData?.variablesUsed?.indexOf(v.name) >= 0);
       }
-      console.log(formula.formulaDefinition);
       const valuesList = variables.map((variable) => Variable.toVariableValue(variable));
 
       patchState(store, {
