@@ -13,7 +13,6 @@ export class FileProcessingEffects {
     this.actions$.pipe(
       ofType(FileProcessingActions.uploadFile),
       switchMap(({ file }) => {
-        console.log(file);
         return this.fileUploadService.fileUpload(file).pipe(
           map((response) => FileProcessingActions.uploadFileSuccess({ response })),
           catchError((error) =>

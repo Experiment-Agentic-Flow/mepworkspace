@@ -1,0 +1,22 @@
+.top-bar {
+  height: 60px;
+  width: 100%;
+  border-bottom: 1px solid var(--modeColor-modeContent-level2, rgba(224, 225, 233, 1));
+}
+
+.content-wrapper {
+  display: flex;
+  height: calc(100% - 60px);
+
+  .side-bar {
+    width: 65px;
+    height: 100%;
+    box-shadow: 0px 11px 15px 0px rgba(54, 59, 72, 0.07);
+    border-right: 1px solid rgba(232, 232, 232, 1);
+  }
+
+  .content {
+    height: 100%;
+    width: 100%;
+  }
+}

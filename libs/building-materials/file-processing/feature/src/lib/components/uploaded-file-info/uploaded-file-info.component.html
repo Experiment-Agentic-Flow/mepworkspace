@@ -29,7 +29,7 @@
     <div class="ms-1 flex-direction-column">
       <h5 class="uploaded-file-name">{{ uploadedFile()?.name }}</h5>
       <h6 class="uploaded-file-info d-flex">
-        {{ (uploadedFile()?.size / 1048576).toFixed(2) }} MB •&nbsp;
+        {{ ((uploadedFile()?.size ?? 0) / 1048576).toFixed(2) }} MB •&nbsp;
         <span
           class="uploaded-file-status p-0"
           [ngClass]="{
