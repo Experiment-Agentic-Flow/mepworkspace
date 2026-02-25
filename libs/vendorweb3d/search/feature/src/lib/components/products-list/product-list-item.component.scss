@@ -35,7 +35,7 @@
   }
 
   .product-image {
-    margin-right: 5px;
+    margin-right: 16px;
     img {
       width: 72px;
       height: 70px;
@@ -50,32 +50,34 @@
     overflow: hidden;
   }
 
-  .manufacturers-container {
+  .manufacturer-block {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
     margin-bottom: 4px;
   }
 
-  .manufacturers {
+  .manufacturers,
+  .brand {
     font-size: $font-size-12;
-    font-weight: $font-weight-bold;
     line-height: 18px;
     letter-spacing: 0.15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .manufacturers {
+    font-weight: $font-weight-bold;
     color: $primary-prog-grey6;
   }
 
   .brand {
-    font-size: $font-size-12;
-    font-weight: $font-weight-bold;
-    line-height: 18px;
-    letter-spacing: 0.15px;
+    font-weight: $font-weight-regular;
     color: $col_neutral_gray_10;
-
-    &::before {
-      content: ' | ';
-      color: $primary-prog-grey6;
-      padding: 0 2px;
-    }
+    margin-top: 2px;
   }
 
   .description {

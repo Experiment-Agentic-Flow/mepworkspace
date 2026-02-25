@@ -10,15 +10,15 @@
           <img
             [src]="manufacturer.image"
             mepImageFallback="{{ DEFAULT_IMAGE }}"
-            alt="{{ manufacturer.alternativeName }}"
+            alt="{{ manufacturer.name }}"
             [ngClass]="{ 'hide-logo': !isLogoLoaded }"
             (load)="isLogoLoaded = true"
           />
         </ng-container>
       } @else {
-        <img [src]="DEFAULT_IMAGE" alt="{{ manufacturer.alternativeName }}" />
+        <img [src]="DEFAULT_IMAGE" alt="{{ manufacturer.name }}" />
       }
     </div>
-    <div class="manufacturer-name" title="{{ manufacturer.alternativeName }}">{{ manufacturer.alternativeName }}</div>
+    <div class="manufacturer-name" title="{{ manufacturer.name }}">{{ manufacturer.name }}</div>
   </div>
 </a>
