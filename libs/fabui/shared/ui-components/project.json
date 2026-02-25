@@ -36,10 +36,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/fabui/shared/ui-components/jest.config.ts",
-        "stylePreprocessorOptions": {
-          "includePaths": ["apps/fabui/src/styles", "trimbleThemes"]
-        }
+        "jestConfig": "libs/fabui/shared/ui-components/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-ui-components"]
     }
