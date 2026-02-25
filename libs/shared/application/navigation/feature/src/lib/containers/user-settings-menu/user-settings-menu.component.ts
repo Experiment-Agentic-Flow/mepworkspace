@@ -82,17 +82,18 @@ export class UserSettingsMenuComponent implements OnInit {
   togglePopover() {
     this.navigationFacade.setGainsightPopover(false);
     if (this.showNewProfilePanel()) {
-      this.openProfilePanel();
+      this.toggleProfilePanelVisibility();
     } else {
       this.navigationFacade.toggleUserSettingsPopover();
     }
   }
 
-  openProfilePanel() {
+  toggleProfilePanelVisibility() {
     if (this.isProfilePanelOpen()) {
-      return;
+      this.closeProfilePanel();
+    } else {
+      this.isProfilePanelOpen.set(true);
     }
-    this.isProfilePanelOpen.set(true);
   }
 
   closeProfilePanel() {
