@@ -7,6 +7,7 @@ import {
   ModusWcCollapseComponent,
   ModusWcTextInputComponent,
 } from '@hcworkspace/fabui/shared/ui-components';
+import { TranslocoModule } from '@jsverse/transloco';
 import { FilterOption } from '../filter-panel.models';
 
 /**
@@ -19,6 +20,7 @@ import { FilterOption } from '../filter-panel.models';
   imports: [
     CommonModule,
     FormsModule,
+    TranslocoModule,
     ModusWcCheckboxComponent,
     ModusWcTextInputComponent,
     ModusWcButtonComponent,

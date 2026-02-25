@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, computed, input, OnDestroy, output, signal } from '@angular/core';
+import { AfterViewInit, Component, computed, inject, input, OnDestroy, output, signal } from '@angular/core';
 import {
   FloatingToolbarItem,
   MOBILE_BREAKPOINT,
@@ -11,7 +11,11 @@ import {
   SidePanelHeaderAction,
   StaticToolbarDockPosition,
 } from '@hcworkspace/fabui/shared/feature';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Project } from 'libs/fabui/projects/model/src/lib/models/project.model';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
 import { ProjectsFilterPanelContentComponent } from '../projects-filter-panel-content/projects-filter-panel-content.component';
 
@@ -27,10 +31,18 @@ export type ProjectsToolbarView = 'filters' /* | 'settings' */;
   standalone: true,
   imports: [
     CommonModule,
+    TranslocoModule,
     ModusWcSidePanelComponent,
     ModusWcFloatingToolbarComponent,
     ModusWcStaticToolbarComponent,
     ProjectsFilterPanelContentComponent,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
   ],
   templateUrl: './projects-toolbar-panel.component.html',
   styleUrl: './projects-toolbar-panel.component.scss',
@@ -40,6 +52,9 @@ export type ProjectsToolbarView = 'filters' /* | 'settings' */;
   },
 })
 export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
+  private readonly translocoService = inject(TranslocoService);
+  private readonly unsubscribe$ = new Subject<void>();
+
   // Animation flag - disabled on initial load, enabled after first render
   animationsEnabled = signal<boolean>(false);
 
@@ -53,6 +68,11 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
   private mediaQuery: MediaQueryList | null = null;
   private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
 
+  // Translation signals - initialized after component setup
+  private readonly filtersTranslation = signal('');
+  private readonly filtersActiveTranslation = signal('');
+  private readonly closePanelTranslation = signal('');
+
   ngAfterViewInit(): void {
     // Enable animations after initial render to prevent slide-in on page load
     requestAnimationFrame(() => {
@@ -61,9 +81,34 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
 
     // Initialize mobile detection
     this.initMobileDetection();
+
+    // Load translations after component is fully initialized
+    this.translocoService
+      .selectTranslate('toolbar.filters', {}, featureScopeName)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((value) => {
+        this.filtersTranslation.set(value || 'Filters');
+      });
+
+    this.translocoService
+      .selectTranslate('toolbar.filtersActive', {}, featureScopeName)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((value) => {
+        this.filtersActiveTranslation.set(value || 'active');
+      });
+
+    this.translocoService
+      .selectTranslate('toolbar.closePanel', {}, featureScopeName)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((value) => {
+        this.closePanelTranslation.set(value || 'Close');
+      });
   }
 
   ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+
     if (this.openAnimationTimer) {
       clearTimeout(this.openAnimationTimer);
       this.openAnimationTimer = null;
@@ -138,7 +183,7 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
   panelTitle = computed(() => {
     switch (this.activeView()) {
       case 'filters':
-        return 'Filters';
+        return this.filtersTranslation();
       // case 'settings':
       //   return 'Settings';
       default:
@@ -151,8 +196,11 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
     {
       id: 'filters',
       icon: 'filter',
-      label: 'Filters',
-      tooltip: this.activeFilterCount() > 0 ? `${this.activeFilterCount()} filter(s) active` : 'Filters',
+      label: this.filtersTranslation(),
+      tooltip:
+        this.activeFilterCount() > 0
+          ? `${this.activeFilterCount()} ${this.filtersActiveTranslation()}`
+          : this.filtersTranslation(),
       active: this.isOpen() && this.activeView() === 'filters',
       badge: this.activeFilterCount() > 0 ? 1 : undefined,
     },
@@ -170,7 +218,7 @@ export class ProjectsToolbarPanelComponent implements AfterViewInit, OnDestroy {
     return [
       {
         icon: 'close',
-        title: 'Close panel',
+        title: this.closePanelTranslation(),
         action: () => this.close(),
       },
     ];

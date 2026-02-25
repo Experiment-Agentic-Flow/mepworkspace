@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   ModusWcButtonComponent,
   ModusWcCollapseComponent,
   ModusWcNumberInputComponent,
 } from '@hcworkspace/fabui/shared/ui-components';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../../transloco.scope';
 import { RangeInputMode } from '../filter-panel.models';
 
 /**
@@ -19,11 +21,27 @@ import { RangeInputMode } from '../filter-panel.models';
 @Component({
   selector: 'fabui-filter-range-section',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModusWcNumberInputComponent, ModusWcButtonComponent, ModusWcCollapseComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TranslocoModule,
+    ModusWcNumberInputComponent,
+    ModusWcButtonComponent,
+    ModusWcCollapseComponent,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   templateUrl: './filter-range-section.component.html',
   styleUrls: ['./filter-range-section.component.scss'],
 })
 export class FilterRangeSectionComponent {
+  private readonly translocoService = inject(TranslocoService);
+
   // Inputs
   readonly title = input<string>('');
   readonly rangeMin = input<number>(0);
@@ -140,7 +158,7 @@ export class FilterRangeSectionComponent {
   // Computed: validation error message
   readonly validationError = computed(() => {
     if (!this.isInvalid()) return null;
-    return 'Minimum value cannot be greater than maximum value';
+    return this.translocoService.translate('sharedComponents.minValGreaterThanMaxVal');
   });
 
   // Computed: actual expanded state
@@ -187,7 +205,7 @@ export class FilterRangeSectionComponent {
     const unit = this.unit();
 
     if (min === null && max === null) {
-      return 'No filter applied';
+      return this.translocoService.translate('sharedComponents.uiWarnings.noFilterApplied');
     }
 
     const minStr = min !== null ? `${min}` : '—';

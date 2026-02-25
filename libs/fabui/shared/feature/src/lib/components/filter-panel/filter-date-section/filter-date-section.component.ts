@@ -8,6 +8,8 @@ import {
   ModusWcInputLabelComponent,
 } from '@hcworkspace/fabui/shared/ui-components';
 import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../../transloco.scope';
 
 /**
  * Reusable filter date section component
@@ -25,23 +27,34 @@ import { ModusWcDateFormatPipe } from '@hcworkspace/fabui/shared/util';
   imports: [
     CommonModule,
     FormsModule,
+    TranslocoModule,
     ModusWcDateComponent,
     ModusWcButtonComponent,
     ModusWcCollapseComponent,
     ModusWcInputLabelComponent,
     ModusWcDateFormatPipe,
   ],
-  providers: [ModusWcDateFormatPipe],
+  providers: [
+    ModusWcDateFormatPipe,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+
   templateUrl: './filter-date-section.component.html',
   styleUrls: ['./filter-date-section.component.scss'],
 })
 export class FilterDateSectionComponent {
+  private readonly translocoService = inject(TranslocoService);
+
   // Inputs
   readonly title = input<string>('Date');
   readonly dateFrom = input<string | null>(null);
   readonly dateTo = input<string | null>(null);
-  readonly dateFromLabel = input<string>('From');
-  readonly dateToLabel = input<string>('To');
+  readonly dateFromLabel = input<string>('');
+  readonly dateToLabel = input<string>('');
   readonly expanded = input<boolean>(false);
 
   // Outputs
@@ -151,7 +164,7 @@ export class FilterDateSectionComponent {
   // Computed: validation error message
   readonly validationError = computed(() => {
     if (!this.isInvalid()) return null;
-    return '"From" date cannot be after "To" date';
+    return this.translocoService.translate('sharedComponents.uiWarnings.fromDateAfterTo');
   });
 
   // Computed: actual expanded state
@@ -172,7 +185,7 @@ export class FilterDateSectionComponent {
     const to = this.currentDateTo();
 
     if (!from && !to) {
-      return 'No filter applied';
+      return this.translocoService.translate('sharedComponents.uiWarnings.noFilterApplied');
     }
 
     const formatDate = (dateStr: string | null): string => {

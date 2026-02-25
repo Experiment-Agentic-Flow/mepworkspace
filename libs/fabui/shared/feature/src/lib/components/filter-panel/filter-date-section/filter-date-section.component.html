@@ -1,4 +1,5 @@
 <modus-wc-collapse
+  *transloco="let t; read: 'sharedComponents'"
   [expanded]="actualExpanded()"
   [bordered]="true"
   (expandedChange)="onExpandedChange($event)">
@@ -18,7 +19,7 @@
         [disabled]="!canClear()"
         title=""
         (buttonClick)="onClearDate()">
-        Clear
+        {{ t('clear') }}
       </modus-wc-button>
     </div>
     
@@ -26,7 +27,7 @@
     <div class="date-inputs">
       <!-- From Date -->
       <div class="date-field">
-        <modus-wc-input-label [labelText]="dateFromLabel()" size="md"></modus-wc-input-label>
+        <modus-wc-input-label [labelText]="dateFromLabel() || t('from')" size="md"></modus-wc-input-label>
         <modus-wc-date
           [value]="(currentDateFrom() || '')|modusWcDateFormat:detectedDateFormat():'datepicker'"
           [format]="detectedDateFormat()"
@@ -36,7 +37,7 @@
       
       <!-- To Date -->
       <div class="date-field">
-        <modus-wc-input-label [labelText]="dateToLabel()" size="md"></modus-wc-input-label>
+        <modus-wc-input-label [labelText]="dateToLabel() || t('to')" size="md"></modus-wc-input-label>
         <modus-wc-date
           [value]="(currentDateTo() || '')|modusWcDateFormat:detectedDateFormat():'datepicker'"
           [format]="detectedDateFormat()"

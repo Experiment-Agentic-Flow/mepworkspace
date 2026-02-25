@@ -17,7 +17,8 @@
     [class.resizable]="resizable() && effectiveMode() !== 'sheet'"
     [class.draggable]="draggable() && effectiveMode() === 'floating'"
     [class.collapsed]="isCollapsed()"
-    (click)="$event.stopPropagation()">
+    (click)="$event.stopPropagation()"
+    *transloco="let t; read: 'sharedComponents'">
     
     <!-- Sheet Drag Handle (for resize and swipe-to-dismiss) -->
     @if (showSheetDragHandle()) {
@@ -25,7 +26,7 @@
         class="sheet-drag-handle-container"
         (touchstart)="onSheetDragStart($event)"
         (mousedown)="onSheetMouseDragStart($event)"
-        aria-label="Drag to resize">
+        [attr.aria-label]="t('dragToResize')">
         <div class="sheet-drag-handle"></div>
       </div>
     }
@@ -39,7 +40,7 @@
         [class.handle-top]="resizeHandlePosition() === 'top'"
         [class.handle-bottom]="resizeHandlePosition() === 'bottom'"
         (mousedown)="onResizeStart($event)"
-        [attr.aria-label]="'Resize panel'">
+        [attr.aria-label]="t('resizePanel')">
         <div class="resize-indicator"></div>
       </div>
     }

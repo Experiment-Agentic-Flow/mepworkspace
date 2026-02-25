@@ -1,5 +1,6 @@
 @if (options().length > 0) {
   <modus-wc-collapse
+    *transloco="let t; read: 'sharedComponents'"
     [expanded]="expanded()"
     [bordered]="true"
     (expandedChange)="onExpandedChange($event)">
@@ -14,7 +15,7 @@
       @if (showSearch()) {
         <div class="section-search">
           <modus-wc-text-input
-            placeholder="Search {{ title().toLowerCase() }}..."
+            placeholder="{{ t('search') }} {{ title().toLowerCase() }}..."
             [value]="searchTerm"
             (inputChange)="onSearchChange($any($event).target?.value ?? '')"
             [includeSearch]="true"
@@ -33,7 +34,7 @@
             size="xs"
             [disabled]="allSelected()"
             (buttonClick)="onSelectAll()">
-            Select All
+            {{ t('selectAll') }}
           </modus-wc-button>
           <modus-wc-button
             variant="borderless"
@@ -41,7 +42,7 @@
             size="xs"
             [disabled]="noneSelected()"
             (buttonClick)="onDeselectAll()">
-            Clear
+            {{ t('clear') }}
           </modus-wc-button>
         </div>
       }
@@ -50,7 +51,7 @@
       <div class="chips-grid">
         @if (filteredOptions().length === 0) {
           <div class="no-results">
-            <p>No {{ title().toLowerCase() }} found matching "{{ searchTerm }}"</p>
+            <p>{{ t('no') }} {{ title().toLowerCase() }} {{ t('lowerCase.foundMatching') }} "{{ searchTerm }}"</p>
           </div>
         } @else {
           @for (option of filteredOptions(); track option.value) {

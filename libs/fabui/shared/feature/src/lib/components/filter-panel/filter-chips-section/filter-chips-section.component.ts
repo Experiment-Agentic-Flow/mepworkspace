@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import {
   ModusWcButtonComponent,
   ModusWcChipComponent,
   ModusWcCollapseComponent,
   ModusWcTextInputComponent,
 } from '@hcworkspace/fabui/shared/ui-components';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../../transloco.scope';
 import { FilterOption } from '../filter-panel.models';
 
 /**
@@ -24,15 +26,25 @@ import { FilterOption } from '../filter-panel.models';
   standalone: true,
   imports: [
     CommonModule,
+    TranslocoModule,
     ModusWcChipComponent,
     ModusWcButtonComponent,
     ModusWcCollapseComponent,
     ModusWcTextInputComponent,
   ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   templateUrl: './filter-chips-section.component.html',
   styleUrls: ['./filter-chips-section.component.scss'],
 })
 export class FilterChipsSectionComponent {
+  private readonly translocoService = inject(TranslocoService);
+
   // Inputs
   readonly title = input<string>('');
   readonly options = input<FilterOption[]>([]);
@@ -101,14 +113,17 @@ export class FilterChipsSectionComponent {
     const total = this.options().length;
 
     if (count === 0) {
-      return 'None selected';
+      return this.translocoService.translate('sharedComponents.noneSelected');
     }
 
     if (count === total) {
-      return 'All selected';
+      return this.translocoService.translate('sharedComponents.allSelected');
     }
 
-    return `${count} of ${total} selected`;
+    return (
+      `${count} ${this.translocoService.translate('sharedComponents.lowerCase.of')} ${total} ` +
+      `${this.translocoService.translate('sharedComponents.lowerCase.selected')}`
+    );
   });
 
   /**
