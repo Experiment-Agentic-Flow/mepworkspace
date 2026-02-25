@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Project, ProjectAggregateStats, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/projects/models';
-import { environment } from 'apps/fabui/src/environments/environment';
+import { environment } from 'apps/fabui-design/src/environments/environment';
 import { map, Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DuplicateOptions, HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { DuplicateOptions } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
@@ -64,35 +64,6 @@ describe('HcuiEstimatesFacade', () => {
       });
 
       expect(emits[0]).toEqual(wbsTreeList);
-    });
-  });
-
-  describe('pendingEstimate$', () => {
-    it('should provide the pending estimate from state', () => {
-      const pendingEstimate = {
-        id: 'test',
-      } as HcuiEstimate;
-      store.overrideSelector(hcuiEstimatesQuery.getPendingEstimate, pendingEstimate);
-
-      const emits = [];
-      hcuiEstimatesFacade.pendingEstimate$.subscribe((estimate) => {
-        emits.push(estimate);
-      });
-
-      expect(emits[0]).toEqual(pendingEstimate);
-    });
-  });
-
-  describe('pendingEstimateMode$', () => {
-    it('should provide the pending estimate mode from state', () => {
-      store.overrideSelector(hcuiEstimatesQuery.getPendingEstimateMode, PendingEstimateMode.Create);
-
-      const emits = [];
-      hcuiEstimatesFacade.pendingEstimateMode$.subscribe((estimate) => {
-        emits.push(estimate);
-      });
-
-      expect(emits[0]).toEqual(PendingEstimateMode.Create);
     });
   });
 

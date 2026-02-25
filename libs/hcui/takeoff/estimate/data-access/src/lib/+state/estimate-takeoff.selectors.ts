@@ -19,11 +19,6 @@ export const getIsDuplicatedSuccessfully = createSelector(
   (state: EstimateTakeoffState) => state.isDuplicatedSuccessfully
 );
 
-export const getIsLineItemsQuantitiesUpdated = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isLineItemsQuantitiesUpdated
-);
-
 export const getIsLineItemDeleted = createSelector(
   getEstimateTakeoffState,
   (state: EstimateTakeoffState) => state.isEstimateItemDeleted
@@ -32,15 +27,6 @@ export const getIsLineItemDeleted = createSelector(
 export const getIsLineItemError = createSelector(
   getEstimateTakeoffState,
   (state: EstimateTakeoffState) => state.isEstimateItemError
-);
-
-export const getAvailableLineItemSizes = createSelector(getEstimateTakeoffState, (state: EstimateTakeoffState) =>
-  state.availableLineItemSizes.map((size) => size.size)
-);
-
-export const getIsLineItemDescriptionUniqueError = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isLineItemDescriptionUniqueError
 );
 
 export const getIsAuditTrailLoaded = createSelector(
@@ -70,13 +56,10 @@ export const getIsAssemblyReplaced = createSelector(
 
 export const estimateTakeoffQuery = {
   getSelectedLineItem,
-  getIsLineItemsQuantitiesUpdated,
   getIsLineItemCreated,
   getIsLineItemDeleted,
   getIsDuplicatedSuccessfully,
   getIsLineItemError,
-  getAvailableLineItemSizes,
-  getIsLineItemDescriptionUniqueError,
   getIsAuditTrailLoaded,
   getIsLineItemReplaced,
   getAuditTrailExpandedRowDetails,
