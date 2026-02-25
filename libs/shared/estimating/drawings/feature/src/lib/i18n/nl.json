@@ -179,7 +179,8 @@
       "doneCountOutOfTotalCountUploaded": "{{ doneCount }} van {{ totalCount }} zijn geüpload.",
       "totalCountUploaded": "{{ totalCount }} zijn geüpload.",
       "failCountFailedToUpload": "{{ failCount }} is het niet gelukt om te uploaden.",
-      "publishWithAnnotationsToTrimbleConnect": "Publiceren met annotaties naar Trimble Connect"
+      "publishWithAnnotationsToTrimbleConnect": "Publiceren met annotaties naar Trimble Connect",
+      "syncDrawingsNameToTrimbleConnect": "Synchroniseer tekeningnamen met Trimble Connect"
     },
     "versionDrawings": "Versie tekeningen",
     "cannotSetScaleMultipleDrawings": {
