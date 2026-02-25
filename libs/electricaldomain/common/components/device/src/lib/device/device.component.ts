@@ -106,20 +106,18 @@ export class DeviceComponent implements OnInit {
 
   switchClickOnOff(onOff: boolean): void {
     this.isDeviceAdded.set(onOff);
+    const aptrinsicObject = {
+      IsProtectiveDeviceOn: onOff,
+      DeviceUIType: getDeviceUITypeName(this.deviceType)
+    };
 
     if (onOff) {
       this.addDevice.emit(this.deviceType);
-      this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_EDITOR, {
-          IsProtectiveDeviceOn: onOff,
-          DeviceUIType: getDeviceUITypeName(this.deviceType)
-        });
+      this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_EDITOR, aptrinsicObject);
     }
     else {
       this.removeDevice.emit(this.deviceType);
-      this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_EDITOR, {
-          IsProtectiveDeviceOn: onOff,
-          DeviceUIType: getDeviceUITypeName(this.deviceType)
-      });
+      this.aptrinsicService.aptrinsicTrack(EVENT_ED_PD_EDITOR, aptrinsicObject);
     }
   }
 
