@@ -9,8 +9,8 @@
         <img
           [src]="manufacturer.image"
           mepImageFallback="{{ DEFAULT_IMAGE }}"
-          alt="{{ manufacturer.alternativeName }}"
-          title="{{ manufacturer.alternativeName }}"
+          alt="{{ manufacturer.name }}"
+          title="{{ manufacturer.name }}"
           class="manufacturer-logo"
           [ngClass]="{ 'hide-logo': !isLogoLoaded }"
           (load)="isLogoLoaded = true"
@@ -19,8 +19,8 @@
     } @else {
       <img
         [src]="DEFAULT_IMAGE"
-        alt="{{ manufacturer.alternativeName }}"
-        title="{{ manufacturer.alternativeName }}"
+        alt="{{ manufacturer.name }}"
+        title="{{ manufacturer.name }}"
         class="manufacturer-logo"
       />
     }

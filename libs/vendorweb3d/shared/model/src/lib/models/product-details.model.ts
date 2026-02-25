@@ -8,7 +8,6 @@ export interface ProductDetails {
   isFergusonApproved: boolean;
   material: string;
   manufacturer: string;
-  alternativeManufName: string;
   path: string;
   downloadPath: DownloadPath;
   productLine: string;
