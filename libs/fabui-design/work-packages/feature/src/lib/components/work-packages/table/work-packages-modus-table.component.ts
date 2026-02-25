@@ -46,6 +46,9 @@ export class WorkPackagesModusTableComponent implements OnChanges {
   /** Number of skeleton rows to display when loading */
   readonly skeletonRowCount = input<number>(10);
 
+  /** Hides the project name column (useful when embedded in a project details page) */
+  readonly hideProjectColumn = input<boolean>(false);
+
   @Input() workPackages: WorkPackage[] = [];
   @Input() projects: Project[] = [];
   @Input() workshops: Workshop[] = [];
