@@ -1,4 +1,4 @@
-import { Component, input, computed, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, input, output, computed, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcIconComponent,
@@ -22,6 +22,12 @@ export class ElementSuggestionOverlayComponent {
   readonly statusMessage = input<string>('');
   readonly statusType = input<'info' | 'success' | 'error'>('info');
   readonly pathSelectionMode = input<boolean>(false);
+  readonly isMobileViewport = input<boolean>(false);
+
+  readonly growForward = output<void>();
+  readonly growBackward = output<void>();
+  readonly pathToggle = output<void>();
+  readonly cancelPath = output<void>();
 
   collapsed = signal(false);
 

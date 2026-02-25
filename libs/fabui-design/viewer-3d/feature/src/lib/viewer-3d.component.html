@@ -75,7 +75,12 @@
           [isCompact]="isOverlayCompact()"
           [statusMessage]="overlayStatusMessage()"
           [statusType]="overlayStatusType()"
-          [pathSelectionMode]="pathSelectionMode()">
+          [pathSelectionMode]="pathSelectionMode()"
+          [isMobileViewport]="isMobileViewport()"
+          (growForward)="growSelection('forward')"
+          (growBackward)="growSelection('backward')"
+          (pathToggle)="togglePathSelectionMode()"
+          (cancelPath)="cancelPathSelectionMode()">
         </fabui-element-suggestion-overlay>
 
         <!-- Empty state overlay - shown when no model is loaded and not loading -->
