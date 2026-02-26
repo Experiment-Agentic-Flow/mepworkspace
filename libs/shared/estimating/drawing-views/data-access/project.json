@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/drawing-views/data-access/jest.config.ts"
+        "jestConfig": "libs/shared/estimating/drawing-views/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/drawing-views/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-drawing-views-data-access"]
     }

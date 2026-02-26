@@ -160,10 +160,10 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(null as unknown as CanvasRenderingContext2D, tagsState, [sizeData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -177,10 +177,10 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(contextMock, null as unknown as TagsState, [sizeData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -192,11 +192,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(contextMock, tagsState, []);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(4);
-    expect(translateSpy).toBeCalledTimes(4);
-    expect(rotateSpy).toBeCalledTimes(4);
-    expect(fillTextSpy).toBeCalledTimes(4);
-    expect(restoreSpy).toBeCalledTimes(4);
+    expect(saveSpy).toHaveBeenCalledTimes(4);
+    expect(translateSpy).toHaveBeenCalledTimes(4);
+    expect(rotateSpy).toHaveBeenCalledTimes(4);
+    expect(fillTextSpy).toHaveBeenCalledTimes(4);
+    expect(restoreSpy).toHaveBeenCalledTimes(4);
 
   });
 
@@ -273,11 +273,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(contextMock, tagsState, [sizeData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -354,11 +354,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(contextMock, tagsState, [sizeData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -371,11 +371,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(contextMock, tagsState, [sizeData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -387,11 +387,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(contextMock, tagsState, []);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(2);
-    expect(translateSpy).toBeCalledTimes(2);
-    expect(rotateSpy).toBeCalledTimes(2);
-    expect(fillTextSpy).toBeCalledTimes(2);
-    expect(restoreSpy).toBeCalledTimes(2);
+    expect(saveSpy).toHaveBeenCalledTimes(2);
+    expect(translateSpy).toHaveBeenCalledTimes(2);
+    expect(rotateSpy).toHaveBeenCalledTimes(2);
+    expect(fillTextSpy).toHaveBeenCalledTimes(2);
+    expect(restoreSpy).toHaveBeenCalledTimes(2);
 
   });
 
@@ -463,11 +463,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(contextMock, tagsState, [elevationData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -480,11 +480,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(contextMock, tagsState, [elevationData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -553,11 +553,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(contextMock, tagsState, []);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(3);
-    expect(translateSpy).toBeCalledTimes(3);
-    expect(rotateSpy).toBeCalledTimes(3);
-    expect(fillTextSpy).toBeCalledTimes(3);
-    expect(restoreSpy).toBeCalledTimes(3);
+    expect(saveSpy).toHaveBeenCalledTimes(3);
+    expect(translateSpy).toHaveBeenCalledTimes(3);
+    expect(rotateSpy).toHaveBeenCalledTimes(3);
+    expect(fillTextSpy).toHaveBeenCalledTimes(3);
+    expect(restoreSpy).toHaveBeenCalledTimes(3);
 
   });
 
@@ -627,11 +627,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(contextMock, tagsState, [itemNoData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -643,11 +643,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(contextMock, tagsState, []);
 
     //  
-    expect(saveSpy).toBeCalledTimes(3);
-    expect(translateSpy).toBeCalledTimes(3);
-    expect(rotateSpy).toBeCalledTimes(3);
-    expect(fillTextSpy).toBeCalledTimes(3);
-    expect(restoreSpy).toBeCalledTimes(3);
+    expect(saveSpy).toHaveBeenCalledTimes(3);
+    expect(translateSpy).toHaveBeenCalledTimes(3);
+    expect(rotateSpy).toHaveBeenCalledTimes(3);
+    expect(fillTextSpy).toHaveBeenCalledTimes(3);
+    expect(restoreSpy).toHaveBeenCalledTimes(3);
 
   });
 
@@ -718,11 +718,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadCableTrayLabels(contextMock, tagsState, [spoolData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -734,11 +734,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadConduitSettingsLabels(contextMock, tagsState, []);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(4);
-    expect(translateSpy).toBeCalledTimes(4);
-    expect(rotateSpy).toBeCalledTimes(4);
-    expect(fillTextSpy).toBeCalledTimes(4);
-    expect(restoreSpy).toBeCalledTimes(4);
+    expect(saveSpy).toHaveBeenCalledTimes(4);
+    expect(translateSpy).toHaveBeenCalledTimes(4);
+    expect(rotateSpy).toHaveBeenCalledTimes(4);
+    expect(fillTextSpy).toHaveBeenCalledTimes(4);
+    expect(restoreSpy).toHaveBeenCalledTimes(4);
 
   });
 
@@ -815,11 +815,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -896,11 +896,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -913,11 +913,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -930,11 +930,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadConduitSettingsLabels(contextMock, tagsState, []);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(2);
-    expect(translateSpy).toBeCalledTimes(2);
-    expect(rotateSpy).toBeCalledTimes(2);
-    expect(fillTextSpy).toBeCalledTimes(2);
-    expect(restoreSpy).toBeCalledTimes(2);
+    expect(saveSpy).toHaveBeenCalledTimes(2);
+    expect(translateSpy).toHaveBeenCalledTimes(2);
+    expect(rotateSpy).toHaveBeenCalledTimes(2);
+    expect(fillTextSpy).toHaveBeenCalledTimes(2);
+    expect(restoreSpy).toHaveBeenCalledTimes(2);
 
   });
 
@@ -1005,11 +1005,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadConduitSettingsLabels(contextMock, tagsState, [elevationData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -1022,11 +1022,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadConduitSettingsLabels(contextMock, tagsState, [elevationData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -1095,11 +1095,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadConduitSettingsLabels(contextMock, tagsState, []);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(3);
-    expect(translateSpy).toBeCalledTimes(3);
-    expect(rotateSpy).toBeCalledTimes(3);
-    expect(fillTextSpy).toBeCalledTimes(3);
-    expect(restoreSpy).toBeCalledTimes(3);
+    expect(saveSpy).toHaveBeenCalledTimes(3);
+    expect(translateSpy).toHaveBeenCalledTimes(3);
+    expect(rotateSpy).toHaveBeenCalledTimes(3);
+    expect(fillTextSpy).toHaveBeenCalledTimes(3);
+    expect(restoreSpy).toHaveBeenCalledTimes(3);
 
   });
 
@@ -1169,11 +1169,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadConduitSettingsLabels(contextMock, tagsState, [itemNoData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
@@ -1185,11 +1185,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadConduitSettingsLabels(contextMock, tagsState, []);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(3);
-    expect(translateSpy).toBeCalledTimes(3);
-    expect(rotateSpy).toBeCalledTimes(3);
-    expect(fillTextSpy).toBeCalledTimes(3);
-    expect(restoreSpy).toBeCalledTimes(3);
+    expect(saveSpy).toHaveBeenCalledTimes(3);
+    expect(translateSpy).toHaveBeenCalledTimes(3);
+    expect(rotateSpy).toHaveBeenCalledTimes(3);
+    expect(fillTextSpy).toHaveBeenCalledTimes(3);
+    expect(restoreSpy).toHaveBeenCalledTimes(3);
 
   });
 
@@ -1260,11 +1260,11 @@ describe('AnnotationSettingsLabelsManager', () => {
     loadConduitSettingsLabels(contextMock, tagsState, [spoolData]);
 
     // Assert
-    expect(saveSpy).toBeCalledTimes(0);
-    expect(translateSpy).toBeCalledTimes(0);
-    expect(rotateSpy).toBeCalledTimes(0);
-    expect(fillTextSpy).toBeCalledTimes(0);
-    expect(restoreSpy).toBeCalledTimes(0);
+    expect(saveSpy).toHaveBeenCalledTimes(0);
+    expect(translateSpy).toHaveBeenCalledTimes(0);
+    expect(rotateSpy).toHaveBeenCalledTimes(0);
+    expect(fillTextSpy).toHaveBeenCalledTimes(0);
+    expect(restoreSpy).toHaveBeenCalledTimes(0);
 
   });
 
