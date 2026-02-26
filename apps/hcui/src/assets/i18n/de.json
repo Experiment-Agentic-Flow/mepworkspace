@@ -568,14 +568,6 @@
     "takeoff": {
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"
     },
-    "annotationMergeToast": {
-      "toastContent": "Zusammenzuführende Anmerkung auswählen",
-      "cancelButton": "Abbrechen"
-    },
-    "annotationSplitToast": {
-      "toastContent": "Wählen Sie den Abschnitt, der mit dem Kostenvoranschlag verknüpft bleiben soll",
-      "cancelButton": "Abbrechen"
-    },
     "styles": {
       "companyStylesMigrationFailed": "Stile konnten nicht eingerichtet werden"
     }
