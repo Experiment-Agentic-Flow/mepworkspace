@@ -1,4 +1,4 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 const config = jestConfigBuilder('livecount/quantity-takeoff/data-access', {
   coverageThreshold: {

@@ -1,4 +1,4 @@
-import jestConfigBuilder from '../../../jest.config-builder';
+import jestConfigBuilder from '../../../jest.config-builder.mts';
 import { pathsToModuleNameMapper } from 'ts-jest';
 const { compilerOptions } = require('../../../tsconfig.base.json');
 

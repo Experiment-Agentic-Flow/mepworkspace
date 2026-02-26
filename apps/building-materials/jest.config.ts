@@ -1,5 +1,5 @@
 /* eslint-disable */
-import jestConfigBuilder from '../../jest.config-builder';
+import jestConfigBuilder from '../../jest.config-builder.mts';
 
 const config = {
   ...jestConfigBuilder('building-materials'),
