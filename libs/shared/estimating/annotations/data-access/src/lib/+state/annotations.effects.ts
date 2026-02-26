@@ -99,23 +99,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  updateAnnotationGroups$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.updateAnnotationGroups),
-      concatMap((action) => {
-        return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
-          map((_) => {
-            this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.updateAnnotationGroupsSuccess(action.payload);
-          }),
-          catchError((_) => {
-            return of(AnnotationActions.annotationsError());
-          })
-        );
-      })
-    )
-  );
-
   updateLinkedViewAnnotation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.updateLinkedViewAnnotation),
@@ -602,11 +585,24 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(AnnotationActions.updateDescriptionsByTakeoffIds),
       concatMap((action) => {
-        return this.annotationsService.updateDescriptionByTakeoffIds(action.payload).pipe(
+        const validDescriptionsByTakeoffIds = action.payload
+          .map((description) => ({
+            ...description,
+            takeoffIds: (description.takeoffIds ?? []).filter(
+              (id): id is string => typeof id === 'string' && id.trim().length > 0
+            ),
+          }))
+          .filter((description) => description.takeoffIds.length > 0);
+
+        if (validDescriptionsByTakeoffIds.length === 0) {
+          return EMPTY;
+        }
+
+        return this.annotationsService.updateDescriptionByTakeoffIds(validDescriptionsByTakeoffIds).pipe(
           map((success: Boolean) => {
             if (success) {
               this.stateService.notifyActiveAnnotationsUpdated();
-              return AnnotationActions.updateDescriptionsByTakeoffIdsSuccess(action.payload);
+              return AnnotationActions.updateDescriptionsByTakeoffIdsSuccess(validDescriptionsByTakeoffIds);
             } else {
               return AnnotationActions.updateDescriptionsByTakeoffIdsError();
             }
@@ -659,34 +655,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             return of(AnnotationActions.deleteAnnotationGroupsByItemIdsError());
           })
         );
-      })
-    )
-  );
-
-  deleteAnnotationGroupsByItemIdsFromTypical$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical),
-      concatMap((action) => {
-        return this.annotationsService
-          .deleteAnnotationGroupsByItemIds(action.deletedLineItemIdsWithLinkedAnnotations)
-          .pipe(
-            mergeMap(() => [
-              AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(
-                action.deletedLineItemIdsWithLinkedAnnotations,
-                action.typicalHeaderId
-              ),
-              AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(
-                action.deletedLineItemIdsWithLinkedAnnotations,
-                action.typicalHeaderId
-              ),
-            ]),
-            catchError((_) => {
-              return of(
-                AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
-                AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError()
-              );
-            })
-          );
       })
     )
   );

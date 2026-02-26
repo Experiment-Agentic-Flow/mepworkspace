@@ -1,14 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection, signal } from '@angular/core';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
 import { CostAllocationWbsTabsComponent } from './cost-allocation-wbs-tabs.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 
 describe('CostAllocationWbsTabsComponent', () => {
@@ -20,35 +18,35 @@ describe('CostAllocationWbsTabsComponent', () => {
   const mockWbsTrees = [
     { name: 'Area', id: '1', color: '#000000' },
     { name: 'Phase', id: '2', color: '#000000' },
-    { name: 'System', id: '3', color: '#000000' }
+    { name: 'System', id: '3', color: '#000000' },
   ];
 
   const mockWbsNodes = [
     { id: '1', nodeName: 'First Floor', treeId: '1', forestId: 'forest1' },
     { id: '2', nodeName: 'Second Floor', treeId: '1', forestId: 'forest1' },
     { id: '3', nodeName: 'Phase 1', treeId: '2', forestId: 'forest1' },
-    { id: '4', nodeName: 'HVAC', treeId: '3', forestId: 'forest1' }
+    { id: '4', nodeName: 'HVAC', treeId: '3', forestId: 'forest1' },
   ];
 
   const mockLineItems = [
     {
       id: 'item1',
       wbsMetadata: {
-        area: { nodeId: '1', treeId: '1', forestId: 'forest1', categoryName: 'Area' }
-      }
+        area: { nodeId: '1', treeId: '1', forestId: 'forest1', categoryName: 'Area' },
+      },
     },
     {
       id: 'item2',
       wbsMetadata: {
-        phase: { nodeId: '3', treeId: '2', forestId: 'forest1', categoryName: 'Phase' }
-      }
-    }
+        phase: { nodeId: '3', treeId: '2', forestId: 'forest1', categoryName: 'Phase' },
+      },
+    },
   ];
 
   beforeEach(async () => {
     mockEstimatesApi = {
       estimateWbsTreeList: jest.fn().mockReturnValue(mockWbsTrees),
-      currencySymbol$: of('$')
+      currencySymbol$: of('$'),
     } as any;
 
     mockWbsApi = {
@@ -56,26 +54,24 @@ describe('CostAllocationWbsTabsComponent', () => {
       wbsNodesList$: of(mockWbsNodes),
       customerForestId: jest.fn().mockReturnValue('forest1'),
       loadNodes: jest.fn(),
-      nodesLoaded$: of(true)
+      nodesLoaded$: of(true),
+      createNodeSuccess$: of(undefined),
+      categoryWbsTagId: signal(''),
     } as any;
 
     const mockDataSource = {
       load: jest.fn().mockResolvedValue(mockLineItems),
-      items: jest.fn().mockReturnValue(mockLineItems)
+      items: jest.fn().mockReturnValue(mockLineItems),
     };
 
     const mockEstimateLineItemService = {
       auditTrailDataSource: mockDataSource,
-      getDataSourceConfiguration: jest.fn().mockReturnValue(mockDataSource)
+      getDataSourceConfiguration: jest.fn().mockReturnValue(mockDataSource),
     } as any;
 
     const mockLocalStorageService = {
       get: jest.fn().mockReturnValue(null),
-      set: jest.fn()
-    } as any;
-
-    const mockAuthenticateApi = {
-      userId: jest.fn().mockReturnValue('test-user-123')
+      set: jest.fn(),
     } as any;
 
     await TestBed.configureTestingModule({
@@ -86,37 +82,36 @@ describe('CostAllocationWbsTabsComponent', () => {
             en: {
               workBreakdownStructure: {
                 treeNames: {
-                  'Area': 'Area',
-                  'Phase': 'Phase',
-                  'System': 'System',
-                  'Work Breakdown': 'Work Breakdown'
-                }
-              }
-            }
+                  Area: 'Area',
+                  Phase: 'Phase',
+                  System: 'System',
+                  'Work Breakdown': 'Work Breakdown',
+                },
+              },
+            },
           },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
             reRenderOnLangChange: true,
-            prodMode: true
-          }
-        })
+            prodMode: true,
+          },
+        }),
       ],
       providers: [
         { provide: HcuiEstimatesApi, useValue: mockEstimatesApi },
         { provide: HcuiWbsApi, useValue: mockWbsApi },
-        { provide: AuthenticateApi, useValue: mockAuthenticateApi },
         { provide: EstimateLineItemService, useValue: mockEstimateLineItemService },
         { provide: LocalStorageService, useValue: mockLocalStorageService },
         provideMockStore({
           initialState: {
             estimates: {
-              selectedEstimate: { id: 'test-estimate-123', name: 'Test Estimate' }
-            }
-          }
+              selectedEstimate: { id: 'test-estimate-123', name: 'Test Estimate' },
+            },
+          },
         }),
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
@@ -139,7 +134,7 @@ describe('CostAllocationWbsTabsComponent', () => {
 
   it('should have first tab active by default', () => {
     component.ngOnInit();
-    const activeTabs = component.tabs().filter(tab => tab.active);
+    const activeTabs = component.tabs().filter((tab) => tab.active);
     expect(activeTabs.length).toBe(1);
     expect(activeTabs[0]).toBe(component.tabs()[0]);
   });
@@ -152,7 +147,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     component.ngOnInit();
 
     expect(component.activeTabId()).toBe(savedTabId);
-    const activeTabs = component.tabs().filter(tab => tab.active);
+    const activeTabs = component.tabs().filter((tab) => tab.active);
     expect(activeTabs[0].id).toBe(savedTabId);
   });
 
@@ -179,14 +174,14 @@ describe('CostAllocationWbsTabsComponent', () => {
     component.onTabClick(secondTabId);
 
     const updatedTabs = component.tabs();
-    expect(updatedTabs.find(t => t.id === secondTabId)?.active).toBe(true);
-    expect(updatedTabs.filter(t => t.active).length).toBe(1);
+    expect(updatedTabs.find((t) => t.id === secondTabId)?.active).toBe(true);
+    expect(updatedTabs.filter((t) => t.active).length).toBe(1);
   });
 
   it('should sort tabs alphabetically', () => {
     component.ngOnInit();
     const tabs = component.tabs();
-    const labels = tabs.map(t => t.labelKey);
+    const labels = tabs.map((t) => t.labelKey);
 
     for (let i = 0; i < labels.length - 1; i++) {
       const currentLabel = labels[i];
@@ -262,11 +257,11 @@ describe('CostAllocationWbsTabsComponent', () => {
     component.ngOnInit();
     const items = component.breakdownItems();
 
-    const firstFloorNode = items.find(item => item.id === '1');
+    const firstFloorNode = items.find((item) => item.id === '1');
     expect(firstFloorNode).toBeDefined();
     expect(firstFloorNode?.containsTakeoffs).toBe(true);
 
-    const secondFloorNode = items.find(item => item.id === '2');
+    const secondFloorNode = items.find((item) => item.id === '2');
     expect(secondFloorNode).toBeDefined();
     expect(secondFloorNode?.containsTakeoffs).toBe(false);
   });
@@ -306,7 +301,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     const unsortedTrees = [
       { name: 'Zebra', id: '1', color: '#000000' },
       { name: 'Apple', id: '2', color: '#000000' },
-      { name: 'Mango', id: '3', color: '#000000' }
+      { name: 'Mango', id: '3', color: '#000000' },
     ];
     mockEstimatesApi.estimateWbsTreeList.mockReturnValue(unsortedTrees);
 
@@ -354,9 +349,9 @@ describe('CostAllocationWbsTabsComponent', () => {
         instance: {
           repaint: mockRepaint,
           option: mockOption,
-          refresh: mockRefresh
-        }
-      }
+          refresh: mockRefresh,
+        },
+      },
     } as any;
 
     const tabs = component.tabs();
@@ -381,9 +376,9 @@ describe('CostAllocationWbsTabsComponent', () => {
         instance: {
           repaint: mockRepaint,
           option: mockOption,
-          refresh: mockRefresh
-        }
-      }
+          refresh: mockRefresh,
+        },
+      },
     } as any;
 
     const tabs = component.tabs();
@@ -448,9 +443,11 @@ describe('CostAllocationWbsTabsComponent', () => {
 
       expect(amountColumn?.caption).toBeDefined();
       expect(typeof amountColumn?.caption).toBe('string');
-      expect(['$', '£', '€', '¥'].some(symbol =>
-        amountColumn?.caption === symbol || amountColumn?.caption?.includes(symbol)
-      ) || amountColumn?.caption === '$').toBe(true);
+      expect(
+        ['$', '£', '€', '¥'].some(
+          (symbol) => amountColumn?.caption === symbol || amountColumn?.caption?.includes(symbol)
+        ) || amountColumn?.caption === '$'
+      ).toBe(true);
     });
 
     it('should configure amount column with fixed point format', () => {
@@ -570,7 +567,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     it('should call getToBeDistributedAmount function in summary customizeText', () => {
       component.ngOnInit();
 
-      const calculateSpy = jest.spyOn(component as any, 'calculateToBeDistributed').mockReturnValue(2500.50);
+      const calculateSpy = jest.spyOn(component as any, 'calculateToBeDistributed').mockReturnValue(2500.5);
 
       const summary = component.gridOptions?.summary;
       const breakdownSummary = summary?.totalItems?.find((item: any) => item.column === 'breakdown');
@@ -629,7 +626,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       component.ngOnInit();
 
       const items = component.breakdownItems();
-      items.forEach(item => {
+      items.forEach((item) => {
         expect(item.containsTakeoffs).toBe(false);
       });
     });
@@ -638,7 +635,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       component.ngOnInit();
 
       const items = component.breakdownItems();
-      const firstFloorItem = items.find(item => item.breakdown === 'First Floor');
+      const firstFloorItem = items.find((item) => item.breakdown === 'First Floor');
 
       expect(firstFloorItem?.containsTakeoffs).toBe(true);
     });
@@ -647,21 +644,21 @@ describe('CostAllocationWbsTabsComponent', () => {
       component.ngOnInit();
 
       const items = component.breakdownItems();
-      const secondFloorItem = items.find(item => item.breakdown === 'Second Floor');
+      const secondFloorItem = items.find((item) => item.breakdown === 'Second Floor');
 
       expect(secondFloorItem?.containsTakeoffs).toBe(false);
     });
 
     it('should handle line items without wbsMetadata', () => {
       const mockEstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      jest.spyOn(mockEstimateLineItemService.auditTrailDataSource, 'items').mockReturnValue([
-        { id: 'item-no-metadata' } as any
-      ]);
+      jest
+        .spyOn(mockEstimateLineItemService.auditTrailDataSource, 'items')
+        .mockReturnValue([{ id: 'item-no-metadata' } as any]);
 
       component.ngOnInit();
 
       const items = component.breakdownItems();
-      items.forEach(item => {
+      items.forEach((item) => {
         expect(item.containsTakeoffs).toBe(false);
       });
     });
@@ -693,6 +690,115 @@ describe('CostAllocationWbsTabsComponent', () => {
       component.onSelectionChanged(event);
 
       expect(component.selectedItemKeys()).toEqual([1, 2, 3]);
+    });
+  });
+
+  describe('isCreateWbsPopupVisible', () => {
+    it('should default to false', () => {
+      expect(component.isCreateWbsPopupVisible()).toBe(false);
+    });
+
+    it('should be set to true by onCreateNewTagClick when activeTab and tree exist', () => {
+      component.ngOnInit();
+
+      component.onCreateNewTagClick();
+
+      expect(component.isCreateWbsPopupVisible()).toBe(true);
+    });
+
+    it('should be set to false by closeCreateNewTagPopUp', () => {
+      component.ngOnInit();
+      component.onCreateNewTagClick();
+      expect(component.isCreateWbsPopupVisible()).toBe(true);
+
+      component.closeCreateNewTagPopUp();
+
+      expect(component.isCreateWbsPopupVisible()).toBe(false);
+    });
+  });
+
+  describe('onCreateNewTagClick', () => {
+    it('should not open popup when no active tab', () => {
+      component.onCreateNewTagClick();
+
+      expect(component.isCreateWbsPopupVisible()).toBe(false);
+    });
+
+    it('should set categoryWbsTagId on wbsApi and open popup when active tree found', () => {
+      component.ngOnInit();
+      component.onCreateNewTagClick();
+
+      expect(mockWbsApi.categoryWbsTagId()).toBeTruthy();
+      expect(component.isCreateWbsPopupVisible()).toBe(true);
+    });
+
+    it('should not open popup when active tab has no matching tree', () => {
+      component.ngOnInit();
+      component['activeTabId'].set('nonExistentTab');
+
+      component.onCreateNewTagClick();
+
+      expect(component.isCreateWbsPopupVisible()).toBe(false);
+    });
+
+    it('should set categoryWbsTagId to the id of the active WBS tree', () => {
+      const areaTree = { name: 'Area', id: 'area-tree-id', color: '#000000' };
+      mockEstimatesApi.estimateWbsTreeList.mockReturnValue([areaTree]);
+      component.ngOnInit();
+
+      component.onCreateNewTagClick();
+
+      expect(mockWbsApi.categoryWbsTagId()).toBe('area-tree-id');
+    });
+  });
+
+  describe('closeCreateNewTagPopUp', () => {
+    it('should set isCreateWbsPopupVisible to false', () => {
+      component.ngOnInit();
+      component['isCreateWbsPopupVisible'].set(true);
+
+      component.closeCreateNewTagPopUp();
+
+      expect(component.isCreateWbsPopupVisible()).toBe(false);
+    });
+  });
+
+  describe('createNodeSuccess$ subscription', () => {
+    it('should reload breakdown items when createNodeSuccess$ emits', () => {
+      const createNodeSuccess$ = new Subject<void>();
+      mockWbsApi.createNodeSuccess$ = createNodeSuccess$.asObservable();
+
+      fixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+      component = fixture.componentInstance;
+      component.ngOnInit();
+
+      const initialItems = component.breakdownItems();
+      const loadBreakdownSpy = jest.spyOn(component as any, 'loadBreakdownItems');
+
+      createNodeSuccess$.next();
+
+      expect(loadBreakdownSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('noDataInfoGraphic button configuration', () => {
+    it('should configure noDataInfoGraphic with buttonText and buttonAction', () => {
+      component.ngOnInit();
+
+      const noDataConfig = component.gridOptions?.noDataInfoGraphic;
+
+      expect(noDataConfig).toBeDefined();
+      expect(noDataConfig?.buttonText).toBeDefined();
+      expect(typeof noDataConfig?.buttonAction).toBe('function');
+    });
+
+    it('should open create popup when buttonAction is called', () => {
+      component.ngOnInit();
+
+      const noDataConfig = component.gridOptions?.noDataInfoGraphic;
+      noDataConfig?.buttonAction?.();
+
+      expect(component.isCreateWbsPopupVisible()).toBe(true);
     });
   });
 });

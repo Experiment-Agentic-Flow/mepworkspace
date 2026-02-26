@@ -13,13 +13,14 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   templateUrl: './getab.component.html',
   styleUrls: ['./getab.component.scss'],
   providers: [GridRowManagerService],
-  standalone: false
+  standalone: false,
 })
 export class GetabComponent {
   @ViewChild('generalExpenseGrid') dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
   @Input() currency$: Observable<string>;
   @Output() save: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
+  readonly costAllocationFilter = { filterByCostCategory: 'Overhead' };
 
   _payloadModel: GeneralExpensePayloadModel;
   @Input() set payloadModel(updatedPayload: GeneralExpensePayloadModel) {
@@ -144,7 +145,7 @@ export class GetabComponent {
     }
   }
 
-  addExepnse() {
+  addExpense() {
     this.gridService.addRow();
   }
 

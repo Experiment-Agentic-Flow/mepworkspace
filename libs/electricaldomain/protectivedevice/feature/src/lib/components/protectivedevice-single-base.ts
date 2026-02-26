@@ -42,7 +42,7 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
         private uiConfigReaderService: UiConfigReaderService,
     ) {
 
-        this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
+        this.noExternalNavRequired = this.router.currentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
         let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
         setupTransloco(translocoService, lang);
 

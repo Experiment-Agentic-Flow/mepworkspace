@@ -2,10 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { ModelGridColumnDefinition } from './model-grid-column-definition';
 import { ModelGridConfig } from './model-grid.config';
 import { StateService } from '../../../application-services/state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
+
 describe('ModelGridConfig', () => {
+  let hasModelVersionsFeatureFlag = true;
+
   const ModelGridColumnDefinitionMock = {
     selection: {
       dataField: '',
@@ -17,6 +21,9 @@ describe('ModelGridConfig', () => {
     name: {
       dataField: 'name',
     },
+    version: {
+      dataField: 'version',
+    },
     status: {
       dataField: 'status',
     },
@@ -24,14 +31,23 @@ describe('ModelGridConfig', () => {
       dataField: 'createdDate',
     },
   };
+
+  const featureFlagsApiStub = {
+    getFlagStatus: jest.fn(() => () => hasModelVersionsFeatureFlag),
+  };
+
   const stateServiceStub = MockService(StateService, {
     userId$: EMPTY,
-  })
+  });
 
   beforeEach(() => {
+    hasModelVersionsFeatureFlag = true;
+    featureFlagsApiStub.getFlagStatus.mockClear();
+
     TestBed.configureTestingModule({
       providers: [ModelGridConfig, { provide: ModelGridColumnDefinition, useValue: ModelGridColumnDefinitionMock },
-        { provide: StateService, useFactory: () => stateServiceStub }],
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub }],
     });
   });
 
@@ -40,14 +56,28 @@ describe('ModelGridConfig', () => {
     expect(config).toBeTruthy();
   });
 
-  it('should provide the right columns ', () => {
-    const dataFields = ['', 'thumbnailPath', 'name', 'status', 'createdDate'];
+  it('should provide the right columns when model versions feature flag is enabled', () => {
+    const dataFields = ['', 'thumbnailPath', 'name', 'version', 'status', 'createdDate'];
     const config = TestBed.inject(ModelGridConfig);
 
+    expect(featureFlagsApiStub.getFlagStatus).toHaveBeenCalledWith('LC_3DQTO_ModelVersions');
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
+  });
+
+  it('should not include version column when model versions feature flag is disabled', () => {
+    hasModelVersionsFeatureFlag = false;
+    const dataFields = ['', 'thumbnailPath', 'name', 'status', 'createdDate'];
+    const config = TestBed.inject(ModelGridConfig);
+
+    expect(featureFlagsApiStub.getFlagStatus).toHaveBeenCalledWith('LC_3DQTO_ModelVersions');
+    expect(config.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
+    expect(config.options.columns.some((column) => column.dataField === 'version')).toEqual(false);
   });
 
   it('should set the toolbarOptions to the default settings', () => {
@@ -62,13 +92,12 @@ describe('ModelGridConfig', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should set grid state key with user id',()=>{
+  it('should set grid state key with user id', () => {
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.userId$ = of('1');
 
     const config = TestBed.inject(ModelGridConfig);
     expect(config.options).toBeDefined();
-    expect(config.options.stateStoring.storageKey).toEqual("models-grid-user-state-1")
-
+    expect(config.options.stateStoring.storageKey).toEqual('models-grid-user-state-1');
   });
 });

@@ -30,6 +30,7 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
     forestId: string;
     industry: Industry;
   }> = this.wbsFacade.selectedCategory$;
+  readonly categoryWbsTagId = this.wbsFacade.categoryWbsTagId;
   readonly isForestTreeDataLoaded: (forestId: string, treeIds: string[]) => boolean = (forestId, treeIds) =>
     this.wbsFacade.isForestTreeDataLoaded(forestId, treeIds);
   readonly getRegionalWbsReferenceData: (region: Region) => Observable<WbsReferenceData[]> = (region) =>

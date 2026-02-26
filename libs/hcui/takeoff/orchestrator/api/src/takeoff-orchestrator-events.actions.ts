@@ -40,6 +40,3 @@ export const TakeoffOrchestratorEvents = {
   editTypicalSuccess,
   editTypicalFailed,
 };
-
-const allTakeoffOrchestratorEvents = union(TakeoffOrchestratorEvents);
-export type TakeoffOrchestratorEventsUnion = typeof allTakeoffOrchestratorEvents;

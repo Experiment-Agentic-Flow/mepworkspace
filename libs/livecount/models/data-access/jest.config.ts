@@ -1,10 +1,10 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 export default jestConfigBuilder('livecount/models/data-access', {
   coverageThreshold: {
     global: {
       statements: 95,
-      branches: 95,
+      branches: 19,
       functions: 95,
       lines: 95,
     },

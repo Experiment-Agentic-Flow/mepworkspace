@@ -1,25 +1,66 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { Subject } from 'rxjs';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { AppComponent } from './app.component';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
+jest.mock('devextreme-validator', () => ({
+  validateDevExtremeLicense: jest.fn(),
+}));
+
+jest.mock('jwt-decode', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
+
+import jwt_decode from 'jwt-decode';
+
 describe('AppComponent', () => {
+  let sessionTokenSubject: BehaviorSubject<SessionToken | null | undefined>;
+  let isAuthenticatedSubject: BehaviorSubject<boolean>;
+  let routerEventsSubject: Subject<any>;
+
   let mockMepAuthenticateFacade: Partial<MepAuthenticateFacade>;
-  let sessionTokenSubject: Subject<SessionToken>;
+  let routerMock: Partial<Router>;
+  let activatedRouteMock: Partial<ActivatedRoute>;
+
+  const buildActivatedRoute = (hideLayoutElements: boolean): Partial<ActivatedRoute> => ({
+    firstChild: null as any,
+    snapshot: {
+      data: { hideLayoutElements },
+    } as any,
+  });
 
   beforeEach(async () => {
-    sessionTokenSubject = new Subject<SessionToken>();
+    sessionTokenSubject = new BehaviorSubject<SessionToken | null | undefined>(undefined);
+    isAuthenticatedSubject = new BehaviorSubject<boolean>(false);
+    routerEventsSubject = new Subject<any>();
+
     mockMepAuthenticateFacade = {
-      sessionToken$: sessionTokenSubject.asObservable(),
+      sessionToken$: sessionTokenSubject.asObservable() as any,
+      isAuthenticated$: isAuthenticatedSubject.asObservable() as any,
       authenticatedLogin: jest.fn(),
       logout: jest.fn(),
     };
 
+    routerMock = {
+      url: '/file-processing',
+      events: routerEventsSubject.asObservable(),
+      navigate: jest.fn(),
+    };
+
+    activatedRouteMock = buildActivatedRoute(false);
+
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideRouter([]), { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade }],
+      providers: [
+        { provide: Router, useValue: routerMock },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
+      ],
     }).compileComponents();
+
+    jest.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -29,65 +70,214 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should subscribe to sessionToken$ on init', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
+  describe('constructor sessionToken$ subscription', () => {
+    it('should NOT call authenticatedLogin when sessionToken is undefined/null', () => {
+      TestBed.createComponent(AppComponent);
 
-    app.ngOnInit();
+      sessionTokenSubject.next(undefined);
+      sessionTokenSubject.next(null);
 
-    expect(mockMepAuthenticateFacade.authenticatedLogin).not.toHaveBeenCalled();
+      expect(mockMepAuthenticateFacade.authenticatedLogin).not.toHaveBeenCalled();
+    });
+
+    it('should call authenticatedLogin when sessionToken is provided', () => {
+      TestBed.createComponent(AppComponent);
+
+      sessionTokenSubject.next({ jwt: 'token.jwt' } as any);
+
+      expect(mockMepAuthenticateFacade.authenticatedLogin).toHaveBeenCalledTimes(1);
+    });
+
+    it('should unsubscribe from constructor subscription when component is destroyed', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+
+      fixture.destroy();
+      sessionTokenSubject.next({ jwt: 'token.jwt' } as any);
+
+      expect(mockMepAuthenticateFacade.authenticatedLogin).not.toHaveBeenCalled();
+    });
   });
 
-  it('should call authenticatedLogin when sessionToken is provided', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
+  describe('layout visibility (combineLatest of navigationEnd$ and isAuthenticated$)', () => {
+    it('should set selectedPath from router.url and showLayout=true when authenticated and route does not hide layout', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
 
-    app.ngOnInit();
-    sessionTokenSubject.next({ token: 'test-token' } as SessionToken);
+      isAuthenticatedSubject.next(true);
 
-    expect(mockMepAuthenticateFacade.authenticatedLogin).toHaveBeenCalled();
+      expect(app.selectedPath).toBe('file-processing');
+      expect(app.showLayout).toBe(true);
+    });
+
+    it('should set showLayout=false when route hides layout elements even if authenticated', () => {
+      TestBed.resetTestingModule();
+      activatedRouteMock = buildActivatedRoute(true);
+
+      TestBed.configureTestingModule({
+        imports: [AppComponent],
+        providers: [
+          { provide: Router, useValue: routerMock },
+          { provide: ActivatedRoute, useValue: activatedRouteMock },
+          { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
+        ],
+      });
+
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
+
+      isAuthenticatedSubject.next(true);
+
+      expect(app.showLayout).toBe(false);
+    });
+
+    it('should update selectedPath when a NavigationEnd event arrives', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
+
+      isAuthenticatedSubject.next(true);
+      expect(app.selectedPath).toBe('file-processing');
+
+      (routerMock as any).url = '/another';
+      routerEventsSubject.next(new NavigationEnd(1, '/another', '/another'));
+
+      expect(app.selectedPath).toBe('another');
+      expect(app.showLayout).toBe(true);
+    });
   });
 
-  it('should not call authenticatedLogin when sessionToken is null', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
+  describe('ngOnInit user card setup', () => {
+    it('should decode token and set userCard (avatarSrc undefined when picture contains default_profile)', () => {
+      (jwt_decode as jest.Mock).mockReturnValue({
+        picture: 'https://example.com/default_profile.png',
+        email: ['user@example.com'],
+        name: 'John Doe',
+      });
 
-    app.ngOnInit();
-    sessionTokenSubject.next(null as any);
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
 
-    expect(mockMepAuthenticateFacade.authenticatedLogin).not.toHaveBeenCalled();
+      app.ngOnInit();
+      sessionTokenSubject.next({ jwt: 'token.jwt' } as any);
+
+      expect(jwt_decode).toHaveBeenCalled();
+      expect(app.userCard).toEqual({
+        name: 'John Doe',
+        email: 'user@example.com',
+        avatarSrc: undefined,
+        initials: 'John Doe',
+      });
+    });
+
+    it('should set avatarSrc when picture does NOT contain default_profile', () => {
+      (jwt_decode as jest.Mock).mockReturnValue({
+        picture: 'https://example.com/avatar.png',
+        email: ['user@example.com'],
+        name: 'Jane Doe',
+      });
+
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
+
+      app.ngOnInit();
+      sessionTokenSubject.next({ jwt: 'token.jwt' } as any);
+
+      expect(app.userCard.avatarSrc).toBe('https://example.com/avatar.png');
+      expect(app.userCard.email).toBe('user@example.com');
+      expect(app.userCard.initials).toBe('Jane Doe');
+    });
+
+    it('should NOT decode token when sessionToken is falsy', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
+
+      app.ngOnInit();
+      sessionTokenSubject.next(null);
+
+      expect(jwt_decode).not.toHaveBeenCalled();
+    });
   });
 
-  it('should not call authenticatedLogin when sessionToken is undefined', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
+  describe('menu + ui handlers', () => {
+    it('onSelectMenu should set selectedPath and navigate', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
 
-    app.ngOnInit();
-    sessionTokenSubject.next(undefined as any);
+      app.onSelectMenu('file-processing');
 
-    expect(mockMepAuthenticateFacade.authenticatedLogin).not.toHaveBeenCalled();
-  });
+      expect(app.selectedPath).toBe('file-processing');
+      expect(routerMock.navigate).toHaveBeenCalledWith(['/', 'file-processing']);
+    });
 
-  it('should handle multiple token emissions correctly', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
+    it('mainMenuOpenChange should update expanded', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
 
-    app.ngOnInit();
-    sessionTokenSubject.next({ token: 'token1' } as SessionToken);
-    sessionTokenSubject.next(null as any);
-    sessionTokenSubject.next({ token: 'token2' } as SessionToken);
+      app.mainMenuOpenChange({ detail: true } as CustomEvent<boolean>);
+      expect(app.expanded).toBe(true);
 
-    expect(mockMepAuthenticateFacade.authenticatedLogin).toHaveBeenCalledTimes(2);
-  });
+      app.mainMenuOpenChange({ detail: false } as CustomEvent<boolean>);
+      expect(app.expanded).toBe(false);
+    });
 
-  it('should unsubscribe when component is destroyed', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
+    it('onExpandedChange should update expanded', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
 
-    app.ngOnInit();
-    fixture.destroy();
-    sessionTokenSubject.next({ token: 'test-token' } as SessionToken);
+      app.onExpandedChange({ detail: true } as CustomEvent<boolean>);
+      expect(app.expanded).toBe(true);
+    });
 
-    expect(mockMepAuthenticateFacade.authenticatedLogin).not.toHaveBeenCalled();
+    it('toggleProfileUserMenu should toggle isProfileMenuOpen', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
+
+      expect(app.isProfileMenuOpen).toBe(false);
+      app.toggleProfileUserMenu();
+      expect(app.isProfileMenuOpen).toBe(true);
+      app.toggleProfileUserMenu();
+      expect(app.isProfileMenuOpen).toBe(false);
+    });
+
+    it('onSignOutClick should call logout', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
+
+      app.onSignOutClick();
+
+      expect(mockMepAuthenticateFacade.logout).toHaveBeenCalledTimes(1);
+    });
+
+    it('onClickOutside should close profile menu when clicked outside', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
+
+      app.isProfileMenuOpen = true;
+
+      const targetElement = {
+        closest: jest.fn().mockReturnValue(null),
+      } as any as HTMLElement;
+
+      app.onClickOutside(targetElement);
+
+      expect(app.isProfileMenuOpen).toBe(false);
+    });
+
+    it('onClickOutside should NOT close profile menu when clicked inside user menu/icon', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
+
+      app.isProfileMenuOpen = true;
+
+      const targetElement = {
+        closest: jest.fn((selector: string) => {
+          if (selector === '.custom-user-menu') return {} as any;
+          return null;
+        }),
+      } as any as HTMLElement;
+
+      app.onClickOutside(targetElement);
+
+      expect(app.isProfileMenuOpen).toBe(true);
+    });
   });
 });

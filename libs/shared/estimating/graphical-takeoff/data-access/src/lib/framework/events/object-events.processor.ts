@@ -266,6 +266,11 @@ export class ObjectEventsProcessor {
     const selectedObjects: FabricObject[] = canvas.getActiveObjects() as FabricObject[];
     const firstSelectedObject = selectedObjects[0];
 
+    if (this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing() && firstSelectedObject) {
+      this.handleEndpointSelection(firstSelectedObject);
+      return;
+    }
+
     // this is used for the second item to confirm that it was a valid selection after merge was clicked
     if (this.pendingSelectionManager.anyPendingSelection()) {
       if (!this.pendingSelectionManager.verifySelection(selectedObjects)) {
@@ -496,11 +501,6 @@ export class ObjectEventsProcessor {
   onMouseDown(e) {
     const object = e.target;
     if (!object) {
-      return;
-    }
-
-    if (this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing()) {
-      this.handleEndpointSelection(object);
       return;
     }
 

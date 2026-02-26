@@ -13,6 +13,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
 
     public GraphicalTakeoffAutoCountHelper(WebDriverManager webDriverManager)
     {
@@ -21,6 +22,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAutoCountPage = new GraphicalTakeoffAutoCountPage(_webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
       _waitHelper = new WaitHelper(_webDriverManager);
+      _canvasLeftHandNavigationToolbarPage = new CanvasLeftHandNavigationToolbarPage(_webDriverManager);
     }
 
     public void CreateNewPrimaryAutoCountSearchAreaWithParameters
@@ -38,27 +40,22 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAutoCountPage.ClickCreatePrimarySearchButton();
     }
 
-    public void CreateNewSecondaryAutoCountSearchAreaWithParameters(int[] secondarySearchxyCoords, string secondarySearchName, string rotationOption)
+    public void CreateNewSecondaryAutoCountSearchAreaWithParameters(RectangleCoords secondarySearchxyCoords, string secondarySearchName, string rotationOption)
     {
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickSecondarySearchIcon();
       _graphicalTakeoffAutoCountPage.WaitForInvisibilityOfPrimarySearchResultsModal();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       // power nap added for consistency
       // despite waiting for the modal to disappear, sometimes the canvas is not yet at the proper location / zoom
       // this nap allows for canvas to be ready for search
       _waitHelper.PowerNap("xlarge");
-      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(secondarySearchxyCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(secondarySearchxyCoords);
       _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(secondarySearchName);
       _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRotationOption(rotationOption);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickCreateSecondarySearchButton();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResultCount();
     }
 
@@ -72,15 +69,12 @@ namespace MEP.automation.graphicalTakeoff.Helper
       };
       _graphicalTakeoffAutoCountPage.ClickReviewOnDrawingButton();
       Assert.True(_graphicalTakeoffAutoCountPage.IsDisabledCanvasToolBarDisplayed());
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
-      _waitHelper.PowerNap("large");
     }
 
     public void LaunchPrimaryAutoCountSearch()
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickNewSearchAutoCountButton();
     }
 
@@ -91,14 +85,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
       int intervalSliderValue = 0
       )
     {
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickEditSearchButton();
       SetAutoCountSearchParameters(searchNameAutoCount, confidenceSliderValue, rotationOption, intervalSliderValue);
       _graphicalTakeoffAutoCountPage.ClickRerunSearchButton();
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
     }
 

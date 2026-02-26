@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { CableFacade } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.facade';
 import { CableEntity } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.models';
 import { EarthFaultDisconnectionLimitComponent } from 'libs/electricaldomain/common/components/earth-fault-disconnection-limit/src/lib/earth-fault-disconnection-limit/earth-fault-disconnection-limit.component';
-import { EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import {
   EarthFaultDisconnectionTime,
   EarthFaultDisconnectionTimeOptions,
@@ -62,11 +62,9 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
     const modeValue = this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode;
     const modeName = MaxDisconnectionTimeMode[modeValue];
     this.cableFacade.updateEarthFaultDisconnectionLimit(this.earthFaultDisconnectionTime!.maxDisconnectionTimeMode);
-    this.aptrinsicService.aptrinsicTrack(EVENT_ED_EARTH_FAULT_DISCONNECTION_LIMIT_MODE_TOGGLED, {
-      ProjectId: this.cableFacade.projectIdSignal(),
-      CableId: this.cableFacade.cableIdSignal(),
-      MaxDisconnectionTimeMode: modeName,
-    });
+    this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, {
+      ComponentId: this.cableFacade.cableIdSignal(),
+      MaxDisconnectionTimeMode: modeName });
   }
 
   updateDisconnectionTime(): void {

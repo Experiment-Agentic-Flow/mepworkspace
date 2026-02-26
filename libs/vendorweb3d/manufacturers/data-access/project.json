@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/vendorweb3d/manufacturers/data-access/jest.config.ts"
+        "jestConfig": "libs/vendorweb3d/manufacturers/data-access/jest.config.ts",
+        "tsConfig": "libs/vendorweb3d/manufacturers/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/vendorweb3d-manufacturers-data-access"]
     }

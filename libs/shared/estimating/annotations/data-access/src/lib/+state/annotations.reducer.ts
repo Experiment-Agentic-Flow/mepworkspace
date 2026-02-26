@@ -33,9 +33,6 @@ import {
   deleteAnnotationGroupByIdSuccess,
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsError,
-  deleteAnnotationGroupsByItemIdsFromTypical,
-  deleteAnnotationGroupsByItemIdsFromTypicalError,
-  deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteLinkedViewAnnotationsSuccess,
   discardPendingAnnotationGroup,
@@ -60,8 +57,6 @@ import {
   unlinkTakeoffsSuccess,
   updateAnnotationBaseFilters,
   updateAnnotationFilterCategories,
-  updateAnnotationGroups,
-  updateAnnotationGroupsSuccess,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   updateAnnotationScale,
   updateAnnotationScaleFailure,
@@ -91,7 +86,6 @@ export interface AnnotationsState {
   annotationGroupsBeingSaved: AnnotationGroup[];
   currentAnnotation: AnnotationGroup;
   promptDeleteLinkedGroupId: string;
-  isAnnotationGroupsUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
   isAnnotationScaleUpdated: boolean;
@@ -132,7 +126,6 @@ export const initialState: AnnotationsState = {
   annotationGroupsBeingSaved: [],
   currentAnnotation: null,
   promptDeleteLinkedGroupId: null,
-  isAnnotationGroupsUpdated: false,
   isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
   isAnnotationScaleUpdated: false,
@@ -369,7 +362,6 @@ export function annotationsReducer(
       break;
     }
 
-    case deleteAnnotationGroupsByItemIdsFromTypical.type:
     case deleteAnnotationGroupsByItemIds.type: {
       state = {
         ...state,
@@ -452,7 +444,6 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteAnnotationGroupsByItemIdsFromTypicalError.type:
     case deleteAnnotationGroupsByItemIdsError.type: {
       state = {
         ...state,
@@ -510,10 +501,6 @@ export function annotationsReducer(
       };
       break;
     }
-    case updateAnnotationGroupsSuccess.type: {
-      state = { ...onSave(state, action.payload), isAnnotationGroupsUpdated: true };
-      break;
-    }
     case updateLinkedViewAnnotationSuccess.type: {
       const linkedViewgroups = action.payload;
       const updatedList = [...state.annotationGroups];
@@ -528,14 +515,6 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: [...updatedList],
-      };
-      break;
-    }
-    case updateAnnotationGroups.type: {
-      state = {
-        ...state,
-        isAnnotationGroupError: false,
-        isAnnotationGroupsUpdated: false,
       };
       break;
     }
@@ -860,9 +839,7 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteAnnotationGroupsByItemIdsSuccess.type:
-    case deleteAnnotationGroupsByItemIdsFromTypicalSuccess.type:
-    case AnnotationCommands.syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess.type: {
+    case deleteAnnotationGroupsByItemIdsSuccess.type: {
       let drawingId: string;
 
       const annotationGroups = state.annotationGroups.filter((group) => {

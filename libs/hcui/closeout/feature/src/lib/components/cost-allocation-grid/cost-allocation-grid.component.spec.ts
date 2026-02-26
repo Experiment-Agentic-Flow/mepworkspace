@@ -47,7 +47,7 @@ class MockTranslocoService implements Partial<TranslocoService> {
 @Injectable()
 class MockRouter implements Partial<Router> {
   navigate = jest.fn();
-  getCurrentNavigation = jest.fn().mockReturnValue(null);
+  currentNavigation = signal(null);
 }
 
 @Injectable()
@@ -123,7 +123,6 @@ describe('CostAllocationGridComponent', () => {
     it('should setup MutationObserver for noDataInfographic', (done) => {
       jest.spyOn(component as any, 'addNoDataText');
 
-      // Create the infographic element before calling ngAfterViewInit
       const infographic = document.createElement('div');
       infographic.id = 'noDataInfographic';
       const messageElement = document.createElement('div');
@@ -132,17 +131,31 @@ describe('CostAllocationGridComponent', () => {
 
       component.ngAfterViewInit();
 
-      // Add element to DOM after a short delay to trigger observer
       setTimeout(() => {
-        document.body.appendChild(infographic);
+        fixture.nativeElement.appendChild(infographic);
 
-        // Give observer time to fire
         setTimeout(() => {
           expect((component as any).addNoDataText).toHaveBeenCalled();
-          document.body.removeChild(infographic);
+          fixture.nativeElement.removeChild(infographic);
           done();
         }, 150);
       }, 50);
+    });
+
+    it('should call addNoDataText immediately when #noDataInfographic already exists', (done) => {
+      const addNoDataTextSpy = jest.spyOn(component as any, 'addNoDataText');
+
+      const infographic = document.createElement('div');
+      infographic.id = 'noDataInfographic';
+      fixture.nativeElement.appendChild(infographic);
+
+      component.ngAfterViewInit();
+
+      setTimeout(() => {
+        expect(addNoDataTextSpy).toHaveBeenCalled();
+        fixture.nativeElement.removeChild(infographic);
+        done();
+      }, 250);
     });
   });
 
@@ -162,13 +175,10 @@ describe('CostAllocationGridComponent', () => {
     it('should emit filterCountChanged after timeout', (done) => {
       component.ngOnInit();
 
-      // Setup mock grid
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getVisibleColumns: jest.fn().mockReturnValue([
-              { filterValue: 'test', filterValues: null },
-            ]),
+            getVisibleColumns: jest.fn().mockReturnValue([{ filterValue: 'test', filterValues: null }]),
           },
         },
       } as any;
@@ -345,9 +355,7 @@ describe('CostAllocationGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getVisibleColumns: jest.fn().mockReturnValue([
-              { filterValue: 'test', filterValues: null },
-            ]),
+            getVisibleColumns: jest.fn().mockReturnValue([{ filterValue: 'test', filterValues: null }]),
           },
         },
       } as any;
@@ -367,9 +375,7 @@ describe('CostAllocationGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getVisibleColumns: jest.fn().mockReturnValue([
-              { filterValue: null, filterValues: null },
-            ]),
+            getVisibleColumns: jest.fn().mockReturnValue([{ filterValue: null, filterValues: null }]),
           },
         },
       } as any;
@@ -593,7 +599,7 @@ describe('CostAllocationGridComponent', () => {
       infographicElement.id = 'noDataInfographic';
       infographicElement.appendChild(mockMessageElement);
 
-      document.body.appendChild(infographicElement);
+      fixture.nativeElement.appendChild(infographicElement);
 
       mockTranslocoService = TestBed.inject(TranslocoService) as unknown as MockTranslocoService;
       mockTranslocoService.translate.mockClear();
@@ -614,12 +620,12 @@ describe('CostAllocationGridComponent', () => {
     afterEach(() => {
       const infographicElement = document.getElementById('noDataInfographic');
       if (infographicElement) {
-        document.body.removeChild(infographicElement);
+        fixture.nativeElement.removeChild(infographicElement);
       }
     });
 
     it('should not add text if message element does not exist', () => {
-      document.querySelector('#noDataInfographic')?.remove();
+      fixture.nativeElement.querySelector('#noDataInfographic')?.remove();
       const addNoDataTextMethod = (component as any).addNoDataText.bind(component);
       expect(() => addNoDataTextMethod()).not.toThrow();
     });
@@ -744,9 +750,9 @@ describe('CostAllocationGridComponent', () => {
           },
         },
       };
-
+      
       component.mepGrid = mockMepGrid;
-      mockRouter.getCurrentNavigation.mockClear();
+      mockRouter.currentNavigation.set(null);
     });
 
     it('should apply filter when filterByCostCategory is present in navigation state', (done) => {
@@ -757,8 +763,8 @@ describe('CostAllocationGridComponent', () => {
           },
         },
       };
-      mockRouter.getCurrentNavigation.mockReturnValue(mockNavigation);
-
+      mockRouter.currentNavigation.set(mockNavigation);
+      
       (component as any).applyNavigationFilter();
 
       setTimeout(() => {
@@ -769,7 +775,7 @@ describe('CostAllocationGridComponent', () => {
     });
 
     it('should apply filter when filterByCostCategory is in history.state', (done) => {
-      mockRouter.getCurrentNavigation.mockReturnValue(null);
+      mockRouter.currentNavigation.set(null);
 
       // Mock history.state
       const originalHistoryState = history.state;
@@ -794,7 +800,7 @@ describe('CostAllocationGridComponent', () => {
     });
 
     it('should clear filter when filterByCostCategory is not present', () => {
-      mockRouter.getCurrentNavigation.mockReturnValue(null);
+      mockRouter.currentNavigation.set(null);
 
       const originalHistoryState = history.state;
       Object.defineProperty(history, 'state', {
@@ -816,7 +822,7 @@ describe('CostAllocationGridComponent', () => {
 
     it('should not throw error when mepGrid is undefined', () => {
       component.mepGrid = undefined as any;
-      mockRouter.getCurrentNavigation.mockReturnValue({
+      mockRouter.currentNavigation.set({
         extras: { state: { filterByCostCategory: 'Quotes' } },
       });
 
@@ -824,7 +830,7 @@ describe('CostAllocationGridComponent', () => {
     });
 
     it('should handle empty navigation state gracefully', () => {
-      mockRouter.getCurrentNavigation.mockReturnValue({ extras: {} });
+      mockRouter.currentNavigation.set({ extras: {} });
 
       expect(() => (component as any).applyNavigationFilter()).not.toThrow();
       expect(mockMepGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
@@ -845,7 +851,7 @@ describe('CostAllocationGridComponent', () => {
       const infographicElement = document.createElement('div');
       infographicElement.id = 'noDataInfographic';
       infographicElement.appendChild(mockMessageElement);
-      document.body.appendChild(infographicElement);
+      fixture.nativeElement.appendChild(infographicElement);
 
       (component as any).addNoDataText();
 
@@ -855,7 +861,7 @@ describe('CostAllocationGridComponent', () => {
       expect(removeEventListenerSpy).toHaveBeenCalledWith('navigate', expect.any(Function));
       expect(mockMessageElement.innerHTML).toBe('');
 
-      document.body.removeChild(infographicElement);
+      fixture.nativeElement.removeChild(infographicElement);
     });
 
     it('should handle null observer gracefully', () => {
