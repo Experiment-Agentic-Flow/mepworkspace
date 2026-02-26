@@ -202,7 +202,7 @@
     "karma-jasmine-order-reporter": "1.1.0",
     "karma-junit-reporter": "2.0.1",
     "karma-verbose-reporter": "0.0.6",
-    "ng-mocks": "14.13.4",
+    "ng-mocks": "14.15.1",
     "npq": "3.13.4",
     "nx": "21.2.1",
     "popper.js": "1.15.0",

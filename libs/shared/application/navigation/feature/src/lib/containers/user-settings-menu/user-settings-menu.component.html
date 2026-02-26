@@ -52,7 +52,7 @@
         </div>
       }
       @if (showNewProfilePanel()) {
-        <mep-profile-panel [isOpen]="isProfilePanelOpen()"></mep-profile-panel>
+        <mep-user-profile-panel [isOpen]="isProfilePanelOpen()"></mep-user-profile-panel>
       } @else {
         <div id="userSettingsPopover" class="settings-popover" [hidden]="!(isUserSettingsPopoverVisible$ | async)">
           <div class="user-settings">

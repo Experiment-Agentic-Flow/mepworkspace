@@ -2096,14 +2096,25 @@ describe('AnnotationsEffects', () => {
   });
 
   describe('updateDescriptionsByTakeoffIds$', () => {
-    it('should dispatch updateDescriptionsByTakeoffIdsSuccess on success and descriptions were updates on server', async () => {
+    it('should dispatch updateDescriptionsByTakeoffIdsSuccess on success with filtered valid takeoffIds', async () => {
       const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
+        {
+          takeoffIds: ['takeoffId_1', ' ', '', null as unknown as string, 'takeoffId_2'],
+          description: 'description-1',
+        },
+        {
+          takeoffIds: ['\t', 'takeoffId_3'],
+          description: 'description-2',
+        },
+      ];
+
+      const expectedValidDescriptions: DescriptionByTakeoffIds[] = [
         {
           takeoffIds: ['takeoffId_1', 'takeoffId_2'],
           description: 'description-1',
         },
         {
-          takeoffIds: ['takeoffId_3', 'takeoffId_4'],
+          takeoffIds: ['takeoffId_3'],
           description: 'description-2',
         },
       ];
@@ -2118,12 +2129,12 @@ describe('AnnotationsEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       const result = await firstValueFrom(annotationsEffects.updateDescriptionsByTakeoffIds$);
       expect(result.type).toEqual(AnnotationsActions.updateDescriptionsByTakeoffIdsSuccess.type);
-      expect((result as any).payload).toEqual(descriptionsByTakeoffIds);
-      expect(annotationServiceUpdateDescriptionsSpy).toHaveBeenCalledExactlyOnceWith(descriptionsByTakeoffIds);
+      expect((result as any).payload).toEqual(expectedValidDescriptions);
+      expect(annotationServiceUpdateDescriptionsSpy).toHaveBeenCalledExactlyOnceWith(expectedValidDescriptions);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
-    it('should dispatch updateDescriptionsByTakeoffIdsError on success and descriptions were NOT updates on server', async () => {
+    it('should dispatch updateDescriptionsByTakeoffIdsError when descriptions were NOT updated on server', async () => {
       const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
         {
           takeoffIds: ['takeoffId_1', 'takeoffId_2'],
@@ -2150,7 +2161,7 @@ describe('AnnotationsEffects', () => {
       expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
 
-    it('should dispatch updateDescriptionsByTakeoffIdsError action on failure update descriptions on server', async () => {
+    it('should dispatch updateDescriptionsByTakeoffIdsError action on failure to update descriptions on server', async () => {
       const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
         {
           takeoffIds: ['takeoffId_1', 'takeoffId_2'],
@@ -2174,6 +2185,45 @@ describe('AnnotationsEffects', () => {
       const result = await firstValueFrom(annotationsEffects.updateDescriptionsByTakeoffIds$);
       expect(result.type).toEqual(AnnotationsActions.updateDescriptionsByTakeoffIdsError.type);
       expect(annotationServiceUpdateDescriptionsSpy).toHaveBeenCalledExactlyOnceWith(descriptionsByTakeoffIds);
+      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+    });
+
+    it('should complete without dispatching when payload has only invalid or whitespace takeoffIds', () => {
+      const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
+        {
+          takeoffIds: [],
+          description: 'description-1',
+        },
+        {
+          takeoffIds: undefined as unknown as string[],
+          description: 'description-undefined',
+        },
+        {
+          takeoffIds: ['', '   ', '\n', null as unknown as string],
+          description: 'description-2',
+        },
+      ];
+
+      actions$ = hot('a', {
+        a: AnnotationsActions.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds),
+      });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.updateDescriptionsByTakeoffIds$).toBeObservable(hot('-'));
+      expect(annotationsService.updateDescriptionByTakeoffIds).not.toHaveBeenCalled();
+      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+    });
+
+    it('should complete without dispatching when payload is empty', () => {
+      const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [];
+
+      actions$ = hot('a', {
+        a: AnnotationsActions.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds),
+      });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.updateDescriptionsByTakeoffIds$).toBeObservable(hot('-'));
+      expect(annotationsService.updateDescriptionByTakeoffIds).not.toHaveBeenCalled();
       expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
   });
