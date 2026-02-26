@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, HostListener, OnInit, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, inject } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
 import { combineLatest, filter, map, startWith } from 'rxjs';
 import jwt_decode from 'jwt-decode';
@@ -18,6 +18,7 @@ validateDevExtremeLicense();
   imports: [RouterModule, CommonModule],
 })
 export class AppComponent implements OnInit {
+  private destroyRef = inject(DestroyRef);
   title = 'Manufacturer Content Portal';
   showLayout: boolean = false;
   selectedPath: string = undefined;
@@ -38,7 +39,7 @@ export class AppComponent implements OnInit {
     private route: ActivatedRoute,
     private mepAuthenticateFacade: MepAuthenticateFacade
   ) {
-    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed()).subscribe((sessionToken) => {
+    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((sessionToken) => {
       if (sessionToken) {
         this.mepAuthenticateFacade.authenticatedLogin();
       }
@@ -57,13 +58,14 @@ export class AppComponent implements OnInit {
           return isAuthenticated && !isLayoutElementsHidden;
         })
       )
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {
         this.showLayout = result;
       });
   }
 
   ngOnInit(): void {
-    this.mepAuthenticateFacade.sessionToken$.subscribe((sessionToken) => {
+    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((sessionToken) => {
       if (sessionToken) {
         const claims = jwt_decode<{ sub: string; exp: number }>(sessionToken.jwt) as any;
         this.setUserCard(claims.picture, claims.email[0], claims.name);
