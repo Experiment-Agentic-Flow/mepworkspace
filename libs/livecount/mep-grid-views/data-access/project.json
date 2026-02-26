@@ -24,7 +24,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/livecount-mep-grid-views-data-access"],
       "options": {
-        "jestConfig": "libs/livecount/mep-grid-views/data-access/jest.config.ts"
+        "jestConfig": "libs/livecount/mep-grid-views/data-access/jest.config.ts",
+        "tsConfig": "libs/livecount/mep-grid-views/data-access/tsconfig.spec.json"
       }
     }
   }

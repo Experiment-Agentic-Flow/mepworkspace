@@ -13,7 +13,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/electricaldomain-cable-feature"],
       "options": {
-        "jestConfig": "libs/electricaldomain/cable/feature/jest.config.ts"
+        "jestConfig": "libs/electricaldomain/cable/feature/jest.config.ts",
+        "tsConfig": "libs/electricaldomain/cable/feature/tsconfig.spec.json"
       }
     }
   }

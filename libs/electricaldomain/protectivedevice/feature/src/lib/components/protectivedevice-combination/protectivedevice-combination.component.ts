@@ -53,7 +53,7 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
     private gainsightHelperService: GainsightHelperService,
     private uiConfigReaderService: UiConfigReaderService,
   ) {
-    this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
+    this.noExternalNavRequired = this.router.currentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
     this.locationId = route.snapshot.paramMap.get('locationId') ?? '';

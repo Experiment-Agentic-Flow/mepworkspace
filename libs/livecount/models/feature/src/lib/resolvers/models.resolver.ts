@@ -24,7 +24,7 @@ export class ModelsResolver {
     this.modelsFacade.loadModels(estimate.id, includeFileDownloadURL);
 
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } =
-      this.router.getCurrentNavigation();
+      this.router.currentNavigation();
     if (!waitForResolver) return of(true);
 
     const success$ = this.actions$.pipe(
