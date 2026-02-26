@@ -237,6 +237,10 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.filterCountChanged.emit(activeFiltersCount);
   }
 
+  refreshGridDimensions(): void {
+    this.mepGrid?.dxGrid?.instance?.updateDimensions();
+  }
+
   ngOnDestroy(): void {
     this.observer?.disconnect();
 
