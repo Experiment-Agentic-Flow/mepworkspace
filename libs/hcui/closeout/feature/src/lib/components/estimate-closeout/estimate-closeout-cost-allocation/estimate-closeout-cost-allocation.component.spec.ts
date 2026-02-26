@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { EstimateCloseoutCostAllocationComponent } from './estimate-closeout-cost-allocation.component';
 import { CostAllocationGridComponent } from '../../cost-allocation-grid/cost-allocation-grid.component';
@@ -114,7 +114,7 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
 
   describe('localStorage persistence', () => {
     it('should load saved bottom panel size from localStorage', () => {
-      const savedSize = 40;
+      const savedSize = 400;
       (localStorageService.get as jest.Mock).mockReturnValue(savedSize);
 
       const newFixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
@@ -123,34 +123,149 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
       expect(newComponent.bottomPanelSize).toBe(savedSize);
     });
 
-    it('should use default size when no saved value exists', () => {
-      expect(component.bottomPanelSize).toBe(30);
+    it('should use 50% of window height as default size when no saved value exists', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const newFixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
+      const newComponent = newFixture.componentInstance;
+
+      expect(newComponent.bottomPanelSize).toBe(Math.floor(800 * component.DEFAULT_BOTTOM_PANEL_RATIO));
+    });
+  });
+
+  describe('Lifecycle hooks', () => {
+    it('should remove window resize event listener in ngOnDestroy', () => {
+      const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+
+      component.ngOnDestroy();
+
+      expect(removeEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+    });
+
+    it('should add window resize event listener in constructor', () => {
+      const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+
+      const newFixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
+      newFixture.componentInstance;
+
+      expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+    });
+  });
+
+  describe('maxBottomPanelSize', () => {
+    it('should calculate max bottom panel size based on window height and MIN_GRID_AREA_SIZE', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true });
+      const expectedMax = 1000 - component.MIN_GRID_AREA_SIZE;
+
+      expect(component.maxBottomPanelSize).toBe(expectedMax);
+    });
+
+    it('should update when window height changes', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const expectedMax1 = 800 - component.MIN_GRID_AREA_SIZE;
+      expect(component.maxBottomPanelSize).toBe(expectedMax1);
+
+      Object.defineProperty(window, 'innerHeight', { value: 1200, writable: true });
+      const expectedMax2 = 1200 - component.MIN_GRID_AREA_SIZE;
+      expect(component.maxBottomPanelSize).toBe(expectedMax2);
     });
   });
 
   describe('onDragEnd', () => {
     it('should update bottom panel size and save to localStorage', () => {
-      const event = { sizes: [70, 30] };
+      const event = { sizes: [500, 300] };
 
       component.onDragEnd(event);
 
-      expect(component.bottomPanelSize).toBe(30);
+      expect(component.bottomPanelSize).toBe(300);
+      expect(component.gridAreaSize).toBe(500);
       expect(localStorageService.set).toHaveBeenCalledWith(
         expect.stringContaining('cost-allocation-containers-user-state'),
-        30
+        300
       );
     });
 
     it('should handle different split sizes', () => {
-      const event = { sizes: [60, 40] };
+      const event = { sizes: [400, 400] };
 
       component.onDragEnd(event);
 
-      expect(component.bottomPanelSize).toBe(40);
+      expect(component.bottomPanelSize).toBe(400);
+      expect(component.gridAreaSize).toBe(400);
       expect(localStorageService.set).toHaveBeenCalledWith(
         expect.any(String),
-        40
+        400
       );
     });
+
+    it('should trigger grid refresh after drag end', fakeAsync(() => {
+      const mockGridComponent = { refreshGridDimensions: jest.fn() } as any;
+      component.costAllocationGrid = mockGridComponent;
+      const event = { sizes: [500, 300] };
+
+      component.onDragEnd(event);
+      tick();
+
+      expect(mockGridComponent.refreshGridDimensions).toHaveBeenCalled();
+    }));
+
+    it('should limit bottom panel size to maxBottomPanelSize', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const maxSize = component.maxBottomPanelSize;
+      const event = { sizes: [0, maxSize + 100] };
+
+      component.onDragEnd(event);
+
+      expect(component.bottomPanelSize).toBe(maxSize);
+    });
+  });
+
+  describe('applyLatestSplitSize', () => {
+    it('should correctly calculate sizes', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      component.bottomPanelSize = 300;
+
+      (component as any).applyLatestSplitSize();
+
+      expect(component.gridAreaSize).toBe(800 - 300); // window height - bottom panel
+      expect(component.bottomPanelSize).toBe(300);
+    });
+
+    it('should limit bottom panel size when it exceeds maximum allowed', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      const maxAllowedSize = 800 - component.MIN_GRID_AREA_SIZE;
+      component.bottomPanelSize = 1000; // Exceeds max allowed
+
+      (component as any).applyLatestSplitSize();
+
+      expect(component.bottomPanelSize).toBe(maxAllowedSize);
+      expect(localStorageService.set).toHaveBeenCalled();
+    });
+
+    it('should recalculate sizes when window dimensions change', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      component.bottomPanelSize = 300;
+      (component as any).applyLatestSplitSize();
+      const initialGridAreaSize = component.gridAreaSize;
+
+      // Change window height
+      Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true });
+      (component as any).applyLatestSplitSize();
+
+      // Grid area should increase by 200px while bottom panel remains the same
+      expect(component.gridAreaSize).toBe(initialGridAreaSize + 200);
+      expect(component.bottomPanelSize).toBe(300);
+    });
+  });
+
+  describe('grid refresh on window resize', () => {
+    it('should call refreshGrid on window resize', fakeAsync(() => {
+      const mockGridComponent = { refreshGridDimensions: jest.fn() } as any;
+      component.costAllocationGrid = mockGridComponent;
+
+      (component as any).onWindowResize();
+      tick();
+
+      expect(mockGridComponent.refreshGridDimensions).toHaveBeenCalled();
+    }));
   });
 });
