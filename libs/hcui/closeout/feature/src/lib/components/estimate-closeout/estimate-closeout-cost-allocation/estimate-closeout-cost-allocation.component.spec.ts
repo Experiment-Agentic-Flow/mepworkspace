@@ -133,22 +133,17 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
   });
 
   describe('Lifecycle hooks', () => {
-    it('should remove window resize event listener in ngOnDestroy', () => {
-      const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+    it('should unsubscribe from resize events on destroy', fakeAsync(() => {
+      const mockGridComponent = { refreshGridDimensions: jest.fn() } as any;
+      component.costAllocationGrid = mockGridComponent;
 
-      component.ngOnDestroy();
+      fixture.destroy();
 
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
-    });
+      window.dispatchEvent(new Event('resize'));
+      tick(200);
 
-    it('should add window resize event listener in constructor', () => {
-      const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
-
-      const newFixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
-      newFixture.componentInstance;
-
-      expect(addEventListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
-    });
+      expect(mockGridComponent.refreshGridDimensions).not.toHaveBeenCalled();
+    }));
   });
 
   describe('maxBottomPanelSize', () => {
@@ -258,13 +253,15 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
   });
 
   describe('grid refresh on window resize', () => {
-    it('should call refreshGrid on window resize', fakeAsync(() => {
+    it('should call refreshGrid on window resize after debounce', fakeAsync(() => {
       const mockGridComponent = { refreshGridDimensions: jest.fn() } as any;
       component.costAllocationGrid = mockGridComponent;
 
-      (component as any).onWindowResize();
-      tick();
+      window.dispatchEvent(new Event('resize'));
+      tick(100); // before debounce completes
+      expect(mockGridComponent.refreshGridDimensions).not.toHaveBeenCalled();
 
+      tick(100); // after debounce (150ms total > 150ms threshold)
       expect(mockGridComponent.refreshGridDimensions).toHaveBeenCalled();
     }));
   });
