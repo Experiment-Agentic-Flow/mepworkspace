@@ -44,6 +44,34 @@
         display: block !important;
       }
     }
+
+    .save-modal-btn {
+      position: relative;
+      overflow: hidden;
+      background-color: $col_blue;
+      color: $col_neutral_white;
+      border-color: $col_blue;
+
+      &:disabled {
+        opacity: 0.3;
+      }
+
+      &:hover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(255, 255, 255, 0.15);
+        pointer-events: none;
+      }
+
+      &:active::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
+    }
   }
 
   .discard-upload-modal {
@@ -52,14 +80,27 @@
       background-color: $col_neutral_white;
     }
 
-    .keep-editing-btn {
-      background-color: $col_neutral_gray_light;
-      border-color: $col_neutral_gray_light;
-    }
-
     .discard-btn {
+      position: relative;
+      overflow: hidden;
       background-color: $col_red_dark;
       border-color: $col_red_dark;
+
+      &:hover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(255, 255, 255, 0.15);
+        pointer-events: none;
+      }
+
+      &:active::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
     }
   }
 
