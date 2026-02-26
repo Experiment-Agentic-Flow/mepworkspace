@@ -38,6 +38,7 @@ import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import LogRocket from 'logrocket';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
+import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -65,7 +66,8 @@ export const appConfig: ApplicationConfig = {
       SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
       !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
       TranslocoModule,
-      TranslocoLocaleModule
+      TranslocoLocaleModule,
+      ModusAngularComponentsModule
     ),
     {
       provide: ENVIRONMENT_TYPE,
