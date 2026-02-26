@@ -24,7 +24,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/estimating/content-provider/favorite-lists/feature/src/test.ts",
-        "jestConfig": "libs/shared/estimating/content-provider/favorite-lists/feature/jest.config.ts"
+        "jestConfig": "libs/shared/estimating/content-provider/favorite-lists/feature/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/content-provider/favorite-lists/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-favorite-lists-feature"]
     }

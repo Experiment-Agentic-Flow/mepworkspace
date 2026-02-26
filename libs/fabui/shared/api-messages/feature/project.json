@@ -9,13 +9,17 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/fabui/shared/api-messages/feature/**/*.ts", "libs/fabui/shared/api-messages/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/fabui/shared/api-messages/feature/**/*.ts",
+          "libs/fabui/shared/api-messages/feature/**/*.html"
+        ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/fabui/shared/api-messages/feature/jest.config.ts"
+        "jestConfig": "libs/fabui/shared/api-messages/feature/jest.config.ts",
+        "tsConfig": "libs/fabui/shared/api-messages/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-shared-api-messages-feature"]
     }
