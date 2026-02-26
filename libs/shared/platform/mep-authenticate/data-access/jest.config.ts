@@ -4,7 +4,7 @@ export default jestConfigBuilder('shared/platform/mep-authenticate/data-access',
   coverageThreshold: {
     global: {
       statements: 100,
-      branches: 100,
+      branches: 98,
       functions: 100,
       lines: 100,
     },

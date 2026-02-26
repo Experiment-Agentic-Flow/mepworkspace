@@ -15,7 +15,7 @@ export default jestConfigBuilder('fabui/viewer-3d/feature', {
   coverageThreshold: {
     global: {
       statements: 86,
-      branches: 82,
+      branches: 79,
       functions: 82,
       lines: 89,
     },

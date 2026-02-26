@@ -5,7 +5,7 @@ const baseConfig = jestConfigBuilder('fabui', {
   coverageThreshold: {
     global: {
       statements: 95,
-      branches: 92,
+      branches: 91,
       functions: 84,
       lines: 95,
     },

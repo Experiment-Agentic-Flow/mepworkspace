@@ -4,7 +4,7 @@ const config = jestConfigBuilder('livecount/quantity-takeoff/data-access', {
   coverageThreshold: {
     global: {
       statements: 97,
-      branches: 92,
+      branches: 93,
       functions: 96,
       lines: 97,
     },

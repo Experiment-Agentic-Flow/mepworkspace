@@ -4,7 +4,7 @@ export default jestConfigBuilder('shared/content/distributor/management/data-acc
   coverageThreshold: {
     global: {
       statements: 100,
-      branches: 88,
+      branches: 90,
       functions: 100,
       lines: 100,
     },

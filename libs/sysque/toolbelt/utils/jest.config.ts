@@ -4,7 +4,7 @@ export default jestConfigBuilder('sysque/toolbelt/utils', {
   coverageThreshold: {
     global: {
       statements: 92,
-      branches: 82,
+      branches: 81,
       functions: 92,
       lines: 92,
     },

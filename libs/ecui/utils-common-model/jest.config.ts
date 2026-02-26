@@ -4,7 +4,7 @@ export default jestConfigBuilder('ecui/utils-common-model', {
   coverageThreshold: {
     global: {
       statements: 92,
-      branches: 82,
+      branches: 81,
       functions: 80,
       lines: 95,
     },

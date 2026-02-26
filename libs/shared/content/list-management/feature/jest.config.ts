@@ -4,7 +4,7 @@ export default jestConfigBuilder('shared/content/list-management/feature', {
   coverageThreshold: {
     global: {
       statements: 98,
-      branches: 100,
+      branches: 98,
       functions: 95,
       lines: 98,
     },

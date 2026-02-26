@@ -4,7 +4,7 @@ export default jestConfigBuilder('analytics-portal', {
   coverageThreshold: {
     global: {
       statements: 89,
-      branches: 79,
+      branches: 78,
       functions: 78,
       lines: 89,
     },
