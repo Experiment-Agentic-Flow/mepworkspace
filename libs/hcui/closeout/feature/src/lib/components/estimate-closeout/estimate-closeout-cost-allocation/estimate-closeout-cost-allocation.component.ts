@@ -1,5 +1,6 @@
-import { Component, ElementRef, inject, OnDestroy, signal, computed, input, ViewChild } from '@angular/core';
-
+import { Component, DestroyRef, ElementRef, inject, signal, computed, input, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { fromEvent, debounceTime } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
 import { CostAllocationGridComponent } from '../../cost-allocation-grid/cost-allocation-grid.component';
 import { CostAllocationWbsTabsComponent } from '../../cost-allocation-wbs-tabs/cost-allocation-wbs-tabs.component';
@@ -16,12 +17,12 @@ export const COST_ALLOCATION_CONTAINERS_STORAGE_KEY = 'cost-allocation-container
   standalone: true,
   imports: [TranslocoModule, CostAllocationGridComponent, CostAllocationWbsTabsComponent, AngularSplitModule],
 })
-export class EstimateCloseoutCostAllocationComponent implements OnDestroy {
+export class EstimateCloseoutCostAllocationComponent {
   private readonly localStorageService = inject(LocalStorageService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  readonly DEFAULT_BOTTOM_PANEL_RATIO = 0.5;
-  readonly MIN_GRID_AREA_SIZE = 200;
-  readonly MIN_BOTTOM_PANEL_SIZE = 0.1;
+  private readonly DEFAULT_BOTTOM_PANEL_RATIO = 0.5;
+  private readonly MIN_GRID_AREA_SIZE = 200;
 
   defaultBottomPanelSize = input<number>(null);
   private readonly storageKey = `${COST_ALLOCATION_CONTAINERS_STORAGE_KEY}-${inject(AuthenticateApi).userId()}`;
@@ -46,7 +47,7 @@ export class EstimateCloseoutCostAllocationComponent implements OnDestroy {
     return this.splitContainerRef?.nativeElement?.offsetHeight || window.innerHeight;
   }
 
-  private readonly handleWindowResize = this.onWindowResize.bind(this);
+  private static readonly RESIZE_DEBOUNCE_MS = 150;
 
   constructor() {
     const savedSize = this.localStorageService.get<number>(this.storageKey);
@@ -54,11 +55,12 @@ export class EstimateCloseoutCostAllocationComponent implements OnDestroy {
 
     this.applyLatestSplitSize();
 
-    window.addEventListener('resize', this.handleWindowResize);
-  }
-
-  ngOnDestroy(): void {
-    window.removeEventListener('resize', this.handleWindowResize);
+    fromEvent(window, 'resize')
+      .pipe(debounceTime(EstimateCloseoutCostAllocationComponent.RESIZE_DEBOUNCE_MS), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.applyLatestSplitSize();
+        this.refreshGrid();
+      });
   }
 
   onDragEnd(event: IOutputData): void {
@@ -82,11 +84,6 @@ export class EstimateCloseoutCostAllocationComponent implements OnDestroy {
 
     this.gridAreaSize = availableHeight - bottomPanelSize;
     this.bottomPanelSize = bottomPanelSize;
-  }
-
-  private onWindowResize(): void {
-    this.applyLatestSplitSize();
-    this.refreshGrid();
   }
 
   private refreshGrid(): void {

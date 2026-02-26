@@ -8,7 +8,7 @@
       ></mep-cost-allocation-grid>
     </as-split-area>
     @if (showBottomPanel()) {
-      <as-split-area id="costAllocationBottomPanelSplit" [size]="bottomPanelSize" [maxSize]="maxBottomPanelSize" [minSize]="MIN_BOTTOM_PANEL_SIZE" [order]="2">
+      <as-split-area id="costAllocationBottomPanelSplit" [size]="bottomPanelSize" [maxSize]="maxBottomPanelSize" [order]="2">
         <div id="costAllocationBottom" class="bottom-panel">
           @if (hasSelection()) {
             <mep-cost-allocation-wbs-tabs [selectedCostsCount]="selectedItems()"></mep-cost-allocation-wbs-tabs>
