@@ -206,7 +206,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private applyNavigationFilter(): void {
-    const navigationState = this.router.getCurrentNavigation()?.extras?.state || history.state;
+    const navigationState = this.router.currentNavigation()?.extras?.state || history.state;
     const filterByCostCategory = navigationState?.['filterByCostCategory'];
 
     if (filterByCostCategory && this.mepGrid?.dxGrid?.instance) {

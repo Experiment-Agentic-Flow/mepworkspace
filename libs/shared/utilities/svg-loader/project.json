@@ -20,7 +20,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/utilities/svg-loader/jest.config.ts"
+        "jestConfig": "libs/shared/utilities/svg-loader/jest.config.ts",
+        "tsConfig": "libs/shared/utilities/svg-loader/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-svg-loader"]
     }

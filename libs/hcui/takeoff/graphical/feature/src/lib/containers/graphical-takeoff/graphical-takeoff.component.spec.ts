@@ -176,7 +176,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     linkedViewService = MockService(LinkedViewService, {
       get linkingProgress$() {
-        return of(LinkedViewStep.notStarted);
+        return of(undefined);
       },
     });
     spyOnAllFunctions(linkedViewService);
@@ -748,7 +748,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
 
@@ -789,7 +789,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
 
@@ -803,7 +803,7 @@ describe('GraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         } as Drawing);
         drawingsApi.selectedDrawing$ = selectedDrawingSubject;
-        jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+        jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
         createComponent();
         component.isScaleSet = true;
@@ -830,7 +830,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       drawingsApi.selectedDrawing$ = of(drawing);
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
 
@@ -855,7 +855,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should close the bottom panel for drawing without scale', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
       drawingsApi.selectedDrawing$ = selectedDrawingSubject;
-      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(undefined));
 
       createComponent();
       component.isBottomPanelOpen = true;
@@ -874,44 +874,38 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     [
-      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.notStarted, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: true,
-        linkingProgress: LinkedViewStep.secondLinkAdded,
-        expectedResult: true,
-      },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: false,
-        linkingProgress: LinkedViewStep.secondLinkAdded,
-        expectedResult: true,
-      },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: true },
-      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: true,
-        linkingProgress: LinkedViewStep.firstLinkAdded,
-        expectedResult: false,
-      },
-      {
-        scaleId: 'scaleId',
-        isDigitalDrawing: false,
-        linkingProgress: LinkedViewStep.firstLinkAdded,
-        expectedResult: false,
-      },
-      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
-      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
       { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: undefined, expectedResult: true },
+      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: undefined, expectedResult: true },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: undefined, expectedResult: false },
       { scaleId: '', isDigitalDrawing: false, linkingProgress: undefined, expectedResult: true },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: true,
+        linkingProgress: LinkedViewStep.addingFirstLink,
+        expectedResult: false,
+      },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: false,
+        linkingProgress: LinkedViewStep.addingFirstLink,
+        expectedResult: false,
+      },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.addingFirstLink, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.addingFirstLink, expectedResult: false },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: true,
+        linkingProgress: LinkedViewStep.addingSecondLink,
+        expectedResult: false,
+      },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: false,
+        linkingProgress: LinkedViewStep.addingSecondLink,
+        expectedResult: false,
+      },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.addingSecondLink, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.addingSecondLink, expectedResult: false },
     ].forEach((testCase) => {
       it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId}
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {
@@ -2025,14 +2019,12 @@ describe('GraphicalTakeoffComponent', () => {
 
     describe('closeAndOpenBottomPanelDuringLinkedView()', () => {
       [
-        { linkedViewStep: LinkedViewStep.started, expectedResults: [true, false] },
-        { linkedViewStep: LinkedViewStep.firstLinkAdded, expectedResults: [true, false] },
-        { linkedViewStep: LinkedViewStep.secondLinkAdded, expectedResults: [false, true] },
-        { linkedViewStep: LinkedViewStep.notStarted, expectedResults: [false, true] },
+        { linkedViewStep: LinkedViewStep.addingFirstLink, expectedResults: [true, false] },
+        { linkedViewStep: LinkedViewStep.addingSecondLink, expectedResults: [true, false] },
         { linkedViewStep: undefined, expectedResults: [false, true] },
       ].forEach((testCase) => {
         it(`should ${testCase.expectedResults[0] ? 'close and disable' : 'open and enable'} the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
-          const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+          const linkingProgress$ = new BehaviorSubject(undefined);
           jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(linkingProgress$);
 
           createComponent();

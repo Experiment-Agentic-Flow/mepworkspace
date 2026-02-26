@@ -31,7 +31,8 @@ export class PdfAnnotator {
       doc.annotationStorage.setValue(PdfAnnotator.ANNOTATION_EDITOR_PREFIX + 'bitmap-annotation-id', bitmapAnnotation);
 
       const pdfAsUint8Array = await doc.saveDocument();
-      const blob = new Blob([pdfAsUint8Array], { type: 'application/pdf' });
+      const safeUint8Array = new Uint8Array(pdfAsUint8Array);
+      const blob = new Blob([safeUint8Array], { type: 'application/pdf' });
       return blob;
     });
   }
