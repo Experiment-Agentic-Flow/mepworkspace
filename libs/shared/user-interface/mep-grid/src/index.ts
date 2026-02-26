@@ -3,6 +3,7 @@ export * from './lib/shared-user-interface-mep-grid-notifications.module';
 export * from './lib/components/column-picker/column-picker-item.model';
 export * from './lib/components/mep-grid/mep-grid.component';
 export * from './lib/components/mep-grid/options/grid-options';
+export * from './lib/services/mep-grid-column-fitting.service';
 export * from './lib/components/mep-grid/options/column-options';
 export * from './lib/components/mep-grid/options/selection-options';
 export * from './lib/components/mep-grid/options/toolbar-options';
