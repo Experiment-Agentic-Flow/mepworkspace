@@ -1,3 +1,6 @@
+@use 'trimbleThemes/core/colors.scss' as *;
+@use 'trimbleThemes/theme.scss' as *;
+
 .layout-with-navbar {
   display: flex;
   flex-direction: column;
@@ -9,6 +12,10 @@
   flex: 1;
 }
 
+.custom-user-icon {
+  cursor: pointer;
+}
+
 .page-content {
   width: 100%;
   height: 100%;
@@ -18,109 +25,59 @@
   padding: 80px 25px 25px 25px;
 }
 
-.spinner-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  width: 100%;
-}
-
-.logo {
-  right: 10px;
-  position: relative;
-}
-
 .custom-width {
   display: block;
   width: 65px;
 }
 
-#custom-user-menu {
+.custom-user-menu {
   position: absolute;
   right: 0px;
-  top: 32px;
+  top: 56px;
   z-index: 1000;
 }
 
-#custom-user-menu.hidden {
+.custom-user-menu.hidden {
   display: none;
 }
 
-.user-email {
-  font-family: "Open Sans", sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-  color: #7d808d;
-  line-height: 16px;
-}
-
 .user-name {
-  font-family: "Open Sans", sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-  color: #171C1E;
+  font-size: $font-size-14;
   line-height: 24px;
+  font-weight: $font-weight-bold;
 }
 
-.underline-text {
-  &:hover {
-    text-decoration: underline;
-  }
+.user-email {
+  word-break: break-word;
+  font-size: $font-size-12;
 }
 
 .truncate-text {
-  white-space: nowrap;       
-  overflow: hidden;         
-  text-overflow: ellipsis;    
-  max-width: 200px;   
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
 }
 
 .custom-user-menu-header {
-  padding: 8px 16px;
   display: flex;
-  align-items: center;
   flex-direction: column;
-  gap: 6px;
 }
 
-.menu-item {
-  align-items: center;
+.logout-menu-item {
+  cursor: pointer;
+  gap: 8px;
   display: flex;
-  padding: 8px;
-  gap: 10px;
+  color: $col_blue;
+  margin-top: 16px;
 }
 
-.avatar-container, .footer-container {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
+.logout-label {
+  cursor: pointer;
+  font-size: $font-size-14;
+  font-weight: $font-weight-semi_bold;
 }
 
 label {
   margin-bottom: 0px;
-}
-
-:host ::ng-deep {
-  .modus-wc-side-navigation {
-    top: 56px;
-    position: fixed;
-  }
-
-  .modus-wc-navbar {
-    z-index: 100;
-    position: fixed;
-  }
-
-  .modus-wc-card-body {
-    padding: 5px 25px 0px 25px;
-  }
-
-  .modus-wc-side-navigation {
-    box-shadow: none;
-  }
-
-  .modus-wc-card {
-    background-color: white;
-  }
 }
