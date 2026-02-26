@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/drawing-scales/feature/src",
   "prefix": "mep",
+  "tags": ["scope:estimating", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -18,15 +24,10 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/estimating/drawing-scales/feature/jest.config.ts",
-        "passWithNoTests": true
+        "passWithNoTests": true,
+        "tsConfig": "libs/shared/estimating/drawing-scales/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-drawing-scales-feature"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:estimating", "type:feature"]
+  }
 }

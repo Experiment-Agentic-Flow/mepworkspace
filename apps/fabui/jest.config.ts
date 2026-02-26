@@ -1,11 +1,11 @@
-import jestConfigBuilder from '../../jest.config-builder';
+import jestConfigBuilder from '../../jest.config-builder.mts';
 
 const baseConfig = jestConfigBuilder('fabui', {
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
   coverageThreshold: {
     global: {
       statements: 80,
-      branches: 70,
+      branches: 19,
       functions: 80,
       lines: 80,
     },

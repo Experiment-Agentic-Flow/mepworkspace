@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { environment } from 'apps/fabui/src/environments/environment';
+import { environment } from 'apps/fabui-design/src/environments/environment';
 import { of, throwError } from 'rxjs';
 import { MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';

@@ -20,27 +20,10 @@ export class TakeoffInProgressComponent {
     isLinkToEstimatingStep_settingsKey,
     undefined
   );
-  readonly snackbarConfig = computed(() => {
-    const takeoffInProgress = this.takeoffInProgress();
-
-    return takeoffInProgress && !this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress()
-      ? {
-          id: 'takeoffInProgressSnackbar',
-          content: this.translocoService.translate(
-            takeoffInProgress.isLinkToEstimatingStep
-              ? 'sharedAnnotations.linkTakeoff.linkToEstimatingToast'
-              : 'sharedAnnotations.linkTakeoff.drawNewAnnotationAndCommit'
-          ),
-          type: 'snack-info' as const,
-          cancelBtnText: this.translocoService.translate('sharedAnnotations.linkTakeoff.cancel'),
-        }
-      : undefined;
-  });
 
   constructor(
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private readonly userSettingsApi: UserSettingsApi,
-    private translocoService: TranslocoService
+    private readonly userSettingsApi: UserSettingsApi
   ) {
     effect(() => {
       const takeoffInProgress = this.takeoffInProgress();
@@ -65,9 +48,5 @@ export class TakeoffInProgressComponent {
 
     this.sharedGraphicalTakeoffApi.cancelRun(true);
     this.sharedGraphicalTakeoffApi.startTakeoff(takeoffInProgress);
-  }
-
-  cancelRun() {
-    this.sharedGraphicalTakeoffApi.cancelRun(false);
   }
 }

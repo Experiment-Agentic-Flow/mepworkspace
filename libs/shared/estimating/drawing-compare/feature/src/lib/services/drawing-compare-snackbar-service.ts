@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({
@@ -18,7 +17,7 @@ export class DrawingCompareSnackbarService {
   toggleManualAlignStepOne(isShown) {
     if (isShown) {
       this.manualAlignStepOneConfig = {
-        id: SnackbarNames.ManualAlignStepOne,
+        id: 'manualAlignStepOne',
         content: this.translocoService.translate('sharedAnnotations.drawingCompare.firstManualAlignToastMsg'),
         type: 'snack-info',
         icon: 'fa fa-check-circle',
@@ -31,7 +30,7 @@ export class DrawingCompareSnackbarService {
   toggleManualAlignStepTwo(isShown) {
     if (isShown) {
       this.manualAlignStepTwoConfig = {
-        id: SnackbarNames.ManualAlignStepTwo,
+        id: 'manualAlignStepTwo',
         content: this.translocoService.translate('sharedAnnotations.drawingCompare.secondManualAlignToastMsg'),
         type: 'snack-info',
         icon: 'fa fa-check-circle',
@@ -44,7 +43,7 @@ export class DrawingCompareSnackbarService {
   toggleAutoAlignSuccess(isShown) {
     if (isShown) {
       this.autoAlignSuccessConfig = {
-        id: SnackbarNames.AutoAlignSuccess,
+        id: 'autoAlignSuccess',
         content: this.translocoService.translate('sharedAnnotations.drawingCompare.autoAlignSuccessToastMsg'),
         type: 'snack-success',
         icon: 'fa fa-check-circle',
@@ -57,7 +56,7 @@ export class DrawingCompareSnackbarService {
   toggleManualAlignSuccess(isShown) {
     if (isShown) {
       this.manualAlignSuccessConfig = {
-        id: SnackbarNames.ManualAlignmentSuccess,
+        id: 'manualAlignmentSuccess',
         content: this.translocoService.translate('sharedAnnotations.drawingCompare.manualAlignSuccessToastMsg'),
         type: 'snack-success',
         icon: 'fa fa-check-circle',
@@ -70,7 +69,7 @@ export class DrawingCompareSnackbarService {
   toggleRealignSuccess(isShown) {
     if (isShown) {
       this.realignSuccessConfig = {
-        id: SnackbarNames.RealignSuccess,
+        id: 'realignSuccess',
         content: this.translocoService.translate('sharedAnnotations.drawingCompare.realignSuccessToastMsg'),
         type: 'snack-success',
         icon: 'fa fa-check-circle',

@@ -16,7 +16,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/hcui/estimates/data-access/jest.config.ts"
+        "jestConfig": "libs/hcui/estimates/data-access/jest.config.ts",
+        "tsConfig": "libs/hcui/estimates/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-estimates-data-access"],
       "configurations": {
