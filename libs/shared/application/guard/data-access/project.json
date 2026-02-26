@@ -19,7 +19,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/application/guard/data-access/jest.config.ts",
-        "passWithNoTests": true
+        "passWithNoTests": true,
+        "tsConfig": "libs/shared/application/guard/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-application-guard-data-access"]
     }

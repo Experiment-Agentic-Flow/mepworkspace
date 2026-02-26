@@ -3,8 +3,8 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/fabui-design/ui-components/src",
   "prefix": "lib",
-  "tags": ["domain:fabui-design", "type:ui", "scope:lib"],
   "projectType": "library",
+  "tags": ["domain:fabui-design", "type:ui", "scope:lib"],
   "generators": {
     "@nx/angular:component": {
       "style": "scss"
@@ -15,15 +15,14 @@
       "executor": "@nx/angular:ng-packagr-lite",
       "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
       "options": {
-        "project": "libs/fabui-design/ui-components/ng-package.json"
+        "project": "libs/fabui-design/ui-components/ng-package.json",
+        "tsConfig": "libs/fabui-design/ui-components/tsconfig.lib.json"
       },
       "configurations": {
         "production": {
           "tsConfig": "libs/fabui-design/ui-components/tsconfig.lib.prod.json"
         },
-        "development": {
-          "tsConfig": "libs/fabui-design/ui-components/tsconfig.lib.json"
-        }
+        "development": {}
       },
       "defaultConfiguration": "production"
     },
@@ -39,7 +38,8 @@
         "jestConfig": "libs/fabui-design/ui-components/jest.config.ts",
         "stylePreprocessorOptions": {
           "includePaths": ["apps/fabui-design/src/styles", "trimbleThemes"]
-        }
+        },
+        "tsConfig": "libs/fabui-design/ui-components/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-design-ui-components"]
     }

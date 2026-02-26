@@ -14,16 +14,14 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/materials-gpt/feedme/feature/**/*.ts",
-          "libs/materials-gpt/feedme/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/materials-gpt/feedme/feature/**/*.ts", "libs/materials-gpt/feedme/feature/**/*.html"]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/materials-gpt/feedme/feature/jest.config.ts"
+        "jestConfig": "libs/materials-gpt/feedme/feature/jest.config.ts",
+        "tsConfig": "libs/materials-gpt/feedme/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/materials-gpt-feedme-feature"]
     }

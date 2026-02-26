@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/schedules/data-access/src",
   "prefix": "hcworkspace",
+  "tags": ["scope:estimating", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -17,15 +23,10 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/schedules/data-access/jest.config.ts"
+        "jestConfig": "libs/shared/estimating/schedules/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/schedules/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-schedules-data-access"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:estimating", "type:data-access"]
+  }
 }

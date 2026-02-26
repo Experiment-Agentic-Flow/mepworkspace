@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/building-materials/file-processing/data-access/jest.config.ts"
+        "jestConfig": "libs/building-materials/file-processing/data-access/jest.config.ts",
+        "tsConfig": "libs/building-materials/file-processing/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/building-materials-file-processing-data-access"]
     }
