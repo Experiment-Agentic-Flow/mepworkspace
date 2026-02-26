@@ -8,5 +8,5 @@ export default jestConfigBuilder('hcui', {
       functions: 96,
       lines: 98,
     },
-  }
+  },
 });

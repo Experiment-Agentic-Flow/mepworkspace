@@ -9,15 +9,16 @@ const baseModuleNameMapper = pathsToModuleNameMapper(tsConfigBase.compilerOption
 export default jestConfigBuilder('fabui-design/projects/data-access', {
   moduleNameMapper: {
     ...baseModuleNameMapper,
-    '^apps/fabui-design/src/environments/environment$': '<rootDir>/../../../../apps/fabui-design/src/environments/environment.ts',
+    '^apps/fabui-design/src/environments/environment$':
+      '<rootDir>/../../../../apps/fabui-design/src/environments/environment.ts',
   },
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse)'],
   coverageThreshold: {
-      global: {
-        statements: 97,
-        branches: 100,
-        functions: 91,
-        lines: 97,
-      },
-    }
+    global: {
+      statements: 97,
+      branches: 100,
+      functions: 91,
+      lines: 97,
+    },
+  },
 });

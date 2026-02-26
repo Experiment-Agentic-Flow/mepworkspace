@@ -13,11 +13,11 @@ export default jestConfigBuilder('fabui/projects/feature', {
   },
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse)'],
   coverageThreshold: {
-      global: {
-        statements: 91,
-        branches: 82,
-        functions: 89,
-        lines: 91,
-      },
-    }
+    global: {
+      statements: 91,
+      branches: 82,
+      functions: 89,
+      lines: 91,
+    },
+  },
 });

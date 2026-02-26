@@ -8,5 +8,5 @@ export default jestConfigBuilder('admin-assist-portal', {
       functions: 100,
       lines: 100,
     },
-  }
+  },
 });

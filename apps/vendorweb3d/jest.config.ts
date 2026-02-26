@@ -10,7 +10,7 @@ const config = {
       functions: 89,
       lines: 96,
     },
-  }
+  },
 };
 
 export default config;
