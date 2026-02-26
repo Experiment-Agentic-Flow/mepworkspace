@@ -99,7 +99,7 @@ describe('LayersOrganizerService', () => {
       accountPolicyClaim: 'accountIdClaim',
     };
 
-    expect(() => service.createTreeWithRetry(layerTreeToCreate)).toThrowError(fakeError);
+    expect(() => service.createTreeWithRetry(layerTreeToCreate)).toThrow(fakeError);
     expect(mepToastService.error).toHaveBeenCalledTimes(1);
   });
 
@@ -851,7 +851,7 @@ describe('LayersOrganizerService', () => {
       metadata: { description: 'description', industries: ['electrical'] },
     };
 
-    expect(() => service.updateTree(layerTemplateTreeToUpdate)).toThrowError(fakeError);
+    expect(() => service.updateTree(layerTemplateTreeToUpdate)).toThrow(fakeError);
     expect(mepToastService.error).toHaveBeenCalledTimes(1);
   });
 

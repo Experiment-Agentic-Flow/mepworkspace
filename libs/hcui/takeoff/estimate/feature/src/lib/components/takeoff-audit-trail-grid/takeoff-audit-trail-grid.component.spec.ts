@@ -3152,7 +3152,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           'description',
           AnnotationGroupType.manualCountTakeoff
         );
-        expect(estimateTakeoffFacade.linkAnnotation).toBeCalledTimes(1);
+        expect(estimateTakeoffFacade.linkAnnotation).toHaveBeenCalledTimes(1);
       });
 
       it(`should call linkAnnotation with Count Takeoff Annotation when the icon is clicked and
