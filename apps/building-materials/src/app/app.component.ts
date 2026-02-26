@@ -19,12 +19,11 @@ validateDevExtremeLicense();
 })
 export class AppComponent implements OnInit {
   title = 'Manufacturer Content Portal';
-  showSpinner: boolean = false;
   showLayout: boolean = false;
   selectedPath: string = undefined;
   expanded: boolean = false;
   isProfileMenuOpen: boolean = false;
-  AdminAssistPortalRoutes = {
+  BuildingMaterialsRoutes = {
     FileProcessing: 'file-processing',
   };
   userCard: { name: string; email: string; avatarSrc?: string; initials?: string } = {
@@ -39,7 +38,7 @@ export class AppComponent implements OnInit {
     private route: ActivatedRoute,
     private mepAuthenticateFacade: MepAuthenticateFacade
   ) {
-       this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed()).subscribe((sessionToken) => {
+    this.mepAuthenticateFacade.sessionToken$.pipe(takeUntilDestroyed()).subscribe((sessionToken) => {
       if (sessionToken) {
         this.mepAuthenticateFacade.authenticatedLogin();
       }
@@ -60,7 +59,6 @@ export class AppComponent implements OnInit {
       )
       .subscribe((result) => {
         this.showLayout = result;
-        console.log(this.showLayout);
       });
   }
 
@@ -73,44 +71,41 @@ export class AppComponent implements OnInit {
     });
   }
 
-  onSelectMenu(selectedPath: string) {
+  onSelectMenu(selectedPath: string): void {
     this.selectedPath = selectedPath;
     this.router.navigate(['/', selectedPath]);
   }
 
-  mainMenuOpenChange(isOpen: any) {
+  mainMenuOpenChange(isOpen: CustomEvent<boolean>): void {
     this.expanded = isOpen.detail;
   }
 
-  onExpandedChange(isExpanded: any) {
+  onExpandedChange(isExpanded: CustomEvent<boolean>): void {
     this.expanded = isExpanded.detail;
   }
 
-  toggleProfileUserMenu() {
-    console.log('toggleProfileUserMenu');
+  toggleProfileUserMenu(): void {
     this.isProfileMenuOpen = !this.isProfileMenuOpen;
   }
 
-  onSignOutClick() {
+  onSignOutClick(): void {
     this.mepAuthenticateFacade.logout();
-    localStorage.removeItem('isInternalUser');
   }
 
   @HostListener('document:click', ['$event.target'])
-  onClickOutside(targetElement: any) {
-    const clickedInside = targetElement.closest('#custom-user-menu') || targetElement.closest('.custom-user-icon');
+  onClickOutside(targetElement: HTMLElement): void {
+    const clickedInside = targetElement.closest('.custom-user-menu') || targetElement.closest('.custom-user-icon');
 
     if (!clickedInside) {
       this.isProfileMenuOpen = false;
     }
   }
 
-  private setUserCard(picture: string, email: string, name: string) {
+  private setUserCard(picture: string, email: string, name: string): void {
     this.userCard.name = name;
     this.userCard.email = email;
     this.userCard.avatarSrc = picture.includes('default_profile') ? undefined : picture;
     this.userCard.initials = name;
-    console.log(this.userCard);
   }
 
   private isLayoutElementsHidden(route: ActivatedRoute): boolean {
