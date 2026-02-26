@@ -4,7 +4,7 @@ export default jestConfigBuilder('ecui/shared/spreadsheet/feature', {
   coverageThreshold: {
     global: {
       statements: 83,
-      branches: 71,
+      branches: 67,
       functions: 86,
       lines: 84,
     },

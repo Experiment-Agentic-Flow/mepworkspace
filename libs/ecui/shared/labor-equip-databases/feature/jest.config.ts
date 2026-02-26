@@ -4,7 +4,7 @@ export default jestConfigBuilder('ecui/shared/labor-equip-databases/feature', {
   coverageThreshold: {
     global: {
       statements: 85,
-      branches: 72,
+      branches: 67,
       functions: 83,
       lines: 86,
     },

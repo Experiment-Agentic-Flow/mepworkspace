@@ -4,7 +4,7 @@ export default jestConfigBuilder('ecui/shared/work-breakdown-structures/data-acc
   coverageThreshold: {
     global: {
       statements: 99,
-      branches: 95,
+      branches: 90,
       functions: 100,
       lines: 99,
     },

@@ -4,7 +4,7 @@ export default jestConfigBuilder('shared/estimating/annotation-layers/data-acces
   coverageThreshold: {
     global: {
       statements: 99,
-      branches: 96,
+      branches: 95,
       functions: 99,
       lines: 99,
     },

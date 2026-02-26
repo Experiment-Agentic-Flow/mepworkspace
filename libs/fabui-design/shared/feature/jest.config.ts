@@ -16,7 +16,7 @@ export default jestConfigBuilder('fabui-design/shared/feature', {
   coverageThreshold: {
     global: {
       statements: 27,
-      branches: 11,
+      branches: 13,
       functions: 17,
       lines: 27,
     },

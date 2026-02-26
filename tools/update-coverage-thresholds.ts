@@ -55,6 +55,12 @@ function getJestConfigPath(projectName: string): string | null {
   return `${libPath}/jest.config.ts`;
 }
 
+// Strip ANSI escape codes from a string
+function stripAnsi(str: string): string {
+  // eslint-disable-next-line no-control-regex
+  return str.replace(/\x1b\[[0-9;]*m/g, '');
+}
+
 // Extract coverage data from log file
 function parseCoverageFromLog(logPath: string): Map<string, CoverageData> {
   const content = fs.readFileSync(logPath, 'utf-8');
@@ -69,7 +75,7 @@ function parseCoverageFromLog(logPath: string): Map<string, CoverageData> {
   let coverageData: Partial<CoverageData> = {};
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const line = stripAnsi(lines[i]);
 
     // Detect project name
     const projectMatch = line.match(projectRegex);

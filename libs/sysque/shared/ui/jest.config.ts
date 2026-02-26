@@ -4,7 +4,7 @@ export default jestConfigBuilder('sysque/shared/ui', {
   coverageThreshold: {
     global: {
       statements: 98,
-      branches: 93,
+      branches: 89,
       functions: 99,
       lines: 98,
     },
