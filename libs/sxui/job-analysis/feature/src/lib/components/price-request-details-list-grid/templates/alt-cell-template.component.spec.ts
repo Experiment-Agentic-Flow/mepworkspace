@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AltCellTemplateComponent } from './alt-cell-template.component';
 import { DxTreeListComponent } from 'devextreme-angular';
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 
 describe('PriceRequestListGridComponent', () => {
   let component: AltCellTemplateComponent;
@@ -18,6 +18,9 @@ describe('PriceRequestListGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AltCellTemplateComponent, DxTemplateStubDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AltCellTemplateComponent);

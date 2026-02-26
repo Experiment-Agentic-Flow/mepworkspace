@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DataEntryMode, DataType } from "@hcworkspace/ecui/utils-common-model";
 
@@ -26,6 +27,13 @@ describe(DataEntryComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        TextInputComponent,
+        BsCheckBoxComboBoxComponent,
+        AutoCompleteComponent,
+        BsComboBoxComponent,
+        InputLabelComponent,
+        CustomCheckBoxComponent,
+        TextInputErrorComponent,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
@@ -40,14 +48,10 @@ describe(DataEntryComponent.name, () => {
       ],
       declarations: [
         DataEntryComponent,
-        BsCheckBoxComboBoxComponent,
-        TextInputComponent,
-        AutoCompleteComponent,
-        InputLabelComponent,
-        BsComboBoxComponent,
-        CustomCheckBoxComponent,
-        TextInputErrorComponent,
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 
@@ -315,10 +319,10 @@ describe(DataEntryComponent.name, () => {
     checkBoxComboBox.textInputLogic.value="?{}}";
     checkBoxComboBox.validateTextInputOnKey();
     checkBoxComboBox.validateTextInputOnBlur();
-    checkBoxComboBox.onCheckboxComboChanged({'id': 1});
+    checkBoxComboBox.onCheckboxComboChanged('1');
 
     checkBoxComboBox.dataEntryInfo.fieldName = undefined;
-    checkBoxComboBox.onCheckboxComboChanged({'id': 1});
+    checkBoxComboBox.onCheckboxComboChanged('1');
 
     checkBoxComboBox.onButtonClicked(true);
     checkBoxComboBox.dataEntryInfo.fieldName = 'code';

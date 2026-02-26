@@ -14,7 +14,7 @@ export class TakeoffPanelFacade {
   isTakeoffPanelBusy$: Observable<boolean>;
   isTakeoffPanelOpen$: Observable<boolean>;
 
-  commitTakeoff$: Observable<AnnotationGroup[]>;
+  commitTakeoff$: Observable<void>;
   cancelTakeoff$: Observable<void>;
   activeTakeoff$: Observable<ActiveTakeoff>;
 
@@ -24,10 +24,7 @@ export class TakeoffPanelFacade {
   ) {
     this.isTakeoffPanelBusy$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelBusy);
     this.isTakeoffPanelOpen$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelOpen);
-    this.commitTakeoff$ = this.actions$.pipe(
-      ofType(CoreTakeoffAction.commitTakeoff),
-      map((action) => action.annotationGroups)
-    );
+    this.commitTakeoff$ = this.actions$.pipe(ofType(CoreTakeoffAction.commitTakeoff));
     this.cancelTakeoff$ = this.actions$.pipe(ofType(CoreTakeoffAction.cancelTakeoff));
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
   }

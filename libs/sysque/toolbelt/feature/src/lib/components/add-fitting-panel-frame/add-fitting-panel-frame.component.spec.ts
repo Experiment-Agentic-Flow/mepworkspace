@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { AddFittingPanelFrameComponent } from './add-fitting-panel-frame.component';
 import { ADD_FITTING_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
-import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, QueryList } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, QueryList, provideZoneChangeDetection } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemState } from '../../models/system-state';
@@ -214,7 +214,8 @@ describe('AddFittingPanelFrameComponent', () => {
         { provide: CategoryScopeComponent, useValue: {} },
         { provide: ChangeDetectorRef, useValue: cdr },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
-        { provide: SysQueStateService, useValue: electricalStateService }
+        { provide: SysQueStateService, useValue: electricalStateService },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

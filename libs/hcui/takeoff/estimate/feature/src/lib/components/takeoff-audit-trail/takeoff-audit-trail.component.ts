@@ -7,6 +7,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  signal,
   Signal,
   ViewChild,
 } from '@angular/core';
@@ -23,7 +24,7 @@ import { cloneDeep } from 'lodash';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { Guid } from 'guid-typescript';
@@ -46,15 +47,18 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   auditTrail: DataSource;
   filter: FilterOptions;
   isReplaceTakeoffPanelOpen = false;
-  isEditTakeoffPanelOpen = false;
+  isReplaceAssemblyDialogOpen = false;
+  isEditAssemblyTakeoffPanelOpen = signal(false);
   editItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
+  assemblyToReplace: EstimateLineItem;
   selectedEstimateId = null;
   isAnnotationLinkClicked = false;
   userId: string;
   isMultipleDuplicateItemsPopUpVisible = false;
   isChangeWorkBreakdownsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);
+  isDxLoaderReplacementEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DxLoaderReplacement);
   transactionId: string = Guid.create().toString();
   private coreTakeoffFacade = inject(CoreTakeoffFacade);
 
@@ -73,8 +77,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private authenticateApi: AuthenticateApi
   ) {
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.isEditTakeoffPanelOpen = false;
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe((result) => {
+      this.isEditAssemblyTakeoffPanelOpen.set(false);
+    });
+
+    this.coreTakeoffFacade.takeoffSaved$.pipe(takeUntilDestroyed()).subscribe((result) => {
+      this.reloadAuditTrail();
     });
   }
 
@@ -93,7 +101,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         const requestOptions: RequestOptions = {
           filterOptions: this.filter,
         };
-        this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
+
+        if (this.isDxLoaderReplacementEnabled()) {
+          this.auditTrail = this.estimateLineItemService.getAuditTrailDataSourceConfiguration(this.auditTrail, selectedEstimateId);
+        } else {
+          this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
+        }
       });
 
     if (!this.hasGraphicalTakeoff) {
@@ -134,6 +147,21 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.isReplaceTakeoffPanelOpen = true;
   }
 
+  onReplaceItemPanelClosed() {
+    this.isReplaceTakeoffPanelOpen = false;
+    this.itemToReplace = null;
+  }
+
+  onAuditTrailGridReplaceAssemblyClicked(assembly: EstimateLineItem) {
+    this.assemblyToReplace = cloneDeep(assembly);
+    this.isReplaceAssemblyDialogOpen = true;
+  }
+
+  onReplaceAssemblyDialogClosed() {
+    this.isReplaceAssemblyDialogOpen = false;
+    this.assemblyToReplace = null;
+  }
+
   onMultipleDuplicateItemsPopUpVisible(isVisible: boolean) {
     this.isMultipleDuplicateItemsPopUpVisible = isVisible;
   }
@@ -144,7 +172,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   onAuditTrailGridEditRowClicked(item: EstimateLineItem) {
     this.editItem = cloneDeep(item);
-    this.isEditTakeoffPanelOpen = true;
+    this.isEditAssemblyTakeoffPanelOpen.set(true);
   }
 
   ngOnDestroy() {
@@ -171,5 +199,15 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   onWbsUpdateSuccess() {
     this.reloadAuditTrail();
     this.takeoffFacade.resetIsUpdatedWbsSuccessfully();
+  }
+
+  onReplacementSuccess() {
+    // Reload the grid to fetch the updated item data
+    this.reloadAuditTrail();
+    // Clear the itemToReplace reference to prevent stale data
+    this.itemToReplace = null;
+    this.assemblyToReplace = null;
+    // Clear grid selection to force fresh data on next replace
+    this.auditTrailGrid.clearRowSelection();
   }
 }

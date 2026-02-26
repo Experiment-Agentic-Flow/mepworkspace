@@ -1,50 +1,83 @@
-<div class="row centerVertical" style="border-bottom: 1px solid #eaeaef;" *transloco="let tl"> 
-    <div class="col"> 
-        <div class="row"> 
-            <div class="col"> 
-                <!-- this will be used when change data for multiple grid rows are being displayed--> 
-                <div *ngIf="change.rowTitle" class="row change-line"> 
-                    <span class="change-italic">{{change.rowTitle}}</span> 
-                </div> 
-                <div class="row change-line"> 
-                    <span class="pr-2 change-bold">{{change.dateOfChange | formatDate : 'D3:T2'}}</span> 
-                    <span class="pr-2 change-bold">{{change.userName}}</span> 
-                    <span *ngIf="change.changeTypeText" style="padding-right: 10px;">{{change.changeTypeText}}</span> 
-                </div> 
-                <ng-container *ngIf="change.baseEntry"> 
-                    <div *ngIf="!change.isExpanded" class="row change-line"> 
-                        <span *ngIf="change.baseEntry.isLabelEntry" class="change-600 change-part pr-2" style="max-width: 160px;" title="{{change.baseEntry.labelText}}">{{change.baseEntry.labelText + ":"}}</span> 
-                        <!-- Long texts in from/to will be trimmed w/ ... and have tooltips --> 
-                        <span style="font-weight: normal" class="change-part" [style.max-width]="changePartMaxLength" title="{{change.baseEntry.fromValueText}}">{{change.baseEntry.fromValueText}}</span> 
-             
-                        <span *ngIf="change.baseEntry.isFromToEntry" class="change-to">{{change.toText}}</span> 
-                        <span *ngIf="change.baseEntry.isFromToEntry" class="change-part" [style.max-width]="changePartMaxLength" title="{{change.baseEntry.toValueText}}">{{change.baseEntry.toValueText}}</span> 
-                    </div> 
-                    <!-- But when expanded, these texts will be wrapped in lines w/o tooltips --> 
-                    <div *ngIf="change.isExpanded" class="row change-line"> 
-                        <span [innerHtml]="valuesHtml"></span> 
-                    </div> 
-                </ng-container> 
-            </div> 
-            <div class="col-auto" style="font-size: 20px;" [style.padding-top]="expandPaddingTop"> 
-                <i tabindex="0" class="cursor-pointer" [ngClass]="change?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'" 
-                    click-on-enter-or-space (click)="change.isExpanded = !change.isExpanded"> 
-                </i> 
-            </div> 
-        </div> 
- 
-        <ng-container *ngIf="change.isExpanded"> 
-            <div class="row change-line"> 
-                <span class="pl-1">{{change.changeMethodText}}</span> 
-            </div> 
- 
-            <ng-container *ngFor="let expandedSection of change.expandedSections"> 
-                <div class="row change-line change-600">{{expandedSection.headerText}}</div> 
-                <div *ngFor="let entry of expandedSection.entries" class="row pl-1" style="font-size: 10px;"> 
-                    <!-- For others, long texts will just be wrapped --> 
-                    <span [innerHtml]="entry.valuesHtml"></span> 
-                </div> 
-            </ng-container> 
-        </ng-container> 
-    </div> 
+<div class="row centerVertical" style="border-bottom: 1px solid #eaeaef;" *transloco="let tl">
+  <div class="col">
+    <div class="row">
+      <div class="col">
+        <!-- this will be used when change data for multiple grid rows are being displayed-->
+        @if (change.rowTitle) {
+          <div class="row change-line">
+            <span class="change-italic">{{change.rowTitle}}</span>
+          </div>
+        }
+        <div class="row change-line">
+          <span class="pr-2 change-bold">{{change.dateOfChange | formatDate : 'D3:T2'}}</span>
+          <span class="pr-2 change-bold">{{change.userName}}</span>
+          @if (change.changeTypeText) {
+            <span style="padding-right: 10px;">{{change.changeTypeText}}</span>
+          }
+        </div>
+        @if (change.baseEntry) {
+          @if (!isExpanded) {
+            <div class="row change-line">
+              @if (change.baseEntry.isLabelEntry) {
+                <span class="change-600 change-part pr-2" style="max-width: 160px;" title="{{change.baseEntry.labelText}}">{{change.baseEntry.labelText + ":"}}</span>
+              }
+              <!-- Long texts in from/to will be trimmed w/ ... and have tooltips -->
+              <span style="font-weight: normal" class="change-part" [style.max-width]="changePartMaxLength" title="{{change.baseEntry.fromValueText}}">{{change.baseEntry.fromValueText}}</span>
+              @if (change.baseEntry.isFromToEntry) {
+                <span class="change-to">{{change.toText}}</span>
+              }
+              @if (change.baseEntry.isFromToEntry) {
+                <span class="change-part" [style.max-width]="changePartMaxLength" title="{{change.baseEntry.toValueText}}">{{change.baseEntry.toValueText}}</span>
+              }
+            </div>
+          } @else {
+            <!-- But when expanded, these texts will be wrapped in lines w/o tooltips -->
+            <div class="row change-line">
+              @if (change.baseEntry.isLabelEntry) {
+                <span class="change-italic">{{change.baseEntry.labelText}}:</span>
+                <span>&nbsp;&nbsp;</span>
+              }
+              <span>{{change.baseEntry.fromValueText}}</span>
+              @if (change.baseEntry.isFromToEntry) {
+                <span>&nbsp;&nbsp;</span>
+                <span class="change-italic">{{change.toText}}</span>
+                <span>&nbsp;&nbsp;</span>
+                <span>{{change.baseEntry.toValueText}}</span>
+              }
+            </div>
+          }
+        }
+      </div>
+      <div class="col-auto" style="font-size: 20px;" [style.padding-top]="expandPaddingTop">
+        <i tabindex="0" class="cursor-pointer" [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+          click-on-enter-or-space (click)="isExpanded = !isExpanded">
+        </i>
+      </div>
+    </div>
+
+    @if (isExpanded) {
+      <div class="row change-line">
+        <span class="pl-1">{{change.changeMethodText}}</span>
+      </div>
+      @for (expandedSection of change.expandedSections; track $index) {
+        <div class="row change-line change-600">{{expandedSection.headerText}}</div>
+        @for (entry of expandedSection.entries; track $index) {
+          <div class="row pl-1" style="font-size: 10px;">
+            <!-- For others, long texts will just be wrapped -->
+            @if (entry.isLabelEntry) {
+              <span class="change-italic">{{entry.labelText}}:</span>
+              <span>&nbsp;&nbsp;</span>
+            }
+            <span>{{entry.fromValueText}}</span>
+            @if (entry.isFromToEntry) {
+              <span>&nbsp;&nbsp;</span>
+              <span class="change-italic">{{entry.toText}}</span>
+              <span>&nbsp;&nbsp;</span>
+              <span>{{entry.toValueText}}</span>
+            }
+          </div>
+        }
+      }
+    }
+  </div>
 </div>

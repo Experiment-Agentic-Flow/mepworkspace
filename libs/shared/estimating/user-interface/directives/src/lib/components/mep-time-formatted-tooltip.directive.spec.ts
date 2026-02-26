@@ -1,6 +1,6 @@
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, ElementRef } from '@angular/core';
+import { Component, ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { MEPTimeFormattedTooltipDirective } from './mep-time-formatted-tooltip.directive';
 import { ValueToTimeConverter } from '../services/value-to-time-converter';
 import { By } from '@angular/platform-browser';
@@ -40,7 +40,8 @@ describe('MEPTimeFormattedTooltipDirective', () => {
     TestBed.configureTestingModule({
       declarations: [TestHostComponent, MEPTimeFormattedTooltipDirective],
       providers: [
-        { provide: ValueToTimeConverter, useValue: valueToTimeConverterSpy }
+        { provide: ValueToTimeConverter, useValue: valueToTimeConverterSpy },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

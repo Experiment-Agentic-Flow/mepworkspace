@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HomePageFooterComponent } from './home-page-footer.component';
 
 describe('HomePageFooterComponent', () => {
@@ -9,7 +10,9 @@ describe('HomePageFooterComponent', () => {
     await TestBed.configureTestingModule({
       imports: [],
       declarations: [HomePageFooterComponent],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

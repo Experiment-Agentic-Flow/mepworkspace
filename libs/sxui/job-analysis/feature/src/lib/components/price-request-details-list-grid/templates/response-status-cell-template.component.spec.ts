@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ResponseStatusCellTemplateComponent } from './response-status-cell-template.component';
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 
 describe('ResponseStatusCellTemplateComponent', () => {
   let component: ResponseStatusCellTemplateComponent;
@@ -17,6 +17,9 @@ describe('ResponseStatusCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ResponseStatusCellTemplateComponent, DxTemplateStubDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ResponseStatusCellTemplateComponent);

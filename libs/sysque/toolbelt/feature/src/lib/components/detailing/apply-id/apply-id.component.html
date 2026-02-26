@@ -10,19 +10,21 @@
       />
     </div>
     <div class="alert-container">
-      <alert *ngIf="warningMessage" [alert]="alert" (alertClosed)="onAlertCloseButtonClick()"></alert>
+      @if (warningMessage) {
+        <alert [alert]="alert" (alertClosed)="onAlertCloseButtonClick()"></alert>
+      }
     </div>
 
-  <div class="bottom-container">
-    <dx-button
-      id="apply-button"
-      class="apply-button"
-      [ngClass]="{ 'disabled-apply-button': isApplyButtonDisabled }"
-      text="{{ data.buttonName }}"
-      (click)="applyId()"
-      [disabled]="isApplyButtonDisabled"
-    >
-    </dx-button>
+    <div class="bottom-container">
+      <dx-button
+        id="apply-button"
+        class="apply-button"
+        [ngClass]="{ 'disabled-apply-button': isApplyButtonDisabled }"
+        text="{{ data.buttonName }}"
+        (click)="applyId()"
+        [disabled]="isApplyButtonDisabled"
+      >
+      </dx-button>
+    </div>
   </div>
-</div>
 </sysque-frame>

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -6,7 +6,6 @@ import {
   LinkedViewAnnotationTool,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
@@ -21,16 +20,11 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
-  private currentLinkAnnotations: FabricLinkedViewAnnotation[] = [];
+  private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
+  private readonly linkedViewService = inject(LinkedViewService);
+  private readonly objectFactory = inject(ObjectFactory);
 
-  constructor(
-    private fabricAnnotationConverter: FabricAnnotationConverter,
-    private linkedViewService: LinkedViewService,
-    private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
+  private currentLinkAnnotations: FabricLinkedViewAnnotation[] = [];
 
   protected getDefaultOptions() {
     return {

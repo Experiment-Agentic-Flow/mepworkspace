@@ -21,7 +21,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byDeleteButton = By.Id("deleteContentListItem");
     private By _byDragIcon = By.CssSelector(".dx-datagrid-drag-icon");
     private By _byDropdownArrow = By.CssSelector("[class='dx-dropdowneditor-icon']");
-    private By _byFirstDataTestRow = By.CssSelector("#mepGrid [data-test-row='0']");
+    private By _byFirstDataTestRow = By.CssSelector("[role=\"gridcell\"] [data-test-row='0']");
     private By _byGreenToastMessage = By.Id("toastSuccess");
     private By _byGridItemDecription = By.CssSelector("[data-test-field='description']");
     private By _byGridItemType = By.CssSelector("[data-test-field='itemType']");
@@ -33,16 +33,16 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byGridQuantityIs = By.CssSelector("[data-test-field='quantityIs']");
     private By _byGridSize = By.CssSelector("[data-test-field='sizeString']");
     private By _byItem = By.CssSelector("[data-test-isseeded='false']");
-    private By _byItemDescription = By.CssSelector(".text-truncate.dx-template-wrapper[data-test-field = 'description']");
+    private By _byItemDescription = By.CssSelector("[role='gridcell'][aria-colindex='3']");
     private By _byItemListNameDisplayed = By.CssSelector("[class='list-text no-selection sort-order-1']");
-    private By _byItemType = By.CssSelector("[data-test-field = 'itemProps.itemType']");
+    private By _byItemType = By.CssSelector("[role='gridcell'][aria-colindex='6']");
     private By _byLabor = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
     private By _byLabor2 = By.CssSelector("[data-test-field = 'itemProps.labor2Hours']");
     private By _byLabor3 = By.CssSelector("[data-test-field = 'itemProps.labor3Hours']");
     private By _byLaborUnit = By.CssSelector("[data-test-field = 'itemProps.laborQuantity']");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
-    private By _byManufacturer = By.CssSelector("[data-test-field = 'itemProps.manufacturer']");
-    private By _byMaterial = By.CssSelector("[data-test-field = 'itemProps.material']");
+    private By _byManufacturer = By.CssSelector("[role='gridcell'][aria-colindex='7']");
+    private By _byMaterial = By.CssSelector("[role='gridcell'][aria-colindex='5']");
     private By _byMeasureType = By.CssSelector("[data-test-field = 'itemProps.measureType']");
     private By _byNecaDifficult = By.CssSelector("[data-test-field = 'itemProps.necaDifficult']");
     private By _byNecaNormal = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
@@ -53,7 +53,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byPriceUnit = By.CssSelector("[data-test-field = 'itemProps.priceQuantity']");
     private By _bySecondItemListNameDisplayed = By.CssSelector("[class='list-text no-selection sort-order-2']");
     private By _bySelectMeasureTypeFromDropDown = By.CssSelector(".dx-item-content.dx-list-item-content");
-    private By _bySize = By.CssSelector("[data-test-field = 'itemProps.size']");
+    private By _bySize = By.CssSelector("[role='gridcell'][aria-colindex='4']");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("buttonAddItem");
     private By _byTextBox = By.CssSelector(".dx-texteditor-input");
@@ -244,7 +244,7 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void EnterSize(string size)
     {
-      ActionsHelper.Click(_bySize);
+      ActionsHelper.Click(_bySize,0);
       IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, size);
     }

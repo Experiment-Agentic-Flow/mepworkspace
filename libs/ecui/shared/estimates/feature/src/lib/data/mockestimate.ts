@@ -1,5 +1,5 @@
 import { WbsTypeFlags } from './WbsTypeFlags';
-import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostType } from './CostType';
 import { WbsLink } from './WbsLink';
 import { WbsItem } from './WbsItem';

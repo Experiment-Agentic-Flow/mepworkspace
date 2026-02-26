@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -11,7 +11,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('AssemblyTakeoffDetailComponent', () => {
@@ -19,11 +19,18 @@ describe('AssemblyTakeoffDetailComponent', () => {
   const assemblyCatalogSubject = new Subject<string>();
 
   beforeEach(async () => {
-    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+      activeTakeoff$: of({ description: 'assembly', catalog: Catalog.Assemblies } as ActiveTakeoff),
+    });
     const assemblyFacade = MockService(AssemblyFacade, {
       assemblyType$: assemblyTypeSubject,
-      assemblyCatalog$: assemblyCatalogSubject,
+      get assemblyCatalog() {
+        return signal(Catalog.Assemblies);
+      },
       isAllAbsoluteAssembly$: of(false),
+      isAssemblyDefinitionChanged$: of(false),
+      assemblyCount$: of(null),
+      assemblyLength$: of(null),
     });
 
     const estimatesApi = MockService(EstimatesApi, {
@@ -58,6 +65,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });
@@ -147,7 +155,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
     });
 
     describe('Assembly Unique Validation', () => {
-      it('should PASS when the description is first loaded but not edited', () => {
+      it('should PASS when the description is first loaded and not edited', () => {
         const fixture = setupFixture();
         jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockImplementation(()=>false);
 
@@ -157,7 +165,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
         expect(fixture.componentInstance.takeoffForm.controls.description.errors).toEqual(null);
       });
 
-      it('should PASS when the description is unique', () => {
+      it('should PASS when the description is changed and unique', () => {
+         const assemblyFacade = TestBed.inject(AssemblyFacade);
+        jest.spyOn(assemblyFacade, 'assemblyCatalog').mockReturnValue(Catalog.EstimateAssembly);
+
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
         jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(false));
 
@@ -165,12 +176,13 @@ describe('AssemblyTakeoffDetailComponent', () => {
         jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', "get").mockReturnValue(true);
 
         // Act
+        fixture.componentInstance.takeoffForm.controls.description.setValue('unique description');
         fixture.componentInstance.takeoffForm.controls.description.updateValueAndValidity();
 
         expect(fixture.componentInstance.takeoffForm.controls.description.errors).toEqual(null);
       });
 
-      it('should FAIL when the description is not unique', () => {
+      it('should FAIL when the description is not unique', fakeAsync(() => {
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
         jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(true));
 
@@ -178,107 +190,49 @@ describe('AssemblyTakeoffDetailComponent', () => {
         jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
 
         // Act
+        fixture.componentInstance.takeoffForm.controls.description.setValue('non-unique description');
         fixture.componentInstance.takeoffForm.controls.description.updateValueAndValidity();
+        tick();
 
         expect(fixture.componentInstance.takeoffForm.controls.description.errors).toEqual({
           notUniqueDescription: true,
         });
-      });
+      }));
 
-      it('should return notUniqueDescription when the Assemblies catalog changes to EstimateAssembly but the description is same', () => {
-        const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
+      it('should FAIL when a catalog assembly is customized and the name has not changed', fakeAsync(() => {
+        const definitionChangedSubject = new BehaviorSubject(false);
         const assemblyFacade = TestBed.inject(AssemblyFacade);
-
-        assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
-
+        assemblyFacade.isAssemblyDefinitionChanged$ = definitionChangedSubject.asObservable();
+        jest.spyOn(assemblyFacade, 'assemblyCatalog').mockReturnValue(Catalog.Assemblies); // Initially a catalog assembly
         const fixture = setupFixture();
 
-        fixture.componentInstance.initialDescription = 'orig descrip';
-        fixture.componentInstance.takeoffForm.controls.description.setValue(
-          fixture.componentInstance.initialDescription,
-          { emitEvent: false }
-        );
-
         // Act
-        catalogSubject.next(Catalog.EstimateAssembly);
+        definitionChangedSubject.next(true); // Assemby change made that affects the definition i.e. it becomes an estimate assembly
+        tick();
 
         expect(fixture.componentInstance.takeoffForm.controls.description.errors).toEqual({
           notUniqueDescription: true,
         });
-      });
+      }));
 
-      it('should return notUniqueDescription when the AssemblyLibrary catalog changes to EstimateAssembly but the description is same', () => {
-        const catalogSubject = new BehaviorSubject(Catalog.AssemblyLibrary);
+      it('should FAIL when  estimate assembly is customized and the name is reported as not unqiue', fakeAsync(() => {
+        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+        jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(true));
+
+        const definitionChangedSubject = new BehaviorSubject(false);
         const assemblyFacade = TestBed.inject(AssemblyFacade);
-
-        assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
-
+        assemblyFacade.isAssemblyDefinitionChanged$ = definitionChangedSubject.asObservable();
+        jest.spyOn(assemblyFacade, 'assemblyCatalog').mockReturnValue(Catalog.EstimateAssembly); // Initially an estimate assembly
         const fixture = setupFixture();
 
-        fixture.componentInstance.initialDescription = 'orig descrip';
-        fixture.componentInstance.takeoffForm.controls.description.setValue(
-          fixture.componentInstance.initialDescription,
-          { emitEvent: false }
-        );
-
         // Act
-        catalogSubject.next(Catalog.EstimateAssembly);
+        definitionChangedSubject.next(true); // Assemby change made that affects the definition i.e. it becomes an estimate assembly
+        tick();
 
         expect(fixture.componentInstance.takeoffForm.controls.description.errors).toEqual({
           notUniqueDescription: true,
         });
-      });
-
-      it('should validate when the assembly is customized regardless of the description having been edited', () => {
-        const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
-        const assemblyFacade = TestBed.inject(AssemblyFacade);
-        assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
-
-        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
-        const itemExistsSpy = jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(true));
-
-        const fixture = setupFixture();
-        jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(false);
-
-        // Act
-        catalogSubject.next(Catalog.Custom);
-
-        expect(itemExistsSpy).toHaveBeenCalled();
-      });
-
-      it('should validate when the assembly is an Estimate Assembly regardless of the description having been edited', () => {
-        const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
-        const assemblyFacade = TestBed.inject(AssemblyFacade);
-        assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
-
-        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
-        const itemExistsSpy = jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(true));
-
-        const fixture = setupFixture();
-        jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(false);
-
-        // Act
-        catalogSubject.next(Catalog.EstimateAssembly);
-
-        expect(itemExistsSpy).toHaveBeenCalled();
-      });
-
-      it('should not validate when the assembly is a Trimble assembly', () => {
-        const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
-        const assemblyFacade = TestBed.inject(AssemblyFacade);
-        assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
-
-        const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
-        const itemExistsSpy = jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(true));
-
-        const fixture = setupFixture();
-        jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(false);
-
-        // Act
-        catalogSubject.next(Catalog.Assemblies);
-
-        expect(itemExistsSpy).not.toHaveBeenCalled();
-      });
+      }));
 
       it('should validate using the current estimateId, description, and originalItemId', () => {
         const estimatesApi = TestBed.inject(EstimatesApi);
@@ -287,6 +241,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal(estimateId));
         const itemId = 'originalItemId';
         coreTakeoffFacadeStub.activeTakeoff$ = of({
+          description: 'original description',
           itemId: itemId,
           catalog: Catalog.EstimateAssembly,
         } as ActiveTakeoff);
@@ -305,7 +260,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       });
 
       describe('Error Message', () => {
-        it('should display an error message when the description is not unique ', () => {
+        it('should display an error message when the description is not unique ', fakeAsync(() => {
           const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
           jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(true));
 
@@ -313,13 +268,15 @@ describe('AssemblyTakeoffDetailComponent', () => {
           jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
 
           // Act
+          fixture.componentInstance.takeoffForm.controls.description.setValue('non-unique description');
           fixture.componentInstance.takeoffForm.controls.description.updateValueAndValidity();
+          tick();
           fixture.detectChanges();
 
           const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`))
             .nativeElement as HTMLDivElement;
           expect(errorElement.innerHTML).toEqual(' assembliesTakeoffFeature.takeoffPanel.assemblyDescriptionNotUnique ');
-        });
+        }));
 
         it('shoould NOT display an error message when the description is unique ', () => {
           const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
@@ -329,11 +286,69 @@ describe('AssemblyTakeoffDetailComponent', () => {
           jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty','get').mockReturnValue(true);
 
           // Act
+          fixture.componentInstance.takeoffForm.controls.description.setValue('unique description');
           fixture.componentInstance.takeoffForm.controls.description.updateValueAndValidity();
           fixture.detectChanges();
 
           const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`));
           expect(errorElement).toBeNull();
+        });
+      });
+
+      describe('Catalog Change', () => {
+        it('should update initialCatalog when catalog changes via activeTakeoff$', () => {
+          const takeoffSubject = new Subject<ActiveTakeoff>();
+          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+          
+          const fixture = setupFixture();
+
+          takeoffSubject.next({ catalog: Catalog.Assemblies, description: 'test' } as ActiveTakeoff);
+          
+          takeoffSubject.next({ catalog: Catalog.EstimateAssembly, description: 'test' } as ActiveTakeoff);
+
+          expect(fixture.componentInstance['initialCatalog']).toBe(Catalog.EstimateAssembly);
+        });
+
+        it('should not trigger validator when catalog changes', () => {
+          const takeoffSubject = new Subject<ActiveTakeoff>();
+          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+          
+          const fixture = setupFixture();
+          const updateValueAndValiditySpy = jest.spyOn(
+            fixture.componentInstance.takeoffForm.controls.description, 
+            'updateValueAndValidity'
+          );
+
+          takeoffSubject.next({ catalog: Catalog.Assemblies, description: 'test' } as ActiveTakeoff);
+          
+          updateValueAndValiditySpy.mockClear();
+          
+          takeoffSubject.next({ catalog: Catalog.EstimateAssembly, description: 'test' } as ActiveTakeoff);
+
+          expect(updateValueAndValiditySpy).not.toHaveBeenCalled();
+        });
+
+        it('should not re-validate description when catalog changes from Assemblies to EstimateAssembly', () => {
+          const takeoffSubject = new Subject<ActiveTakeoff>();
+          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
+          
+          const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
+          jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(false));
+          
+          const fixture = setupFixture();
+          jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
+
+          takeoffSubject.next({ catalog: Catalog.Assemblies, description: 'catalog description' } as ActiveTakeoff);
+          fixture.componentInstance.takeoffForm.controls.description.setValue('catalog description');
+
+          takeoffSubject.next({ catalog: Catalog.EstimateAssembly, description: 'catalog description' } as ActiveTakeoff);
+
+          expect(fixture.componentInstance.takeoffForm.controls.description.errors).toEqual({
+            notUniqueDescription: true,
+          });
         });
       });
     });

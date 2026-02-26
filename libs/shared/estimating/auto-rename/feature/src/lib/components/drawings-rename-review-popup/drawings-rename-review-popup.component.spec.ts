@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -78,6 +79,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
           provide: MepToastService,
           useFactory: () => toastServiceStub,
         },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(DrawingsRenameReviewPopupComponent, {

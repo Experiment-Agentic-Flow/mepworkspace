@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ConnectViewerComponent, workspaceAPI } from './connect-viewer.component';
 import { ConnectViewerStateService } from '../../application-services/connect-viewer-state.service';
 import { EmbedAPI, UIAPI, ViewerAPI, WorkspaceAPI } from 'trimble-connect-workspace-api';
@@ -99,6 +100,7 @@ describe('ConnectViewerComponent', () => {
         { provide: ConnectViewerStateService, useValue: stateService },
         { provide: ConnectViewerConfig, useValue: connectViewerConfigStub },
         { provide: QuantityTakeoffApi, useValue: quantityTakeoffApiStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

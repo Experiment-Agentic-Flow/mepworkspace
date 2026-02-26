@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApplyPanelDataComponent } from './apply-panel-data.component';
 import { DxButtonComponent, DxSelectBoxComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade-interface';
 import { of } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
@@ -47,7 +47,8 @@ describe('ApplyPanelDataComponent', () => {
       imports: [CommonModule, FormsModule, SysqueFrameModule, AlertModule],
       providers: [
         { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },       
-        { provide: DxSelectBoxComponent, useValue: mockDxSelectBoxComponent }
+        { provide: DxSelectBoxComponent, useValue: mockDxSelectBoxComponent },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

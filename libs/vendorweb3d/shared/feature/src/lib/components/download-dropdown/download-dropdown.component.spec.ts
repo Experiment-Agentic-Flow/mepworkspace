@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DownloadDropdownComponent } from './download-dropdown.component';
 import { MultiDownloadOptions, ToggleButton } from '@hcworkspace/vendorweb3d/shared/model';
 import { MockService } from 'ng-mocks';
@@ -20,7 +21,9 @@ describe('DownloadDropdownComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [DownloadDropdownComponent],
       imports: [],
-      providers: [{ provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },],
+      providers: [{ provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DownloadDropdownComponent);

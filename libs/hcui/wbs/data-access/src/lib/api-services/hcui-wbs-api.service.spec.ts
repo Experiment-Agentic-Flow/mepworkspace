@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { Tier, WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 import { BehaviorSubject, EMPTY, last, of, Subject } from 'rxjs';
 import { WbsFacade } from '../+state/wbs.facade';
 import { HcuiWbsApiService } from './hcui-wbs-api.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 
 describe('HcuiWbsApiService', () => {
   let service: HcuiWbsApiService;
@@ -54,6 +55,8 @@ describe('HcuiWbsApiService', () => {
       setSelectedTags: jest.fn(),
       isForestTreeDataLoaded: jest.fn().mockReturnValue(true),
       getRegionalWbsReferenceData: jest.fn().mockReturnValue(of([])),
+      getCompanyCategoriesWithoutTier: jest.fn().mockReturnValue(of([])),
+      getRegionalWbsReferenceDataByTierAndIndustry: jest.fn().mockReturnValue(of([])),
     } as unknown as jest.Mocked<WbsFacade>;
 
     TestBed.configureTestingModule({
@@ -94,11 +97,8 @@ describe('HcuiWbsApiService', () => {
   });
 
   describe('customerForestId$', () => {
-    it('should provide customerForestId$ from facade', (done) => {
-      service.customerForestId$.subscribe((id) => {
-        expect(id).toEqual('test-forest');
-        done();
-      });
+    it('should provide customerForestId$ from facade', () => {
+      expect(service.customerForestId()).toEqual('test-forest');
     });
   });
 
@@ -202,6 +202,63 @@ describe('HcuiWbsApiService', () => {
       });
       createNodeSuccessSubject.next();
       expect(service.createNodeSuccess$).toBe(wbsFacade.createNodeSuccess$);
+    });
+  });
+
+  describe('getCompanyCategoriesWithoutTier', () => {
+    it('should call getCompanyCategoriesWithoutTier on facade with provided region and industries', (done) => {
+      const region: Region = 'US';
+      const availableIndustries: Industry[] = [Industry.Mechanical, Industry.Electrical];
+      const mockTreeResponse: WbsTreeResponse[] = [
+        {
+          forestId: 'forest1',
+          id: 'tree1',
+          name: 'Test Tree 1',
+          industry: Industry.Mechanical,
+          region: 'US',
+        } as WbsTreeResponse,
+        {
+          forestId: 'forest2',
+          id: 'tree2',
+          name: 'Test Tree 2',
+          industry: Industry.Electrical,
+          region: 'US',
+        } as WbsTreeResponse,
+      ];
+
+      jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(mockTreeResponse));
+
+      service.getCompanyCategoriesWithoutTier(region, availableIndustries).subscribe((data) => {
+        expect(data).toEqual(mockTreeResponse);
+        expect(wbsFacade.getCompanyCategoriesWithoutTier).toHaveBeenCalledWith(region, availableIndustries);
+        done();
+      });
+    });
+  });
+
+  describe('getFilteredWbsReferenceData', () => {
+    it('should call getRegionalWbsReferenceDataByTierAndIndustry on facade with provided filter', (done) => {
+      const wbsTreeFilter: WbsTreeFilter = {
+        industry: Industry.Mechanical,
+        region: 'US',
+        tier: Tier.Pro,
+      };
+      const mockReferenceData: WbsReferenceData[] = [
+        {
+          color: 'blue',
+          treeId: 'treeId2',
+          treeName: 'WorkBreakdown2',
+          industry: Industry.Mechanical,
+        } as WbsReferenceData,
+      ];
+
+      jest.spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTierAndIndustry').mockReturnValue(of(mockReferenceData));
+
+      service.getFilteredWbsReferenceData(wbsTreeFilter).subscribe((data) => {
+        expect(data).toEqual(mockReferenceData);
+        expect(wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry).toHaveBeenCalledWith(wbsTreeFilter);
+        done();
+      });
     });
   });
 });

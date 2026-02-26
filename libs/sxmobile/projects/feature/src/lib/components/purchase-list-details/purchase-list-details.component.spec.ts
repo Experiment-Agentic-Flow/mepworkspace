@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PurchaseListDetailsComponent } from './purchase-list-details.component';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, fromEvent, of, Subject } from 'rxjs';
 import { Router } from '@angular/router';
@@ -78,6 +78,7 @@ describe('PurchaseListDetailsComponent', () => {
           useFactory: () => projectsFacadeStub,
  },
         { provide: PopupControlService, useValue: mockPopupControlService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

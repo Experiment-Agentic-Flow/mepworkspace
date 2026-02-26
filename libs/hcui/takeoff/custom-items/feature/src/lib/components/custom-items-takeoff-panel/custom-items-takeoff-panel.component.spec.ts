@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -16,7 +16,6 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { CustomItemsTakeoffDetailComponent } from '../custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './custom-items-takeoff-panel.component';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CustomItemsTakeoffPanelComponent', () => {
   let component: CustomItemsTakeoffPanelComponent;
@@ -53,6 +52,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
       providers: [
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 
@@ -150,11 +150,9 @@ describe('CustomItemsTakeoffPanelComponent', () => {
     it('should call takeoffCommitted()', () => {
       initComponent();
 
-      const mockAnnotationGroups = [{ id: '123', annotations: [] } as AnnotationGroup];
-
       const facade = TestBed.inject(CustomItemsTakeoffPanelFacade);
       const takeoffCommittedSpy = jest.spyOn(facade, 'takeoffCommitted');
-      component.onTakeoffCommitted(mockAnnotationGroups);
+      component.onTakeoffCommitted();
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();
     });

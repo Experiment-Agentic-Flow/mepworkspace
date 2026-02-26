@@ -1,0 +1,31 @@
+{
+  "name": "shared-estimating-schedules-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/schedules/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/schedules/data-access/**/*.ts",
+          "libs/shared/estimating/schedules/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/schedules/data-access/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-schedules-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:estimating", "type:data-access"]
+}

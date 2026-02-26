@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { SummaryDrawingGroupingTemplateComponent } from './summary-drawing-grouping-template.component';
@@ -16,6 +17,7 @@ describe('SummaryDrawingGroupingTemplateComponent', () => {
           provide: TranslocoService,
           useFactory: () => translocoServiceStub,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

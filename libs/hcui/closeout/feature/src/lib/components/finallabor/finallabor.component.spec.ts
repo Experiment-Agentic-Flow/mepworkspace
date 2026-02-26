@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FinallaborComponent } from './finallabor.component';
 import { MockComponent } from 'ng-mocks';
 import { FinallaborcalculatorComponent } from '../finallaborcalculator/finallaborcalculator.component';
@@ -9,7 +10,10 @@ describe('FinallaborComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ FinallaborComponent, MockComponent(FinallaborcalculatorComponent) ]
+      declarations: [ FinallaborComponent, MockComponent(FinallaborcalculatorComponent) ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
 

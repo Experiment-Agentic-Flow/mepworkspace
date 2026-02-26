@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChipLiteSelectComponent } from './chip-lite-select.component';
 
@@ -8,8 +9,10 @@ describe('ChipLiteSelectComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [ChipLiteSelectComponent],
-      imports: [FormsModule]
+      imports: [ChipLiteSelectComponent, FormsModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();;
   });
 

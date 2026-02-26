@@ -101,11 +101,11 @@ mep-grid {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   flex: 1;
 
   .centeredNoDocumentsMessageCard {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
     border-radius: 32px;
     background-image: url('/assets/estimation/images/no-documents.svg');
     background-repeat: no-repeat;

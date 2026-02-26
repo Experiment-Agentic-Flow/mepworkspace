@@ -1,6 +1,8 @@
 import { Signal } from '@angular/core';
 import {
   AIDetectionStatus,
+  AiDrawing,
+  AiScheduleItem,
   AutocountContext,
   MatchSelection,
   PatternSearchArea,
@@ -58,6 +60,8 @@ export abstract class AutocountApi {
 
   abstract runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void;
 
+  abstract runAIForSelectedDrawingsV2(estimateId: string, drawingsUrls: AiDrawing[], categories: string[], scheduleItems: AiScheduleItem[]): void;
+  
   abstract updateSelectedMatches(selectedMatches: MatchSelection[]): void;
 
   abstract drawPrimarySearch(): void;

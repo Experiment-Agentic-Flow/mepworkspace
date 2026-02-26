@@ -9,7 +9,7 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
@@ -200,9 +200,6 @@ describe('ArrowLineTool', () => {
 
         expect(_objectsToSave).toEqual(objectsToSave);
         expect(args).toEqual({
-          isNew: true,
-          notify: false,
-          context: null,
           actionType: ActionType.createGroup,
         });
         done();
@@ -225,9 +222,6 @@ describe('ArrowLineTool', () => {
 
         expect(_objectsToSave).toEqual(objectsToSave);
         expect(args).toEqual({
-          isNew: true,
-          notify: false,
-          context: null,
           actionType: ActionType.createGroup,
         });
         done();

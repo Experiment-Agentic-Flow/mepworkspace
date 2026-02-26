@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from "@angular/router/testing";
 import { createKeyboardEvent, TestHelper } from '../../../test-helper';
@@ -23,6 +24,8 @@ describe(InnerFilterComponent.name, () => {
     beforeEach(async() => {
       await TestBed.configureTestingModule({
           imports: [
+            CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
+            InnerFilterComponent, FilterConditionComponent,
             RouterTestingModule,
             FormsModule, 
             TranslocoTestingModule.forRoot({
@@ -34,10 +37,9 @@ describe(InnerFilterComponent.name, () => {
             }),
             TranslocoLocaleModule
           ],
-          declarations: [
-              CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
-              InnerFilterComponent, FilterConditionComponent
-            ]
+          providers: [
+            provideZoneChangeDetection()
+          ]
         })
         .compileComponents();
       });
@@ -192,6 +194,8 @@ describe(InnerFilterComponent.name + ' - condition', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
+        InnerFilterComponent, FilterConditionComponent,
         RouterTestingModule,
         FormsModule,
         TranslocoTestingModule.forRoot({
@@ -203,10 +207,6 @@ describe(InnerFilterComponent.name + ' - condition', () => {
         }),
         TranslocoLocaleModule
       ],
-      declarations: [
-          CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
-          InnerFilterComponent, FilterConditionComponent
-        ]
     })
     .compileComponents();
   });

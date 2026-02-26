@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
@@ -31,7 +32,9 @@ describe('AutoFittingsComponent', () => {
         ReactiveFormsModule,
       ],
       declarations: [AutoFittingsComponent, MockComponent(MEPGridComponent), MockComponent(AccordionComponent)],
-      providers: [{ provide: AutomaticFittingsToggleFacade, useFactory: () => toggleFacade }],
+      providers: [{ provide: AutomaticFittingsToggleFacade, useFactory: () => toggleFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AutoFittingsComponent);

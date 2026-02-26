@@ -1,0 +1,75 @@
+@import './variables.scss';
+
+.fabui-side-panel-resizable {
+  .dx-resizable-handle-left {
+    transition: background-color 0.2s;
+    background: transparent;
+
+    &:hover, &:active {
+      background: $trimble_blue_mid;
+    }
+  }
+
+  .dx-popup-wrapper {
+    .dx-popup-title {
+      border-bottom: 2px solid $gray_1;
+      padding-bottom: 2px;
+      padding-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .dx-popup-title-close, .dx-closebutton {
+      margin-right: 4px;
+      right: 0;
+      justify-content: center;
+      color: $gray_6;
+      &:hover {
+        background-color: $gray_light;
+      }
+
+    }
+  }
+  .dx-datagrid {
+    .dx-toolbar-after{
+      left: 0;
+    }
+    .dx-column-indicators {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding-right: 0.25rem;
+      color: $trimble_blue_mid;
+    }
+
+    .dx-datagrid-rowsview {
+      .dx-row {
+        height: 20px;
+        background-color: transparent;
+        border-bottom: 1px solid $gray_1;
+        &:hover
+        {
+          background-color: $gray_half;
+        }
+
+        td {
+          font-size: $font-size-small;
+          background-color: transparent !important;
+        }
+      }
+
+      .dx-row-alt {
+          background-color: $gray_light;
+        }
+    }
+
+    .dx-datagrid-total-footer {
+      background-color: $white;
+
+      td {
+        padding: 10px 12px;
+        font-size: $font-size-small;
+        font-weight: 600;
+      }
+    }
+  }
+}

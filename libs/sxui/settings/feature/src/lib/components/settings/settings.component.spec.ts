@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SettingsComponent } from './settings.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EMPTY, of } from 'rxjs';
@@ -58,6 +59,7 @@ describe('SettingsComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
+        provideZoneChangeDetection()
       ],
       declarations: [SettingsComponent],
     }).compileComponents();

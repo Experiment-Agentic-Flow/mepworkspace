@@ -1,11 +1,14 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FrequencyCellTemplateComponent } from './frequency-cell-template.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('FrequencyCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [FrequencyCellTemplateComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     TestBed.overrideComponent(FrequencyCellTemplateComponent, {

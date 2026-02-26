@@ -7,7 +7,7 @@ import {
   MEP_AUTHENTICATE_FEATURE_KEY,
   MepAuthenticateActionTypes,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
+import { APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS } from '@hcworkspace/shared/application-settings/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NAVIGATION_FEATURE_KEY } from '@hcworkspace/shared/application/navigation/data-access';
 import { SEARCH_FEATURE_KEY } from '@hcworkspace/vendorweb3d/search/data-access';
@@ -15,9 +15,7 @@ import { MANUFACTURERS_FEATURE_KEY } from '@hcworkspace/vendorweb3d/manufacturer
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 import { REQUEST_LICENSE_FEATURE_KEY } from '@hcworkspace/vendorweb3d/request-license/data-access';
-import { GUEST_TERMS_FEATURE_KEY } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { DOWNLOAD_FILES_FEATURE_KEY } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { FITTING_ISSUES_FEATURE_KEY } from 'libs/vendorweb3d/shared/data-access/src/lib/+state/fitting-issues/fitting-issues.reducer';
+import { GUEST_TERMS_FEATURE_KEY, DOWNLOAD_FILES_FEATURE_KEY } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -47,7 +45,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       MEP_AUTHENTICATE_FEATURE_KEY,
       CUSTOMER_FEATURE_KEY,
       LICENSE_FEATURE_KEY,
-      APPLICATION_SETTINGS_FEATURE_KEY,
+      APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS,
       TERMS_FEATURE_KEY,
       NAVIGATION_FEATURE_KEY,
       FEATURE_FLAGS_FEATURE_KEY,

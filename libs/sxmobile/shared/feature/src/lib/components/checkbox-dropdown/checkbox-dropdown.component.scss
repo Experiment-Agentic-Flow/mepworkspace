@@ -11,7 +11,7 @@
 }
 
 .toggle-dropdown {
-  background-color: $col_trimble_blue !important;
+  background-color: $col_blue !important;
 
   &-text {
     color: $col_neutral_white;
@@ -73,7 +73,7 @@
     .dropdown-checkbox-icon {
       width: 18px;
       height: 18px;
-      border: 1px solid $col_gray_4;
+      border: 1px solid #aeaeb6;
     }
 
     .icon-checkbox-checked {

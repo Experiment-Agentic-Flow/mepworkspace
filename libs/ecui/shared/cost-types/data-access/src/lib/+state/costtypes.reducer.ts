@@ -1,4 +1,4 @@
-import { CostTypeDto } from '../models/dto/costtype';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CosttypesAction, CosttypesActionTypes } from './costtypes.actions';
 
 export const COSTTYPES_FEATURE_KEY = 'costtypes';

@@ -1,4 +1,4 @@
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -15,11 +15,10 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [
+      imports: [
         SimpleTextInputWithAutoSuggestOptionsComponent,
-        KeysDownDirective
-      ],
-      imports: [FormsModule, RouterTestingModule, 
+        KeysDownDirective,
+        FormsModule, RouterTestingModule, 
         GetSuggestionsDataSourceComponent,
         SelectedItemDataSourceComponent,
         TranslocoTestingModule.forRoot({
@@ -30,6 +29,9 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
           }
         }),
         TranslocoLocaleModule
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

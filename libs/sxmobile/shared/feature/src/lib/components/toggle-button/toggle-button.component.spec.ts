@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToggleButtonComponent } from './toggle-button.component';
 import { ToggleConfigItem } from './toggle-config-item';
 import { By } from '@angular/platform-browser';
-import { CUSTOM_ELEMENTS_SCHEMA, DebugElement } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, DebugElement, provideZoneChangeDetection } from '@angular/core';
 
 describe('ToggleButtonComponent', () => {
   let component: ToggleButtonComponent;
@@ -38,6 +38,9 @@ describe('ToggleButtonComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ToggleButtonComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

@@ -10,7 +10,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
 import { FieldsService } from '../../services/fields.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 
 describe('HvacTakeoffDimensionsComponent', () => {
@@ -81,6 +81,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
       providers: [
         { provide: FieldsService, useFactory: () => fieldsServiceStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -2,14 +2,16 @@
   id="customItemTakeoffPanel"
   data-product-id="customItemTakeoffPanel"
   [title]="'coreTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
-  (committed)="onTakeoffCommitted($event)"
+  (committed)="onTakeoffCommitted()"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-custom-items-takeoff-detail
       [takeoffForm]="form"
       data-test="customItemTakeoffDetail"
     ></mep-custom-items-takeoff-detail>
-    <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
+    @if (isAutoFittingsEnabled) {
+      <mep-auto-fittings></mep-auto-fittings>
+    }
 
     <div class="panel-bottom-spacing"></div>
 

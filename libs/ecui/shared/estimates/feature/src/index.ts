@@ -3,7 +3,6 @@ export * from './lib/components/estimate/estimate.component';
 export * from './lib/components/create/create-estimate.component';
 export * from './lib/components/estimate/modal-adapter-ids';
 export * from './lib/components/estimate/view/transition';
-export * from './lib/components/estimate/view/formulaengine-manager';
 export * from './lib/components/item-explorer/item-explorer.component'
 
 export * from './lib/containers/estimates/estimates.component';

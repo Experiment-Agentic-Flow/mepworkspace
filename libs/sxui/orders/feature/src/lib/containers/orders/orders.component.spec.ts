@@ -1,4 +1,5 @@
 import { provideMockActions } from '@ngrx/effects/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { SpyLocation } from '@angular/common/testing';
@@ -352,6 +353,7 @@ describe('OrdersComponent', () => {
         { provide: PROCUREMENT_ORDER_BASE_URI, useFactory: () => 'http://procurementorder' },
         provideMockActions(() => actions$),
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

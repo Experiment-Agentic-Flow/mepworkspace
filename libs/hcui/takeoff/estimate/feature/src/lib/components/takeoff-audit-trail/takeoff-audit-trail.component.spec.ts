@@ -1,8 +1,8 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TypicalsApi } from '@hcworkspace/hcui/takeoff/typicals/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -12,6 +12,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
+import { TakeoffReplaceAssemblyComponent } from '../takeoff-replace-assembly/takeoff-replace-assembly.component';
 import { TakeoffDuplicateMultipleItemsComponent } from '../takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
 import { TakeoffChangeWorkBreakdownsComponent } from '../takeoff-change-work-breakdowns/takeoff-change-work-breakdowns.component';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
@@ -25,6 +26,7 @@ describe('TakeoffAuditTrailComponent', () => {
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
   let takeoffFacade: EstimateTakeoffFacade;
   let coreTakeoffFacade: CoreTakeoffFacade;
+  let typicalsApi: TypicalsApi;
   const estimatesApiStub: EstimatesApi = <any>{
     get selectedEstimateId$() {
       return of('test');
@@ -43,32 +45,14 @@ describe('TakeoffAuditTrailComponent', () => {
     },
   };
 
-  const typicalsApiStub: TypicalsApi = {
-    editTypicalSuccess$: EMPTY,
-    addItemsToTypicalSuccess$: EMPTY,
-    get isTypicalSuccessfullyCreated$() {
-      return of(false);
-    },
-    get itemsSuccesfullyAddedToTypical$() {
-      return of(false);
-    },
-    get isTypicalSuccessfullyUpdated$() {
-      return of(false);
-    },
-    getTypicalDefinition() {},
-    resetTypical() {},
-    getTypicalRowDetails() {
-      return EMPTY;
-    },
-  };
-
   const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi>{
     disconnectTakeoffHub(estimateId, userId, transactionId) {},
     createTakeoffHubConnection(estimateId, userId, transactionId) {},
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
-    getDataSourceConfiguration() {},
+    getDataSourceConfiguration() { },
+    getAuditTrailDataSourceConfiguration() { },
   };
 
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
@@ -76,10 +60,20 @@ describe('TakeoffAuditTrailComponent', () => {
   });
   coreTakeoffFacade = MockService(CoreTakeoffFacade, {
     takeoffFinished$: EMPTY,
+    takeoffSaved$: EMPTY,
   });
   beforeEach(() => {
     takeoffFacade = MockService(EstimateTakeoffFacade);
     spyOnAllFunctions(takeoffFacade);
+
+    typicalsApi = MockService(TypicalsApi, {
+      isTypicalSuccessfullyCreated$: of(false),
+      itemsSuccesfullyAddedToTypical$: of(false),
+      isTypicalSuccessfullyUpdated$: of(false),
+      resetTypical: jest.fn(),
+      editTypicalSuccess$: EMPTY,
+      addItemsToTypicalSuccess$: EMPTY,
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -95,6 +89,7 @@ describe('TakeoffAuditTrailComponent', () => {
         TakeoffAuditTrailComponent,
         MockComponent(TakeoffAuditTrailGridComponent),
         MockComponent(TakeoffReplaceItemComponent),
+        MockComponent(TakeoffReplaceAssemblyComponent),
         MockComponent(EditAssemblyPanelComponent),
         MockComponent(TakeoffDuplicateMultipleItemsComponent),
         MockComponent(TakeoffChangeWorkBreakdownsComponent),
@@ -102,13 +97,14 @@ describe('TakeoffAuditTrailComponent', () => {
       providers: [
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
         { provide: TakeoffOrchestratorApi, useFactory: () => takeoffOrchestratorApiStub },
-        { provide: TypicalsApi, useFactory: () => typicalsApiStub },
+        { provide: TypicalsApi, useValue: typicalsApi },
         { provide: EstimateTakeoffFacade, useValue: takeoffFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: EstimatesApi, useValue: estimatesApiStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
         { provide: AuthenticateApi, useValue: authenticateApiStub },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -153,6 +149,40 @@ describe('TakeoffAuditTrailComponent', () => {
       },
     };
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.auditTrail, expectedRequestOptions);
+  });
+
+  describe('Feature Flag: TruEst_DxLoaderReplacement', () => {
+    it('should call getAuditTrailDataSourceConfiguration when isDxLoaderReplacementEnabled flag is true', () => {
+      jest.clearAllMocks();
+
+      const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+
+      const estimateId = '12231-544324';
+      jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === 'TruEst_DxLoaderReplacement' ? signal(true) : signal(false);
+      });
+
+      const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const getAuditTrailDataSourceConfigurationSpy = jest.spyOn(
+        estimateLineItemService,
+        'getAuditTrailDataSourceConfiguration'
+      );
+      const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
+
+      const testFixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
+      expect(getDataSourceConfigurationSpy).not.toHaveBeenCalled();
+
+      expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledWith(
+        testComponent.auditTrail,
+        estimateId
+      );
+    });
   });
 
   it('should refresh audit trail grid when refreshAuditTrail() is called', () => {
@@ -277,7 +307,7 @@ describe('TakeoffAuditTrailComponent', () => {
         .injector.get(TakeoffAuditTrailGridComponent);
 
       // Act
-      auditTrailGrid.replaceSelectedRowClicked.emit(<any>[{ id: 'item-id' }]);
+      auditTrailGrid.replaceItemClicked.emit(<any>[{ id: 'item-id' }]);
       fixture.detectChanges();
 
       const replacePanel = fixture.debugElement
@@ -295,7 +325,7 @@ describe('TakeoffAuditTrailComponent', () => {
         .injector.get(TakeoffAuditTrailGridComponent);
 
       // Act
-      auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
+      auditTrailGrid.replaceItemClicked.emit(<any>{ description: 'item-description' });
       fixture.detectChanges();
 
       const replacePanel = fixture.debugElement
@@ -303,6 +333,67 @@ describe('TakeoffAuditTrailComponent', () => {
         .injector.get(TakeoffReplaceItemComponent);
 
       expect(replacePanel.itemToReplace).toEqual(<any>{ description: 'item-description' });
+    });
+
+    it('should open the replace assembly dialog when there is an assembly for replace', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+
+      // Act
+      auditTrailGrid.replaceAssemblyClicked.emit(<any>{ id: 'assembly-id', isAssembly: true });
+      fixture.detectChanges();
+
+      expect(component.isReplaceAssemblyDialogOpen).toBeTruthy();
+      expect(component.assemblyToReplace).toEqual(<any>{ id: 'assembly-id', isAssembly: true });
+    });
+
+    it('should close the replace assembly dialog when onReplaceAssemblyDialogClosed is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+
+      component.isReplaceAssemblyDialogOpen = true;
+      component.assemblyToReplace = <any>{ id: 'assembly-id' };
+
+      component.onReplaceAssemblyDialogClosed();
+
+      expect(component.isReplaceAssemblyDialogOpen).toBeFalsy();
+      expect(component.assemblyToReplace).toBeNull();
+    });
+
+    it('should close the replace item panel when onReplaceItemPanelClosed is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+
+      component.isReplaceTakeoffPanelOpen = true;
+      component.itemToReplace = <any>{ id: 'item-id', description: 'test item' };
+
+      component.onReplaceItemPanelClosed();
+
+      expect(component.isReplaceTakeoffPanelOpen).toBeFalsy();
+      expect(component.itemToReplace).toBeNull();
+    });
+
+    it('should set isReplaceTakeoffPanelOpen to false when onReplaceItemPanelClosed is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      component.isReplaceTakeoffPanelOpen = true;
+
+      component.onReplaceItemPanelClosed();
+
+      expect(component.isReplaceTakeoffPanelOpen).toBeFalsy();
+    });
+
+    it('should clear itemToReplace when onReplaceItemPanelClosed is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      component.itemToReplace = <any>{ id: 'item-123', description: 'test description' };
+
+      component.onReplaceItemPanelClosed();
+
+      expect(component.itemToReplace).toBeNull();
     });
   });
 
@@ -409,9 +500,7 @@ describe('TakeoffAuditTrailComponent', () => {
       return flag === 'TruEst_Typicals' ? signal(true) : signal(false);
     });
 
-    const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
-    jest.spyOn(typicalsApi, 'isTypicalSuccessfullyCreated$', 'get').mockReturnValue(of(true));
-    jest.spyOn(typicalsApi, 'resetTypical');
+    typicalsApi.isTypicalSuccessfullyCreated$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -430,9 +519,7 @@ describe('TakeoffAuditTrailComponent', () => {
       return flag === 'TruEst_Typicals' ? signal(true) : signal(false);
     });
 
-    const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
-    jest.spyOn(typicalsApi, 'itemsSuccesfullyAddedToTypical$', 'get').mockReturnValue(of(true));
-    jest.spyOn(typicalsApi, 'resetTypical');
+    typicalsApi.itemsSuccesfullyAddedToTypical$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -451,9 +538,7 @@ describe('TakeoffAuditTrailComponent', () => {
       return flag === 'TruEst_Typicals' ? signal(true) : signal(false);
     });
 
-    const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
-    jest.spyOn(typicalsApi, 'isTypicalSuccessfullyUpdated$', 'get').mockReturnValue(of(true));
-    jest.spyOn(typicalsApi, 'resetTypical');
+    typicalsApi.isTypicalSuccessfullyUpdated$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -497,10 +582,33 @@ describe('TakeoffAuditTrailComponent', () => {
     fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     component = fixture.componentInstance;
 
-    component.isEditTakeoffPanelOpen = true;
+    component.isEditAssemblyTakeoffPanelOpen.set(true);
 
     takeoffFinishedSubject.next();
     fixture.detectChanges();
-    expect(component.isEditTakeoffPanelOpen).toBeFalsy();
+    expect(component.isEditAssemblyTakeoffPanelOpen()).toBeFalsy();
+  });
+
+  it('should perform all cleanup operations in correct order when onReplacementSuccess() is called', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    const auditTrailGrid = fixture.debugElement
+      .query(By.directive(TakeoffAuditTrailGridComponent))
+      .injector.get(TakeoffAuditTrailGridComponent);
+    auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
+
+    component.itemToReplace = <any>{ id: 'item-id' };
+    component.assemblyToReplace = <any>{ id: 'assembly-id' };
+
+    const reloadAuditTrailSpy = jest.spyOn(component, 'reloadAuditTrail');
+    const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
+
+    fixture.detectChanges();
+    component.onReplacementSuccess();
+
+    expect(reloadAuditTrailSpy).toHaveBeenCalled();
+    expect(component.itemToReplace).toBeNull();
+    expect(component.assemblyToReplace).toBeNull();
+    expect(clearRowSelectionSpy).toHaveBeenCalled();
   });
 });

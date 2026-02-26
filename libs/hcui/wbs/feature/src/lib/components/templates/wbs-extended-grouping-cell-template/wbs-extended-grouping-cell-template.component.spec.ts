@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
 import { WbsExtendedGroupingCellTemplateComponent } from './wbs-extended-grouping-cell-template.component';
@@ -10,6 +11,9 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [WbsExtendedGroupingCellTemplateComponent, MockDirective(DxTemplateDirective)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

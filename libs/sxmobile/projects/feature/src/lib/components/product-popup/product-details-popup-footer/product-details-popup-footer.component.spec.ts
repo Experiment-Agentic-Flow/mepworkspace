@@ -5,7 +5,7 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { MOCK_PURCHASE_LIST_ITEMS, ProcurementProject, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
@@ -66,6 +66,7 @@ describe('ProductDetailsPopupFooterComponent', () => {
         },
         { provide: SxmobileQuickListFacade, useFactory: () => quickListFacadeStub },
         { provide: Router, useValue: routerMock },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

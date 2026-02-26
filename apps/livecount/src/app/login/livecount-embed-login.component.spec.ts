@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, ActivatedRouteSnapshot, Params, Router } from '@angular/router';
 import { LiveCountMessageApi } from '@hcworkspace/livecount/message/api';
 import { ROUTE_PATHS } from '@hcworkspace/livecount/utilities/routing';
@@ -38,6 +39,7 @@ describe('LiveCountEmbedLoginComponent', () => {
         { provide: Router, useValue: router },
         { provide: LiveCountMessageApi, useValue: liveCountMessageApi },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

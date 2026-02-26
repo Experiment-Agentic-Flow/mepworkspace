@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -43,6 +43,9 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [WrapperComponent, AssemblyItemFrequencyCellTemplateComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

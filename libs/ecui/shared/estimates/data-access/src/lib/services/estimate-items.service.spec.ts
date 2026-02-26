@@ -7,7 +7,7 @@ import { EstimateItemService } from './estimate-items.service';
 import { EstimatesConfig } from '../config/estimate.config';
 import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
-import { PageResponse } from '../models/dto/page-response.model';
+import { PageResponse } from '@hcworkspace/ecui/utils-common-model';
 
 const config: EstimatesConfig ={
   estimateItemURI: 'https://dev-estimateItem',
@@ -76,6 +76,25 @@ describe(EstimateItemService.name, () => {
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
   });
 
+  it('should use custom languageId from localStorage in Accept-Language header', () => {
+    const customLanguageId = 'fr-FR';
+    spyOn(localStorage, 'getItem').and.returnValue(customLanguageId);
+
+    const estimateId = 'test-estimate-123';
+    service.getByEstimateId(estimateId).subscribe();
+
+    const testRequest = httpTestingController.expectOne(
+      `${config.estimateItemURI}/EstimateItem?estimateId=${estimateId}&pageSize=10&pageNumber=1`
+    );
+
+    // Verify the Accept-Language header matches the custom languageId
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual(customLanguageId);
+    expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
+    expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
+
+    testRequest.flush(createMockPagingResponse([], 0));
+  });
+
   describe('getByEstimateId', () => {
     const estimateId = 'estimate-123';
     const baseUri = `${config.estimateItemURI}/EstimateItem?estimateId=${estimateId}`;
@@ -100,6 +119,24 @@ describe(EstimateItemService.name, () => {
     
     it('should fetch all items in a single page when total items <= pageSize', () => {
       const mockItems = generateMockItems(5);
+      const totalItems = mockItems.length;
+      let results: EstimateItemDto[] = null;
+      
+      service.getByEstimateId(estimateId).subscribe(res => {
+        results = res;
+      });
+        // First request to get total count (with small pageSize)
+      // Since totalElements (5) <= initialPageSize (10), the utility returns these items immediately
+      const initialReq = httpTestingController.expectOne(`${baseUri}&pageSize=10&pageNumber=1`);
+      expect(initialReq.request.method).toEqual('GET');
+      initialReq.flush(createMockPagingResponse(mockItems.slice(0, Math.min(10, mockItems.length)), totalItems));
+      
+      // No second request should be made since all items fit in the first page
+      expect(results).toEqual(mockItems);
+    });
+
+    it('should fetch all items in a single page but two requests when total items <= pageSize but > initialPageSize', () => {
+      const mockItems = generateMockItems(15);
       const totalItems = mockItems.length;
       let results: EstimateItemDto[] = null;
       

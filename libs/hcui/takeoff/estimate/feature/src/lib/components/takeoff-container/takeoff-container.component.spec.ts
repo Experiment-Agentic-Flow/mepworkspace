@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssemblyTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -70,6 +70,7 @@ describe('TakeoffContainerComponent', () => {
         { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
         { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
         { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

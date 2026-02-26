@@ -1,5 +1,5 @@
 /* tslint:disable:no-unused-variable */
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
@@ -80,6 +80,7 @@ describe('SearchComponent', () => {
         },
         { provide: SxuiProjectsFacade, useFactory: () => MockService(SxuiProjectsFacade, { bom$: EMPTY }) },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

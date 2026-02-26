@@ -24,7 +24,7 @@
   & div.theme-input-icon {
     top: 7px;
     left: 8px;
-    color: $col_gray_5;
+    color: $col_neutral_gray_5;
     font-size: 20px;
   }
 
@@ -43,7 +43,7 @@ cdk-virtual-scroll-viewport {
 
   &::-webkit-scrollbar-thumb {
     width: 5px;
-    background-color: $col_gray_11;
+    background-color: $col_neutral_gray_1;
     border-radius: 3px;
   }
 }
@@ -53,4 +53,3 @@ cdk-virtual-scroll-viewport {
     max-width: 100%;
   }
 }
-

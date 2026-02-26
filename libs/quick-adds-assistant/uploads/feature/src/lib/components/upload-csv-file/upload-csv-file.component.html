@@ -2,11 +2,17 @@
   <img src="/assets/images/icons/upload-icon.svg" />
   <span class="upload-csv-button-text">Upload CSV file</span>
 </button>
-<input 
-  #fileInput 
-  id="input" 
-  type="file" 
-  accept=".csv,text/csv" 
+<input
+  #fileInput
+  id="input"
+  type="file"
+  accept=".csv,text/csv"
   [attr.multiple]="allowMultiple ? '' : null"
-  hidden="hidden" 
-  (change)="onFileSelected($event)" />
+  hidden="hidden"
+  (change)="onFileSelected($event)"
+/>
+
+<mep-model-data-set-popup
+  [visible]="showModelDataSetPopup"
+  (setModelDataSet)="setModelDataSetChoice($event)"
+></mep-model-data-set-popup>

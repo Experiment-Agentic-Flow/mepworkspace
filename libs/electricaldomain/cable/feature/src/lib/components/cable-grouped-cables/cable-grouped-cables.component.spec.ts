@@ -4,7 +4,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { BooleanOptions, NumberOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { defNumberOptions } from '../../../test-setup';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
@@ -46,7 +46,8 @@ describe('CableGroupedCablesComponent', () => {
       })],
       providers: [
         {provide: CableFacade, useValue: cableFacade},
-        {provide: ApplyStateService, useValue: applyService}
+        {provide: ApplyStateService, useValue: applyService},
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

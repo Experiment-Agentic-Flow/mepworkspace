@@ -15,7 +15,7 @@ import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ActivatedRoute, NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { ProcurementProject, requisitionTabsConst, RoutesEnum } from '@hcworkspace/sxmobile/shared/model';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input, Renderer2 } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input, Renderer2, provideZoneChangeDetection } from '@angular/core';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { environment } from '../environments/environment';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
@@ -108,13 +108,6 @@ describe('AppComponent', () => {
         },
       },
     };
-
-    Object.defineProperty(window, 'location', {
-      writable: true,
-      value: {
-        reload: jest.fn(),
-      },
-    });
 
     mockMepAuthenticateFacade = {
       sessionToken$: new Subject<SessionToken>(),
@@ -220,6 +213,7 @@ describe('AppComponent', () => {
         { provide: CustomToastControlService, useValue: toastServiceMock },
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -281,14 +275,17 @@ describe('AppComponent', () => {
   describe('handleVersionUpdates', () => {
     it('should show an alert and reload the page when a new version is ready', async () => {
       jest.spyOn(window, 'alert').mockImplementation(() => {});
-      Object.defineProperty(window, 'location', {
-        value: { reload: jest.fn() },
-        writable: true,
-      });
+      const reloadMock = jest.fn();
+      component.windowRef = {
+        location: {
+          reload: reloadMock,
+        },
+        alert: jest.fn(),
+      } as any;
 
       await fixture.componentInstance.handleVersionUpdates();
       expect(window.alert).toHaveBeenCalledWith('A new version is available. The page will now reload.');
-      expect(window.location.reload).toHaveBeenCalled();
+      expect(reloadMock).toHaveBeenCalled();
     });
   });
 

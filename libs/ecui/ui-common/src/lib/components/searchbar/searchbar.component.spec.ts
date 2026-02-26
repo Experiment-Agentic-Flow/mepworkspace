@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SearchbarComponent } from './searchbar.component';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe(SearchbarComponent.name, () => {
   let component: SearchbarComponent;
@@ -9,8 +11,18 @@ describe(SearchbarComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, UtilsCommonModule],
-      declarations: [SearchbarComponent]
+      imports: [SearchbarComponent, RouterTestingModule, UtilsCommonModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+              defaultLang: 'en',
+          }
+        }),
+      ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

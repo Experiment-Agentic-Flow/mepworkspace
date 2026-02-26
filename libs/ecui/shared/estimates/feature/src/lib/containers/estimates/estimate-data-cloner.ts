@@ -81,14 +81,14 @@ export class EstDataCloner {
             if (payload.wbs.attributeWbsTypeIds) {
                 this.attrInfos = [];
                 payload.wbs.attributeWbsTypeIds.forEach(id => {
-                    const wt = this.allWbsTypes.firstOrDefault(w => w.id === id);
+                    const wt = this.allWbsTypes.find(w => w.id === id);
                     if (wt) {
                         this.attrInfos.push(new WtInfo(wt.id, wt.wbsTypeClient));
                     }
                 })
             }
             if (payload.wbs.alternateWbsTypeIds) {
-                const wt = this.allWbsTypes.firstOrDefault(w => w.id === payload.wbs.alternateWbsTypeIds[0]);
+                const wt = this.allWbsTypes.find(w => w.id === payload.wbs.alternateWbsTypeIds[0]);
                 if (wt) {
                     this.alterInfo = new WtInfo(wt.id, wt.wbsTypeClient);
                     this.wbsSvc.getAllWbsEstimateIntersects(this.oldEst.id).subscribe(data => this.weis = data);
@@ -166,7 +166,7 @@ export class EstDataCloner {
 
         // Hook up attrInfos and alterInfo
         if (this.attrInfos) {
-            const atInfo = this.attrInfos.firstOrDefault(at => at.id === estWt.id);
+            const atInfo = this.attrInfos.find(at => at.id === estWt.id);
             if (atInfo) {
                 //console.log("hooked up attr", estWt.id, wt.id)
                 atInfo.newId = wt.id;
@@ -214,7 +214,7 @@ export class EstDataCloner {
                 if (wbs.parentWorkBreakDownId) {
                     // Reset parent WBS id. hier.length >= 3, so prev is i-2, not i-1
                     const prevLvl = hierInfo.levels[i-2];
-                    const pair = prevLvl.wbses.firstOrDefault(p => p.source.id === wbs.parentWorkBreakDownId);
+                    const pair = prevLvl.wbses.find(p => p.source.id === wbs.parentWorkBreakDownId);
                     //console.log("pair", pair, prevLvl.wbses, wbs.parentWorkBreakDownId)
 
                     if (pair) {

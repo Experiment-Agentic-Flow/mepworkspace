@@ -154,7 +154,7 @@ describe(CostLibrariesFacade.name, () => {
     // TypeError: Cannot read property 'length' of null
     xit('createCostLibrary should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const costLibrary = createCostlibraries('Product-AAA');
       facade.createCostLibrary(costLibrary);
@@ -163,7 +163,7 @@ describe(CostLibrariesFacade.name, () => {
 
     it('getLibraryForSpreadsheet should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.getLibraryForSpreadsheet('1');
       expect(dispatchSpy).toHaveBeenCalledWith(new GetLibraryForSpreadsheet('1'));
@@ -171,7 +171,7 @@ describe(CostLibrariesFacade.name, () => {
 
     it('deleteCostLibrary should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.deleteCostLibrary('2');
       expect(dispatchSpy).toHaveBeenCalledWith(new DeleteCostLibrary('2'));
@@ -179,7 +179,7 @@ describe(CostLibrariesFacade.name, () => {
 
     it('updateCostLibrary should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const patch = new JsonPatch();
 
       facade.updateCostLibrary('2', patch);
@@ -188,14 +188,14 @@ describe(CostLibrariesFacade.name, () => {
 
     it('costLibrariesWithCostCenters should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.costLibrariesWithCostCenters();
       expect(dispatchSpy).toHaveBeenCalledWith(new LoadCostLibrariesWithCostCenters());
     });
     it('clearDeletedLibrary should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.clearDeletedLibrary();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedLibrary());

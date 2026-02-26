@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SizeEditCellTemplateComponent } from './size-edit-cell-template.component';
 import { MockDirective } from 'ng-mocks';
 import { DxTemplateDirective } from 'devextreme-angular';
@@ -7,6 +8,9 @@ describe('SizeEditTemplateComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [SizeEditCellTemplateComponent, MockDirective(DxTemplateDirective)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

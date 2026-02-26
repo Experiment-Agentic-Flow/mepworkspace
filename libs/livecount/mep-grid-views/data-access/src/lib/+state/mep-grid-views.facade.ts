@@ -5,7 +5,7 @@ import * as MepGridViewsSelectors from './mep-grid-views.selectors';
 import { MepGridViewsPartialState } from './mep-grid-views.reducer';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Actions, ofType } from "@ngrx/effects";
-import { map } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 
 @Injectable()
 export class MepGridViewsFacade {
@@ -25,12 +25,10 @@ export class MepGridViewsFacade {
 
   constructor(private store: Store<MepGridViewsPartialState>, private readonly actions$: Actions) {}
 
-  async loadSelectedViewGridConfig() {
-    if (this.store) {
-      return await this.store
-        .pipe(select(MepGridViewsSelectors.getSelectedViewGridConfig))
-        .toPromise();
-    }
+  loadSelectedViewGridConfig = async (): Promise<any> => {
+    return await firstValueFrom(
+      this.store.pipe(select(MepGridViewsSelectors.getSelectedViewGridConfig))
+    );
   }
 
   showCreateViewDialog(show: boolean) {

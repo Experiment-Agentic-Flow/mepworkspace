@@ -1,26 +1,32 @@
 <div *transloco="let tl;" class="attribute col">
-    <div class="row attribute-title" (click)="clickTitle()" tabindex="0" (keyup)="keyUpAttribute($event)" [id]="attribute.wbsHierarchy.name + 'Title'">
-        <div class="col-11">
-            <div class="attribute-type col-auto" [title]="title">{{title}}</div>
-            <div class="attribute-delete-icon" tabindex="0" (click)="removeAttribute($event)" (keyup)="keyUpTrashcan($event)" *ngIf="attribute.expanded"><i [ngClass]="'ticons ticons-delete attribute-delete-icon'"></i></div>
-        </div>
-        <div class="col-1 attribute-chevron-icon"><i [ngClass]="attribute.expanded ? 'ticons ticons-chevron_down chevron' : 'ticons ticons-chevron_right chevron'"></i></div>
+  <div class="row attribute-title" (click)="clickTitle()" tabindex="0" (keyup)="keyUpAttribute($event)" [id]="attribute.wbsHierarchy.name + 'Title'">
+    <div class="col-11">
+      <div class="attribute-type col-auto" [title]="title">{{title}}</div>
+      @if (attribute.expanded) {
+        <div class="attribute-delete-icon" tabindex="0" (click)="removeAttribute($event)" (keyup)="keyUpTrashcan($event)"><i [ngClass]="'ticons ticons-delete attribute-delete-icon'"></i></div>
+      }
     </div>
-    <ng-container *ngIf="attribute.expanded">
-        <ng-container *ngFor="let breadcrumb of breadcrumbs; let i=index">
-            <a class="attribute-breadcrumb row" tabindex="0" (click)="clickBreadcrumb(i)" (keydown)="keyDownBreadCrumb($event, i)">{{breadcrumb.text}}</a>
-        </ng-container>
-        <div class="row"[ngClass]="dropdownVisible ? '' : 'text-input'">
-            <input #wbsAttributeDropdown type="text" class="text col-11" placeholder="{{tl('addFromCostLibraryBrowser.attributeWbsPlaceholder')}}" name="'wbsAttribute" [(ngModel)]="filterText" (keyup)="onKeyUpTextEdit($event)" [value]="filterText" (focus)="dropdownVisible = true" (click)="dropdownVisible = true" [id]="attribute.wbsHierarchy.name + 'FilterText'" autocomplete="off"/>
-            <div class="col-1 wbs-dropdown-icon" tabindex="0" (click)="dropdownVisible = !dropdownVisible" (keyup)="keyUpDropdownExpandCollapse($event)"><i [ngClass]="dropdownVisible ? 'ticons ticons-arrow_drop_up' : 'ticons ticons-arrow_drop_down'"></i></div>
-        </div>
-        <ul *ngIf="dropdownVisible" class="attribute-drill-wbs-items col" [id]="attribute.wbsHierarchy.name + 'WbsList'">
-            <li class="attribute-drill-wbs-item row" tabindex="0" (click)="clickWbs(0)" (keydown)="keyDownWbsList($event, 0)">
-              {{tl('wbsRow.Unassigned_Wbs')}}
-            </li>
-            <li class="attribute-drill-wbs-item row" *ngFor="let wbs of attribute.wbsItemsList; let i = index" tabindex="0" (click)="clickWbs(i + 1)" (keydown)="keyDownWbsList($event, i + 1)">
-                {{wbs.code + " " + wbs.name}}
-            </li>
-        </ul>
-    </ng-container>
+    <div class="col-1 attribute-chevron-icon"><i [ngClass]="attribute.expanded ? 'ticons ticons-chevron_down chevron' : 'ticons ticons-chevron_right chevron'"></i></div>
+  </div>
+  @if (attribute.expanded) {
+    @for (breadcrumb of breadcrumbs; track breadcrumb; let i = $index) {
+      <a class="attribute-breadcrumb row" tabindex="0" (click)="clickBreadcrumb(i)" (keydown)="keyDownBreadCrumb($event, i)">{{breadcrumb.text}}</a>
+    }
+    <div class="row"[ngClass]="dropdownVisible ? '' : 'text-input'">
+      <input #wbsAttributeDropdown type="text" class="text col-11" placeholder="{{tl('addFromCostLibraryBrowser.attributeWbsPlaceholder')}}" name="'wbsAttribute" [(ngModel)]="filterText" (keyup)="onKeyUpTextEdit($event)" [value]="filterText" (focus)="dropdownVisible = true" (click)="dropdownVisible = true" [id]="attribute.wbsHierarchy.name + 'FilterText'" autocomplete="off"/>
+      <div class="col-1 wbs-dropdown-icon" tabindex="0" (click)="dropdownVisible = !dropdownVisible" (keyup)="keyUpDropdownExpandCollapse($event)"><i [ngClass]="dropdownVisible ? 'ticons ticons-arrow_drop_up' : 'ticons ticons-arrow_drop_down'"></i></div>
+    </div>
+    @if (dropdownVisible) {
+      <ul class="attribute-drill-wbs-items col" [id]="attribute.wbsHierarchy.name + 'WbsList'">
+        <li class="attribute-drill-wbs-item row" tabindex="0" (click)="clickWbs(0)" (keydown)="keyDownWbsList($event, 0)">
+          {{tl('wbsRow.Unassigned_Wbs')}}
+        </li>
+        @for (wbs of attribute.wbsItemsList; track wbs; let i = $index) {
+          <li class="attribute-drill-wbs-item row" tabindex="0" (click)="clickWbs(i + 1)" (keydown)="keyDownWbsList($event, i + 1)">
+            {{wbs.code + " " + wbs.name}}
+          </li>
+        }
+      </ul>
+    }
+  }
 </div>

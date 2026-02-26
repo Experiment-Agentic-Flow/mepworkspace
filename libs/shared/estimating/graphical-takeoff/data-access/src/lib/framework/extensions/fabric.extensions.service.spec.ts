@@ -4,6 +4,7 @@ import { MockService } from 'ng-mocks';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
 import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotation-outline';
+import { FabricExtensionsAvoidanceArea } from './fabric.extensions.avoidance-area';
 import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
 import { FabricExtensionsConnectImage } from './fabric.extensions.connect-image';
 import { FabricExtensionsLinkedView } from './fabric.extensions.linked-view';
@@ -24,10 +25,14 @@ describe('FabricExtensionsService', () => {
   let fabricExtensionsMepCanvas: FabricExtensionsMepCanvas;
   let fabricExtensionsRect: FabricExtensionsRect;
   let fabricExtensionsService: FabricExtensionsService;
+  let fabricExtensionsAvoidanceArea: FabricExtensionsAvoidanceArea;
 
   beforeEach(() => {
     fabricExtensionsActiveSelection = MockService(FabricExtensionsActiveSelection);
     spyOnAllFunctions(fabricExtensionsActiveSelection);
+
+    fabricExtensionsAvoidanceArea = MockService(FabricExtensionsAvoidanceArea);
+    spyOnAllFunctions(fabricExtensionsAvoidanceArea);
 
     fabricExtensionsMepCanvas = MockService(FabricExtensionsMepCanvas);
     spyOnAllFunctions(fabricExtensionsMepCanvas);
@@ -56,6 +61,7 @@ describe('FabricExtensionsService', () => {
     fabricExtensionsService = TestBed.configureTestingModule({
       providers: [
         { provide: FabricExtensionsActiveSelection, useValue: fabricExtensionsActiveSelection },
+        { provide: FabricExtensionsAvoidanceArea, useValue: fabricExtensionsAvoidanceArea },
         { provide: FabricExtensionsMepCanvas, useValue: fabricExtensionsMepCanvas },
         { provide: FabricExtensionsAnnotationOutline, useValue: fabricExtensionsAnnotationOutline },
         { provide: FabricExtensionsCircleStyled, useValue: fabricExtensionsCircleStyled },
@@ -125,6 +131,11 @@ describe('FabricExtensionsService', () => {
     it('should initialize FabricExtensionsRect', () => {
       fabricExtensionsRect.initializeExtension();
       expect(fabricExtensionsRect.initializeExtension).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsAvoidanceArea', () => {
+      fabricExtensionsService.initialize();
+      expect(fabricExtensionsAvoidanceArea.initialize).toHaveBeenCalledWith();
     });
   });
 });

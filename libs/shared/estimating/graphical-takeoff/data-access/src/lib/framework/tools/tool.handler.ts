@@ -1,3 +1,4 @@
+import { inject } from '@angular/core';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas, IEvent } from 'fabric/fabric-impl';
@@ -5,11 +6,11 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 export abstract class CanvasToolHandler {
+  protected readonly sharedGraphicalTakeoffFacade = inject(SharedGraphicalTakeoffFacade);
+
   protected canvas: Canvas;
 
   protected options = this.resetOptions();
-
-  constructor(protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
   initialize(canvas: Canvas) {
     this.canvas = canvas;
@@ -28,7 +29,7 @@ export abstract class CanvasToolHandler {
   onPathCreated?(args: { path: fabric.Path }): void;
   calculateCalibration?(): void;
 
-  isActive(): boolean {
+  isActive(methodName?: string): boolean {
     return !ActiveMode.isPanning && this.sharedGraphicalTakeoffFacade.canvasMode() !== MODES.pan;
   }
 

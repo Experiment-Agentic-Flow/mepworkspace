@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SubgroupfooterComponent } from './subgroupfooter.component';
 import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -50,7 +51,8 @@ describe('SubgroupfooterComponent', () => {
       declarations: [SubgroupfooterComponent],
       providers: [
         { provide: FeatureFlagsApi, useValue: featureFlagsApi }, 
-        provideTranslocoLocale()
+        provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -11,6 +11,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+@p1
   Scenario: Create a Custom LnC assembly by adding a Length based item and a count based Assembly
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a length based item

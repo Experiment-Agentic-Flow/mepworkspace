@@ -1,4 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -27,8 +28,11 @@ describe('UnitsRowExpandedComponent', () => {
           }
         }),
         TranslocoLocaleModule,
+        UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent,
       ],
-      declarations: [UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent]
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 
@@ -71,7 +75,7 @@ describe('UnitsRowExpandedComponent', () => {
   it('Should have right id for Target Unit', () => {
     component.unitRow.unit = new UnitVM();
     component.unitRow.unit.id = '1';
-    spyOn(component.fieldChanges, 'emit');
+    jest.spyOn(component.fieldChanges, 'emit');
     const targetUnitId = '1';
     component.onSetTargetUnit(targetUnitId);
     expect(component.unitRow.targetUnitID).toBe(targetUnitId);

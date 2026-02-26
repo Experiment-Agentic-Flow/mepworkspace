@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ConfirmationPopupComponent } from './confirmation-popup.component';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('ConfirmationPopupComponent', () => {
   let component: ConfirmationPopupComponent;
@@ -10,7 +10,10 @@ describe('ConfirmationPopupComponent', () => {
     TestBed.configureTestingModule({
       declarations: [ ConfirmationPopupComponent ],
       imports: [],
-      schemas: [NO_ERRORS_SCHEMA]
+      schemas: [NO_ERRORS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConfirmationPopupComponent);

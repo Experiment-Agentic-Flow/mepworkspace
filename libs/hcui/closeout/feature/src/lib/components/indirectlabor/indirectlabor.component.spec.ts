@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { IndirectlaborComponent } from './indirectlabor.component';
 import { CloseoutFacade, IndirectLaborCrewItemModel, LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { NEVER, of, ReplaySubject } from 'rxjs';
@@ -8,9 +9,9 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { MockService } from 'ng-mocks';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { HeaderButtonsComponent } from '../header-buttons/header-buttons.component';
 
 describe('IndirectlaborComponent', () => {
   let closeoutFacade: CloseoutFacade;
@@ -38,6 +39,7 @@ describe('IndirectlaborComponent', () => {
     TestBed.configureTestingModule({
       declarations: [IndirectlaborComponent],
       imports: [
+        HeaderButtonsComponent,
         DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -53,6 +55,7 @@ describe('IndirectlaborComponent', () => {
         { provide: CloseoutFacade, useValue: closeoutFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GridRowManagerService, useValue: gridServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

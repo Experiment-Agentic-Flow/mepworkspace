@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingFullNamePipe } from '../../../pipes/drawing-full-name.pipe';
 
@@ -19,6 +19,9 @@ describe('DrawingFullNameCellTemplateComponent (dummy host)', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DummyDrawingFullNameHostComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

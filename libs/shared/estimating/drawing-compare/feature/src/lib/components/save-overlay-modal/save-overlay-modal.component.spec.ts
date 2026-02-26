@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SaveOverlayModalComponent } from './save-overlay-modal.component';
 
 describe('SaveOverlayModalComponent', () => {
@@ -24,6 +24,9 @@ describe('SaveOverlayModalComponent', () => {
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
       declarations: [SaveOverlayModalComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

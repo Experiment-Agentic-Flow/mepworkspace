@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   MEPColumnOptions,
@@ -21,13 +20,15 @@ import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-manage-extended-wbs',
   templateUrl: './manage-extended-wbs.component.html',
   styleUrls: ['./manage-extended-wbs.component.scss'],
   providers: [ManageExtendedWbsGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges {
   @Input() isSliderOpened: boolean;
@@ -72,7 +73,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   constructor(
     private wbsFacade: WbsFacade,
     private columnDefinitions: ManageExtendedWbsGridColumnDefinition,
-    private wbsStateService: WbsStateService,
+    private hcuiEstimatesApi: HcuiEstimatesApi,
     private translocoService: TranslocoService
   ) {}
 
@@ -91,7 +92,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
     combineLatest([
       this.wbsFacade.wbsNodes$,
-      this.wbsStateService.estimateWbsTreeList$,
+      this.hcuiEstimatesApi.estimateWbsTreeList$,
       this.wbsFacade.customerForestId$,
     ])
       .pipe(takeUntil(this.unsubscribe))
@@ -309,7 +310,10 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     const nodeName: string = <string>options.value;
     const treeId = options.data.treeId;
 
-    const nodeNameTrimed = nodeName.replace(/\s{2,}/g, ' ').trim().toLowerCase();
+    const nodeNameTrimed = nodeName
+      .replace(/\s{2,}/g, ' ')
+      .trim()
+      .toLowerCase();
     const activeNodes = this.customerWbsNodes.filter((node) => node.treeId === treeId);
 
     const existingNode = activeNodes.find((node) => node.nodeName.toLowerCase() === nodeNameTrimed);

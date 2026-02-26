@@ -16,5 +16,6 @@
   "confirmation": "Confirmation",
   "discardChangesTitle": "Discard Changes?",
   "discardChangesMessage": "Changes you made will not be saved",
-  "discardButton": "Discard"
+  "discardButton": "Discard",
+  "doNotShowAgainText": "Don't show again"
 }

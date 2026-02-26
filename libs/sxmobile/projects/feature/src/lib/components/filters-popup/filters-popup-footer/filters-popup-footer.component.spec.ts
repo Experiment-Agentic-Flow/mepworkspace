@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FiltersPopupFooterComponent } from './filters-popup-footer.component';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
 describe('FiltersPopupFooterComponent', () => {
@@ -25,6 +25,7 @@ describe('FiltersPopupFooterComponent', () => {
           useFactory: () => projectsFacadeStub,
         },
         { provide: PopupControlService, useValue: mockPopupControlService },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

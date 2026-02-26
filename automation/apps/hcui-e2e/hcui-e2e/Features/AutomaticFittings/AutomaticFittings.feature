@@ -1,5 +1,6 @@
 Feature: AutomaticFittings
 
+@p1
 Scenario: Verify length item with bends in the audit trail
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and uploads a drawing

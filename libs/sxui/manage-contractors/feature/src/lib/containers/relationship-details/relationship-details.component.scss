@@ -4,7 +4,7 @@
   .details-header {
     font-size: $font-size-18;
     font-weight: $font-weight-semi-bold;
-    color: $col_gray_13;
+    color: $col_trimble_brand_neutral_gray;
     font-family: $sans-serif;
   }
   .details-header > img {
@@ -26,7 +26,7 @@
     font-family: $sans-serif;
   }
   .username-wrapper {
-    background: $col_gray_neutral_light;
+    background: $col_neutral_gray_0;
     box-shadow: 0px 0px 2px rgb(54 53 69 / 30%);
     border-radius: 2px;
     padding: 5px 13px;
@@ -38,7 +38,7 @@
     margin: 16px;
   }
 }
-.acordian-header{
+.acordian-header {
   font-size: 14px;
   font-weight: 600;
 }

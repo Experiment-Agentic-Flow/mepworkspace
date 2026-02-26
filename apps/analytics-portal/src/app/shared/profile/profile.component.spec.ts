@@ -17,6 +17,7 @@
 */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { StateService } from '../../services/state.service';
@@ -56,7 +57,8 @@ describe('ProfileComponent', () => {
         { provide: UserService, useClass: MockUserService },
         { provide: ModalService, useClass: MockModalService },
         { provide: StateService, useValue: mockStateService },
-        { provide: ReportsService, useClass: MockReportsService}
+        { provide: ReportsService, useClass: MockReportsService},
+        provideZoneChangeDetection()
       ],
       imports: [FormsModule, ReactiveFormsModule, HttpClientModule, TypeaheadModule.forRoot(),
         RouterTestingModule.withRoutes([

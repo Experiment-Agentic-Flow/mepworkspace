@@ -1,6 +1,7 @@
 Feature: CreateAssembly
 	Creating a new assembly
 
+@p1
 Scenario: Create New Assembly
   Given the estimator for <regionIndustry> has logged in
   And the assemblies page has loaded

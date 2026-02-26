@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysQueContextMenuComponent } from './sysque-context-menu.component';
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('ContextMenuComponent', () => {
   let component: SysQueContextMenuComponent;
@@ -15,7 +15,10 @@ describe('ContextMenuComponent', () => {
     TestBed.configureTestingModule({
       declarations: [SysQueContextMenuComponent],
       imports: [CommonModule],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     });
 
     fixture = TestBed.createComponent(SysQueContextMenuComponent);

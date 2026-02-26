@@ -3,7 +3,7 @@ import { AddTakeoffQuantityComponent } from './add-takeoff-quantity.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxScrollViewComponent } from 'devextreme-angular';
 import { provideMockStore } from '@ngrx/store/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 import { SelectedQuantityFieldMapping } from '@hcworkspace/livecount/models/model';
 import { MockComponent } from 'ng-mocks';
 import { getQuantityFields } from '../../../../services/add-model-dialog.service';
@@ -25,7 +25,9 @@ describe('AddTakeoffQuantityComponent', () => {
           },
         }),
       ],
-      providers: [provideMockStore()],
+      providers: [provideMockStore(),
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

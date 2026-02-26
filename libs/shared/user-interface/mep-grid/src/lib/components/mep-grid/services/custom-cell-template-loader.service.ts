@@ -49,6 +49,7 @@ export class CustomCellTemplateLoaderService {
     this.loadColumnsCellTemplates(columns, customCellTemplates);
 
     const templateViewContainerRef = templateHost.viewContainerRef;
+    templateViewContainerRef.clear();
     customCellTemplates.forEach((template) => {
       const component = templateViewContainerRef.createComponent(template.component);
       component.instance.extensionMethods = extensionMethods;

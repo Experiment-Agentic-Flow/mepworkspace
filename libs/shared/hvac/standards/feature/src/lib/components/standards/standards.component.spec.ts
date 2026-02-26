@@ -8,7 +8,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -85,6 +85,7 @@ describe('StandardsComponent', () => {
           provide: MepDialogService,
           useFactory: () => MockService(MepDialogService, { deleteConfirmation() { } } as any),
         },
+        provideZoneChangeDetection()
       ],
       imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule, StandardsComponent, MepSpinnerDirectiveStub],
       declarations: [DxPopupTestDoubleComponent],

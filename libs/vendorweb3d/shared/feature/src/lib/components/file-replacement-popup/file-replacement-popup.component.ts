@@ -25,7 +25,7 @@ export class FileReplacementPopupComponent implements OnInit, OnDestroy {
   description: string;
   isDownloadingSingleFile: boolean;
 
-  constructor(private popupControlService: PopupControlService) {}
+  constructor(private readonly popupControlService: PopupControlService) {}
 
   ngOnInit(): void {
     this.popupControlService.replaceFilesPopupDescription.pipe(takeUntil(this.unsubscribe$)).subscribe((description) => {

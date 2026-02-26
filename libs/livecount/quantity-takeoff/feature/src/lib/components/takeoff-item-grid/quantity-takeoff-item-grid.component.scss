@@ -1,4 +1,3 @@
-@use 'trimbleThemes/core/colors-legacy.scss' as *;
 @use 'trimbleThemes/theme.scss' as *;
 
 .takeoff-item-grid-container {
@@ -65,7 +64,6 @@
 :host ::ng-deep .ng-select div,
 .ng-select input,
 .ng-select span {
-  gap: 12px;
   min-width: 143px;
   width: 100%;
 }
@@ -132,5 +130,18 @@
 
   #toggle3DViewButton svg {
     width: 96px;
+  }
+}
+
+svg-icon {
+  &.threeD-view-toggle {
+    cursor: pointer;
+  }
+
+  &.disabled {
+    opacity: 0.5;
+    filter: grayscale(100%);
+    pointer-events: none;
+    cursor: none;
   }
 }

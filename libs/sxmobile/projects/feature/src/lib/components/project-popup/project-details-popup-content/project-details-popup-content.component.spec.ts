@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectDetailsPopupContentComponent } from './project-details-popup-content.component';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 
@@ -17,6 +18,9 @@ describe('ProjectDetailsPopupContentComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ProjectDetailsPopupContentComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProjectDetailsPopupContentComponent);

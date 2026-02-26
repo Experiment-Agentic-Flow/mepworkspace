@@ -1,26 +1,21 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  GetSession,
-  MepAuthenticateActionTypes
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private customerFacade: CustomerFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade
+    private customerFacade: CustomerFacade
   ) {}
 
   sameCustomerSelection$ = createEffect(
@@ -34,7 +29,7 @@ export class LoginOrchestrationEffects {
 
   clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+      ofType(TermsOfServiceEvents.userHasAcceptedTerms, TermsOfServiceEvents.acceptedTermsSuccess),
       map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
     )
   );
@@ -50,7 +45,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
       mergeMap(() => [
-        FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null}),
+        FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         new RequestLoadUserSettings(),
       ])
     )
@@ -80,8 +75,10 @@ export class LoginOrchestrationEffects {
           ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
         ),
         mergeMap((action) => [
-          FeatureFlagsActions.loadFeatureFlagsByGroup(
-            { region: action.applicationSettings.region, applicationSpecificFeatureFlags: null }),
+          FeatureFlagsActions.loadFeatureFlagsByGroup({
+            region: action.applicationSettings.region,
+            applicationSpecificFeatureFlags: null,
+          }),
           ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         ]),
 
@@ -121,7 +118,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(LicenseActions.loadLicenseSuccess),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
+      map(([_, customer]) => TermsOfServiceCommands.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
 }

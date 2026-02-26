@@ -43,6 +43,7 @@ Scenario: Estimator deletes a Count based Trade Service in Primary Application W
 		  | regionIndustry |
 		  | USElec         |
 
+@p1
 Scenario: Estimator deletes a Length based Trade Service in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
@@ -83,6 +84,7 @@ Scenario: Estimator deletes a Length based Trimble Assembly in Primary Applicati
 		  | regionIndustry |
 		  | USElec         |
 
+@p1
 Scenario: Estimator deletes a Length and Count based Trimble Assembly in Primary Application Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a Length and Count Assembly item in Graphical Takeoff

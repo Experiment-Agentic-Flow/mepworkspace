@@ -8,6 +8,8 @@ import { assemblyTakeoffReducer, ASSEMBLY_TAKEOFF_FEATURE_KEY } from './+state/a
 import { AssembliesTakeoffApiService } from './api-service/assemblies-takeoff-api.service';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { AssemblyFacade } from './+state/assembly/assembly.facade';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -19,9 +21,12 @@ import { AssemblyFacade } from './+state/assembly/assembly.facade';
   ],
   providers: [
     AssemblyFacade,
-    { provide: AssembliesTakeoffApi , useExisting: AssembliesTakeoffApiService  }
+    { provide: AssembliesTakeoffApi, useExisting: AssembliesTakeoffApiService },
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
   ],
 })
-export class HcuiTakeoffAssembliesDataAccessModule {
-  
-}
+export class HcuiTakeoffAssembliesDataAccessModule {}

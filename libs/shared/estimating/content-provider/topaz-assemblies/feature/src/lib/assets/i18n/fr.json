@@ -1,6 +1,25 @@
 {
   "columns": {
-    "name": "Description de l'assemblage"
+    "name": "Description de l'assemblage",
+    "assemblyType": "Type de décollage"
+  },
+  "assemblyType": {
+    "count": "Nombre",
+    "length": "Longueur",
+    "lengthAndCount": "Nombre et longueur"
+  },
+  "detailsColumns": {
+    "productName": "Description de l'élément",
+    "componentName": "Taille",
+    "calculationType": "Base",
+    "frequency": "Fréquence",
+    "quantity": "Combien",
+    "catalogNumber": "Référence catalogue",
+    "installationType": "Type d'installation",
+    "manufacturerName": "Fabricant",
+    "material": "Matériel",
+    "color": "Couleur",
+    "finish": "Finition"
   },
   "providerName": "Assemblages Trimble"
 }

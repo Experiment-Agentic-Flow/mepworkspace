@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-properties.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
@@ -31,7 +32,9 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
           },
         }),
       ],
-      providers: [{ provide: AddModelDialogService, useValue: addModelDialogServiceMock }],
+      providers: [{ provide: AddModelDialogService, useValue: addModelDialogServiceMock },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     addModelDialogService = TestBed.inject(AddModelDialogService) as jest.Mocked<AddModelDialogService>;

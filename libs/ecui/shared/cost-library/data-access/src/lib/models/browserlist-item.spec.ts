@@ -1,8 +1,6 @@
-import {
-  CostDto,
-  ItemDto
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
-import {  AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyDto } from './assembly';
+import { CostDto } from './dto/costlibraries/cost';
+import { ItemDto } from './dto/costlibraries/item';
 import { BrowserListItem } from './browserlist-item';
 
 describe('BrowserListItem', () => {

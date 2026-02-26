@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -53,6 +54,7 @@ describe('ConnectDrawingsDropdownComponent', () => {
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: ProjectsApi, useValue: projectsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

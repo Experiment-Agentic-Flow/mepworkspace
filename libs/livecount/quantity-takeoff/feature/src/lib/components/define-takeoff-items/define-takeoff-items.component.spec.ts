@@ -2,9 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DefineTakeoffItemsComponent } from './define-takeoff-items.component';
 import { of } from 'rxjs';
 import { AdditionalPsets, Model3D, ProductPsetProperties } from '@hcworkspace/livecount/models/model';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('DefineTakeoffItemsComponent', () => {
   let component: DefineTakeoffItemsComponent;
@@ -48,7 +50,18 @@ describe('DefineTakeoffItemsComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [DefineTakeoffItemsComponent],
-      providers: [{ provide: ModelsApi, useValue: mockModelsApi }],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      providers: [{ provide: ModelsApi, useValue: mockModelsApi },
+        provideZoneChangeDetection()
+      ],
       schemas: [NO_ERRORS_SCHEMA], // Added to handle unknown properties like 'translocoRead'
     }).compileComponents();
 
@@ -121,6 +134,41 @@ describe('DefineTakeoffItemsComponent', () => {
         expect(model?.initialGroupingPropertyIds).toEqual([]);
         done();
       });
+    });
+  });
+
+  describe('DefineTakeoffItemsButtonTemplate behavior based on disabled state', () => {
+    it('should prevent openDefineTakeoffItemsModal from being called when button is disabled', () => {
+      // Arrange
+      component.disabled = true;
+      fixture.detectChanges();
+      jest.spyOn(component, 'openDefineTakeoffItemsModal');
+
+      // Act
+      const button = fixture.debugElement.query(By.css('#defineTakeoffItemsButtonTemplate'));
+      button.nativeElement.click();
+      fixture.detectChanges();
+
+      // Assert
+      expect(button.nativeElement.disabled).toBeTrue();
+      expect(component.openDefineTakeoffItemsModal).not.toHaveBeenCalled();
+
+    });
+
+    it('should allow openDefineTakeoffItemsModal to be called when button is enabled', () => {
+      // Arrange
+      component.disabled = false;
+      fixture.detectChanges();
+      jest.spyOn(component, 'openDefineTakeoffItemsModal');
+
+      // Act
+      const button = fixture.debugElement.query(By.css('#defineTakeoffItemsButtonTemplate'));
+      button.nativeElement.click();
+      fixture.detectChanges();
+
+      // Assert
+      expect(button.nativeElement.disabled).toBeFalse();
+      expect(component.openDefineTakeoffItemsModal).toHaveBeenCalled();
     });
   });
 

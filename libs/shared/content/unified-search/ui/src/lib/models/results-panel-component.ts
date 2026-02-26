@@ -12,6 +12,7 @@ export interface ISearchResultsPanelComponent {
   config: ResultsComponentConfig;
   pageChanged?: EventEmitter<PageChangeParams>;
   resultFiltersApplied: EventEmitter<Array<ResultFilterCategory>>;
+  detailsExpanded: EventEmitter<string>;
   pageSize: number;
   paginationMode: 'client' | 'server';
   selectedItems: Array<{ id: string }>;
@@ -19,6 +20,7 @@ export interface ISearchResultsPanelComponent {
   setSearchResults: (results: any[]) => void;
   setPagedSearchResults: (results, pageNumber, totalCount) => void;
   clearSearchResults: () => void;
+  setDetails: (details: any[]) => void;
   componentBusyChange: EventEmitter<boolean>;
   rowDblClicked: EventEmitter<any>;
   enableColumnFilter: boolean;

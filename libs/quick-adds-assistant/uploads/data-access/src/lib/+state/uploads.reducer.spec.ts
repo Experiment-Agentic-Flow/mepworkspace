@@ -29,7 +29,7 @@ describe('Uploads Reducer', () => {
     const action = UploadsActions.uploadFile({ file });
     const result = uploadsReducer(initialState, action);
     expect(result.isFileUploading).toBe(true);
-    expect(result.uploadingFileName).toBe('test.txt');
+    expect(result.selectedFileName).toBe('test.txt');
     expect(result.isFileUploaded).toBe(false);
     expect(result.failedToUploadFile).toBe(false);
   });
@@ -122,11 +122,11 @@ describe('Uploads Reducer', () => {
     expect(result).toEqual(initialState);
   });
 
-  it('should set isPaused false and uploadingFileName on pauseFileUpload', () => {
+  it('should set isPaused false and selectedFileName on pauseFileUpload', () => {
     const action = UploadsActions.pauseFileUpload({ fileUploadId: 1, fileName: 'test.txt' });
     const result = uploadsReducer(initialState, action);
     expect(result.isPaused).toBe(false);
-    expect(result.uploadingFileName).toBe('test.txt');
+    expect(result.selectedFileName).toBe('test.txt');
   });
 
   it('should set isPaused true on pauseFileUploadSuccess', () => {
@@ -159,11 +159,11 @@ describe('Uploads Reducer', () => {
     expect(result.isResumed).toBe(false);
   });
 
-  it('should set isCancelled false and uploadingFileName on cancelFileUpload', () => {
+  it('should set isCancelled false and selectedFileName on cancelFileUpload', () => {
     const action = UploadsActions.cancelFileUpload({ fileUploadId: 1, fileName: 'test.txt' });
     const result = uploadsReducer(initialState, action);
     expect(result.isCancelled).toBe(false);
-    expect(result.uploadingFileName).toBe('test.txt');
+    expect(result.selectedFileName).toBe('test.txt');
   });
 
   it('should set isCancelled true on cancelFileUploadSuccess', () => {
@@ -178,12 +178,13 @@ describe('Uploads Reducer', () => {
     expect(result.isCancelled).toBe(false);
   });
 
-  it('should set uploadingFileName and uploading state on uploadResult', () => {
+  it('should set selectedFileName and uploading state on uploadResult', () => {
     const files = [{ name: 'file1.txt' }, { name: 'file2.txt' }] as File[];
-    const action = UploadsActions.uploadResult({ files });
+    const isTrainingData = true;
+    const action = UploadsActions.uploadResult({ files, isTrainingData });
     const result = uploadsReducer(initialState, action);
     expect(result.isFileUploading).toBe(true);
-    expect(result.uploadingFileName).toContain('file1.txt');
+    expect(result.selectedFileName).toContain('file1.txt');
     expect(result.isFileUploaded).toBe(false);
     expect(result.failedToUploadFile).toBe(false);
   });
@@ -228,11 +229,11 @@ describe('Uploads Reducer', () => {
     expect(result.failedToLoadUploads).toBe(true);
   });
 
-  it('should set isCancelled false and uploadingFileName on cancelResultUpload', () => {
+  it('should set isCancelled false and selectedFileName on cancelResultUpload', () => {
     const action = UploadsActions.cancelResultUpload({ resultUploadId: 1, fileName: 'test.txt' });
     const result = uploadsReducer(initialState, action);
     expect(result.isCancelled).toBe(false);
-    expect(result.uploadingFileName).toBe('test.txt');
+    expect(result.selectedFileName).toBe('test.txt');
   });
 
   it('should set isCancelled true on cancelResultUploadSuccess', () => {
@@ -280,22 +281,24 @@ describe('Uploads Reducer', () => {
     expect(result.lastLoadedAt).toBe(previousDate);
   });
 
-  it('should set uploadingFileName to the file name if one file is uploaded', () => {
+  it('should set selectedFileName to the file name if one file is uploaded', () => {
     const file = { name: 'file1.txt' } as File;
-    const action = UploadsActions.uploadResult({ files: [file] });
+    const isTrainingData = true;
+    const action = UploadsActions.uploadResult({ files: [file], isTrainingData });
     const result = uploadsReducer(initialState, action);
     expect(result.isFileUploading).toBe(true);
-    expect(result.uploadingFileName).toBe('file1.txt');
+    expect(result.selectedFileName).toBe('file1.txt');
     expect(result.isFileUploaded).toBe(false);
     expect(result.failedToUploadFile).toBe(false);
   });
 
-  it('should set uploadingFileName to the first file name and count if multiple files are uploaded', () => {
+  it('should set selectedFileName to the first file name and count if multiple files are uploaded', () => {
     const files = [{ name: 'file1.txt' }, { name: 'file2.txt' }, { name: 'file3.txt' }] as File[];
-    const action = UploadsActions.uploadResult({ files });
+    const isTrainingData = true;
+    const action = UploadsActions.uploadResult({ files, isTrainingData });
     const result = uploadsReducer(initialState, action);
     expect(result.isFileUploading).toBe(true);
-    expect(result.uploadingFileName).toBe('file1.txt, + 2');
+    expect(result.selectedFileName).toBe('file1.txt, + 2');
     expect(result.isFileUploaded).toBe(false);
     expect(result.failedToUploadFile).toBe(false);
   });
@@ -381,5 +384,27 @@ describe('Uploads Reducer', () => {
     const action = UploadsActions.clearAnalyticsReportDownloadUrl();
     const result = uploadsReducer(prevState, action);
     expect(result.analyticsDownloadUrl).toBeNull();
+  });
+
+  it('should set isDeletedFromTrainingData false, selectedFileName, and isDeletedFromTrainingDataFailed false on deleteFromTrainingData', () => {
+    const action = UploadsActions.deleteFromTrainingData({ reportId: 23, reportName: 'test.pdf' });
+    const state = uploadsReducer(initialState, action);
+    expect(state.isDeletedFromTrainingData).toBe(false);
+    expect(state.selectedFileName).toBe('test.pdf');
+    expect(state.isDeletedFromTrainingDataFailed).toBe(false);
+  });
+
+  it('should set isDeletedFromTrainingData true on deleteFromTrainingDataSuccess', () => {
+    const prevState = { ...initialState, isDeletedFromTrainingData: false };
+    const action = UploadsActions.deleteFromTrainingDataSuccess();
+    const state = uploadsReducer(prevState, action);
+    expect(state.isDeletedFromTrainingData).toBe(true);
+  });
+
+  it('should set isDeletedFromTrainingDataFailed true on deleteFromTrainingDataFailure', () => {
+    const prevState = { ...initialState, isDeletedFromTrainingDataFailed: false };
+    const action = UploadsActions.deleteFromTrainingDataFailure({ errorMessage: 'fail' });
+    const state = uploadsReducer(prevState, action);
+    expect(state.isDeletedFromTrainingDataFailed).toBe(true);
   });
 });

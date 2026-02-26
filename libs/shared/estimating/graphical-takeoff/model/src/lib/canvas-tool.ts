@@ -67,7 +67,17 @@ export type LinkedViewAnnotationTool = {
   currentStep: LinkedViewStep;
 };
 export type ImageAnnotationTool = { name: AnnotationGroupType.image };
-export type PathwayAnnotationTool = { name: AnnotationGroupType.pathway };
+export type PathwayAnnotationTool = {
+  name: AnnotationGroupType.pathway;
+  /**
+   * The group id of the pathway annotation group to add to.
+   * Value is `undefined` or not set when creating a new group (not adding to a run).
+   */
+  addToGroupId?: string;
+
+  additionStartId?: string;
+};
+export type AvoidanceAreaAnnotationTool = { name: AnnotationGroupType.avoidanceArea };
 
 // not annotations
 export const patternSearchToolName = 'patternSearch';
@@ -78,7 +88,10 @@ export type PatternSearchTool = { name: typeof patternSearchToolName } & (
   | { source: CanvasToolSource.aiSymbolRequest }
 );
 export type AutocountMissedSymbolsTool = { name: MiscFabricGroupType.autocountMissedSymbol };
-export type ManualDrawingAlignTool = { name: MiscFabricGroupType.manualDrawingAlign };
+export type ManualDrawingAlignTool = {
+  name: MiscFabricGroupType.manualDrawingAlign;
+  points: { x: number; y: number }[];
+};
 export type SelectionRectangleTool = { name: MiscFabricGroupType.selectionRectangle };
 
 export const scaleCalibrationToolName = 'scaleCalibration';
@@ -125,6 +138,7 @@ export type CanvasTool =
   | LinkedViewAnnotationTool
   | ImageAnnotationTool
   | PathwayAnnotationTool
+  | AvoidanceAreaAnnotationTool
   // not annotations
   | PatternSearchTool
   | AutocountMissedSymbolsTool

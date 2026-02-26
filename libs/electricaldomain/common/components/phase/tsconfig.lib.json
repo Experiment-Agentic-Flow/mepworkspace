@@ -7,6 +7,6 @@
     "inlineSources": true,
     "types": []
   },
-  "exclude": ["src/**/*.spec.ts", "src/test.ts", "karma.conf.js", "src/**/*.test.ts"],
+  "exclude": ["src/**/*.spec.ts", "src/test-setup.ts", "src/**/*.test.ts", "src/test-setup.ts"],
   "include": ["src/**/*.ts"]
 }

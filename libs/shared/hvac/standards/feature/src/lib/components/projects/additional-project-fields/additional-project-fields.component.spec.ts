@@ -1,4 +1,5 @@
 import { MockService } from 'ng-mocks';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { AdditionalProjectFieldsComponent } from './additional-project-fields.component';
@@ -57,6 +58,7 @@ describe('AdditionalProjectFieldsComponent', () => {
           }),
         },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        provideZoneChangeDetection()
       ],
 
     }).compileComponents();

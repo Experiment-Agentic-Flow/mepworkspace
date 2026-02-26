@@ -1,7 +1,8 @@
 {
   "columns": {
     "name": "Nom de l'assemblage",
-    "path": "Chemin d'accès d'un dossier"
+    "path": "Chemin d'accès d'un dossier",
+    "assemblyType": "Type de décollage"
   },
   "designation": {
     "columns": {
@@ -14,6 +15,20 @@
       "countAndLength": "Nombre et longueur",
       "length": "Longueur"
     }
+  },
+  "detailsColumns": {
+    "isQuotedItem": "Cité ?",
+    "productName": "Description de l'élément",
+    "componentName": "Taille",
+    "calculationType": "Base",
+    "frequency": "Fréquence",
+    "quantity": "Combien",
+    "catalogNumber": "Référence catalogue",
+    "installationType": "Type d'installation",
+    "manufacturerName": "Fabricant",
+    "material": "Matériel",
+    "color": "Couleur",
+    "finish": "Finition"
   },
   "providerName": "Bibliothèque des assemblages",
   "designationProviderName": "Désignations",

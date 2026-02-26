@@ -1,4 +1,4 @@
-import { Component, Input, signal } from '@angular/core';
+import { Component, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -72,6 +72,7 @@ describe('AllEstimatesComponent', () => {
         { provide: ProjectsApi, useValue: projectsApi },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: AuthenticateApi, useValue: authenticateApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

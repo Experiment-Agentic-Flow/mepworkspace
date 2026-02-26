@@ -9,18 +9,18 @@ namespace MEP.automation.core.SauceLabs
   public static class SauceLabsExecutionTypeHelper
   {
     /// <summary>
-    /// Retrieves the execution type from SauceLabsSettings.json.
+    /// Retrieves the execution type from AppExecutionEnv.json.
     /// </summary>
     /// <returns>"remote" for Sauce Labs execution, "local" for local execution (default)</returns>
     public static string GetExecutionType()
     {
-      // NOTE: This assumes SauceLabs/SauceLabsSettings.json is available at the root/output directory
-      // and contains a structure like: {"RunSettings": {"ExecutionType": "remote|local"}}
+      // NOTE: This assumes AppExecutionEnv.json is available at the root/output directory
+      // and contains ExecutionType at the root level: {"ExecutionType": "remote|local"}
       ConfigurationBuilder executionTypeBuilder = new ConfigurationBuilder();
-      IConfigurationRoot configRoot = executionTypeBuilder.AddJsonFile("SauceLabs/SauceLabsSettings.json").Build();
+      IConfigurationRoot configRoot = executionTypeBuilder.AddJsonFile("AppExecutionEnv.json").Build();
 
-      // Retrieve the execution type from the configuration structure
-      return configRoot.GetSection("RunSettings")["ExecutionType"] ?? "local";
+      // Retrieve the execution type from the root level of the configuration
+      return configRoot["ExecutionType"] ?? "local";
     }
   }
 }

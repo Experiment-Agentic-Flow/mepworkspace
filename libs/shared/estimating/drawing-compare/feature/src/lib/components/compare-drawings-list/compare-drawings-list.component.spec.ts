@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { CompareDrawingsListComponent } from './compare-drawings-list.component';
@@ -192,6 +193,7 @@ describe('CompareDrawingsListComponent', () => {
         TranslocoService,
         { provide: CompareDrawingsListGridConfig, useFactory: () => compareDrawingsListGridConfigStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

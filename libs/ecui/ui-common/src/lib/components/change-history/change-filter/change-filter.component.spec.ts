@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 
@@ -17,6 +18,7 @@ describe(ChangeFilterComponent.name, () => {
     beforeEach(async() => {
       await TestBed.configureTestingModule({
             imports: [
+              ChangeFilterComponent, AutoCompleteComponent, TextInputErrorComponent, TextInputComponent,
               FormsModule,
               RouterTestingModule,
               TranslocoTestingModule.forRoot({
@@ -28,7 +30,9 @@ describe(ChangeFilterComponent.name, () => {
               }),
             
             ],
-            declarations: [ChangeFilterComponent, AutoCompleteComponent, TextInputErrorComponent, TextInputComponent],
+            providers: [
+              provideZoneChangeDetection()
+            ]
       }).compileComponents();
     });
 

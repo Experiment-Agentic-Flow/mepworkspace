@@ -1,5 +1,7 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { KeyboardEventKey } from '../../components/common/keyboard';
+import { IconButtonComponent } from "../buttons/icon-button/icon-button.component";
+import { NgClass } from "@angular/common";
 
 export class PanelToolbarItem {
     translateKey: string;
@@ -19,7 +21,7 @@ export class PanelToolbarItem {
     styleUrls: [
         "./panel-toolbar.component.css"
     ],
-  standalone: false
+    imports: [IconButtonComponent, NgClass]
 })
 export class PanelToolbarComponent {
     @Input() items: PanelToolbarItem[] = [];
@@ -37,7 +39,7 @@ export class PanelToolbarComponent {
             const item = this.items.mustFind(it => it.name === name);
             if (item.disabled) return;
 
-            const selected = this.items.firstOrDefault(it => it.selected);
+            const selected = this.items.find(it => it.selected);
             if (selected) selected.selected = false;
             
             item.selected = true;
@@ -53,7 +55,7 @@ export class PanelToolbarComponent {
 
     @Input() set sidePanelVisible(value: boolean) {
         if (!value) {
-            const item = this.items.firstOrDefault(it => it.selected);
+            const item = this.items.find(it => it.selected);
             if (item) item.selected = false;
         }
     }

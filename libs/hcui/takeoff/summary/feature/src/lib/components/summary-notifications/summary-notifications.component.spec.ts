@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { NotificationCardComponent } from '@hcworkspace/shared/user-interface/mep-notification-card';
 import { SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
@@ -44,6 +45,7 @@ describe('SummaryNotificationsComponent', () => {
       providers: [
         { provide: NotificationService, useFactory: () => notificationServiceStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

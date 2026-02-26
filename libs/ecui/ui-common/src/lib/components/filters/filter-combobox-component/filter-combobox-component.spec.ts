@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from "@angular/router/testing";
 import { TestHelper } from '../../../test-helper';
@@ -21,7 +22,10 @@ describe(FilterComboBoxComponent.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-          imports: [RouterTestingModule, FormsModule, 
+          imports: [
+            CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
+            FilterComboBoxComponent, FilterConditionComponent, InnerFilterComponent,
+            RouterTestingModule, FormsModule, 
             TranslocoTestingModule.forRoot({
               langs: { en: {} },
               translocoConfig: {
@@ -31,10 +35,9 @@ describe(FilterComboBoxComponent.name, () => {
             }),
             TranslocoLocaleModule
           ],
-          declarations: [
-              CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
-              FilterComboBoxComponent, FilterConditionComponent, InnerFilterComponent
-            ]
+          providers: [
+            provideZoneChangeDetection()
+          ]
         })
         .compileComponents();
     });

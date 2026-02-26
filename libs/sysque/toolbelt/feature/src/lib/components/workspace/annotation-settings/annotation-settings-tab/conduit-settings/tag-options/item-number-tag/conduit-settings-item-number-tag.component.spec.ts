@@ -12,7 +12,7 @@ import { CommonModule } from '@angular/common';
 import { SysqueDropdownOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
 import { SysqueCheckboxOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
 import { SysqueLocationOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { MockComponent } from 'ng-mocks';
 
 describe('ConduitSettingsItemNumberTagComponent', () => {
@@ -47,7 +47,9 @@ describe('ConduitSettingsItemNumberTagComponent', () => {
         MockComponent(SysqueCheckboxOptionsLineComponent),
         MockComponent(SysqueLocationOptionsLineComponent)],
       imports: [CommonModule],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
+      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 

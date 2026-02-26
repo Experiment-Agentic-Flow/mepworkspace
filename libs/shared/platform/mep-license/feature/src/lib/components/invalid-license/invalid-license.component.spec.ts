@@ -1,4 +1,5 @@
 import { waitForAsync, TestBed, ComponentFixture } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { InvalidLicenseComponent } from './invalid-license.component';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -26,7 +27,9 @@ describe('InvalidLicenseComponent', () => {
           })
         ],
         declarations: [InvalidLicenseComponent, MockComponent(MepInfographicComponent)],
-        providers: [{ provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }],
+        providers: [{ provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        provideZoneChangeDetection()
+      ],
       }).compileComponents();
     })
   );

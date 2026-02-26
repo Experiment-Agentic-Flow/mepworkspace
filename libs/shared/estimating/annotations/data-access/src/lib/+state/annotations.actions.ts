@@ -5,6 +5,7 @@ import {
   AnnotationGroupSaveObject,
   DescriptionByTakeoffIds,
   OrderDirection,
+  TakeoffAnnotationGroup,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
@@ -97,16 +98,6 @@ export const deleteAnnotationGroupByIdSuccess = createAction(
 export const deleteAnnotationGroupByIdError = createAction(
   '[Annotations] Delete Annotation Group By id Error',
   (groupId: string) => ({ groupId })
-);
-
-export const updateAnnotationGroups = createAction(
-  '[Annotations] Update AnnotationGroups',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
-);
-
-export const updateAnnotationGroupsSuccess = createAction(
-  '[Annotations] Update Annotation Groups Success',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
 export const updateAnnotationScale = createAction(
@@ -256,15 +247,6 @@ export const linkAnnotationGroup = createAction(
   (payload: { groupId: string; takeoffId: string }) => payload
 );
 
-export const linkAnnotationSuccess = createAction(
-  '[Annotations] Link Annotation Success',
-  (estimateLineItemId: string, measurementId: string, itemDescription: string) => ({
-    estimateLineItemId,
-    measurementId,
-    itemDescription,
-  })
-);
-
 export const unlinkTakeoffs = createAction(
   '[Annotations] Unlink Takeoffs',
   (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
@@ -352,11 +334,6 @@ export const updateCurrentAdderOrElevationValue = createAction(
   (currentAdderOrElevationValue?: number) => ({ currentAdderOrElevationValue })
 );
 
-export const deleteTakeoffSuccess = createAction(
-  '[Annotations] Delete Takeoff Success',
-  (deletedMeasurementIds: string[]) => ({ deletedMeasurementIds })
-);
-
 export const unlinkAnnotationSuccess = createAction(
   '[Annotations] Unlink Annotation Success',
   (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
@@ -376,23 +353,6 @@ export const deleteAnnotationGroupsByItemIdsError = createAction(
   '[Annotations] Delete Annotation Groups By Item ids Error'
 );
 
-export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
-  '[Annotations] Delete Annotation Groups By Item ids from typical',
-  (deletedLineItemIdsWithLinkedAnnotations: string[], typicalHeaderId: string) => ({
-    deletedLineItemIdsWithLinkedAnnotations,
-    typicalHeaderId,
-  })
-);
-
-export const deleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
-  '[Annotations] Delete Annotation Groups By Item ids from typical Success',
-  (payload: string[], typicalHeaderId: string) => ({ payload, typicalHeaderId })
-);
-
-export const deleteAnnotationGroupsByItemIdsFromTypicalError = createAction(
-  '[Annotations] Delete Annotation Groups By Item ids from typical Error'
-);
-
 export const setOrderAndSaveAnnotationGroups = createAction(
   '[Annotations] Set Order And Save Annotation Groups',
   (groupIds: string[], orderDirection: OrderDirection) => ({
@@ -403,16 +363,12 @@ export const setOrderAndSaveAnnotationGroups = createAction(
 
 export const linkedAnnotationGroupsPersistenceRequiresHandling = createAction(
   '[Annotations] Linked Annotation Groups Persistence Requires Handling',
-  (data: AnnotationGroupPersistenceData) => ({
-    data,
-  })
+  (data: AnnotationGroupPersistenceData) => ({ data })
 );
 
 export const linkedAnnotationGroupsDeletionRequiresHandling = createAction(
   '[Annotations] Linked Annotation Groups Deletion Requires Handling',
-  (data: AnnotationGroup) => ({
-    data,
-  })
+  (data: TakeoffAnnotationGroup) => ({ data })
 );
 
 export const updateAnnotationGroupsUpdateTakeoffSagaSuccess = createAction(
@@ -431,8 +387,6 @@ const allAnnotationActions = union({
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdSuccess,
   deleteAnnotationGroupByIdError,
-  updateAnnotationGroups,
-  updateAnnotationGroupsSuccess,
   updateAnnotationScale,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
@@ -468,7 +422,6 @@ const allAnnotationActions = union({
   automaticallyAlignDrawingsSuccess,
   automaticallyAlignDrawingsError,
   linkAnnotationGroup,
-  linkAnnotationSuccess,
   unlinkTakeoffs,
   unlinkTakeoffsSuccess,
   unlinkTakeoffsError,
@@ -492,14 +445,10 @@ const allAnnotationActions = union({
   updateFilterTakeoffIds,
   updateAnnotationBaseFilters,
   updateCurrentAdderOrElevationValue,
-  deleteTakeoffSuccess,
   unlinkAnnotationSuccess,
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteAnnotationGroupsByItemIdsError,
-  deleteAnnotationGroupsByItemIdsFromTypical,
-  deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
-  deleteAnnotationGroupsByItemIdsFromTypicalError,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
 });
 

@@ -3,6 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DeleteServiceTypeComponent } from './delete-service-type.component';
 import { DeleteServiceTypeDialogConfig } from './types';
 import { CommonModule } from '@angular/common';
@@ -25,6 +26,9 @@ describe('DeleteServiceTypeComponent', () => {
     TestBed.configureTestingModule({
       declarations: [DeleteServiceTypeComponent, MockDirective(AngularDraggableDirective), MockComponent(SysqueAlertComponent)],
       imports: [CommonModule, FormsModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

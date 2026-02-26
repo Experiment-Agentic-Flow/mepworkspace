@@ -5,6 +5,7 @@ import { cloneDeep } from 'lodash';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
+import { HcuiWbsEvents } from '@hcworkspace/hcui/wbs/api';
 
 export const WBS_FEATURE_KEY = 'workBreakdownStructures';
 
@@ -20,7 +21,6 @@ export interface WbsState {
   //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
   additionalTreesToCreate: { treeId: string; treeName: string }[];
-  isWbsUpdateInProgress: boolean;
   defaultNodeCopies: WbsNode[]; //this list contains both deleted and active default node copies
   selectedCategory: { id: string; name: string; treeName: string; forestId: string; industry: Industry };
 }
@@ -40,7 +40,6 @@ export const initialState: WbsState = {
   selectedTags: [],
   lastCreatedNode: null,
   additionalTreesToCreate: [],
-  isWbsUpdateInProgress: false,
   defaultNodeCopies: [],
   selectedCategory: undefined,
 };
@@ -125,11 +124,11 @@ export const reducer = createReducer(
     ...state,
     customerTrees: action.existingTrees != null ? [...action.existingTrees] : [...state.customerTrees],
   })),
-  on(WbsActions.createAdditionalTreesForForestSuccess, (state, action) => ({
+  on(HcuiWbsEvents.createAdditionalTreesForForestSuccess, (state, action) => ({
     ...state,
     customerTrees: [...state.customerTrees, ...action.customerTrees],
   })),
-  on(WbsActions.setCustomerTrees, (state, action) => ({
+  on(HcuiWbsEvents.setCustomerTrees, (state, action) => ({
     ...state,
     customerTrees: [...state.customerTrees, ...action.customerTrees],
   })),
@@ -144,10 +143,6 @@ export const reducer = createReducer(
     customerForest: action.forestId,
     customerTrees: [...state.customerTrees, ...action.existingTrees],
     additionalTreesToCreate: [...state.additionalTreesToCreate, ...action.additionalTreeIdNameList],
-  })),
-  on(WbsActions.bulkUpdateNodes, (state) => ({
-    ...state,
-    isWbsUpdateInProgress: true,
   })),
   //Add or update multiple nodes for the active nodes, deleted nodes and default node copies lists in state
   //The steps to update the active nodes, deleted nodes and default node copies are:
@@ -201,7 +196,6 @@ export const reducer = createReducer(
       activeNodes: actualActivatedNodes,
       deletedNodes: actualDeletedNodes,
       defaultNodeCopies: actualDefaultNodeCopies,
-      isWbsUpdateInProgress: false,
       suggestedTags: updatedSuggestedTags,
     };
   }),

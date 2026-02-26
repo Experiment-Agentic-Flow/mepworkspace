@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CustomNumberInputFieldTypeComponent } from './number-input.component';
 import { DxNumberBoxComponent, DxNumberBoxModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
@@ -12,6 +13,9 @@ describe('CustomNumberInputFieldTypeComponent', () => {
       declarations: [
         CustomNumberInputFieldTypeComponent,
         MockComponent(DxNumberBoxComponent),
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

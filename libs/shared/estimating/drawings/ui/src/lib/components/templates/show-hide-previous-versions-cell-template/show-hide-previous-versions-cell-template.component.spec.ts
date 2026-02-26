@@ -1,4 +1,4 @@
-import { Component, Pipe, PipeTransform } from '@angular/core';
+import { Component, Pipe, PipeTransform, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -54,6 +54,9 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
         DxTemplateTestDoubleDirective,
         WrapperComponent,
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

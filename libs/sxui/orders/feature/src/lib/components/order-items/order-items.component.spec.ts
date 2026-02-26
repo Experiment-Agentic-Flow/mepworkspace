@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -270,6 +271,7 @@ describe('OrderItemsComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrderService, useFactory: () => orderServiceStub },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

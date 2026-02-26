@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CheckmarkListItemComponent } from './checkmark-list-item.component';
 import { By } from '@angular/platform-browser';
 
@@ -15,7 +16,10 @@ describe('CheckmarkListItemComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            declarations: [CheckmarkListItemComponent]
+            declarations: [CheckmarkListItemComponent],
+            providers: [
+              provideZoneChangeDetection()
+            ]
         }).compileComponents();
 
 

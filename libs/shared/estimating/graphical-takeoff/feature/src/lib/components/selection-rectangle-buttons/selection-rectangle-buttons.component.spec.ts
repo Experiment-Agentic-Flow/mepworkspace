@@ -2,9 +2,8 @@ import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testi
 import { SelectionRectangleService, StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MockDirective, MockService } from 'ng-mocks';
 import { SelectionRectangleButtonsComponent } from './selection-rectangle-buttons.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SelectionRectangleButtonItem } from '../../models/selection-rectangle-button-item';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
@@ -13,23 +12,27 @@ describe('SelectionRectangleButtonsComponent', () => {
   let component: SelectionRectangleButtonsComponent;
   let fixture: ComponentFixture<SelectionRectangleButtonsComponent>;
   let selectionRectangleService: SelectionRectangleService
-  let mockButtonItem: SelectionRectangleButtonItem = {
-    selectionRectangle: <any>{
-        id: 'test-id',
-        groupId: 'test-group-id',
-        groupType: MiscFabricGroupType.selectionRectangle,
-        rectCoords: {
-          tr: { x: 300, y: 100 },
-          tl: { x: 200, y: 100 },
-          bl: { x: 200, y: 300 },
-          br: { x: 300, y: 300 }
-        }
-      },
+  
+  const mockSelectionRectangle = <any>{
+    id: 'test-id',
+    groupId: 'test-group-id',
+    groupType: MiscFabricGroupType.selectionRectangle,
+    rectCoords: {
+      tr: { x: 300, y: 100 },
+      tl: { x: 200, y: 100 },
+      bl: { x: 200, y: 300 },
+      br: { x: 300, y: 300 }
+    },
+    itemId: 'item-id'
+  };
+  
+  const mockProps = {
+    selectionRectangle: mockSelectionRectangle,
     aiScheduleSuccess: false,
-    noResultsFound: false,
+    noResultsFoundCounter: 0,
     aiScheduleTitle: 'Test AI Schedule',
     drawingPngPath: 'path/to/drawing.png',
-    id: 'button-item-id'
+    rectangleId: 'test-id'
   };
 
   beforeEach(async () => {
@@ -38,6 +41,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       updateSelectionRectangleStyle: jest.fn(),
       cancelSelectionRectangle: jest.fn(),
       getSelectionAsImageUrl: jest.fn().mockResolvedValue('mockImageUrl'),
+      lockAllSelectionRectangles: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -51,15 +55,22 @@ describe('SelectionRectangleButtonsComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: SelectionRectangleService, useValue: selectionRectangleService }],
+      providers: [{ provide: SelectionRectangleService, useValue: selectionRectangleService },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 
 
-  function initComponent(buttonItem: SelectionRectangleButtonItem = mockButtonItem) {
+  function initComponent(props = mockProps) {
     fixture = TestBed.createComponent(SelectionRectangleButtonsComponent);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('buttonItem', buttonItem);
+    fixture.componentRef.setInput('selectionRectangle', props.selectionRectangle);
+    fixture.componentRef.setInput('aiScheduleSuccess', props.aiScheduleSuccess);
+    fixture.componentRef.setInput('noResultsFoundCounter', props.noResultsFoundCounter);
+    fixture.componentRef.setInput('aiScheduleTitle', props.aiScheduleTitle);
+    fixture.componentRef.setInput('drawingPngPath', props.drawingPngPath);
+    fixture.componentRef.setInput('rectangleId', props.rectangleId);
     fixture.detectChanges();
   }
 
@@ -75,14 +86,14 @@ describe('SelectionRectangleButtonsComponent', () => {
         jest.spyOn(SelectionRectangleButtonsComponent.prototype, 'showButtonPanel');
         initComponent();
 
-        expect(component.showButtonPanel).toHaveBeenCalledWith(mockButtonItem.selectionRectangle);
+        expect(component.showButtonPanel).toHaveBeenCalledWith(mockSelectionRectangle);
       });
 
       it ('should hide the buttons if button item selection rectangle is null', () => {
         jest.spyOn(SelectionRectangleButtonsComponent.prototype, 'hideButtonPanel');
 
-        initComponent(<any>{
-          id: 'button-item-id-2',
+        initComponent({
+          ...mockProps,
           selectionRectangle: null,
         });
 
@@ -93,17 +104,15 @@ describe('SelectionRectangleButtonsComponent', () => {
     describe('isDesignationCreated state', () => {
       it('should set isDesignationCreated to true and update the annotation style if buttonItem aiScheduleSuccess is true and is loading', fakeAsync(() => {
         selectionRectangleService.updateSelectionRectangleStyle = jest.fn();
-        
+        const lockSpy = jest.spyOn(selectionRectangleService, 'lockAllSelectionRectangles');
+
         initComponent({
-          ...mockButtonItem,
+          ...mockProps,
           aiScheduleSuccess: false,
         }); 
         component.isLoading = true;
         component.isDesignationCreated = false;
-        fixture.componentRef.setInput('buttonItem', {
-          ...mockButtonItem,
-          aiScheduleSuccess: true,
-        });
+        fixture.componentRef.setInput('aiScheduleSuccess', true);
 
         fixture.detectChanges();
         flush();
@@ -111,25 +120,24 @@ describe('SelectionRectangleButtonsComponent', () => {
         expect(component.isDesignationCreated).toBe(true);
         expect(component.isLoading).toBe(false);
         expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(
-          StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE, mockButtonItem.selectionRectangle.id);
+          StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE, mockProps.rectangleId);
+        expect(selectionRectangleService.lockAllSelectionRectangles).toHaveBeenCalled();
       }));
     });
 
-    describe('noResultsFound', () => {
-      it('should set isDesignationCreated to false and reset the selection rectangle color if is loading is true and no results found is true', fakeAsync(() => {
+    describe('noResultsFoundCounter', () => {
+      it('should set isDesignationCreated to false and reset the selection rectangle color if is loading is true and counter is greater than 0', fakeAsync(() => {
         selectionRectangleService.updateSelectionRectangleStyle = jest.fn();
         
         initComponent({
-          ...mockButtonItem,
+          ...mockProps,
           aiScheduleSuccess: false,
+          noResultsFoundCounter: 0,
         }); 
         component.resetSelectionRectangleColor = jest.fn();
         component.isLoading = true;
         component.isDesignationCreated = true;
-        fixture.componentRef.setInput('buttonItem', {
-          ...mockButtonItem,
-          noResultsFound: true,
-        });
+        fixture.componentRef.setInput('noResultsFoundCounter', 1);
 
         fixture.detectChanges();
         flush();
@@ -137,6 +145,38 @@ describe('SelectionRectangleButtonsComponent', () => {
         expect(component.isDesignationCreated).toBe(false);
         expect(component.isLoading).toBe(false);
         expect(component.resetSelectionRectangleColor).toHaveBeenCalled();
+      }));
+
+      it('should trigger effect again when counter increments from 1 to 2', fakeAsync(() => {
+        selectionRectangleService.updateSelectionRectangleStyle = jest.fn();
+        
+        initComponent({
+          ...mockProps,
+          aiScheduleSuccess: false,
+          noResultsFoundCounter: 0,
+        }); 
+        component.resetSelectionRectangleColor = jest.fn();
+        component.isLoading = true;
+        component.isDesignationCreated = true;
+        
+        // First increment: 0 -> 1
+        fixture.componentRef.setInput('noResultsFoundCounter', 1);
+        fixture.detectChanges();
+        flush();
+        expect(component.resetSelectionRectangleColor).toHaveBeenCalledTimes(1);
+        expect(component.isLoading).toBe(false);
+        
+        // Reset state and increment counter again: 1 -> 2
+        component.isLoading = true;
+        component.isDesignationCreated = true;
+        fixture.componentRef.setInput('noResultsFoundCounter', 2);
+        
+        fixture.detectChanges();
+        flush();
+
+        expect(component.isDesignationCreated).toBe(false);
+        expect(component.isLoading).toBe(false);
+        expect(component.resetSelectionRectangleColor).toHaveBeenCalledTimes(2);
       }));
     });
   });
@@ -148,7 +188,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       jest.spyOn(selectionRectangleService, 'getSelectionAsImageUrl').mockReturnValue(Promise.resolve('mockImageUrl'));
       const updateSelectionSpy = jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
       initComponent({
-          ...mockButtonItem,
+          ...mockProps,
           aiScheduleSuccess: false,
           drawingPngPath: 'mockDrawingPngPath'          
         }); 
@@ -174,7 +214,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       jest.spyOn(selectionRectangleService, 'getSelectionAsImageUrl').mockReturnValue(Promise.resolve(null));
       const updateSelectionSpy = jest.spyOn(selectionRectangleService, 'updateSelectionRectangleStyle');
         initComponent({
-          ...mockButtonItem,
+          ...mockProps,
           aiScheduleSuccess: false,
           drawingPngPath: 'mockDrawingPngPath'          
         }); 
@@ -211,7 +251,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       
       expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalledWith('test-id');
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.onCancel.emit).toHaveBeenCalled();
+      expect(component.onCancel.emit).toHaveBeenCalledWith('item-id');
     });
 
     it('should reset the Selection Rectangle Color and cancel loading on Cancel button click if loading is in progress', () => {
@@ -227,7 +267,7 @@ describe('SelectionRectangleButtonsComponent', () => {
       
       expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_STYLE, 'test-id');
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.onCancel.emit).toHaveBeenCalled();
+      expect(component.onCancel.emit).toHaveBeenCalledWith('item-id');
       expect(component.isLoading).toBe(false);
     });
   });
@@ -248,7 +288,7 @@ describe('SelectionRectangleButtonsComponent', () => {
 
       component.showButtonPanel(mockAnnotation);
 
-      expect(component.buttonPanelPosition.left).toBe('222px'); //  200 + ((300 - 200) / 2) - 28)
+      expect(component.buttonPanelPosition.left).toBe('250px'); //  200 + ((300 - 200) / 2))
       expect(component.buttonPanelPosition.top).toBe('300px');
       expect(component.displayButtonPanel).toBe(true);
     });
@@ -283,6 +323,56 @@ describe('SelectionRectangleButtonsComponent', () => {
 
       expect(component.displayButtonPanel).toBe(false);
       expect(component.isDesignationCreated).toBe(false);
+    });
+  });
+
+  describe('Confirm button rendering', () => {
+    it('should render confirm with translated text when not loading and designation not created', () => {
+      initComponent();
+      component.displayButtonPanel = true;
+      component.isLoading = false;
+      component.isDesignationCreated = false;
+      fixture.detectChanges();
+
+      const confirmButton = fixture.nativeElement.querySelector('#confirm-selection');
+      expect(confirmButton).toBeTruthy();
+      expect(confirmButton.textContent.trim()).toBeTruthy();
+    });
+
+    it('should not render confirm when loading', () => {
+      initComponent();
+      component.displayButtonPanel = true;
+      component.isLoading = true;
+      component.isDesignationCreated = false;
+      fixture.detectChanges();
+
+      const confirmButton = fixture.nativeElement.querySelector('#confirm-selection');
+      expect(confirmButton).toBeFalsy();
+    });
+
+    it('should not render confirm when designation is created', () => {
+      initComponent();
+      component.displayButtonPanel = true;
+      component.isLoading = false;
+      component.isDesignationCreated = true;
+      fixture.detectChanges();
+
+      const confirmButton = fixture.nativeElement.querySelector('#confirm-selection');
+      expect(confirmButton).toBeFalsy();
+    });
+
+    it('should call onOkButtonClicked when confirm is clicked', () => {
+      initComponent();
+      component.displayButtonPanel = true;
+      component.isLoading = false;
+      component.isDesignationCreated = false;
+      fixture.detectChanges();
+
+      jest.spyOn(component, 'onOkButtonClicked');
+      const confirmButton = fixture.nativeElement.querySelector('#confirm-selection');
+      confirmButton.click();
+
+      expect(component.onOkButtonClicked).toHaveBeenCalled();
     });
   });
 

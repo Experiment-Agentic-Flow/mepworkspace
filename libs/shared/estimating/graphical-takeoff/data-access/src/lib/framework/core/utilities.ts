@@ -2,7 +2,7 @@ import { Injectable, OnDestroy, effect } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   FabricAnnotation,
   FabricObjectWith,
@@ -42,9 +42,9 @@ export default class Utilities implements OnDestroy {
     private decoration: Decoration,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private localizationUtilities: LocalizationUtilities,
-    private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi
   ) {
-    this.graphicalTakeoffSettingsApi.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
+    this.sharedUserCompanySettingsApi.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((setting) => {
       Utilities.borderOverride = setting?.showOutline
         ? {
             color: setting.outlineColor,
@@ -205,7 +205,8 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case AnnotationType.polygon: {
+      case AnnotationType.polygon:
+      case AnnotationType.avoidanceArea: {
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;
@@ -343,26 +344,6 @@ export default class Utilities implements OnDestroy {
     ActiveCanvas.foregroundCanvas.hoverCursor = hoverCursor;
   }
 
-  static shadeColor(color: string, percent: number) {
-    var f = parseInt(color.slice(1), 16),
-      t = percent < 0 ? 0 : 255,
-      p = percent < 0 ? percent * -1 : percent,
-      R = f >> 16,
-      G = (f >> 8) & 0x00ff,
-      B = f & 0x0000ff;
-    return (
-      '#' +
-      (
-        0x1000000 +
-        (Math.round((t - R) * p) + R) * 0x10000 +
-        (Math.round((t - G) * p) + G) * 0x100 +
-        (Math.round((t - B) * p) + B)
-      )
-        .toString(16)
-        .slice(1)
-    );
-  }
-
   recalculateLineFromPoint(p, annotationObjectInfo: AnnotationObjectInfo) {
     const connection1 = p.connections.find((c) => c.attach === 'end');
     const connection2 = p.connections.find((c) => c.attach === 'start');
@@ -388,7 +369,6 @@ export default class Utilities implements OnDestroy {
       if (p.groupType !== MiscFabricGroupType.scaleCalibration && p.groupType !== 'arrow') {
         //things we don't need the line length displayed
         if (line2.decorations) {
-          line2.updateDecorations(true);
           line2.showDecorations(true);
         }
       }
@@ -409,7 +389,6 @@ export default class Utilities implements OnDestroy {
       if (p.groupType !== MiscFabricGroupType.scaleCalibration && p.groupType !== 'arrow') {
         //things we don't need the line length displayed
         if (line1.decorations) {
-          line1.updateDecorations(true);
           line1.showDecorations(true);
         }
       }
@@ -480,11 +459,6 @@ export default class Utilities implements OnDestroy {
     ActiveCanvas.canvas.remove(ActiveCanvas.circleAreaText);
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleLengthText);
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleAreaText);
-  }
-
-  static isCanvasEmpty() {
-    if (ActiveCanvas.canvas.getObjects().length > 0) return false;
-    else return true;
   }
 
   static deleteLineConnections(lineId: string, connectedObjects: any) {
@@ -611,10 +585,14 @@ export default class Utilities implements OnDestroy {
     if (obj.type === 'line') {
       const isDimensionLine = obj.groupType === AnnotationGroupType.dimension;
 
-      if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0 && !obj.isIsometric) {
+      if (
+        (isDimensionLine || this.decoration.showHorizontalLengths === 'whenSelected') &&
+        obj.counted &&
+        obj.length > 0 &&
+        !obj.isIsometric
+      ) {
         if (!obj.decorations) {
-          const objectLengthFormatted = this.localizationUtilities.localizeNumber(obj.length);
-          const lengthTextObj = this.decoration.drawLengthText(objectLengthFormatted, { groupType: obj.groupType });
+          const lengthTextObj = this.decoration.drawLengthText();
           this.decoration.attach(obj, lengthTextObj, isDimensionLine);
         }
 
@@ -630,7 +608,6 @@ export default class Utilities implements OnDestroy {
     }
 
     if (showDecorations) {
-      obj.updateDecorations();
       obj.visibleDecorations = true;
       obj.showDecorations(true);
     }

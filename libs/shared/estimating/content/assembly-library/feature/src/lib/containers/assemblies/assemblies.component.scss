@@ -52,14 +52,14 @@
   font-size: $font-size-24;
   padding: 0 16px;
   color: $col_trimble_brand_neutral_gray;
-  background-color: $col_white;
+  background-color: $col_neutral_white;
 }
 
 .close-toolbar-item {
   float: right;
 }
 
-::ng-deep #designationsAutoCreatePopup > div {
+::ng-deep #scheduleReaderPopup > div {
   border-radius: 8px;
 }
 

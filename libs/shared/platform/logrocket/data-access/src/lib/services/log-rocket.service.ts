@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import * as LogRocket from 'logrocket';
+import LogRocket from 'logrocket';
 import { filter, withLatestFrom } from 'rxjs/operators';
 import { LogRocketDataAccessConfig } from '../config/log-rocket-data-access.config';
 

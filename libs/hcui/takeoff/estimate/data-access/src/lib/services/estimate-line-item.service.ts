@@ -66,10 +66,21 @@ export class EstimateLineItemService {
   }
 
   replaceEstimateLineItem(request) {
-    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/replace`, request).pipe(
+    return this.httpClient.post(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/components/replace`, request).pipe(
       tap(() => {
         // Notify when an item was replaced
-        if (request && request.itemId) {
+        if (request && request.existingItemId) {
+          this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
+        }
+      })
+    );
+  }
+
+  replaceAssembly(request) {
+    return this.httpClient.post(`${this.estimateLineItemBaseURI}/v2/assemblylineitem/replaceAssembly`, request).pipe(
+      tap(() => {
+        // Notify when an assembly was replaced
+        if (request && request.estimateLineItemId) {
           this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
         }
       })
@@ -106,9 +117,18 @@ export class EstimateLineItemService {
       onBeforeSend: (method: any, options: any) => {
         options.cache = true;
 
-        if (method === 'update') {
-          if (options.data) {
-            options.data.estimateId = requestOptions.filterOptions.estimateId;
+        if (method === 'update' && options.data?.values) {
+          options.data.estimateId = requestOptions.filterOptions.estimateId;
+
+          const parsed = JSON.parse(options.data.values);
+
+          const propertyName = Object.keys(parsed)[0];
+          switch (propertyName) {
+            case 'netPrice':
+            case 'labor':
+            case 'discountMultiplier':
+              this.updateRequestWithComponentIdentifiers(datasource, options);
+              break;
           }
         }
 
@@ -148,6 +168,90 @@ export class EstimateLineItemService {
     return datasource;
   }
 
+  getAuditTrailDataSourceConfiguration(datasource: DataSource, estimateId: string) {
+    if (!estimateId)
+      throw new Error('Invalid options provided: estimate id was not provided!');
+
+    let errorHandler: (error) => void;
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {
+        options.cache = true;
+
+        if (method === 'update' && options.data?.values) {
+          options.data.estimateId = estimateId;
+
+          const parsed = JSON.parse(options.data.values);
+
+          const propertyName = Object.keys(parsed)[0];
+          switch (propertyName) {
+            case 'netPrice':
+            case 'labor':
+            case 'discountMultiplier':
+              this.updateRequestWithComponentIdentifiers(datasource, options);
+              break;
+          }
+        }
+
+        errorHandler = (error) => this.onErrorHandler(method, error);
+        return this.authenticateApi.accessToken$
+          .pipe(
+            tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
+            take(1)
+          )
+          .toPromise();
+      },
+      loadUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/audittrail`,
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
+      errorHandler: (error) => errorHandler(error),
+    };
+
+    options.loadParams = {
+      estimateId: estimateId,
+    };
+    const store = AspNetData.createStore(options);
+    const loadFunction = this.auditTrailLoadService.getLoadFunction();
+
+    if (loadFunction !== undefined) {
+      store.load = loadFunction;
+    }
+
+    datasource = new DataSource({
+      store: store,
+      onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
+      reshapeOnPush: true,
+    });
+
+    this.auditTrailDataSource = datasource;
+
+    return datasource;
+  }
+
+  private updateRequestWithComponentIdentifiers(dataSource: DataSource<any, any>, options: any) {
+    // Find the item in the current data source that matches the composite key sent in the update request125
+    let updateItem;
+    const itemsStack = [...dataSource.items()];
+    while (itemsStack.length > 0) {
+      const item = itemsStack.pop();
+
+      const rowKey = item.id;
+      const updateKey = options.data.key;
+      if (updateKey === rowKey) {
+        updateItem = item;
+        break;
+      }
+    }
+
+    if (updateItem) {
+      // No longer need to send the composite key that bloats the request. Endpoint is re-used for other updates (discount) so we cannot remove entirely at this time
+      options.data.key = JSON.stringify([]);
+      options.data.itemId = updateItem.itemId;
+      options.data.sizeString = updateItem.sizeString;
+      options.data.alternateReplacedId = updateItem.replacedId;
+      options.data.isDesignation = updateItem.isDesignation;
+    }
+  }
+
   getItemsByAnnotationGroupIds(annotationGroupIds: string[], estimateId: string): Observable<EstimateLineItem[]> {
     let params = new HttpParams();
 
@@ -172,6 +276,8 @@ export class EstimateLineItemService {
       workBreakdown2: item.workBreakdown2,
       workBreakdown3: item.workBreakdown3,
       workBreakdown4: item.workBreakdown4,
+      workBreakdown5: item.workBreakdown5,
+      workBreakdown6: item.workBreakdown6,
     }));
 
     return this.httpClient.post<boolean>(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/duplicate`, {
@@ -188,6 +294,8 @@ export class EstimateLineItemService {
       WorkBreakdown2: wbsUpdaterequest.workBreakdown2,
       WorkBreakdown3: wbsUpdaterequest.workBreakdown3,
       WorkBreakdown4: wbsUpdaterequest.workBreakdown4,
+      WorkBreakdown5: wbsUpdaterequest.workBreakdown5,
+      WorkBreakdown6: wbsUpdaterequest.workBreakdown6,
     });
   }
 
@@ -197,8 +305,8 @@ export class EstimateLineItemService {
     } else {
       this.toastService.error(error.message);
     }
-  }
-
+    }
+    
   private buildFilter(filterOptions: FilterOptions) {
     const filter = [['estimateId', '=', filterOptions.estimateId]];
     if (filterOptions.catalog) {

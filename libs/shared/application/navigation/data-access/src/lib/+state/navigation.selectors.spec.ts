@@ -143,4 +143,10 @@ describe('Navigation Selectors', () => {
     let result = navigationQuery.getIsTrimbleAssistantVisible(storeState);
     expect(result).toBeTruthy();
   });
+
+  it('should return the applicationName state', () => {
+    storeState.navigation.applicationName = 'TestApp';
+    let result = navigationQuery.getApplicationName(storeState);
+    expect(result).toEqual('TestApp');
+  });
 });

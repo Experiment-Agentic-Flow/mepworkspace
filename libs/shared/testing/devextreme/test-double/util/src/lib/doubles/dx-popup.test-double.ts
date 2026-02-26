@@ -17,12 +17,11 @@ import { DxPopupComponent } from 'devextreme-angular';
 @Component({
   selector: 'dx-popup',
   template: `
-    <ng-container *ngIf="visible">
-      <ng-template
-        *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
-        [ngTemplateOutlet]="contentTemplateRef"
-      ></ng-template>
-    </ng-container>
+    @if (visible) {
+      @for (contentTemplateRef of contentTemplateRefs.toArray(); track contentTemplateRef) {
+        <ng-template [ngTemplateOutlet]="contentTemplateRef"></ng-template>
+      }
+    }
     <ng-content></ng-content>
   `,
   providers: [

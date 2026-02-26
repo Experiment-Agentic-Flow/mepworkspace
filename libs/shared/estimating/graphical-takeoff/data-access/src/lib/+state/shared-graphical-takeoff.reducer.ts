@@ -1,10 +1,9 @@
-import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
-  MODES,
   MultiPageRunInfo,
   scaleCalibrationToolName,
   SelectionRectangle,
@@ -17,7 +16,6 @@ export const SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY = 'sharedGraphicalTakeoff';
 export interface SharedGraphicalTakeoffState {
   isMigratingCompanyStylesInProgress: boolean;
   showAddImageNoProjectPopup: boolean;
-  canvasMode: MODES;
   canvasTool: CanvasTool;
   verticalLengthEnabled: boolean;
   loadedDrawing: Drawing;
@@ -26,7 +24,7 @@ export interface SharedGraphicalTakeoffState {
   isInitializedCanvasManager: boolean;
   isCanvasViewportSet: boolean;
   pointText: boolean;
-  loadedAnnotations: UngroupedAnnotation[];
+  loadedAnnotationGroups: AnnotationGroup[];
   areAnnotationsHidden: boolean;
   takeoffInProgress: TakeoffInProgress;
   multiPageRunInfo: MultiPageRunInfo;
@@ -42,7 +40,6 @@ export interface SharedGraphicalTakeoffPartialState {
 export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   isMigratingCompanyStylesInProgress: false,
   showAddImageNoProjectPopup: false,
-  canvasMode: MODES.select,
   canvasTool: undefined,
   verticalLengthEnabled: false,
   loadedDrawing: null,
@@ -51,7 +48,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   isInitializedCanvasManager: false,
   isCanvasViewportSet: false,
   pointText: false,
-  loadedAnnotations: [],
+  loadedAnnotationGroups: [],
   areAnnotationsHidden: false,
   takeoffInProgress: null,
   multiPageRunInfo: null,
@@ -88,9 +85,6 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup, (state, action) => {
     return { ...state, showAddImageNoProjectPopup: action.showAddImageNoProjectPopup };
   }),
-  on(SharedGraphicalTakeoffActions.changeCanvasMode, (state, action) => {
-    return { ...state, canvasMode: action.mode };
-  }),
   on(SharedGraphicalTakeoffActions.setLoadedDrawing, (state, action) => {
     return { ...state, loadedDrawing: action.drawing, mergeMode: false, splitMode: false };
   }),
@@ -115,35 +109,35 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet, (state, action) => {
     return { ...state, isCanvasViewportSet: action.isSet };
   }),
-  on(SharedGraphicalTakeoffActions.saveSelectionRectangle, (state, action) => { 
-    const filteredRectangles = state.selectionRectangles.filter(rect => rect.id !== action.rectangleToSave.id);
-    
+  on(SharedGraphicalTakeoffActions.saveSelectionRectangle, (state, action) => {
+    const filteredRectangles = state.selectionRectangles.filter((rect) => rect.id !== action.rectangleToSave.id);
+
     return {
-      ...state, 
-      selectionRectangles: [...filteredRectangles, {...action.rectangleToSave}],
+      ...state,
+      selectionRectangles: [...filteredRectangles, { ...action.rectangleToSave }],
     };
   }),
   on(SharedGraphicalTakeoffActions.cancelSelectionRectangle, (state, action) => {
-    const filteredRectangles = state.selectionRectangles.filter(rect => rect.id !== action.rectangleId);
-    return { 
-      ...state, 
-      selectionRectangles: [...filteredRectangles], 
+    const filteredRectangles = state.selectionRectangles.filter((rect) => rect.id !== action.rectangleId);
+    return {
+      ...state,
+      selectionRectangles: [...filteredRectangles],
     };
   }),
-   on(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles, (state) => {   
+  on(SharedGraphicalTakeoffActions.cancelAllSelectionRectangles, (state) => {
     return {
-      ...state, 
+      ...state,
       selectionRectangles: [],
     };
   }),
   on(SharedGraphicalTakeoffActions.updateSelectionRectangleStatus, (state, action) => {
     return {
       ...state,
-      selectionRectangles: state.selectionRectangles.map(
-        rect => rect.id === action.rectangleId
-          ? { ...rect, status: action.status, text: action.text }
+      selectionRectangles: state.selectionRectangles.map((rect) =>
+        rect.id === action.rectangleId
+          ? { ...rect, status: action.status, text: action.text, itemId: action.itemId }
           : rect
-      )
+      ),
     };
   }),
   on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {
@@ -160,8 +154,8 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.setPointText, (state, action) => {
     return { ...state, pointText: action.isActive };
   }),
-  on(SharedGraphicalTakeoffActions.annotationsLoaded, (state, action) => {
-    return { ...state, loadedAnnotations: action.annotations };
+  on(SharedGraphicalTakeoffActions.annotationGroupsLoaded, (state, action) => {
+    return { ...state, loadedAnnotationGroups: action.annotationGroups };
   }),
   on(SharedGraphicalTakeoffActions.toggleAnnotations, (state) => {
     return { ...state, areAnnotationsHidden: !state.areAnnotationsHidden };

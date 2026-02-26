@@ -1,11 +1,13 @@
 <div class="grid-container" [class.hidden]="!totalResultCount">
-  <p *ngIf="totalResultCount" class="files-count">
-    {{ totalResultCount }}
-    <ng-container [ngPlural]="totalResultCount.toString()">
-      <ng-template ngPluralCase="=1">file</ng-template>
-      <ng-template ngPluralCase="other">files</ng-template>
-    </ng-container>
-  </p>
+  @if (totalResultCount) {
+    <p class="files-count">
+      {{ totalResultCount }}
+      <ng-container [ngPlural]="totalResultCount.toString()">
+        <ng-template ngPluralCase="=1">file</ng-template>
+        <ng-template ngPluralCase="other">files</ng-template>
+      </ng-container>
+    </p>
+  }
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
@@ -29,28 +31,28 @@
         caption="File Name"
         alignment="left"
         [minWidth]="500"
-        [maxWidth]="700"
         cellTemplate="fileNamesTpl"
       >
         <div *dxTemplate="let mkc of 'fileNamesTpl'">
-          <ng-container *ngIf="mkc.data.fileNames as fileNames">
+          @if (mkc.data.fileNames; as fileNames) {
             <span [id]="'file-names-' + mkc.data.id" class="file-names-with-tooltip">
               {{ fileNames | resultFileNames }}
             </span>
-            <dx-tooltip
-              *ngIf="fileNames.length > 1"
-              [target]="'#file-names-' + mkc.data.id"
-              class="name-tooltip"
-              showEvent="mouseenter"
-              hideEvent="mouseleave"
-              [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
-              [hideOnOutsideClick]="false"
-            >
-              <div *dxTemplate="let data = data of 'content'">
-                {{ fileNames | resultFileNamesTooltip }}
-              </div>
-            </dx-tooltip>
-          </ng-container>
+            @if (fileNames.length > 1) {
+              <dx-tooltip
+                [target]="'#file-names-' + mkc.data.id"
+                class="name-tooltip"
+                showEvent="mouseenter"
+                hideEvent="mouseleave"
+                [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+                [hideOnOutsideClick]="false"
+              >
+                <div *dxTemplate="let data = data of 'content'">
+                  {{ fileNames | resultFileNamesTooltip }}
+                </div>
+              </dx-tooltip>
+            }
+          }
         </div>
       </dxi-column>
       <dxi-column
@@ -62,10 +64,9 @@
         cellTemplate="uploadedAt"
         alignment="left"
         [minWidth]="250"
-        [maxWidth]="400"
       >
         <div *dxTemplate="let mkc of 'uploadedAt'">
-          <div class="request-date-data-row">
+          <div>
             <span>{{ mkc.data.uploadedAt | date: 'MM/dd/yyyy' }}</span>
           </div>
         </div>
@@ -77,8 +78,7 @@
         caption="Status"
         cellTemplate="status"
         alignment="left"
-        [minWidth]="450"
-        [maxWidth]="600"
+        [minWidth]="200"
       >
         <div *dxTemplate="let mkc of 'status'">
           <div class="status-data-row">
@@ -105,19 +105,42 @@
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
+        dataField="isTrainingData"
+        caption="Used for Training"
+        dataType="date"
+        cellTemplate="usedForTraining"
+        alignment="left"
+        [minWidth]="200"
+      >
+        <div *dxTemplate="let mkc of 'usedForTraining'">
+          <div>
+            <span>{{ mkc.data.isTrainingData ? 'Yes' : 'No' }}</span>
+          </div>
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
         dataField="action"
         cellTemplate="action"
         caption=""
         alignment="center"
         [width]="100"
       >
-        <div *dxTemplate="let mkc of 'action'">
-          <ng-container *ngIf="mkc.data.status === uploadStatus.Completed">
-            <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
-          </ng-container>
-          <ng-container *ngIf="mkc.data.status === uploadStatus.Pending || mkc.data.status === uploadStatus.Processing">
-            <ng-container [ngTemplateOutlet]="cancelTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
-          </ng-container>
+        <div *dxTemplate="let mkc of 'action'" class="action-data-row">
+          @if (mkc.data.status === uploadStatus.Completed) {
+            <div class="action-container">
+              @if (mkc.data.isTrainingData) {
+                <ng-container [ngTemplateOutlet]="moreTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+              }
+              <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            </div>
+          }
+          @if (mkc.data.status === uploadStatus.Pending || mkc.data.status === uploadStatus.Processing) {
+            <div class="action-container">
+              <ng-container [ngTemplateOutlet]="cancelTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            </div>
+          }
         </div>
 
         <!-- Reusable templates -->
@@ -157,6 +180,40 @@
           >
             <div *dxTemplate="let data = data of 'content'">Cancel</div>
           </dx-tooltip>
+        </ng-template>
+        <ng-template #moreTpl let-mkc="mkc">
+          <span class="more-icon-container" (click)="showMenu(mkc)">
+            <img id="more-icon-{{ mkc.data.id }}" src="/assets/images/icons/more-icon.svg" alt="More Options" />
+          </span>
+
+          <dx-tooltip
+            target="#more-icon-{{ mkc.data.id }}"
+            showEvent="mouseenter"
+            hideEvent="mouseleave"
+            [position]="{ my: 'center', at: 'bottom', offset: '0 10' }"
+            [hideOnOutsideClick]="false"
+          >
+            <div *dxTemplate="let data = data of 'content'">More</div>
+          </dx-tooltip>
+          <dx-context-menu
+            cssClass="context-menu"
+            itemTemplate="item"
+            height="50px"
+            target="#more-icon-{{ mkc.data.id }}"
+            [visible]="isMenuVisible && selectedReportId === mkc.data.id"
+            [hideOnOutsideClick]="true"
+            [position]="{ my: 'center', at: 'bottom', offset: '-100 40' }"
+            [dataSource]="dataSourceMenu"
+            (onItemClick)="onMenuItemClick($event)"
+            (onHidden)="onMenuHidden()"
+          >
+            <div *dxTemplate="let data of 'item'; let i = index" class="menu-item-wrapper">
+              @if (data.icon) {
+                <img [src]="data.icon" alt="icon" class="remove-img" />
+              }
+              <span class="menu-item-text">{{ data.text }}</span>
+            </div>
+          </dx-context-menu>
         </ng-template>
       </dxi-column>
     </dx-data-grid>

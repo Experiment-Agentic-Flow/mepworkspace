@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { Component, Input, Directive } from '@angular/core';
+import { Component, Input, Directive, provideZoneChangeDetection } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { McaaAuthenticationComponent } from './mcaa-authentication.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -67,6 +67,7 @@ describe('McaaAuthenticationComponent', () => {
         { provide: Store, useFactory: () => store },
         { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
         { provide: Router, useFactory: () => router },
+        provideZoneChangeDetection()
       ]
     })
       .compileComponents();

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideZoneChangeDetection } from '@angular/core';
 import { DxTemplateModule } from "devextreme-angular";
 import { MockModule } from "ng-mocks";
 import { BomComponentIdGroupingTemplateComponent } from "./bom-componentid-grouping-template.component";
@@ -22,6 +23,9 @@ describe('BomComponentIdGroupingTemplateComponent', () => {
           TranslocoLocaleModule
         ],
         declarations: [BomComponentIdGroupingTemplateComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
               }).compileComponents();
     });
 

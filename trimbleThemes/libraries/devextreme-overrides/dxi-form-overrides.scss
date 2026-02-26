@@ -5,7 +5,6 @@
 @use '../bootstrap-overrides/buttons.scss' as buttons;
 
 form dx-form {
-
   .form-row {
     display: block;
     margin-right: 0px;
@@ -14,7 +13,6 @@ form dx-form {
   }
 
   & .dx-item {
-
     & .dx-button {
       width: 100%;
     }
@@ -22,18 +20,18 @@ form dx-form {
     & .dx-field-item-label-text {
       font-family: font.$primary-font;
       font-size: font.$font-size-xsmall;
-      color: colors.$col_gray_6;
+      color: colors.$col_neutral_gray_6;
     }
 
     //Text input fields
     & .dx-textbox.dx-editor-outlined {
       border-radius: 0;
-      border: 1px solid colors.$col_gray_1;
+      border: 1px solid colors.$col_neutral_gray_1;
       height: 34px;
 
       &.dx-invalid {
-        color: colors.$col_trimble_gray;
-        border: 1px solid colors.$col_gray_1;
+        color: colors.$col_trimble_brand_neutral_gray;
+        border: 1px solid colors.$col_neutral_gray_1;
         border-bottom: 2px solid colors.$col_red;
         background-image: none;
       }
@@ -48,8 +46,8 @@ form dx-form {
         @include bootstrap-overrides-form.placeholder;
 
         &:focus {
-          color: colors.$col_trimble_gray;
-          background-color: colors.$col_white;
+          color: colors.$col_trimble_brand_neutral_gray;
+          background-color: colors.$col_neutral_white;
           outline: 0;
           box-shadow: none;
           border-bottom: 2px solid colors.$col_blue_light;
@@ -76,5 +74,4 @@ form dx-form {
   .dx-layout-manager .dx-field-item:not(.dx-first-col) {
     padding-left: theme-variables.$space;
   }
-
 }

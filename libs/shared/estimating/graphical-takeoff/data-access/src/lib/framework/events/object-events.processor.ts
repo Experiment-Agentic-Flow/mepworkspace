@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
@@ -7,7 +8,9 @@ import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   FabricAnnotation,
   FabricAreaTakeoffAnnotation,
+  FabricAvoidanceAreaAnnotation,
   FabricLegend,
+  FabricLinkedViewAnnotation,
   FabricObject,
   FabricObjectWith,
   FabricPolygonAnnotation,
@@ -20,14 +23,18 @@ import {
   MODES,
   SelectionInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { SelectionRectangleService } from '../../services/selection-rectangle.service';
+import { AutoBranchingManager } from '../auto-branching/auto-branching.manager';
 import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { PendingSelectionManager } from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -47,13 +54,18 @@ export class ObjectEventsProcessor {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationOutlineManager: AnnotationOutlineManager,
+    private annotationsApi: AnnotationsApi,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
+    private autoBranchingManager: AutoBranchingManager,
     private autocountApi: AutocountApi,
     private calculate: Calculate,
-    private annotationSaveProcessor: AnnotationSaveProcessor,
+    private fabricAnnotationConverter: FabricAnnotationConverter,
     private legendProcessor: LegendProcessor,
+    private mepToastService: MepToastService,
     private pendingSelectionManager: PendingSelectionManager,
     private selectionRectangleService: SelectionRectangleService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
   ) {}
@@ -79,20 +91,29 @@ export class ObjectEventsProcessor {
 
       const annotationObjectsToSave: FabricAnnotation[] = [];
       objectsToSave.forEach((objToSave) => {
-        if (objToSave.groupType === MiscFabricGroupType.legend) {
-          this.saveLegendPosition(objToSave);
-        } else {
-          if (objToSave.groupType === AnnotationGroupType.note) {
-            objToSave.resizeToTextWidth();
+        switch (objToSave.groupType) {
+          case MiscFabricGroupType.legend: {
+            this.saveLegendPosition(objToSave);
+            break;
           }
-          annotationObjectsToSave.push(objToSave as FabricAnnotation);
+          case AnnotationGroupType.linkedView: {
+            this.updateLinkedViewAnnotation(objToSave);
+            break;
+          }
+          case AnnotationGroupType.note: {
+            objToSave.resizeToTextWidth();
+            annotationObjectsToSave.push(objToSave as FabricAnnotation);
+            break;
+          }
+          default: {
+            annotationObjectsToSave.push(objToSave as FabricAnnotation);
+            break;
+          }
         }
       });
 
       this.annotationSaveProcessor.saveAnnotationObjects(annotationObjectsToSave, {
-        notify: this.notifyToEstimating,
         actionType: ActionType.modifyAnnotations,
-        action: args.action,
       });
     }
 
@@ -109,6 +130,22 @@ export class ObjectEventsProcessor {
       scaleY: legendObj.scaleY,
     };
     this.legendProcessor.saveLegendPosition(legendPosition, this.sharedGraphicalTakeoffFacade.loadedDrawing());
+  }
+
+  private updateLinkedViewAnnotation(linkedView: FabricLinkedViewAnnotation) {
+    const viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
+    const linkedViewViewport = {
+      a: viewport.zoomValue,
+      b: 0,
+      c: 0,
+      d: viewport.zoomValue,
+      tx: viewport.absolutePanX,
+      ty: viewport.absolutePanY,
+    };
+
+    const groups = this.fabricAnnotationConverter.toAnnotationGroups([linkedView]);
+
+    this.annotationsApi.updateLinkedViewAnnotation(groups[0], linkedViewViewport);
   }
 
   private onObjectModified(object, objectsToSave: Set<any>) {
@@ -143,7 +180,8 @@ export class ObjectEventsProcessor {
 
       case AnnotationGroupType.polygon:
       case AnnotationGroupType.polygonWorkspace:
-      case AnnotationGroupType.areaTakeoff: {
+      case AnnotationGroupType.areaTakeoff:
+      case AnnotationGroupType.avoidanceArea: {
         this.setPointsAndPositionForPolygonOnCanvas(object);
 
         ActiveCanvas.canvas.requestRenderAll();
@@ -152,6 +190,7 @@ export class ObjectEventsProcessor {
         break;
       }
       case MiscFabricGroupType.polygonCircle:
+      case MiscFabricGroupType.avoidanceAreaCircle:
       case MiscFabricGroupType.polygonWorkspaceCircle: {
         if (object.polygon) {
           objectsToSave.add(object.polygon);
@@ -226,6 +265,11 @@ export class ObjectEventsProcessor {
     const canvas = e.selected[0]?.canvas || e.deselected[0].canvas;
     const selectedObjects: FabricObject[] = canvas.getActiveObjects() as FabricObject[];
     const firstSelectedObject = selectedObjects[0];
+
+    if (this.sharedGraphicalTakeoffFacade.isSelectingEndpointOnDrawing() && firstSelectedObject) {
+      this.handleEndpointSelection(firstSelectedObject);
+      return;
+    }
 
     // this is used for the second item to confirm that it was a valid selection after merge was clicked
     if (this.pendingSelectionManager.anyPendingSelection()) {
@@ -351,7 +395,8 @@ export class ObjectEventsProcessor {
       const group = this.utilities.selectObjectsByGroup(groupId);
       return group;
     });
-    this.annotationOutlineManager.create(groups);
+    const lengthTakeoffs = groups.filter((group) => group[0].groupType === AnnotationGroupType.lengthTakeoff);
+    this.annotationOutlineManager.create(lengthTakeoffs);
 
     this.sharedGraphicalTakeoffFacade.setSelectedAnnotations(selectedAnnotationIds, isExternal);
   }
@@ -405,7 +450,6 @@ export class ObjectEventsProcessor {
     switch (fabricObject.type) {
       case AnnotationType.circle: {
         if ('decorations' in fabricObject) {
-          fabricObject.updateDecorations();
           fabricObject.showDecorations(true);
         }
         if ('connections' in fabricObject) {
@@ -425,7 +469,9 @@ export class ObjectEventsProcessor {
         }
         break;
       }
-      case MiscFabricType.polygonWorkspaceCircle: {
+      case MiscFabricType.polygonWorkspaceCircle:
+      case MiscFabricType.polygonCircle:
+      case MiscFabricType.avoidanceAreaCircle: {
         const centerCircle = fabricObject.getCenterPoint();
 
         fabricObject.polygon.points[fabricObject.id].x = centerCircle.x;
@@ -433,25 +479,17 @@ export class ObjectEventsProcessor {
 
         this.setPolygonPositionBasedOnPoints(fabricObject.polygon);
 
-        ActiveCanvas.canvas.requestRenderAll();
-        break;
-      }
-      case MiscFabricType.polygonCircle: {
-        const centerCircle = fabricObject.getCenterPoint();
-
-        fabricObject.polygon.points[fabricObject.id].x = centerCircle.x;
-        fabricObject.polygon.points[fabricObject.id].y = centerCircle.y;
-
-        this.setPolygonPositionBasedOnPoints(fabricObject.polygon);
-
-        this.calculate.setAndRenderPolygonPerimeter(fabricObject.polygon);
-        this.calculate.setAndRenderPolygonArea(fabricObject.polygon);
+        if (fabricObject.type === MiscFabricType.polygonCircle) {
+          this.calculate.setAndRenderPolygonPerimeter(fabricObject.polygon);
+          this.calculate.setAndRenderPolygonArea(fabricObject.polygon);
+        }
 
         ActiveCanvas.canvas.requestRenderAll();
         break;
       }
       case AnnotationType.polygon:
-      case AnnotationType.polygonWorkspace: {
+      case AnnotationType.polygonWorkspace:
+      case AnnotationType.avoidanceArea: {
         this.clearObjectsToRemove();
 
         ActiveCanvas.canvas.requestRenderAll();
@@ -470,9 +508,12 @@ export class ObjectEventsProcessor {
     if (!activeTool) {
       if (this.objectsToRemove.length === 0) {
         if (
-          [AnnotationGroupType.areaTakeoff, AnnotationGroupType.polygon, AnnotationGroupType.polygonWorkspace].includes(
-            object.groupType
-          )
+          [
+            AnnotationGroupType.areaTakeoff,
+            AnnotationGroupType.polygon,
+            AnnotationGroupType.polygonWorkspace,
+            AnnotationGroupType.avoidanceArea,
+          ].includes(object.groupType)
         ) {
           this.buildPolygonCircles(object);
         }
@@ -512,7 +553,11 @@ export class ObjectEventsProcessor {
   }
 
   private buildPolygonCircles(
-    polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation | FabricPolygonWorkspaceAnnotation
+    polygon:
+      | FabricPolygonAnnotation
+      | FabricAreaTakeoffAnnotation
+      | FabricPolygonWorkspaceAnnotation
+      | FabricAvoidanceAreaAnnotation
   ) {
     this.clearObjectsToRemove();
 
@@ -521,10 +566,12 @@ export class ObjectEventsProcessor {
     }
 
     if (polygon.points && polygon.points.length > 0) {
-      const type =
+      const groupType =
         polygon.type === AnnotationType.polygonWorkspace
           ? MiscFabricGroupType.polygonWorkspaceCircle
-          : MiscFabricGroupType.polygonCircle;
+          : polygon.groupType === AnnotationGroupType.avoidanceArea
+            ? MiscFabricGroupType.avoidanceAreaCircle
+            : MiscFabricGroupType.polygonCircle;
 
       polygon.points.forEach((point, index) => {
         const circle = new fabric.Circle({
@@ -536,11 +583,11 @@ export class ObjectEventsProcessor {
           originY: 'center',
           hasBorders: false,
           hasControls: false,
-          type,
+          type: groupType,
           objectCaching: false,
         }) as FabricPolygonCircle | FabricPolygonWorkspaceCircle;
         circle.id = index;
-        circle.groupType = type;
+        circle.groupType = groupType;
         circle.polygon = polygon;
 
         ActiveCanvas.canvas.add(circle);
@@ -557,7 +604,9 @@ export class ObjectEventsProcessor {
     return (
       (obj.groupType === MiscFabricGroupType.polygonWorkspaceCircle &&
         obj.type === MiscFabricGroupType.polygonWorkspaceCircle) ||
-      (obj.groupType === MiscFabricGroupType.polygonCircle && obj.type === MiscFabricGroupType.polygonCircle)
+      (obj.groupType === MiscFabricGroupType.polygonCircle && obj.type === MiscFabricGroupType.polygonCircle) ||
+      (obj.groupType === MiscFabricGroupType.avoidanceAreaCircle &&
+        obj.type === MiscFabricGroupType.avoidanceAreaCircle)
     );
   }
 
@@ -566,7 +615,7 @@ export class ObjectEventsProcessor {
       return;
     }
 
-    if (object.type === 'rect' || object.type === 'rectangleWorkspace') {
+    if (object.type === AnnotationType.rectangle || object.type === AnnotationType.rectangularWorkspace) {
       object.resizeToScale();
       const newDimensions = this.calculate.getRectanglePerimeterAndArea(
         object.width,
@@ -638,7 +687,11 @@ export class ObjectEventsProcessor {
   }
 
   private setPointsAndPositionForPolygonOnCanvas(
-    polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation | FabricPolygonWorkspaceAnnotation
+    polygon:
+      | FabricPolygonAnnotation
+      | FabricAreaTakeoffAnnotation
+      | FabricPolygonWorkspaceAnnotation
+      | FabricAvoidanceAreaAnnotation
   ) {
     const transformedPoints = this.getTransformedPointsForPolygon(polygon);
     polygon.points = transformedPoints;
@@ -647,7 +700,11 @@ export class ObjectEventsProcessor {
   }
 
   private getTransformedPointsForPolygon(
-    polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation | FabricPolygonWorkspaceAnnotation
+    polygon:
+      | FabricPolygonAnnotation
+      | FabricAreaTakeoffAnnotation
+      | FabricPolygonWorkspaceAnnotation
+      | FabricAvoidanceAreaAnnotation
   ) {
     const matrix = polygon.calcTransformMatrix();
     const transformedPoints = polygon.points
@@ -662,7 +719,11 @@ export class ObjectEventsProcessor {
   }
 
   private setPolygonPositionBasedOnPoints(
-    polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation | FabricPolygonWorkspaceAnnotation
+    polygon:
+      | FabricPolygonAnnotation
+      | FabricAreaTakeoffAnnotation
+      | FabricPolygonWorkspaceAnnotation
+      | FabricAvoidanceAreaAnnotation
   ) {
     // _calcDimensions() use the points of polygon to calculate the dimensions and position
     const calcDimensions = polygon._calcDimensions();
@@ -682,5 +743,31 @@ export class ObjectEventsProcessor {
       polygon.left = calcDimensions.left - polygon.strokeWidth / 2;
       polygon.top = calcDimensions.top - polygon.strokeWidth / 2;
     }
+  }
+
+  private handleEndpointSelection(object: FabricObject) {
+    const showInvalidEndpointWarning = () => {
+      this.mepToastService.warning(
+        this.translocoService.translate('sharedGraphicalTakeoffFeature.autoBranchingRoutes.toast.validEndPoint')
+      );
+    };
+    if (!('endPoint' in object) || !object.endPoint) {
+      showInvalidEndpointWarning();
+      ActiveCanvas.canvas.discardActiveObject();
+      return;
+    }
+
+    const clickedAnnotationId = object.id;
+
+    const startPointIds = this.sharedGraphicalTakeoffFacade.startPointsForConnection();
+    if (startPointIds.includes(clickedAnnotationId)) {
+      showInvalidEndpointWarning();
+      ActiveCanvas.canvas.discardActiveObject();
+      return;
+    }
+
+    this.autoBranchingManager.connectPointsToEndpoint(startPointIds, clickedAnnotationId);
+    this.sharedGraphicalTakeoffFacade.cancelSelectEndpointMode();
+    ActiveCanvas.canvas.discardActiveObject();
   }
 }

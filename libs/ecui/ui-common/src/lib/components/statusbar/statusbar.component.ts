@@ -2,12 +2,13 @@ import { Component, Input } from "@angular/core";
 import { ViewColumnInfo } from '../../view/view-info';
 import { FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { NgClass } from "@angular/common";
 
 @Component({
   selector: "statusbar",
   templateUrl: "./statusbar.component.html",
   styleUrls: ["statusbar.component.css"],
-  standalone: false
+  imports: [NgClass]
 })
 export class StatusBarComponent {
     @Input() columnInfos: ViewColumnInfo[] = [];

@@ -1,88 +1,86 @@
 @use 'trimbleThemes/core/colors.scss' as *;
 
 .plus-minus-icon {
-    height: 24px;
-    width: 53px;
-    font-size:24px;
-    color: #2A9FD8;
+  height: 24px;
+  width: 53px;
+  font-size: 24px;
+  color: #2a9fd8;
 }
 
 .plus-minus-icon-medium {
-    height: 24px;
-    width: 24px;
+  height: 24px;
+  width: 24px;
 }
 
 .plus-minus-number {
-    background-color: transparent;
-    height: 40px;
-    margin: 2px 0 3px 0;
-    border: 0;
-    /* Chrome needs it */
-    outline: 0;
-    width: 33%;
-    color: #363545;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 16px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-    text-align: center;
+  background-color: transparent;
+  height: 40px;
+  margin: 2px 0 3px 0;
+  border: 0;
+  /* Chrome needs it */
+  outline: 0;
+  width: 33%;
+  color: #363545;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  text-align: center;
 }
 
-
 .plus-minus-number-medium {
-    background-color: transparent;
-    height: 26px;
-    margin: 2px 0 3px 0;
-    border: 0;
-    /* Chrome needs it */
-    outline: 0;
-    width: 33%;
-    color: #363545;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-    text-align: center;
+  background-color: transparent;
+  height: 26px;
+  margin: 2px 0 3px 0;
+  border: 0;
+  /* Chrome needs it */
+  outline: 0;
+  width: 33%;
+  color: #363545;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  text-align: center;
 }
 
 /* TODO: Put it in central style */
 .centerVertical {
-    align-items: center;
-    display: -webkit-box; /* OLD - iOS 6-, Safari 3.1-6, BB7 */
-    display: -ms-flexbox; /* TWEENER - IE 10 */
-    display: -webkit-flex; /* NEW - Safari 6.1+. iOS 7.1+, BB10 */
-    display: flex; /* NEW, Spec - Firefox, Chrome, Opera */
+  align-items: center;
+  display: -webkit-box; /* OLD - iOS 6-, Safari 3.1-6, BB7 */
+  display: -ms-flexbox; /* TWEENER - IE 10 */
+  display: -webkit-flex; /* NEW - Safari 6.1+. iOS 7.1+, BB10 */
+  display: flex; /* NEW, Spec - Firefox, Chrome, Opera */
 }
 
 .plus-minus-button {
   background-color: transparent;
   border: none;
   margin-top: 4px;
-
 }
-  .plus-minus-button:disabled {
-      pointer-events: none;
-      cursor: not-allowed;
-  }
-
- .label-position{
-    position: absolute;
-    top: 11px;
-    font-size: 16px;
-    padding-left: 85px;
-    pointer-events: none;
+.plus-minus-button:disabled {
+  pointer-events: none;
+  cursor: not-allowed;
 }
 
-.label-position-changed{
-    position: absolute;
-    top: 11px;
-    font-size: 16px;
-    padding-left: 46px;
-    pointer-events: none;
+.label-position {
+  position: absolute;
+  top: 11px;
+  font-size: 16px;
+  padding-left: 85px;
+  pointer-events: none;
+}
+
+.label-position-changed {
+  position: absolute;
+  top: 11px;
+  font-size: 16px;
+  padding-left: 46px;
+  pointer-events: none;
 }
 
 input[disabled] {
-    background: $col_gray_light;
+  background: $col_neutral_gray_light;
 }

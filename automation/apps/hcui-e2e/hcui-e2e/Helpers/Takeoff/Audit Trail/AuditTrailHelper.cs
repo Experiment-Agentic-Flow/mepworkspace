@@ -101,9 +101,12 @@ namespace hcui_e2e.Helpers.AuditTrail
       DuplicateMultipleItems();
     }
 
-    public void MultiDuplicateByFilteringDrawing()
+    public void MultiDuplicateByFilteringDrawing(bool graphical = false)
     {
+      if (graphical)
+        _auditTrailPage.ClickAuditTrailLink();
       ClickOnDuplicateIconForSelectingMultipleItems();
+      _waitHelper.PowerNap("small");
       _auditTrailPage.ClickDrawingOpenDropDown();
       _auditTrailPage.FilterDrawing("SinglePage");
       DuplicateMultipleItems();

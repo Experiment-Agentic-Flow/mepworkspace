@@ -1,4 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { VersionService } from '../../../../../src/app/services/version.service';
 import { MockVersionService } from '../../../../../src/testing/mocks/mock-version-service';
@@ -13,7 +14,8 @@ describe('AboutComponent', () => {
       declarations: [AboutComponent],
       imports: [HttpClientTestingModule],
       providers: [
-        { provide: VersionService, useClass: MockVersionService }
+        { provide: VersionService, useClass: MockVersionService },
+        provideZoneChangeDetection()
       ]
     })
       .compileComponents();

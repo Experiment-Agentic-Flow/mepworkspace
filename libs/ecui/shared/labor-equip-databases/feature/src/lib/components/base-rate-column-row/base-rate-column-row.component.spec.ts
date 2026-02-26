@@ -6,7 +6,7 @@ import { StoreModule, Store } from "@ngrx/store";
 import { UiCommonModule } from "@hcworkspace/ecui/ui-common";
 import { BaseRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
 import { BaseRateColumn, LabEqDbsFacade } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { EventEmitter } from "@angular/core";
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { of } from "rxjs";
 
 describe(LabEqBaseRateColumnRowComponent.name, () => {
@@ -25,19 +25,20 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
   beforeEach(async() => {
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), 
+      imports: [RouterTestingModule, UiCommonModule, StoreModule.forRoot({}),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
-        }),
+        }), 
+        LabEqBaseRateColumnRowComponent,
       ],
-      declarations: [LabEqBaseRateColumnRowComponent],
       providers: [
         { provide: Store },
-        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub }
+        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });
@@ -86,7 +87,7 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
 
   it("trashClicked", () => {
     //component.rowDeleted = new EventEmitter<{ row: BaseRateColumnRow}>();
-    //const emitSpy = spyOn(component, "rowDeleted");
+    //const emitSpy = jest.spyOn(component, "rowDeleted");
     component.trashClicked();
 
     //expect(emitSpy).toHaveBeenCalled();
@@ -96,7 +97,7 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
     component.rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string, oldValue: 'name1'}>();
     component.baseRateColumnRow.name = "hello";
     component.baseRateColumnRow.nameLogic.value = "hello!";
-    //const emitSpy = spyOn(component, "rowUpdated");
+    //const emitSpy = jest.spyOn(component, "rowUpdated");
     component.changedName();
     expect(component.baseRateColumnRow.name).toBe("hello");
 

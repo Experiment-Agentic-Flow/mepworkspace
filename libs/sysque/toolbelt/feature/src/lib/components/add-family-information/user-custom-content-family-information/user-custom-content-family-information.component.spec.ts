@@ -12,7 +12,7 @@ import { of, Subscription } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxButtonComponent } from 'devextreme-angular';
 import { SysquePropertiesListComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
@@ -151,6 +151,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
       providers: [
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

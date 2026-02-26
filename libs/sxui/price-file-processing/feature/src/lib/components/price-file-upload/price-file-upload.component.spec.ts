@@ -5,7 +5,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { MockService } from 'ng-mocks';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 
 describe('PriceFileUploadComponent', () => {
   let component: PriceFileUploadComponent;
@@ -74,6 +74,7 @@ describe('PriceFileUploadComponent', () => {
       ],
       providers: [
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

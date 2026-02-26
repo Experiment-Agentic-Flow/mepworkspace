@@ -1,10 +1,12 @@
 <div class="chip-lite" [ngStyle]= "{'background-color' : customized? '#009ad9' : ''}" [id]="id">
-    <img *ngIf="isSvgIcon" id="grouping-img" src="assets/images/grouping.svg" style="height: 26px; width: 26px;" class="icon"/>
-    <div id="{{id}}-label" class="chip-lite-label" [ngStyle]= "{'color' : customized? 'white' : ''}" [title]="label" [style.cursor]="isReadOnly? 'default' : 'pointer'">{{label}}</div>
-    <i class="ticons ticons-content_close chip-close-button"  [ngStyle]= "{'color' : customized? (focused? 'orange' : 'white') : (focused? '#009ad9' : '')}" 
-        (click)="executeDelete()" (keyup)="onKeyUp($event)" tabindex="0" (focus)="focused=true" (focusout)="focused=false">
-        <!-- For some reason, click-on-enter-or-space doesn't work -->
-    </i>
+  @if (isSvgIcon) {
+    <img id="grouping-img" src="assets/images/grouping.svg" style="height: 26px; width: 26px;" class="icon"/>
+  }
+  <div id="{{id}}-label" class="chip-lite-label" [ngStyle]= "{'color' : customized? 'white' : ''}" [title]="label" [style.cursor]="isReadOnly? 'default' : 'pointer'">{{label}}</div>
+  <i class="ticons ticons-content_close chip-close-button"  [ngStyle]= "{'color' : customized? (focused? 'orange' : 'white') : (focused? '#009ad9' : '')}"
+    (click)="executeDelete()" (keyup)="onKeyUp($event)" tabindex="0" (focus)="focused=true" (focusout)="focused=false">
+    <!-- For some reason, click-on-enter-or-space doesn't work -->
+  </i>
 </div>
 
 

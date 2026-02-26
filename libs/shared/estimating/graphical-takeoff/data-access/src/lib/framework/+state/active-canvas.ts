@@ -271,7 +271,8 @@ export default class ActiveCanvas {
             this.removeImageTextures(oldImage);
           }
 
-          if (isError) {
+          if (isError || !ActiveCanvas.backgroundCanvas) {
+            // background canvas may have been disposed while loading image
             reject();
           } else {
             const newImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;

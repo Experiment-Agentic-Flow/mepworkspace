@@ -1,4 +1,4 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
 import { CustomerService } from '../../../../../src/app/services/customer.service';
@@ -17,7 +17,8 @@ describe('AuthenticatedNavComponent', () => {
       declarations: [AuthenticatedNavComponent],
       providers: [
         { provide: StateService, useClass: MockStateService },
-        { provide: CustomerService, useClass: MockCustomerService}
+        { provide: CustomerService, useClass: MockCustomerService},
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA]
     });

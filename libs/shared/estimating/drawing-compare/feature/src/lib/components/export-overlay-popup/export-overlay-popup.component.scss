@@ -1,18 +1,17 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 ::ng-deep #exportOverlayDialog .dx-overlay-content.dx-popup-normal {
-    background-color: $col_neutral_gray_light;
-
+  background-color: $col_neutral_gray_light;
 }
 
 .export-overlay-description {
-    margin: 8px 0 16px 0;
-    font-size: 12px;
+  margin: 8px 0 16px 0;
+  font-size: 12px;
 }
 
 .overlay-list {
   border-radius: 2px;
-  border-color: $col_gray_1;
+  border-color: $col_neutral_gray_1;
   border-width: 1px;
   background-color: white;
   border-style: solid;
@@ -26,7 +25,7 @@
     font-size: 12px;
 
     label {
-        margin: 0 0 0 8px;
+      margin: 0 0 0 8px;
     }
   }
 }

@@ -17,6 +17,7 @@ export * from './lib/models/field-info-base';
 export * from './lib/models/item-field';
 export * from './lib/models/item-field-with-type';
 export * from './lib/models/name-and-id';
+export * from './lib/models/page-response';
 export * from './lib/models/quantity-and-unit';
 export * from './lib/models/simple-column-info';
 export * from './lib/models/sort-compare';
@@ -32,6 +33,8 @@ export * from './lib/models/undo-redo-event';
 export * from './lib/models/undo-redo-stack-entry';
 export * from './lib/models/undo-redo-start-block-stack-entry';
 export * from './lib/models/value-to-text';
+export * from './lib/models/value-and-unit';
+export * from './lib/models/count-length-area';
 
 // Re-export DataType from wijmo for hiding the dependency
 export { DataType } from '@mescius/wijmo';

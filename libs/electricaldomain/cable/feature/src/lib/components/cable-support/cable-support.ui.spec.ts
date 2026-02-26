@@ -4,7 +4,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableSupportUi', () => {
   let component: CableSupportUi;
@@ -31,7 +31,9 @@ describe('CableSupportUi', () => {
       imports: [CableSupportUi, TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
-      providers : [{provide: CableFacade, useValue: cableFacade}]
+      providers : [{provide: CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableSupportUi);

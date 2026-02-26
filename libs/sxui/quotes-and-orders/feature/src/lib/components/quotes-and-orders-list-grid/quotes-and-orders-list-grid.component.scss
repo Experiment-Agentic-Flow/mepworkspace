@@ -1,8 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 :host ::ng-deep .orders-quotes-container {
-
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   height: calc(100vh - 58px);
   padding: 16px 16px 0;
   box-sizing: border-box;
@@ -18,18 +17,18 @@
     font-size: 24px;
     line-height: 36px;
     letter-spacing: 0.005em;
-    color: $col_gray_13;
+    color: $col_trimble_brand_neutral_gray;
   }
 
   .header-row {
     padding: 24px 32px;
     background-color: #f1f1f6;
-    border: 1px solid $col_gray_11;
+    border: 1px solid $col_neutral_gray_1;
   }
 
   .list-count {
     padding: 16px 24px;
-    background-color: $col-white;
+    background-color: $col_neutral_white;
     font-family: $sans-serif;
   }
 }
@@ -45,7 +44,7 @@
 }
 
 :host ::ng-deep .dx-toolbar-items-container {
-  border: 1px solid $col_gray_11;
+  border: 1px solid $col_neutral_gray_1;
 }
 
 .countOrders {
@@ -54,8 +53,8 @@
 
 :host ::ng-deep #quotesAndOrdersListGrid {
   .dx-datagrid-header-panel {
-    border-left: 1px solid $col_gray_11;
-    border-right: 1px solid $col_gray_11;
+    border-left: 1px solid $col_neutral_gray_1;
+    border-right: 1px solid $col_neutral_gray_1;
   }
 
   .dx-datagrid-text-content {
@@ -64,11 +63,11 @@
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
     line-height: 20px !important;
-    color: $col_gray_14 !important;
+    color: $col_neutral_gray_8 !important;
   }
 
   .dx-datagrid-column-chooser-button {
-    background: $col-white;
+    background: $col_neutral_white;
     border: none;
 
     .dx-icon {
@@ -125,7 +124,7 @@
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
     line-height: 20px !important;
-    color: $col_gray_14 !important;
+    color: $col_neutral_gray_8 !important;
   }
 
   .dx-datagrid .dx-datagrid-headers {
@@ -133,15 +132,15 @@
     border-top: none;
 
     tr:nth-child(1).dx-column-lines > td {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
     }
 
     tr:nth-child(2).dx-column-lines {
-      border-top: 1px solid $col_gray_11;
+      border-top: 1px solid $col_neutral_gray_1;
     }
 
     tr:nth-child(2).dx-column-lines > td {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
     }
 
     td {
@@ -173,7 +172,7 @@
 }
 
 ::ng-deep .custom-column-chooser-btn {
-  border-right: 1px solid $col_gray_11;
+  border-right: 1px solid $col_neutral_gray_1;
 }
 
 ::ng-deep .dx-dropdownbutton.action-btn {

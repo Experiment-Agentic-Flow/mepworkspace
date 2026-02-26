@@ -14,7 +14,6 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
   providedIn: 'root',
 })
 export class EstimateTakeoffFacade {
-  isLineItemsQuantitiesUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemsQuantitiesUpdated);
   isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
@@ -24,6 +23,8 @@ export class EstimateTakeoffFacade {
   isLineItemError = this.store.selectSignal(estimateTakeoffQuery.getIsLineItemError);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
   auditTrailExpandedRowDetails$ = this.store.select(estimateTakeoffQuery.getAuditTrailExpandedRowDetails);
+  isAssemblyReplaced = this.store.selectSignal(estimateTakeoffQuery.getIsAssemblyReplaced);
+  isAssemblyReplaced$ = this.store.select(estimateTakeoffQuery.getIsAssemblyReplaced);
 
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   isLineItemReplaced$ = this.store.select(estimateTakeoffQuery.getIsLineItemReplaced);
@@ -100,6 +101,22 @@ export class EstimateTakeoffFacade {
         estimateId,
         itemToReplace,
         selectedLineItem,
+        isReplaceAllEnabled,
+      })
+    );
+  }
+
+  replaceAssembly(
+    estimateId: string,
+    assemblyToReplace: EstimateLineItem,
+    selectedReplacementAssembly: EstimateLineItem,
+    isReplaceAllEnabled: boolean
+  ) {
+    this.store.dispatch(
+      EstimateTakeoffActions.replaceAssembly({
+        estimateId,
+        assemblyToReplace,
+        selectedReplacementAssembly,
         isReplaceAllEnabled,
       })
     );

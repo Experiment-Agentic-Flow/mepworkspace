@@ -2,6 +2,7 @@ import { AssemblyMemberItem } from './assembly-member-item';
 import { AssemblyMemberType } from '../assembly-member';
 import { AssemblyMemberDto } from '../assembly-member';
 import { AssemblyMemberItemDto } from '../dto/assembly/assembly-member-item';
+import { FormulaMetaData } from '@hcworkspace/ecui/shared/formulas/model';
 
 export class AssemblyMember {
   id: string; // This is a guid so that an estimate item can reference back to the cost library assembly member it came from
@@ -12,7 +13,7 @@ export class AssemblyMember {
   memberType: AssemblyMemberType; // The type of this assembly member
   lookupVariables: string[]; // The variables (names) to be used for specifications if this is a lookup, or to control whether a pick item or pick list is needed
   formulaDefinition: string; // Overrides regular item formulas. Uses the assembly variables.
-  formulaMetaData: string;
+  formulaMetaData: FormulaMetaData;
   items: AssemblyMemberItem[]; // Similar to cells of a lookup table in WinEst, or a list of items to pick from, or also stores a single, regular item
   costLibraryItemDescription: string; // just for UI, copy from the relevant AssemblyMemberItem
   costLibraryItemCode: string; // just for UI, copy from the relevant AssemblyMemberItem
@@ -43,7 +44,7 @@ export class AssemblyMember {
     this.memberType = dto.memberType;
     this.lookupVariables = dto.lookupVariables;
     this.formulaDefinition = dto.formulaDefinition;
-    this.formulaMetaData = dto.formulaMetaData;
+    this.formulaMetaData = FormulaMetaData.fromDto(dto.formulaMetaData);
     this.items = dto.items ? dto.items.map((itemDto) => { return new AssemblyMemberItem(itemDto, costLibraryItems)}) : [];
     if (this.items.length === 1) {
       this.costLibraryItemDescription = this.items[0].costLibraryItemDescription;
@@ -62,7 +63,7 @@ export class AssemblyMember {
     dto.memberType = this.memberType;
     dto.lookupVariables = this.lookupVariables;
     dto.formulaDefinition = this.formulaDefinition;
-    dto.formulaMetaData = this.formulaMetaData;
+    dto.formulaMetaData = FormulaMetaData.toDto(this.formulaMetaData);
     dto.items = this.items ? this.items.map((item) => { return item.toDto()}) : [];
     dto.updateMember = dto.updateMember;
 

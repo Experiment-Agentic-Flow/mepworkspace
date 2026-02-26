@@ -7,6 +7,7 @@ import { MockService } from 'ng-mocks';
 import { InvisibleUnicode, invisibleUnicodeText } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
+import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('TakeoffItemGridColumnDefinition', () => {
   let stateService: StateService;
@@ -149,7 +150,6 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(columnConfigurations.allowSorting).toBeTrue();
       expect(columnConfigurations.allowSearch).toBeTrue();
       expect(columnConfigurations.visible).toBeTrue();
-      expect(columnConfigurations.cellTemplate).toEqual('cellValidationTemplate');
       expect(columnConfigurations.customCellTemplate.templateName).toEqual('cellValidationTemplate');
       expect(columnConfigurations.customCellTemplate.component).toEqual(CellValidationComponent);
     });
@@ -248,4 +248,383 @@ describe('TakeoffItemGridColumnDefinition', () => {
       });
     });
   });
+
+  describe('documentName calculateDisplayValue', () => {
+    it('should return document name for model-based elements with jobModelId', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.model3D,
+        jobModelId: 'model-123',
+        itemDescription: '3D Pipe',
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'model-123', name: 'MEP Model A' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('MEP Model A');
+    });
+
+    it('should NOT return document name for manual elements with jobModelId only', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        jobModelId: 'model-456',
+        itemDescription: 'Manual Pipe Entry',
+        count: { value: 5 },
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'model-456', name: 'Should Not Display' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('');
+    });
+
+    it('should return drawing name for manual elements with drawing annotations', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        itemDescription: 'Manual Duct from Drawing',
+        length: {
+          annotationId: 'annotation-789',
+          drawingId: 'drawing-789',
+          value: 150,
+        },
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'drawing-789', name: 'Floor Plan Drawing' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Floor Plan Drawing');
+    });
+
+    it('should return multiple drawing names for manual elements with annotations from different drawings', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        itemDescription: 'Manual Element from Multiple Drawings',
+        width: {
+          annotationId: 'annotation-100',
+          drawingId: 'drawing-100',
+          value: 50,
+        },
+        height: {
+          annotationId: 'annotation-200',
+          drawingId: 'drawing-200',
+          value: 30,
+        },
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [
+          { id: 'drawing-100', name: 'Elevation' },
+          { id: 'drawing-200', name: 'Section' },
+        ];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Elevation, Section');
+    });
+
+    it('should return unique drawing names when multiple annotations reference same drawing', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        itemDescription: 'HVAC Unit',
+        width: {
+          annotationId: 'annotation-301',
+          drawingId: 'drawing-shared',
+          value: 60,
+        },
+        height: {
+          annotationId: 'annotation-302',
+          drawingId: 'drawing-shared',
+          value: 40,
+        },
+        depth: {
+          annotationId: 'annotation-303',
+          drawingId: 'drawing-shared',
+          value: 25,
+        },
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'drawing-shared', name: 'Mechanical Plan' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Mechanical Plan');
+    });
+
+    it('should prioritize drawing names over jobModelId for manual elements', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        jobModelId: 'model-999',
+        itemDescription: 'Manual with Both Sources',
+        area: {
+          annotationId: 'annotation-400',
+          drawingId: 'drawing-400',
+          value: 120,
+        },
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [
+          { id: 'model-999', name: 'Should Not Show' },
+          { id: 'drawing-400', name: 'Should Show' },
+        ];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('Should Show');
+    });
+
+    it('should return empty string when no document sources exist', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.manual,
+        itemDescription: 'No Source Element',
+        count: { value: 1 },
+      };
+
+      stateService.getAllDocumentNames = () => [];
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toEqual('');
+    });
+
+    it('should handle missing document gracefully', () => {
+      const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const rowData = {
+        origin: OriginType.model3D,
+        jobModelId: 'non-existent-id',
+      };
+
+      stateService.getAllDocumentNames = () => {
+        return [{ id: 'different-id', name: 'Different Doc' }];
+      };
+
+      const result = (definitions.documentName.calculateDisplayValue as Function)(rowData);
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('itemDescription calculateDisplayValue', () => {
+    let columnDefinition: TakeoffItemGridColumnDefinition;
+    let translocoService: TranslocoService;
+
+    beforeEach(() => {
+      columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      translocoService = TestBed.inject(TranslocoService);
+    });
+
+    it('should return the item description as is when it does not contain invisible unicode text', () => {
+      const rowData = {
+        itemDescription: 'Regular Item Description',
+      };
+
+      const result = (columnDefinition.itemDescription.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe('Regular Item Description');
+    });
+
+    it('should replace invisible unicode text with translated unassigned text', () => {
+      const translatedText = 'Unassigned';
+      jest.spyOn(translocoService, 'translate').mockReturnValue(translatedText);
+
+      const rowData = {
+        itemDescription: invisibleUnicodeText,
+      };
+
+      const result = (columnDefinition.itemDescription.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe(translatedText);
+      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.itemDescription.unassigned');
+    });
+
+    it('should return undefined when itemDescription is null', () => {
+      const rowData = {
+        itemDescription: null,
+      };
+
+      const result = (columnDefinition.itemDescription.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('itemType calculateDisplayValue', () => {
+    let columnDefinition: TakeoffItemGridColumnDefinition;
+    let translocoService: TranslocoService;
+
+    beforeEach(() => {
+      columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      translocoService = TestBed.inject(TranslocoService);
+    });
+
+    it('should return empty string when itemType is null', () => {
+      const rowData = {
+        itemType: null,
+      };
+
+      const result = (columnDefinition.itemType.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe('');
+    });
+
+    it('should return translated item type for different item types', () => {
+      const testCases = [
+        { itemType: 'door', expectedKey: 'quantityTakeoffFeature.itemTypes.door', translated: 'Door' },
+        { itemType: 'pipe', expectedKey: 'quantityTakeoffFeature.itemTypes.pipe', translated: 'Pipe' },
+        { itemType: 'duct', expectedKey: 'quantityTakeoffFeature.itemTypes.duct', translated: 'Duct' },
+        { itemType: 'other', expectedKey: 'quantityTakeoffFeature.itemTypes.other', translated: 'Other' },
+      ];
+
+      testCases.forEach((testCase) => {
+        jest.spyOn(translocoService, 'translate').mockReturnValue(testCase.translated);
+
+        const rowData = { itemType: testCase.itemType };
+        const result = (columnDefinition.itemType.calculateDisplayValue as Function)(rowData);
+
+        expect(result).toBe(testCase.translated);
+        expect(translocoService.translate).toHaveBeenCalledWith(testCase.expectedKey);
+      });
+    });
+  });
+
+  describe('origin calculateDisplayValue', () => {
+  let columnDefinition: TakeoffItemGridColumnDefinition;
+  let translocoService: TranslocoService;
+
+  beforeEach(() => {
+    columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+    translocoService = TestBed.inject(TranslocoService);
+  });
+
+  const originTestCases = [
+    {
+      origin: OriginType.manual,
+      translatedValue: 'Manual',
+      expectedKey: 'quantityTakeoffFeature.origin.manual',
+      description: 'manual',
+    },
+    {
+      origin: OriginType.model3D,
+      translatedValue: '3D Model',
+      expectedKey: 'quantityTakeoffFeature.origin.model3D',
+      description: 'model3D',
+    },
+    {
+      origin: OriginType.varies,
+      translatedValue: 'Varies',
+      expectedKey: 'quantityTakeoffFeature.origin.varies',
+      description: 'varies',
+    },
+  ];
+
+  originTestCases.forEach((testCase) => {
+    it(`should return translated "${testCase.description}" when origin is OriginType.${testCase.description}`, () => {
+      jest.spyOn(translocoService, 'translate').mockReturnValue(testCase.translatedValue);
+
+      const rowData = {
+        origin: testCase.origin,
+      };
+
+      const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData);
+
+      expect(result).toBe(testCase.translatedValue);
+      expect(translocoService.translate).toHaveBeenCalledWith(testCase.expectedKey);
+    });
+  });
+
+  it('should return undefined when origin does not match any OriginType', () => {
+    const rowData = {
+      origin: 'unknown',
+    };
+
+    const result = (columnDefinition.origin.calculateDisplayValue as Function)(rowData as any);
+
+    expect(result).toBeUndefined();
+  });
+  });
+
+  describe('getPropertiesColumnConfigurations calculateDisplayValue', () => {
+  let columnDefinition: TakeoffItemGridColumnDefinition;
+  let translocoService: TranslocoService;
+
+  beforeEach(() => {
+    columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+    translocoService = TestBed.inject(TranslocoService);
+  });
+
+  it('should return translated "Varies" when property value equals "Varies"', () => {
+    const translatedValue = 'Varies (translated)';
+    jest.spyOn(translocoService, 'translate').mockReturnValue(translatedValue);
+    
+    const columnName = 'Length,Dimensions';
+    const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, ' (ft)');
+    
+    const rowData = {
+      'Length,Dimensions': {
+        value: 'Varies',
+      },
+    };
+
+    const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
+
+    expect(result).toBe(translatedValue);
+    expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.varies');
+  });
+
+  it('should return the actual numeric value when property value is not "Varies"', () => {
+    const columnName = 'Width,Dimensions';
+    const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, ' (ft)');
+    
+    const rowData = {
+      'Width,Dimensions': {
+        value: 10.5,
+      },
+    };
+
+    const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
+
+    expect(result).toBe(10.5);
+  });
+
+  it('should return the actual string value when property value is not "Varies"', () => {
+    const columnName = 'Level,Identity Data';
+    const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, '');
+    
+    const rowData = {
+      'Level,Identity Data': {
+        value: 'First Floor',
+      },
+    };
+
+    const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
+
+    expect(result).toBe('First Floor');
+  });
+
+  it('should return null when property value is null', () => {
+    const columnName = 'Height,Dimensions';
+    const propertyColumn = columnDefinition.getPropertiesColumnConfigurations(columnName, ' (ft)');
+    
+    const rowData = {
+      'Height,Dimensions': {
+        value: null,
+      },
+    };
+
+    const result = (propertyColumn.calculateDisplayValue as Function)(rowData);
+
+    expect(result).toBeNull();
+  });
+});
 });

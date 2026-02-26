@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { ActionType, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData, WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -6,7 +7,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { MockService } from 'ng-mocks';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Utilities from '../core/utilities';
 import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-handler';
 
@@ -43,6 +44,14 @@ describe('WorkspaceAnnotationToolHandler', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     canvas = FabricCanvasMock.getCanvas();
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+      ],
+    });
   });
 
   describe('endWorkspaceRun()', () => {
@@ -54,7 +63,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
 
     let subject: TestTool;
     beforeEach(() => {
-      subject = new TestTool(annotationSaveProcessor, utilities, sharedGraphicalTakeoffFacade);
+      subject = TestBed.runInInjectionContext(() => new TestTool());
       subject.initialize(canvas);
     });
 
@@ -90,9 +99,6 @@ describe('WorkspaceAnnotationToolHandler', () => {
           expect(saveCall[0][0]).toBe(workspace);
           expect(saveCall[1]).toEqual(
             expect.objectContaining({
-              isNew: true,
-              notify: true,
-              context: null,
               actionType: ActionType.createGroup,
             })
           );
@@ -151,9 +157,6 @@ describe('WorkspaceAnnotationToolHandler', () => {
               expect(saveCall[0][0]).toBe(workspace);
               expect(saveCall[1]).toEqual(
                 expect.objectContaining({
-                  isNew: true,
-                  notify: true,
-                  context: null,
                   actionType: ActionType.createGroup,
                 })
               );

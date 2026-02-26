@@ -1,0 +1,64 @@
+import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { featureScopeFactory } from './transloco.scope';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { ColumnChooserComponent } from './containers/column-chooser/column-chooser.component';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { DragDropModule } from '@angular/cdk/drag-drop';
+import { InfoModalComponent } from './containers/info-modal/info-modal.component';
+import { GridPaginationComponent } from './containers/grid-pagination/grid-pagination.component';
+import { AddressFormatPipe } from './pipes/address-format.pipe';
+import { PhoneNumberFormatPipe } from './pipes/phone-number-format.pipe';
+import { UserNameFormatPipe } from './pipes/user-name-format.pipe';
+import { CompanyStatusFormatPipe } from './pipes/company-status.pipe';
+import { NoDataPipe } from './pipes/no-data.pipe';
+import { CommaSeparatorPipe } from './pipes/comma-separator.pipe';
+import { CommunicationMethodFormatPipe } from './pipes/communication-method.pipe';
+
+@NgModule({
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule,
+    DragDropModule,
+    MatExpansionModule,
+    SharedUserInterfaceMepSliderPanelModule
+  ],
+  declarations: [
+    InfoModalComponent,
+    ColumnChooserComponent,
+    GridPaginationComponent,
+    //Pipes
+    NoDataPipe,
+    AddressFormatPipe,
+    CommaSeparatorPipe,
+    PhoneNumberFormatPipe,
+    UserNameFormatPipe,
+    CompanyStatusFormatPipe,
+    CommunicationMethodFormatPipe
+  ],
+  exports: [
+    InfoModalComponent,
+    ColumnChooserComponent,
+    GridPaginationComponent,
+    //Pipes
+    NoDataPipe,
+    AddressFormatPipe,
+    CommaSeparatorPipe,
+    PhoneNumberFormatPipe,
+    UserNameFormatPipe,
+    CompanyStatusFormatPipe,
+    CommunicationMethodFormatPipe
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    }
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+export class AdminAssistPortalSharedFeatureModule {}

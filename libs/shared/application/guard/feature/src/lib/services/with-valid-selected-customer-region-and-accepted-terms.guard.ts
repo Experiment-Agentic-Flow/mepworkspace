@@ -3,14 +3,14 @@ import { CanActivateFn, Params, Router, UrlTree } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { combineLatest, Observable, of } from 'rxjs';
+import { TermsOfServiceApi } from '@hcworkspace/shared/platform/terms-of-service/api';
+import { combineLatest, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
 export const canActivateWithValidSelectedCustomerRegionAndAcceptedTerms: CanActivateFn = (route, state) => {
   const customerFacade = inject(CustomerFacade);
   const licenseFacade = inject(LicenseFacade);
-  const termsOfServiceFacade = inject(TermsOfServiceFacade);
+  const termsOfServiceApi = inject(TermsOfServiceApi);
   const mepAuthenticationFacade = inject(MepAuthenticateFacade);
   const appSettingsFacade = inject(ApplicationSettingsFacade);
   const router = inject(Router);
@@ -20,7 +20,7 @@ export const canActivateWithValidSelectedCustomerRegionAndAcceptedTerms: CanActi
     licenseFacade.licenseCheckedOut$,
     mepAuthenticationFacade.sessionAcquired$,
     appSettingsFacade.isValidRegion$,
-    termsOfServiceFacade.isTermsAccepted$,
+    termsOfServiceApi.isTermsAccepted$,
   ]).pipe(
     switchMap(([isSelectedCustomer, isLicenseCheckedOut, isSessionAcquired, isValidRegion, isTermsAccepted]) => {
       if (isSelectedCustomer && isLicenseCheckedOut && isSessionAcquired && isTermsAccepted && isValidRegion) {

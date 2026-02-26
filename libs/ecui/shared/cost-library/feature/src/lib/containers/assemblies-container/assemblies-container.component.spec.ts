@@ -1,4 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { HashMap, TranslateParams, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -80,6 +81,7 @@ describe('AssembliesContainerComponent', () => {
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: Router, useFactory: () => routerStub },
+        provideZoneChangeDetection()
       ]
     })
     .compileComponents();

@@ -2,6 +2,7 @@ import { Component, Input } from "@angular/core"
 import { Router } from "@angular/router"
 import { TextButton } from "../text-button/text-button";
 import { KeyboardEventKey } from "../../common/keyboard";
+import { NgClass } from "@angular/common";
 
 // Primary button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
 // BsDropdownComponent depends on it
@@ -12,7 +13,7 @@ import { KeyboardEventKey } from "../../common/keyboard";
         "./../text-button/text-button.css",
         "./primary-button.component.css"
     ],
-  standalone: false
+    imports: [NgClass]
 })
 export class PrimaryButtonComponent extends TextButton {
     // Optional

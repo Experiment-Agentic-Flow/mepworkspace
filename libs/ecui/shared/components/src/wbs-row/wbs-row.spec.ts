@@ -5,7 +5,7 @@ import { WbsRowComponent } from './wbs-row';
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { Item as ItemVM, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { EventEmitter, SimpleChange } from '@angular/core';
+import { EventEmitter, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { Subject, of, throwError } from 'rxjs';
 import { AssembliesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
@@ -56,7 +56,8 @@ describe(WbsRowComponent.name, () => {
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
         { provide: CostLibraryItemService, useFactory: () => itemServiceStub },
-        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }
+        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

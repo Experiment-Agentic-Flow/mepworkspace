@@ -1,10 +1,13 @@
 import { MODELS_FEATURE_KEY } from '@hcworkspace/livecount/models/data-access';
-import { windowLocationIsLogin } from '@hcworkspace/livecount/utilities/routing';
+import { ROUTE_PATHS, windowLocationIsLogin } from '@hcworkspace/livecount/utilities/routing';
 import {
   MEP_AUTHENTICATE_FEATURE_KEY,
   MepAuthenticateActionTypes,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
+import {
+  APPLICATION_SETTINGS_FEATURE_KEY,
+  APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS,
+} from '@hcworkspace/shared/application-settings/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { ANNOTATIONS_ACTIONS_SOURCE } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -25,7 +28,7 @@ import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { Action, ActionReducer, MetaReducer, State } from '@ngrx/store';
-import * as LogRocket from 'logrocket';
+import LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 
@@ -63,13 +66,17 @@ const commonKeys = [
   USER_SETTINGS_FEATURE_KEY,
   STYLES_FEATURE_KEY,
   LAYERS_FEATURE_KEY,
-  APPLICATION_SETTINGS_FEATURE_KEY,
   TERMS_FEATURE_KEY,
   MODELS_FEATURE_KEY,
   FEATURE_FLAGS_FEATURE_KEY,
 ];
-const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY, DRAWINGS_FEATURE_KEY];
-const localStorageSyncKeys = [...commonKeys, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS];
+const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY, DRAWINGS_FEATURE_KEY, APPLICATION_SETTINGS_FEATURE_KEY];
+const localStorageSyncKeys = [
+  ...commonKeys,
+  ESTIMATES_LOCAL_STORAGE_SYNC_KEYS,
+  DRAWINGS_LOCAL_STORAGE_SYNC_KEYS,
+  APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS,
+];
 
 if (windowLocationIsLogin()) {
   featureKeys.forEach((key) => {
@@ -100,11 +107,20 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       return nextState;
     }
 
+    const isDetachedWindow = window.location.pathname.includes(ROUTE_PATHS.DRAWING_VIEWER);
+
     return localStorageSync({
       keys: localStorageSyncKeys,
       rehydrate: true,
       removeOnUndefined: true,
-      syncCondition: (nextState) => featureKeys.some((key) => nextState[key] !== state[key]),
+      syncCondition: (nextState) => {
+        if (isDetachedWindow) {
+          // Don't sync state in detached window to avoid conflicts with main window
+          // don't write into localStorage from detached window
+          return false;
+        }
+        return featureKeys.some((key) => nextState[key] !== state[key]);
+      },
     })(reducer)(state, action);
   };
 }

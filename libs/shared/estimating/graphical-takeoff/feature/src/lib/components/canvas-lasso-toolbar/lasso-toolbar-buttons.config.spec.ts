@@ -6,23 +6,24 @@ import { LeftCanvasPanelType, MiscFabricGroupType, MODES } from '@hcworkspace/sh
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, firstValueFrom, of } from 'rxjs';
+import { EMPTY, firstValueFrom, of, SchedulerAction } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LassoToolbarButtonsConfig } from './lasso-toolbar-buttons.config';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
+
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
 describe('LassoToolbarButtonsConfig', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let translocoService: TranslocoService;
-  let customAssembliesApi: CustomAssembliesApi;
+  let schedulesApi: SchedulesApi;
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
-    customAssembliesApi = MockService(CustomAssembliesApi, {
+    schedulesApi = MockService(SchedulesApi, {
       onShowHideAISChedulesPreviewPanelClicked() {},
-      aiDesignationsSelectedDrawing$: EMPTY,
+      aiSelectedDrawing$: EMPTY,
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -53,7 +54,7 @@ describe('LassoToolbarButtonsConfig', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
-        { provide: CustomAssembliesApi, useValue: customAssembliesApi },
+        { provide: SchedulesApi, useValue: schedulesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi }
       ],
     });
@@ -84,8 +85,8 @@ describe('LassoToolbarButtonsConfig', () => {
       expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
     });
 
-    it('should be active when canvas mode is pan and aiDesignationsSelectedDrawing is not null', async () => {
-      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+    it('should be active when canvas mode is pan and aiSelectedDrawing is not null', async () => {
+      schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
       sharedGraphicalTakeoffFacade.canvasMode$ = of(MODES.pan);
 
       const { pan } = config();
@@ -93,38 +94,38 @@ describe('LassoToolbarButtonsConfig', () => {
     });
 
     it('should not be active when canvas mode is not pan', async () => {
-      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+      schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
       sharedGraphicalTakeoffFacade.canvasMode$ = of(MODES.select);
 
       const { pan } = config();
       expect(await firstValueFrom(pan.isActive$)).toBe(false);
     });
 
-     it('should not be active when aiDesignationsSelectedDrawing is null', async () => {
-      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+     it('should not be active when aiSelectedDrawing is null', async () => {
+      schedulesApi.aiSelectedDrawing$ = of(null);
       sharedGraphicalTakeoffFacade.canvasMode$ = of(MODES.pan);
 
       const { pan } = config();
       expect(await firstValueFrom(pan.isActive$)).toBe(false);
     });
 
-    it('should be enabled if aiDesignationsSelectedDrawing is not null', async () => {
-      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+    it('should be enabled if aiSelectedDrawing is not null', async () => {
+      schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
       const { pan } = config();
       
       expect(await firstValueFrom(pan.isDisabled$)).toBe(false);
     });
 
      it('should set the keyboard shortcut', async () => {
-      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+      schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
       const { pan } = config();
       
       expect(await firstValueFrom(pan.keyboardShortcut.combo$)).toEqual('space');
       expect(pan.keyboardShortcut.description).toEqual('sharedGraphicalTakeoffFeature.takeoff.pan');
     });
 
-    it('should be disabled if aiDesignationsSelectedDrawing is null', async () => {
-      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+    it('should be disabled if aiSelectedDrawing is null', async () => {
+      schedulesApi.aiSelectedDrawing$ = of(null);
       const { pan } = config();
 
       expect(await firstValueFrom(pan.isDisabled$)).toBe(true);
@@ -140,14 +141,14 @@ describe('LassoToolbarButtonsConfig', () => {
       expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(1.25);
     });
 
-    it('should be enabled if aiDesignationsSelectedDrawing is not null', async () => {
-      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+    it('should be enabled if aiSelectedDrawing is not null', async () => {
+      schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
       const { zoomIn } = config();
       expect(await firstValueFrom(zoomIn.isDisabled$)).toBe(false);
     });
 
-    it('should be disabled if aiDesignationsSelectedDrawing is null', async () => {
-      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);  
+    it('should be disabled if aiSelectedDrawing is null', async () => {
+      schedulesApi.aiSelectedDrawing$ = of(null);  
       const { zoomIn } = config();
       expect(await firstValueFrom(zoomIn.isDisabled$)).toBe(true);
     });
@@ -162,14 +163,14 @@ describe('LassoToolbarButtonsConfig', () => {
       expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(-1.25);
     });
 
-    it('should be enabled if aiDesignationsSelectedDrawing is not null', async () => {
-      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+    it('should be enabled if aiSelectedDrawing is not null', async () => {
+      schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
       const { zoomOut } = config();
       expect(await firstValueFrom(zoomOut.isDisabled$)).toBe(false);
     });
 
-    it('should be disabled if aiDesignationsSelectedDrawing is null', async () => {
-      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+    it('should be disabled if aiSelectedDrawing is null', async () => {
+      schedulesApi.aiSelectedDrawing$ = of(null);
       const { zoomOut } = config();
       expect(await firstValueFrom(zoomOut.isDisabled$)).toBe(true);
     });
@@ -185,7 +186,7 @@ describe('LassoToolbarButtonsConfig', () => {
     });
 
     it('should be active if a selection rectangle is being drawn', async () => {
-      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+      schedulesApi.aiSelectedDrawing$ = of(null);
       sharedGraphicalTakeoffFacade.canvasTool$ = of({ name: MiscFabricGroupType.selectionRectangle });
       const { lasso } = config();
 
@@ -193,7 +194,7 @@ describe('LassoToolbarButtonsConfig', () => {
     });
 
     it('should not be active if a selection rectangle is not being drawn', async () => {
-      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+      schedulesApi.aiSelectedDrawing$ = of(null);
       sharedGraphicalTakeoffFacade.canvasTool$ = of(<any>{ name: MiscFabricGroupType.legend });
       const { lasso } = config();
 
@@ -206,7 +207,7 @@ describe('LassoToolbarButtonsConfig', () => {
       });
       
        it('should be disabled if the ai selected drawing is null', async () => {
-        customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+        schedulesApi.aiSelectedDrawing$ = of(null);
         sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
         sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
         
@@ -214,7 +215,7 @@ describe('LassoToolbarButtonsConfig', () => {
         expect(await firstValueFrom(lasso.isDisabled$)).toBe(true);
       });
       it('should be disabled if a drawing has been selected but a selection rectangle has already being drawn', async () => {
-        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
         sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
         sharedGraphicalTakeoffFacade.selectionRectangles$ = of([{id: 'rect1'} as any]);
         const { lasso } = config();
@@ -222,7 +223,7 @@ describe('LassoToolbarButtonsConfig', () => {
       });
 
       it('should be enabled if the ai selected drawing is not null and a selection rectangle has not already been drawn', async () => {
-        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
         sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
         sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
         const { lasso } = config();
@@ -231,7 +232,7 @@ describe('LassoToolbarButtonsConfig', () => {
       });
 
       it('should be disabled if the ai selected drawing is not null and a selection rectangle is in progress', async () => {
-        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
         sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of({id: 'rect1'} as any);
         sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
         const { lasso } = config();
@@ -254,7 +255,7 @@ describe('LassoToolbarButtonsConfig', () => {
       });
       
        it('should be disabled if the ai selected drawing is null', async () => {
-        customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+        schedulesApi.aiSelectedDrawing$ = of(null);
         sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
         sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
         
@@ -263,7 +264,7 @@ describe('LassoToolbarButtonsConfig', () => {
       });
 
       it('should be enabled if a drawing has been selected and a selection rectangle has already being drawn', async () => {
-        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
         sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
         sharedGraphicalTakeoffFacade.selectionRectangles$ = of([{id: 'rect1'} as any]);
         const { lasso } = config();
@@ -271,7 +272,7 @@ describe('LassoToolbarButtonsConfig', () => {
       });
 
       it('should be enabled if the ai selected drawing is not null and a selection rectangle has not already been drawn', async () => {
-        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
         sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
         sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
         const { lasso } = config();
@@ -280,7 +281,7 @@ describe('LassoToolbarButtonsConfig', () => {
       });
 
       it('should be disabled if the ai selected drawing is not null and a selection rectangle is in progress', async () => {
-        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
         sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of({id: 'rect1'} as any);
         sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
         const { lasso } = config();
@@ -302,7 +303,7 @@ describe('LassoToolbarButtonsConfig', () => {
           featureFlagsApi.getFlagStatus = () => signal(false);
         });
         it('should set the tooltip to lasso is active if a drawing is selected and a selection rectangle has been drawn', async () => {
-          customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+          schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
           sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
           sharedGraphicalTakeoffFacade.canvasTool$ = of({name: MiscFabricGroupType.selectionRectangle});
           sharedGraphicalTakeoffFacade.selectionRectangles$ = of([{groupId: '123456'} as any]);
@@ -313,7 +314,7 @@ describe('LassoToolbarButtonsConfig', () => {
         });
 
         it('should set the tooltip to lasso is active if a the selection tool is in use', async () => {
-          customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+          schedulesApi.aiSelectedDrawing$ = of(null);
           sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
           sharedGraphicalTakeoffFacade.canvasTool$ = of({name: MiscFabricGroupType.selectionRectangle});
           sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
@@ -324,7 +325,7 @@ describe('LassoToolbarButtonsConfig', () => {
         });
 
         it('should set the tooltip to lasso is active if a rectangle is in progress', async () => {
-          customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+          schedulesApi.aiSelectedDrawing$ = of(null);
           sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of({groupId: '123456'} as any);
           sharedGraphicalTakeoffFacade.canvasTool$ = of({name: MiscFabricGroupType.selectionRectangle});
           sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
@@ -336,7 +337,7 @@ describe('LassoToolbarButtonsConfig', () => {
 
 
         it('should set the tooltip to lasso is not active if a drawing is selected and the selection tool is not in use', async () => {
-          customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+          schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
           sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
           sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
           sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
@@ -347,7 +348,7 @@ describe('LassoToolbarButtonsConfig', () => {
         });
 
           it('should set the tooltip to lasso is not active if the drawing tool is not active and a drawing is not selected', async () => {
-          customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+          schedulesApi.aiSelectedDrawing$ = of(null);
           sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
           sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
            sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
@@ -358,7 +359,7 @@ describe('LassoToolbarButtonsConfig', () => {
         });
 
           it('should set the tooltip to lasso is not active if a selection rectangle has been drawn but no drawing is active', async () => {
-          customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+          schedulesApi.aiSelectedDrawing$ = of(null);
           sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of({groupId: '123456'} as any);
           sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
            sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
@@ -374,7 +375,7 @@ describe('LassoToolbarButtonsConfig', () => {
           featureFlagsApi.getFlagStatus = () => signal(true);
         });
         it('should set the tooltip to lasso not active if a drawing is selected and a selection rectangle has been drawn', async () => {
-          customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+          schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
           sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
           sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
           sharedGraphicalTakeoffFacade.selectionRectangles$ = of([{groupId: '123456'} as any]);
@@ -385,7 +386,7 @@ describe('LassoToolbarButtonsConfig', () => {
         });
 
         it('should set the tooltip to lasso is active if the selection tool is in use', async () => {
-          customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+          schedulesApi.aiSelectedDrawing$ = of(null);
           sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
           sharedGraphicalTakeoffFacade.canvasTool$ = of({name: MiscFabricGroupType.selectionRectangle});
           sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
@@ -396,7 +397,7 @@ describe('LassoToolbarButtonsConfig', () => {
         });
 
         it('should set the tooltip to lasso is not active if a drawing is selected and the selection tool is not in use', async () => {
-          customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+          schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
           sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
           sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
           sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
@@ -407,7 +408,7 @@ describe('LassoToolbarButtonsConfig', () => {
         });
 
           it('should set the tooltip to lasso is not active if the drawing tool is not active and a drawing is not selected', async () => {
-          customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+          schedulesApi.aiSelectedDrawing$ = of(null);
           sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
           sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
            sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
@@ -418,7 +419,7 @@ describe('LassoToolbarButtonsConfig', () => {
         });
 
           it('should set the tooltip to lasso is not active if a selection rectangle has been drawn but no drawing is active', async () => {
-          customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+          schedulesApi.aiSelectedDrawing$ = of(null);
           sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of({groupId: '123456'} as any);
           sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
            sharedGraphicalTakeoffFacade.selectionRectangles$ = of([]);
@@ -433,7 +434,7 @@ describe('LassoToolbarButtonsConfig', () => {
 
   describe('showHidePreviewPanel', () => {
     it('should call onShowHideAISChedulesPreviewPanelClicked on click', () => {
-      const spy = jest.spyOn(customAssembliesApi, 'onShowHideAISChedulesPreviewPanelClicked');
+      const spy = jest.spyOn(schedulesApi, 'onShowHideAISChedulesPreviewPanelClicked');
       const { showHidePreviewPanel } = config();
       showHidePreviewPanel.onClick();
       expect(spy).toHaveBeenCalled();

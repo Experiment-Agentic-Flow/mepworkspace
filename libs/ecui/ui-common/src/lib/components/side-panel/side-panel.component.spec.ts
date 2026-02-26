@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -15,8 +16,9 @@ describe(SidePanelComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [SidePanelComponent, IconButtonComponent],
-      imports: [FormsModule, HttpClientModule, 
+      imports: [
+        SidePanelComponent, IconButtonComponent,
+        FormsModule, HttpClientModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -26,6 +28,9 @@ describe(SidePanelComponent.name, () => {
         }),
         TranslocoLocaleModule
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

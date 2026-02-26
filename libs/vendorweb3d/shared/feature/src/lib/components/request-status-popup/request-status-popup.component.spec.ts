@@ -7,7 +7,7 @@ import { PopupType, ReportFittingIssuesState, ReportFittingIssues } from '@hcwor
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { Store } from '@ngrx/store';
 import { of, Subject } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('RequestStatusPopupComponent', () => {
   let component: RequestStatusPopupComponent;
@@ -39,6 +39,7 @@ describe('RequestStatusPopupComponent', () => {
         { provide: Vendorweb3dFittingIssuesFacade, useValue: fittingIssuesFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: Store, useValue: storeStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

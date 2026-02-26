@@ -5,34 +5,54 @@ import {
   AnnotationGroupType,
   AnnotationType,
   AreaTakeoffAnnotation,
+  AreaTakeoffAnnotationGroup,
   ArrowAnnotation,
+  ArrowAnnotationGroup,
   ArrowCircleAnnotation,
   ArrowLineAnnotation,
   ArrowTriangleAnnotation,
   AutoCountTakeoffAnnotation,
+  AutoCountTakeoffAnnotationGroup,
+  AvoidanceAreaAnnotation,
+  AvoidanceAreaAnnotationGroup,
   CircleAnnotation,
+  CircleAnnotationGroup,
   DimensionAnnotation,
+  DimensionAnnotationGroup,
   DimensionLineAnnotation,
   DimensionVertexAnnotation,
   FreehandHighlighterAnnotation,
+  FreehandHighlighterAnnotationGroup,
+  ImageAnnotation,
+  ImageAnnotationGroup,
   LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
   LineHighlighterAnnotation,
+  LineHighlighterAnnotationGroup,
   LineHighlighterCircleAnnotation,
   LineHighlighterLineAnnotation,
   LinkedViewAnnotation,
+  LinkedViewAnnotationGroup,
   ManualCountTakeoffAnnotation,
+  ManualCountTakeoffAnnotationGroup,
   NoteAnnotation,
+  NoteAnnotationGroup,
   PathwayAnnotation,
+  PathwayAnnotationGroup,
   PathwayCircleAnnotation,
   PathwayLineAnnotation,
   PenAnnotation,
+  PenAnnotationGroup,
   PolygonAnnotation,
+  PolygonAnnotationGroup,
   PolygonWorkspaceAnnotation,
+  PolygonWorkspaceAnnotationGroup,
   RectangleAnnotation,
+  RectangleAnnotationGroup,
   RectangularWorkspaceAnnotation,
-  UngroupedAnnotation,
+  RectangularWorkspaceAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import {
@@ -43,11 +63,13 @@ import {
   FabricArrowLineAnnotation,
   FabricArrowTriangleAnnotation,
   FabricAutoCountTakeoffAnnotation,
+  FabricAvoidanceAreaAnnotation,
   FabricCircleAnnotation,
   FabricDimensionAnnotation,
   FabricDimensionLineAnnotation,
   FabricDimensionVertexAnnotation,
   FabricFreehandHighlighterAnnotation,
+  FabricImageAnnotation,
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
@@ -66,6 +88,7 @@ import { Logger } from '@hcworkspace/shared/utilities/logger';
 import {
   IAmorphousVertexOptions,
   ICircleOptions,
+  IConnectImageOptions,
   ILineOptions,
   IPathOptions,
   IPolygonWorkspaceOptions,
@@ -75,7 +98,9 @@ import {
   ITextboxOptions,
   ITriangleOptions,
 } from 'fabric/fabric-impl';
-import { groupBy } from 'lodash';
+import { FabricAnnotationProperties } from 'libs/shared/estimating/graphical-takeoff/model/src/lib/fabric-objects/common/fabric.common-group-props';
+import { cloneDeep, groupBy } from 'lodash';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -90,60 +115,64 @@ export class FabricAnnotationConverter {
       annotationGroups.map((group) => {
         switch (group.annotations[0].groupType) {
           case AnnotationGroupType.areaTakeoff: {
-            return [this.fromAreaTakeoffAnnotationGroup(group as AnnotationGroup<AreaTakeoffAnnotation>)];
+            return [this.fromAreaTakeoffAnnotationGroup(group as AreaTakeoffAnnotationGroup)];
+          }
+          case AnnotationGroupType.avoidanceArea: {
+            return [this.fromAvoidanceAreaAnnotationGroup(group as AvoidanceAreaAnnotationGroup)];
           }
           case AnnotationGroupType.arrow: {
-            return this.fromArrowAnnotationGroup(group as AnnotationGroup<ArrowAnnotation>);
+            return this.fromArrowAnnotationGroup(group as ArrowAnnotationGroup);
           }
           case AnnotationGroupType.autoCountTakeoff: {
-            return this.fromAutoCountTakeoffAnnotationGroup(group as AnnotationGroup<AutoCountTakeoffAnnotation>);
+            return this.fromAutoCountTakeoffAnnotationGroup(group as AutoCountTakeoffAnnotationGroup);
           }
           case AnnotationGroupType.circle: {
-            return [this.fromCircleAnnotationGroup(group as AnnotationGroup<CircleAnnotation>)];
+            return [this.fromCircleAnnotationGroup(group as CircleAnnotationGroup)];
           }
           case AnnotationGroupType.dimension: {
-            return this.fromDimensionAnnotationGroup(group as AnnotationGroup<DimensionAnnotation>);
+            return this.fromDimensionAnnotationGroup(group as DimensionAnnotationGroup);
           }
           case AnnotationGroupType.freehandHighlighter: {
-            return this.fromFreehandHighlighterAnnotationGroup(group as AnnotationGroup<FreehandHighlighterAnnotation>);
+            return this.fromFreehandHighlighterAnnotationGroup(group as FreehandHighlighterAnnotationGroup);
+          }
+          case AnnotationGroupType.image: {
+            return [this.fromImageAnnotationGroup(group as ImageAnnotationGroup)];
           }
           case AnnotationGroupType.lengthTakeoff: {
-            return this.fromLengthTakeoffAnnotationGroup(group as AnnotationGroup<LengthTakeoffAnnotation>);
+            return this.fromLengthTakeoffAnnotationGroup(group as LengthTakeoffAnnotationGroup);
           }
           case AnnotationGroupType.lineHighlighter: {
-            return this.fromLineHighlighterAnnotationGroup(group as AnnotationGroup<LineHighlighterAnnotation>);
+            return this.fromLineHighlighterAnnotationGroup(group as LineHighlighterAnnotationGroup);
           }
           case AnnotationGroupType.linkedView: {
-            return [this.fromLinkedViewAnnotationGroup(group as AnnotationGroup<LinkedViewAnnotation>)];
+            return [this.fromLinkedViewAnnotationGroup(group as LinkedViewAnnotationGroup)];
           }
           case AnnotationGroupType.manualCountTakeoff: {
-            return this.fromManualCountTakeoffAnnotationGroup(group as AnnotationGroup<ManualCountTakeoffAnnotation>);
+            return this.fromManualCountTakeoffAnnotationGroup(group as ManualCountTakeoffAnnotationGroup);
           }
           case AnnotationGroupType.note: {
-            return this.fromNoteAnnotationGroup(group as AnnotationGroup<NoteAnnotation>);
+            return this.fromNoteAnnotationGroup(group as NoteAnnotationGroup);
           }
           case AnnotationGroupType.pathway: {
-            return this.fromPathAnnotationGroup(group as AnnotationGroup<PathwayAnnotation>);
+            return this.fromPathwayAnnotationGroup(group as PathwayAnnotationGroup);
           }
           case AnnotationGroupType.pen: {
-            return this.fromPenAnnotationGroup(group as AnnotationGroup<PenAnnotation>);
+            return this.fromPenAnnotationGroup(group as PenAnnotationGroup);
           }
           case AnnotationGroupType.polygon: {
-            return [this.fromPolygonAnnotationGroup(group as AnnotationGroup<PolygonAnnotation>)];
+            return [this.fromPolygonAnnotationGroup(group as PolygonAnnotationGroup)];
           }
           case AnnotationGroupType.polygonWorkspace: {
-            return [this.fromPolygonWorkspaceAnnotationGroup(group as AnnotationGroup<PolygonWorkspaceAnnotation>)];
+            return [this.fromPolygonWorkspaceAnnotationGroup(group as PolygonWorkspaceAnnotationGroup)];
           }
           case AnnotationGroupType.rectangle: {
-            return [this.fromRectangleAnnotationGroup(group as AnnotationGroup<RectangleAnnotation>)];
+            return [this.fromRectangleAnnotationGroup(group as RectangleAnnotationGroup)];
           }
           case AnnotationGroupType.rectangularWorkspace: {
-            return [
-              this.fromRectangularWorkspaceAnnotationGroup(group as AnnotationGroup<RectangularWorkspaceAnnotation>),
-            ];
+            return [this.fromRectangularWorkspaceAnnotationGroup(group as RectangularWorkspaceAnnotationGroup)];
           }
           default: {
-            this.logger.error(`Unsupported annotation group type for conversion: ${group.annotations[0].groupType}`);
+            this.logger.error(`Unsupported annotation group type for conversion: ${group.annotations[0]['groupType']}`);
             return [];
           }
         }
@@ -184,6 +213,16 @@ export class FabricAnnotationConverter {
           results.push(this.toAreaTakeoffAnnotationGroup(fabricGroup[0] as FabricAreaTakeoffAnnotation));
           break;
         }
+        case AnnotationGroupType.avoidanceArea: {
+          if (fabricGroup.length !== 1) {
+            this.logger.error(
+              `Expected exactly one fabric avoidance area for groupId ${first.groupId}, found ${fabricGroup.length}`
+            );
+            break;
+          }
+          results.push(this.toAvoidanceAreaAnnotationGroup(fabricGroup[0] as FabricAvoidanceAreaAnnotation));
+          break;
+        }
         case AnnotationGroupType.circle: {
           if (fabricGroup.length !== 1) {
             this.logger.error(
@@ -192,6 +231,16 @@ export class FabricAnnotationConverter {
             break;
           }
           results.push(this.toCircleAnnotationGroup(fabricGroup[0] as FabricCircleAnnotation));
+          break;
+        }
+        case AnnotationGroupType.image: {
+          if (fabricGroup.length !== 1) {
+            this.logger.error(
+              `Expected exactly one fabric image for groupId ${first.groupId}, found ${fabricGroup.length}`
+            );
+            break;
+          }
+          results.push(this.toImageAnnotationGroup(fabricGroup[0] as FabricImageAnnotation));
           break;
         }
         case AnnotationGroupType.linkedView: {
@@ -297,7 +346,7 @@ export class FabricAnnotationConverter {
     return results;
   }
 
-  private fromAreaTakeoffAnnotationGroup(group: AnnotationGroup<AreaTakeoffAnnotation>): FabricAreaTakeoffAnnotation {
+  private fromAreaTakeoffAnnotationGroup(group: AreaTakeoffAnnotationGroup): FabricAreaTakeoffAnnotation {
     const annotation = group.annotations[0];
 
     const props: PropertiesFromAnnotation<AreaTakeoffAnnotation, IPolylineOptions, 'points' | 'type'> = {
@@ -319,7 +368,7 @@ export class FabricAnnotationConverter {
         area: annotation.area,
         baseFill: annotation.baseFill,
         baseStroke: annotation.baseStroke,
-        baseStrokeDashArray: annotation.baseStrokeDashArray,
+        baseStrokeDashArray: cloneDeep(annotation.baseStrokeDashArray),
         baseVertexStroke: annotation.baseVertexStroke,
         counted: annotation.counted,
         customDescription: group.customDescription,
@@ -335,14 +384,11 @@ export class FabricAnnotationConverter {
         layerId: annotation.layerId,
         length: annotation.length,
         locked: annotation.locked,
-        multiPageId: group.multiPageId,
         order: group.order,
         rawLength: annotation.rawLength,
-        sourceName: group.sourceName,
         styleId: annotation.styleId,
         subJobId: group.subJobId,
         takeoffId: annotation.takeoffId,
-        totalIsoLength: undefined,
         userId: group.user?.id,
         userName: group.user?.name,
         version: annotation.version,
@@ -357,7 +403,7 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  private toAreaTakeoffAnnotationGroup(obj: FabricAreaTakeoffAnnotation): AnnotationGroup<AreaTakeoffAnnotation> {
+  private toAreaTakeoffAnnotationGroup(obj: FabricAreaTakeoffAnnotation): AreaTakeoffAnnotationGroup {
     const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
 
     const annotations: Required<AreaTakeoffAnnotation>[] = [
@@ -366,7 +412,7 @@ export class FabricAnnotationConverter {
         area: obj.area,
         baseFill: obj.baseFill,
         baseStroke: obj.baseStroke,
-        baseStrokeDashArray: obj.baseStrokeDashArray,
+        baseStrokeDashArray: cloneDeep(obj.baseStrokeDashArray),
         baseVertexStroke: obj.baseVertexStroke,
         counted: obj.counted,
         drawingId: obj.drawingId,
@@ -406,18 +452,114 @@ export class FabricAnnotationConverter {
       estimateId: obj.estimateId,
       estimateLineItemId: obj.takeoffId,
       id: obj.groupId,
-      multiPageId: obj.multiPageId,
       order: obj.order,
-      sourceName: obj.sourceName,
       subJobId: obj.subJobId,
-      totalIsoLength: obj.totalIsoLength,
       user: { id: obj.userId, name: obj.userName },
       workspaceId: obj.workspaceId,
       annotations,
     };
   }
 
-  private fromArrowAnnotationGroup(group: AnnotationGroup<ArrowAnnotation>): FabricArrowAnnotation[] {
+  private fromAvoidanceAreaAnnotationGroup(group: AvoidanceAreaAnnotationGroup): FabricAvoidanceAreaAnnotation {
+    const annotation = group.annotations[0];
+
+    const props: PropertiesFromAnnotation<AvoidanceAreaAnnotation, IPolygonWorkspaceOptions, 'points'> = {
+      fabricProperties: {
+        angle: annotation.angle,
+        height: annotation.height,
+        left: annotation.left,
+        opacity: annotation.opacity,
+        originX: annotation.originX,
+        originY: annotation.originY,
+        scaleX: annotation.scaleX,
+        scaleY: annotation.scaleY,
+        strokeWidth: annotation.strokeWidth,
+        top: annotation.top,
+        type: AnnotationType.avoidanceArea,
+        visible: annotation.visible,
+        width: annotation.width,
+      },
+      annotationProperties: {
+        baseFill: annotation.baseFill,
+        baseStroke: annotation.baseStroke,
+        baseStrokeDashArray: cloneDeep(annotation.baseStrokeDashArray),
+        baseVertexStroke: annotation.baseVertexStroke,
+        customDescription: group.customDescription,
+        detailScaleMultiplier: group.detailScaleMultiplier,
+        drawingId: annotation.drawingId,
+        estimateId: group.estimateId,
+        groupId: annotation.groupId,
+        groupType: AnnotationGroupType.avoidanceArea,
+        hidden: annotation.hidden,
+        id: annotation.id,
+        isIsometric: annotation.isIsometric,
+        layerId: annotation.layerId,
+        locked: annotation.locked,
+        order: group.order,
+        styleId: annotation.styleId,
+        subJobId: group.subJobId,
+        userId: group.user?.id,
+        userName: group.user?.name,
+        version: annotation.version,
+        workspaceId: group.workspaceId,
+      },
+    };
+    const polygonPoints = annotation.points.map((p) => new fabric.Point(p.x, p.y));
+    const result = new fabric.AvoidanceArea(polygonPoints, props.fabricProperties) as FabricAvoidanceAreaAnnotation;
+    Object.assign(result, props.annotationProperties);
+    return result;
+  }
+
+  private toAvoidanceAreaAnnotationGroup(obj: FabricAvoidanceAreaAnnotation): AvoidanceAreaAnnotationGroup {
+    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
+
+    const annotations: Required<AvoidanceAreaAnnotation>[] = [
+      {
+        angle: obj.angle,
+        baseFill: obj.baseFill,
+        baseStroke: obj.baseStroke,
+        baseStrokeDashArray: cloneDeep(obj.baseStrokeDashArray),
+        baseVertexStroke: obj.baseVertexStroke,
+        drawingId: obj.drawingId,
+        groupId: obj.groupId,
+        groupType: AnnotationGroupType.avoidanceArea,
+        height: obj.height,
+        hidden: obj.hidden,
+        id: obj.id,
+        isIsometric: obj.isIsometric,
+        layerId: obj.layerId,
+        left: absoluteCoords.left,
+        locked: obj.locked,
+        opacity: obj.opacity,
+        originX: obj.originX,
+        originY: obj.originY,
+        points: obj.points.map((p) => ({ x: p.x, y: p.y })),
+        scaleX: obj.scaleX,
+        scaleY: obj.scaleY,
+        strokeWidth: obj.strokeWidth,
+        styleId: obj.styleId,
+        top: absoluteCoords.top,
+        type: AnnotationType.avoidanceArea,
+        version: obj.version,
+        visible: obj.visible,
+        width: obj.width,
+      },
+    ];
+    return {
+      customDescription: obj.customDescription,
+      detailScaleMultiplier: obj.detailScaleMultiplier,
+      drawingId: obj.drawingId,
+      estimateId: obj.estimateId,
+      id: obj.groupId,
+      order: obj.order,
+      subJobId: obj.subJobId,
+      user: { id: obj.userId, name: obj.userName },
+      workspaceId: obj.workspaceId,
+      annotations,
+    };
+  }
+
+  private fromArrowAnnotationGroup(group: ArrowAnnotationGroup): FabricArrowAnnotation[] {
     return group.annotations.map((annotation) => {
       switch (annotation.type) {
         case AnnotationType.triangle: {
@@ -439,11 +581,9 @@ export class FabricAnnotationConverter {
             annotationProperties: {
               baseFill: annotation.baseFill,
               baseStroke: annotation.baseStroke,
-              baseStrokeDashArray: annotation.baseStrokeDashArray,
+              baseStrokeDashArray: cloneDeep(annotation.baseStrokeDashArray),
               baseVertexStroke: annotation.baseVertexStroke,
-              connectionIds: annotation.connectionIds,
-              customDescription: undefined,
-              description: undefined,
+              connectionIds: cloneDeep(annotation.connectionIds),
               detailScaleMultiplier: group.detailScaleMultiplier,
               drawingId: annotation.drawingId,
               estimateId: group.estimateId,
@@ -454,13 +594,10 @@ export class FabricAnnotationConverter {
               isIsometric: annotation.isIsometric,
               layerId: annotation.layerId,
               locked: annotation.locked,
-              multiPageId: group.multiPageId,
               order: group.order,
               ordinal: annotation.ordinal,
-              sourceName: group.sourceName,
               styleId: annotation.styleId,
               subJobId: group.subJobId,
-              totalIsoLength: undefined,
               userId: group.user?.id,
               userName: group.user?.name,
               version: annotation.version,
@@ -492,9 +629,7 @@ export class FabricAnnotationConverter {
               },
               annotationProperties: {
                 baseStroke: annotation.baseStroke,
-                baseStrokeDashArray: annotation.baseStrokeDashArray,
-                customDescription: undefined,
-                description: undefined,
+                baseStrokeDashArray: cloneDeep(annotation.baseStrokeDashArray),
                 detailScaleMultiplier: group.detailScaleMultiplier,
                 drawingId: annotation.drawingId,
                 estimateId: group.estimateId,
@@ -506,13 +641,10 @@ export class FabricAnnotationConverter {
                 layerId: annotation.layerId,
                 length: annotation.length,
                 locked: annotation.locked,
-                multiPageId: group.multiPageId,
                 order: group.order,
                 ordinal: annotation.ordinal,
-                sourceName: group.sourceName,
                 styleId: annotation.styleId,
                 subJobId: group.subJobId,
-                totalIsoLength: undefined,
                 userId: group.user?.id,
                 userName: group.user?.name,
                 version: annotation.version,
@@ -551,9 +683,7 @@ export class FabricAnnotationConverter {
               baseStroke: annotation.baseStroke,
               baseVertexStroke: annotation.baseVertexStroke,
               circleStyle: annotation.circleStyle,
-              connectionIds: annotation.connectionIds,
-              customDescription: undefined,
-              description: undefined,
+              connectionIds: cloneDeep(annotation.connectionIds),
               detailScaleMultiplier: group.detailScaleMultiplier,
               drawingId: annotation.drawingId,
               estimateId: group.estimateId,
@@ -564,14 +694,11 @@ export class FabricAnnotationConverter {
               isIsometric: annotation.isIsometric,
               layerId: annotation.layerId,
               locked: annotation.locked,
-              multiPageId: group.multiPageId,
               order: group.order,
               ordinal: annotation.ordinal,
-              sourceName: group.sourceName,
               styleId: annotation.styleId,
               subJobId: group.subJobId,
               symbolPointId: annotation.symbolPointId,
-              totalIsoLength: undefined,
               userId: group.user?.id,
               userName: group.user?.name,
               version: annotation.version,
@@ -588,7 +715,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  private toArrowAnnotationGroup(objects: FabricArrowAnnotation[]): AnnotationGroup<ArrowAnnotation> {
+  private toArrowAnnotationGroup(objects: FabricArrowAnnotation[]): ArrowAnnotationGroup {
     const firstAnnotation = objects[0];
 
     const annotations: Required<ArrowAnnotation>[] = objects.map((obj) => {
@@ -600,9 +727,9 @@ export class FabricAnnotationConverter {
             angle: obj.angle,
             baseFill: obj.baseFill,
             baseStroke: obj.baseStroke,
-            baseStrokeDashArray: obj.baseStrokeDashArray,
+            baseStrokeDashArray: cloneDeep(obj.baseStrokeDashArray),
             baseVertexStroke: obj.baseVertexStroke,
-            connectionIds: obj.connectionIds,
+            connectionIds: cloneDeep(obj.connectionIds),
             drawingId: obj.drawingId,
             groupId: obj.groupId,
             groupType: AnnotationGroupType.arrow,
@@ -632,7 +759,7 @@ export class FabricAnnotationConverter {
           return {
             angle: obj.angle,
             baseStroke: obj.baseStroke,
-            baseStrokeDashArray: obj.baseStrokeDashArray,
+            baseStrokeDashArray: cloneDeep(obj.baseStrokeDashArray),
             drawingId: obj.drawingId,
             groupId: obj.groupId,
             groupType: AnnotationGroupType.arrow,
@@ -670,7 +797,7 @@ export class FabricAnnotationConverter {
             baseStroke: obj.baseStroke,
             baseVertexStroke: obj.baseVertexStroke,
             circleStyle: obj.circleStyle,
-            connectionIds: obj.connectionIds,
+            connectionIds: cloneDeep(obj.connectionIds),
             drawingId: obj.drawingId,
             groupId: obj.groupId,
             groupType: AnnotationGroupType.arrow,
@@ -701,18 +828,12 @@ export class FabricAnnotationConverter {
       }
     });
     return {
-      customDescription: undefined,
-      description: undefined,
       detailScaleMultiplier: firstAnnotation.detailScaleMultiplier,
       drawingId: firstAnnotation.drawingId,
       estimateId: firstAnnotation.estimateId,
-      estimateLineItemId: undefined,
       id: firstAnnotation.groupId,
-      multiPageId: firstAnnotation.multiPageId,
       order: firstAnnotation.order,
-      sourceName: firstAnnotation.sourceName,
       subJobId: firstAnnotation.subJobId,
-      totalIsoLength: undefined,
       user: { id: firstAnnotation.userId, name: firstAnnotation.userName },
       workspaceId: firstAnnotation.workspaceId,
       annotations,
@@ -720,7 +841,7 @@ export class FabricAnnotationConverter {
   }
 
   private fromAutoCountTakeoffAnnotationGroup(
-    group: AnnotationGroup<AutoCountTakeoffAnnotation>
+    group: AutoCountTakeoffAnnotationGroup
   ): FabricAutoCountTakeoffAnnotation[] {
     return group.annotations.map((annotation) => {
       const props: PropertiesFromAnnotation<AutoCountTakeoffAnnotation, ICircleOptions, 'type'> = {
@@ -760,7 +881,6 @@ export class FabricAnnotationConverter {
           layerId: annotation.layerId,
           length: annotation.length,
           locked: annotation.locked,
-          multiPageId: group.multiPageId,
           order: group.order,
           ordinal: annotation.ordinal,
           pointText: annotation.pointText,
@@ -771,7 +891,6 @@ export class FabricAnnotationConverter {
           subJobId: group.subJobId,
           symbolPointId: annotation.symbolPointId,
           takeoffId: annotation.takeoffId,
-          totalIsoLength: undefined,
           userId: group.user?.id,
           userName: group.user?.name,
           version: annotation.version,
@@ -786,7 +905,7 @@ export class FabricAnnotationConverter {
 
   private toAutoCountTakeoffAnnotationGroup(
     objects: FabricAutoCountTakeoffAnnotation[]
-  ): AnnotationGroup<AutoCountTakeoffAnnotation> {
+  ): AutoCountTakeoffAnnotationGroup {
     const firstObject = objects[0];
 
     const annotations: Required<AutoCountTakeoffAnnotation>[] = objects.map((obj) => {
@@ -842,18 +961,16 @@ export class FabricAnnotationConverter {
       estimateId: firstObject.estimateId,
       estimateLineItemId: firstObject.takeoffId,
       id: firstObject.groupId,
-      multiPageId: firstObject.multiPageId,
       order: firstObject.order,
       sourceName: firstObject.sourceName,
       subJobId: firstObject.subJobId,
-      totalIsoLength: undefined,
       user: { id: firstObject.userId, name: firstObject.userName },
       workspaceId: firstObject.workspaceId,
       annotations,
     };
   }
 
-  private fromCircleAnnotationGroup(group: AnnotationGroup<CircleAnnotation>): FabricCircleAnnotation {
+  private fromCircleAnnotationGroup(group: CircleAnnotationGroup): FabricCircleAnnotation {
     const annotation = group.annotations[0];
 
     const props: PropertiesFromAnnotation<CircleAnnotation, ICircleOptions, 'type'> = {
@@ -877,8 +994,6 @@ export class FabricAnnotationConverter {
         baseFill: annotation.baseFill,
         baseStroke: annotation.baseStroke,
         baseVertexStroke: annotation.baseVertexStroke,
-        customDescription: undefined,
-        description: undefined,
         detailScaleMultiplier: group.detailScaleMultiplier,
         drawingId: annotation.drawingId,
         estimateId: group.estimateId,
@@ -890,13 +1005,10 @@ export class FabricAnnotationConverter {
         layerId: annotation.layerId,
         length: annotation.length,
         locked: annotation.locked,
-        multiPageId: group.multiPageId,
         order: group.order,
         rawLength: annotation.rawLength,
-        sourceName: group.sourceName,
         styleId: annotation.styleId,
         subJobId: group.subJobId,
-        totalIsoLength: undefined,
         userId: group.user?.id,
         userName: group.user?.name,
         version: annotation.version,
@@ -910,64 +1022,58 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  private toCircleAnnotationGroup(object: FabricCircleAnnotation): AnnotationGroup<CircleAnnotation> {
-    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(object);
+  private toCircleAnnotationGroup(obj: FabricCircleAnnotation): CircleAnnotationGroup {
+    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
 
     const annotations: Required<CircleAnnotation>[] = [
       {
-        angle: object.angle,
-        area: object.area,
-        baseFill: object.baseFill,
-        baseStroke: object.baseStroke,
-        baseVertexStroke: object.baseVertexStroke,
-        drawingId: object.drawingId,
-        groupId: object.groupId,
+        angle: obj.angle,
+        area: obj.area,
+        baseFill: obj.baseFill,
+        baseStroke: obj.baseStroke,
+        baseVertexStroke: obj.baseVertexStroke,
+        drawingId: obj.drawingId,
+        groupId: obj.groupId,
         groupType: AnnotationGroupType.circle,
-        height: object.height,
-        hidden: object.hidden,
-        id: object.id,
-        isIsometric: object.isIsometric,
-        layerId: object.layerId,
+        height: obj.height,
+        hidden: obj.hidden,
+        id: obj.id,
+        isIsometric: obj.isIsometric,
+        layerId: obj.layerId,
         left: absoluteCoords.left,
-        length: object.length,
-        locked: object.locked,
-        opacity: object.opacity,
-        originX: object.originX,
-        originY: object.originY,
-        radius: object.radius,
-        rawLength: object.rawLength,
-        scaleX: object.scaleX,
-        scaleY: object.scaleY,
-        strokeWidth: object.strokeWidth,
-        styleId: object.styleId,
+        length: obj.length,
+        locked: obj.locked,
+        opacity: obj.opacity,
+        originX: obj.originX,
+        originY: obj.originY,
+        radius: obj.radius,
+        rawLength: obj.rawLength,
+        scaleX: obj.scaleX,
+        scaleY: obj.scaleY,
+        strokeWidth: obj.strokeWidth,
+        styleId: obj.styleId,
         top: absoluteCoords.top,
         type: AnnotationType.circle,
-        version: object.version,
-        visible: object.visible,
-        width: object.width,
+        version: obj.version,
+        visible: obj.visible,
+        width: obj.width,
       },
     ];
 
     return {
-      customDescription: undefined,
-      description: undefined,
-      detailScaleMultiplier: object.detailScaleMultiplier,
-      drawingId: object.drawingId,
-      estimateId: object.estimateId,
-      estimateLineItemId: undefined,
-      id: object.groupId,
-      multiPageId: undefined,
-      order: object.order,
-      sourceName: object.sourceName,
-      subJobId: object.subJobId,
-      totalIsoLength: undefined,
-      user: { id: object.userId, name: object.userName },
-      workspaceId: object.workspaceId,
+      detailScaleMultiplier: obj.detailScaleMultiplier,
+      drawingId: obj.drawingId,
+      estimateId: obj.estimateId,
+      id: obj.groupId,
+      order: obj.order,
+      subJobId: obj.subJobId,
+      user: { id: obj.userId, name: obj.userName },
+      workspaceId: obj.workspaceId,
       annotations,
     };
   }
 
-  private fromDimensionAnnotationGroup(group: AnnotationGroup<DimensionAnnotation>): FabricDimensionAnnotation[] {
+  private fromDimensionAnnotationGroup(group: DimensionAnnotationGroup): FabricDimensionAnnotation[] {
     return group.annotations.map((annotation) => {
       if (annotation.type === AnnotationType.amorphousVertex) {
         const props: PropertiesFromAnnotation<DimensionVertexAnnotation, IAmorphousVertexOptions, 'type'> = {
@@ -988,9 +1094,7 @@ export class FabricAnnotationConverter {
           },
           annotationProperties: {
             baseStroke: annotation.baseStroke,
-            connectionIds: annotation.connectionIds,
-            customDescription: undefined,
-            description: undefined,
+            connectionIds: cloneDeep(annotation.connectionIds),
             detailScaleMultiplier: group.detailScaleMultiplier,
             drawingId: annotation.drawingId,
             estimateId: group.estimateId,
@@ -1001,12 +1105,9 @@ export class FabricAnnotationConverter {
             isIsometric: annotation.isIsometric,
             layerId: annotation.layerId,
             locked: annotation.locked,
-            multiPageId: group.multiPageId,
             order: group.order,
-            sourceName: group.sourceName,
             styleId: annotation.styleId,
             subJobId: group.subJobId,
-            totalIsoLength: undefined,
             userId: group.user?.id,
             userName: group.user?.name,
             version: annotation.version,
@@ -1039,9 +1140,7 @@ export class FabricAnnotationConverter {
           },
           annotationProperties: {
             baseStroke: annotation.baseStroke,
-            baseStrokeDashArray: annotation.baseStrokeDashArray,
-            customDescription: undefined,
-            description: undefined,
+            baseStrokeDashArray: cloneDeep(annotation.baseStrokeDashArray),
             detailScaleMultiplier: group.detailScaleMultiplier,
             drawingId: annotation.drawingId,
             estimateId: group.estimateId,
@@ -1053,12 +1152,9 @@ export class FabricAnnotationConverter {
             layerId: annotation.layerId,
             length: annotation.length,
             locked: annotation.locked,
-            multiPageId: group.multiPageId,
             order: group.order,
-            sourceName: group.sourceName,
             styleId: annotation.styleId,
             subJobId: group.subJobId,
-            totalIsoLength: undefined,
             userId: group.user?.id,
             userName: group.user?.name,
             version: annotation.version,
@@ -1077,7 +1173,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  private toDimensionAnnotationGroup(objects: FabricDimensionAnnotation[]): AnnotationGroup<DimensionAnnotation> {
+  private toDimensionAnnotationGroup(objects: FabricDimensionAnnotation[]): DimensionAnnotationGroup {
     const firstAnnotation = objects[0];
 
     const annotations: Required<DimensionAnnotation>[] = objects.map((obj) => {
@@ -1087,7 +1183,7 @@ export class FabricAnnotationConverter {
         return {
           angle: obj.angle,
           baseStroke: obj.baseStroke,
-          connectionIds: obj.connectionIds,
+          connectionIds: cloneDeep(obj.connectionIds),
           drawingId: obj.drawingId,
           groupId: obj.groupId,
           groupType: AnnotationGroupType.dimension,
@@ -1116,7 +1212,7 @@ export class FabricAnnotationConverter {
       return {
         angle: obj.angle,
         baseStroke: obj.baseStroke,
-        baseStrokeDashArray: obj.baseStrokeDashArray,
+        baseStrokeDashArray: cloneDeep(obj.baseStrokeDashArray),
         drawingId: obj.drawingId,
         groupId: obj.groupId,
         groupType: AnnotationGroupType.dimension,
@@ -1148,18 +1244,12 @@ export class FabricAnnotationConverter {
     });
 
     return {
-      customDescription: undefined,
-      description: undefined,
       detailScaleMultiplier: firstAnnotation.detailScaleMultiplier,
       drawingId: firstAnnotation.drawingId,
       estimateId: firstAnnotation.estimateId,
-      estimateLineItemId: undefined,
       id: firstAnnotation.groupId,
-      multiPageId: firstAnnotation.multiPageId,
       order: firstAnnotation.order,
-      sourceName: firstAnnotation.sourceName,
       subJobId: firstAnnotation.subJobId,
-      totalIsoLength: undefined,
       user: { id: firstAnnotation.userId, name: firstAnnotation.userName },
       workspaceId: firstAnnotation.workspaceId,
       annotations,
@@ -1167,7 +1257,7 @@ export class FabricAnnotationConverter {
   }
 
   private fromFreehandHighlighterAnnotationGroup(
-    group: AnnotationGroup<FreehandHighlighterAnnotation>
+    group: FreehandHighlighterAnnotationGroup
   ): FabricFreehandHighlighterAnnotation[] {
     return group.annotations.map((annotation) => {
       const props: PropertiesFromAnnotation<FreehandHighlighterAnnotation, IPathOptions, 'type' | 'path'> = {
@@ -1188,8 +1278,6 @@ export class FabricAnnotationConverter {
         },
         annotationProperties: {
           baseStroke: annotation.baseStroke,
-          customDescription: undefined,
-          description: undefined,
           detailScaleMultiplier: group.detailScaleMultiplier,
           drawingId: annotation.drawingId,
           estimateId: group.estimateId,
@@ -1201,12 +1289,9 @@ export class FabricAnnotationConverter {
           isIsometric: annotation.isIsometric,
           layerId: annotation.layerId,
           locked: annotation.locked,
-          multiPageId: group.multiPageId,
           order: group.order,
-          sourceName: group.sourceName,
           styleId: annotation.styleId,
           subJobId: group.subJobId,
-          totalIsoLength: undefined,
           userId: group.user?.id,
           userName: group.user?.name,
           version: annotation.version,
@@ -1224,7 +1309,7 @@ export class FabricAnnotationConverter {
 
   private toFreehandHighlighterAnnotationGroup(
     objects: FabricFreehandHighlighterAnnotation[]
-  ): AnnotationGroup<FreehandHighlighterAnnotation> {
+  ): FreehandHighlighterAnnotationGroup {
     const firstAnnotation = objects[0];
 
     const annotations: Required<FreehandHighlighterAnnotation>[] = objects.map((obj) => {
@@ -1260,27 +1345,112 @@ export class FabricAnnotationConverter {
     });
 
     return {
-      customDescription: undefined,
-      description: undefined,
       detailScaleMultiplier: firstAnnotation.detailScaleMultiplier,
       drawingId: firstAnnotation.drawingId,
       estimateId: firstAnnotation.estimateId,
-      estimateLineItemId: undefined,
       id: firstAnnotation.groupId,
-      multiPageId: firstAnnotation.multiPageId,
       order: firstAnnotation.order,
-      sourceName: firstAnnotation.sourceName,
       subJobId: firstAnnotation.subJobId,
-      totalIsoLength: undefined,
       user: { id: firstAnnotation.userId, name: firstAnnotation.userName },
       workspaceId: firstAnnotation.workspaceId,
       annotations,
     };
   }
 
-  private fromLengthTakeoffAnnotationGroup(
-    group: AnnotationGroup<LengthTakeoffAnnotation>
-  ): FabricLengthTakeoffAnnotation[] {
+  private fromImageAnnotationGroup(group: ImageAnnotationGroup): FabricImageAnnotation {
+    const annotation = group.annotations[0];
+
+    const props: PropertiesFromAnnotation<ImageAnnotation, IConnectImageOptions, 'type'> = {
+      fabricProperties: {
+        angle: annotation.angle,
+        connectFileId: annotation.connectFileId,
+        height: annotation.height,
+        left: annotation.left,
+        opacity: annotation.opacity,
+        originX: annotation.originX,
+        originY: annotation.originY,
+        scaleX: annotation.scaleX,
+        scaleY: annotation.scaleY,
+        strokeWidth: annotation.strokeWidth,
+        top: annotation.top,
+        visible: annotation.visible,
+        width: annotation.width,
+      },
+      annotationProperties: {
+        baseStroke: annotation.baseStroke,
+        detailScaleMultiplier: group.detailScaleMultiplier,
+        drawingId: annotation.drawingId,
+        estimateId: group.estimateId,
+        groupId: annotation.groupId,
+        groupType: AnnotationGroupType.image,
+        hidden: annotation.hidden,
+        id: annotation.id,
+        isIsometric: annotation.isIsometric,
+        layerId: annotation.layerId,
+        locked: annotation.locked,
+        order: group.order,
+        styleId: annotation.styleId,
+        subJobId: group.subJobId,
+        userId: group.user?.id,
+        userName: group.user?.name,
+        version: annotation.version,
+        workspaceId: group.workspaceId,
+      },
+    };
+
+    const result = new fabric.ConnectImage(props.fabricProperties) as FabricImageAnnotation;
+
+    Object.assign(result, props.annotationProperties);
+    return result;
+  }
+
+  private toImageAnnotationGroup(objects: FabricImageAnnotation): ImageAnnotationGroup {
+    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(objects);
+
+    const annotations: Required<ImageAnnotation>[] = [
+      {
+        angle: objects.angle,
+        drawingId: objects.drawingId,
+        groupId: objects.groupId,
+        groupType: AnnotationGroupType.image,
+        height: objects.height,
+        hidden: objects.hidden,
+        id: objects.id,
+        isIsometric: objects.isIsometric,
+        layerId: objects.layerId,
+        left: absoluteCoords.left,
+        locked: objects.locked,
+        opacity: objects.opacity,
+        originX: objects.originX,
+        originY: objects.originY,
+        scaleX: objects.scaleX,
+        scaleY: objects.scaleY,
+        baseStroke: objects.baseStroke,
+        connectFileId: objects.connectFileId,
+        strokeWidth: objects.strokeWidth,
+        styleId: objects.styleId,
+        top: absoluteCoords.top,
+        type: AnnotationType.connectImage,
+        version: objects.version,
+        visible: objects.visible,
+        width: objects.width,
+      },
+    ];
+
+    return {
+      detailScaleMultiplier: objects.detailScaleMultiplier,
+      drawingId: objects.drawingId,
+      estimateId: objects.estimateId,
+      id: objects.groupId,
+      order: objects.order,
+      subJobId: objects.subJobId,
+      user: { id: objects.userId, name: objects.userName },
+      workspaceId: objects.workspaceId,
+      annotations,
+    };
+  }
+
+  private fromLengthTakeoffAnnotationGroup(group: LengthTakeoffAnnotationGroup): FabricLengthTakeoffAnnotation[] {
     return group.annotations.map((annotation) => {
       if (annotation.type === AnnotationType.circle) {
         const props: PropertiesFromAnnotation<LengthTakeoffCircleAnnotation, ICircleOptions, 'type'> = {
@@ -1305,7 +1475,7 @@ export class FabricAnnotationConverter {
             baseStroke: annotation.baseStroke,
             baseVertexStroke: annotation.baseVertexStroke,
             circleStyle: annotation.circleStyle,
-            connectionIds: annotation.connectionIds,
+            connectionIds: cloneDeep(annotation.connectionIds),
             counted: annotation.counted,
             customDescription: group.customDescription,
             description: group.description,
@@ -1321,7 +1491,7 @@ export class FabricAnnotationConverter {
             layerId: annotation.layerId,
             length: annotation.length,
             locked: annotation.locked,
-            multiDrawingLink: annotation.multiDrawingLink,
+            multiDrawingLink: cloneDeep(annotation.multiDrawingLink),
             multiPageId: group.multiPageId,
             order: group.order,
             ordinal: annotation.ordinal,
@@ -1360,7 +1530,7 @@ export class FabricAnnotationConverter {
             originY: annotation.originY,
             scaleX: annotation.scaleX,
             scaleY: annotation.scaleY,
-            strokeDashArray: annotation.baseStrokeDashArray,
+            strokeDashArray: cloneDeep(annotation.baseStrokeDashArray),
             strokeWidth: annotation.strokeWidth,
             top: annotation.top,
             visible: annotation.visible,
@@ -1368,7 +1538,7 @@ export class FabricAnnotationConverter {
           },
           annotationProperties: {
             baseStroke: annotation.baseStroke,
-            baseStrokeDashArray: annotation.baseStrokeDashArray,
+            baseStrokeDashArray: cloneDeep(annotation.baseStrokeDashArray),
             counted: annotation.counted,
             customDescription: group.customDescription,
             description: group.description,
@@ -1412,9 +1582,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  private toLengthTakeoffAnnotationGroup(
-    objects: FabricLengthTakeoffAnnotation[]
-  ): AnnotationGroup<LengthTakeoffAnnotation> {
+  private toLengthTakeoffAnnotationGroup(objects: FabricLengthTakeoffAnnotation[]): LengthTakeoffAnnotationGroup {
     const firstAnnotation = objects[0];
 
     const annotations: Required<LengthTakeoffAnnotation>[] = objects.map((obj) => {
@@ -1428,7 +1596,7 @@ export class FabricAnnotationConverter {
           baseStroke: obj.baseStroke,
           baseVertexStroke: obj.baseVertexStroke,
           circleStyle: obj.circleStyle,
-          connectionIds: obj.connectionIds,
+          connectionIds: cloneDeep(obj.connectionIds),
           counted: obj.counted,
           drawingId: obj.drawingId,
           elevation: obj.elevation,
@@ -1442,7 +1610,7 @@ export class FabricAnnotationConverter {
           left: absoluteCoords.left,
           length: obj.length,
           locked: obj.locked,
-          multiDrawingLink: obj.multiDrawingLink,
+          multiDrawingLink: cloneDeep(obj.multiDrawingLink),
           opacity: obj.opacity,
           ordinal: obj.ordinal,
           originX: obj.originX,
@@ -1467,7 +1635,7 @@ export class FabricAnnotationConverter {
         return {
           angle: obj.angle,
           baseStroke: obj.baseStroke,
-          baseStrokeDashArray: obj.baseStrokeDashArray,
+          baseStrokeDashArray: cloneDeep(obj.baseStrokeDashArray),
           counted: obj.counted,
           drawingId: obj.drawingId,
           elevation: obj.elevation,
@@ -1489,7 +1657,7 @@ export class FabricAnnotationConverter {
           rawLength: obj.rawLength,
           scaleX: obj.scaleX,
           scaleY: obj.scaleY,
-          strokeDashArray: obj.baseStrokeDashArray,
+          strokeDashArray: cloneDeep(obj.baseStrokeDashArray),
           strokeWidth: obj.strokeWidth,
           styleId: obj.styleId,
           takeoffId: obj.takeoffId,
@@ -1518,16 +1686,13 @@ export class FabricAnnotationConverter {
       order: firstAnnotation.order,
       sourceName: firstAnnotation.sourceName,
       subJobId: firstAnnotation.subJobId,
-      totalIsoLength: firstAnnotation.totalIsoLength,
       user: { id: firstAnnotation.userId, name: firstAnnotation.userName },
       workspaceId: firstAnnotation.workspaceId,
       annotations,
     };
   }
 
-  private fromLineHighlighterAnnotationGroup(
-    group: AnnotationGroup<LineHighlighterAnnotation>
-  ): FabricLineHighlighterAnnotation[] {
+  private fromLineHighlighterAnnotationGroup(group: LineHighlighterAnnotationGroup): FabricLineHighlighterAnnotation[] {
     return group.annotations.map((annotation) => {
       if (annotation.type === AnnotationType.circle) {
         const props: PropertiesFromAnnotation<LineHighlighterCircleAnnotation, ICircleOptions, 'type'> = {
@@ -1550,9 +1715,7 @@ export class FabricAnnotationConverter {
             baseFill: annotation.baseFill,
             baseStroke: annotation.baseStroke,
             baseVertexStroke: annotation.baseVertexStroke,
-            connectionIds: annotation.connectionIds,
-            customDescription: undefined,
-            description: undefined,
+            connectionIds: cloneDeep(annotation.connectionIds),
             detailScaleMultiplier: group.detailScaleMultiplier,
             drawingId: annotation.drawingId,
             estimateId: group.estimateId,
@@ -1563,13 +1726,10 @@ export class FabricAnnotationConverter {
             isIsometric: annotation.isIsometric,
             layerId: annotation.layerId,
             locked: annotation.locked,
-            multiPageId: group.multiPageId,
             order: group.order,
             ordinal: annotation.ordinal,
-            sourceName: group.sourceName,
             styleId: annotation.styleId,
             subJobId: group.subJobId,
-            totalIsoLength: undefined,
             userId: group.user?.id,
             userName: group.user?.name,
             version: annotation.version,
@@ -1602,8 +1762,6 @@ export class FabricAnnotationConverter {
           },
           annotationProperties: {
             baseStroke: annotation.baseStroke,
-            customDescription: undefined,
-            description: undefined,
             detailScaleMultiplier: group.detailScaleMultiplier,
             drawingId: annotation.drawingId,
             estimateId: group.estimateId,
@@ -1615,13 +1773,10 @@ export class FabricAnnotationConverter {
             layerId: annotation.layerId,
             length: annotation.length,
             locked: annotation.locked,
-            multiPageId: group.multiPageId,
             order: group.order,
             ordinal: annotation.ordinal,
-            sourceName: group.sourceName,
             styleId: annotation.styleId,
             subJobId: group.subJobId,
-            totalIsoLength: undefined,
             userId: group.user?.id,
             userName: group.user?.name,
             version: annotation.version,
@@ -1638,9 +1793,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  private toLineHighlighterAnnotationGroup(
-    objects: FabricLineHighlighterAnnotation[]
-  ): AnnotationGroup<LineHighlighterAnnotation> {
+  private toLineHighlighterAnnotationGroup(objects: FabricLineHighlighterAnnotation[]): LineHighlighterAnnotationGroup {
     const firstAnnotation = objects[0];
 
     const annotations: Required<LineHighlighterAnnotation>[] = objects.map((obj) => {
@@ -1651,7 +1804,7 @@ export class FabricAnnotationConverter {
           baseFill: obj.baseFill,
           baseStroke: obj.baseStroke,
           baseVertexStroke: obj.baseVertexStroke,
-          connectionIds: obj.connectionIds,
+          connectionIds: cloneDeep(obj.connectionIds),
           drawingId: obj.drawingId,
           groupId: obj.groupId,
           groupType: AnnotationGroupType.lineHighlighter,
@@ -1714,25 +1867,19 @@ export class FabricAnnotationConverter {
     });
 
     return {
-      customDescription: undefined,
-      description: undefined,
       detailScaleMultiplier: firstAnnotation.detailScaleMultiplier,
       drawingId: firstAnnotation.drawingId,
       estimateId: firstAnnotation.estimateId,
-      estimateLineItemId: undefined,
       id: firstAnnotation.groupId,
-      multiPageId: firstAnnotation.multiPageId,
       order: firstAnnotation.order,
-      sourceName: firstAnnotation.sourceName,
       subJobId: firstAnnotation.subJobId,
-      totalIsoLength: undefined,
       user: { id: firstAnnotation.userId, name: firstAnnotation.userName },
       workspaceId: firstAnnotation.workspaceId,
       annotations,
     };
   }
 
-  private fromLinkedViewAnnotationGroup(group: AnnotationGroup<LinkedViewAnnotation>): FabricLinkedViewAnnotation {
+  private fromLinkedViewAnnotationGroup(group: LinkedViewAnnotationGroup): FabricLinkedViewAnnotation {
     const annotation = group.annotations[0];
 
     const props: PropertiesFromAnnotation<LinkedViewAnnotation, ICircleOptions, 'type'> = {
@@ -1753,8 +1900,6 @@ export class FabricAnnotationConverter {
       },
       annotationProperties: {
         baseStroke: annotation.baseStroke,
-        customDescription: undefined,
-        description: undefined,
         detailScaleMultiplier: group.detailScaleMultiplier,
         drawingId: annotation.drawingId,
         estimateId: group.estimateId,
@@ -1764,14 +1909,11 @@ export class FabricAnnotationConverter {
         id: annotation.id,
         isIsometric: annotation.isIsometric,
         layerId: annotation.layerId,
-        linkedView: annotation.linkedView,
+        linkedView: cloneDeep(annotation.linkedView),
         locked: annotation.locked,
-        multiPageId: group.multiPageId,
         order: group.order,
-        sourceName: group.sourceName,
         styleId: annotation.styleId,
         subJobId: group.subJobId,
-        totalIsoLength: undefined,
         userId: group.user?.id,
         userName: group.user?.name,
         version: annotation.version,
@@ -1784,7 +1926,7 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  toLinkedViewAnnotationGroup(obj: FabricLinkedViewAnnotation): AnnotationGroup<LinkedViewAnnotation> {
+  toLinkedViewAnnotationGroup(obj: FabricLinkedViewAnnotation): LinkedViewAnnotationGroup {
     const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
     const annotations: Required<LinkedViewAnnotation>[] = [
       {
@@ -1799,7 +1941,7 @@ export class FabricAnnotationConverter {
         isIsometric: obj.isIsometric,
         layerId: obj.layerId,
         left: absoluteCoords.left,
-        linkedView: obj.linkedView,
+        linkedView: cloneDeep(obj.linkedView),
         locked: obj.locked,
         opacity: obj.opacity,
         originX: obj.originX,
@@ -1818,18 +1960,12 @@ export class FabricAnnotationConverter {
     ];
 
     return {
-      customDescription: undefined,
-      description: undefined,
       detailScaleMultiplier: obj.detailScaleMultiplier,
       drawingId: obj.drawingId,
       estimateId: obj.estimateId,
-      estimateLineItemId: undefined,
       id: obj.groupId,
-      multiPageId: obj.multiPageId,
       order: obj.order,
-      sourceName: obj.sourceName,
       subJobId: obj.subJobId,
-      totalIsoLength: undefined,
       user: { id: obj.userId, name: obj.userName },
       workspaceId: obj.workspaceId,
       annotations,
@@ -1837,7 +1973,7 @@ export class FabricAnnotationConverter {
   }
 
   private fromManualCountTakeoffAnnotationGroup(
-    group: AnnotationGroup<ManualCountTakeoffAnnotation>
+    group: ManualCountTakeoffAnnotationGroup
   ): FabricManualCountTakeoffAnnotation[] {
     return group.annotations.map((obj) => {
       const props: PropertiesFromAnnotation<ManualCountTakeoffAnnotation, ICircleOptions, 'type'> = {
@@ -1877,7 +2013,7 @@ export class FabricAnnotationConverter {
           layerId: obj.layerId,
           length: obj.length,
           locked: obj.locked,
-          multiDrawingLink: obj.multiDrawingLink,
+          multiDrawingLink: cloneDeep(obj.multiDrawingLink),
           multiPageId: group.multiPageId,
           order: group.order,
           ordinal: obj.ordinal,
@@ -1889,7 +2025,6 @@ export class FabricAnnotationConverter {
           subJobId: group.subJobId,
           symbolPointId: obj.symbolPointId,
           takeoffId: obj.takeoffId,
-          totalIsoLength: undefined,
           userId: group.user?.id,
           userName: group.user?.name,
           version: obj.version,
@@ -1905,7 +2040,7 @@ export class FabricAnnotationConverter {
 
   private toManualCountTakeoffAnnotationGroup(
     objects: FabricManualCountTakeoffAnnotation[]
-  ): AnnotationGroup<ManualCountTakeoffAnnotation> {
+  ): ManualCountTakeoffAnnotationGroup {
     const firstAnnotation = objects[0];
 
     const annotations: Required<ManualCountTakeoffAnnotation>[] = objects.map((obj) => {
@@ -1930,7 +2065,7 @@ export class FabricAnnotationConverter {
         left: absoluteCoords.left,
         length: obj.length,
         locked: obj.locked,
-        multiDrawingLink: obj.multiDrawingLink,
+        multiDrawingLink: cloneDeep(obj.multiDrawingLink),
         opacity: obj.opacity,
         ordinal: obj.ordinal,
         originX: obj.originX,
@@ -1966,13 +2101,12 @@ export class FabricAnnotationConverter {
       order: firstAnnotation.order,
       sourceName: firstAnnotation.sourceName,
       subJobId: firstAnnotation.subJobId,
-      totalIsoLength: undefined,
       user: { id: firstAnnotation.userId, name: firstAnnotation.userName },
       workspaceId: firstAnnotation.workspaceId,
     };
   }
 
-  private fromNoteAnnotationGroup(group: AnnotationGroup<NoteAnnotation>): FabricNoteAnnotation[] {
+  private fromNoteAnnotationGroup(group: NoteAnnotationGroup): FabricNoteAnnotation[] {
     return group.annotations.map((annotation) => {
       const props: PropertiesFromAnnotation<NoteAnnotation, ITextboxOptions, 'type' | 'fontSize'> = {
         fabricProperties: {
@@ -1995,8 +2129,6 @@ export class FabricAnnotationConverter {
         annotationProperties: {
           baseFill: annotation.baseFill,
           baseStroke: annotation.baseStroke,
-          customDescription: undefined,
-          description: undefined,
           detailScaleMultiplier: group.detailScaleMultiplier,
           drawingId: annotation.drawingId,
           estimateId: group.estimateId,
@@ -2007,12 +2139,9 @@ export class FabricAnnotationConverter {
           isIsometric: annotation.isIsometric,
           layerId: annotation.layerId,
           locked: annotation.locked,
-          multiPageId: group.multiPageId,
           order: group.order,
-          sourceName: group.sourceName,
           styleId: annotation.styleId,
           subJobId: group.subJobId,
-          totalIsoLength: undefined,
           userId: group.user?.id,
           userName: group.user?.name,
           version: annotation.version,
@@ -2029,7 +2158,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  private fromPathAnnotationGroup(group: AnnotationGroup<PathwayAnnotation>): FabricPathwayAnnotation[] {
+  private fromPathwayAnnotationGroup(group: PathwayAnnotationGroup): FabricPathwayAnnotation[] {
     return group.annotations.map((annotation) => {
       if (annotation.type === AnnotationType.circle) {
         const props: PropertiesFromAnnotation<PathwayCircleAnnotation, ICircleOptions, 'type'> = {
@@ -2052,10 +2181,9 @@ export class FabricAnnotationConverter {
             baseFill: annotation.baseFill,
             baseStroke: annotation.baseStroke,
             baseVertexStroke: annotation.baseVertexStroke,
-            connectionIds: annotation.connectionIds,
+            connectionIds: cloneDeep(annotation.connectionIds),
             counted: annotation.counted,
             customDescription: group.customDescription,
-            description: group.description,
             detailScaleMultiplier: group.detailScaleMultiplier,
             drawingId: annotation.drawingId,
             estimateId: group.estimateId,
@@ -2066,13 +2194,10 @@ export class FabricAnnotationConverter {
             isIsometric: annotation.isIsometric,
             layerId: annotation.layerId,
             locked: annotation.locked,
-            multiPageId: group.multiPageId,
             order: group.order,
             ordinal: annotation.ordinal,
-            sourceName: group.sourceName,
             styleId: annotation.styleId,
             subJobId: group.subJobId,
-            totalIsoLength: group.totalIsoLength,
             userId: group.user?.id,
             userName: group.user?.name,
             version: annotation.version,
@@ -2104,7 +2229,6 @@ export class FabricAnnotationConverter {
               baseStroke: annotation.baseStroke,
               counted: annotation.counted,
               customDescription: group.customDescription,
-              description: group.description,
               detailScaleMultiplier: group.detailScaleMultiplier,
               drawingId: annotation.drawingId,
               estimateId: group.estimateId,
@@ -2116,13 +2240,10 @@ export class FabricAnnotationConverter {
               layerId: annotation.layerId,
               length: annotation.length,
               locked: annotation.locked,
-              multiPageId: group.multiPageId,
               order: group.order,
               ordinal: annotation.ordinal,
-              sourceName: group.sourceName,
               styleId: annotation.styleId,
               subJobId: group.subJobId,
-              totalIsoLength: group.totalIsoLength,
               userId: group.user?.id,
               userName: group.user?.name,
               version: annotation.version,
@@ -2140,7 +2261,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  private toPathwayAnnotationGroup(objects: FabricPathwayAnnotation[]): AnnotationGroup<PathwayAnnotation> {
+  private toPathwayAnnotationGroup(objects: FabricPathwayAnnotation[]): PathwayAnnotationGroup {
     const firstAnnotation = objects[0];
 
     const annotations: Required<PathwayAnnotation>[] = objects.map((obj) => {
@@ -2151,7 +2272,7 @@ export class FabricAnnotationConverter {
           baseFill: obj.baseFill,
           baseStroke: obj.baseStroke,
           baseVertexStroke: obj.baseVertexStroke,
-          connectionIds: obj.connectionIds,
+          connectionIds: cloneDeep(obj.connectionIds),
           counted: obj.counted,
           drawingId: obj.drawingId,
           groupId: obj.groupId,
@@ -2218,24 +2339,19 @@ export class FabricAnnotationConverter {
 
     return {
       customDescription: firstAnnotation.customDescription,
-      description: firstAnnotation.description,
       detailScaleMultiplier: firstAnnotation.detailScaleMultiplier,
       drawingId: firstAnnotation.drawingId,
       estimateId: firstAnnotation.estimateId,
-      estimateLineItemId: undefined,
       id: firstAnnotation.groupId,
-      multiPageId: firstAnnotation.multiPageId,
       order: firstAnnotation.order,
-      sourceName: firstAnnotation.sourceName,
       subJobId: firstAnnotation.subJobId,
-      totalIsoLength: firstAnnotation.totalIsoLength,
       user: { id: firstAnnotation.userId, name: firstAnnotation.userName },
       workspaceId: firstAnnotation.workspaceId,
       annotations,
     };
   }
 
-  private toNoteAnnotationGroup(objects: FabricNoteAnnotation[]): AnnotationGroup<NoteAnnotation> {
+  private toNoteAnnotationGroup(objects: FabricNoteAnnotation[]): NoteAnnotationGroup {
     const firstAnnotation = objects[0];
 
     const annotations: Required<NoteAnnotation>[] = objects.map((obj) => {
@@ -2274,25 +2390,19 @@ export class FabricAnnotationConverter {
     });
 
     return {
-      customDescription: undefined,
-      description: undefined,
       detailScaleMultiplier: firstAnnotation.detailScaleMultiplier,
       drawingId: firstAnnotation.drawingId,
       estimateId: firstAnnotation.estimateId,
-      estimateLineItemId: undefined,
       id: firstAnnotation.groupId,
-      multiPageId: firstAnnotation.multiPageId,
       order: firstAnnotation.order,
-      sourceName: firstAnnotation.sourceName,
       subJobId: firstAnnotation.subJobId,
-      totalIsoLength: undefined,
       user: { id: firstAnnotation.userId, name: firstAnnotation.userName },
       workspaceId: firstAnnotation.workspaceId,
       annotations,
     };
   }
 
-  private fromPenAnnotationGroup(group: AnnotationGroup<PenAnnotation>): FabricPenAnnotation[] {
+  private fromPenAnnotationGroup(group: PenAnnotationGroup): FabricPenAnnotation[] {
     return group.annotations.map((annotation) => {
       const props: PropertiesFromAnnotation<PenAnnotation, IPathOptions, 'type' | 'path'> = {
         fabricProperties: {
@@ -2312,8 +2422,6 @@ export class FabricAnnotationConverter {
         },
         annotationProperties: {
           baseStroke: annotation.baseStroke,
-          customDescription: group.customDescription,
-          description: group.description,
           detailScaleMultiplier: group.detailScaleMultiplier,
           drawingId: annotation.drawingId,
           estimateId: group.estimateId,
@@ -2324,13 +2432,10 @@ export class FabricAnnotationConverter {
           isIsometric: annotation.isIsometric,
           layerId: annotation.layerId,
           locked: annotation.locked,
-          multiPageId: group.multiPageId,
           order: group.order,
           penPath: annotation.penPath,
-          sourceName: group.sourceName,
           styleId: annotation.styleId,
           subJobId: group.subJobId,
-          totalIsoLength: group.totalIsoLength,
           userId: group.user?.id,
           userName: group.user?.name,
           version: annotation.version,
@@ -2343,7 +2448,7 @@ export class FabricAnnotationConverter {
     });
   }
 
-  private toPenAnnotationGroup(objects: FabricPenAnnotation[]): AnnotationGroup<PenAnnotation> {
+  private toPenAnnotationGroup(objects: FabricPenAnnotation[]): PenAnnotationGroup {
     const firstAnnotation = objects[0];
 
     const annotations: Required<PenAnnotation>[] = objects.map((obj) => {
@@ -2378,25 +2483,19 @@ export class FabricAnnotationConverter {
       };
     });
     return {
-      customDescription: undefined,
-      description: undefined,
       detailScaleMultiplier: firstAnnotation.detailScaleMultiplier,
       drawingId: firstAnnotation.drawingId,
       estimateId: firstAnnotation.estimateId,
-      estimateLineItemId: undefined,
       id: firstAnnotation.groupId,
-      multiPageId: firstAnnotation.multiPageId,
       order: firstAnnotation.order,
-      sourceName: firstAnnotation.sourceName,
       subJobId: firstAnnotation.subJobId,
-      totalIsoLength: undefined,
       user: { id: firstAnnotation.userId, name: firstAnnotation.userName },
       workspaceId: firstAnnotation.workspaceId,
       annotations,
     };
   }
 
-  private fromPolygonAnnotationGroup(group: AnnotationGroup<PolygonAnnotation>): FabricPolygonAnnotation {
+  private fromPolygonAnnotationGroup(group: PolygonAnnotationGroup): FabricPolygonAnnotation {
     const annotation = group.annotations[0];
     const props: PropertiesFromAnnotation<PolygonAnnotation, IPolylineOptions, 'points' | 'type'> = {
       fabricProperties: {
@@ -2417,10 +2516,8 @@ export class FabricAnnotationConverter {
         area: annotation.area,
         baseFill: annotation.baseFill,
         baseStroke: annotation.baseStroke,
-        baseStrokeDashArray: annotation.baseStrokeDashArray,
+        baseStrokeDashArray: cloneDeep(annotation.baseStrokeDashArray),
         baseVertexStroke: annotation.baseVertexStroke,
-        customDescription: undefined,
-        description: undefined,
         detailScaleMultiplier: group.detailScaleMultiplier,
         drawingId: annotation.drawingId,
         estimateId: group.estimateId,
@@ -2432,13 +2529,10 @@ export class FabricAnnotationConverter {
         layerId: annotation.layerId,
         length: annotation.length,
         locked: annotation.locked,
-        multiPageId: group.multiPageId,
         order: group.order,
         rawLength: annotation.rawLength,
-        sourceName: group.sourceName,
         styleId: annotation.styleId,
         subJobId: group.subJobId,
-        totalIsoLength: undefined,
         userId: group.user?.id,
         userName: group.user?.name,
         version: annotation.version,
@@ -2453,66 +2547,60 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  private toPolygonAnnotationGroup(object: FabricPolygonAnnotation): AnnotationGroup<PolygonAnnotation> {
-    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(object);
+  private toPolygonAnnotationGroup(obj: FabricPolygonAnnotation): PolygonAnnotationGroup {
+    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
 
     const annotations: Required<PolygonAnnotation>[] = [
       {
-        angle: object.angle,
-        area: object.area,
-        baseFill: object.baseFill,
-        baseStroke: object.baseStroke,
-        baseStrokeDashArray: object.baseStrokeDashArray,
-        baseVertexStroke: object.baseVertexStroke,
-        drawingId: object.drawingId,
-        groupId: object.groupId,
+        angle: obj.angle,
+        area: obj.area,
+        baseFill: obj.baseFill,
+        baseStroke: obj.baseStroke,
+        baseStrokeDashArray: cloneDeep(obj.baseStrokeDashArray),
+        baseVertexStroke: obj.baseVertexStroke,
+        drawingId: obj.drawingId,
+        groupId: obj.groupId,
         groupType: AnnotationGroupType.polygon,
-        height: object.height,
-        hidden: object.hidden,
-        id: object.id,
-        isIsometric: object.isIsometric,
-        layerId: object.layerId,
+        height: obj.height,
+        hidden: obj.hidden,
+        id: obj.id,
+        isIsometric: obj.isIsometric,
+        layerId: obj.layerId,
         left: absoluteCoords.left,
-        length: object.length,
-        locked: object.locked,
-        opacity: object.opacity,
-        originX: object.originX,
-        originY: object.originY,
-        points: object.points.map((p) => ({ x: p.x, y: p.y })),
-        rawLength: object.rawLength,
-        scaleX: object.scaleX,
-        scaleY: object.scaleY,
-        strokeWidth: object.strokeWidth,
-        styleId: object.styleId,
+        length: obj.length,
+        locked: obj.locked,
+        opacity: obj.opacity,
+        originX: obj.originX,
+        originY: obj.originY,
+        points: obj.points.map((p) => ({ x: p.x, y: p.y })),
+        rawLength: obj.rawLength,
+        scaleX: obj.scaleX,
+        scaleY: obj.scaleY,
+        strokeWidth: obj.strokeWidth,
+        styleId: obj.styleId,
         top: absoluteCoords.top,
         type: AnnotationType.polygon,
-        version: object.version,
-        visible: object.visible,
-        width: object.width,
+        version: obj.version,
+        visible: obj.visible,
+        width: obj.width,
       },
     ];
 
     return {
-      customDescription: undefined,
-      description: undefined,
-      detailScaleMultiplier: object.detailScaleMultiplier,
-      drawingId: object.drawingId,
-      estimateId: object.estimateId,
-      estimateLineItemId: undefined,
-      id: object.groupId,
-      multiPageId: object.multiPageId,
-      order: object.order,
-      sourceName: object.sourceName,
-      subJobId: object.subJobId,
-      totalIsoLength: undefined,
-      user: { id: object.userId, name: object.userName },
-      workspaceId: object.workspaceId,
+      detailScaleMultiplier: obj.detailScaleMultiplier,
+      drawingId: obj.drawingId,
+      estimateId: obj.estimateId,
+      id: obj.groupId,
+      order: obj.order,
+      subJobId: obj.subJobId,
+      user: { id: obj.userId, name: obj.userName },
+      workspaceId: obj.workspaceId,
       annotations,
     };
   }
 
   private fromPolygonWorkspaceAnnotationGroup(
-    group: AnnotationGroup<PolygonWorkspaceAnnotation>
+    group: PolygonWorkspaceAnnotationGroup
   ): FabricPolygonWorkspaceAnnotation {
     const annotation = group.annotations[0];
 
@@ -2535,12 +2623,9 @@ export class FabricAnnotationConverter {
       annotationProperties: {
         baseFill: annotation.baseFill,
         baseStroke: annotation.baseStroke,
-        baseStrokeDashArray: annotation.baseStrokeDashArray,
+        baseStrokeDashArray: cloneDeep(annotation.baseStrokeDashArray),
         baseVertexStroke: annotation.baseVertexStroke,
-        customDescription: undefined,
-        description: undefined,
         detailScale: annotation.detailScale,
-        detailScaleMultiplier: group.detailScaleMultiplier,
         drawingId: annotation.drawingId,
         estimateId: group.estimateId,
         groupId: annotation.groupId,
@@ -2550,16 +2635,12 @@ export class FabricAnnotationConverter {
         isIsometric: annotation.isIsometric,
         layerId: annotation.layerId,
         locked: annotation.locked,
-        multiPageId: group.multiPageId,
         order: group.order,
-        sourceName: group.sourceName,
         styleId: annotation.styleId,
         subJobId: group.subJobId,
-        totalIsoLength: undefined,
         userId: group.user?.id,
         userName: group.user?.name,
         version: annotation.version,
-        workspaceId: group.workspaceId,
       },
     };
 
@@ -2573,66 +2654,56 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  private toPolygonWorkspaceAnnotationGroup(
-    object: FabricPolygonWorkspaceAnnotation
-  ): AnnotationGroup<PolygonWorkspaceAnnotation> {
-    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(object);
+  private toPolygonWorkspaceAnnotationGroup(obj: FabricPolygonWorkspaceAnnotation): PolygonWorkspaceAnnotationGroup {
+    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
 
     const annotations: Required<PolygonWorkspaceAnnotation>[] = [
       {
-        angle: object.angle,
-        baseFill: object.baseFill,
-        baseStroke: object.baseStroke,
-        baseStrokeDashArray: object.baseStrokeDashArray,
-        baseVertexStroke: object.baseVertexStroke,
-        detailScale: object.detailScale,
-        drawingId: object.drawingId,
-        groupId: object.groupId,
+        angle: obj.angle,
+        baseFill: obj.baseFill,
+        baseStroke: obj.baseStroke,
+        baseStrokeDashArray: cloneDeep(obj.baseStrokeDashArray),
+        baseVertexStroke: obj.baseVertexStroke,
+        detailScale: obj.detailScale,
+        drawingId: obj.drawingId,
+        groupId: obj.groupId,
         groupType: AnnotationGroupType.polygonWorkspace,
-        height: object.height,
-        hidden: object.hidden,
-        id: object.id,
-        isIsometric: object.isIsometric,
-        label: object.label,
-        layerId: object.layerId,
+        height: obj.height,
+        hidden: obj.hidden,
+        id: obj.id,
+        isIsometric: obj.isIsometric,
+        label: obj.label,
+        layerId: obj.layerId,
         left: absoluteCoords.left,
-        locked: object.locked,
-        opacity: object.opacity,
-        originX: object.originX,
-        originY: object.originY,
-        points: object.points.map((p) => ({ x: p.x, y: p.y })),
-        scaleX: object.scaleX,
-        scaleY: object.scaleY,
-        strokeWidth: object.strokeWidth,
-        styleId: object.styleId,
+        locked: obj.locked,
+        opacity: obj.opacity,
+        originX: obj.originX,
+        originY: obj.originY,
+        points: obj.points.map((p) => ({ x: p.x, y: p.y })),
+        scaleX: obj.scaleX,
+        scaleY: obj.scaleY,
+        strokeWidth: obj.strokeWidth,
+        styleId: obj.styleId,
         top: absoluteCoords.top,
         type: AnnotationType.polygonWorkspace,
-        version: object.version,
-        visible: object.visible,
-        width: object.width,
+        version: obj.version,
+        visible: obj.visible,
+        width: obj.width,
       },
     ];
 
     return {
-      customDescription: undefined,
-      description: undefined,
-      detailScaleMultiplier: object.detailScaleMultiplier,
-      drawingId: object.drawingId,
-      estimateId: object.estimateId,
-      estimateLineItemId: undefined,
-      id: object.groupId,
-      multiPageId: object.multiPageId,
-      order: object.order,
-      sourceName: object.sourceName,
-      subJobId: object.subJobId,
-      totalIsoLength: undefined,
-      user: { id: object.userId, name: object.userName },
-      workspaceId: object.workspaceId,
+      drawingId: obj.drawingId,
+      estimateId: obj.estimateId,
+      id: obj.groupId,
+      order: obj.order,
+      subJobId: obj.subJobId,
+      user: { id: obj.userId, name: obj.userName },
       annotations,
     };
   }
 
-  private fromRectangleAnnotationGroup(group: AnnotationGroup<RectangleAnnotation>): FabricRectangleAnnotation {
+  private fromRectangleAnnotationGroup(group: RectangleAnnotationGroup): FabricRectangleAnnotation {
     const annotation = group.annotations[0];
 
     const props: PropertiesFromAnnotation<RectangleAnnotation, IRectOptions, 'type'> = {
@@ -2654,10 +2725,8 @@ export class FabricAnnotationConverter {
         area: annotation.area,
         baseFill: annotation.baseFill,
         baseStroke: annotation.baseStroke,
-        baseStrokeDashArray: annotation.baseStrokeDashArray,
+        baseStrokeDashArray: cloneDeep(annotation.baseStrokeDashArray),
         baseVertexStroke: annotation.baseVertexStroke,
-        customDescription: undefined,
-        description: undefined,
         detailScaleMultiplier: group.detailScaleMultiplier,
         drawingId: annotation.drawingId,
         estimateId: group.estimateId,
@@ -2669,12 +2738,9 @@ export class FabricAnnotationConverter {
         layerId: annotation.layerId,
         length: annotation.length,
         locked: annotation.locked,
-        multiPageId: group.multiPageId,
         order: group.order,
-        sourceName: group.sourceName,
         styleId: annotation.styleId,
         subJobId: group.subJobId,
-        totalIsoLength: undefined,
         userId: group.user?.id,
         userName: group.user?.name,
         version: annotation.version,
@@ -2688,64 +2754,58 @@ export class FabricAnnotationConverter {
     return result;
   }
 
-  private toRectangleAnnotationGroup(object: FabricRectangleAnnotation): AnnotationGroup<RectangleAnnotation> {
-    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(object);
+  private toRectangleAnnotationGroup(obj: FabricRectangleAnnotation): RectangleAnnotationGroup {
+    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
 
     const annotations: Required<RectangleAnnotation>[] = [
       {
-        angle: object.angle,
-        area: object.area,
-        baseFill: object.baseFill,
-        baseStroke: object.baseStroke,
-        baseStrokeDashArray: object.baseStrokeDashArray,
-        baseVertexStroke: object.baseVertexStroke,
-        drawingId: object.drawingId,
-        groupId: object.groupId,
+        angle: obj.angle,
+        area: obj.area,
+        baseFill: obj.baseFill,
+        baseStroke: obj.baseStroke,
+        baseStrokeDashArray: cloneDeep(obj.baseStrokeDashArray),
+        baseVertexStroke: obj.baseVertexStroke,
+        drawingId: obj.drawingId,
+        groupId: obj.groupId,
         groupType: AnnotationGroupType.rectangle,
-        height: object.height,
-        hidden: object.hidden,
-        id: object.id,
-        isIsometric: object.isIsometric,
-        layerId: object.layerId,
+        height: obj.height,
+        hidden: obj.hidden,
+        id: obj.id,
+        isIsometric: obj.isIsometric,
+        layerId: obj.layerId,
         left: absoluteCoords.left,
-        length: object.length,
-        locked: object.locked,
-        opacity: object.opacity,
-        originX: object.originX,
-        originY: object.originY,
-        scaleX: object.scaleX,
-        scaleY: object.scaleY,
-        strokeWidth: object.strokeWidth,
-        styleId: object.styleId,
+        length: obj.length,
+        locked: obj.locked,
+        opacity: obj.opacity,
+        originX: obj.originX,
+        originY: obj.originY,
+        scaleX: obj.scaleX,
+        scaleY: obj.scaleY,
+        strokeWidth: obj.strokeWidth,
+        styleId: obj.styleId,
         top: absoluteCoords.top,
         type: AnnotationType.rectangle,
-        version: object.version,
-        visible: object.visible,
-        width: object.width,
+        version: obj.version,
+        visible: obj.visible,
+        width: obj.width,
       },
     ];
 
     return {
       annotations,
-      customDescription: undefined,
-      description: undefined,
-      detailScaleMultiplier: object.detailScaleMultiplier,
-      drawingId: object.drawingId,
-      estimateId: object.estimateId,
-      estimateLineItemId: undefined,
-      id: object.groupId,
-      multiPageId: object.multiPageId,
-      order: object.order,
-      sourceName: object.sourceName,
-      subJobId: object.subJobId,
-      totalIsoLength: undefined,
-      user: { id: object.userId, name: object.userName },
-      workspaceId: object.workspaceId,
+      detailScaleMultiplier: obj.detailScaleMultiplier,
+      drawingId: obj.drawingId,
+      estimateId: obj.estimateId,
+      id: obj.groupId,
+      order: obj.order,
+      subJobId: obj.subJobId,
+      user: { id: obj.userId, name: obj.userName },
+      workspaceId: obj.workspaceId,
     };
   }
 
   private fromRectangularWorkspaceAnnotationGroup(
-    group: AnnotationGroup<RectangularWorkspaceAnnotation>
+    group: RectangularWorkspaceAnnotationGroup
   ): FabricRectangularWorkspaceAnnotation {
     const annotation = group.annotations[0];
 
@@ -2768,12 +2828,9 @@ export class FabricAnnotationConverter {
       annotationProperties: {
         baseFill: annotation.baseFill,
         baseStroke: annotation.baseStroke,
-        baseStrokeDashArray: annotation.baseStrokeDashArray,
+        baseStrokeDashArray: cloneDeep(annotation.baseStrokeDashArray),
         baseVertexStroke: annotation.baseVertexStroke,
-        customDescription: undefined,
-        description: undefined,
         detailScale: annotation.detailScale,
-        detailScaleMultiplier: group.detailScaleMultiplier,
         drawingId: annotation.drawingId,
         estimateId: group.estimateId,
         groupId: annotation.groupId,
@@ -2783,16 +2840,12 @@ export class FabricAnnotationConverter {
         isIsometric: annotation.isIsometric,
         layerId: annotation.layerId,
         locked: annotation.locked,
-        multiPageId: group.multiPageId,
         order: group.order,
-        sourceName: group.sourceName,
         styleId: annotation.styleId,
         subJobId: group.subJobId,
-        totalIsoLength: undefined,
         userId: group.user?.id,
         userName: group.user?.name,
         version: annotation.version,
-        workspaceId: group.workspaceId,
       },
     };
 
@@ -2803,59 +2856,51 @@ export class FabricAnnotationConverter {
   }
 
   private toRectangularWorkspaceAnnotationGroup(
-    object: FabricRectangularWorkspaceAnnotation
-  ): AnnotationGroup<RectangularWorkspaceAnnotation> {
-    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(object);
+    obj: FabricRectangularWorkspaceAnnotation
+  ): RectangularWorkspaceAnnotationGroup {
+    const absoluteCoords = this.annotationObjectInfo.getAbsoluteCoords(obj);
 
     const annotations: Required<RectangularWorkspaceAnnotation>[] = [
       {
-        angle: object.angle,
-        baseFill: object.baseFill,
-        baseStroke: object.baseStroke,
-        baseVertexStroke: object.baseVertexStroke,
-        baseStrokeDashArray: object.baseStrokeDashArray,
-        drawingId: object.drawingId,
-        groupId: object.groupId,
+        angle: obj.angle,
+        baseFill: obj.baseFill,
+        baseStroke: obj.baseStroke,
+        baseVertexStroke: obj.baseVertexStroke,
+        baseStrokeDashArray: cloneDeep(obj.baseStrokeDashArray),
+        drawingId: obj.drawingId,
+        groupId: obj.groupId,
         groupType: AnnotationGroupType.rectangularWorkspace,
-        hidden: object.hidden,
-        id: object.id,
-        isIsometric: object.isIsometric,
-        layerId: object.layerId,
+        hidden: obj.hidden,
+        id: obj.id,
+        isIsometric: obj.isIsometric,
+        layerId: obj.layerId,
         left: absoluteCoords.left,
-        locked: object.locked,
-        opacity: object.opacity,
-        originX: object.originX,
-        originY: object.originY,
-        width: object.width,
-        height: object.height,
-        scaleX: object.scaleX,
-        scaleY: object.scaleY,
-        strokeWidth: object.strokeWidth,
-        styleId: object.styleId,
+        locked: obj.locked,
+        opacity: obj.opacity,
+        originX: obj.originX,
+        originY: obj.originY,
+        width: obj.width,
+        height: obj.height,
+        scaleX: obj.scaleX,
+        scaleY: obj.scaleY,
+        strokeWidth: obj.strokeWidth,
+        styleId: obj.styleId,
         top: absoluteCoords.top,
         type: AnnotationType.rectangularWorkspace,
-        version: object.version,
-        visible: object.visible,
-        label: object.label,
-        detailScale: object.detailScale,
+        version: obj.version,
+        visible: obj.visible,
+        label: obj.label,
+        detailScale: obj.detailScale,
       },
     ];
 
     return {
-      customDescription: undefined,
-      description: undefined,
-      detailScaleMultiplier: object.detailScaleMultiplier,
-      drawingId: object.drawingId,
-      estimateId: object.estimateId,
-      estimateLineItemId: undefined,
-      id: object.groupId,
-      multiPageId: object.multiPageId,
-      order: object.order,
-      sourceName: object.sourceName,
-      subJobId: object.subJobId,
-      totalIsoLength: undefined,
-      user: { id: object.userId, name: object.userName },
-      workspaceId: object.workspaceId,
+      drawingId: obj.drawingId,
+      estimateId: obj.estimateId,
+      id: obj.groupId,
+      order: obj.order,
+      subJobId: obj.subJobId,
+      user: { id: obj.userId, name: obj.userName },
       annotations,
     };
   }
@@ -2874,7 +2919,6 @@ type Intersection<A, B> = {
 };
 
 type PropertiesFromAnnotation<TAnnotation extends Annotation, FabricOptions, OmitKeys extends keyof any> = {
-  fabricProperties: Omit<Intersection<UngroupedAnnotation<TAnnotation>, FabricOptions>, OmitKeys>;
-  annotationProperties: Diff<UngroupedAnnotation<TAnnotation>, FabricOptions>;
+  fabricProperties: Omit<Intersection<FabricAnnotationProperties<TAnnotation>, FabricOptions>, OmitKeys>;
+  annotationProperties: Diff<FabricAnnotationProperties<TAnnotation>, FabricOptions>;
 };
-// type result = Diff<CircleAnnotation, ICircleOptions>;

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { EstimateWbsComponent } from './estimate-wbs.component';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -82,7 +83,8 @@ describe('EstimateWbsComponent', () => {
         { provide: EstimateItemService },
         WbsServiceStub.provide(),
         WbsLoadSaveServiceStub.provide(),
-        { provide: EstimateTotalsService }
+        { provide: EstimateTotalsService },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

@@ -1,21 +1,20 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cloneDeep } from 'lodash';
+import { MockService } from 'ng-mocks';
 import { ReplaySubject, of } from 'rxjs';
+import { HVACContentProviderFactory } from '../services/hvac-content-provider-factory';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
 import { HvacTakeoffEffects } from './hvac-takeoff.effects';
 import { HvacTakeoffState, initialState } from './hvac-takeoff.reducer';
 import { getHvacTakeoffState } from './hvac-takeoff.selectors';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { HVACContentProviderFactory } from '../services/hvac-content-provider-factory';
-import { signal } from '@angular/core';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { MockService } from 'ng-mocks';
 
 describe('HvacTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -34,7 +33,6 @@ describe('HvacTakeoffEffects', () => {
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
-
       ],
     });
   });
@@ -61,73 +59,30 @@ describe('HvacTakeoffEffects', () => {
   });
 
   describe('generateLineItem$', () => {
-    it('should dispatch the generateLineItem action with drawingId when first annotation group has a drawingId', () => {
+    it('should dispatch the generateLineItem action', () => {
       const takeoffState = {
         ...cloneDeep(initialState),
         catalog: 'catalog',
       } as HvacTakeoffState;
 
-      const testDrawingId = 'drawing-123';
-      const testAnnotationGroups = [
-        { id: 'group1', drawingId: testDrawingId }, 
-        { id: 'group2' }
-      ] as AnnotationGroup[];
-      
       const testEstimateLineItem = <any>{
         catalog: 'Custom',
-      }
-      
+      };
+
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(getHvacTakeoffState, takeoffState);
 
-      actions$.next(HvacTakeoffAction.takeoffCommitted({ annotationGroups: testAnnotationGroups }));
+      actions$.next(HvacTakeoffAction.takeoffCommitted());
       const effect = TestBed.inject(HvacTakeoffEffects);
 
       const emits = [];
       effect.generateLineItem$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        expect.objectContaining(
-          TakeoffOrchestratorAction.generateLineItem({ 
-            estimateLineItem: expect.objectContaining({
-              catalog: 'Custom',
-              drawingId: testDrawingId
-            }), 
-            annotationGroups: testAnnotationGroups 
-          })
-      ));
-      
-      expect(emits[0].estimateLineItem.drawingId).toBe(testDrawingId);
-    });
-
-    it('should dispatch the generateLineItem action without drawingId when annotation groups have no drawingId', () => {
-      const takeoffState = {
-        ...cloneDeep(initialState),
-        catalog: 'catalog',
-      } as HvacTakeoffState;
-
-      const testAnnotationGroups = [{ id: 'group1' }, { id: 'group2' }] as AnnotationGroup[];
-      const testEstimateLineItem = <any>{
-        catalog: 'Custom',
-      }
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(getHvacTakeoffState, takeoffState);
-
-      actions$.next(HvacTakeoffAction.takeoffCommitted({ annotationGroups: testAnnotationGroups }));
-      const effect = TestBed.inject(HvacTakeoffEffects);
-
-      const emits = [];
-      effect.generateLineItem$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(
-        expect.objectContaining(
-          TakeoffOrchestratorAction.generateLineItem({ 
-            estimateLineItem: testEstimateLineItem, 
-            annotationGroups: testAnnotationGroups 
-          })
-      ));
-      
-      expect(emits[0].estimateLineItem.drawingId).toBeUndefined();
+        TakeoffOrchestratorAction.generateLineItem({
+          estimateLineItem: testEstimateLineItem,
+        })
+      );
     });
   });
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AllBomsGridComponent } from './all-boms-grid.component';
 import { ProcurementPage } from '@hcworkspace/sxui/orders/model';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
@@ -121,7 +122,8 @@ describe('AllBomsGridComponent', () => {
         { provide: AllBomsGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provice: BomService, useFactory: () => bomsServiceStub }
+        { provice: BomService, useFactory: () => bomsServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

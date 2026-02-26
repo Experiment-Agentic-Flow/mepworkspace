@@ -7,6 +7,8 @@
     gap: 8px;
     flex: 1 0 0;
     border-radius: 8px;
+    padding: 8px 16px;
+    min-width: 618px;
 }
 
 .details-section-header-container {
@@ -68,10 +70,8 @@
 }
 
 .details-section-dropdown-container {
-    //height: 32px;
     flex-shrink: 0;
     align-self: stretch;
-
     border-radius: 2px;
 }
 

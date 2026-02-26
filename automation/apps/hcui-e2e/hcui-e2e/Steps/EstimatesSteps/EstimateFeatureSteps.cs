@@ -73,7 +73,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void ThenEstimateIsCreatedAndTakeoffOptionsPageIsShown()
     {
       string URL = _estimateHelper.GetUrl();
-      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/takeoff-options", URL);
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-landing-page", URL);
     }
 
     [Then(@"Estimate details are displayed in estimates overview page grid")]

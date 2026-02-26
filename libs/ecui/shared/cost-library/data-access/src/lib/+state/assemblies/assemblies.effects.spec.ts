@@ -69,7 +69,7 @@ describe('AssembliesEffects', () => {
 
   describe('loadAssemblies$', () => {
     it('should load all assemblies', () => {
-      spyOn(assemblyServiceStub, 'getAssemblies').and.returnValue(of([]) as any);
+      jest.spyOn(assemblyServiceStub, 'getAssemblies').mockReturnValue(of([]) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.loadAssemblies() });
       const expected = hot('-a-|', { a: AssembliesActions.loadAssembliesSuccess({ payload: [] }) });
@@ -79,7 +79,7 @@ describe('AssembliesEffects', () => {
 
     it('should emit an appropriate action error', () => {
       const response = cold('#', null, 'Expected error');
-      spyOn(assemblyServiceStub, 'getAssemblies').and.returnValue(response as any);
+      jest.spyOn(assemblyServiceStub, 'getAssemblies').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.loadAssemblies() });
 
@@ -91,7 +91,7 @@ describe('AssembliesEffects', () => {
 
   describe('loadAssembliesByLibraryId$', () => {
     it('should load all assemblies by library Id', () => {
-      spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(of([]) as any);
+      jest.spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').mockReturnValue(of([]) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.loadAssembliesByLibraryId({ payload: '1' }) });
       const expected = hot('-a-|', { a: AssembliesActions.loadAssembliesByLibraryIdSuccess({ payload: [] }) });
@@ -101,7 +101,7 @@ describe('AssembliesEffects', () => {
 
     it('should emit an appropriate action error', () => {
       const response = cold('#', null, 'Expected error');
-      spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(response as any);
+      jest.spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.loadAssembliesByLibraryId({ payload: '1' }) });
 
@@ -116,7 +116,7 @@ describe('AssembliesEffects', () => {
   describe('addAssembly$', () => {
     it('should add assembly', () => {
       const assembly = new AssemblyDto();
-      spyOn(assemblyServiceStub, 'add').and.returnValue(of(assembly) as any);
+      jest.spyOn(assemblyServiceStub, 'add').mockReturnValue(of(assembly) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.addAssembly({ payload: assembly }) });
       expect(effects.addAssembly$).toBeObservable(
@@ -127,7 +127,7 @@ describe('AssembliesEffects', () => {
     it('should emit an appropriate action error', () => {
       const assembly = new AssemblyDto();
       const response = cold('#', null, 'Error');
-      spyOn(assemblyServiceStub, 'add').and.returnValue(response as any);
+      jest.spyOn(assemblyServiceStub, 'add').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.addAssembly({ payload: assembly }) });
       expect(effects.addAssembly$).toBeObservable(
@@ -141,7 +141,7 @@ describe('AssembliesEffects', () => {
       const assembly = new AssemblyDto();
       assembly.id = '1';
       const patch = new JsonPatch();
-      spyOn(assemblyServiceStub, 'update').and.returnValue(of(assembly) as any);
+      jest.spyOn(assemblyServiceStub, 'update').mockReturnValue(of(assembly) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.updateAssembly({ id: '1', patch: patch }) });
       expect(effects.updateAssembly$).toBeObservable(
@@ -152,7 +152,7 @@ describe('AssembliesEffects', () => {
     it('should emit an appropriate action error', () => {
       const patch = new JsonPatch();
       const response = cold('#', null, 'Error');
-      spyOn(assemblyServiceStub, 'update').and.returnValue(response as any);
+      jest.spyOn(assemblyServiceStub, 'update').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.updateAssembly({ id: '1', patch: patch }) });
       expect(effects.updateAssembly$).toBeObservable(
@@ -165,7 +165,7 @@ describe('AssembliesEffects', () => {
     it('should delete assembly', () => {
       const assembly = new AssemblyDto();
       assembly.id = '1';
-      spyOn(assemblyServiceStub, 'delete').and.returnValue(of(assembly) as any);
+      jest.spyOn(assemblyServiceStub, 'delete').mockReturnValue(of(assembly) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.deleteAssembly({ payload: '1' }) });
       expect(effects.deleteAssembly$).toBeObservable(
@@ -177,7 +177,7 @@ describe('AssembliesEffects', () => {
       const assembly = new AssemblyDto();
       assembly.id = '1';
       const response = cold('#', null, 'Error');
-      spyOn(assemblyServiceStub, 'delete').and.returnValue(response as any);
+      jest.spyOn(assemblyServiceStub, 'delete').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.deleteAssembly({ payload: '1' }) });
       expect(effects.deleteAssembly$).toBeObservable(
@@ -188,7 +188,7 @@ describe('AssembliesEffects', () => {
 
   describe('uploadImage$', () => {
     it('should upload Image', () => {
-      spyOn(assemblyServiceStub, 'uploadImage').and.returnValue(of('') as any);
+      jest.spyOn(assemblyServiceStub, 'uploadImage').mockReturnValue(of('') as any);
 
       actions = hot('-a-|', { a: AssembliesActions.uploadImage({ payload: new FormData() }) });
       expect(effects.uploadImage$).toBeObservable(
@@ -198,7 +198,7 @@ describe('AssembliesEffects', () => {
 
     it('should emit an appropriate action error', () => {
       const response = cold('#', null, 'Error');
-      spyOn(assemblyServiceStub, 'uploadImage').and.returnValue(response as any);
+      jest.spyOn(assemblyServiceStub, 'uploadImage').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.uploadImage({ payload: new FormData() }) });
       expect(effects.uploadImage$).toBeObservable(
@@ -209,7 +209,7 @@ describe('AssembliesEffects', () => {
 
   describe('downloadImage$', () => {
     it('should download Image', () => {
-      spyOn(assemblyServiceStub, 'downloadImage').and.returnValue(of(new ArrayBuffer(1)) as any);
+      jest.spyOn(assemblyServiceStub, 'downloadImage').mockReturnValue(of(new ArrayBuffer(1)) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.downloadImage({ payload: '' }) });
       expect(effects.downloadImage$).toBeObservable(
@@ -219,7 +219,7 @@ describe('AssembliesEffects', () => {
 
     it('should emit an appropriate action error', () => {
       const response = cold('#', null, 'Error');
-      spyOn(assemblyServiceStub, 'downloadImage').and.returnValue(response as any);
+      jest.spyOn(assemblyServiceStub, 'downloadImage').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.downloadImage({ payload: '' }) });
       expect(effects.downloadImage$).toBeObservable(
@@ -230,7 +230,7 @@ describe('AssembliesEffects', () => {
 
   describe('deleteImage$', () => {
     it('should delete Image', () => {
-      spyOn(assemblyServiceStub, 'deleteImage').and.returnValue(of(true) as any);
+      jest.spyOn(assemblyServiceStub, 'deleteImage').mockReturnValue(of(true) as any);
 
       actions = hot('-a-|', { a: AssembliesActions.deleteImage({ payload: new FormData() }) });
       expect(effects.deleteImage$).toBeObservable(
@@ -240,7 +240,7 @@ describe('AssembliesEffects', () => {
 
     it('should emit an appropriate action error', () => {
       const response = cold('#', null, 'Error');
-      spyOn(assemblyServiceStub, 'deleteImage').and.returnValue(response as any);
+      jest.spyOn(assemblyServiceStub, 'deleteImage').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: AssembliesActions.deleteImage({ payload: new FormData() }) });
       expect(effects.deleteImage$).toBeObservable(

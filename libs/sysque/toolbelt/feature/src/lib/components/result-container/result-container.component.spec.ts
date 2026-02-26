@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxContextMenuComponent } from 'devextreme-angular';
-import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ResultContainerComponent } from './result-container.component';
 import { CommonModule } from '@angular/common';
 import { CurateSearchVm } from '../../models/curate-search-vm';
@@ -49,7 +49,8 @@ describe('ResultContainerComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: RESULT_CONTAINER_FACADE_TOKEN, useValue: facade },
-        { provide: ChangeDetectorRef, useValue: cd }
+        { provide: ChangeDetectorRef, useValue: cd },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

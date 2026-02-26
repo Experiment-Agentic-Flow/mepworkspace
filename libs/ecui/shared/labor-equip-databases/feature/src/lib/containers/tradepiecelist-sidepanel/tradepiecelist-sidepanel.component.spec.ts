@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { FormsModule } from "@angular/forms";
 import { RouterTestingModule } from "@angular/router/testing";
@@ -30,10 +31,11 @@ describe(TradePieceListSidePanelComponent.name, () => {
              defaultLang: 'en',
           }
         }),
-      
+        CustomCheckBoxComponent, TextInputComponent,
+        TradePieceListSidePanelComponent
       ],
-      declarations: [TradePieceListSidePanelComponent, CustomCheckBoxComponent, TextInputComponent],
       providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });
@@ -54,10 +56,10 @@ describe(TradePieceListSidePanelComponent.name, () => {
   });
 
   it("changeAll", () => {
-    const carp = tradeDtos.firstOrDefault(t => t.code == "CARP");
-    const carpCheckBox = tradeCheckboxes.firstOrDefault(t => t.id == carp.id);
+    const carp = tradeDtos.find(t => t.code == "CARP");
+    const carpCheckBox = tradeCheckboxes.find(t => t.id == carp.id);
 
-    const spy = spyOn(component.checkBoxChanged, "emit");
+    const spy = jest.spyOn(component.checkBoxChanged, "emit");
 
     component.checkBoxClicked(component.allCheckBoxId);
 
@@ -70,8 +72,8 @@ describe(TradePieceListSidePanelComponent.name, () => {
   });
 
   it("change CARP", () => {
-    const carp = tradeDtos.firstOrDefault(t => t.code == "CARP");
-    const carpCheckBox = tradeCheckboxes.firstOrDefault(t => t.id == carp.id);
+    const carp = tradeDtos.find(t => t.code == "CARP");
+    const carpCheckBox = tradeCheckboxes.find(t => t.id == carp.id);
 
     carpCheckBox.isChecked = false;
     component.checkBoxClicked(carp.id);

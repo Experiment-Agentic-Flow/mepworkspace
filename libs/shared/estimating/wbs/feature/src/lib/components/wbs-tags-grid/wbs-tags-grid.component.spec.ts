@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagsGridComponent } from './wbs-tags-grid.component';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, signal, provideZoneChangeDetection } from '@angular/core';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -52,6 +52,7 @@ describe('WbsTagsGridComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
+        provideZoneChangeDetection()
       ],
       declarations: [MockComponent(MEPGridComponent), MockComponent(MepToolbarComponent)],
     }).compileComponents();

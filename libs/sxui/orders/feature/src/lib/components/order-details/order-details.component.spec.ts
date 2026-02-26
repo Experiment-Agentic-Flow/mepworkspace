@@ -18,7 +18,7 @@ import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projec
 import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { provideMockStore } from '@ngrx/store/testing';
 import { RelationshipStatus, Paginated, RelationshipResponse, ContactResponse } from '@hcworkspace/shared/content/distributor/management/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -261,7 +261,8 @@ describe('OrderDetailsComponent', () => {
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrderStatusService, useFactory: () => orderStatusServiceStub },
-        provideMockStore({})
+        provideMockStore({}),
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();

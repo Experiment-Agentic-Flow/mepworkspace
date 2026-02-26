@@ -11,7 +11,7 @@ export class LocalizationUtilities {
     private translocoLocaleService: TranslocoLocaleService
   ) {}
 
-  localizeNumber(value: number | string) {
+  localizeNumber(value: number | string, uoMAbbreviation?: string): string {
     const localizedNumber: string = this.translocoLocaleService.localizeNumber(
       value,
       'decimal',
@@ -19,7 +19,8 @@ export class LocalizationUtilities {
       { minimumFractionDigits: 2, maximumFractionDigits: 2 }
     );
     const numberWithAbbreviation =
-      localizedNumber + this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation;
+      localizedNumber +
+      (uoMAbbreviation || this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation);
     return numberWithAbbreviation;
   }
 }

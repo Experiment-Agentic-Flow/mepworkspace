@@ -8,7 +8,7 @@ import { LocalStorageService } from '../../../../utils/src/lib/local-storage/loc
 import { AcrylicSurfaceService } from './acrylic-surface.service';
 import { AcrylicSurfaceComponent } from './acrylic-surface.component';
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('AcrylicSurfaceService', () => {
   let component: AcrylicSurfaceComponent;
@@ -27,7 +27,8 @@ describe('AcrylicSurfaceService', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         AcrylicSurfaceService,
-        { provide: LocalStorageService, useValue: localStorageServiceMock }
+        { provide: LocalStorageService, useValue: localStorageServiceMock },
+        provideZoneChangeDetection()
       ]
     });
 

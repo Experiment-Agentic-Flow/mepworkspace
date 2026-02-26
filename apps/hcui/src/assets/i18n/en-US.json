@@ -42,6 +42,8 @@
   "workBreakdown2": "System",
   "workBreakdown3": "Phase",
   "workBreakdown4": "Area",
+  "workBreakdown5": "WBS 1",
+  "workBreakdown6": "WBS 2",
   "menu": {
     "drawings": "Drawings",
     "systems": "Systems",
@@ -233,10 +235,7 @@
       "showAllRows": "Show All Rows",
       "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification",
       "itemsFilteredOn": "Items filtered on",
-      "clear": "Clear",
-      "supplierPriceTooltip": "Net Price set by Supplier Pricing",
-      "summaryNetPriceTooltip": "Net Price set by user",
-      "summaryUserLaborTooltip": "Labor set by user"
+      "clear": "Clear"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
@@ -279,6 +278,7 @@
     "pricing": {
       "getPrice": "Get Supplier Prices",
       "selectToGetPrice": "To get prices, select an item(s) first",
+      "noApprovedDistributors": "To get prices, add suppliers in My Suppliers first",
       "getPriceRequestFailedMessage": "Failed to send items for pricing",
       "getPriceTrialUserTooltip": "\"Get Prices\" is not available to trial users"
     },
@@ -297,7 +297,6 @@
     "convertDrawing": "Failed to process drawing",
     "deleteDrawingError": "Failed to delete drawing:",
     "editDrawingVersionTextUpdateError": "Failed to update the drawing version text to {{versionText}}",
-    "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
@@ -423,7 +422,7 @@
       "backToLabor": "Back To Labor"
     },
     "subcontractorsTab": {
-      "addSubcontractorGroup": "Add Sub-contractor Group",
+      "addSubcontractorGroup": "Add Sub-contractors Group",
       "addGroup": "Add Group",
       "addQuote": "Add Quote",
       "lumpSum": "Lump Sum",
@@ -688,6 +687,8 @@
     "workBreakdown2": "System",
     "workBreakdown3": "Phase",
     "workBreakdown4": "Area",
+    "workBreakdown5": "WBS 1",
+    "workBreakdown6": "WBS 2",
     "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
@@ -856,7 +857,6 @@
     "cityInvalid": "City is invalid",
     "stateProvinceInvalid": "State/Province/County is invalid",
     "postalCodeInvalid": "Postal/Zip Code is invalid"
-
   },
   "country-select": {
     "countryPlaceholder": "Select country",
@@ -897,6 +897,8 @@
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Area",
+      "WorkBreakdown5": "WBS 1",
+      "WorkBreakdown6": "WBS 2",
       "emptyCategory": "Please add a tag to this category"
     },
     "workBreakdownSelection": {
@@ -1235,12 +1237,15 @@
     "projects": "Projects",
     "allEstimates": "All Estimates",
     "companyWBS": "Work Breakdown",
-    "estimateWBS": "Work Breakdowns"
+    "estimateWBS": "Work Breakdowns",
+    "costAllocation": "Cost Allocation",
+    "bidBreakdowns": "Bid Breakdowns"
   },
   "invalidLicense": {
     "title": "Uh-oh. No license was found.",
     "message": "No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.",
     "logOut": "Log out"
   },
-    "failedSaveCompanyDetails": "Failed to save details, please try again."
+  "failedSaveCompanyDetails": "Failed to save details, please try again.",
+  "failedLoadCompanyDetails": "Failed to retrieve company details, please try again later."
 }

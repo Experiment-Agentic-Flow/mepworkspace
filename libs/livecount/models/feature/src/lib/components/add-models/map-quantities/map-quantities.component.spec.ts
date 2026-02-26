@@ -10,7 +10,7 @@ import {
 import { provideMockStore } from '@ngrx/store/testing';
 import { AddTakeoffQuantityComponent } from './add-takeoff-quantity/add-takeoff-quantity.component';
 import { MockComponent, MockDirective } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { PropertyInfo, SelectedQuantityFieldMapping, PropertyType } from '@hcworkspace/livecount/models/model';
 import { AddModelDialogService, getQuantityFields } from '../../../services/add-model-dialog.service';
@@ -47,7 +47,9 @@ describe(MapQuantitiesComponent.name, () => {
           },
         }),
       ],
-      providers: [provideMockStore(), { provide: AddModelDialogService, useValue: addModelDialogServiceMock }],
+      providers: [provideMockStore(), { provide: AddModelDialogService, useValue: addModelDialogServiceMock },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

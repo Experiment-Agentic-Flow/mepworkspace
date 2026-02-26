@@ -22,6 +22,7 @@ Scenario: Create estimate based on template estimate with different estimate det
 		| regionIndustry |
 		| USElec         |
 
+@p1
 Scenario: Create estimate based on template estimate with same estimate details from projects page
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator creates a template estimate by selecting Create New Project

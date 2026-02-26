@@ -13,6 +13,7 @@ import { CustomItemDataSourceBuilderService } from './custom-item-datasource-bui
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { RequestOptions } from '@hcworkspace/takeoff/estimate/data-access';
 
 jest.mock('devextreme-aspnet-data-nojquery', () => {
   return {
@@ -81,6 +82,69 @@ describe('CustomItemDataSourceBuilderService', () => {
     jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
 
     expect(() => customItemDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
+  });
+
+  describe('switch statement property handling', () => {
+    const testProperties = [
+      'catalogNumber',
+      'itemDescription',
+      'itemType',
+      'manufacturer',
+      'material',
+      'sizes',
+    ];
+
+    testProperties.forEach((propertyName) => {
+      it(`should append estimateId and itemId when updating ${propertyName} property`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimateId$ = of('123');
+
+        const mockItem = {
+          id: [123, 456],
+          itemName: 'widget',
+          itemId: 'item-123',
+          [propertyName]: 'initial-value',
+        };
+
+        const getStore = (options: any) => {
+          const store = new CustomStore(options);
+          store.load = (): any => {
+            return Promise.resolve([mockItem]);
+          };
+          return store;
+        };
+
+        const options: AspNetData.Options = {
+          key: 'id',
+          onBeforeSend: (method: any, options: any) => {},
+          loadUrl: `estimateLineItemUri`,
+          errorHandler: (error) => {},
+        };
+
+        const service = TestBed.inject(CustomItemDataSourceBuilderService);
+
+        const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+
+        const dataSource = service.getDataSourceConfiguration(null);
+
+        // Mock the dataSource.items() to return the mockItem
+        jest.spyOn(dataSource, 'items').mockReturnValue([mockItem]);
+
+        const beforeSendOptions = {
+          headers: <any>{},
+          data: {
+            key: JSON.stringify([123, 456]),
+            values: JSON.stringify({ [propertyName]: 'updated-value' }),
+          } as any,
+        };
+
+        createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+        expect(beforeSendOptions.data.estimateId).toEqual('123');
+        expect(beforeSendOptions.data.itemId).toEqual('item-123');
+        expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
+      });
+    });
   });
 
   it('should append token on header before making request', () => {

@@ -1,12 +1,15 @@
 import { Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { MaterialsGptUploadsFacade } from '@hcworkspace/materials-gpt/feedme/data-access';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
+import { SupplierNamePopupComponent } from '../supplier-name-popup/supplier-name-popup.component';
+import { DxDropDownButtonModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-upload-documents',
   templateUrl: './upload-documents.component.html',
   styleUrl: './upload-documents.component.scss',
-  standalone: false,
+  standalone: true,
+  imports: [SupplierNamePopupComponent, DxDropDownButtonModule],
 })
 export class UploadDocumentsComponent {
   @Input() areFilesUploading: boolean;
@@ -41,6 +44,9 @@ export class UploadDocumentsComponent {
     },
   ];
 
+  catalogFiles: File[] = [];
+  showSupplierNamePopup = false;
+
   constructor(private uploadsFacade: MaterialsGptUploadsFacade) {}
 
   onUploadOptionSelected(event: {
@@ -50,6 +56,12 @@ export class UploadDocumentsComponent {
     this.selectedDocumentType = event.itemData.id;
     this.fileInput.nativeElement.value = '';
     this.fileInput.nativeElement.setAttribute('accept', this.acceptType);
+    // Remove 'multiple' if Catalog type is selected, else add it
+    if (this.selectedDocumentType === DocumentType.Catalog) {
+      this.fileInput.nativeElement.removeAttribute('multiple');
+    } else {
+      this.fileInput.nativeElement.setAttribute('multiple', 'multiple');
+    }
     this.fileInput.nativeElement.click();
   }
 
@@ -57,8 +69,25 @@ export class UploadDocumentsComponent {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0 && this.selectedDocumentType) {
       const files: File[] = Array.from(input.files);
-      this.uploadsFacade.uploadFiles(files, this.selectedDocumentType);
-      input.value = '';
+      if (this.selectedDocumentType === DocumentType.Catalog) {
+        this.catalogFiles = files;
+        this.showSupplierNamePopup = true;
+      } else {
+        this.uploadsFacade.uploadFiles(files, this.selectedDocumentType);
+        input.value = '';
+      }
     }
+  }
+
+  catalogSupplierSelected(catalogSupplierId: string): void {
+    this.showSupplierNamePopup = false;
+    if (this.catalogFiles.length > 0) {
+      this.uploadsFacade.uploadFiles(this.catalogFiles, DocumentType.Catalog, catalogSupplierId);
+      this.catalogFiles = [];
+    }
+  }
+
+  closeSupplierNamePopup(): void {
+    this.showSupplierNamePopup = false;
   }
 }

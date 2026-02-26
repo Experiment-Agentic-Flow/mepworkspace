@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SvgIconComponent } from 'angular-svg-icon';
@@ -22,6 +23,9 @@ describe('AIDetectionsCellTemplateComponent', () => {
       ],
 
       declarations: [AIDetectionsCellTemplateComponent, DxTemplateTestDoubleDirective, MockComponent(SvgIconComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AIDetectionsCellTemplateComponent);

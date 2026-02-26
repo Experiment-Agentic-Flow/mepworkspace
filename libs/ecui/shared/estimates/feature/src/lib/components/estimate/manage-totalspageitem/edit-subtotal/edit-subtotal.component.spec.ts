@@ -2,8 +2,8 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { NameSearchType, SuggestionSelection, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageEditItem } from '../manage-totalspageitem.component';
 import { EditSubtotalComponent } from './edit-subtotal.component';
-import { SimpleChange } from '@angular/core';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageItem, TotalsPageItemType } from '../../../../data/totalspageitem';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
@@ -26,7 +26,8 @@ describe('EditSubtotalComponent', () => {
         UiCommonModule
       ],
       declarations: [EditSubtotalComponent],
-      providers: [      
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

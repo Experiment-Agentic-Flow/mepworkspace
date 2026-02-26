@@ -5,8 +5,8 @@ import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/trans
 import { Observable, combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
-import { BreadcrumbsStateService } from '../application-services/state.service';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +16,7 @@ export class MainPageBreadcrumbResolver {
 
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
-    private stateService: BreadcrumbsStateService,
+    private projectsApi: ProjectsApi,
     private translocoService: TranslocoService
   ) {
     this.projectsTranslated$ = this.translocoService.selectTranslate(
@@ -29,8 +29,8 @@ export class MainPageBreadcrumbResolver {
   resolve(route: ActivatedRouteSnapshot) {
     const result$ = combineLatest([
       this.projectsTranslated$,
-      this.stateService.selectedProject$,
-      this.stateService.allUserProjects$,
+      this.projectsApi.selectedProject$,
+      this.projectsApi.allUserProjects$,
     ]).pipe(
       filter(
         ([projectTranslated, selectedProject, allUserProjects]) =>

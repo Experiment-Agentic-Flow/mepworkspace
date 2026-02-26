@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CostDto, CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostItem, Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { of } from 'rxjs';
@@ -37,7 +38,8 @@ describe('RepriceComponent', () => {
       ],
       declarations: [RepriceComponent],
       providers: [
-        { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }
+        { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

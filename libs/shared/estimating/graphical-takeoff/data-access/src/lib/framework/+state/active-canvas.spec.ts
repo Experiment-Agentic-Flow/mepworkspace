@@ -892,15 +892,6 @@ describe('Active Canvas', () => {
         getSrc() {},
         removeTexture: jest.fn(() => 'previousImage.removeTexture') as any,
       } as fabric.Image;
-      const imageToLoad = {
-        opacity: 1,
-        name: ImageName.original,
-        top: 200,
-        left: 500,
-        originX: 'center',
-        originY: 'center',
-        getSrc() {},
-      } as fabric.Image;
 
       const options = { absolutePositioned: true } as IImageOptions;
 
@@ -929,6 +920,20 @@ describe('Active Canvas', () => {
         setBackgroundImage: jest.fn().mockImplementation((_image, callback, _options) => {
           callback(null, true);
         }) as any,
+      } as MepCanvas;
+
+      ActiveCanvas.setBackgroundImageAsync('test-url').catch(() => {
+        done();
+      });
+    });
+
+    it('should reject if background canvas was disposed (scenario of HON-35512)', (done) => {
+      ActiveCanvas.backgroundCanvas = {
+        setBackgroundImage: jest.fn().mockImplementation((_image, callback, _options) => {
+          ActiveCanvas.dispose();
+          callback();
+        }) as any,
+        dispose: () => {},
       } as MepCanvas;
 
       ActiveCanvas.setBackgroundImageAsync('test-url').catch(() => {

@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -77,6 +77,7 @@ describe('CreateWorkspacePopupComponent', () => {
         { provide: SessionStorageService, useFactory: () => sessionStorageService },
         { provide: StateService, useFactory: () => stateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

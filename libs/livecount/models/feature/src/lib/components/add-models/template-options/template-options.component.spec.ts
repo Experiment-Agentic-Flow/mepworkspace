@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideZoneChangeDetection } from '@angular/core';
 import { TemplateOptionsComponent } from "./template-options.component";
 import { TranslocoTestingModule } from "@jsverse/transloco";
 import { DxMenuComponent } from "devextreme-angular";
@@ -24,6 +25,9 @@ describe(TemplateOptionsComponent.name, () => {
         }),
       ],
       schemas: [],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(TemplateOptionsComponent);

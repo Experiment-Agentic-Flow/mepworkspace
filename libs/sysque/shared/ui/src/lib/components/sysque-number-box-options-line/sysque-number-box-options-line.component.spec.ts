@@ -9,7 +9,7 @@ import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
 import { DxButtonComponent, DxNumberBoxComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueNumberBoxOptionsLineComponent', () => {
   let component: SysqueNumberBoxOptionsLineComponent;
@@ -19,7 +19,10 @@ describe('SysqueNumberBoxOptionsLineComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueNumberBoxOptionsLineComponent, MockComponent(DxButtonComponent), MockComponent(DxNumberBoxComponent)],
       imports: [ CommonModule, FormsModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

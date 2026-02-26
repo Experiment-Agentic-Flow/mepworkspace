@@ -40,10 +40,10 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
 
     ngOnChanges(changes: SimpleChanges) {
         const keys = Object.keys(changes);
-        if (keys.any(key => key === this.nameof<ItemFormGrandRowComponent>("itemRow") || key === this.nameof<ItemFormGrandRowComponent>("grandCostItem")))
+        if (keys.some(key => key === this.nameof<ItemFormGrandRowComponent>("itemRow") || key === this.nameof<ItemFormGrandRowComponent>("grandCostItem")))
             this.initFromInputs();
 
-        if (this.grandCostItem && keys.any(key => key === this.nameof<ItemFormGrandRowComponent>("updated$")))
+        if (this.grandCostItem && keys.some(key => key === this.nameof<ItemFormGrandRowComponent>("updated$")))
             this.initFromUpdated();
     }
 

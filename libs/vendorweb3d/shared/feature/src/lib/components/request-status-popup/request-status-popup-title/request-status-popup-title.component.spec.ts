@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { RequestStatusPopupTitleComponent } from './request-status-popup-title.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 
@@ -11,6 +12,9 @@ describe('RequestStatusPopupTitleComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [RequestStatusPopupTitleComponent],
       imports: [DxButtonModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(RequestStatusPopupTitleComponent);

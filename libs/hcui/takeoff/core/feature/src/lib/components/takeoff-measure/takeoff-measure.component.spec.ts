@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -46,7 +46,9 @@ describe('TakeoffMeasureComponent', () => {
         NgSelectModule,
       ],
       declarations: [TakeoffMeasureComponent, MockComponent(DxNumberBoxComponent), MockDirective(ClearButtonDirective)],
-      providers: [{ provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade }],
+      providers: [{ provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade },
+        provideZoneChangeDetection()
+      ],
     })
       .overrideComponent(TakeoffMeasureComponent, {
         set: {

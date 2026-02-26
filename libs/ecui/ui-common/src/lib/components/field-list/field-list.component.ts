@@ -4,12 +4,15 @@ import $ from "jquery";
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
 import { SearchPipe } from '@hcworkspace/ecui/utils-common';
+import { NgTemplateOutlet, NgClass } from '@angular/common';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { CustomCheckBoxComponent } from '../custom-checkbox/custom-checkbox.component';
 
 @Component({
   selector: 'twineworkspace-field-list',
   templateUrl: './field-list.component.html',
   styleUrls: ['./field-list.component.scss'],
-  standalone: false
+  imports: [NgTemplateOutlet, ClickOnEnterOrSpaceDirective, NgClass, CustomCheckBoxComponent]
 })
 export class FieldListComponent implements OnChanges {
   @ViewChild('fieldContainer') fieldContainer: ElementRef;
@@ -170,7 +173,7 @@ export class FieldListComponent implements OnChanges {
     displayCategories.forEach(dc => {
       dc.members.forEach(member => {
         const field = new FieldChooserFieldInfo(member[dc.memberKeyProperty], member[dc.memberNameProperty]);
-        field.isChecked = disabledMembers.any(dm => dm === field.key);
+        field.isChecked = disabledMembers.some(dm => dm === field.key);
         field.isDisabled = field.isChecked;
         field.headerIcon = dc.iconName;
         field.headerName = dc.categoryName;

@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ManagePropertyButtonComponent } from './manage-property-button.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { By } from '@angular/platform-browser';
 
 describe('ManagePropertyButtonComponent', () => {
   let component: ManagePropertyButtonComponent;
@@ -18,6 +20,9 @@ describe('ManagePropertyButtonComponent', () => {
           },
         }),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyButtonComponent);
@@ -52,5 +57,39 @@ describe('ManagePropertyButtonComponent', () => {
 
     expect(applyChangesSpy).toHaveBeenCalledWith([{ id: 'itemType', name: 'Item Type' }]);
     expect(component.showManagePropertyModal).toBeFalsy();
+  });
+
+  describe('Manage Property Button Disabled State', () => {
+    it('should prevent showManagePropertyPopup from being called when button is disabled', () => {
+      // Arrange
+      component.disabled = true;
+      fixture.detectChanges();
+      jest.spyOn(component, 'showManagePropertyPopup');
+
+      // Act
+      const button = fixture.debugElement.query(By.css('#managePropertyButton'));
+      button.nativeElement.click();
+      fixture.detectChanges();
+
+      // Assert
+      expect(button.nativeElement.disabled).toBeTrue();
+      expect(component.showManagePropertyPopup).not.toHaveBeenCalled();
+    });
+
+    it('should allow showManagePropertyPopup to be called when button is enabled', () => {
+      // Arrange
+      component.disabled = false;
+      fixture.detectChanges();
+      jest.spyOn(component, 'showManagePropertyPopup');
+
+      // Act
+      const button = fixture.debugElement.query(By.css('#managePropertyButton'));
+      button.nativeElement.click();
+      fixture.detectChanges();
+
+      // Assert
+      expect(button.nativeElement.disabled).toBeFalse();
+      expect(component.showManagePropertyPopup).toHaveBeenCalled();
+    });
   });
 });

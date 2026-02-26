@@ -6,7 +6,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
@@ -15,9 +15,9 @@ import { LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-ta
 import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { TranslocoService } from '@jsverse/transloco';
-import { BehaviorSubject, combineLatest, map, of } from 'rxjs';
+import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ToolbarButtonData, ToolbarButtonDataGroup } from './toolbar-buttons.component';
+import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -32,7 +32,7 @@ export class ToolbarButtonsConfig {
     private measurementsFeatures: MeasurementsFeatures,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private translocoService: TranslocoService,
     private userSettingsApi: UserSettingsApi
   ) {}
@@ -145,6 +145,7 @@ export class ToolbarButtonsConfig {
       description: this.translocoService.translate(this.translatePath('length')),
     },
   };
+
   readonly pathway: ToolbarButtonData = {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.pathway });
@@ -167,13 +168,15 @@ export class ToolbarButtonsConfig {
     dataProductId: 'pathwayToolbarButton',
   };
 
-  // Temporary BehaviorSubject to manage avoidanceArea button active state
-  private activeAvoidanceAreaBehaviorSubject = new BehaviorSubject<boolean>(false);
   readonly avoidanceArea: ToolbarButtonData = {
     onClick: () => {
-      this.activeAvoidanceAreaBehaviorSubject.next(!this.activeAvoidanceAreaBehaviorSubject.value);
+      this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.avoidanceArea });
     },
-    isActive$: this.activeAvoidanceAreaBehaviorSubject,
+    isActive$: this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
+      map((canvasTools) => {
+        return canvasTools?.name === AnnotationGroupType.avoidanceArea;
+      })
+    ),
     isDisabled$: combineLatest([this.canDrawAnnotations$, this.isScaleNotSetOrIso$]).pipe(
       map(
         ([canDraw, isScaleNotSetOrIso]) =>
@@ -520,14 +523,14 @@ export class ToolbarButtonsConfig {
 
   readonly crosshair: ToolbarButtonData = {
     onClick: () => {
-      const isCrossHairEnabled = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().crossHairEnabled;
+      const isCrossHairEnabled = this.sharedUserCompanySettingsApi.canvasSettings().crossHairEnabled;
       this.userSettingsApi.updateUserSettings('canvasSettings.crossHairEnabled', !isCrossHairEnabled);
     },
-    isActive$: this.sharedGraphicalTakeoffSettingsApi.canvasSettings$.pipe(
+    isActive$: this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
       map((canvasSettings) => canvasSettings.crossHairEnabled)
     ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: this.sharedGraphicalTakeoffSettingsApi.canvasSettings$.pipe(
+    tooltipText$: this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
       map((canvasSettings) => {
         return this.translocoService.translate(
           canvasSettings.crossHairEnabled
@@ -548,14 +551,14 @@ export class ToolbarButtonsConfig {
 
   readonly polar: ToolbarButtonData = {
     onClick: () => {
-      const isPolarModeEnabled = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().polarModeEnabled;
+      const isPolarModeEnabled = this.sharedUserCompanySettingsApi.canvasSettings().polarModeEnabled;
       this.userSettingsApi.updateUserSettings('canvasSettings.polarModeEnabled', !isPolarModeEnabled);
     },
-    isActive$: this.sharedGraphicalTakeoffSettingsApi.canvasSettings$.pipe(
+    isActive$: this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
       map((canvasSettings) => canvasSettings?.polarModeEnabled)
     ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: this.sharedGraphicalTakeoffSettingsApi.canvasSettings$.pipe(
+    tooltipText$: this.sharedUserCompanySettingsApi.canvasSettings$.pipe(
       map((canvasSettings) => {
         return this.translocoService.translate(
           canvasSettings.polarModeEnabled

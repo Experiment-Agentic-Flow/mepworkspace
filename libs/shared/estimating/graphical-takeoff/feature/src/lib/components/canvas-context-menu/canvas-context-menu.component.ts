@@ -1,17 +1,20 @@
 import { Component, Input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   AnnotationAddPointProcessor,
   AnnotationDeleteProcessor,
   AnnotationMergeProcessor,
+  AnnotationSaveProcessor,
   AnnotationSplitProcessor,
+  AutoBranchingManager,
   CanvasManager,
   ContextEventsProcessor,
   ContextInfo,
@@ -21,7 +24,9 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
+  FabricAnnotation,
   FabricLengthTakeoffAnnotation,
+  FabricPathwayAnnotation,
   FabricTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
@@ -46,22 +51,24 @@ export class CanvasContextMenuComponent {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationsApi: AnnotationsApi,
+    private annotationSaveProcessor: AnnotationSaveProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
+    private autoBranchingManager: AutoBranchingManager,
     private canvasManager: CanvasManager,
     private contextEventsProcessor: ContextEventsProcessor,
     private contextProcessor: ContextProcessor,
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
-    private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private measurementsApi: MeasurementsApi,
     private measurementsFeatures: MeasurementsFeatures,
+    private pendingSelectionManager: PendingSelectionManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
-    private translocoService: TranslocoService,
-    private pendingSelectionManager: PendingSelectionManager
+    private translocoService: TranslocoService
   ) {
-    this.graphicalTakeoffSettingsApi.canvasSettings$.pipe(takeUntilDestroyed()).subscribe((canvasSettings) => {
+    this.sharedUserCompanySettingsApi.canvasSettings$.pipe(takeUntilDestroyed()).subscribe((canvasSettings) => {
       this.canvasSettings = canvasSettings;
     });
 
@@ -139,6 +146,24 @@ export class CanvasContextMenuComponent {
         id: 'addToRunMenuItem',
         text: this.translocoService.translate(`${featureScopeName}.contextMenu.addToRun`),
         callback: () => {
+          if (
+            contextInfo.selectedObject.groupType === AnnotationGroupType.pathway &&
+            contextInfo.selectedObject.type === AnnotationType.line
+          ) {
+            const { addedPoint } = this.annotationAddPointProcessor.addPointToLine(
+              contextInfo.groups[0] as FabricPathwayAnnotation[],
+              contextInfo.selectedObject,
+              contextInfo.canvasClickPoint
+            );
+            addedPoint.counted = false;
+
+            // set pending annotation group to be able to select the new added point
+            this.annotationSaveProcessor.setPendingAnnotationGroups(contextInfo.groups[0] as FabricAnnotation[]);
+
+            // set selected the new added point to be able to add it to the "Add to run" when activate the tool
+            this.sharedGraphicalTakeoffFacade.setSelectedAnnotations([addedPoint.id]);
+          }
+
           this.sharedGraphicalTakeoffFacade.activateAddToRunTool();
         },
       });
@@ -212,7 +237,8 @@ export class CanvasContextMenuComponent {
     }
 
     const endPoints = this.sharedGraphicalTakeoffFacade.endPoints();
-    const selectedObjectIds = contextInfo.objects.map((x) => 'id' in x && x.id).filter((id) => Boolean(id));
+    const selectedObjectIds = contextInfo.objects.map((x) => 'id' in x && (x.id as string)).filter((id) => Boolean(id));
+
     const notSelectedEndPoints = endPoints.filter((ep) => !selectedObjectIds.includes(ep.annotationId));
 
     const connectToEndpointItem: ContextMenuItem = {
@@ -220,43 +246,55 @@ export class CanvasContextMenuComponent {
       text: this.translocoService.translate(`${featureScopeName}.contextMenu.connectToEndpoint`),
       callback: () => {},
     };
+    const endpointsItems: ContextMenuItem[] = [];
 
     if (notSelectedEndPoints.length > 0) {
-      const endpointsItems: ContextMenuItem[] = [
-        {
-          id: 'endpointsSubHeader',
-          text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.endpoints`),
-          disabled: true,
-          isHeader: true,
-        },
-      ];
+      endpointsItems.push({
+        id: 'endpointsSubHeader',
+        text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.endpoints`),
+        disabled: true,
+        isHeader: true,
+      });
+
+      const { lastContextMenuPointer } = contextInfo.objects.find((obj) => obj.lastContextMenuPointer);
 
       endpointsItems.push(
         ...notSelectedEndPoints.map((endPoint) => ({
           id: `connectToEndpoint-${endPoint.annotationId}`,
           text: endPoint.name,
+          callback: () => {
+            this.autoBranchingManager.connectPointsToEndpoint(
+              selectedObjectIds,
+              endPoint.annotationId,
+              lastContextMenuPointer
+            );
+          },
         }))
       );
 
       endpointsItems[endpointsItems.length - 1].bottomDivider = true;
-
-      endpointsItems.push({
-        id: 'selectOnDrawing',
-        text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.selectOnDrawing`),
-        iconClass: 'select-icon',
-      });
-      endpointsItems.push({
-        id: 'newEndpoint',
-        text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.newEndpoint`),
-        iconClass: 'new-endpoint-icon',
-      });
-
-      connectToEndpointItem.items = endpointsItems;
-      this.items.push(connectToEndpointItem);
-    } else {
-      connectToEndpointItem.disabled = true;
-      this.items.push(connectToEndpointItem);
     }
+
+    endpointsItems.push({
+      id: 'selectOnDrawing',
+      text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.selectOnDrawing`),
+      iconClass: 'select-icon',
+      disabled: notSelectedEndPoints.length === 0,
+      callback: () => {
+        this.sharedGraphicalTakeoffFacade.activateSelectEndpointMode(selectedObjectIds);
+      },
+    });
+    endpointsItems.push({
+      id: 'newEndpoint',
+      text: this.translocoService.translate(`${featureScopeName}.contextMenu.submenu.newEndpoint`),
+      iconClass: 'new-endpoint-icon',
+      callback: () => {
+        this.sharedGraphicalTakeoffFacade.activateCreateEndpointOnDrawing(selectedObjectIds);
+      },
+    });
+
+    connectToEndpointItem.items = endpointsItems;
+    this.items.push(connectToEndpointItem);
   }
 
   private addItem_setAsEndpoint(contextInfo: ContextInfo) {
@@ -420,7 +458,9 @@ export class CanvasContextMenuComponent {
       text: this.translocoService.translate(`${featureScopeName}.contextMenu.findInMeasurementSummary`),
       disabled: !this.measurementsApi.isSummaryOpen(),
       callback: () => {
-        this.measurementsApi.findInSummary(selectedObject.multiPageId || selectedObject.groupId);
+        this.measurementsApi.findInSummary(
+          ('multiPageId' in selectedObject && selectedObject.multiPageId) || selectedObject.groupId
+        );
       },
     });
   }
@@ -498,7 +538,7 @@ export class CanvasContextMenuComponent {
   }
 
   onItemClick(e: { itemData: ContextMenuItem }) {
-    e.itemData.callback();
+    e.itemData?.callback?.();
     this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
   }
 }

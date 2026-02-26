@@ -10,7 +10,7 @@ import {
 import { EMPTY, of } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 import { Router } from '@angular/router';
@@ -90,6 +90,7 @@ describe('ProductTileComponent', () => {
         { provide: SxmobileProjectsFacade, useValue: projectsFacadeStub },
         { provide: SxmobileQuickListFacade, useValue: quickListFacadeStub },
         { provide: Router, useValue: routerMock },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

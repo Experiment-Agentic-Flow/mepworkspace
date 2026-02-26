@@ -2,6 +2,7 @@ Feature: Typicals_Graphical
 
 Tests to verify typicals functionality in graphical estimate
 
+@p1
 Scenario: Create Typicals
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a graphical estimate with items in multiple page drawings
@@ -80,6 +81,7 @@ Scenario: Adding items without bends to existing typical in split window
   | regionIndustry | 
   | USPro          |
 
+@p1
   Scenario: Editing a typical in split window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and uploads a drawing
@@ -130,6 +132,7 @@ Scenario: Verify typicals after deleting count annotation from canvas in split w
   | regionIndustry | 
   | USPro          |
 
+@p1
 Scenario: Verify typicals after deleting length annotation from canvas in split window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and uploads a drawing
@@ -160,6 +163,7 @@ Scenario: Verify typicals after deleting length annotation from canvas in split 
   | USPro          |
 
 
+@p1
   Scenario: Verify typicals after updating length annotation from canvas in split window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and uploads a drawing
@@ -187,6 +191,7 @@ Scenario: Verify typicals after deleting length annotation from canvas in split 
   | regionIndustry | 
   | USPro          |
 
+@p1
 Scenario: Verify typicals after updating length annotation from canvas in combined window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and uploads a drawing

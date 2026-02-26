@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SignInPopupComponent } from './sign-in-popup.component';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
@@ -56,6 +57,7 @@ describe('SignInPopupComponent', () => {
         { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
         { provide: Router, useValue: routerMock },
         { provide: LicenseFacade, useValue: mockLicenseFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

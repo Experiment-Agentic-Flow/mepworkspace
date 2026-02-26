@@ -5,7 +5,6 @@ import { LoginComponent } from './containers/login.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
-import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 
 export const loginFeatureRoutes: Routes = [
   {
@@ -19,7 +18,6 @@ export const loginFeatureRoutes: Routes = [
     CommonModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    ModusAngularComponentsModule,
     RouterModule.forChild(loginFeatureRoutes)
   ],
   declarations: [LoginComponent],

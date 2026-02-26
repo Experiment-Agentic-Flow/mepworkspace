@@ -1,4 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormBuilder, FormsModule, NG_VALIDATORS, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -21,6 +22,9 @@ describe('ItemSizeComponent', () => {
         NgSelectModule,
       ],
       declarations: [ItemSizeComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

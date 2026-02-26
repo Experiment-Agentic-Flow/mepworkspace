@@ -1,18 +1,21 @@
 import { Injectable } from '@angular/core';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs/operators';
 import { ManageExtendedGroupingCellTemplateComponent } from '../templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
 import { ManageExtendedWbsCellTemplateComponent } from '../templates/manage-extended-wbs-cell-template/manage-extended-wbs-cell-template.component';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Injectable()
 export class ManageExtendedWbsGridColumnDefinition {
   wbsTreeList: WorkBreakdownTree[];
 
-  constructor(private translocoService: TranslocoService, private wbsStateService: WbsStateService) {
-    this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
+  constructor(
+    private hcuiEstimatesApi: HcuiEstimatesApi,
+    private translocoService: TranslocoService
+  ) {
+    this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
       this.wbsTreeList = wbsTreeList;
     });
   }
@@ -24,7 +27,7 @@ export class ManageExtendedWbsGridColumnDefinition {
     caption: this.translocoService.translate('workBreakdownStructure.tagName'),
     customCellTemplate: {
       templateName: 'manageExtendedWbsCellTemplate',
-      component: ManageExtendedWbsCellTemplateComponent
+      component: ManageExtendedWbsCellTemplateComponent,
     },
     allowEditing: true,
   });

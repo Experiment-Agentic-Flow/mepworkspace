@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { BreakpanelComponent } from './breakpanel.component';
 import { BreakdownPayloadModel, BreakdownType, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -40,6 +41,7 @@ describe('BreakpanelComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

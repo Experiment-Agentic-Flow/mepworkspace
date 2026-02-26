@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentList, ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
@@ -94,11 +94,11 @@ export class TrimbleContentExplorerService {
     if (!topazIds.length) {
       return of([]);
     }
-    const params = new HttpParams().appendAll({ SourceIdentifiers: topazIds });
+
     return this.httpClient
-      .get<ContentListItemsByIdsResponse>(
+      .post<ContentListItemsByIdsResponse>(
         `${this.listManagementBaseURI}/contentlist/items/${listId}/${Catalog.TopazComponent}`,
-        { params }
+        topazIds
       )
       .pipe(map((response) => response.items));
   }

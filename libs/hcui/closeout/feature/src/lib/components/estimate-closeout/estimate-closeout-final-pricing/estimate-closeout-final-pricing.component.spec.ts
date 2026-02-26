@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { NEVER, Observable, of } from 'rxjs';
 import { EstimateCloseoutFinalPricingComponent } from './estimate-closeout-final-pricing.component';
 import { MockService } from 'ng-mocks';
-import { Component, Input } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
@@ -23,7 +23,9 @@ describe('EstimateCloseoutFinalPricingComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [EstimateCloseoutFinalPricingComponent, DirectLaborMockComponent],
-      providers: [{ provide: EstimatesApi, useValue: estimatesApi }],
+      providers: [{ provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

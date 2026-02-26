@@ -1,6 +1,12 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { Component, effect, EventEmitter, OnInit, Output, signal, WritableSignal } from '@angular/core';
+import {
+  getItemTypesByIndustry,
+  getItemTypesOrGroupsByIndustry,
+  ItemType,
+  ItemTypeGroup,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-select-model-item-types',
@@ -11,55 +17,74 @@ import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/
 export class SelectModelItemTypesComponent implements OnInit {
   @Output() itemTypeSelectionChanged = new EventEmitter<ItemType[]>();
 
-  itemTypes: ItemType[] = [];
-  selectedItemTypes: ItemType[] = [];
+  selectedItemTypes: WritableSignal<ItemType[]> = signal([]);
+  allApplicableItemTypes: string[] = [];
   allItemTypesSelected = true;
+  allItemTypeGroups: Array<ItemType | ItemTypeGroup> = [];
 
-  constructor(private readonly quantityTakeoffService: QuantityTakeoffService) {}
+  constructor(
+    private readonly featureFlagsApi: FeatureFlagsApi,
+    private readonly estimatesApi: EstimatesApi
+  ) {
+    effect(() => {
+      const selectedTypes = this.selectedItemTypes();
+      this.allItemTypesSelected = selectedTypes.length === this.allApplicableItemTypes.length;
+      this.itemTypeSelectionChanged.emit(selectedTypes);
+    });
+  }
 
-  ngOnInit() {
-    // Get all item types
-    this.itemTypes = this.quantityTakeoffService.getItemTypes();
-    // Initialize with all items selected
-    this.selectedItemTypes = [...this.itemTypes];
-    this.allItemTypesSelected = true;
-    // Emit initial selection
-    this.emitSelectedItemTypesChange();
+  ngOnInit(): void {
+    const hasMEPItemTypesFlag = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
+    const industry = hasMEPItemTypesFlag ? this.estimatesApi.selectedEstimateIndustry() : undefined;
+    this.allApplicableItemTypes = getItemTypesByIndustry(industry, true);
+    this.allItemTypeGroups = getItemTypesOrGroupsByIndustry(industry);
+    this.selectedItemTypes.set(this.allApplicableItemTypes.map((typeId) => ({ id: typeId, name: typeId })));
   }
 
   isItemTypeSelected(itemType: ItemType): boolean {
-    // Check if the item type is in the selectedItemTypes array
-    return this.selectedItemTypes.some((selected) => selected.id === itemType.id);
+    return this.selectedItemTypes().some((selected) => selected.id === itemType.id);
+  }
+
+  isItemTypeGroupSelected(group: ItemTypeGroup): boolean {
+    return group.items.every((item) => this.selectedItemTypes().some((selected) => selected.id === item.id));
   }
 
   toggleItemTypeSelection(itemType: ItemType, event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
 
-    if (checked && !this.isItemTypeSelected(itemType)) {
-      this.selectedItemTypes = [...this.selectedItemTypes, itemType];
-      // Check if all items are now selected
-      this.allItemTypesSelected = this.itemTypes.every(type => 
-        this.selectedItemTypes.some(selected => selected.id === type.id)
-      );
-    } else if (!checked) {
-      this.selectedItemTypes = this.selectedItemTypes.filter((selected) => selected.id !== itemType.id);
-      // Ensure Select All is unchecked when any item is deselected
-      this.allItemTypesSelected = false;
+    if (checked) {
+      this.selectedItemTypes.set([...this.selectedItemTypes(), itemType]);
+    } else {
+      this.selectedItemTypes.set(this.selectedItemTypes().filter((selected) => selected.id !== itemType.id));
     }
+  }
 
-    // Emit the updated selection
-    this.emitSelectedItemTypesChange();
+  toggleItemTypeGroupSelection(group: ItemTypeGroup, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+
+    if (checked) {
+      const newSelections = group.items.filter(
+        (item) => !this.selectedItemTypes().some((selected) => selected.id === item.id)
+      );
+      this.selectedItemTypes.set([...this.selectedItemTypes(), ...newSelections]);
+    } else {
+      this.selectedItemTypes.set(
+        this.selectedItemTypes().filter((selected) => !group.items.some((item) => item.id === selected.id))
+      );
+    }
   }
 
   toggleSelectAll(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
-    this.allItemTypesSelected = checked;
-    this.selectedItemTypes = checked ? [...this.itemTypes] : [];
-    this.emitSelectedItemTypesChange();
+
+    if (checked) {
+      this.selectedItemTypes.set(this.allApplicableItemTypes.map((typeId) => ({ id: typeId, name: typeId })));
+    } else {
+      this.selectedItemTypes.set([]);
+    }
   }
 
-  private emitSelectedItemTypesChange(): void {
-    // Emit only the currently selected item types
-    this.itemTypeSelectionChanged.emit(this.selectedItemTypes);
+  toggleGroupExpansion(group: ItemTypeGroup): void {
+    group.expanded = !group.expanded;
   }
 }

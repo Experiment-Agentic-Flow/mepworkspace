@@ -1,5 +1,5 @@
+import { ElementRef, Signal, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ElementRef, Signal, signal } from '@angular/core';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -16,10 +16,11 @@ import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ColumnPickerItem, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid, { Column, ContextMenuPreparingEvent, InitializedEvent } from 'devextreme/ui/data_grid';
-import { MockDirective, MockModule, MockService } from 'ng-mocks';
+import { Workbook } from 'exceljs';
+import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import {
   MeasurementRowData,
@@ -63,8 +64,7 @@ describe('MeasurementSummaryComponent', () => {
     });
 
     userSettingsApi = MockService(UserSettingsApi, {
-      userSettings: signal(undefined),
-      updateUserSettings: jest.fn(),
+      linkedSetting: (_key, defaultValue) => signal(defaultValue),
     });
 
     await TestBed.configureTestingModule({
@@ -87,6 +87,7 @@ describe('MeasurementSummaryComponent', () => {
         { provide: MeasurementsFacade, useValue: measurementsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: UserSettingsApi, useValue: userSettingsApi },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -294,11 +295,12 @@ describe('MeasurementSummaryComponent', () => {
             } as Measurement,
           ])
         );
-        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
-          signal({
-            [measurementSummary_showOnlyFromCurrentDrawing_settingsKey]: true,
-          })
-        );
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === measurementSummary_showOnlyFromCurrentDrawing_settingsKey) {
+            return signal(true);
+          }
+          return signal(defaultValue);
+        });
 
         createComponent();
 
@@ -604,11 +606,12 @@ describe('MeasurementSummaryComponent', () => {
       });
 
       it('should set the visibility of columns with values from user settings', async () => {
-        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
-          signal({
-            [measurementSummary_hiddenColumns_settingsKey]: ['isLinked'],
-          })
-        );
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === measurementSummary_hiddenColumns_settingsKey) {
+            return signal(['isLinked']);
+          }
+          return signal(defaultValue);
+        });
         const columnOption = jest.fn().mockName('columnOption');
 
         createComponent().onMepGridInit({ component: { columnOption: columnOption as any } } as InitializedEvent);
@@ -619,11 +622,12 @@ describe('MeasurementSummaryComponent', () => {
       });
 
       it(`should set the visibility of 'Item Description' and 'Linked' columns with false if data source does not contain takeoffs`, () => {
-        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
-          signal({
-            [measurementSummary_hiddenColumns_settingsKey]: [],
-          })
-        );
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === measurementSummary_hiddenColumns_settingsKey) {
+            return signal([]);
+          }
+          return signal(defaultValue);
+        });
         jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
           signal([
             {
@@ -769,10 +773,120 @@ describe('MeasurementSummaryComponent', () => {
   });
 
   describe('download', () => {
-    it('should download the measurement summary', () => {
-      createComponent().download();
+    let mockGrid: Partial<dxDataGrid>;
+    let saveAsSpy: jest.Mock;
 
-      expect(measurementsFacade.downloadSummary).toHaveBeenCalled();
+    beforeEach(() => {
+      jest.useFakeTimers();
+      estimatesApi.selectedEstimate$ = of({
+        name: 'Test Estimate',
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    function setupDownload(
+      hasBandColumns = false,
+      rows: any[][] = [
+        ['Layer', 'Description', 'Count'],
+        ['layer-name', 'annotation-description', 6],
+      ]
+    ) {
+      mockGrid = {
+        getVisibleColumns: jest
+          .fn()
+          .mockReturnValue(hasBandColumns ? [{ isBand: true }, { isBand: false }] : [{ isBand: false }]),
+        columnOption: jest.fn(),
+      } as Partial<dxDataGrid>;
+
+      const comp = createComponent();
+      comp.onMepGridInit({ component: mockGrid as dxDataGrid } as InitializedEvent);
+      fixture.detectChanges();
+
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        rows.forEach((row) => worksheet.addRow(row));
+        return Promise.resolve(true);
+      });
+
+      const downloaded = new Promise<{ blob: Blob; fileName: string }>((resolve) => {
+        saveAsSpy = jest.fn().mockImplementation((blob: Blob, fileName: string) => resolve({ blob, fileName }));
+        comp.fileSaver.saveAs = saveAsSpy;
+      });
+
+      return { comp, downloaded };
+    }
+
+    it('should call exportDataGrid with the correct grid instance', async () => {
+      const { comp, downloaded } = setupDownload();
+      const exportSpy = comp.excelExporter.exportDataGrid as jest.Mock;
+
+      comp.download();
+      await downloaded;
+
+      expect(exportSpy).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ component: mockGrid, selectedRowsOnly: false })
+      );
+    });
+
+    it('should save file with estimate name and current date', async () => {
+      const { comp, downloaded } = setupDownload();
+      comp.download();
+      const { blob, fileName } = await downloaded;
+
+      expect(blob).toBeInstanceOf(Blob);
+      expect(blob.type).toBe('application/octet-stream');
+      expect(fileName).toMatch(/^Test Estimate_\d{8}\.xlsx$/);
+    });
+
+    it('should detect band columns to determine header row count', async () => {
+      const { comp, downloaded } = setupDownload(true);
+      comp.download();
+      await downloaded;
+
+      expect(mockGrid.getVisibleColumns as jest.Mock).toHaveBeenCalledWith(0);
+    });
+
+    it('should auto-fit column widths to a minimum of 8 characters even when content is shorter', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow(['Hi']); // length 2: Math.max(2 + 2, 8) = 8
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      expect(capturedWorksheet.getColumn(1).width).toBe(8);
+    });
+
+    it('should convert numeric string cell values to numbers for correct Excel sorting', async () => {
+      const { comp, downloaded } = setupDownload();
+
+      let capturedWorksheet: ReturnType<Workbook['addWorksheet']>;
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockImplementation((options) => {
+        const worksheet = (options as { worksheet: ReturnType<Workbook['addWorksheet']> }).worksheet;
+        capturedWorksheet = worksheet;
+        worksheet.addRow(['42', '0', 'text']);
+        return Promise.resolve(true);
+      });
+
+      comp.download();
+      await downloaded;
+
+      // numeric strings are converted to actual numbers so Excel can sort/filter them
+      expect(capturedWorksheet.getRow(1).getCell(1).value).toBe(42);
+      // '0' must NOT be skipped
+      expect(capturedWorksheet.getRow(1).getCell(2).value).toBe(0);
+      // non-numeric strings stay as strings
+      expect(capturedWorksheet.getRow(1).getCell(3).value).toBe('text');
     });
   });
 
@@ -788,8 +902,6 @@ describe('MeasurementSummaryComponent', () => {
 
   describe('showOnlyFromCurrentDrawing', () => {
     it('should have default value as false when nothing found in user settings', () => {
-      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal(undefined));
-
       createComponent();
 
       expect(component.showOnlyFromCurrentDrawing()).toBe(false);
@@ -797,11 +909,12 @@ describe('MeasurementSummaryComponent', () => {
 
     [true, false].forEach((showOnlyFromCurrentDrawing) => {
       it('should take the value from user settings', () => {
-        jest
-          .spyOn(userSettingsApi, 'userSettings')
-          .mockImplementation(
-            signal({ [measurementSummary_showOnlyFromCurrentDrawing_settingsKey]: showOnlyFromCurrentDrawing })
-          );
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === measurementSummary_showOnlyFromCurrentDrawing_settingsKey) {
+            return signal(showOnlyFromCurrentDrawing);
+          }
+          return signal(defaultValue);
+        });
 
         createComponent();
 
@@ -816,10 +929,6 @@ describe('MeasurementSummaryComponent', () => {
         createComponent().setShowOnlyFromCurrentDrawing(showOnlyFromCurrentDrawing);
 
         expect(component.showOnlyFromCurrentDrawing()).toEqual(showOnlyFromCurrentDrawing);
-        expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(
-          measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
-          showOnlyFromCurrentDrawing
-        );
       });
     });
   });
@@ -1254,11 +1363,12 @@ describe('MeasurementSummaryComponent', () => {
         { dataField: 'layerId', name: 'layerId' },
         { dataField: 'type', name: 'type' },
       ];
-      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
-        signal({
-          [measurementSummary_hiddenColumns_settingsKey]: ['quantity'],
-        })
-      );
+      jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+        if (key === measurementSummary_hiddenColumns_settingsKey) {
+          return signal(['quantity']);
+        }
+        return signal(defaultValue);
+      });
       const dxGridInstance = {
         columnOption: jest.fn().mockName('columnOption') as any,
         refresh: jest.fn().mockName('refresh') as any,
@@ -1299,11 +1409,12 @@ describe('MeasurementSummaryComponent', () => {
     });
 
     it('should update column picker items when columns change', () => {
-      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
-        signal({
-          [measurementSummary_hiddenColumns_settingsKey]: [],
-        })
-      );
+      jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+        if (key === measurementSummary_hiddenColumns_settingsKey) {
+          return signal([]);
+        }
+        return signal(defaultValue);
+      });
       const dxGridInstance = {
         beginUpdate: jest.fn().mockName('beginUpdate') as any,
         endUpdate: jest.fn().mockName('endUpdate') as any,

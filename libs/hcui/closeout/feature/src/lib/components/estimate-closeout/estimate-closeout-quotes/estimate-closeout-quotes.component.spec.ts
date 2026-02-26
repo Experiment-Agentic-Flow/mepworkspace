@@ -9,7 +9,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
 import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import CustomStore from 'devextreme/data/custom_store';
 import { of, Subject } from 'rxjs';
 import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
@@ -18,6 +18,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
 import { OperationToastService } from '@hcworkspace/hcui/closeout/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -39,12 +41,26 @@ var pushMock;
 describe('EstimateCloseoutQuotesComponent', () => {
 
   beforeEach(() => {
-    const translocoServiceStub = {
+    const translocoServiceStub = 
+    {
       translate() {
         return <any>'caption';
       },
+      config: { reRenderOnLangChange: false },
+      langChanges$: of('en'),
+      events$: of({}),
+      load: jest.fn().mockReturnValue(of({})),
+      _loadDependencies: jest.fn().mockReturnValue(of({}))
     };
 
+    const featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
+    const router: Router = {
+      navigate: () => {},
+    } as any;
+    
     const estimateCloseoutQuotesGridConfig = MockService(EstimateCloseoutQuotesGridConfig, {
       options: {
         columns: [],
@@ -112,6 +128,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
           }
         }),
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimateCloseoutQuotesGridConfig, useValue: estimateCloseoutQuotesGridConfig },
@@ -126,6 +143,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
             setLocale() {},
           }
         },
+        provideZoneChangeDetection(),
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: Router, useFactory: () => router }
       ],
     })
     .overrideComponent(EstimateCloseoutQuotesComponent, {
@@ -358,7 +378,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       expect(component.gridOptions.height).toEqual('100%');
       expect(component.gridOptions.width).toEqual('100%');
       expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');
-      expect(component.gridOptions.toolbarOptions.items[1].template).toEqual('createAction');
+      expect(component.gridOptions.toolbarOptions.items[2].template).toEqual('createAction');
     });
 
     it('should call facade to start signalR connection', () => {
@@ -968,5 +988,111 @@ describe('EstimateCloseoutQuotesComponent', () => {
       });
     });
   });
-});
 
+  describe('Allocate Cost Toolbar Button', () => {
+    describe('visibility', () => {
+      it('should be visible when costAllocationEnabled feature flag is true', () => {
+        const featureFlagsApi = MockService(FeatureFlagsApi, {
+          getFlagStatus: () => signal(true),
+        });
+
+        TestBed.overrideProvider(FeatureFlagsApi, { useValue: featureFlagsApi });
+
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+
+        component.ngOnInit();
+
+        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'allocateCost'
+        );
+
+        expect(allocateCostButton).toBeDefined();
+        expect(allocateCostButton.visible).toBe(true);
+      });
+
+      it('should not be visible when costAllocationEnabled feature flag is false', () => {
+        const featureFlagsApi = MockService(FeatureFlagsApi, {
+          getFlagStatus: () => signal(false),
+        });
+
+        TestBed.overrideProvider(FeatureFlagsApi, { useValue: featureFlagsApi });
+
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+
+        component.ngOnInit();
+
+        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'allocateCost'
+        );
+
+        expect(allocateCostButton).toBeDefined();
+        expect(allocateCostButton.visible).toBe(false);
+      });
+    });
+
+    describe('configuration', () => {
+      it('should have correct button properties', () => {
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        const translocoService = TestBed.inject(TranslocoService);
+
+        component.ngOnInit();
+
+        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'allocateCost'
+        );
+
+        expect(allocateCostButton).toBeDefined();
+        expect(allocateCostButton.id).toBe('allocateCost');
+        expect(allocateCostButton.text).toBe(
+          translocoService.translate('closeoutFeature.quotesGrid.allocateCost')
+        );
+        expect(allocateCostButton.tooltipText).toBe(
+          translocoService.translate('closeoutFeature.quotesGrid.allocateCostTooltip')
+        );
+        expect(allocateCostButton.templateCssClass).toBe('theme-button-primary-outline');
+      });
+    });
+
+    describe('itemClicked', () => {
+      it('should navigate to cost-allocation route with correct state when clicked', () => {
+        const router = TestBed.inject(Router);
+        jest.spyOn(router, 'navigate');
+
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+
+        component.ngOnInit();
+
+        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'allocateCost'
+        );
+
+        allocateCostButton.itemClicked({});
+
+        expect(router.navigate).toHaveBeenCalledWith(['/estimate-closeout/cost-allocation'], {
+          state: { filterByCostCategory: 'Quotes' },
+        });
+      });
+
+      it('should call onAllocateCostClicked method when itemClicked is invoked', () => {
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+
+        jest.spyOn(component as any, 'onAllocateCostClicked');
+
+        component.ngOnInit();
+
+        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'allocateCost'
+        );
+
+        allocateCostButton.itemClicked({});
+
+        expect((component as any).onAllocateCostClicked).toHaveBeenCalled();
+      });
+    });
+  });
+});

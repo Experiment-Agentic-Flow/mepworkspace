@@ -1,13 +1,12 @@
 import { Injectable, Signal } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MiscFabricGroupType, MODES, ToolbarButtonData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { combineLatest, map, of, take } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { StateService } from '../../application-services/state.service';
-import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 
 @Injectable({
   providedIn: 'root',
@@ -22,16 +21,16 @@ export class LassoToolbarButtonsConfig {
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private customAssembliesApi: CustomAssembliesApi,
     private translocoService: TranslocoService,
     private featureFlagsApi: FeatureFlagsApi,
+    private schedulesApi: SchedulesApi
   ) {
 
   }
  
    readonly showHidePreviewPanel: ToolbarButtonData = {
     onClick: () => {
-      this.customAssembliesApi.onShowHideAISChedulesPreviewPanelClicked();
+      this.schedulesApi.onShowHideAISChedulesPreviewPanelClicked();
     },
     isActive$: of(false),
     isDisabled$: of(false),
@@ -54,7 +53,7 @@ export class LassoToolbarButtonsConfig {
       })
     ),
     isDisabled$: combineLatest([
-      this.customAssembliesApi.aiDesignationsSelectedDrawing$, 
+      this.schedulesApi.aiSelectedDrawing$, 
       this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress$,
       this.sharedGraphicalTakeoffFacade.selectionRectangles$
     ]).pipe(
@@ -69,7 +68,7 @@ export class LassoToolbarButtonsConfig {
     ),
     tooltipText$: combineLatest(
       [
-        this.customAssembliesApi.aiDesignationsSelectedDrawing$, 
+        this.schedulesApi.aiSelectedDrawing$, 
         this.sharedGraphicalTakeoffFacade.selectionRectangleInProgress$, 
         this.sharedGraphicalTakeoffFacade.canvasTool$,
         this.sharedGraphicalTakeoffFacade.selectionRectangles$
@@ -111,10 +110,10 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: combineLatest([
       this.sharedGraphicalTakeoffFacade.canvasMode$,
-      this.customAssembliesApi.aiDesignationsSelectedDrawing$,
+      this.schedulesApi.aiSelectedDrawing$, 
     ]).pipe(map(([canvasMode, drawing]) => canvasMode === MODES.pan && !!drawing)),
     //TODO: Logic for disabled state
-    isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
+    isDisabled$:  this.schedulesApi.aiSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('pan'))),
     icon$: of({ svgSrc: this.assetPath('pan.svg') }),
     id: 'canvasToolPan',
@@ -132,7 +131,7 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: of(false),
     //TODO: Logic for disabled state
-    isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
+    isDisabled$: this.schedulesApi.aiSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomIn'))),
     icon$: of({ svgSrc: this.assetPath('zoom-in.svg') }),
     id: 'canvasToolZoomIn',
@@ -146,7 +145,7 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: of(false),
     //TODO: Logic for disabled state
-    isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
+    isDisabled$:  this.schedulesApi.aiSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomOut'))),
     icon$: of({ svgSrc: this.assetPath('zoom-out.svg') }),
     id: 'canvasToolZoomOut',

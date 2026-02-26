@@ -3,13 +3,15 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { SortCompareMode, SortInfo } from "@hcworkspace/ecui/utils-common-model";
+import { NgClass } from '@angular/common';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 
 // Copied from oldtwine
 @Component({
     selector: 'sorting-column-header',
     templateUrl: './sorting-column-header.component.html',
     styleUrls: ['./sorting-column-header.component.css'],
-  standalone: false
+    imports: [ClickOnEnterOrSpaceDirective, NgClass]
 })
 export class SortingColumnHeaderComponent<T extends object> {
     @Input() id: string;
@@ -36,7 +38,7 @@ export class SortingColumnHeaderComponent<T extends object> {
     }
 
     get sortLevel(): number {
-        const foundElem = this.columnHeadersLogic.sortInfos.firstOrDefault(si => si.fieldName === this.fieldName);
+        const foundElem = this.columnHeadersLogic.sortInfos.find(si => si.fieldName === this.fieldName);
         const ix = this.columnHeadersLogic.sortInfos.indexOf(foundElem);
         return ix;
     }
@@ -100,7 +102,7 @@ export class SortingColumnHeadersLogic<T extends object> {
 
     addSort(fieldName: string, dataType: DataType, descendingOptional?: boolean) {
 
-        const foundElem = this.sortInfos.firstOrDefault(si => si.fieldName === fieldName);
+        const foundElem = this.sortInfos.find(si => si.fieldName === fieldName);
         const ix = this.sortInfos.indexOf(foundElem);
         if (ix === 0) {
             if (descendingOptional !== undefined)

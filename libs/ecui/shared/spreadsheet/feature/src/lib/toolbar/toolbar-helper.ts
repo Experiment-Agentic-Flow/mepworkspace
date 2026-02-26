@@ -103,11 +103,11 @@ export class ToolbarHelper {
   }
 
   public getItem(id: string) {
-    return this._items.firstOrDefault(it => it.id === id);
+    return this._items.find(it => it.id === id);
   }
 
   private getItemByCmdName(cmdName: string) {
-    return this._items.firstOrDefault(it => it.cmdName === cmdName);
+    return this._items.find(it => it.cmdName === cmdName);
   }
 
   updateFromCommandState(cmdName: string, cmdState: CommandState) {

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { BreaksystemComponent } from './breaksystem.component';
 import { CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
@@ -57,7 +58,9 @@ describe('BreaksystemComponent', () => {
         }),
         TranslocoLocaleModule,
       ],
-      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }, provideTranslocoLocale()],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }, provideTranslocoLocale(),
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BreaksystemComponent);

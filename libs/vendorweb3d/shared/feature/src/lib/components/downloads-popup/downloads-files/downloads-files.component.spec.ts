@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DownloadsFilesComponent } from './downloads-files.component';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -33,7 +34,9 @@ describe('DownloadsFilesComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [DownloadsFilesComponent, ImageFallbackDirective],
       imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule, DxTooltipModule],
-      providers: [{ provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub }],
+      providers: [{ provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DownloadsFilesComponent);

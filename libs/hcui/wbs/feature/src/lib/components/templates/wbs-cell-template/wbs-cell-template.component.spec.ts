@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateDirective, DxTemplateModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
@@ -7,7 +7,7 @@ import { WbsCellTemplateComponent } from './wbs-cell-template.component';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsCellTemplateExtensions } from './wbs-cell-template.extensions';
 import { MockComponent, MockDirective } from 'ng-mocks';
-import { ChipComponent } from '@hcworkspace/ecui/ui-common';
+import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 
 validateDevExtremeLicense();
 
@@ -50,8 +50,10 @@ describe('WbsCellTemplateComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule, WbsCellTemplateComponent],
-      declarations: [WrapperComponent, MockComponent(ChipComponent)],
-      providers: [provideNgReflectAttributes(), { provide: HcuiEstimatesApi, useFactory: () => mockEstimatesApi }],
+      declarations: [WrapperComponent],
+      providers: [provideNgReflectAttributes(), { provide: HcuiEstimatesApi, useFactory: () => mockEstimatesApi },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 
@@ -149,7 +151,6 @@ describe('WbsCellTemplateComponent', () => {
     let fixture;
     let wbsCellComponent;
 
-
     beforeEach(async () => {
       await TestBed.configureTestingModule({
         imports: [WbsCellTemplateComponent],
@@ -223,6 +224,19 @@ describe('WbsCellTemplateComponent', () => {
       // Accessing cell1 again should return the same cached signal
       const cellInfo1Again = wbsCellComponent.getCellInfo(mockCell1);
       expect(cellInfo1Again).toBe(cellInfo1);
+    });
+
+    it('should return undefined if the wbs category does not exists', () => {
+      // Modify mock to return undefined
+      (mockEstimatesApi.getEstimateWbsTreeByName as jest.Mock).mockReturnValueOnce(undefined);
+      const mockCell = {
+        data: { id: 'test-id', workBreakdown1: 'Test Tag' },
+        column: { dataField: 'workBreakdown1' },
+      };
+      const cellInfo = wbsCellComponent.getCellInfo(mockCell);
+      const info = cellInfo();
+      expect(info).toBeUndefined();
+      expect(mockEstimatesApi.getEstimateWbsTreeByName).toHaveBeenCalledWith('Work Breakdown');
     });
   });
 });

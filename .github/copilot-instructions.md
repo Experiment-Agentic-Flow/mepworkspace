@@ -1,179 +1,53 @@
+---
+applyTo: '**'
+---
+
 # GitHub Copilot Configuration for MEP Workspace
 
-> Angular monorepo configuration for Mechanical, Electrical, and Plumbing (MEP) solutions
+> Angular monorepo for Mechanical, Electrical, and Plumbing (MEP) solutions
 
-## Angular Version & Modern Practices
+## Tech Stack
 
-![Angular](https://img.shields.io/badge/Angular-20+-DD0031?style=flat&logo=angular&logoColor=white)
-![RxJS](https://img.shields.io/badge/RxJS-7.8+-B7178C?style=flat&logo=reactivex&logoColor=white)
-![NX](https://img.shields.io/badge/NX-21+-143055?style=flat&logo=nx&logoColor=white)
+Angular 20+ · Nx 21.2.1 · RxJS 7.8+ · TypeScript (see `workspace-context.instructions.md` for versions)
 
-All code must follow **Angular 20+** practices:
+## Core Patterns
 
-| Feature              | Implementation Approach                                                                                                                                                                                                                                           |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Components           | Standalone components by default                                                                                                                                                                                                                                  |
-| State Management     | Signal-based for local state, NgRx for global state                                                                                                                                                                                                               |
-| Forms                | Fully typed reactive forms with typesafe controls                                                                                                                                                                                                                 |
-| Reactive Programming | RxJS 7.8+ with takeUntilDestroyed pattern                                                                                                                                                                                                                         |
-| Dependency Injection | `inject()` function over constructor injection where appropriate                                                                                                                                                                                                  |
-| Component Inputs     | Required inputs for mandatory data                                                                                                                                                                                                                                |
-| Component Templates  | Self-closing tags for components without content                                                                                                                                                                                                                  |
-| Optimization         | Defer blocks for lazy loading                                                                                                                                                                                                                                     |
-| Routing              | Lazy loading with standalone component routes                                                                                                                                                                                                                     |
-| Control Flow         | Always use the new built-in control flow syntax: `@if`, `@for`, `@switch`, `@defer`. Do not use legacy `*ngIf`, `*ngFor`, `*ngSwitch*` unless maintaining backwards compatibility in legacy-only code. Prefer `@for (...; track item.id)` with explicit tracking. |
+**Angular 20+**: Standalone components, signals for local state, NgRx for global state. See `.github/skills/angular-patterns/` for detailed guidance.
 
-## Configuration Structure
+**Nx Architecture**: Feature/UI/data-access layering, domain-driven design. See `.github/skills/nx-patterns/` for library structure & dependency rules.
 
-### Core Configuration Files
+**Security**: XSS prevention, CSRF protection, token handling. See `.github/skills/security-practices/` for comprehensive patterns.
 
-| File                                                                                               | Purpose                                |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| [`instructions/workspace-context.instructions.md`](instructions/workspace-context.instructions.md) | Monorepo structure, naming conventions |
-| [`instructions/security.instructions.md`](instructions/security.instructions.md)                   | Security practices, XSS prevention     |
-| [`instructions/nx.instructions.md`](instructions/nx.instructions.md)                               | NX patterns, library structures        |
-| [`prompts/snippet-ts.prompt.md`](prompts/snippet-ts.prompt.md)                                     | Code templates and patterns            |
+## Repository Configuration
 
-### App & Library-Specific Configurations
+**Bitbucket Project:** `MP`  
+**Bitbucket Repository:** `mepworkspace`
 
-- `apps/{app-name}/.copilotrc`: Application-specific patterns
-- `libs/{domain}/{feature-name}/{type}/.copilotrc`: Feature library configurations
+These values are used by Bitbucket MCP-enabled review commands (`/review pr <id>`, `/fix pr <id>`) to automatically identify the correct project and repository when interacting with pull requests.
+### Agents (Multi-Step Workflows)
 
-## Quick Commands
+- **Angular Reviewer** (`agents/angular-reviewer.agent.md`): Architecture, patterns, security, performance, testing
+- **Specs Workflow Orchestrator** (`agents/specs-workflow-orchestrator.agent.md`): Jira → Specs generation pipeline (converts Epic/Spike/Story tickets to Specs)
+- **Git Operator** (`agents/git-operator.agent.md`): Branch creation, commits, pushes with safety checks
+- **Jira Analyst** (`agents/jira-analyst.agent.md`): Extract requirements from Jira tickets
+- **Tech Researcher** (`agents/tech-researcher.agent.md`): Codebase analysis & implementation planning
+- **Specs Writer** (`agents/specs-writer.agent.md`): Generate Story/Epic/Spike Spec documents
+- **Backend Service Discovery** (`agents/backend-service-discovery.agent.md`): Automate Swagger/OpenAPI extraction
 
-### Code Generation
+## Ignored Paths
 
-| Command              | Purpose                                  |
-| -------------------- | ---------------------------------------- |
-| `/snippet component` | Generate an Angular component            |
-| `/snippet service`   | Create a service with proper DI patterns |
-| `/snippet test`      | Generate component test boilerplate      |
-| `/npx nx generate`   | Access NX code generation commands       |
+```bash
+**/node_modules/**
+**/dist/**
+**/.angular/**
+**/coverage/**
+**/testreports/**
+**/tmp/**
+```
 
-### Code Quality & Reviews
+## Learn More
 
-All review commands utilize the dedicated Angular Reviewer chat mode (`angular-reviewer.chatmode.md`) which enforces:
-- Nx layering & architectural boundaries
-- Modern Angular 20+ patterns (standalone, signals, `@if/@for/@defer`)
-- RxJS hygiene & subscription management (`takeUntilDestroyed`)
-- Performance heuristics (tracking expressions, defer blocks, signal adoption)
-- Security & a11y scanning
-- Test adequacy & risk scoring
-
-| Command | Purpose | Mode Behavior |
-|---------|---------|---------------|
-| `/review` | General code review of current file or staged changes | Runs Angular Reviewer heuristics on open file/diff |
-| `/review performance` | Find performance bottlenecks | Focuses on change detection, list rendering, heavy template logic |
-| `/review security` | Security vulnerability check | Flags XSS, unsafe HTML, secrets, insecure patterns |
-| `/review best-practices` | Suggest Angular best practices | Emphasizes modern control flow, signals, DI patterns |
-| `/review accessibility` | Review for a11y issues | Checks semantics, focus handling, discernible names |
-| `/review complexity` | Identify code for refactoring | Highlights cyclomatic hotspots & architectural smells |
-| `/review branch` | Comprehensive review of current branch changes vs develop |
-| `/refactor` | Get refactoring suggestions | Provides minimal safe patch or stepwise plan |
-| `/doc generate` | Create component/service documentation | Summarizes public API & usage notes |
-| `/commit` | Generate commit messages following conventions | Scans staged changes, produces structured message |
-| `/scan secrets` | Check for committed credentials | Pattern + heuristic scan for tokens/passwords |
-| `/fix pr <id>` | Fix review comments on specific PR | Fetches PR review comments and applies fixes following Angular Reviewer best practices |
-
-#### Pull Request Reviews (Bitbucket)
-
-**IMPORTANT:** All PR reviews MUST be performed via the **Bitbucket MCP server** with the following repository details:
-- **Bitbucket Project:** `MP`
-- **Bitbucket Repository:** `mepworkspace`
-
-##### Reviewing Pull Requests
-
-When a user requests a PR review (e.g. `/review pr 1234`):
-1. Use `bitbucket-mcp` to fetch the pull request metadata (title, author, branches).
-2. Call the `get_diff` method to retrieve all file changes for the PR.
-3. Classify each changed file by Nx layer (apps / libs/{domain}/{feature}/{type}).
-4. Detect forbidden imports (ui→feature/data-access, data-access→feature/ui, cross-domain feature coupling).
-5. Run Angular Reviewer rule set over each diff hunk (architecture, Angular patterns, signals/RxJS, performance, security, a11y, testing).
-6. Aggregate findings; deduplicate repeated violations (one generalized recommendation with examples).
-7. Compute Risk Score: `score = 20 + 5*log10(added+1) + 10*violations + 8*security + 4*missing_tests` → classify (Low/Moderate/High/Critical).
-8. Output structured review using the response template defined in `angular-reviewer.chatmode.md` (Summary → Risk Matrix → Detailed Findings → Suggested Patches → Metrics → Follow-up).
-
-If the PR includes new services/components/effects without corresponding spec updates, flag as at least Medium severity (Testing) and include an action item.
-
-##### Minimal Example Interaction
-User: `/review pr 4821`
-Assistant internal steps:
- - bitbucket-mcp: fetch PR with ID 4821 metadata
- - bitbucket-mcp: get_diff (collect added/removed line counts)
- - Analyze imports & patterns, compile findings
- - Respond with structured Angular Reviewer output
-
-If a specific file subset is requested (e.g. "review PR 4821 focusing on libs/hcui/*"), filter diffs before scoring (document the scope reduction in Summary).
-
-##### Fixing PR Review Comments
-
-**Note:** The `/fix pr` command is intended for **PR authors** to fix their own PRs based on reviewer comments
-
-**IMPORTANT:** All PR fixes MUST use the **Bitbucket MCP server** with:
-- **Bitbucket Project:** `MP`
-- **Bitbucket Repository:** `mepworkspace`
-
-When a user requests to fix review comments on a specific PR (e.g. `/fix pr 1234`):
-1. Use `bitbucket-mcp` to fetch the pull request metadata, comments, and activities.
-2. Extract the source branch name from the PR metadata.
-3. Checkout the PR's source branch using `run_in_terminal`: `git checkout <source-branch>`.
-4. Group comments by file path and categorize by issue type (architecture, security, testing, performance, etc.).
-5. For each actionable comment:
-   - Read the affected file(s) using `read_file` tool
-   - Analyze the context and suggested fix
-   - **Apply fixes following Angular Reviewer principles** from `angular-reviewer.chatmode.md`
-   - Apply changes using `replace_string_in_file` or `insert_edit_into_file`
-   - Validate with `get_errors` tool
-6. Provide summary of changes made and any items requiring manual intervention.
-7. Suggest a commit message following conventional commits format that references the PR.
-
-**Important:** Always fetch the latest PR state. If comments conflict or are unclear, ask for clarification before making changes.
-
-##### Minimal Example Interaction
-User: `/fix pr 4821`
-Assistant: Fetches PR 4821 metadata → extracts source branch → checks out branch → groups comments → applies fixes following Angular Reviewer standards → validates → provides summary.
-
-
-## Using These Configurations
-
-For **New Components & Services**:
-- Reference templates in `prompts/snippet-ts.prompt.md`
-- Use the appropriate snippet command for consistent structure
-- Ensure adherence to Angular 20+ practices
-
-For **Library Development**:
-
-- Follow NX library patterns (feature, UI, data-access, util)
-- Check app/library-specific configurations in `.copilotrc` files
-- Use proper tagging for maintainable dependency graph
-
-For **Security Implementation**:
-- Review `.github/instructions/security.instructions.md`
-- Use Angular's built-in security features
-- Follow CSRF protection and XSS prevention guidelines
-
-For **Code Refactoring**:
-
-- Use `/review` commands to identify improvement areas
-- Reference patterns in `prompts/snippet-ts.prompt.md`
-- Maintain adherence to coding standards during refactoring
-
-### Branch Review Workflow
-
-- Trigger `/review branch` from Copilot Chat to load `.github/prompts/review-branch-changes.prompt.md`
-- Run `git fetch origin develop:refs/remotes/origin/develop` before diffing
-- Inspect local commits with `git diff origin/develop...HEAD`
-- Compare remote state using `git diff origin/develop...@{u}` once an upstream is set
-- List affected projects: `npx nx show projects --affected --base=origin/develop --head=HEAD`
-- Visualize affected graph (optional): `npx nx graph --affected --base=origin/develop --head=HEAD`
-
-## Extending Configurations
-
-1. Duplicate an existing `.copilotrc` file as starting template
-2. Update patterns for specific app/library needs
-3. Add domain terminology to enhance Copilot understanding
-4. Place in the root of the target app or library directory
-
-## Security Reference
-
-Consult `.github/instructions/security.instructions.md` for the authoritative checklist covering token handling, data access, XSS/CSRF mitigation, routing guards, and alert patterns.
+- `.github/instructions/` – Detailed reference documentation
+- `.github/prompts/` – Reusable slash commands & templates
+- `.github/skills/` – Specialized knowledge modules (loaded on-demand)
+- `.github/agents/` – Multi-agent workflow definitions

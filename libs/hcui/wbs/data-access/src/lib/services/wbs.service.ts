@@ -3,8 +3,7 @@ import { Observable, catchError, concatMap, from, switchMap, throwError } from '
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { HttpClient } from '@angular/common/http';
 import { CONNECT_ECOM_URI, ORGANIZER_URI, WBS_REFERENCE_DATA_BASE_URI } from '@hcworkspace/hcui/wbs/tokens';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { WbsFilter } from '../models/wbsFilter';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { WbsTreeToCreate } from '../models/wbsTreeToCreate';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { OrganizerClient } from './organizer.client';
@@ -23,10 +22,6 @@ export class WbsService {
 
   loadReferenceData(): Observable<WbsReferenceData[]> {
     return this.httpClient.get<WbsReferenceData[]>(this.wbsReferenceDataURI + '/referencedata');
-  }
-
-  createEstimateWbs(wbsFilter: WbsFilter): Observable<WorkBreakdownTree[]> {
-    return this.httpClient.post<WorkBreakdownTree[]>(`${this.wbsReferenceDataURI}/wbs/estimatewbs`, wbsFilter);
   }
 
   createForest(categoryToCreate: WbsTreeToCreate): Observable<WbsTreeResponse> {
@@ -66,10 +61,6 @@ export class WbsService {
         return throwError(error);
       })
     )
-  }
-
-  listCategories(forestId: string): Observable<WbsTreeResponse[]> {
-    return this.httpClient.get<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/categories/${forestId}`);
   }
 
   getCategory(treeId: string, forestId: string): Observable<WbsTreeResponse> {

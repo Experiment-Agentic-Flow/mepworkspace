@@ -38,7 +38,6 @@ import {
 } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
 import { forkJoin } from 'rxjs';
-//import { LaborEquipTradesConfig } from '../config/labor-equip-trades.config';
 
 interface TestSchema {
   labeqdb: LabEqDbsState;
@@ -215,7 +214,7 @@ describe('LabEqDbsFacade', () => {
 
     it('loadAllLabEqDbs should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.loadAllLabEqDbs();
       expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadLabEqDbs());
@@ -223,7 +222,7 @@ describe('LabEqDbsFacade', () => {
 
     it('createLabEqDb should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      storeStub.dispatch = jasmine.createSpy('dispatch');
+      storeStub.dispatch = jest.fn();
 
       const LabEqDb = createLabEqDb('Product-AAA');
       facade.createLabEqDb(LabEqDb);
@@ -232,7 +231,7 @@ describe('LabEqDbsFacade', () => {
 
     it('updateLabEqDb should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const LabEqDb = createLabEqDb('Product-AAA');
       facade.updateLabEqDb(LabEqDb);
@@ -241,7 +240,7 @@ describe('LabEqDbsFacade', () => {
 
     it('duplicateLabEqDb should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const unit = createLabEqDb('Product-AAA');
       facade.duplicateLabEqDb(unit);
@@ -250,7 +249,7 @@ describe('LabEqDbsFacade', () => {
 
     it('deleteLabEqDb should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.deleteLabEqDb('2');
       expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LabEqDbDelete({ id: '2' }));
@@ -258,7 +257,7 @@ describe('LabEqDbsFacade', () => {
 
     it('harddeleteLabEqDb should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.hardDeleteLabEqDb('2');
       expect(dispatchSpy).toHaveBeenCalledWith(new LabEqDbHardDelete('2'));
@@ -266,7 +265,7 @@ describe('LabEqDbsFacade', () => {
 
     it('restoreLabEqDb should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.restoreLabEqDb('2');
       expect(dispatchSpy).toHaveBeenCalledWith(new RestoreLabEqDb('2'));
@@ -274,7 +273,7 @@ describe('LabEqDbsFacade', () => {
 
     it('clearLabEqDbs should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.clearLabEqDb();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearLabEqDb());
@@ -282,7 +281,7 @@ describe('LabEqDbsFacade', () => {
 
     it('clearCreatedLabEqDbs should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.clearCreatedLabEqDb();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedLabEqDb());
@@ -290,7 +289,7 @@ describe('LabEqDbsFacade', () => {
 
     it('clearDuplicatedLabEqDbs should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.clearDuplicatedLabEqDb();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearDuplicatedLabEqDb());
@@ -298,7 +297,7 @@ describe('LabEqDbsFacade', () => {
 
     it('clearLabEqDbsError should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.clearLabEqDbUpdateError();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearLabEqDbUpdateError());
@@ -306,7 +305,7 @@ describe('LabEqDbsFacade', () => {
 
     it('clearDeletedLabEqDb should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.clearDeletedLabEqDb();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedLabEqDb());
@@ -314,7 +313,7 @@ describe('LabEqDbsFacade', () => {
 
     it('clearRestoredLabEqDb should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.clearRestoredLabEqDb();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearRestoredLabEqDb());
@@ -322,7 +321,7 @@ describe('LabEqDbsFacade', () => {
 
     it('setSelectedDbId should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      storeStub.dispatch = jasmine.createSpy('dispatch');
+      storeStub.dispatch = jest.fn();
 
       facade.setSelectedDbId('db-id-1');
       expect(storeStub.dispatch).toHaveBeenCalledWith(LabEqActions.SelectedDbIdChanged({ id: 'db-id-1' }));
@@ -414,7 +413,7 @@ describe('LabEqDbsFacade', () => {
 
       it('loadAllTrades should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
         const databaseId = 'DBID';
         facade.loadAllTrades(databaseId);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadTrades({ payload: databaseId }));
@@ -422,7 +421,7 @@ describe('LabEqDbsFacade', () => {
 
       it('createTrade should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        storeStub.dispatch = jasmine.createSpy('dispatch');
+        storeStub.dispatch = jest.fn();
 
         const LabEqTrade = createLabeqTrade('Trade1', 'DBID');
         facade.createTrade(LabEqTrade);
@@ -431,7 +430,7 @@ describe('LabEqDbsFacade', () => {
 
       it('updateTrade should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         const LabEqTrade = createLabeqTrade('Trade1', 'DBID');
         const patch = new JsonPatch();
@@ -441,7 +440,7 @@ describe('LabEqDbsFacade', () => {
 
       it('deleteTrade should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.deleteTrade('ID');
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.TradeDelete({ id: 'ID' }));
@@ -471,7 +470,7 @@ describe('LabEqDbsFacade', () => {
 
       it('loadAllRateTables should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
         const databaseId = 'DBID';
         facade.loadAllRateTables(databaseId);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadRateTables({ payload: databaseId }));
@@ -479,7 +478,7 @@ describe('LabEqDbsFacade', () => {
 
       it('createRatetable should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        storeStub.dispatch = jasmine.createSpy('dispatch');
+        storeStub.dispatch = jest.fn();
 
         const LabEqRatetable = createLabEqRateTable('Ratetable', 'DBID');
         facade.createRateTable(LabEqRatetable);
@@ -488,7 +487,7 @@ describe('LabEqDbsFacade', () => {
 
       it('updateRatetable should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         const LabEqRatetable = createLabEqRateTable('Trade1', 'DBID');
         facade.updateRateTable(LabEqRatetable);
@@ -497,7 +496,7 @@ describe('LabEqDbsFacade', () => {
 
       it('deleteRatetable should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.deleteRateTableById('ID');
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RateTableDelete({ id: 'ID' }));
@@ -525,7 +524,7 @@ describe('LabEqDbsFacade', () => {
 
       it('loadAllCrews should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
         const databaseId = 'DBID';
         facade.loadAllCrews(databaseId);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadCrews({ payload: databaseId }));
@@ -533,7 +532,7 @@ describe('LabEqDbsFacade', () => {
 
       it('createCrew should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        storeStub.dispatch = jasmine.createSpy('dispatch');
+        storeStub.dispatch = jest.fn();
 
         const LabEqCrew = createLabeqCrew('Crew', 'DBID');
         facade.createCrew(LabEqCrew);
@@ -542,7 +541,7 @@ describe('LabEqDbsFacade', () => {
 
       it('updateCrew should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         const LabEqCrew = createLabeqCrew('Trade1', 'DBID');
         facade.updateCrew(LabEqCrew);
@@ -551,7 +550,7 @@ describe('LabEqDbsFacade', () => {
 
       it('deleteCrew should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.deleteCrewById('ID');
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.CrewDelete({ id: 'ID' }));
@@ -581,7 +580,7 @@ describe('LabEqDbsFacade', () => {
 
       it('BlendedRateTable should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
         const databaseId = 'DBID';
         facade.loadBlendedRateTable(databaseId);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadBlendedRateTable({ payload: databaseId }));
@@ -589,7 +588,7 @@ describe('LabEqDbsFacade', () => {
 
       it('createloadBlendedRateTable should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        storeStub.dispatch = jasmine.createSpy('dispatch');
+        storeStub.dispatch = jest.fn();
 
         const blendedRateTable = createBlendedRateTable('BlendedRateTable 1', 'DBID');
         facade.createBlendedRateTable(blendedRateTable);
@@ -600,7 +599,7 @@ describe('LabEqDbsFacade', () => {
 
       it('updateBlendedRateTable should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         const blendedRateTable = createBlendedRateTable('BlendedRateTable 1', 'DBID');
         facade.updateBlendedRateTable(blendedRateTable);
@@ -609,7 +608,7 @@ describe('LabEqDbsFacade', () => {
 
       it('deleteBlendedRateTable should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.deleteBlendedRateTableById('ID');
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.BlendedRateTableDelete({ id: 'ID' }));
@@ -634,7 +633,7 @@ describe('LabEqDbsFacade', () => {
 
       it('loadAllRateTableMembers should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
         const databaseId = 'DBID';
         facade.loadAllRateTableMembers(databaseId);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.LoadRateTableMembers({ payload: databaseId }));
@@ -642,7 +641,7 @@ describe('LabEqDbsFacade', () => {
 
       it('createRateTableMember should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        storeStub.dispatch = jasmine.createSpy('dispatch');
+        storeStub.dispatch = jest.fn();
 
         const LabEqRateTable = createLabEqRateTableMember('RateTable', 'DBID');
         facade.createRateTableMembers(LabEqRateTable);
@@ -653,7 +652,7 @@ describe('LabEqDbsFacade', () => {
 
       it('updateRateTableMember should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         const LabEqRateTable = createLabEqRateTableMember('Trade1', 'DBID');
         facade.updateRateTableMember(LabEqRateTable);
@@ -662,7 +661,7 @@ describe('LabEqDbsFacade', () => {
 
       it('deleteRateTableMember should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
         facade.deleteRateTableMembersById(['ID']);
         expect(dispatchSpy).toHaveBeenCalledWith(LabEqActions.RateTableMembersDelete({ ids: ['ID'] }));
@@ -671,7 +670,7 @@ describe('LabEqDbsFacade', () => {
 
     it('addBaseRate should dispatch BaseRateColumnAdd action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const rateTableId = 'rt-1';
       const baseRateColumn = new BaseRateColumn();
       baseRateColumn.id = 'br-1';
@@ -686,7 +685,7 @@ describe('LabEqDbsFacade', () => {
 
     it('removeBaseRate should dispatch BaseRateColumnRemove action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const rateTableId = 'rt-1';
       const baseRateColumn = new BaseRateColumn();
       baseRateColumn.id = 'br-1';
@@ -701,7 +700,7 @@ describe('LabEqDbsFacade', () => {
 
     it('addUserRate should dispatch UserRateColumnAdd action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const rateTableId = 'rt-1';
       const userRateColumn = new UserRateColumn();
       userRateColumn.id = 'br-1';
@@ -719,7 +718,7 @@ describe('LabEqDbsFacade', () => {
 
     it('removeUserRate should dispatch UserRateColumnRemove action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const rateTableId = 'rt-1';
       const userRateColumn = new UserRateColumn();
       userRateColumn.id = 'br-1';

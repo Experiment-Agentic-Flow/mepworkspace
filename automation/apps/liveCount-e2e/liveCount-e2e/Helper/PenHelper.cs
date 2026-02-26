@@ -15,7 +15,6 @@ namespace liveCount_e2e.Helper
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -28,8 +27,7 @@ namespace liveCount_e2e.Helper
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
         GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
-        LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-        WaitHelper waitHelper
+        LeftHandNavigationPanelPage leftHandNavigationPanelPage
       )
     {
       _canvasSetupHelper = canvasSetupHelper;
@@ -38,7 +36,6 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _waitHelper = waitHelper;
     }
 
     #endregion Constructor
@@ -69,13 +66,9 @@ namespace liveCount_e2e.Helper
     public void UpdatePenAnnotationStyleProperties()
     {
       _graphicalTakeoffAnnotationSidePanelHelper.SetLineColorOrange();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetStrokeWidth("15");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(50);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
     }
   }
 }

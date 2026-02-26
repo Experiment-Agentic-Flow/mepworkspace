@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RequestLicenseHeaderComponent } from './request-license-header.component';
 
 describe('RequestLicenseHeaderComponent', () => {
@@ -8,6 +9,9 @@ describe('RequestLicenseHeaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RequestLicenseHeaderComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(RequestLicenseHeaderComponent);

@@ -1,43 +1,60 @@
-<ng-container *ngIf="{val: spacing$ | async, opts: spacingOpts$ | async} as spc">
-    <ng-container *ngIf="spc.val !== undefined && spc.opts !== undefined && spc.opts.available">
-        <div class="grp-arrangement-container" style="width: 568px;" *transloco="let t">
-            <div class="modus-text-input" *ngIf="spc.opts.rangeOptions !== null" style="width: 276px;" [class.disabled]="!isInputEnabledSignal()">
-                <div class="label-container">
-                    <label class="label-text-normal" style="line-height: 32px; width: 276px;">{{t('cable.grouping.spacing') }}</label>
-                </div>
-                <div class="input-container medium"
-                    [ngClass]="{'error' : !checkIfSpacingValid(spacingModel.value, spc.opts.rangeOptions) }">
-
-                    <input id="spacing"
-                        name="{{spacingInputName}}" 
-                        type="number" 
-                        maxlength="10"
-                        #spacingModel="ngModel"
-                        [(ngModel)]="spc.val" 
-                        (input)="onSpacingEditing(spacingModel, spc.opts.rangeOptions)" 
-                        (change)="onSpacingEditComplete(spacingModel.value, spc.opts.rangeOptions)"
-                        />
-                </div>
-                <label *ngIf="!checkIfSpacingValid(spacingModel.value, spc.opts.rangeOptions)"
-                    class="sub-text error">{{t('cable.grouping.errors.spacing',
-                    {min:spc.opts.rangeOptions.minValue | number, max: spc.opts.rangeOptions.maxValue | number})}}</label>
-            </div>
-            <div class="dropdown-container" style="width: 276px; line-height: 32px;"
-                *ngIf="spc.opts.selectionOptions !== null">
-                <label class="cable-label-text" style="line-height: 36px;">{{t('cable.grouping.spacing') }}</label>
-                <div class="dropdown-input-container" style="width: 260px; height: 16px;" [class.disabled]="!isInputEnabledSignal()">
-                    <mat-select id="spcdd" class="dropdown-input-text dropdown-icon-16"
-                        [(ngModel)]="spc.val"
-                        [disabled]="!isInputEnabledSignal()"
-                        (selectionChange)="onUpdateSpacingDropDown($event)">
-                        <mat-option class="dropdown-input-text dropdown-option-notick"
-                            *ngFor="let item of spc.opts.selectionOptions.availableOptions"
-                            [value]="item.value">
-                            {{item.value | number}}
-                        </mat-option>
-                    </mat-select>
-                </div>
-            </div>
+@if ({ val: spacing$ | async, opts: spacingOpts$ | async }; as spc) {
+  @if (spc.val !== undefined && spc.opts !== undefined && spc.opts.available) {
+    <div class="grp-arrangement-container" style="width: 568px" *transloco="let t">
+      @if (spc.opts.rangeOptions !== null) {
+        <div class="modus-text-input input-text-box" [class.disabled]="!isInputEnabledSignal()">
+          <div class="label-container override-label-container">
+            <label class="label-text-normal override-label-text">{{ t('cable.grouping.spacing') }}</label>
+          </div>
+          <div
+            class="input-container medium"
+            [ngClass]="{ error: !checkIfSpacingValid(spacingModel.value, spc.opts.rangeOptions) }"
+          >
+            <input
+              id="spacing"
+              name="{{ spacingInputName }}"
+              type="number"
+              maxlength="10"
+              #spacingModel="ngModel"
+              [(ngModel)]="spc.val"
+              (input)="onSpacingEditing(spacingModel, spc.opts.rangeOptions)"
+              (change)="onSpacingEditComplete(spacingModel.value, spc.opts.rangeOptions)"
+            />
+          </div>
+          @if (!checkIfSpacingValid(spacingModel.value, spc.opts.rangeOptions)) {
+            <label class="sub-text error">{{
+              t('cable.grouping.errors.spacing', {
+                min: spc.opts.rangeOptions.minValue | number,
+                max: spc.opts.rangeOptions.maxValue | number,
+              })
+            }}</label>
+          }
         </div>
-    </ng-container>
-</ng-container>
+      }
+      @if (spc.opts.selectionOptions !== null) {
+        <div class="dropdown-container" style="width: 276px; line-height: 32px">
+          <label class="cable-label-text" style="line-height: 36px">{{ t('cable.grouping.spacing') }}</label>
+          <div
+            class="dropdown-input-container"
+            style="width: 260px; height: 16px"
+            [class.disabled]="!isInputEnabledSignal()"
+          >
+            <mat-select
+              id="spcdd"
+              class="dropdown-input-text dropdown-icon-16"
+              [(ngModel)]="spc.val"
+              [disabled]="!isInputEnabledSignal()"
+              (selectionChange)="onUpdateSpacingDropDown($event)"
+            >
+              @for (item of spc.opts.selectionOptions.availableOptions; track item) {
+                <mat-option class="dropdown-input-text dropdown-option-notick" [value]="item.value">
+                  {{ item.value | number }}
+                </mat-option>
+              }
+            </mat-select>
+          </div>
+        </div>
+      }
+    </div>
+  }
+}

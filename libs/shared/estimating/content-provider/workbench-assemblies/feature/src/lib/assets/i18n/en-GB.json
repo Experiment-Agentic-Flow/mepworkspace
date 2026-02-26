@@ -1,7 +1,8 @@
 {
   "columns": {
     "name": "Assembly Description",
-    "path": "Folder Path"
+    "path": "Folder Path",
+    "assemblyType": "Takeoff Type"
   },
   "designation": {
     "columns": {
@@ -14,6 +15,20 @@
       "countAndLength": "Count & Length",
       "length": "Length"
     }
+  },
+  "detailsColumns": {
+    "isQuotedItem": "Quoted?",
+    "productName": "Item Description",
+    "componentName": "Size",
+    "calculationType": "Base",
+    "frequency": "How Often",
+    "quantity": "How Many",
+    "catalogNumber": "Catalogue Number",
+    "installationType": "Installation Type",
+    "manufacturerName": "Manufacturer",
+    "material": "Material",
+    "color": "Colour",
+    "finish": "Finish"
   },
   "providerName": "Assembly Library",
   "designationProviderName": "Designation",

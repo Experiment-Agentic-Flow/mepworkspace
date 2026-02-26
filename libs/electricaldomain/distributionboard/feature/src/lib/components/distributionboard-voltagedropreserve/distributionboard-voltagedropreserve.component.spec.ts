@@ -5,7 +5,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { DistributionboardVoltagedropreserveComponent } from './distributionboard-voltagedropreserve.component';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('DistributionboardVoltagedropreserveComponent', () => {
   let component: DistributionboardVoltagedropreserveComponent;
@@ -126,6 +126,7 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
   dbFacadeStub.diversity$ = of(diversity);
   dbFacadeStub.diversityOptions$ = of(diversityOptions);
   dbFacadeStub.isInputEnabledSignal = signal<boolean>(true);
+  dbFacadeStub.diversityOptionsSignal = signal(diversityOptions);
   
   let supplySecondaryV1Actual: number | null;
   let voltageDropReserveInPercent: number;
@@ -144,7 +145,8 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
       ],      
       providers: [
         {provide: DistributionBoardFacade, useFactory: () => dbFacadeStub},
-         provideMockStore()
+         provideMockStore(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

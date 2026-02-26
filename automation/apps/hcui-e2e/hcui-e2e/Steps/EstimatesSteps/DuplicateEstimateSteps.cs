@@ -77,7 +77,7 @@ public class DuplicateEstimateSteps
   private string _scenarioRegionIndustry;
   private int index = 1;
   private string expectedNumberOfDrawings = "2 Drawings";
-  private RectangleCoords xyRecCoords = new(300, 230, 361, 410);
+  private PointCoords[] singlePointCoordsSelection = { new(142, 138) };
 
   public DuplicateEstimateSteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, CanvasLayerPage canvasLayerPage,
     CanvasSetupHelper canvasSetupHelper, CommonHelper commonHelper, EstimatesPage estimatesPage, GraphicalTakeOffPage graphicalTakeOffPage,
@@ -329,11 +329,11 @@ public class DuplicateEstimateSteps
     _estimatesPage.DoubleClickFirstEstimateDisplayed();
     _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsPresent();
-    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
-    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly, 1, false, "wbs", true, true);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0, typicalGraphical:true);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly, 1, false, "wbs", typicalGraphical: true);
     _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryDataGraphical, 2);
     _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-    _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
+    _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(singlePointCoordsSelection);
     Assert.True(_graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen());
     _projectHelper.DeleteAllProjects();
   }

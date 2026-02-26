@@ -10,7 +10,7 @@ export const environment: IEnvironment = {
   production: true,
   productId: '0fee42c1-bb9d-46cb-b558-528f3f5ff724',
   tpaasUrl:
-    'https://id.trimble.com/oauth/authorize?scope=openid%20mep_workspace_livecount_prod_eu&response_type=code&redirect_uri=',
+    'https://id.trimble.com/oauth/authorize?scope=openid%20mep_workspace_livecount_prod_eu%20iam&response_type=code&redirect_uri=',
   redirectUrl: 'https://livecount.trimble.eu/login',
   clientIdQ: '&client_id=',
   consumerKey: '2208a63f-d2e4-458c-b7a1-18ee48cb66bb',
@@ -30,14 +30,10 @@ export const environment: IEnvironment = {
   myTrimbleURI: 'https://my.trimble.com',
   lmpURI: 'https://meplicensing.trimble.com',
   features: {
-    settings: true,
     subJobs: true,
-    craftTableAssemblyTakeoff: false,
-    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
-    isProjectAddressVisible: false,
-    supportAssistant: true,
+    isProjectAddressVisible: false,    
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
@@ -51,5 +47,7 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   trimbleConnectEnvironment: 'prod',
   psetsURI: 'https://pset-api.eu-west-1.connect.trimble.com/v1/',
-  mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
+  mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',  
+  cmsAuthUrl: 'https://services.trimbleplatform.com/cmsauthtokens',
+  agentName: 'LiveCountAssistantAgent'
 };

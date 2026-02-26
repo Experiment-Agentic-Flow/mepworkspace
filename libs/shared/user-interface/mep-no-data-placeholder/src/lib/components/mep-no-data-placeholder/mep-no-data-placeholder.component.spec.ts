@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MepNoDataPlaceholderComponent } from './mep-no-data-placeholder.component';
 import { By, DomSanitizer } from '@angular/platform-browser';
 import { MockService } from 'ng-mocks';
-import { SecurityContext } from '@angular/core';
+import { SecurityContext, provideZoneChangeDetection } from '@angular/core';
 
 describe('MepNoDataPlaceHolderComponent', () => {
   let component: MepNoDataPlaceholderComponent;
@@ -21,6 +21,7 @@ describe('MepNoDataPlaceHolderComponent', () => {
       imports: [MepNoDataPlaceholderComponent],
       providers: [
         { provide: DomSanitizer, useValue: domSanitizer },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

@@ -31,17 +31,17 @@ describe(LabEqRateTableViewRecManager.name, () => {
 
     labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
     labEqRateTable.name = "Test Rate Table"
-    let trade = trades.firstOrDefault(t => t.id === dto1.tradeId);
+    let trade = trades.find(t => t.id === dto1.tradeId);
     const record1 = new LabEqRateTableMemberRow(dto1, trade);
     // record1.memberBaseRates.push(br1);
     labEqRateTable.memberRows.push(record1);
 
-    trade = trades.firstOrDefault(t => t.id === dto2.tradeId);
+    trade = trades.find(t => t.id === dto2.tradeId);
     const record2 = new LabEqRateTableMemberRow(dto2, trade);
     // record2.memberBaseRates.push(br2);
     labEqRateTable.memberRows.push(record2);
 
-    trade = trades.firstOrDefault(t => t.id === dto3.tradeId);
+    trade = trades.find(t => t.id === dto3.tradeId);
     const record3 = new LabEqRateTableMemberRow(dto3, trade);
     labEqRateTable.memberRows.push(record3);
 
@@ -239,7 +239,7 @@ describe(LabEqRateTableViewRecManager.name, () => {
 
   it("Coverage", () => {
     const recs = labEqRateTable.memberRows;
-    const rec = recs.firstOrDefault(i => i.code == "CARP");
+    const rec = recs.find(i => i.code == "CARP");
     expect(
       labEqRateTableViewRecManager.fieldValueFormatter(
         rec,

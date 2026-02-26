@@ -14,7 +14,7 @@ export class NavigationStateService implements StateService {
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
 
-  constructor(private mepAuthenticationFacade: MepAuthenticateFacade) {
+  constructor(private readonly mepAuthenticationFacade: MepAuthenticateFacade) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;

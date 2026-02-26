@@ -15,33 +15,15 @@
   display: inline-block;
 }
 
-:host ::ng-deep #btnAddEquipment {
-  border-radius: 8px;
-  border: 1px dashed #D0D0D7;
-  width: 100%;
+#add-button-container {
+  text-align: right;
   background-color: white;
-  color: #1f7bb5; 
-  height: 70px;
-  padding: 12px;
   margin-bottom: 8px;
-
-  & .dx-template-wrapper.dx-button-content {
-    font-weight: normal;
-    padding-top: 4px;
-  }
-
-  & span {
-    font-weight: normal;
-  }
-
-  &:hover {
-    background-color: gainsboro;
-  }
 }
-  
-  #btnAddEquipment:hover {
-    background-color: gainsboro;
-  }
+
+:host ::ng-deep #btnAddEquipment {
+   margin: 8px 16px 8px;
+}
 
   .closeout-footer {
     width: 100%;

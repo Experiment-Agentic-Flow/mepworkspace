@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
 import { ProfileComponent } from '../../../shared/profile/profile.component';
 import { IdentityService } from '../../../../../src/app/services/identity.service';
@@ -34,7 +35,8 @@ describe('AuthenticatedHeaderComponent', () => {
         { provide: UserService, useClass: MockUserService },
         { provide: StateService, useValue: mockStateService },
         { provide: ModalService, useClass: MockModalService},
-        { provide: CustomerService, useClass: MockCustomerService }
+        { provide: CustomerService, useClass: MockCustomerService },
+        provideZoneChangeDetection()
       ]
     });
   });

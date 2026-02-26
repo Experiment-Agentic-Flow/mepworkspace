@@ -7,4 +7,6 @@ export interface WbsUpdate {
   workBreakdown2: WbsFieldUpdate;
   workBreakdown3: WbsFieldUpdate;
   workBreakdown4: WbsFieldUpdate;
+  workBreakdown5: WbsFieldUpdate;
+  workBreakdown6: WbsFieldUpdate;
 }

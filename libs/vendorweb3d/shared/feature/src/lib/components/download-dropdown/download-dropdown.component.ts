@@ -23,7 +23,7 @@ export class DownloadDropdownComponent implements OnInit, OnDestroy {
   @Input() allActionText: string;
   @Output() actionClick = new EventEmitter<DownloadOptions>();
 
-  private unsubscribe$ = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
 
   applicationVersionButtons: ToggleButton[] = [
     {
@@ -42,7 +42,7 @@ export class DownloadDropdownComponent implements OnInit, OnDestroy {
 
   multiDownloadOptions = MultiDownloadOptions;
 
-  constructor(private downloadFilesFacade: Vendorweb3dDownloadFilesFacade) { }
+  constructor(private readonly downloadFilesFacade: Vendorweb3dDownloadFilesFacade) { }
 
   ngOnInit(): void {
     this.subscribeToApplicationVersion();

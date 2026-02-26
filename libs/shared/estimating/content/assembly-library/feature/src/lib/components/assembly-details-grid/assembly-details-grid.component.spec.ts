@@ -9,7 +9,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import {
   Assembly,
@@ -91,6 +91,7 @@ describe('AssemblyDetailsGridComponent', () => {
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: MEPGridHelperService, useValue: mepGridHelperService },
         { provide: AssemblyDetailsGridColumnDefinition, useValue: assemblyDetailsGridColumnDefinitionMock },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyDetailsGridComponent, {

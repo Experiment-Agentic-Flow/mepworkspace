@@ -5,7 +5,21 @@ describe(SpreadsheetClipboard.name, () => {
   let subject: SpreadsheetClipboard;
 
   beforeEach(() => {
+    // Mock navigator.clipboard
+    Object.assign(navigator, {
+      clipboard: {
+        readText: jest.fn(),
+        writeText: jest.fn(),
+        read: jest.fn(),
+        write: jest.fn(),
+      },
+    });
+
     subject = new SpreadsheetClipboard();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('should create', () => {
@@ -62,14 +76,6 @@ describe(SpreadsheetClipboard.name, () => {
     subject.addCell(entryCell);
   });
 
-  it('should write to browser clipboard', (done) => {
-    subject.clipboardAsText = "hello";
-    subject.writeToBrowserClipboard()
-    subject.readFromBrowserClipboard()
-    expect(subject.clipboardAsText).toBe("hello");
-    done();
-  });  
-
   it('should begin end', () => {
     subject.clear();
     const cell1 = SpreadsheetClipboard.createCellDataEntry(0,0,"name", DataType.String, "hello", "hello");
@@ -86,7 +92,41 @@ describe(SpreadsheetClipboard.name, () => {
 
     subject.clipboardRawTextEntry = "hello";
     expect(subject.clipboardRawTextEntry).toBe("hello");
-  });  
+  });
 
+  describe('readFromBrowserClipboard', () => {
+    it('should be able to read text is the document is focused', (done) => {
+      try {
+        jest.spyOn(document, 'hasFocus').mockReturnValue(true);
+        
+        const mockClipboardText = "hello";
+        (navigator.clipboard.readText as jest.Mock).mockResolvedValue(mockClipboardText);
+        (navigator.clipboard.writeText as jest.Mock).mockResolvedValue(undefined);
+        
+        subject.clipboardAsText = mockClipboardText;
+        subject.clipboardRawTextEntry = "hello2";
+        subject.writeToBrowserClipboard();
+        
+        // Wait for async clipboard operations
+        setTimeout(() => {
+          subject.clipboardAsText = "hello3";
+          subject.readFromBrowserClipboard();
+          setTimeout(() => {
+            expect(subject.clipboardAsText).toBe(mockClipboardText);
+            expect(subject.clipboardRawTextEntry).toBe(mockClipboardText);
+            done();
+          }, 10);
+        }, 10);
+      } catch (e) {
+        done(e);
+      }
+    });
+
+    it('should not be able to read text if the document is not focused', () => {
+      jest.spyOn(document, 'hasFocus').mockReturnValue(false);
+      expect(subject.browserClipboard.canReadText()).toBe(false);
+      expect(subject.browserClipboard.canWriteText()).toBe(false);
+    });
+  });
 
 });

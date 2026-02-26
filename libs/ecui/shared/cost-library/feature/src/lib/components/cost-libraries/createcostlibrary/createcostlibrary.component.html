@@ -2,7 +2,7 @@
   <div class="d-flex flex-row-reverse">
     <div style="margin: 4px 28px 11px 14px;">
       <i class="ticons ticons-content_close close-button" (click)="cancel()" (keyup)="onTabKeyEscape($event)"
-        tabindex="0"></i>
+      tabindex="0"></i>
     </div>
   </div>
   <div class="d-flex flex-row-reverse bd-highlight">
@@ -37,7 +37,7 @@
       <div id="wbs-box" class="row w-100 ml-0 mr-0 mt-5">
         <chip-wbsbox [id]="'cl-wizard-wbs'" [config]="wizardWbsChipConfig" [multiple]="true" [itemsSource]="wbsHierarchies"
           [selectedWbsIds]="selectedWbsIds" style="width: 100%" wbsBoxTitle="{{tl('clChipWbs')}}"
-          (selectedWbs)="selectedWbsChip($event)"></chip-wbsbox>
+        (selectedWbs)="selectedWbsChip($event)"></chip-wbsbox>
       </div>
       <div class="d-flex flex-row text-input-parent w-100 mt-5"
         [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
@@ -49,24 +49,30 @@
         <div class="flex-column">
           <div id="cost-center-toggle-button" (click)="setSwitchOnOrOff()" tabindex="0"
             (keyup)="onTabKeySwitchGroup($event)" style="width: 32px; height: 32px; cursor: pointer;">
-            <div *ngIf="!enableOrDisableButtons">
-              <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
-            </div>
-            <div *ngIf="enableOrDisableButtons">
-              <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
-            </div>
+            @if (!enableOrDisableButtons) {
+              <div>
+                <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
+              </div>
+            }
+            @if (enableOrDisableButtons) {
+              <div>
+                <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
+              </div>
+            }
           </div>
         </div>
       </div>
-      <div *ngIf="enableOrDisableButtons" class="flexColumnContainer">
-        <chip-wbsbox #costCenter [id]="'cl-wizard-costcenter'" [isReadOnly]="false" [isVisible]="true" [maxLength]="30"
-          [includeMagicLabel]="true" label="{{tl('costCenterLabelName')}}" [config]="wizardCostCenterChipConfig"
-          [multiple]="true" [itemsSource]="costCenters" (onCostCenter)="addCostCenter($event, costCenter)"
-          (onCostCenterUpdate)="updateCostCenter($event)" (onCostCenterRemove)="removeCostCenter($event)"
-          (onEditCostCenterRemove)="removeEditCostCenter($event)" (onErrorValidator)="hasCostCenterError = $event"
-          [placeHolder]="placeholder" (onTogglePlaceholder)="onTogglePlaceholder($event)" style="width: 100%" [isBubbleErrorToolTip]="true" >
-        </chip-wbsbox>
-      </div>
+      @if (enableOrDisableButtons) {
+        <div class="flexColumnContainer">
+          <chip-wbsbox #costCenter [id]="'cl-wizard-costcenter'" [isReadOnly]="false" [isVisible]="true" [maxLength]="30"
+            [includeMagicLabel]="true" label="{{tl('costCenterLabelName')}}" [config]="wizardCostCenterChipConfig"
+            [multiple]="true" [itemsSource]="costCenters" (onCostCenter)="addCostCenter($event, costCenter)"
+            (onCostCenterUpdate)="updateCostCenter($event)" (onCostCenterRemove)="removeCostCenter($event)"
+            (onEditCostCenterRemove)="removeEditCostCenter($event)" (onErrorValidator)="hasCostCenterError = $event"
+            [placeHolder]="placeholder" (onTogglePlaceholder)="onTogglePlaceholder($event)" style="width: 100%" [isBubbleErrorToolTip]="true" >
+          </chip-wbsbox>
+        </div>
+      }
     </div>
 
     <!--Uncomment it for For 2-Screen Wizard
@@ -106,7 +112,7 @@
                 (click)="setSwitchRadioOn()"
                 tabindex="0"
                 (keydown)="onTabRadioSwitchOn($event)"
-              />
+                />
               <img
                 id="form-view-radio-off"
                 *ngIf="enableOrDisableRadioButton"
@@ -114,14 +120,14 @@
                 (click)="setSwitchRadioOn()"
                 tabindex="0"
                 (keydown)="onTabRadioSwitchOn($event)"
-              />
+                />
             </span>
           </div>
           <div
             id="work-in-form-view"
             class="row d-block w-100 mr-0 ml-0 d-flex justify-content-center"
             style="margin-top: 67px;"
-          >
+            >
             <span class="form-view-title" i18n="Work in Form View@@CostLibraryCreationComponent_WorkInFormView">{{
               nomenclature.formViewTitle
             }}</span>
@@ -130,103 +136,103 @@
             id="form-view-description"
             class="row w-100 d-block w-100 mr-0 ml-0 d-flex justify-content-center"
             style="margin-top: 8px;"
-          >
+            >
             <span
               class="form-view-desc"
               i18n="Form View Description@@CostLibraryCreationComponent_FormViewDescription"
               >{{ nomenclature.formViewDescription }}</span
-            >
+              >
+            </div>
           </div>
-        </div>
-        <div class="col-md border grid-view">
-          <div id="grid-view-radio-button" class="row float-right">
-            <span class="mt-3 mr-3" style="height: 24px; width: 24px;">
-              <img
-                id="grid-view-radio-on"
-                *ngIf="enableOrDisableRadioButton"
-                src="radio-button-checked.svg"
-                (click)="setSwitchRadioOff()"
-                tabindex="0"
-                (keydown)="onTabRadioSwitchOff($event)"
-              />
-              <img
-                id="grid-view-radio-off"
-                *ngIf="!enableOrDisableRadioButton"
-                src="radio-button-checked.svg"
-                (click)="setSwitchRadioOff()"
-                tabindex="0"
-                (keydown)="onTabRadioSwitchOff($event)"
-              />
-            </span>
+          <div class="col-md border grid-view">
+            <div id="grid-view-radio-button" class="row float-right">
+              <span class="mt-3 mr-3" style="height: 24px; width: 24px;">
+                <img
+                  id="grid-view-radio-on"
+                  *ngIf="enableOrDisableRadioButton"
+                  src="radio-button-checked.svg"
+                  (click)="setSwitchRadioOff()"
+                  tabindex="0"
+                  (keydown)="onTabRadioSwitchOff($event)"
+                  />
+                <img
+                  id="grid-view-radio-off"
+                  *ngIf="!enableOrDisableRadioButton"
+                  src="radio-button-checked.svg"
+                  (click)="setSwitchRadioOff()"
+                  tabindex="0"
+                  (keydown)="onTabRadioSwitchOff($event)"
+                  />
+              </span>
+            </div>
+            <div
+              id="work-in-grid-view"
+              class="row d-block w-100 mr-0 ml-0 d-flex justify-content-center"
+              style="margin-top: 67px;"
+              >
+              <span class="form-view-title" i18n="Work in Grid View@@CostLibraryCreationComponent_WorkInGridView">{{
+                nomenclature.gridViewTitle
+              }}</span>
+            </div>
+            <div
+              id="grid-view-description"
+              class="row w-100 d-block w-100 mr-0 ml-0 d-flex justify-content-center"
+              style="margin-top: 8px;"
+              >
+              <span
+                class="form-view-desc"
+                i18n="Grid View Description@@CostLibraryCreationComponent_GridViewDescription"
+                >{{ nomenclature.gridViewDescription }}</span
+                >
+              </div>
+            </div>
           </div>
-          <div
-            id="work-in-grid-view"
-            class="row d-block w-100 mr-0 ml-0 d-flex justify-content-center"
-            style="margin-top: 67px;"
-          >
-            <span class="form-view-title" i18n="Work in Grid View@@CostLibraryCreationComponent_WorkInGridView">{{
-              nomenclature.gridViewTitle
-            }}</span>
-          </div>
-          <div
-            id="grid-view-description"
-            class="row w-100 d-block w-100 mr-0 ml-0 d-flex justify-content-center"
-            style="margin-top: 8px;"
-          >
-            <span
-              class="form-view-desc"
-              i18n="Grid View Description@@CostLibraryCreationComponent_GridViewDescription"
-              >{{ nomenclature.gridViewDescription }}</span
-            >
-          </div>
-        </div>
-      </div>
-    </div>-->
+        </div>-->
 
-    <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
-      <!-- Tests require ids -->
-      <div id="previous-button">
-        <!-- 2-Screen
-        <primary-button
-          *ngIf="step > 1"
-          width="180px"
-          height="44px"
-          id="previous"
-          text="PREVIOUS"
-          i18n-text="Previous Button label@@CostLibraryCreationComponent_PreviousButtonLabel"
-          title="Previous"
-          i18n-title="Previous Button hint@@CostLibraryCreationComponent_PreviousArrowAriaLabel"
-          [svgIcon]="'wizard-button-left-arrow.svg'"
-          [rightIcon]="false"
-          (onButton)="previous()"
-        >
-        </primary-button>-->
-      </div>
-      <div class="flex-fill"></div>
-      <div id="next-button">
-        <!-- 2-Screen
-        <primary-button
-          *ngIf="!currentStepIsLast"
-          width="180px"
-          height="44px"
-          id="next"
-          text="NEXT"
-          i18n-text="Next page button label@@CostLibraryCreationComponent_NextButton"
-          title="Next"
-          i18n-title="Next page aria label for arrow@@CostLibraryCreationComponent_NextArrowAriaLabel"
-          [svgIcon]="'wizard-button-right-arrow.svg'"
-          [disabled]="nextDisabled"
-          (onButton)="next()"
-        >
-        </primary-button>-->
-      </div>
-      <div id="create-button">
-        <!-- 2-Screen: Move *ngIf="currentStepIsLast" to PB -->
-        <primary-button width="180px" height="44px" id="create" text="{{tl('createButton')}}" title="{{tl('createButton')}}"
-          [svgIcon]="'wizard-button-right-arrow.svg'" [disabled]="createButtonDisabled" (onButton)="createCostLibrary()">
-          <!-- 2-Screen: Put next back to onButton -->
-        </primary-button>
+        <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
+          <!-- Tests require ids -->
+          <div id="previous-button">
+            <!-- 2-Screen
+            <primary-button
+              *ngIf="step > 1"
+              width="180px"
+              height="44px"
+              id="previous"
+              text="PREVIOUS"
+              i18n-text="Previous Button label@@CostLibraryCreationComponent_PreviousButtonLabel"
+              title="Previous"
+              i18n-title="Previous Button hint@@CostLibraryCreationComponent_PreviousArrowAriaLabel"
+              [svgIcon]="'wizard-button-left-arrow.svg'"
+              [rightIcon]="false"
+              (onButton)="previous()"
+              >
+            </primary-button>-->
+          </div>
+          <div class="flex-fill"></div>
+          <div id="next-button">
+            <!-- 2-Screen
+            <primary-button
+              *ngIf="!currentStepIsLast"
+              width="180px"
+              height="44px"
+              id="next"
+              text="NEXT"
+              i18n-text="Next page button label@@CostLibraryCreationComponent_NextButton"
+              title="Next"
+              i18n-title="Next page aria label for arrow@@CostLibraryCreationComponent_NextArrowAriaLabel"
+              [svgIcon]="'wizard-button-right-arrow.svg'"
+              [disabled]="nextDisabled"
+              (onButton)="next()"
+              >
+            </primary-button>-->
+          </div>
+          <div id="create-button">
+            <!-- 2-Screen: Move *ngIf="currentStepIsLast" to PB -->
+            <primary-button width="180px" height="44px" id="create" text="{{tl('createButton')}}" title="{{tl('createButton')}}"
+              [svgIcon]="'wizard-button-right-arrow.svg'" [disabled]="createButtonDisabled" (onButton)="createCostLibrary()">
+              <!-- 2-Screen: Put next back to onButton -->
+            </primary-button>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-</div>

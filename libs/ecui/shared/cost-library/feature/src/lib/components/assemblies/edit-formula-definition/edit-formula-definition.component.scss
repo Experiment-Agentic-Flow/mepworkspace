@@ -1,83 +1,82 @@
 @use 'trimbleThemes/core/colors.scss' as *;
 
 .edit-member-title {
-    font-size: 19px;
-    font-weight: 600;
-    cursor: default;
-  }
+  font-size: 19px;
+  font-weight: 600;
+  cursor: default;
+}
 
-  .textinput {
-    margin-left: 10px;
-    margin-right: 30px;
-    margin-top: 15px;
-  }
+.textinput {
+  margin-left: 10px;
+  margin-right: 30px;
+  margin-top: 15px;
+}
 
-  .text-area {
-    font-size: 14px;
-    font-family: monospace, monospace;
-    padding-left: 6px;
-    padding-right: 6px;
-    padding-top: 6px;
-  }
+.text-area {
+  font-size: 14px;
+  font-family: monospace, monospace;
+  padding-left: 6px;
+  padding-right: 6px;
+  padding-top: 6px;
+}
 
-  .text-area-error {
-    font-size: 14px;
-    color: #ff0000;
-    resize: none;
-    padding-left: 6px;
-    padding-right: 6px;
-    padding-top: 6px;
-  }
+.text-area-error {
+  font-size: 14px;
+  color: #ff0000;
+  resize: none;
+  padding-left: 6px;
+  padding-right: 6px;
+  padding-top: 6px;
+}
 
+.text-area-label {
+  height: 16px;
+  font-size: 12px;
+  color: #6a6976;
+  font-weight: 400;
+}
 
-  .text-area-label {
-    height: 16px;
-    font-size: 12px;
-    color: #6A6976;
-    font-weight: 400;
-  }
+.text-area-warning {
+  font-size: 14px;
+  color: #1014d4;
+  resize: none;
+  padding-left: 6px;
+  padding-right: 6px;
+  padding-top: 6px;
+}
 
-  .text-area-warning {
-    font-size: 14px;
-    color:#1014d4;
-    resize: none;
-    padding-left: 6px;
-    padding-right: 6px;
-    padding-top: 6px;
-  }
+::placeholder {
+  /* Chrome, Firefox, Opera, Safari 10.1+ */
+  font-style: italic;
+  font-family: 'Open Sans', sans-serif;
+  color: #9d9da6;
+}
 
-  ::placeholder {
-    /* Chrome, Firefox, Opera, Safari 10.1+ */
-    font-style: italic;
-    font-family: 'Open Sans', sans-serif;
-    color: #9d9da6;
-  }
+:-ms-input-placeholder {
+  /* Internet Explorer 10-11 */
+  font-style: italic;
+  font-family: 'Open Sans', sans-serif;
+  color: #9d9da6;
+}
 
-  :-ms-input-placeholder {
-    /* Internet Explorer 10-11 */
-    font-style: italic;
-    font-family: 'Open Sans', sans-serif;
-    color: #9d9da6;
-  }
+::-webkit-input-placeholder {
+  /* Microsoft Edge */
+  font-style: italic;
+  font-family: 'Open Sans', sans-serif;
+  color: #9d9da6;
+}
 
-  ::-webkit-input-placeholder {
-    /* Microsoft Edge */
-    font-style: italic;
-    font-family: 'Open Sans', sans-serif;
-    color: #9d9da6;
-  }
-
-  .errorDetails {
-    height: 17px;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
-    font-style: italic;
-    letter-spacing: 0;
-    line-height: 17px;
-  }
+.errorDetails {
+  height: 17px;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-style: italic;
+  letter-spacing: 0;
+  line-height: 17px;
+}
 
 textarea[disabled] {
-  background-color: $col_gray_light;
+  background-color: $col_neutral_gray_light;
 }
 
 .scroll-panel::-webkit-scrollbar {

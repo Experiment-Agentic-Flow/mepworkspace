@@ -14,7 +14,7 @@
   padding: $spacing-02;
   &:focus {
     outline: none;
-    border-bottom: 2px solid $col_gray_5;
+    border-bottom: 2px solid $col_neutral_gray_5;
   }
 }
 
@@ -37,7 +37,7 @@
 }
 
 .save-as-new-style {
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   color: $col_blue;
   border: 1px solid $col_blue;
   border-radius: 2px;

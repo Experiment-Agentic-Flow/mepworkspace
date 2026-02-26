@@ -1,7 +1,7 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { FlatSheetPriceCellTemplateComponent } from './flat-sheet-price-cell-template.component';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('FlatSheetPriceCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
@@ -15,7 +15,8 @@ describe('FlatSheetPriceCellTemplateComponent', () => {
         {
           provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
-        }
+        },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     

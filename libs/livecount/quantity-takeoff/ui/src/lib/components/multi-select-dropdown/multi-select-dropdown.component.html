@@ -1,6 +1,9 @@
 <div id="multiSelectDropdownContainer" *transloco="let t; read: 'quantityTakeoffUi.filterDropdown'">
 
-  <dx-button class="dropdown-button" [text]="t('models') + ' (' + selectedModelsCount + ')'" stylingMode="outlined" icon="chevrondown"
+  <dx-button class="dropdown-button" 
+    [text]="t(filterCategory)  + ' (' + selectedItemsCount + ')'" 
+    [hint]="t(filterCategory)  + ' (' + selectedItemsCount + ')'"
+    stylingMode="outlined" icon="chevrondown"
     rtlEnabled="true" (onClick)="onToggleDropdown()">
   </dx-button>
   <div class="dropdown-content" [class.dropdown-open]="dropdownOpen">
@@ -9,15 +12,17 @@
         <label class="dropdown-checkbox-label select-all">
           <input class="dropdown-checkbox" type="checkbox" [checked]="allSelected"
             (change)="onSelectAllToggled($event)" />
-          {{ t('selectAll') }}
+          <span class="dropdown-label-text">{{ t('selectAll') }}</span>
         </label>
-        <div id="add-takeoff-quantity" *ngFor="let field of dataSource">
-          <label class="dropdown-checkbox-label">
-            <input class="dropdown-checkbox" type="checkbox" [checked]="field.selected"
-              (change)="onChange(field, $event)" />
-            {{ field.name }}
-          </label>
-        </div>
+        @for (field of dataSource; track field.id) {
+          <div id="add-takeoff-quantity">
+            <label class="dropdown-checkbox-label">
+              <input class="dropdown-checkbox" type="checkbox" [checked]="field.selected"
+                (change)="onChange(field, $event)" />
+              <span class="dropdown-label-text" [title]="field.name">{{ field.name }}</span>
+            </label>
+          </div>
+        }
       </dx-scroll-view>
     </div>
     <div class="dropdown-buttons-section">

@@ -50,4 +50,5 @@ interface IEnvironmentFeatures {
   showDistributorStock: boolean;
   showCurrencySymbol: boolean;
   showRelationsAdditionalColumns: boolean;
+  allowBasicAccessForUsersWithoutLicense: boolean;
 }

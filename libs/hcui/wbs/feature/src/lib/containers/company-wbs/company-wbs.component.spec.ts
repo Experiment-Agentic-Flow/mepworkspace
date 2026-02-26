@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, signal, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { WbsFacade, WbsStateService, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -24,6 +25,9 @@ describe('CompanyWbsComponent', () => {
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
+
+  let applicationSettingsApi: ApplicationSettingsApi;
+
   beforeEach(() => {
     const gridConfigStub = MockService(CompanyCategoryGridConfig, {
       getGridOptions: () =>
@@ -36,15 +40,21 @@ describe('CompanyWbsComponent', () => {
         }) as MEPGridOptions,
     });
 
-    const wbsStateService: WbsStateService = <any>{
-      get companySettings$() {
-        return of([]);
-      },
+    const companySettings: CompanySettings = <any>{
+      region: 'US',
     };
+
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      get applicationSettings$() {
+        return of(companySettings);
+      },
+    });
 
     const wbsFacadeStub: WbsFacade = <any>{
       setSelectedCategory() {},
-      getCompanyCategoriesWithoutTier() {},
+      getCompanyCategoriesWithoutTier() {
+        return of([]);
+      },
     };
 
     const routerStub: Router = <any>{
@@ -69,7 +79,7 @@ describe('CompanyWbsComponent', () => {
         { provide: CompanyCategoryGridConfig, useValue: gridConfigStub },
         { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        { provide: WbsStateService, useFactory: () => wbsStateService },
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: Router, useFactory: () => routerStub },
         {
           provide: TranslocoService,
@@ -90,6 +100,7 @@ describe('CompanyWbsComponent', () => {
           multi: true,
         },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(CompanyWbsComponent, {
@@ -163,8 +174,7 @@ describe('CompanyWbsComponent', () => {
       dataSource: <any>{},
     });
 
-    const wbsStateService = TestBed.inject(WbsStateService);
-    jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
+    jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
 
     const wbsFacade = TestBed.inject(WbsFacade);
     jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
@@ -288,8 +298,7 @@ describe('CompanyWbsComponent', () => {
       region: region,
     };
 
-    const wbsStateService = TestBed.inject(WbsStateService);
-    jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
+    jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
 
     const wbsFacade = TestBed.inject(WbsFacade);
@@ -373,8 +382,7 @@ describe('CompanyWbsComponent', () => {
       region: region,
     };
 
-    const wbsStateService = TestBed.inject(WbsStateService);
-    jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
+    jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
     const wbsFacade = TestBed.inject(WbsFacade);

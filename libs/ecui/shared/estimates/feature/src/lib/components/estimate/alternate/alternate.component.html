@@ -1,71 +1,81 @@
 <div *transloco="let tl; read: 'estimates.estimate.alternate'">
-    <div class="centerVertical" style="padding-top: 15px; padding-bottom: 15px;">
-        <div *ngIf="!anAlternateIsSelected" style="color: black; font-size: 13px; min-height: 42px;">
-            {{tl('chooseWbs')}}
-        </div>
-        <div *ngIf="anAlternateIsSelected" style="color: black; font-size: 16px; font-weight: 600;">
-          {{alternateHierarchyName}}
-        </div>
-    </div>
+  <div class="centerVertical" style="padding-top: 15px; padding-bottom: 15px;">
+    @if (!anAlternateIsSelected) {
+      <div style="color: black; font-size: 13px; min-height: 42px;">
+        {{tl('chooseWbs')}}
+      </div>
+    }
+    @if (anAlternateIsSelected) {
+      <div style="color: black; font-size: 16px; font-weight: 600;">
+        {{alternateHierarchyName}}
+      </div>
+    }
+  </div>
 
-    <div *ngIf="!anAlternateIsSelected">
-        <input-label
-            [inputId]="id"
-            [label]="tl('wbsAlternate')"
-            [alwaysShowLabel]="true"
-            >
-        </input-label>
-        <bs-combo-box
-            id="wbsHierarchies"
-            [itemsSource]="wbsHierarchiesPlusEmpty"
-            textPath="name"
-            keyPath="id"
-            height="32px"
-            width="100%"
-            menuWidth="100%"
-            [placeholder]="tl('selectWbs')"
-            icon="arrow_drop_down"
-            iconColor="#363545"
-            iconSize="24px"
-            fontSize="14px"
-            [selectedValue]="selectedWbsHierarchyId"
-            (onItem)="selectedWbsHierarchyIdChanged($event)"
+  @if (!anAlternateIsSelected) {
+    <div>
+      <input-label
+        [inputId]="id"
+        [label]="tl('wbsAlternate')"
+        [alwaysShowLabel]="true"
         >
-        </bs-combo-box>
-    </div>
+    </input-label>
+    <bs-combo-box
+      id="wbsHierarchies"
+      [itemsSource]="wbsHierarchiesPlusEmpty"
+      textPath="name"
+      keyPath="id"
+      height="32px"
+      width="100%"
+      menuWidth="100%"
+      [placeholder]="tl('selectWbs')"
+      icon="arrow_drop_down"
+      iconColor="#363545"
+      iconSize="24px"
+      fontSize="14px"
+      [selectedValue]="selectedWbsHierarchyId"
+      (onItem)="selectedWbsHierarchyIdChanged($event)"
+      >
+    </bs-combo-box>
+  </div>
+}
 
-    <div class="mt-4 mb-4" style="height: 32px; padding-left: 5px;" *ngIf="!anAlternateIsSelected">
-        <bs-dropdown id='add-alternate' [items]="addMenuItems"
-            style="float: right" height="32px" icon="wizard-chevron-down.svg" [isSvgIcon]="true" itemTextAlign="left" itemFontSize="14px" width="160px" menuWidth="100%"
-            text="{{'CreateNew' | transloco}}" toolTipTextForButton="{{'CreateNew' | transloco}}">
-        </bs-dropdown>
-    </div>
+@if (!anAlternateIsSelected) {
+  <div class="mt-4 mb-4" style="height: 32px; padding-left: 5px;">
+    <bs-dropdown id='add-alternate' [items]="addMenuItems"
+      style="float: right" height="32px" icon="wizard-chevron-down.svg" [isSvgIcon]="true" itemTextAlign="left" itemFontSize="14px" width="160px" menuWidth="100%"
+      text="{{'CreateNew' | transloco}}" toolTipTextForButton="{{'CreateNew' | transloco}}">
+    </bs-dropdown>
+  </div>
+}
 
-    <ng-container>
-        <div *ngIf="anAlternateIsSelected > 0; else noAlternate">
-            <twineworkspace-content-tree *ngFor="let item of ctItems" [item]="item" (itemChecked)="onItemsChecked($event)"></twineworkspace-content-tree>
-            <div style="float: right; margin-top: 24px" class="centerVertical">
-                <primary-button text="{{tl('changeTableButton')}}" title="{{tl('changeTableButton')}}" (onButton)="changeTable()" isButtonMedium="true" height="32px" width="124px" borderRadius="2px" 
-                    isColorChanged="true" [id]="'change-table'"></primary-button>
-                
-                <primary-button text="{{tl('editTableButton')}}" title="{{tl('editTableButton')}}" (onButton)="editTable()" isButtonMedium="true" height="32px" width="112px" borderRadius="2px" 
-                    class="pl-4" [id]="'edit-table'"></primary-button>
-            </div>
-        </div>
-        <ng-template #noAlternate>
-            <div class="mt-4">
-                <img src="assets/images/AlternatesEmptyState.svg" style="margin: 0 auto; width: 152px;">
-                <div style="text-align: center; font-size: 18px; font-weight: 600; color: #363545;">{{tl('noAlternate')}}</div>
-            </div>
-        </ng-template>
-    </ng-container>
+<ng-container>
+  @if (anAlternateIsSelected > 0) {
+    <div>
+      @for (item of ctItems; track item) {
+        <twineworkspace-content-tree [item]="item" (itemChecked)="onItemsChecked($event)"></twineworkspace-content-tree>
+      }
+      <div style="float: right; margin-top: 24px" class="centerVertical">
+        <primary-button text="{{tl('changeTableButton')}}" title="{{tl('changeTableButton')}}" (onButton)="changeTable()" isButtonMedium="true" height="32px" width="124px" borderRadius="2px"
+        isColorChanged="true" [id]="'change-table'"></primary-button>
+        <primary-button text="{{tl('editTableButton')}}" title="{{tl('editTableButton')}}" (onButton)="editTable()" isButtonMedium="true" height="32px" width="112px" borderRadius="2px"
+        class="pl-4" [id]="'edit-table'"></primary-button>
+      </div>
+    </div>
+  } @else {
+    <div class="mt-4">
+      <img src="assets/images/AlternatesEmptyState.svg" style="margin: 0 auto; width: 152px;">
+      <div style="text-align: center; font-size: 18px; font-weight: 600; color: #363545;">{{tl('noAlternate')}}</div>
+    </div>
+  }
+</ng-container>
 </div>
 
 <twineworkspace-bs-component-modal [id]="'change-table-modal'" #changeTableModal [style]="changeTableModalStyle">
-    <twineworkspace-change-table
-        #changeTablePopup
-        [items]="wbsHierarchiesPlusEmpty"
-        [currentId]="selectedWbsHierarchyId"
-        (close)="closeChangeTableModal($event)"
-    ></twineworkspace-change-table>
+  <twineworkspace-change-table
+    #changeTablePopup
+    [items]="wbsHierarchiesPlusEmpty"
+    [currentId]="selectedWbsHierarchyId"
+    (close)="closeChangeTableModal($event)"
+  ></twineworkspace-change-table>
 </twineworkspace-bs-component-modal>

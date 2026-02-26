@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { CreateProjectComponent } from './createproject.component';
 import { StoreModule } from '@ngrx/store';
 import { RouterModule } from '@angular/router';
@@ -13,7 +14,9 @@ describe('CreateProjectComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CreateProjectComponent],
       imports: [StoreModule.forRoot({}), RouterModule.forRoot([])],
-      providers: [ProjectFacade]
+      providers: [ProjectFacade,
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CreateProjectComponent);

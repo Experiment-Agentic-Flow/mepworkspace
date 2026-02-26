@@ -22,11 +22,11 @@ import {
   ChangeMethod,
 } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateItem } from '../../../data/EstimateItem';
-import { Estimate } from '../../../data/Estimate';
+import { Estimate, EstimateInfo } from '../../../data/Estimate';
 import { TotalsPageItem } from '../../../data/totalspageitem';
 import { WbsItem } from '../../../data/WbsItem';
 import { Pass, PassValue } from '../../../data/pass';
-import { ConversionUnitKey, CostItem } from '../../../data/CostItem';
+import { CostItem } from '../../../data/CostItem';
 import {
   ChangeHistoryRow,
   ChangeHistoryRowEntry,
@@ -37,13 +37,16 @@ import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
 import { EstimatingEntity, TwineRec } from '../../../data/TwineRec';
 import { TotalsPageRowItem } from '../../../data/totalspagerowitem';
 import { cloneDeep } from 'lodash';
+import { ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
+import { Guid } from 'guid-typescript';
+import { TypeId } from '../../../data/TypeId';
 
 
 // Helper class to handle Estimate and EstiatemItem change history so that EstimateComponent won't be more and more complicated
 
 @Injectable({ providedIn: 'root' })
 export class EstimateChangeHelper extends ChangeHelper {
-  static passesByNumberKey = EstimateItem.nameof('passesByNumber');
+  private static passesByNumberKey = EstimateItem.nameof('passesByNumber');
   private levelText: string;
   private noneText: string;
   private defaultText: string;
@@ -55,12 +58,8 @@ export class EstimateChangeHelper extends ChangeHelper {
   private missingWbsText: string = '';
   private linkedToCanvas: string = '';
 
-  //wbsChangeCodeName: string;
-  //static readonly keyChangedEntityName = 'changedEntityName';
-  //static readonly keyWbsChangeCodeName = 'wbsChangeCodeName';
-
-  _estimate: Estimate;
-  set estimate(value: Estimate) {
+  private _estimate: Estimate;
+  setEstimate(value: Estimate) {
     this._estimate = value;
 
     if (this._estimate) {
@@ -68,7 +67,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     }
   }
 
-  get estimate(): Estimate {
+  private get estimate(): Estimate {
     return this._estimate;
   }
 
@@ -87,7 +86,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     this.groups[3].canFilterByItem = true;
   }
 
-  languageChanged() {
+  public languageChanged() {
     super.languageChanged();
     this.levelText = this.translation.translate('wbsCreationWizard.defaultWbsTypeName', { value: '' });
     if (this.levelText) {
@@ -107,7 +106,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     this.groups[0].displayName = this.translation.translate('changeHistory.item');
     this.groups[1].displayName = this.translation.translate('changeHistory.totalsPage');
     this.groups[2].displayName = this.translation.translate('changeHistory.estimate');
-    this.groups[3].displayName = this.translation.translate('changeHistory.wbsItems');
+    this.groups[3].displayName = this.translation.translate('changeHistory.wbsItem');
 
     this.updateGroupFilters();
   }
@@ -121,6 +120,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     this.selectItems([], typeId);
     this.groups[0].visible = typeId === EstimateItem.typeId;
     this.groups[1].visible = typeId === TotalsPageItem.typeId || typeId === TotalsPageRowItem.typeId;
+    this.groups[2].visible = true; // there is an Estimate tab that is always visible
     this.groups[3].visible = typeId === WbsItem.typeId;
 
     this.viewChanged.emit(this.groups.map((g) => g.visible));
@@ -165,9 +165,18 @@ export class EstimateChangeHelper extends ChangeHelper {
     return this.translation.translate('changeHistoryChangeType.' + key);
   }
 
-  formatChangeMethod(cm: ChangeModel): string {
+  private formatChangeMethod(cm: ChangeModel): string {
     const method = cm.changeMethod.toString();
-    const key = method[0].toLowerCase() + method.substring(1);
+    let key = method[0].toLowerCase() + method.substring(1);
+    if (cm.changeMethod === ChangeMethod.Edit) {
+      if (cm.objectTypeId === EstimateItem.typeId)
+        key = 'editItemByType.estimateItem';
+      else if (cm.objectTypeId === TotalsPageItem.typeId)
+        key = 'editItemByType.totalsPageItem';
+      else if (cm.objectTypeId === Estimate.typeId)
+        key = 'editItemByType.estimate';
+    }
+
     return this.translation.translate('changeHistoryChangeMethod.' + key);
   }
 
@@ -178,7 +187,7 @@ export class EstimateChangeHelper extends ChangeHelper {
       // Just use estimate's for latest change instead of caching it
       let fi = this.estimate
         .getFieldInfosByTypeId(EstimateItem.typeId)
-        .firstOrDefault((fi) => fi.fieldName === fieldName);
+        .find((fi) => fi.fieldName === fieldName);
       // Extra for imageName, memo and notes
       if (!fi) {
         switch (fieldName) {
@@ -203,7 +212,19 @@ export class EstimateChangeHelper extends ChangeHelper {
       }
       return fi;
     } else if (objectTypeId === Estimate.typeId || objectTypeId === WbsItem.typeId) {
-      const fi = this.estimate.getFieldInfosByTypeId(objectTypeId).firstOrDefault((fi) => fi.fieldName === fieldName);
+      let fi = this.estimate.getFieldInfosByTypeId(objectTypeId).find((fi) => fi.fieldName === fieldName);
+      
+      // if this field is an estInfo section (e.g. Client section), prefix the field name with the section name.  Otherwise the text entry the user 
+      // sees in history could be ambiguous.  For example, if the client name is changed, we want the fieldDisplayName to be "Client - Name", not just "Name"
+      if (objectTypeId === Estimate.typeId && fi) {
+        const parts = FieldPath.getObjectPathAsPartArray(fi.fieldName);
+        if (parts[1] === "sections" && parts[2]) {
+          const sectionName = this.translation.translate("fieldDisplayNames.estimate.estimateInfo.sectionNames." + parts[2]);
+          fi = cloneDeep(fi);
+          fi.fieldDisplayName = sectionName + " - " + fi.fieldDisplayName;
+        }
+      }
+
       return fi;
     } else if (objectTypeId === TotalsPageItem.typeId) {
       // Sigh!
@@ -214,7 +235,7 @@ export class EstimateChangeHelper extends ChangeHelper {
 
       let fi = this.estimate
         .getFieldInfosByTypeId(TotalsPageItem.typeId)
-        .firstOrDefault((fi) => fi.fieldName === fieldName);
+        .find((fi) => fi.fieldName === fieldName);
       if (fi) {
         if (fieldName === 'applyToMarkupsAndTotals') {
           fi = this.cloneFieldInfoWithMap(fi, this.createApplyToValuesToTextMap());
@@ -245,14 +266,14 @@ export class EstimateChangeHelper extends ChangeHelper {
     }
   }
 
-  cloneFieldInfoWithMap(fi: FieldInfo, map: ValueToText[]): FieldInfo {
+  private cloneFieldInfoWithMap(fi: FieldInfo, map: ValueToText[]): FieldInfo {
     let fiMap = new FieldInfo(fi.fieldName, fi.fieldDisplayName, fi.dataType);
     Object.assign(fiMap, fi);
     fiMap.valueToTextMap = map;
     return fiMap;
   }
 
-  createApplyToValuesToTextMap() {
+  private createApplyToValuesToTextMap() {
     const defaultText = this.translation.translate('default');
 
     const map: ValueToText[] = [];
@@ -261,7 +282,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     map.push(new ValueToText('', defaultText));
     // Just use all since Manage Totals Page also includes inactive ones
     //all.filter(tpi => tpi.active && (tpi.isMarkup || tpi.isSubtotal)
-    const all = this.estimate.totalsPageItems.getAll().sort((a, b) => a.order - b.order);
+    const all = this.estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
 
     let index = 1;
     all.forEach((tpi) => {
@@ -272,7 +293,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     return map;
   }
 
-  createCostTypeValuesToTextMap() {
+  private createCostTypeValuesToTextMap() {
     const costTypes: { code: string; name: string }[] = this.estimate.costTypes.getAll();
     const map: ValueToText[] = [];
     costTypes.forEach((ct) => map.push(new ValueToText(ct.code, ct.name)));
@@ -293,7 +314,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     }
   }
 
-  initHandlers(fc: HistoryFieldChange, typeId: string) {
+  private initHandlers(fc: HistoryFieldChange, typeId: string) {
     if (typeId === EstimateItem.typeId) {
       fc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => {
         return this.estimateItemObjectHandler(fc, value, first);
@@ -306,23 +327,11 @@ export class EstimateChangeHelper extends ChangeHelper {
       fc.objectHandler = (fc: HistoryFieldChange, value: any, first?: boolean) => {
         return this.totalsPageItemObjectHandler(fc, value, first);
       };
-      // the formatValue() code in HistoryFieldChange now handles empty arrays without having to special case it.
-      //if (fc.fieldName === 'restrictToCostTypes') {
-      //   if (fc.fromValue.length === 0) {
-      //     fc.fromValue = this.translation.translate('estimates.estimate.addEstimateItem.none');
-      //   } else if (fc.toValue.length === 0) {
-      //     fc.toValue = this.translation.translate('estimates.estimate.addEstimateItem.none');
-      //   }
-      //}
-      //   else if (fc.fieldName.startsWith('applyToMarkupsAndTotals')) {
-      //     // Change to String since it's no longer Array
-      //     fc.dataType = DataType.String;
-      //   }
     }
   }
 
   // For CM UI RAD only
-  toChangeModel(userId: string, userName: string, origin: TrackableChange): ChangeModel {
+  public toChangeModel(userId: string, userName: string, origin: TrackableChange): ChangeModel {
     // Clone it first since propToChangeModel will delete wbsItemsByCode, causing problem for others
     const tc = cloneDeep(origin);
     const cm = new ChangeModel();
@@ -333,6 +342,8 @@ export class EstimateChangeHelper extends ChangeHelper {
     cm.changeMethod = tc.changeMethod;
     cm.values = [];
     cm.changeTypeText = '';
+    cm.objectTypeId = tc.typeIdOfRecord;
+    cm.objectId = tc.idOfRecord;
 
     try {
       cm.changeTypeText = this.formatChangeType(cm);
@@ -342,9 +353,6 @@ export class EstimateChangeHelper extends ChangeHelper {
         const tcu = tc as TrackableChangeUpdate;
 
         cm.baseFieldName = tcu.baseChangeFieldName;
-        cm.objectTypeId = tcu.typeIdOfRecord;
-        cm.objectId = tcu.idOfRecord;
-
         this.propToChangeModel(tc.baseChangeFieldName, tcu, cm);
       } else if (tc instanceof TrackableChangeAddRecord) {
         const ca = tc as TrackableChangeAddRecord;
@@ -437,95 +445,66 @@ export class EstimateChangeHelper extends ChangeHelper {
     let fieldName = '';
     if (typeId === EstimateItem.typeId) fieldName = EstimateItem.nameof('description');
     else if (typeId === TotalsPageItem.typeId) fieldName = TotalsPageItem.nameof('name');
-
-    // I don't think we need an "value" here
-    //   const fc = this.createHistoryFieldChange(fieldName, cm.objectTypeId, deletedRecord[fieldName], undefined);
-    //   this.initFieldChange(fc, cm.objectTypeId);
-    //   cm.values.push(fc);
   }
 
-  toChangeModelFromDto(estimate: Estimate, dto: TrackableChangeDto): ChangeModel {
+  public containsChangesForId(id: string): boolean {
+    return this.changes.some((ch) => ch.objectId === id);
+  }
+
+  public receiveTrackableChanges(estimate: Estimate, dtos: TrackableChangeDto[]): void {
+    const newChangeModels: ChangeModel[] = [];
+    for (const dto of dtos) {
+      if (!this.changes.some(ch => ch.id === dto.id)) {
+        const cm = this.toChangeModelFromDto(estimate, dto);
+        newChangeModels.push(cm);
+      }
+    }
+
+    this.receiveChanges(newChangeModels);
+  }
+
+  public toChangeModelFromDto(estimate: Estimate, dto: TrackableChangeDto): ChangeModel {
     const cm = EstimateChangeHelper.fromDto(dto);
     cm.changeTypeText = this.formatChangeType(cm);
     cm.changeMethodText = this.formatChangeMethod(cm);
-    // TODO: Delete when all TCU bugs are fixed:)
-    //console.log("DW dto", dto)
-
     if (!!dto.addedRecord) {
       this.initAdded(dto.typeIdOfRecord, dto.addedRecord, cm);
     } else if (!!dto.deletedRecord) {
       this.initDeleted(dto.typeIdOfRecord, dto.deletedRecord, cm);
     } else {
-      // Reset
-      //this.wbsChangeCodeName = undefined;
-
       // Parse some stringified fields
       EstimateChangeHelper.parseStringifiedFields(estimate, dto);
-      // And handle some special ones
-      // let key = EstimateChangeHelper.keyWbsChangeCodeName;
-      // if (dto.toValues.hasOwnProperty(key)) {
-      //   // Backup before delete it
-      //   this.wbsChangeCodeName = dto.toValues[key];
-      //   delete dto.toValues[key];
-      // }
-      // key = EstimateChangeHelper.keyChangedEntityName;
-      // if (dto.toValues.hasOwnProperty(key)) {
-      //   // Store it in CM before delete it
-      //   cm.changedEntityName = dto.toValues[key];
-      //   delete dto.toValues[key];
-      // }
 
-      const wbsItemsByCodeKey = EstimateItem.nameof('wbsItemsByCode');
-      [dto.fromValues[wbsItemsByCodeKey], dto.toValues[wbsItemsByCodeKey]].forEach((wbsItemsByCode) => {
-        if (wbsItemsByCode) {
-          Object.keys(wbsItemsByCode).forEach((wbsTypeCode) => {
-            const wbsItemObject = wbsItemsByCode[wbsTypeCode];
-            Object.setPrototypeOf(wbsItemObject, WbsItem.prototype);
-            wbsItemObject.estimate = estimate;
-            wbsItemObject.wbsType = estimate.wbsTypes.getById(wbsItemObject.wbsTypeId);
-          });
-        }
-      });
-
-      const conditionsKey = TotalsPageItem.nameof('conditions');
-      [dto.fromValues[conditionsKey], dto.toValues[conditionsKey]].forEach((conditionObjects) => {
-        if (conditionObjects && Array.isArray(conditionObjects) && conditionObjects.length) {
-          conditionObjects.forEach((conditionObject) => {
-            Object.setPrototypeOf(conditionObject, ViewConditionInfo.prototype);
-          });
-        }
-      });
-
-      const passKey = 'pass';
-      if (dto.fromValues[passKey]) {
-        let estimateItem = estimate.estimateItems.getById(dto.idOfRecord);
-        let pass = dto.fromValues[passKey] as Pass;
-        let result = pass.result as PassValue;
-        let values = pass.values as PassValue[];
-
-        Object.setPrototypeOf(pass, Pass.prototype);
-
-        if (result) Object.setPrototypeOf(result, PassValue.prototype);
-
-        if (values && Array.isArray(values))
-          values.forEach((value) => {
-            Object.setPrototypeOf(value, PassValue.prototype);
-          });
+      if (dto.typeIdOfRecord === EstimateItem.typeId) {
+        const wbsItemsByCodeKey = EstimateItem.nameof('wbsItemsByCode');
+        [dto.fromValues[wbsItemsByCodeKey], dto.toValues[wbsItemsByCodeKey]].forEach((wbsItemsByCode) => {
+          if (wbsItemsByCode) {
+            Object.keys(wbsItemsByCode).forEach((wbsTypeCode) => {
+              const wbsItemObject = wbsItemsByCode[wbsTypeCode];
+              Object.setPrototypeOf(wbsItemObject, WbsItem.prototype);
+              wbsItemObject.estimate = estimate;
+              wbsItemObject.wbsType = estimate.wbsTypes.getById(wbsItemObject.wbsTypeId);
+            });
+          }
+        });
       }
 
-      if (
-        dto.fromValues[EstimateChangeHelper.passesByNumberKey] ||
-        dto.toValues[EstimateChangeHelper.passesByNumberKey]
-      ) {
-        let fromPasses = dto.fromValues[EstimateChangeHelper.passesByNumberKey] as {
-          [passNumberAsString: string]: Pass;
-        };
-        let toPasses = dto.toValues[EstimateChangeHelper.passesByNumberKey] as { [passNumberAsString: string]: Pass };
-        let passes = [];
-        if (fromPasses) passes = Object.values(fromPasses);
-        if (toPasses) passes = [...passes, ...Object.values(toPasses)];
+      if (dto.typeIdOfRecord === TotalsPageItem.typeId) {
+        const conditionsKey = TotalsPageItem.nameof('conditions');
+        [dto.fromValues[conditionsKey], dto.toValues[conditionsKey]].forEach((conditionObjects) => {
+          if (conditionObjects && Array.isArray(conditionObjects) && conditionObjects.length) {
+            conditionObjects.forEach((conditionObject) => {
+              Object.setPrototypeOf(conditionObject, ViewConditionInfo.prototype);
+            });
+          }
+        });
+      }
 
-        Object.values(passes).forEach((pass) => {
+      if (dto.typeIdOfRecord === EstimateItem.typeId) {
+        const passKey = 'pass';
+        if (dto.fromValues[passKey]) {
+          let estimateItem = estimate.estimateItems.getById(dto.idOfRecord);
+          let pass = dto.fromValues[passKey] as Pass;
           let result = pass.result as PassValue;
           let values = pass.values as PassValue[];
 
@@ -537,7 +516,34 @@ export class EstimateChangeHelper extends ChangeHelper {
             values.forEach((value) => {
               Object.setPrototypeOf(value, PassValue.prototype);
             });
-        });
+        }
+
+        if (
+          dto.fromValues[EstimateChangeHelper.passesByNumberKey] ||
+          dto.toValues[EstimateChangeHelper.passesByNumberKey]
+        ) {
+          let fromPasses = dto.fromValues[EstimateChangeHelper.passesByNumberKey] as {
+            [passNumberAsString: string]: Pass;
+          };
+          let toPasses = dto.toValues[EstimateChangeHelper.passesByNumberKey] as { [passNumberAsString: string]: Pass };
+          let passes = [];
+          if (fromPasses) passes = Object.values(fromPasses);
+          if (toPasses) passes = [...passes, ...Object.values(toPasses)];
+
+          Object.values(passes).forEach((pass) => {
+            let result = pass.result as PassValue;
+            let values = pass.values as PassValue[];
+
+            Object.setPrototypeOf(pass, Pass.prototype);
+
+            if (result) Object.setPrototypeOf(result, PassValue.prototype);
+
+            if (values && Array.isArray(values))
+              values.forEach((value) => {
+                Object.setPrototypeOf(value, PassValue.prototype);
+              });
+          });
+        }
       }
 
       this.propToChangeModel(dto.baseChangeFieldName, dto, cm);
@@ -546,7 +552,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     return cm;
   }
 
-  static stringifyFields(trackableChangeUpdate: TrackableChangeUpdate) {
+  public static stringifyFields(trackableChangeUpdate: TrackableChangeUpdate) {
     let keys: string[];
     if (trackableChangeUpdate.typeIdOfRecord === EstimateItem.typeId) {
       keys = [
@@ -554,9 +560,18 @@ export class EstimateChangeHelper extends ChangeHelper {
         EstimateItem.nameof('wbsItemsByCode'),
         EstimateItem.nameof('passesByNumber'),
       ];
+    } else if (trackableChangeUpdate.typeIdOfRecord === Estimate.typeId) {
+      keys = [
+        Estimate.nameof('estimateInfo')
+      ];
     } else if (trackableChangeUpdate.typeIdOfRecord === TotalsPageItem.typeId || trackableChangeUpdate.typeIdOfRecord === TotalsPageRowItem.typeId) {
-      keys = ['restrictToCostTypes', 'applyToMarkupsAndTotals', 'conditions'];
+      keys = [
+        TotalsPageItem.nameof('restrictToCostTypes'), 
+        TotalsPageItem.nameof('applyToMarkupsAndTotals'), 
+        TotalsPageItem.nameof('conditions')
+      ];
     }
+
     if (keys) {
       keys.forEach((key) => {
         if (trackableChangeUpdate.fromValues.hasOwnProperty(key)) {
@@ -587,14 +602,34 @@ export class EstimateChangeHelper extends ChangeHelper {
           dto.toValues[key] = JSON.parse(value);
         }
       });
-    } else {
+    } else if (dto.typeIdOfRecord === Estimate.typeId) {
+      const keys = [
+        Estimate.nameof('estimateInfo'),
+      ];
+      keys.forEach((key) => {
+        let value = dto.fromValues[key];
+        if (value && typeof value === 'string') {
+          dto.fromValues[key] = JSON.parse(value);
+        }
+
+        value = dto.toValues[key];
+        if (value && typeof value === 'string') {
+          dto.toValues[key] = JSON.parse(value);
+        }
+      });
+    } else if (dto.typeIdOfRecord === TotalsPageItem.typeId || dto.typeIdOfRecord === TotalsPageRowItem.typeId) {
       // UI makes applyToMarkupsAndTotals=$index + ' ' + $name. Although Net Costs and Grand Total are always there, others may not (deleted) and indices changes.
       // Plus TCU doesn't store updated TPI, so we store display texts instead (reflecting TPIs at the moment of change)
       //let hasApplyToMarkupsAndTotals = false;
-      const keyApply = 'applyToMarkupsAndTotals';
+      const keyApply = TotalsPageItem.nameof('applyToMarkupsAndTotals');
+      const keys = [
+        TotalsPageItem.nameof('restrictToCostTypes'), 
+        keyApply, 
+        TotalsPageItem.nameof('conditions')
+      ];
 
       // Parse arrays as usual
-      ['restrictToCostTypes', keyApply, 'conditions'].forEach((key) => {
+      keys.forEach((key) => {
         let value = dto.fromValues[key];
         if (value && typeof value === 'string') {
           dto.fromValues[key] = JSON.parse(value);
@@ -626,30 +661,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     }
   }
 
-  static beforeUpdateItem(tcu: TrackableChangeUpdate, estimateItem: EstimateItem) {
-    //const startFrom = JSON.stringify(tcu.fromValues);
-    //const startTo = JSON.stringify(tcu.toValues);
-    // DVR: Commented out  this code because we handle formulaId/formulaName elsewhere - the trackableUpdate will always
-    // hold both the formulaId and the formulaName, and the service only needs to store the id in the db, but haveing the name
-    // as part of the history allows better display for the user.
-
-    // const key = EstimateItem.nameof('formulaId');
-    // if (tcu.fromValues.hasOwnProperty(key)) {
-    //   // Replace it w/ formulaName
-    //   const all = estimateItem.estimate.formulaRepository.getAll();
-    //   const f1 = all.firstOrDefault(f => f.id === tcu.fromValues[key]);
-    //   const f2 = all.firstOrDefault(f => f.id === tcu.toValues[key]);
-    //   const name1 = f1? f1.name : '';
-    //   const name2 = f2? f2.name : '';
-
-    //   delete tcu.fromValues[key];
-    //   delete tcu.toValues[key];
-    //   tcu.addFieldChange(EstimateItem.nameof('formulaName'), name1, name2);
-
-    //   if (tcu.baseChangeFieldName === key && Object.keys(tcu.fromValues).length == 1) {
-    //     tcu.baseChangeFieldName = 'formulaName';
-    //   }
-    // }
+  public static beforeUpdateItem(tcu: TrackableChangeUpdate, estimateItem: EstimateItem) {
     // Does it have costItemsByCode.$costType.flags? If yes, convert flags to conversionUnit
     if (tcu.fromValues.costItemsByCode) {
       Object.keys(tcu.fromValues.costItemsByCode).forEach((ciKey) => {
@@ -725,73 +737,12 @@ export class EstimateChangeHelper extends ChangeHelper {
     if (tcu.toValues.wbsItemsByCode && Object.keys(tcu.toValues.wbsItemsByCode).length === 0) {
       delete tcu.toValues.wbsItemsByCode;
     }
-
-    //const endFrom = JSON.stringify(tcu.fromValues);
-    //const endTo = JSON.stringify(tcu.toValues);
-    //
-    // if (startFrom !== endFrom || startTo !== endTo) {
-    //   console.log(" -------- beforeUpdateItem ----------")
-    //   if (startFrom !== endFrom) {
-    //     console.log("start, from: " + startFrom);
-    //     console.log("end, from: " + endFrom);
-    //   }
-    //   if (startTo !== endTo) {
-    //     console.log("start, to: " + startTo);
-    //     console.log("end, to: " + endTo);
-    //   }
-    // }
   }
-
-  // TODO: Delete
-  handleTotalsPageChange(
-    fieldName: string,
-    trackableChangeUpdate: TrackableChangeUpdate,
-    totalsPageItem: TotalsPageItem
-  ) {
-    //   if (fieldName === FieldPath.nameof<TotalsPageItem>('applyToMarkupsAndTotals')) {
-    //     this.handleApplyMarkups(trackableChangeUpdate);
-    //   }
-    //   else if (fieldName !== FieldPath.nameof<TotalsPageItem>('name')) {
-    //     // In case of multiple updates of same prop, stores TPI's name as reference for UI to tell which is which
-    //     trackableChangeUpdate.toValues[EstimateChangeHelper.keyChangedEntityName] = totalsPageItem.name;
-    //   }
-  }
-
-  // handleApplyMarkups(trackableChangeUpdate: TrackableChangeUpdate) {
-  //   let key = 'applyToMarkupsAndTotals';
-  //   const fromApply = trackableChangeUpdate.fromValues[key];
-  //   const toApply = trackableChangeUpdate.toValues[key];
-  //   const fromId = fromApply.length? fromApply[0] : '';
-  //   const toId = toApply.length? toApply[0] : '';
-  //   const texts = this.getApplyToTexts(fromId, toId);
-
-  //   // It may receive the change twice, so store from/to texts separately
-  //   key = 'applyToMarkupsAndTotalsText';
-  //   trackableChangeUpdate.fromValues[key] = texts[0];
-  //   trackableChangeUpdate.toValues[key] = texts[1];
-  // }
-
-  // private getApplyToTexts(fromId: string, toId: string) {
-  //   const defaultText = this.translation.translate('default');
-  //   // Just use all since Manage Totals Page also includes inactive ones
-  //   //all.filter(tpi => tpi.active && (tpi.isMarkup || tpi.isSubtotal)
-  //   const all = this.estimate.totalsPageItems.getAll().sort((a, b) => a.order - b.order);
-
-  //   const fromText = fromId.length? this.getApplyToText(fromId, all) : defaultText;
-  //   const toText = toId.length? this.getApplyToText(toId, all) : defaultText;
-  //   return [fromText, toText];
-  // }
-
-  // private getApplyToText(id: string, items: TotalsPageItem[]): string {
-  //   const index = items.findIndex(tpi => tpi.id === id);
-  //   return `${index + 1} ${items[index].name}`;
-  // }
 
   private static fromDto(dto: TrackableChangeDto): ChangeModel {
     const cm = new ChangeModel();
     cm.id = dto.id;
-    EstimateChangeHelper.fixDto(dto, cm);
-
+    cm.dateOfChange = new Date(dto.timeStamp);
     cm.userId = dto.userId;
     cm.userName = dto.userName;
     cm.changeType = dto.changeType;
@@ -803,28 +754,6 @@ export class EstimateChangeHelper extends ChangeHelper {
     cm.values = [];
     // TODO: baseItemId when needed
     return cm;
-  }
-
-  static fixDto(dto: TrackableChangeDto, cm: ChangeModel) {
-    if (typeof dto.timeStamp === 'string') {
-      // For some reason, server returns it as string
-      cm.dateOfChange = new Date(Date.parse('' + dto.timeStamp));
-    } else {
-      cm.dateOfChange = dto.timeStamp;
-    }
-    if (typeof dto.changeType === 'number') {
-      switch (dto.changeType) {
-        case 1:
-          dto.changeType = ChangeType.Update;
-          break;
-        case 2:
-          dto.changeType = ChangeType.Add;
-          break;
-        default:
-          dto.changeType = ChangeType.Delete;
-          break;
-      }
-    }
   }
 
   private checkMissingWbs(fc: HistoryFieldChange, wbsItem: WbsItem) {
@@ -998,7 +927,7 @@ export class EstimateChangeHelper extends ChangeHelper {
                 const fromPass = fromValues[key] as Pass;
                 const toValueNames = toPass.values.map((pv) => pv.name);
                 fromPass.values.forEach((pvFrom, index) => {
-                  const pvTo = toPass.values.firstOrDefault((pv) => pvFrom.name == pv.name);
+                  const pvTo = toPass.values.find((pv) => pvFrom.name == pv.name);
                   if (pvTo) toValueNames.remove(pvTo.name);
 
                   let fc = new HistoryFieldChange(
@@ -1019,7 +948,7 @@ export class EstimateChangeHelper extends ChangeHelper {
                 });
                 // in case the pass values don't have identical names - unlikey, but be ready
                 toValueNames.forEach((toValueName, index) => {
-                  const pvTo = toPass.values.firstOrDefault((pv) => toValueName == pv.name);
+                  const pvTo = toPass.values.find((pv) => toValueName == pv.name);
                   let fc = new HistoryFieldChange(
                     {
                       fieldName: this.makeArrayPath(fieldNameValues, index),
@@ -1157,7 +1086,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     });
   }
 
-  estimateItemObjectHandler(fc: HistoryFieldChange, value: any, first = false): string {
+  private estimateItemObjectHandler(fc: HistoryFieldChange, value: any, first = false): string {
     let text = '';
     if (EstimateItem.isWbsItemFieldName(fc.fieldName)) {
       if (value instanceof WbsItem || (value && (value.hasOwnProperty('code') || value.hasOwnProperty('name')))) {
@@ -1182,7 +1111,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     return text;
   }
 
-  totalsPageItemObjectHandler(fc: HistoryFieldChange, value: any, first = false): string {
+  private totalsPageItemObjectHandler(fc: HistoryFieldChange, value: any, first = false): string {
     let text = '';
     // Can't check type here since value is just an object, so check criteria prop instead or find a better way (to stringify)
     if (value instanceof ViewConditionInfo) {
@@ -1224,60 +1153,23 @@ export class EstimateChangeHelper extends ChangeHelper {
     return fc;
   }
 
-  createChangeHistoryRowEntry(fieldChange: HistoryFieldChange): ChangeHistoryRowEntry {
-    let fromText: string;
-    let toText: string;
+  private createChangeHistoryRowEntry(fieldChange: HistoryFieldChange): ChangeHistoryRowEntry {
+    let fromText: string = fieldChange.formatFromValue();
+    let toText: string = fieldChange.formatToValue();
 
-    //if (fieldChange.fieldName.startsWith(TotalsPageItem.nameof("applyToMarkupsAndTotals"))) {
-
-    // Since estimateItemObjectHandler is passed to HistoryFieldChange, this changes context and can't use wbsChangeCodeName there!
-    // WbsChooser sets wbsItemsByCode.UniFormat_3#UniFormat.code/name, but Item Explorer just sets wbsItemsByCode for UniFormat/MasterFormat/etc
-    // const wbsKey = EstimateItem.nameof("wbsItemsByCode");
-    // if (fieldChange.fieldName.startsWith(wbsKey)) {
-    //   if (this.wbsChangeCodeName) {
-    //     if (this.wbsChangeCodeName === wbsKey) {
-    //       // Both
-    //       fromText = fieldChange.fromValue['code'] + ' ' + fieldChange.fromValue['name'];
-    //       toText = fieldChange.toValue['code'] + ' ' + fieldChange.toValue['name'];
-    //     }
-    //     else if (this.wbsChangeCodeName.endsWith('.code')) {
-    //       // For some reason, fromValue might be undef
-    //       if (fieldChange.fromValue) {
-    //         fromText = fieldChange.fromValue['code'];
-    //       } else {
-    //         fromText = '';
-    //       }
-
-    //       toText = fieldChange.toValue['code'];
-    //     }
-    //     else {
-    //       fromText = fieldChange.fromValue['name'];
-    //       toText = fieldChange.toValue['name'];
-    //     }
-    //   }
-    //   else {
-    //     fromText = fieldChange.formatFromValue();
-    //     toText = fieldChange.formatToValue();
-    //   }
-    //   if (fromText.trim() === '') fromText = this.translation.translate('wbsRow.Unassigned_Wbs');
-    //   if (toText.trim() === '') toText = this.translation.translate('wbsRow.Unassigned_Wbs');
-    //} else {
-
-    fromText = fieldChange.formatFromValue();
-    toText = fieldChange.formatToValue();
-    //}
     return new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, fromText, toText);
   }
 
-  isPassFieldName(fieldName: string) {
+  private isPassFieldName(fieldName: string) {
     return fieldName.startsWith('pass.') || fieldName.startsWith(EstimateChangeHelper.passesByNumberKey + '.');
   }
 
-  makeArrayPath(fieldName: string, index: number) {
+  private makeArrayPath(fieldName: string, index: number) {
     return fieldName + '[' + index.toString() + ']';
   }
 
-  load(changeHistoryRow: ChangeHistoryRow, cm: ChangeModel, label = '') {
+  protected load(changeHistoryRow: ChangeHistoryRow, cm: ChangeModel, label = '') {
+    changeHistoryRow.id = cm.id ?? Guid.create().toString();
     changeHistoryRow.dateOfChange = cm.dateOfChange;
     changeHistoryRow.userName = cm.userName;
     changeHistoryRow.userId = cm.userId;
@@ -1300,7 +1192,7 @@ export class EstimateChangeHelper extends ChangeHelper {
     if (changeHistoryRow.objectTypeId === EstimateItem.typeId && baseFieldName == EstimateItem.nameof('formulaId'))
       baseFieldName = EstimateItem.nameof('formulaName');
 
-    const fieldChange = cm.values.firstOrDefault((v) => v.fieldName === baseFieldName);
+    const fieldChange = cm.values.find((v) => v.fieldName === baseFieldName);
     if (fieldChange) {
       changeHistoryRow.baseEntry = this.createChangeHistoryRowEntry(fieldChange);
       if (
@@ -1330,13 +1222,13 @@ export class EstimateChangeHelper extends ChangeHelper {
         const remarkKey = FieldPath.nameof<Pass>('remark');
         const valuesKey = FieldPath.nameof<Pass>('values');
         const resultKey = FieldPath.nameof<Pass>('result');
-        const passRemark = passEntries.firstOrDefault(
+        const passRemark = passEntries.find(
           (entry) => this.isPassFieldName(entry.fieldName) && entry.fieldName.includes('.' + remarkKey)
         );
         const passValues = passEntries.filter(
           (entry) => this.isPassFieldName(entry.fieldName) && entry.fieldName.includes('.' + valuesKey)
         );
-        const passResult = passEntries.firstOrDefault(
+        const passResult = passEntries.find(
           (entry) => this.isPassFieldName(entry.fieldName) && entry.fieldName.endsWith('.' + resultKey)
         );
 

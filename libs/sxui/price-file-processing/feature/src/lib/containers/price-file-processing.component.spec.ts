@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { PriceFileProcessingComponent } from './price-file-processing.component';
 
 describe('PriceFileProcessingComponent', () => {
@@ -28,6 +28,7 @@ describe('PriceFileProcessingComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
+        provideZoneChangeDetection()
       ]
     })
     .compileComponents();

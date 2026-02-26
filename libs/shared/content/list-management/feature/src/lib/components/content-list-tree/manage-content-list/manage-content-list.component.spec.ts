@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
@@ -31,7 +32,9 @@ describe('ManageContentListComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: ContentListFacade, useFactory: () => contentListFacade }],
+      providers: [{ provide: ContentListFacade, useFactory: () => contentListFacade },
+        provideZoneChangeDetection()
+      ],
       declarations: [ManageContentListComponent, MockComponent(DxiToolbarItemComponent)],
     }).compileComponents();
   }));

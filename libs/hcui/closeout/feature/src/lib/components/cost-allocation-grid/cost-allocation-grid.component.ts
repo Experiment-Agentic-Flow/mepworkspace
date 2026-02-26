@@ -1,0 +1,248 @@
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  ViewChild,
+  inject,
+  Output,
+  EventEmitter,
+  OnDestroy,
+  ElementRef,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { Router, ActivatedRoute } from '@angular/router';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
+import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
+import { CostAllocationItem } from '@hcworkspace/hcui/closeout/model';
+
+@Component({
+  selector: 'mep-cost-allocation-grid',
+  templateUrl: './cost-allocation-grid.component.html',
+  styleUrls: ['./cost-allocation-grid.component.scss'],
+  standalone: true,
+  imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule],
+  providers: [CostAllocationGridConfig, CostAllocationGridColumnDefinition],
+})
+export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
+  @Output() itemCountChanged = new EventEmitter<number>();
+  @Output() selectionChanged = new EventEmitter<number>();
+  @Output() filterCountChanged = new EventEmitter<number>();
+  private readonly gridConfig = inject(CostAllocationGridConfig);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly elementRef = inject(ElementRef);
+  private observer: MutationObserver | null = null;
+  private messageElement: Element | null = null;
+
+  gridOptions: MEPGridOptions;
+
+  ngOnInit(): void {
+    const mockData: CostAllocationItem[] = this.generateMockData();
+    this.gridOptions = this.gridConfig.getGridOptions(mockData);
+    this.gridOptions.showSelectedItemsCount = true;
+    this.gridOptions.showFiltersCount = true;
+    this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
+    this.gridOptions.onSelectionChanged = (e: any) => {
+      const selectedCount = e.selectedRowKeys?.length || 0;
+      this.selectionChanged.emit(selectedCount);
+    };
+    this.gridOptions.onContentReady = (e: any) => {
+      setTimeout(() => {
+        this.updateFilterCount();
+      }, 0);
+    };
+    this.itemCountChanged.emit(mockData.length);
+  }
+
+  ngAfterViewInit(): void {
+    this.applyNavigationFilter();
+
+    this.observer = new MutationObserver(() => {
+      const infographic = this.elementRef.nativeElement.querySelector('#noDataInfographic');
+      if (infographic) {
+        this.observer.disconnect();
+        setTimeout(() => this.addNoDataText(), 100);
+      }
+    });
+
+    this.observer.observe(this.elementRef.nativeElement, {
+      childList: true,
+      subtree: true,
+    });
+
+    setTimeout(() => {
+      if (this.elementRef.nativeElement.querySelector('#noDataInfographic')) {
+        this.observer.disconnect();
+        this.addNoDataText();
+      }
+    }, 200);
+  }
+  private generateMockData(): CostAllocationItem[] {
+    const mockData: CostAllocationItem[] = [];
+    const costCategories = ['IndirectLabor', 'Overhead', 'Prelims', 'Quotes', 'SubContractor'];
+    const descriptions = [
+      'Labor costs - General',
+      'Equipment rental',
+      'Material delivery',
+      'Site supervision',
+      'Safety equipment',
+      'Temporary facilities',
+      'Scaffolding',
+      'Crane services',
+      'Electrical work',
+      'Plumbing installation',
+      'HVAC system',
+      'Fire protection',
+      'Steel fabrication',
+      'Concrete work',
+      'Finishing materials',
+      'Project management',
+      'Quality control',
+      'Testing services',
+      'Inspection fees',
+      'Permits and licenses',
+    ];
+
+    const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList() || [];
+
+    for (let i = 0; i < 100; i++) {
+      const item: CostAllocationItem = {
+        id: `cost-${i + 1}`,
+        description: descriptions[i % descriptions.length] + ` - Item ${i + 1}`,
+        costCategory: costCategories[i % costCategories.length],
+        cost: Math.round((Math.random() * 50000 + 1000) * 100) / 100,
+      };
+
+      const rand = Math.random();
+
+      if (rand < 0.3) {
+        wbsTrees.forEach((tree) => {
+          const dataField =
+            tree.name === 'Work Breakdown' ? 'workBreakdown1' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
+          item[dataField] = 'Allocated';
+        });
+      } else if (rand < 0.6) {
+        wbsTrees.forEach((tree) => {
+          const dataField =
+            tree.name === 'Work Breakdown' ? 'workBreakdown1' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
+          item[dataField] = 'NotAllocated';
+        });
+      } else {
+        wbsTrees.forEach((tree) => {
+          const dataField =
+            tree.name === 'Work Breakdown' ? 'workBreakdown1' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1);
+
+          const statusRand = Math.random();
+          if (statusRand < 0.4) {
+            item[dataField] = 'Allocated';
+          } else if (statusRand < 0.7) {
+            item[dataField] = 'PartlyAllocated';
+          } else {
+            item[dataField] = 'NotAllocated';
+          }
+        });
+      }
+
+      mockData.push(item);
+    }
+
+    const queryParams = this.route.snapshot.queryParams;
+    const isEmptyMode = queryParams['mode'] === 'empty';
+
+    return isEmptyMode ? [] : mockData;
+  }
+
+  private handleNavigate = (e: any) => {
+    this.router.navigate([e.detail]);
+  };
+
+  getAllocationStatusClass(status: string): string {
+    const statusMap: Record<string, string> = {
+      Allocated: 'status-allocated',
+      PartlyAllocated: 'status-partly-allocated',
+      NotAllocated: 'status-not-allocated',
+    };
+    return statusMap[status] || '';
+  }
+
+  getAllocationStatusText(status: string): string {
+    const statusMap: Record<string, string> = {
+      Allocated: this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.allocated'),
+      PartlyAllocated: this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.partlyAllocated'),
+      NotAllocated: this.translocoService.translate('closeoutFeature.costAllocationGrid.filters.notAllocated'),
+    };
+    return statusMap[status] || status;
+  }
+
+  private addNoDataText(): void {
+    this.messageElement = document.querySelector('#noDataInfographic .infographic-message');
+    if (!this.messageElement || this.messageElement.querySelector('a')) return;
+
+    const t = (key: string) => this.translocoService.translate(`closeoutFeature.costAllocationGrid.${key}`);
+    const createLink = (textKey: string, route: string) =>
+      `<a class="link" href="javascript:;" onclick="this.dispatchEvent(new CustomEvent('navigate', {detail: '${route}', bubbles: true}))">${t(textKey)}</a>`;
+
+    const message =
+      `${t('noDataDescriptionPrefix')} ${createLink('links.indirectLabor', '/estimate-closeout/labor')}, ` +
+      `${createLink('links.rentalEquipment', '/estimate-closeout/rental-equipment')}, ` +
+      `${createLink('links.generalExpenses', '/estimate-closeout/general-expenses')}, ` +
+      `${createLink('links.subContractors', '/estimate-closeout/sub-contractors')} ` +
+      `${t('noDataDescriptionOr')} ${createLink('links.quotes', '/estimate-closeout/quotes')}.`;
+
+    this.messageElement.innerHTML = message;
+    this.messageElement.addEventListener('navigate', this.handleNavigate);
+  }
+
+  private applyNavigationFilter(): void {
+    const navigationState = this.router.getCurrentNavigation()?.extras?.state || history.state;
+    const filterByCostCategory = navigationState?.['filterByCostCategory'];
+
+    if (filterByCostCategory && this.mepGrid?.dxGrid?.instance) {
+      setTimeout(() => {
+        this.mepGrid.dxGrid.instance.columnOption('costCategory', 'filterValue', filterByCostCategory);
+      }, 0);
+    } else {
+      this.mepGrid?.dxGrid?.instance?.clearFilter();
+    }
+  }
+
+  private updateFilterCount(): void {
+    if (!this.mepGrid?.dxGrid?.instance) return;
+
+    const visibleColumns = this.mepGrid.dxGrid.instance.getVisibleColumns();
+    if (!visibleColumns?.length) {
+      this.filterCountChanged.emit(0);
+      return;
+    }
+
+    const activeFiltersCount = visibleColumns.filter((column) => {
+      const hasFilterValue =
+        column.filterValue !== null && column.filterValue !== undefined && column.filterValue !== '';
+      const hasFilterValues = Array.isArray(column.filterValues) && column.filterValues.length > 0;
+      return hasFilterValue || hasFilterValues;
+    }).length;
+
+    this.filterCountChanged.emit(activeFiltersCount);
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+
+    if (this.messageElement) {
+      this.messageElement.removeEventListener('navigate', this.handleNavigate);
+      this.messageElement.innerHTML = '';
+    }
+  }
+}

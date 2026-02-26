@@ -14,7 +14,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
@@ -107,6 +107,7 @@ describe('AssemblyContentSearchComponent', () => {
           useFactory: () => assembliesContentSearchConfigFactoryService,
         },
         { provide: AuthenticateApi, useValue: authenticateApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

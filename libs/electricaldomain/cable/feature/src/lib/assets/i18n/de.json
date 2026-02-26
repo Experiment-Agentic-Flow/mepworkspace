@@ -48,7 +48,7 @@
         "wallsOrPartitions": "wände oder trennwände",
         "compliant": "Konform",
         "nonCompliant": "Nicht konform",
-        "distance": "Abstand",
+        "distance": "Abstand durch die Isolierung",
         "conduit": "Leerrohr",
         "trunking": "Kabelkanal",
         "30mARCD": "30 mA Fehlerstromschutzschalter ist erforderlich",
@@ -61,7 +61,7 @@
             "overriddenDeratingFactor": "Der überschriebene {{deratingFactor}} sollte zwischen {{min}} und {{max}} liegen.",
             "temperature": "Die Temperatur sollte eine Ganzzahl zwischen {{min}} °C und {{max}} °C sein.",
             "depthOfLay": "Die Verlegetiefe sollte zwischen {{min}} m und {{max}} m liegen.",
-            "distance": "Der Abstand sollte zwischen {{min}} m und {{max}} m liegen."
+            "distance": "Der Abstand sollte zwischen {{min}} mm und {{max}} mm liegen."
         }
     },
     "connection": {

@@ -36,8 +36,7 @@ namespace liveCount_e2e.Helper
         LeftHandNavigationPanelPage leftHandNavigationPanelPage,
         SettingsStylesPage settingsStylePage,
         SettingsScalesPage settingsScalesPage,
-        SymbolPointsPage symbolPointsPage,
-        WaitHelper waitHelper
+        SymbolPointsPage symbolPointsPage
        )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -48,7 +47,6 @@ namespace liveCount_e2e.Helper
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _settingsStylePage = settingsStylePage;
       _symbolPointsPage = symbolPointsPage;
-      _waitHelper = waitHelper;
       _settingsScalesPage = settingsScalesPage;
     }
 
@@ -79,20 +77,15 @@ namespace liveCount_e2e.Helper
     public void DeleteScaleIfOneExists(string scaleName)
     {
       _settingsScalesPage.SendKeysScaleListSearchField(scaleName);
-      // sleep to allow time for filtering of grid to complete
-      _waitHelper.PowerNap("large");
 
       var customScaleVisible = _settingsScalesPage.IsCustomScaleVisible();
       if (customScaleVisible == true)
       {
-        //custom scale exists and is visible in grid
-        // sleep needed to allow time for scale name in row to be clickable
-        _waitHelper.PowerNap("large");
+        _settingsScalesPage.IsCustomLncScaleClickable();
         _settingsScalesPage.ClickCustomLcnScale();
         _settingsScalesPage.ClickDeleteScaleButton();
         _settingsScalesPage.ClickConfirmDeleteScaleButton();
-        // small sleep to allow scale to delete
-        _waitHelper.PowerNap("large");
+        _settingsScalesPage.IsCustomScaleInvisible();
       }
     }
 

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReportFittingIssuesPopupFormComponent } from './report-fitting-issues-popup-form.component';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { ReactiveFormsModule } from '@angular/forms';
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { MockService } from 'ng-mocks';
 
@@ -22,6 +22,7 @@ describe('ReportFittingIssuesPopupFormComponent', () => {
       providers: [
         { provide: ENVIRONMENT_TYPE, useValue: 'dev' },
         { provide: Vendorweb3dFittingIssuesFacade, useValue: fittingIssuesFacadeMock },
+        provideZoneChangeDetection()
       ],
       imports: [ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

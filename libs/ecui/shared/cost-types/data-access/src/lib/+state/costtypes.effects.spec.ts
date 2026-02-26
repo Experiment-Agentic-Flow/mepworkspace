@@ -7,7 +7,8 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
 
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
-import { CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CosttypeService } from '../services/costtypes.service';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { cold, hot } from 'jasmine-marbles';
 import {
@@ -63,7 +64,7 @@ describe(CosttypesEffects.name, () => {
   describe('loadCosttypes$', () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(CosttypeService);
-      spyOn(serviceStub, 'getAllCostTypes').and.returnValue(of([]) as any);
+      jest.spyOn(serviceStub, 'getAllCostTypes').mockReturnValue(of([]) as any);
       actions = hot('-a-|', { a: new LoadCosttypes() });
       expect(effects.loadCosttypes$).toBeObservable(hot('-a-|', { a: new CosttypesLoaded([]) }));
     });
@@ -72,7 +73,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
 
       const response = cold('#', null, 'Expected error');
-      spyOn(serviceStub, 'getAllCostTypes').and.returnValue(response as any);
+      jest.spyOn(serviceStub, 'getAllCostTypes').mockReturnValue(response as any);
 
       actions = hot('-a', { a: new LoadCosttypes() });
       expect(effects.loadCosttypes$).toBeObservable(hot('-a', { a: new CosttypesLoadError('Expected error') }));
@@ -83,7 +84,7 @@ describe(CosttypesEffects.name, () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
-      spyOn(serviceStub, 'add').and.returnValue(of(costtype) as any);
+      jest.spyOn(serviceStub, 'add').mockReturnValue(of(costtype) as any);
 
       actions = hot('-a-|', { a: new CreateCostType(costtype) });
       expect(effects.createCostType$).toBeObservable(hot('-a-|', { a: new CostTypeCreated(costtype) }));
@@ -93,7 +94,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
       const response = cold('#', null, 'Error');
-      spyOn(serviceStub, 'add').and.returnValue(response as any);
+      jest.spyOn(serviceStub, 'add').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: new CreateCostType(costtype) });
       expect(effects.createCostType$).toBeObservable(hot('-a-|', { a: new CosttypesLoadError('Error') }));
@@ -105,7 +106,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
       const patch = new JsonPatch();
-      spyOn(serviceStub, 'update').and.returnValue(of(costtype) as any);
+      jest.spyOn(serviceStub, 'update').mockReturnValue(of(costtype) as any);
 
       actions = hot('-a-|', { a: new CostTypeEdit(costtype, patch) });
       expect(effects.editCostType$).toBeObservable(hot('-a-|', { a: new CostTypeEdited(costtype) }));
@@ -116,7 +117,7 @@ describe(CosttypesEffects.name, () => {
       const costtype = new CostTypeDto();
       const patch = new JsonPatch();
       const response = cold('#', null, { error: 'Error' } as HttpErrorResponse);
-      spyOn(serviceStub, 'update').and.returnValue(response as any);
+      jest.spyOn(serviceStub, 'update').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: new CostTypeEdit(costtype, patch) });
       expect(effects.editCostType$).toBeObservable(
@@ -129,7 +130,7 @@ describe(CosttypesEffects.name, () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
-      spyOn(serviceStub, 'delete').and.returnValue(of(true) as any);
+      jest.spyOn(serviceStub, 'delete').mockReturnValue(of(true) as any);
 
       actions = hot('-a-|', { a: new CostTypeDelete(id) });
       expect(effects.deleteCostType$).toBeObservable(hot('-a-|', { a: new CostTypeDeleted(id) }));
@@ -139,7 +140,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error');
-      spyOn(serviceStub, 'delete').and.returnValue(response as any);
+      jest.spyOn(serviceStub, 'delete').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: new CostTypeDelete(id) });
       expect(effects.deleteCostType$).toBeObservable(hot('-a-|', { a: new CostTypeDeleteError('Error') }));
@@ -152,7 +153,7 @@ describe(CosttypesEffects.name, () => {
       const id = 'Product-AAA';
       const costtype = new CostTypeDto();
       costtype.id = 'Product-AAA';
-      spyOn(serviceStub, 'hardDeleteCostType').and.returnValue(of(costtype) as any);
+      jest.spyOn(serviceStub, 'hardDeleteCostType').mockReturnValue(of(costtype) as any);
 
       actions = hot('-a-|', { a: new CostTypeHardDelete(id) });
       expect(effects.hardDeleteCostType$).toBeObservable(hot('-a-|', { a: new CostTypeHardDeleted(id) }));
@@ -162,7 +163,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error');
-      spyOn(serviceStub, 'hardDeleteCostType').and.returnValue(response as any);
+      jest.spyOn(serviceStub, 'hardDeleteCostType').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: new CostTypeHardDelete(id) });
       expect(effects.hardDeleteCostType$).toBeObservable(hot('-a-|', { a: new CostTypeHardDeleteError('Error') }));
@@ -174,7 +175,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const costtype = new CostTypeDto();
-      spyOn(serviceStub, 'restore').and.returnValue(of(costtype) as any);
+      jest.spyOn(serviceStub, 'restore').mockReturnValue(of(costtype) as any);
 
       actions = hot('-a-|', { a: new RestoreCostType(id) });
       expect(effects.restoreCostType$).toBeObservable(hot('-a-|', { a: new CostTypeRestored(costtype) }));
@@ -184,7 +185,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error');
-      spyOn(serviceStub, 'restore').and.returnValue(response as any);
+      jest.spyOn(serviceStub, 'restore').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: new RestoreCostType(id) });
       expect(effects.restoreCostType$).toBeObservable(hot('-a-|', { a: new CostTypeRestoreError('Error') }));
@@ -195,7 +196,7 @@ describe(CosttypesEffects.name, () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
-      spyOn(serviceStub, 'duplicateCostType').and.returnValue(of(costtype) as any);
+      jest.spyOn(serviceStub, 'duplicateCostType').mockReturnValue(of(costtype) as any);
 
       actions = hot('-a-|', { a: new DuplicateCostType('1') });
       expect(effects.duplicateCostType$).toBeObservable(hot('-a-|', { a: new CostTypeDuplicated(costtype) }));
@@ -205,7 +206,7 @@ describe(CosttypesEffects.name, () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
       const response = cold('#', null, 'Error');
-      spyOn(serviceStub, 'duplicateCostType').and.returnValue(response as any);
+      jest.spyOn(serviceStub, 'duplicateCostType').mockReturnValue(response as any);
 
       actions = hot('-a-|', { a: new DuplicateCostType('1') });
       expect(effects.duplicateCostType$).toBeObservable(hot('-a-|', { a: new CostTypeDuplicateError('Error') }));

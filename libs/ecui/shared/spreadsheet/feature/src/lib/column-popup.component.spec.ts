@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -14,15 +15,9 @@ describe(ColumnPopupComponent.name, () => {
   let fixture: ComponentFixture<ColumnPopupComponent>;
 
   beforeEach(async() => {
-    // const appSettingsFacadeStub = <any>{
-    //   get userAppData$() {
-    //     return of({ value: { settings: { Views: new ViewSettingsDto() } } });
-    //   },
-    //   saveUserAppSettings: () => {}
-    // };
 
     await TestBed.configureTestingModule({
-      imports: [FormsModule, RouterTestingModule, UiCommonModule, 
+      imports: [FormsModule, RouterTestingModule, UiCommonModule, ColumnPopupComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -30,10 +25,12 @@ describe(ColumnPopupComponent.name, () => {
              defaultLang: 'en',
           }
         }),
-        HttpClientModule
+        HttpClientModule, 
+        ColumnPopupComponent
       ],
-      declarations:[ColumnPopupComponent],
-      providers: []
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 
@@ -172,13 +169,13 @@ describe(ColumnPopupComponent.name, () => {
     component.formatDateTimeChanged('Date.DI');
     component.formatDateTimeChanged('Time.T1');
     component.formatDateTimeChanged('Time.TI');
-    const spy = spyOn(component,'onOk')
+    const spy = jest.spyOn(component,'onOk')
     component.onKeyUpInput({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(spy).toHaveBeenCalled()
 
     component.onKeyUpInput({ key: KeyboardEventKey.Space } as KeyboardEvent);
 
-    const spy1 = spyOn(component,'onCancel')
+    const spy1 = jest.spyOn(component,'onCancel')
     component.onKeyDown({ key: KeyboardEventKey.Escape } as KeyboardEvent);
     expect(spy1).toHaveBeenCalled()
     component.onKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent);

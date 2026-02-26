@@ -10,6 +10,7 @@ Scenario: Verify delete multiple items in audit trail
 		| regionIndustry |
 		| USElec         |
 
+@p1
 Scenario: Verify delete multiple items from graphical takeoff audit trail
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator creates a graphical estimate with items in multiple page drawings

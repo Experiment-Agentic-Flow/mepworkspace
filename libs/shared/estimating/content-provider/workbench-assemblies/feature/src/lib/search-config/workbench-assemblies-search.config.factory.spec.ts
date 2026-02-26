@@ -11,6 +11,7 @@ import { WorkbenchAssembliesSearchConfigFactory } from './workbench-assemblies-s
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 import { DesignationColumnsFactory } from './columns/designation-columns/designation-columns.factory';
+import { DetailsColumnsFactory } from './columns/details-columns/details-columns.factory';
 
 describe('WorkbenchAssembliesSearchConfigFactory', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -97,6 +98,18 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });
+
+     it('should return configuration with the supported details columns', () => {
+      const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+      const columnFactory = TestBed.inject(DetailsColumnsFactory);
+      jest.spyOn(columnFactory, 'getAssemblyColumns').mockReturnValue(of(expectedColumns));
+
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.components.resultsComponent.componentConfig.detailsOptions.columns).toEqual(expectedColumns);
+    });
   });
 
   it(`should not leave any active translation subscriptions`, () => {
@@ -174,6 +187,18 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       subject.getDesignationsSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+    });
+
+    it('should return configuration with the supported details columns', () => {
+      const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+      const columnFactory = TestBed.inject(DetailsColumnsFactory);
+      jest.spyOn(columnFactory, 'getDesignationColumns').mockReturnValue(of(expectedColumns));
+
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getDesignationsSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.components.resultsComponent.componentConfig.detailsOptions.columns).toEqual(expectedColumns);
     });
   });
 

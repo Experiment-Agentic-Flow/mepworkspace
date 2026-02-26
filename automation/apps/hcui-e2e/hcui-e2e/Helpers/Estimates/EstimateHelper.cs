@@ -91,7 +91,7 @@ namespace hcui_e2e.Helpers.Estimates
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createEstimateData);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _waitHelper.WaitUntilUrlContains("takeoff-options");
+      _waitHelper.WaitUntilUrlContains("estimate-landing-page");
     }
 
     public void CreateMechanicalMCAAEstimate()
@@ -116,6 +116,7 @@ namespace hcui_e2e.Helpers.Estimates
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createNECANormalEstimateData);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _waitHelper.WaitUntilUrlContains("estimate-landing-page");
     }
 
     public void CreateNECADifficultEstimate()
@@ -124,6 +125,7 @@ namespace hcui_e2e.Helpers.Estimates
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createNECADifficultEstimateData);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _waitHelper.WaitUntilUrlContains("estimate-landing-page");
     }
 
     public void CreateNECAVeryDifficultEstimate()
@@ -132,6 +134,7 @@ namespace hcui_e2e.Helpers.Estimates
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createNECAVeryDifficultEstimateData);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _waitHelper.WaitUntilUrlContains("estimate-landing-page");
     }
 
     public void CreateEstimateFromProjectPageNewProject()
@@ -142,7 +145,7 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.SelectCreatNewProject();
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _waitHelper.WaitUntilUrlContains("takeoff-options");
+      _waitHelper.WaitUntilUrlContains("estimate-landing-page");
     }
 
     public void CreateEstimateFromProjectPageSelectExistingProject(string projectName)
@@ -152,7 +155,7 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.SelectProject(projectName);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _waitHelper.WaitUntilUrlContains("takeoff-options");
+      _waitHelper.WaitUntilUrlContains("estimate-landing-page");
     }
 
     #endregion Create Methods
@@ -344,6 +347,18 @@ namespace hcui_e2e.Helpers.Estimates
         _estimatePopUpPage.SelectLaborUnits(createEstimateData.LaborUnits);
         _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
       }
+    }
+
+    public void ClickPerformTakeoffInEstimateLandingPage()
+    {
+      _estimatesPage.ClickPerformTakeoffButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    public void ClickAddDrawingsInEstimateLandingPage()
+    {
+      _estimatesPage.ClickAddDrawingsButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     #endregion Private Methods

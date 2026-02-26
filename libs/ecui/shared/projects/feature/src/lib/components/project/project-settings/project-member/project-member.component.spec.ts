@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from "@angular/router/testing"
 import { FormsModule } from '@angular/forms';
@@ -39,7 +40,8 @@ describe(ProjectMemberComponent.name, () => {
                 MockComponent(MoreMenuComponent), MockComponent(BsConfirmModalComponent)
             ],
             providers: [
-                        { provide: ProjectService, useFactory: () => projectServiceStub }
+                { provide: ProjectService, useFactory: () => projectServiceStub },
+                provideZoneChangeDetection()
             ]
         })
         .compileComponents();

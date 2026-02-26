@@ -1,4 +1,4 @@
-import { signal, Pipe, PipeTransform } from '@angular/core';
+import { signal, Pipe, PipeTransform, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -44,6 +44,7 @@ describe('DrawingSelectionComponent', () => {
       declarations: [DrawingSelectionComponent],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

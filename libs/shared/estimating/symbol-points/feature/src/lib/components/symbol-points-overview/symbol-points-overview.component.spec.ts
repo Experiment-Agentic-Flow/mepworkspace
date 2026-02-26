@@ -1,4 +1,4 @@
-import { signal, WritableSignal } from '@angular/core';
+import { signal, WritableSignal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -53,6 +53,7 @@ describe('SymbolPointsOverviewComponent', () => {
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
+        provideZoneChangeDetection()
       ],
     });
 

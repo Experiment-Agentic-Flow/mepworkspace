@@ -1,4 +1,4 @@
-import { signal, TemplateRef } from '@angular/core';
+import { signal, TemplateRef, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AutoRenameDrawingsContainerFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
@@ -68,6 +68,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
           provide: SharedGraphicalTakeoffApi,
           useValue: sharedGraphicalTakeoffApi,
         },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(AutoRenameDrawingsContainerComponent, {

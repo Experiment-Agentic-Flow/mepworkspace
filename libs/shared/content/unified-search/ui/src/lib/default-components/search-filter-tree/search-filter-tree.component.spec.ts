@@ -3,7 +3,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SearchFilterTreeComponent } from './search-filter-tree.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { FilterCategory } from '../../models/filter-category';
 import { Node } from 'devextreme/ui/tree_list';
 import { By } from '@angular/platform-browser';
@@ -28,6 +28,9 @@ describe('SearchFilterTreeComponent', () => {
         DevextremeTestDoublesModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

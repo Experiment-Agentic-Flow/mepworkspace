@@ -3,6 +3,7 @@ import {
   DocumentToConvert,
   Drawing,
   DrawingOverlay,
+  DrawingPatch,
   DrawingsSelection,
   Legend,
   RenameDrawingContext,
@@ -186,18 +187,6 @@ export const editDrawingStatusError = createAction(
   props<{ drawingId: string; oldStatus: number }>()
 );
 
-export const editDrawingOrder = createAction(
-  '[Drawings] Edit Drawing Order',
-  props<{ id: string; newValue: number; oldValue: number }>()
-);
-
-export const editDrawingOrderSuccess = createAction('[Drawings] Edit Drawing Order Success');
-
-export const editDrawingOrderError = createAction(
-  '[Drawings] Edit Drawing Order Error',
-  props<{ id: string; oldValue: number }>()
-);
-
 export const editDrawingRotation = createAction(
   '[Drawings] Edit Drawing Rotation',
   props<{ drawingId: string; newRotation: any; oldRotation: any }>()
@@ -240,6 +229,13 @@ export const editMultipleDrawingsScale = createAction(
 export const editMultipleDrawingsScaleSuccess = createAction('[Drawings] Edit Multiple Drawings Scale Success');
 
 export const editMultipleDrawingsScaleError = createAction('[Drawings] Edit Multiple Drawings Scale Error');
+
+export const patchDrawing = createAction(
+  '[Drawings] Patch Drawing',
+  props<{ drawingId: string; patch: DrawingPatch }>()
+);
+export const patchDrawingSuccess = createAction('[Drawings] Patch Drawing Success');
+export const patchDrawingError = createAction('[Drawings] Patch Drawing Error');
 
 export const editDrawingMatrix = createAction(
   '[Drawings] Edit Drawing Matrix',

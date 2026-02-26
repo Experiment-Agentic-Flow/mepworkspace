@@ -4,7 +4,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { SourceCellTemplateComponent } from './source-cell-template.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ItemSourceType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 
@@ -23,6 +23,7 @@ describe('SourceCellTemplateComponent', () => {
       providers: [
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DxToolbarComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 
@@ -14,6 +15,9 @@ describe('MepToolbarComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [MepToolbarComponent, MockComponent(ToolbarTemplatesComponent), MockComponent(DxToolbarComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

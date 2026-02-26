@@ -3,6 +3,8 @@ import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/d
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay, PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ExportDrawingOptions } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ExportProcessor } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DownloadUtils } from '@hcworkspace/shared/utilities/download';
 import { PdfAnnotator, PdfLoader, PdfUtils } from '@hcworkspace/shared/utilities/pdf';
@@ -25,50 +27,69 @@ export class ExportService {
 
   constructor(
     private annotationsService: AnnotationsService,
-    private drawingsFacade: DrawingsFacade,
     private downloadUtils: DownloadUtils,
+    private drawingsFacade: DrawingsFacade,
+    private estimatesApi: EstimatesApi,
     private exportProcessor: ExportProcessor,
     private pdfAnnotator: PdfAnnotator,
     private pdfLoader: PdfLoader,
     private pdfUtils: PdfUtils
   ) {}
 
-  async exportDrawings(drawingIds: string[], estimateName: string) {
+  async exportDrawings(drawingIds: string[], options: ExportDrawingOptions) {
     if (drawingIds.length === 1) {
-      return this.exportDrawing(drawingIds[0]);
-    }
+      const file = await this.exportDrawing(drawingIds[0], options);
+      this.downloadUtils.downloadFile(file);
+    } else {
+      const zip = new lib.JSZip();
 
-    const zip = new lib.JSZip();
+      for (const drawingId of drawingIds) {
+        const file = await this.exportDrawing(drawingId, options, zip);
+        zip.file(file.name, file);
+      }
+
+      const content = await zip.generateAsync({ type: 'blob' });
+      lib.saveAs(content, `${this.estimatesApi.selectedEstimate().name}.zip`);
+    }
+  }
+
+  async exportDrawingsAsFiles(drawingIds: string[], options: ExportDrawingOptions): Promise<File[]> {
+    const files: File[] = [];
 
     for (const drawingId of drawingIds) {
-      await this.exportDrawing(drawingId, zip);
+      const file = await this.exportDrawing(drawingId, options);
+      files.push(file);
     }
-
-    const content = await zip.generateAsync({ type: 'blob' });
-    lib.saveAs(content, `${estimateName}.zip`);
+    return files;
   }
 
   async exportDrawingWithAnnotations(drawingId: string, annotations: AnnotationGroup[]) {
     const drawing = await this.getDrawing(drawingId);
 
-    await this.exportFromPdfOrPng(drawing, annotations);
+    const file = await this.exportFromPdfOrPng(drawing, annotations, {});
+    this.downloadUtils.downloadFile(file);
   }
 
-  private async exportDrawing(drawingId: string, zipFile: JSZip = undefined) {
+  private async exportDrawing(drawingId: string, options: ExportDrawingOptions, zipFile: JSZip = undefined) {
     const { drawing, annotations } = await this.getDrawingWithAnnotations(drawingId);
 
-    await this.exportFromPdfOrPng(drawing, annotations, zipFile);
+    return await this.exportFromPdfOrPng(drawing, annotations, options, zipFile);
   }
 
-  private async exportFromPdfOrPng(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip = undefined) {
+  private async exportFromPdfOrPng(
+    drawing: Drawing,
+    annotations: AnnotationGroup[],
+    options: ExportDrawingOptions,
+    zipFile: JSZip = undefined
+  ) {
     if (this.supportExportPdfVersion(drawing)) {
       try {
-        await this.exportFromPdf(drawing, annotations, zipFile);
+        return await this.exportFromPdf(drawing, annotations, options, zipFile);
       } catch {
-        await this.exportFromPng(drawing, annotations, zipFile);
+        return await this.exportFromPng(drawing, annotations, options, zipFile);
       }
     } else {
-      await this.exportFromPng(drawing, annotations, zipFile);
+      return await this.exportFromPng(drawing, annotations, options, zipFile);
     }
   }
 
@@ -96,12 +117,17 @@ export class ExportService {
     });
   }
 
-  private async exportFromPdf(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
+  private async exportFromPdf(
+    drawing: Drawing,
+    annotations: AnnotationGroup[],
+    options: ExportDrawingOptions,
+    zipFile: JSZip
+  ) {
     const dimensions = await this.pdfUtils.getDimensions(drawing.pdfPath, PNG_CONVERSION_DPI);
-    const image = await this.exportProcessor.getAnnotationsImage(drawing, annotations, dimensions);
+    const image = await this.exportProcessor.getAnnotationsImage(drawing, annotations, dimensions, options);
     const blob = await this.pdfAnnotator.annotatePdf(drawing.pdfPath, image);
 
-    this.downloadOrZipBlob(blob, `${this.getExportFileName(drawing)}.pdf`, zipFile);
+    return new File([blob], `${this.getExportFileName(drawing)}.pdf`, { type: blob.type });
   }
 
   private getExportFileName(drawing: Drawing) {
@@ -112,10 +138,16 @@ export class ExportService {
     return `${drawing.name}`;
   }
 
-  private async exportFromPng(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
-    const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
+  private async exportFromPng(
+    drawing: Drawing,
+    annotations: AnnotationGroup[],
+    options: ExportDrawingOptions,
+    zipFile: JSZip
+  ) {
+    const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations, options);
     const doc = this.exportCanvasToPdfAndDispose(canvas);
-    this.saveOrZipDoc(doc, `${this.getExportFileName(drawing)}.pdf`, zipFile);
+    const blob = doc.output('blob');
+    return new File([blob], `${this.getExportFileName(drawing)}.pdf`, { type: 'application/pdf' });
   }
 
   private async processOverlay(overlay: DrawingOverlay, zipFile: JSZip = undefined) {

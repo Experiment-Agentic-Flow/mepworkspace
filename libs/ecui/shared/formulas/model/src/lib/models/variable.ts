@@ -89,15 +89,16 @@ export class Variable {
       return undefined;
 
     if (mode == RoundingOption.MustBeExact) {
-      choiceMatch = choices.firstOrDefault(vc => vc.code == value);
+      choiceMatch = choices.find(vc => vc.code == value);
     } else {
       if (choices.length == 1) {
         choiceMatch = choices[0];
       } else {
         // for all rounding modes, exact wins
-        choiceMatch = choices.firstOrDefault(vc => vc.code == value);
+        choiceMatch = choices.find(vc => vc.code == value);
         if ( ! choiceMatch) {
-          const sortedChoices = choices.sort((c1, c2) => c1.code - c2.code);
+          const sortedChoices = [...choices];
+          sortedChoices.sort((c1, c2) => c1.code - c2.code);
           
           if (value < sortedChoices[0].code)
             choiceMatch = sortedChoices[0];

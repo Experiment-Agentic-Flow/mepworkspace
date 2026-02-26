@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { PriceFileProcessingActionsCellTemplateComponent } from './price-file-processing-actions-cell-template.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 
 describe('PriceFileProcessingActionsCellTemplateComponent', () => {
   let component: PriceFileProcessingActionsCellTemplateComponent;
@@ -44,6 +44,7 @@ describe('PriceFileProcessingActionsCellTemplateComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

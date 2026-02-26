@@ -5,6 +5,7 @@ import { ReplaySubject } from 'rxjs';
 import { SidebarFacade } from './sidebar.facade';
 import { SidebarPartialState } from './sidebar.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
+import * as SidebarActions from './sidebar.actions';
 
 describe('SidebarFacade', () => {
   let actions$: ReplaySubject<number>;
@@ -29,5 +30,35 @@ describe('SidebarFacade', () => {
 
   it('should be created', () => {
     expect(sidebarFacade).toBeTruthy();
+  });
+
+  it('should dispatch toggleSidebar action', () => {
+    sidebarFacade.toggleSidebar(true);
+    expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.toggleSidebar({ toggleSidebar: true }));
+  });
+
+  it('should dispatch an action to refresh toggleSidebar from state', () => {
+    sidebarFacade.resetToggleSidebar();
+    expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.resetToggleSidebar());
+  });
+
+  it('should dispatch openThread action', () => {
+    sidebarFacade.openThread('abc123');
+    expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.openThread({ id: 'abc123' }));
+  });
+
+  it('should dispatch resetThread action', () => {
+    sidebarFacade.resetThread();
+    expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.resetThread());
+  });
+
+  it('should dispatch loadThreads action', () => {
+    sidebarFacade.loadThreads();
+    expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.loadThreads());
+  });
+
+  it('should dispatch deleteThread action', () => {
+    sidebarFacade.deleteThread('abc123');
+    expect(store.dispatch).toHaveBeenCalledWith(SidebarActions.deleteThread({ id: 'abc123' }));
   });
 });

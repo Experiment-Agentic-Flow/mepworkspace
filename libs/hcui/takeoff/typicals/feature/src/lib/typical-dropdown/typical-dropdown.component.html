@@ -1,0 +1,22 @@
+<dx-drop-down-button
+  id="dropDownIconButton"
+  class="image-dropdownbutton"
+  [icon]="'assets/estimation/images/typical.svg'"
+  [showArrowIcon]="false"
+  dropDownContentTemplate="typicalDropDownMenuTemplate"
+  [dropDownOptions]="{ height: 'auto', width: 'auto', wrapperAttr: { id: 'toolbarDropDownMenu' } }"
+  [disabled]="disableButton$ | async"
+  (onButtonClick)="dropdownButtonClick()"
+>
+  <div *dxTemplate="let data of 'typicalDropDownMenuTemplate'">
+    <div id="typicalDropDownMenu" class="typical-dropdown-content">
+      <mep-typical-selection-base
+        [dataSource]="existingTypicalItems"
+        [showListTooltip]="true"
+        (listItemClick)="onItemClick($event)"
+        (createTypicalClick)="openTypicalsMenu()"
+        [typicalListSourceString]="'DropDownMenu'"
+      ></mep-typical-selection-base>
+    </div>
+  </div>
+</dx-drop-down-button>

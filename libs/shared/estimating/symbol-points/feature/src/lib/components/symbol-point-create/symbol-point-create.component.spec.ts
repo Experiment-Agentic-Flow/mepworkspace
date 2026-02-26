@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Directive, Input, signal } from '@angular/core';
+import { Directive, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -65,6 +65,7 @@ describe('SymbolPointCreateComponent', () => {
         { provide: PdfLoader, useValue: pdfLoader },
         { provide: PdfRenderer, useValue: pdfRenderer },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
+        provideZoneChangeDetection()
       ],
     });
 

@@ -1,9 +1,10 @@
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CopyEstimateComponent } from './copy-estimate.component';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ReactiveFormsModule } from '@angular/forms';
-import { BehaviorSubject } from 'rxjs';
-import { ElementRef } from '@angular/core';
+import { BehaviorSubject, EMPTY } from 'rxjs';
+import { ElementRef, signal, provideZoneChangeDetection } from '@angular/core';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
@@ -11,12 +12,14 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MockService } from 'ng-mocks';
 
 describe('CopyEstimateComponent', () => {
   let component: CopyEstimateComponent;
   let fixture: ComponentFixture<CopyEstimateComponent>;
   let estimateFacadeMock: jest.Mocked<HcuiEstimatesFacade>;
   const isCopyEstimateWithTakeoffSuccessSubject = new BehaviorSubject<boolean>(false);
+  let featureFlagsApi: FeatureFlagsApi;
 
   const mockEstimateInfo: EstimateInfo = {
     id: '123',
@@ -24,6 +27,10 @@ describe('CopyEstimateComponent', () => {
   } as EstimateInfo;
 
   beforeEach(async () => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
     estimateFacadeMock = {
       isCopyEstimateWithTakeoffSuccess$: isCopyEstimateWithTakeoffSuccessSubject.asObservable(),
       setIsOnCopyEstimateWithTakeoff: jest.fn(),
@@ -50,8 +57,9 @@ describe('CopyEstimateComponent', () => {
       ],
       providers: [
         { provide: HcuiEstimatesFacade, useValue: estimateFacadeMock },
-
-      ]
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CopyEstimateComponent);
@@ -81,7 +89,7 @@ describe('CopyEstimateComponent', () => {
 
   it('should map estimate info to form on showing', () => {
     // Arrange
-    fixture.componentRef.setInput('duplicateEstimate',  { id: '456', name: 'Another Estimate' } as EstimateInfo);
+    fixture.componentRef.setInput('duplicateEstimate', { id: '456', name: 'Another Estimate' } as EstimateInfo);
 
     // Act
     component.onShowing();
@@ -89,6 +97,7 @@ describe('CopyEstimateComponent', () => {
     // Assert
     expect(component.duplicateEstimateForm.get('id').value).toBe('456');
     expect(component.duplicateEstimateForm.get('estimateName').value).toBe('Another Estimate');
+    expect(component.isPartiallyChecked).toBe(false);
   });
 
   it('should focus on estimate name input when shown', () => {
@@ -159,7 +168,14 @@ describe('CopyEstimateComponent', () => {
     component.onSubmit();
 
     // Assert
-    expect(estimateFacadeMock.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(true, 'New Estimate Name');
+    expect(estimateFacadeMock.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(true, 'New Estimate Name',
+      {
+        copyCloseout: true,
+        copyDrawings: true,
+        copyEstimateLineItems: true,
+        copyEstimateWbs: true,
+      }
+    );
   });
 
   it('should trim estimate name when submitting', () => {
@@ -171,16 +187,138 @@ describe('CopyEstimateComponent', () => {
     component.onSubmit();
 
     // Assert
-    expect(estimateFacadeMock.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(true, 'Trimmed Name');
+    expect(estimateFacadeMock.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(true, 'Trimmed Name', {
+      copyCloseout: true,
+      copyDrawings: true,
+      copyEstimateLineItems: true,
+      copyEstimateWbs: true,
+    });
   });
 
-
   it('should correctly determine if whitespace error should be shown', () => {
-
     component.duplicateEstimateForm.get('estimateName').setValue('Valid Name');
     expect(component.showErrorForWhitespaceInvalidEstimateName).toBeFalsy();
 
     component.duplicateEstimateForm.get('estimateName').setValue('   ');
     expect(component.showErrorForWhitespaceInvalidEstimateName).toBeTruthy();
+  });
+  describe('onCopyAll', () => {
+    it('should set all checkboxes to true and set isPartiallyChecked on false when copyAll is checked', () => {
+      // Arrange
+      component.duplicateEstimateForm.get('copyAll').setValue(false);
+      component.duplicateOptions.forEach((option) => {
+        component.duplicateEstimateForm.get(option.controlId).setValue(false);
+      });
+      component.isPartiallyChecked = true;
+
+      // Act
+      component.duplicateEstimateForm.get('copyAll').setValue(true);
+      component.onCopyAll();
+
+      // Assert
+      component.duplicateOptions.forEach((option) => {
+        expect(component.duplicateEstimateForm.get(option.controlId).value).toBe(true);
+      });
+      expect(component.isPartiallyChecked).toBe(false);
+    });
+
+    it('should set all checkboxes to false when copyAll is unchecked', () => {
+      // Arrange
+      component.duplicateEstimateForm.get('copyAll').setValue(true);
+      component.duplicateOptions.forEach((option) => {
+        component.duplicateEstimateForm.get(option.controlId).setValue(true);
+      });
+
+      // Act
+      component.duplicateEstimateForm.get('copyAll').setValue(false);
+      component.onCopyAll();
+
+      // Assert
+      component.duplicateOptions.forEach((option) => {
+        expect(component.duplicateEstimateForm.get(option.controlId).value).toBe(false);
+      });
+    });
+  });
+
+  describe('onCheckboxChange', () => {
+    it('should set copyAll to true and isPartiallyChecked to false when all checkboxes are checked', () => {
+      // Arrange
+      component.duplicateOptions.forEach((option) => {
+        component.duplicateEstimateForm.get(option.controlId).setValue(true);
+      });
+      component.duplicateEstimateForm.get('copyAll').setValue(false);
+      component.isPartiallyChecked = true;
+
+      // Act
+      component.onCheckboxChange();
+
+      // Assert
+      expect(component.duplicateEstimateForm.get('copyAll').value).toBe(true);
+      expect(component.isPartiallyChecked).toBe(false);
+    });
+
+    it('should set copyAll to false and isPartiallyChecked to false when all checkboxes are unchecked', () => {
+      // Arrange
+      component.duplicateOptions.forEach((option) => {
+        component.duplicateEstimateForm.get(option.controlId).setValue(false);
+      });
+      component.duplicateEstimateForm.get('copyAll').setValue(true);
+      component.isPartiallyChecked = true;
+
+      // Act
+      component.onCheckboxChange();
+
+      // Assert
+      expect(component.duplicateEstimateForm.get('copyAll').value).toBe(false);
+      expect(component.isPartiallyChecked).toBe(false);
+    });
+
+    it('should set copyAll to false and isPartiallyChecked to true when some checkboxes are checked', () => {
+      // Arrange
+      component.duplicateEstimateForm.get('copyDrawings').setValue(true);
+      component.duplicateEstimateForm.get('copyEstimateWbs').setValue(true);
+      component.duplicateEstimateForm.get('copyEstimateLineItems').setValue(false);
+      component.duplicateEstimateForm.get('copyCloseout').setValue(false);
+      component.duplicateEstimateForm.get('copyAll').setValue(true);
+      component.isPartiallyChecked = false;
+
+      // Act
+      component.onCheckboxChange();
+
+      // Assert
+      expect(component.duplicateEstimateForm.get('copyAll').value).toBe(false);
+      expect(component.isPartiallyChecked).toBe(true);
+    });
+
+    it('should set isPartiallyChecked to true when only one checkbox is checked', () => {
+      // Arrange
+      component.duplicateEstimateForm.get('copyDrawings').setValue(true);
+      component.duplicateEstimateForm.get('copyEstimateWbs').setValue(false);
+      component.duplicateEstimateForm.get('copyEstimateLineItems').setValue(false);
+      component.duplicateEstimateForm.get('copyCloseout').setValue(false);
+      component.isPartiallyChecked = false;
+
+      // Act
+      component.onCheckboxChange();
+
+      // Assert
+      expect(component.isPartiallyChecked).toBe(true);
+      expect(component.duplicateEstimateForm.get('copyAll').value).toBe(false);
+    });
+    it('should set isPartiallyChecked to true when all but one checkbox is checked', () => {
+      // Arrange
+      component.duplicateEstimateForm.get('copyDrawings').setValue(true);
+      component.duplicateEstimateForm.get('copyEstimateWbs').setValue(true);
+      component.duplicateEstimateForm.get('copyEstimateLineItems').setValue(true);
+      component.duplicateEstimateForm.get('copyCloseout').setValue(false);
+      component.isPartiallyChecked = false;
+
+      // Act
+      component.onCheckboxChange();
+
+      // Assert
+      expect(component.isPartiallyChecked).toBe(true);
+      expect(component.duplicateEstimateForm.get('copyAll').value).toBe(false);
+    });
   });
 });

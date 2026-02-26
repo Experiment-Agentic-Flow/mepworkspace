@@ -8,7 +8,7 @@
   }
 
   .disabledInput {
-    background-color: #DDDDEE;
+    background-color: #ddddee;
   }
 
   .measure-type-div {
@@ -43,7 +43,7 @@
     .count-input {
       border-radius: 0;
       outline: none;
-      border: 1px solid $col_gray_1;
+      border: 1px solid $col_neutral_gray_1;
       height: $spacing-05;
 
       & div.dx-texteditor-container {
@@ -60,12 +60,12 @@
           border-radius: 0;
           font-weight: $font-weight-regular;
           font-size: $font-size-14;
-          color: $col_trimble_gray;
+          color: $col_trimble_brand_neutral_gray;
         }
       }
 
       & div.dx-placeholder {
-        color: $col_gray_5;
+        color: $col_neutral_gray_5;
         font-size: $font-size-14;
         font-style: $font-style-italic;
         font-weight: $font-weight-regular;

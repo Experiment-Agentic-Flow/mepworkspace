@@ -9,6 +9,10 @@ import { FeatureFlags } from '../../hcui-flags';
 })
 export class MenuDefinition {
   readonly quotesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.DEV_TruEst_Quotes);
+  readonly costAllocationEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_CostAllocation
+  );
+  readonly bidBreakdownEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_BidBreakdown);
 
   constructor(
     private translocoService: TranslocoService,
@@ -246,15 +250,49 @@ export class MenuDefinition {
     };
   }
 
+  costAllocation(): Menu {
+    return {
+      id: 'menuCostAllocation',
+      text: this.translocoService.translate('leftNavigation.costAllocation'),
+      link: '/estimate-closeout/cost-allocation',
+      icon: 'icon-submenu.svg',
+      items: [],
+      dataProductId: 'costAllocationTab',
+    };
+  }
+
+  bidBreakdown(): Menu {
+    return {
+      id: 'menuBidBreakdown',
+      text: this.translocoService.translate('leftNavigation.bidBreakdowns'),
+      link: '/bid-breakdowns',
+      icon: 'icon-submenu.svg',
+      items: [],
+      dataProductId: 'bidBreakdownTab',
+    };
+  }
+
   closeout(): Menu {
+    const baseMenuItems: Menu[] = [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors()];
+
+    const menuItems: Menu[] = this.quotesEnabled()
+      ? [...baseMenuItems, this.quotes(), this.finalPricing()]
+      : [...baseMenuItems, this.finalPricing()];
+
+    if (this.bidBreakdownEnabled()) {
+      menuItems.push(this.bidBreakdown());
+    }
+
+    if (this.costAllocationEnabled()) {
+      menuItems.push(this.costAllocation());
+    }
+
     return {
       id: 'menuCloseout',
       text: this.translocoService.translate('leftNavigation.closeout'),
       link: '/estimate-closeout',
       icon: 'icon-closeout.svg',
-      items: !this.quotesEnabled()
-      ? [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors(), this.finalPricing()]
-      : [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors(), this.quotes(), this.finalPricing()],
+      items: menuItems,
       dataProductId: 'closeoutTab',
     };
   }

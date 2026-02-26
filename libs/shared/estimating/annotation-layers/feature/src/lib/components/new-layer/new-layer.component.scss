@@ -16,12 +16,12 @@
       outline: none;
       background: none;
       .eraser-svg-icon {
-        --fill: #{$col_trimble_gray};
-        --stroke: #{$col_trimble_gray};
+        --fill: #{$col_trimble_brand_neutral_gray};
+        --stroke: #{$col_trimble_brand_neutral_gray};
       }
       .eraser-svg-icon-disabled {
-        --fill: #{$col_gray_2};
-        --stroke: #{$col_gray_2};
+        --fill: #{$col_neutral_gray_2};
+        --stroke: #{$col_neutral_gray_2};
       }
     }
     .btn-disabled {

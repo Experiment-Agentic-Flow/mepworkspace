@@ -1,19 +1,10 @@
 describe('ObjectExtensions', () => {
   const testData = { id: '1', name: 'test' };
   it('throwIfUndefined', () => {
-    expect(() => Object.throwIfUndefined(null)).toThrowError('Value was null or undefined.');
+    expect(() => Object.throwIfUndefined(null)).toThrow('Value was null or undefined.');
 
     // else part
     expect(Object.throwIfUndefined(testData)).toBeDefined();
-  });
-
-  it('undefinedIfNull', () => {
-    expect(Object.undefinedIfNull(null)).toBeUndefined();
-
-    expect(Object.undefinedIfNull(undefined)).toBeUndefined();
-
-    // else part
-    expect(Object.undefinedIfNull(testData)).toBeDefined();
   });
 
   it('defaultIfUndefined', () => {

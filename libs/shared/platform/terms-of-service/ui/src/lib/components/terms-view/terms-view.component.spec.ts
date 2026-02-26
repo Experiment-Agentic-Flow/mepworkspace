@@ -1,4 +1,5 @@
 import { PdfViewerConfig } from './../../models/pdf-viewer-config.model';
+import { provideZoneChangeDetection } from '@angular/core';
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -12,7 +13,10 @@ describe('TermsViewComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [TermsViewComponent],
-      imports: [NgxExtendedPdfViewerModule]
+      imports: [NgxExtendedPdfViewerModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

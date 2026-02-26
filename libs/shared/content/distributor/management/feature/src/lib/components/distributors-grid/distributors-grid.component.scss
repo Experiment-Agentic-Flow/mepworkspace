@@ -4,7 +4,7 @@
   margin: 0 14px 20px 14px;
   padding-top: 20px;
   height: calc(100% - 14px);
-  border-bottom: 1px solid $col_gray_2;
+  border-bottom: 1px solid $col_neutral_gray_2;
 }
 
 :host ::ng-deep .distributors-grid-container mep-grid .dx-sort {
@@ -17,11 +17,11 @@
   }
 
   .dx-header-row td {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-datagrid-text-content {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
   }
 
   .colored-chip {
@@ -36,7 +36,8 @@
     padding-right: 5px;
   }
 
-  #mainEmailAddress, #countOfEmails {
+  #mainEmailAddress,
+  #countOfEmails {
     .colored-chip {
       border-radius: 12px;
     }

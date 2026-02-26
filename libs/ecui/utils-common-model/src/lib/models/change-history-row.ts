@@ -2,6 +2,7 @@ import { ChangeHistoryRowEntry } from './change-history-row-entry';
 import { ChangeHistoryRowSection } from './change-history-row-section';
 
 export class ChangeHistoryRow {
+  id: string; // Used for unicity in lists and debugging
   // Local time; convert if server uses different format
   dateOfChange: Date;
   // User's TID name and UUID
@@ -18,7 +19,6 @@ export class ChangeHistoryRow {
   expandedSections: ChangeHistoryRowSection[] = [];
 
   // UI
-  isExpanded = false;
   isHidden = false; // allow us to hide certain entries 
   changeTypeText: string;
   changeMethodText: string = "by Editing";

@@ -35,6 +35,38 @@
         </div>
       </div>
 
+      @if (searchProvider)
+      {
+      <div class="row mb-3">
+        <div class="col">
+          <auto-complete
+            [rightIconIsMaterial]="true"
+            [rightIcon]="'chevron_down'"
+            iconSize="20px"
+            height="37px"
+            inputDivHeight="35px"
+            width="100%"
+            menuWidth="100%"
+            menuHeight="75px"
+            [id]="'auto-complete'"
+            [label]="tl('valueLabel')"
+            [title]="tl('valueLabel')"
+            [includeMagicLabel]="true"
+            [alwaysShowLabel]="true"
+            placeHolder=""
+            [textInput]="textInputLogic"
+            [searchProvider]="searchProvider"
+            [escapeKeyReverts]="true"
+            [overrideCss]= "true"
+            [isBubbleErrorToolTip]="true"
+            (suggestionSelected)="onAutoCompleteSelected($event)"
+            (suggestionEntered)="onAutoCompleteEntered()"
+          ></auto-complete>
+        </div>
+      </div>
+      }
+      @else
+      {
       <div class="row mb-3">
         <div class="col">
           <text-input 
@@ -53,6 +85,7 @@
           </text-input>
         </div>
       </div>
+      }
 
       <div class="row mb-2" style="cursor:pointer">
         <div class="col-auto">

@@ -6,8 +6,7 @@ import { Component, Input } from "@angular/core";
 @Component({
   selector: "simple-combo-box",
   templateUrl: "./simple-combo-box.component.html",
-  styleUrls: ["./simple-combo-box.component.css"],
-  standalone: false
+  styleUrls: ["./simple-combo-box.component.css"]
 })
 export class SimpleComboBoxComponent {
 

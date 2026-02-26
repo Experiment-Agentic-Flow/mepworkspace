@@ -10,6 +10,7 @@ import {
   CircleAnnotation,
   CountTakeoffAnnotation,
   LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
   LengthTakeoffCircleAnnotation,
   ManualCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -38,7 +39,6 @@ describe('AnnotationsSelectors', () => {
         annotationGroupsBeingSaved: [],
         currentAnnotation: null,
         isAnnotationGroupError: true,
-        isAnnotationGroupsUpdated: true,
         isAnnotationGroupDeleted: true,
         isAnnotationScaleUpdated: false,
         selectedAnnotationIds: [],
@@ -104,13 +104,6 @@ describe('AnnotationsSelectors', () => {
 
       const result = annotationsSelectors.getAnnotationsDeleted(state);
       expect(result).toBe(annotationsDeleted);
-    });
-  });
-
-  describe('getIsAnnotationGroupsUpdated', () => {
-    it('should return isAnnotationGroupsUpdated value', () => {
-      const result = annotationsSelectors.getIsAnnotationGroupsUpdated(state);
-      expect(result).toBe(true);
     });
   });
 
@@ -206,9 +199,12 @@ describe('AnnotationsSelectors', () => {
               drawingId: 'drawingId',
               estimateId: 'estimateId',
               estimateLineItemId: 'estimateLineItemId',
-              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              annotations: [
+                { type: 'line', length: 25 },
+                { type: 'line', length: 75 },
+              ],
               order: 1,
-            },
+            } as AnnotationGroup,
           },
           drawingId: 'anotherDrawingId',
         },
@@ -286,7 +282,10 @@ describe('AnnotationsSelectors', () => {
           ...state[ANNOTATIONS_FEATURE_KEY],
           annotationGroups: <AnnotationGroup[]>[
             {
-              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              annotations: [
+                { type: 'line', length: 25 },
+                { type: 'line', length: 75 },
+              ],
               order: 1,
             },
           ],
@@ -296,9 +295,12 @@ describe('AnnotationsSelectors', () => {
               drawingId: 'drawingId',
               estimateId: 'estimateId',
               estimateLineItemId: 'estimateLineItemId',
-              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              annotations: [
+                { type: 'line', length: 25 },
+                { type: 'line', length: 75 },
+              ],
               order: 1,
-            },
+            } as AnnotationGroup,
           },
           drawingId: 'drawingId',
         },
@@ -446,9 +448,12 @@ describe('AnnotationsSelectors', () => {
               drawingId: 'drawingId',
               estimateId: 'estimateId',
               estimateLineItemId: 'estimateLineItemId',
-              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              annotations: [
+                { type: 'line', length: 25 },
+                { type: 'line', length: 75 },
+              ],
               order: 1,
-            },
+            } as AnnotationGroup,
           },
         },
       };
@@ -1039,7 +1044,7 @@ describe('AnnotationsSelectors', () => {
               adder: 10,
             },
           ],
-        } as AnnotationGroup<LengthTakeoffAnnotation>,
+        } as LengthTakeoffAnnotationGroup,
       ];
       state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationIds = ['test-annotation-id'];
 
@@ -1078,7 +1083,7 @@ describe('AnnotationsSelectors', () => {
               adder: 10,
             },
           ],
-        } as AnnotationGroup<LengthTakeoffAnnotation>,
+        } as LengthTakeoffAnnotationGroup,
       ];
       state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationIds = ['test-annotation-id'];
 
@@ -2015,6 +2020,28 @@ describe('AnnotationsSelectors', () => {
               user: { id: 'userId1' } as AnnotationGroupUser,
               customDescription: 'pathway2',
             } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.avoidanceArea,
+                  layerId: 'layerId1',
+                  visible: true,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+              customDescription: 'avoidanceArea1',
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.avoidanceArea,
+                  layerId: 'layerId1',
+                  visible: true,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+              customDescription: 'avoidanceArea2',
+            } as AnnotationGroup,
           ] as AnnotationGroup[],
           pendingAnnotationGroupsById: {},
           drawingId: 'anotherDrawingId',
@@ -2033,6 +2060,10 @@ describe('AnnotationsSelectors', () => {
             pathways: {
               pathway1: { checked: true, isVisible: true },
               pathway2: { checked: false, isVisible: true },
+            },
+            avoidanceAreas: {
+              avoidanceArea1: { checked: true, isVisible: true },
+              avoidanceArea2: { checked: false, isVisible: true },
             },
             workspaces: {
               workspace1: { checked: true, isVisible: true },
@@ -2094,6 +2125,17 @@ describe('AnnotationsSelectors', () => {
             } as Annotation,
           ],
           customDescription: 'pathway1',
+          user: { id: 'userId1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+        {
+          annotations: [
+            {
+              groupType: AnnotationGroupType.avoidanceArea,
+              layerId: 'layerId1',
+              visible: true,
+            } as Annotation,
+          ],
+          customDescription: 'avoidanceArea1',
           user: { id: 'userId1' } as AnnotationGroupUser,
         } as AnnotationGroup,
       ] as AnnotationGroup[]);
@@ -2268,16 +2310,16 @@ describe('AnnotationsSelectors', () => {
       let result = annotationsSelectors.getAnnotationGroupsBeingSaved(state);
       expect(result).toEqual([]);
 
-      const mockGroupsBeingSaved: AnnotationGroup[] = [
+      const mockGroupsBeingSaved = [
         {
           id: 'group-being-saved-1',
           drawingId: 'test-drawingId',
           estimateId: 'test-estimateId',
           estimateLineItemId: 'test-estimateLineItemId',
-          annotations: [{ id: 'a1', groupId: 'group-being-saved-1' }] as Annotation[],
+          annotations: [{ id: 'a1', groupId: 'group-being-saved-1' }],
           order: 5,
         },
-      ];
+      ] as AnnotationGroup[];
 
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {

@@ -4,7 +4,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ImportButtonComponent } from './import-button.component';
 import { ImportCrossReferenceComponent } from '../import-cross-reference/import-cross-reference.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('ImportButtonComponent', () => {
   let component: ImportButtonComponent;
@@ -21,6 +21,7 @@ describe('ImportButtonComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

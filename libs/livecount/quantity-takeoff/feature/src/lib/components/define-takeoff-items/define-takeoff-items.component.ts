@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, Output, EventEmitter, Input } from '@angular/core';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
@@ -16,6 +16,7 @@ export class DefineTakeoffItemsComponent {
   showDefineTakeoffItemsModal = false;
   models$: Observable<Model3D[]>;
   @Output() groupingDefinitionUpdated = new EventEmitter();
+  @Input() disabled = false;
 
   constructor(private modelsApi: ModelsApi) {}
 

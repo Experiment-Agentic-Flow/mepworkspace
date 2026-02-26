@@ -7,6 +7,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import {
+  getItemTypesByIndustry,
   ItemType,
   OriginType,
   OriginTypeTranslated,
@@ -16,20 +17,20 @@ import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import {
-  QuantityTakeoffService,
-  loadTakeoffManager,
-  QuantityTakeoffPartialState,
+  QuantityTakeoffManagerState,
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { distinctUntilChanged, filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
-import { Store } from '@ngrx/store';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { invisibleUnicodeText } from '../../../constants/constants';
+import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { ActivePropertiesInfo, Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
+import { cloneDeep } from 'lodash';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -58,11 +59,10 @@ export class TakeoffItemGridConfig {
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private quantityTakeoffService: QuantityTakeoffService,
-    private store: Store<QuantityTakeoffPartialState>,
     private takeoffItemDataSourceConfig: TakeoffItemDataSourceConfig,
     private modelsApi: ModelsApi,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -75,7 +75,18 @@ export class TakeoffItemGridConfig {
       displayExpr: 'translation',
     };
 
-    this.itemTypes = this.quantityTakeoffService.getItemTypes();
+    this.estimatesApi.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => {
+      const hasExtendedItemTypesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ItemTypesMEP')();
+
+      // Initialize item types with translated display names for dropdown
+      this.itemTypes = getItemTypesByIndustry(hasExtendedItemTypesEnabled ? estimate.industry : undefined, true).map(
+        (itemType) => ({
+          id: itemType,
+          name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${itemType}`),
+        })
+      );
+    });
+
     this.quantityTakeoffItemDetailColumns = [
       this.rowSelector,
       this.takeoffItemGridColumnDefinition.itemDescription.name,
@@ -110,21 +121,11 @@ export class TakeoffItemGridConfig {
    */
   public async initializeConfigurations(): Promise<void> {
     this.options = createGridOptions({
-      columns: this.getGridColumns(),
+      columns: this.getAllApplicableColumns(),
       toolbarOptions: createToolbarOptions(),
     });
     const userId = await firstValueFrom(this.stateService.userId$);
     this.options.stateStoring.storageKey = `takeoff-manager-grid-user-state-${userId}`;
-  }
-
-  getGridColumns(): MEPColumnOptions[] {
-    return [
-      this.takeoffItemGridColumnDefinition.itemDescription,
-      this.takeoffItemGridColumnDefinition.itemType,
-      this.takeoffItemGridColumnDefinition.origin,
-      this.takeoffItemGridColumnDefinition.documentName,
-      this.takeoffItemGridColumnDefinition.count,
-    ];
   }
 
   getOriginValues = (): OriginTypeTranslated[] => {
@@ -148,7 +149,7 @@ export class TakeoffItemGridConfig {
    * @returns Configured DevExtreme DataSource
    */
   getDataSourceConfiguration(parentId?: string): DataSource {
-    this.store.dispatch(loadTakeoffManager());
+    this.quantityTakeoffManagerFacade.loadTakeoffManager(parentId);
     return this.takeoffItemDataSourceConfig.getDataSourceConfiguration(parentId);
   }
 
@@ -189,17 +190,17 @@ export class TakeoffItemGridConfig {
   private getDocumentName = (cell) => {
     const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
 
-    if(!!cell.data.jobModelId) {
+    if (!!cell.data.jobModelId) {
       const jobModelId = cell.data.jobModelId;
       const jobModelDocument = documentNames.find((doc) => doc.id === jobModelId);
-    
+
       return jobModelDocument.name;
     }
 
     const drawingIds = Object.keys(cell.data)
       .filter((key) => !!cell.data[key]?.annotationId)
       .map((key) => cell.data[key].drawingId)
-      .filter(drawingId => !!drawingId);
+      .filter((drawingId) => !!drawingId);
 
     return [...new Set(drawingIds)]
       .map((drawingId) => {
@@ -277,22 +278,27 @@ export class TakeoffItemGridConfig {
   getAllApplicableColumns(): MEPColumnOptions[] {
     const active3DProperties = this.modelsList?.reduce((result, model) => {
       if (model?.activeProperties?.length) {
+        const cloneActiveProperties = cloneDeep(model.activeProperties);
         return [
           ...result,
-          ...model.activeProperties.map((prop) =>
-            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}`)
-          ),
+          ...cloneActiveProperties.map((prop) => ({
+            columnOption: this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}_${model.id}`),
+            activatedDate: new Date(prop.activatedDate),
+          })),
         ];
       }
       return result;
     }, []);
+
+    active3DProperties.sort((a, b) => a.activatedDate.getTime() - b.activatedDate.getTime());
+
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
       this.takeoffItemGridColumnDefinition.itemType,
       this.takeoffItemGridColumnDefinition.origin,
       this.takeoffItemGridColumnDefinition.documentName,
       this.takeoffItemGridColumnDefinition.count,
-      ...active3DProperties,
+      ...active3DProperties.map((prop) => prop.columnOption),
     ];
   }
 

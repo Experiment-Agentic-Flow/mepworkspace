@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
@@ -41,6 +41,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
       providers: [
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

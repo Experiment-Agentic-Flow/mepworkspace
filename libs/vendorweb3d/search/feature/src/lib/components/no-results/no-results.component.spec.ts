@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { NoResultsComponent } from './no-results.component';
 
 describe('NoResultsComponent', () => {
@@ -11,7 +12,9 @@ describe('NoResultsComponent', () => {
       declarations: [
         NoResultsComponent,
       ],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

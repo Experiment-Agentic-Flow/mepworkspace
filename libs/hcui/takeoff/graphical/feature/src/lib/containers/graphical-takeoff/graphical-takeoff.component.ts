@@ -8,7 +8,6 @@ import {
   OnInit,
   QueryList,
   signal,
-  Signal,
   ViewChild,
   ViewChildren,
 } from '@angular/core';
@@ -27,6 +26,7 @@ import {
   AnnotationGroupType,
   AnnotationWith,
   DescriptionByTakeoffIds,
+  TakeoffAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -39,7 +39,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -54,7 +53,6 @@ import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 
@@ -90,7 +88,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private takeoffPanelFacade = inject(TakeoffPanelFacade);
   private toastService = inject(MepToastService);
   private takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
-  private featureFlagsApi = inject(FeatureFlagsApi);
   private drawingsApi = inject(DrawingsApi);
   public stateService = inject(StateService);
   private mepAuthenticationApi = inject(AuthenticateApi);
@@ -130,9 +127,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     map((autocountContextRequiresCanvas) => {
       return !autocountContextRequiresCanvas;
     })
-  );
-  isUpdateFaultToleranceEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
   readonly isSpinnerVisible = signal(false);
@@ -299,14 +293,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId, this.transactionId);
       });
 
-    this.stateService.linkErrorInformation$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((linkErrorInformation) => linkErrorInformation != null)
-      )
-      .subscribe(() => {
-        this.onToggleSpinner(false);
-      });
+    this.takeoffOrchestratorApi.linkErrorInformation$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.onToggleSpinner(false);
+    });
 
     this.stateService.linkSuccessResult$
       .pipe(
@@ -548,24 +537,11 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private saveAnnotationGroups(allData: AnnotationGroupPersistenceData) {
-    if (this.isUpdateFaultToleranceEnabled()) {
-      // Process all annotation groups (both linked and unlinked) in a single batch using AnnotationPersistencePreparationService
-      const updateTakeoffSagaRequest =
-        this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
-          allData,
-          this.estimatesApi.selectedEstimateId()
-        );
-
-      this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffSagaRequest);
-    }
-    // TODO[HON-30833]: remove when TruEst_DEV_FaultToleranceUpdate is removed.
-    else {
-      const { unlinkedPersistenceData, linkedPersistenceData } =
-        this.annotationPersistencePreparationService.prepareAnnotationGroupsByLinkage(allData);
-
-      this.graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups(linkedPersistenceData);
-      this.annotationsApi.persistGroups(unlinkedPersistenceData);
-    }
+    const updateTakeoffSagaRequest = this.annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence(
+      allData,
+      this.estimatesApi.selectedEstimateId()
+    );
+    this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffSagaRequest);
   }
 
   private deleteLinkedAnnotationGroup(estimateLineItemId: string, annotationGroupId: string) {
@@ -589,33 +565,38 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private saveTakeoffInProgress(takeoffInProgress: TakeoffInProgress, data: AnnotationGroupPersistenceData) {
     if (takeoffInProgress.takeoffId === this.selectedLineItemId) {
       // using first group: even if the measurement is multi-page, linking is initiated from a single group
-      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave[0], takeoffInProgress.isLinkToEstimatingStep);
+      this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave, takeoffInProgress.isLinkToEstimatingStep);
     } else {
-      this.coreTakeoffFacade.commitTakeoff(data.groupsToSave);
+      this.takeoffOrchestratorApi.setTakeoffAnnotationGroups(data.groupsToSave as TakeoffAnnotationGroup[]);
+      this.coreTakeoffFacade.commitTakeoff();
     }
   }
 
-  private linkAnnotationGroupToSelectedLineItem(annotationGroup: AnnotationGroup, isLinkToEstimatingStep: boolean) {
+  private linkAnnotationGroupToSelectedLineItem(annotationGroups: AnnotationGroup[], isLinkToEstimatingStep: boolean) {
     this.onToggleSpinner(true);
 
-    const groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+    // the last annotations group has updated information on annotations for multi-drawing link
+    // so we calculate correctly quantities (using allCounts from multiDrawingLink)
+    const annotationGroup = annotationGroups[annotationGroups.length - 1];
+    const groupQuantities = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
 
-    const drawingId = annotationGroup.multiPageId
-      ? annotationGroup.annotations.find((annotation): annotation is AnnotationWith<'multiDrawingLink'> => {
-          return Boolean('multiDrawingLink' in annotation && annotation.multiDrawingLink);
-        }).multiDrawingLink.allCounts[0].revisionId
-      : annotationGroup.drawingId;
+    const drawingId =
+      'multiPageId' in annotationGroup && annotationGroup.multiPageId
+        ? annotationGroup.annotations.find((annotation): annotation is AnnotationWith<'multiDrawingLink'> => {
+            return Boolean('multiDrawingLink' in annotation && annotation.multiDrawingLink);
+          }).multiDrawingLink.allCounts[0].revisionId
+        : annotationGroup.drawingId;
 
     this.stateService.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
-      measurementId: annotationGroup.multiPageId || annotationGroup.id,
+      measurementId: ('multiPageId' in annotationGroup && annotationGroup.multiPageId) || annotationGroup.id,
       estimateId: annotationGroup.estimateId,
       count: groupQuantities.countedCount,
       length: groupQuantities.countedLength,
       itemDescription: this.itemDescription,
-      annotationSourceName: annotationGroup.sourceName,
+      annotationSourceName: ('sourceName' in annotationGroup && annotationGroup.sourceName) || undefined,
       drawingId: drawingId,
-      annotationGroupToSave: isLinkToEstimatingStep ? null : annotationGroup,
+      annotationGroupsToSave: isLinkToEstimatingStep ? null : annotationGroups,
     });
   }
 
@@ -761,8 +742,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     //If message is null then the user pressed cancel, so no error required
     if (event?.message) {
-      this.isBottomPanelOpen = false;
-      this.collapseBottomPanel();
       event.success
         ? this.toastService.success(event.message, null, 5000)
         : this.toastService.error(event.message, null, 5000);

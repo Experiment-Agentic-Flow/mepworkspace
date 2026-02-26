@@ -1,12 +1,15 @@
 import { Component, OnInit, AfterViewChecked, Input, Output, EventEmitter } from '@angular/core';
 import { UserAppSettingsSearch } from '@hcworkspace/ecui/ui-common-model';
 import { FieldPath, FocusHelper } from '@hcworkspace/ecui/utils-common';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { BsComboBoxComponent } from '../bs-combobox/bs-combobox.component';
+import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
 
 @Component({
   selector: 'searchbar',
   templateUrl: './searchbar.component.html',
   styleUrls: ['./searchbar.component.css'],
-  standalone: false
+  imports: [TranslocoDirective, BsComboBoxComponent, IconButtonComponent]
 })
 export class SearchbarComponent implements OnInit, AfterViewChecked {
   @Input() showSearch = false;

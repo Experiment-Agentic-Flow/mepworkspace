@@ -1,0 +1,33 @@
+
+<div class="schedule" 
+  [id]="'ai-designations-preview-panel-item-' + currentSchedule()?.id" 
+  *transloco="let t; read: 'schedules.previewPanel'">
+  <div class="schedule-name">
+    {{ currentSchedule()?.name }}
+  </div>
+
+  @if (showScheduleCategories()) {
+    <div class="category-name">
+      {{ t('category') }}
+    </div>
+
+    <ng-select
+      [id]="'scheduleCategorySelect-' + currentSchedule()?.id"
+      class="schedule-category-select"
+      [items]="translatedScheduleCategories"
+      [(ngModel)]="currentScheduleCategory"
+      [ngModelOptions]="{ standalone: true }"
+      bindLabel="value"
+      [multiple]="false"
+      [clearable]="false"
+      [searchable]="false"
+      (change)="onCategoryChange($event)"
+      [placeholder]="t('selectCategory')"
+    >
+    </ng-select>
+  }
+
+
+  <mep-ai-schedules-preview-grid [schedule]="currentSchedule()"></mep-ai-schedules-preview-grid>
+</div>
+

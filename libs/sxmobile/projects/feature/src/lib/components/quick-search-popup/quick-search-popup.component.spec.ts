@@ -3,7 +3,7 @@ import { QuickSearchPopupComponent } from './quick-search-popup.component';
 import { MockService } from 'ng-mocks';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { EMPTY, of, Subject } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { PopupControlService } from '@hcworkspace/sxmobile/shared/feature';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
@@ -102,7 +102,9 @@ describe('QuickSearchPopupComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [QuickSearchPopupComponent, MepSpinnerDirectiveStub],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }],
+      providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(QuickSearchPopupComponent);

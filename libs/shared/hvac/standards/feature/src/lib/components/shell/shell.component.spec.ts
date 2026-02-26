@@ -6,7 +6,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { CreateShopRequest } from '@hcworkspace/shared/hvac/standards/model';
@@ -58,7 +58,8 @@ describe('ShellComponent', () => {
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: HvacStandardsFacade, useValue: mockHvacStandardsFacade },
           { provide: StateService, useFactory: () => mockStateService },
-        ],
+        provideZoneChangeDetection()
+      ],
         imports: [
           TranslocoTestingModule.forRoot({
             langs: { en: {} },

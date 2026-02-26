@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DxSelectBoxComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { GroupItemSelectorComponent } from './group-item-selector.component';
@@ -11,6 +12,9 @@ describe('GroupItemSelectorComponent', () => {
     jest.clearAllMocks();
     TestBed.configureTestingModule({
       declarations: [GroupItemSelectorComponent, MockComponent(DxSelectBoxComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

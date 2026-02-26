@@ -3,7 +3,7 @@ import { GuestPopupComponent } from './guest-popup.component';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { of } from 'rxjs';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('GuestPopupComponent', () => {
   let component: GuestPopupComponent;
@@ -18,7 +18,9 @@ describe('GuestPopupComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [GuestPopupComponent],
-      providers: [{ provide: PopupControlService, useValue: popupControlServiceStub }],
+      providers: [{ provide: PopupControlService, useValue: popupControlServiceStub },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

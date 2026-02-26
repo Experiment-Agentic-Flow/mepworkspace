@@ -1,6 +1,7 @@
 import { Component, ViewChild, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
+import { cloneDeep } from 'lodash';
 import { BehaviorSubject, forkJoin, Observable, of, Subject } from 'rxjs';
 import { map, first, filter, withLatestFrom, combineLatestWith } from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';
@@ -482,7 +483,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     item.key = EstimatesComponent.moveKey;
     this.menuItems.push(item);
 
-    let bc = this.breadcrumbItems.firstOrDefault((bc) => bc.isRouteItem && bc.route == '/projects');
+    let bc = this.breadcrumbItems.find((bc) => bc.isRouteItem && bc.route == '/projects');
     if (bc) 
       bc.label = this.translation.translate('projects.project.breadcrumbTitle');
 
@@ -553,7 +554,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   estimateUpdated(dto: EstimateRow) {
     // Update projectName
     if (dto.projectId) {
-      const project = this.projects.firstOrDefault((p) => p.id === dto.projectId);
+      const project = this.projects.find((p) => p.id === dto.projectId);
       if (project) {
         dto.projectName = project.name;
       }
@@ -732,7 +733,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.isEstimateRestore = true;
     const estimate = data.item;
     estimate.isDeleted = false;
-    this.estimatesFacade.updateEstimate(estimate);
+    this.estimatesFacade.updateEstimate(cloneDeep(estimate));
 
     const patch = new JsonPatch();
     patch.replace('isDeleted', false);
@@ -766,7 +767,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       );
 
       // Get the project's estimates folder (in case of different name)
-      const folder = projectDetails.items.firstOrDefault((x) => x.itemType === ProjectItemTypes.Estimates);
+      const folder = projectDetails.items.find((x) => x.itemType === ProjectItemTypes.Estimates);
       if (folder) 
         this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(folder.name));
     } else {
@@ -809,7 +810,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.duplicateData = undefined;
 
     EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
-    let newEst = this.estimates.firstOrDefault((me) => me.id === newId);
+    let newEst = this.estimates.find((me) => me.id === newId);
     if ( ! newEst) {
       newEst = new EstimateRow();
       newEst.id = newId;
@@ -818,7 +819,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       newEst.modifiedDate = newEst.createdDate;
       newEst.estimatorName = this.userName;
       newEst.customPayload = this.duplicatingEstimate.sourceEstimate.customPayload;
-      const project = this.projects.firstOrDefault((projectDto) => projectDto.id === this.duplicatingEstimate.sourceEstimate.projectId);
+      const project = this.projects.find((projectDto) => projectDto.id === this.duplicatingEstimate.sourceEstimate.projectId);
       if (project) {
         newEst.projectName = project.name;
       }
@@ -842,7 +843,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
           this.ecNotifier,
           (dirty) => {
             if (dirty) {
-              this.estimatesFacade.updateEstimate(newEst);
+              this.estimatesFacade.updateEstimate(cloneDeep(newEst));
             }
             // Reset to stop spinner
             this.duplicatingEstimate = undefined;
@@ -892,7 +893,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       } else {
         this.moveEstimate.projectId = this.importData.sourceProjectId;
         this.estimateUpdated(this.moveEstimate) ;
-        this.estimatesFacade.updateEstimate(this.moveEstimate);
+        this.estimatesFacade.updateEstimate(cloneDeep(this.moveEstimate));
       }
     } else {
       if (!this.viewingProjectSpecificEstimates) {

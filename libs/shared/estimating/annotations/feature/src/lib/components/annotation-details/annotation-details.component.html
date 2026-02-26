@@ -3,11 +3,9 @@
     @if (groupType(); as groupType) {
       <div class="annotation-type">
         <span>{{ t(groupType) }}</span>
-        @if (canShowAnnotationBadge()) {
-          <span
-            class="annotation-badge"
-            [ngClass]="selectedAnnotationGroup().estimateLineItemId ? 'linked-item' : 'unlinked-item'"
-            >{{ selectedAnnotationGroup().estimateLineItemId ? t('linked') : t('unlinked') }}
+        @if (isTakeoff()) {
+          <span class="annotation-badge" [ngClass]="isLinked() ? 'linked-item' : 'unlinked-item'"
+            >{{ isLinked() ? t('linked') : t('unlinked') }}
           </span>
         }
       </div>
@@ -99,25 +97,25 @@
     </div>
   }
 
-  @if (canApplyPathwayDescription()) {
-    <form id="updatePathwayForm" [formGroup]="pathwayForm">
+  @if (canApplyRequiredDescription()) {
+    <form id="updateRequiredDescriptionForm" [formGroup]="requiredDescriptionForm">
       <div class="form-group">
         <label for="updatePathwayDescriptionInput" class="theme-input-label theme-input-required-asterisk">
-          {{ t('pathwayDescription') }}
+          {{ t('description') }}
         </label>
         <input
-          #updatePathwayDescriptionInput
-          id="updatePathwayDescriptionInput"
+          #updateRequiredDescriptionInput
+          id="updateRequiredDescriptionInput"
           class="theme-input"
-          [class.invalid]="pathwayForm.controls.customDescription.errors"
+          [class.invalid]="requiredDescriptionForm.controls.customDescription.errors"
           formControlName="customDescription"
           [value]="customDescription()"
-          (change)="onChangePathwayCustomDescriptionText($event.target['value'])"
+          (change)="onChangeRequiredCustomDescriptionText($event.target['value'])"
         />
-        @if (pathwayForm.controls.customDescription.errors; as errs) {
+        @if (requiredDescriptionForm.controls.customDescription.errors; as errs) {
           @if (errs?.required || errs?.whitespace) {
             <label class="theme-input-error-message">
-              {{ t('pathwayDescriptionRequired') }}
+              {{ t('requiredDescription') }}
             </label>
           }
         }
@@ -195,15 +193,17 @@
     <div>
       <label>{{ t('adders') }}: </label>
       <ul>
-        <li *ngFor="let adder of adderInfo.adders">
-          {{ adder.count | translocoDecimal }}
-          &#64;
-          {{ adder.value | translocoDecimal }}
-          {{ annotationLengthUom() }}
-          =
-          {{ adder.count * adder.value | translocoDecimal }}
-          {{ annotationLengthUom() }}
-        </li>
+        @for (adder of adderInfo.adders; track adder) {
+          <li>
+            {{ adder.count | translocoDecimal }}
+            &#64;
+            {{ adder.value | translocoDecimal }}
+            {{ annotationLengthUom() }}
+            =
+            {{ adder.count * adder.value | translocoDecimal }}
+            {{ annotationLengthUom() }}
+          </li>
+        }
       </ul>
     </div>
     <div>
@@ -217,6 +217,61 @@
       </span>
     </div>
   }
+
+  @if (isPathwayAnnotation()) {
+    <div class="pathway-measurements-table">
+      <label>{{ t('pathwayContents') }}</label>
+      @if (measurementsFollowingPathway().length > 0) {
+        <table class="measurements-table">
+          <thead>
+            <tr>
+              <th>{{ t('description') }}</th>
+              <th>{{ t('linked') }}</th>
+              <th>{{ t('totalLength') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (measurement of measurementsFollowingPathway(); track measurement.id) {
+              <tr (mouseenter)="onMeasurementHover(measurement.id)" (mouseleave)="onMeasurementLeave()">
+                <td>
+                  <div class="description-with-icon">
+                    <span class="description-text">{{ measurement.description }}</span>
+                    @if (measurement.id === hoverMeasurementId) {
+                      <svg-icon
+                        id="measurementFollowingPathwayIconId"
+                        class="linked-icon"
+                        [src]="annotationIconSrc"
+                        (click)="onSelectAnnotationGroup(measurement.id)"
+                      ></svg-icon>
+                    }
+                  </div>
+                  <dx-tooltip
+                    target="#measurementFollowingPathwayIconId"
+                    position="top"
+                    showEvent="dxhoverstart"
+                    hideEvent="dxhoverend"
+                    [hideOnOutsideClick]="false"
+                  >
+                    <div>{{ t('selectOnDrawing') }}</div>
+                  </dx-tooltip>
+                </td>
+                <td>{{ measurement.isLinked ? t('yes') : t('no') }}</td>
+                <td>
+                  {{
+                    measurement.totalLength | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                  }}
+                  {{ annotationLengthUom() }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="no-measurements">{{ t('noMeasurements') }}</div>
+      }
+    </div>
+  }
+
   @if (groupType()?.includes('Note')) {
     <form id="updateNoteForm" [formGroup]="noteForm">
       <div class="form-group">
@@ -270,9 +325,11 @@
           [searchable]="false"
           [readonly]="isIsometricDrawingScale$ | async"
         >
-          <ng-option *ngFor="let scale of scales$ | async" [value]="scale">
-            {{ scale.name }}
-          </ng-option>
+          @for (scale of scales$ | async; track scale) {
+            <ng-option [value]="scale">
+              {{ scale.name }}
+            </ng-option>
+          }
           <ng-template ng-footer-tmp *transloco="let t; read: 'sharedGraphicalTakeoffFeature.drawings.calibrate'">
             <div
               id="annotationDetailsCalibrateDrawing"

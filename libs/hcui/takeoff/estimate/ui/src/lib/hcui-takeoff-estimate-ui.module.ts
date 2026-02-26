@@ -7,7 +7,6 @@ import { HttpClient } from '@angular/common/http';
 import { TakeoffToolbarComponent } from './components/takeoff-toolbar/takeoff-toolbar.component';
 import { DxDataGridModule, DxNumberBoxModule, DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
-import { DiscountMultiplierCellTemplateComponent } from './components/templates/discount-multiplier-cell-template.component';
 import { windowProvider, WindowToken } from './window';
 import { FormsModule } from '@angular/forms';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
@@ -41,7 +40,6 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
   ],
   declarations: [
     TakeoffToolbarComponent,
-    DiscountMultiplierCellTemplateComponent,
     MeasureTypeCellTemplateComponent,
     SizeEditCellTemplateComponent,
     SizeCellTemplateComponent,
@@ -50,7 +48,6 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
   ],
   exports: [
     TakeoffToolbarComponent,
-    DiscountMultiplierCellTemplateComponent,
     MeasureTypeCellTemplateComponent,
     TakeoffItemBasicDetailComponent,
   ],

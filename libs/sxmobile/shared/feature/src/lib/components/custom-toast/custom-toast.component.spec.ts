@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CustomToastComponent } from './custom-toast.component';
 import { CustomToastConfig, CustomToastTypesEnum } from '@hcworkspace/sxmobile/shared/model';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('CustomToastComponent', () => {
   let component: CustomToastComponent;
@@ -11,6 +11,9 @@ describe('CustomToastComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CustomToastComponent],
       schemas: [NO_ERRORS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CustomToastComponent);

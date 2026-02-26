@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DisclaimerPopupComponent } from './disclaimer-popup.component';
 import { DisclaimerPopupTitleComponent } from './disclaimer-popup-title/disclaimer-popup-title.component';
 import { DisclaimerPopupContentComponent } from './disclaimer-popup-content/disclaimer-popup-content.component';
@@ -34,7 +35,9 @@ describe('DisclaimerPopupComponent', () => {
         DisclaimerPopupContentComponent,
       ],
       imports: [DxPopupModule],
-      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }],
+      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DisclaimerPopupComponent);

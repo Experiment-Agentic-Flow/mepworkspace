@@ -690,4 +690,90 @@ describe('Search Effects:', () => {
       }));
     });
   });
+
+  describe('loadResultDetails', () => {
+    it(`should dispatch loadResultDetailsSuccess using the details from the cache without calling loadResultDetails`, fakeAsync(() => {
+      const { providerFacade, searchFacade } = getDependencies();
+      const mockProvider = {
+        searchAdapter: {
+          loadResultDetails: jest.fn(),
+        },
+      };
+      providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+      searchFacade.resultDetails$ = of([{ id: 'id', items: [{ id: 'id', productName: 'name' }] }]);
+
+      const effects = TestBed.inject(SearchEffects);
+      const actions: any[] = [];
+      effects.loadResultDetails$.subscribe({
+        next: (action) => actions.push(action),
+      });
+
+      // Act
+      actions$.next(SearchActions.loadResultDetails({ itemId: 'id' }));
+
+      // Assert
+      expect(actions).toHaveLength(1);
+      expect(actions[0]).toEqual({
+        scopeKey,
+        ...SearchActions.loadResultDetailsSuccess({ itemId: 'id', result: [{ id: 'id', productName: 'name' }] }),
+      });
+      expect(mockProvider.searchAdapter.loadResultDetails).not.toHaveBeenCalled();
+    }));
+
+    it(`should dispatch loadResultDetailsSuccess after calling loadResultDetails`, fakeAsync(() => {
+      const { providerFacade, searchFacade } = getDependencies();
+      const mockProvider = {
+        searchAdapter: {
+          loadResultDetails: jest.fn().mockReturnValue(of([{ id: 'id', productName: 'name' }])),
+        },
+      };
+      providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+      searchFacade.resultDetails$ = of([]);
+
+      const effects = TestBed.inject(SearchEffects);
+      const actions: any[] = [];
+      effects.loadResultDetails$.subscribe({
+        next: (action) => actions.push(action),
+      });
+
+      // Act
+      actions$.next(SearchActions.loadResultDetails({ itemId: 'id' }));
+
+      // Assert
+      expect(actions).toHaveLength(1);
+      expect(actions[0]).toEqual({
+        scopeKey,
+        ...SearchActions.loadResultDetailsSuccess({ itemId: 'id', result: [{ id: 'id', productName: 'name' }] }),
+      });
+      expect(mockProvider.searchAdapter.loadResultDetails).toHaveBeenCalled();
+    }));
+
+     it(`should dispatch loadResultDetailsFailed if loadResultDetails throws an error`, fakeAsync(() => {
+      const { providerFacade, searchFacade } = getDependencies();
+      const mockProvider = {
+        searchAdapter: {
+          loadResultDetails: jest.fn().mockReturnValue(throwError(() => new Error('error'))),
+        },
+      };
+      providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+      searchFacade.resultDetails$ = of([]);
+
+      const effects = TestBed.inject(SearchEffects);
+      const actions: any[] = [];
+      effects.loadResultDetails$.subscribe({
+        next: (action) => actions.push(action),
+      });
+
+      // Act
+      actions$.next(SearchActions.loadResultDetails({ itemId: 'id' }));
+
+      // Assert
+      expect(actions).toHaveLength(1);
+      expect(actions[0]).toEqual({
+        scopeKey,
+        ...SearchActions.loadResultDetailsFailed({ itemId: 'id' }),
+      });
+      expect(mockProvider.searchAdapter.loadResultDetails).toHaveBeenCalled();
+    }));
+  });
 });

@@ -1,11 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { BusyDirective } from './busy.directive';
 
 @Component({
   template: `<input type="text" [mepBusy]="busy" [mepBusySize]="size" [mepBusyPosition]="position">`,
-  standalone: false
+  imports: [BusyDirective]
 })
 class TestBusyComponent {
   busy = false;
@@ -19,11 +19,12 @@ describe('BusyDirective', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [TestBusyComponent, BusyDirective]
+      imports: [BusyDirective, TestBusyComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(TestBusyComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

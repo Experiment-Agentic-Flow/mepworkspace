@@ -93,7 +93,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
       ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
       map((action) => {
         if (action.deleteInformation.annotationGroupIdList != null) {
-          return AnnotationsActions.deleteTakeoffSuccess(action.deleteInformation.annotationGroupIdList);
+          return AnnotationCommands.syncDeletedAnnotationGroups(action.deleteInformation.annotationGroupIdList);
         }
         return TakeoffOrchestratorActions.deleteTakeoffCompleted();
       })
@@ -102,7 +102,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
 
   deleteTakeoffCompleted$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationsActions.deleteTakeoffSuccess),
+      ofType(AnnotationCommands.syncDeletedAnnotationGroups),
       map(() => {
         return TakeoffOrchestratorActions.deleteTakeoffCompleted();
       })

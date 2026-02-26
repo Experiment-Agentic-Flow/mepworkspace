@@ -1,10 +1,9 @@
 import { ItemDto } from '../dto/costlibraries/item';
 import { CostCenter as CostCenterVM } from './costcenter';
-//TODO: Import should start with @hcworkspace/ecui/
 import { WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { Cost as CostVM } from './cost';
-import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { RepositoryById } from '@hcworkspace/ecui/utils-common';
 
 export class Item {
   static readonly KeyCostCenterId = 'costs.costCenterId';
@@ -99,7 +98,7 @@ static readonly importableFieldNames: string[] = [
           // Absense of a costType on a costItem is very bad, so we will only add the cost Item to this item if it has a cost type.
           if ( ! cost.costType) {
             // We can try to try to fix the reference and carron if we do
-            cost.costType = systemCostTypes.firstOrDefault(ct => ct.code == costTypeCode);
+            cost.costType = systemCostTypes.find(ct => ct.code == costTypeCode);
             if (cost.costType)
               vm.costItemsByCode[costTypeCode] = cost;
           } else {
@@ -132,9 +131,9 @@ static readonly importableFieldNames: string[] = [
       oldKeys.forEach(key => {
         const wbsid = dto.workBreakDownIds[key];
         if (wbsid) {
-          const wbsItem = Array.isArray(systemWbses) ? systemWbses.firstOrDefault(w => w.id === wbsid) : systemWbses.getById(wbsid);
+          const wbsItem = Array.isArray(systemWbses) ? systemWbses.find(w => w.id === wbsid) : systemWbses.getById(wbsid);
           if (wbsItem && wbsItem.wbsType) {
-            const wbsType = Array.isArray(systemWbsTypes) ? systemWbsTypes.firstOrDefault(wt => wt.id === wbsItem.wbsType.id) : systemWbsTypes.getById(wbsItem.wbsType.id);
+            const wbsType = Array.isArray(systemWbsTypes) ? systemWbsTypes.find(wt => wt.id === wbsItem.wbsType.id) : systemWbsTypes.getById(wbsItem.wbsType.id);
             if (wbsType) {
               if (key != wbsType.code) {
                 deleteKeys.push(key);
@@ -151,7 +150,7 @@ static readonly importableFieldNames: string[] = [
       newKeys.forEach(key => {
         const wbsid = dto.workBreakDownIds[key];
         if (wbsid) {
-          const wbsItem = Array.isArray(systemWbses) ? systemWbses.firstOrDefault(w => w.id === wbsid) : systemWbses.getById(wbsid);
+          const wbsItem = Array.isArray(systemWbses) ? systemWbses.find(w => w.id === wbsid) : systemWbses.getById(wbsid);
           if (wbsItem) {
             vm.wbsItemsByCode[key] = wbsItem;
           }

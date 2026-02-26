@@ -1,11 +1,12 @@
 import { Component, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
 import $ from "jquery";
+import { NgClass, NgStyle } from '@angular/common';
 
 @Component({
   selector: 'twineworkspace-bs-component-modal',
   templateUrl: './bs-component-modal.component.html',
   styleUrls: ['./bs-component-modal.component.scss'],
-  standalone: false
+  imports: [NgClass, NgStyle]
 })
 export class BsComponentModalComponent implements OnDestroy{
 

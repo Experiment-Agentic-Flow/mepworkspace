@@ -6,7 +6,9 @@
         "auto": "Automatisch",
         "rcdCannotBeSelected": "De geselecteerde overstroombeveiligingstoestel is gecombineerd met een aardlekbeveiligingsfunctie.",
         "afddCannotBeSelected": "De geselecteerde overstroombeveiligingstoestel is gecombineerd met een vlamboogdetectiefunctie.",
-        "setByClientApplication": "De toestel moet eerst via de klanten applicatie toegevoegd worden om hier zichtbaar te zijn."
+        "setByClientApplication": "De toestel moet eerst via de klanten applicatie toegevoegd worden om hier zichtbaar te zijn.",
+        "deviceExemptFromEarthFaultSelectivityChecks": "Toestel vrijgesteld van aardlekselectiviteitscontroles",
+        "isExemptFromEarthFaultSelectivityChecksToolTip": "Deze checkbox geeft aan dat er rekening is gehouden met richtlijn {{reg1}} en richtlijn {{reg2}}, in het bijzonder wanneer de geaccumuleerde lekstroom “niet meer dan 30% van de nominale reststroom mag bedragen”.\n\nGebruik dit om de aardlekselectiviteitscontrole uit te sluiten wanneer de aardlekschakelaar wordt gebruikt om meerdere stroomkringen te beschermen."
     },
     "protection": {
         "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel",

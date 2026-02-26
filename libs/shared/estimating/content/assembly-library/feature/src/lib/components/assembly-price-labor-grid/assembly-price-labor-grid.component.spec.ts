@@ -13,7 +13,7 @@ import { of } from 'rxjs';
 
 import { AssemblyPriceLaborGridComponent } from './assembly-price-labor-grid.component';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 
 describe('AssemblyPriceLaborGridComponent', () => {
@@ -69,6 +69,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

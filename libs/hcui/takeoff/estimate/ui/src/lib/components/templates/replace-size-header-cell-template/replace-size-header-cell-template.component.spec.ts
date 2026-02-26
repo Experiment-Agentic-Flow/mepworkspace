@@ -1,4 +1,5 @@
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReplaceSizeHeaderCellTemplateComponent } from './replace-size-header-cell-template.component';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -15,7 +16,9 @@ describe('ReplaceSizeHeaderCellTemplateComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [ReplaceSizeHeaderCellTemplateComponent, MockDirective(DxTemplateDirective)],
-      providers: [ReplaceSizeHeaderCellTemplateComponent],
+      providers: [ReplaceSizeHeaderCellTemplateComponent,
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

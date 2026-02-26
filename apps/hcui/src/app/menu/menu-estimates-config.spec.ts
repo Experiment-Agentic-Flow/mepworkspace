@@ -2,9 +2,11 @@ import { signal } from '@angular/core';
 import { inject, TestBed } from '@angular/core/testing';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { WbsFacade, WbsStateService, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -135,13 +137,13 @@ describe('MenuEstimatesConfig', () => {
     region: region,
   };
 
-  const wbsStateServiceStub: WbsStateService = <any>{
-    get companySettings$() {
+  const applicationSettingsApiStub: ApplicationSettingsApi = <any>{
+    get applicationSettings$() {
       return of(companySettings);
     },
   };
 
-  const wbsFacadeStub: WbsFacade = <any>{
+  const hcuiWbsApi: HcuiWbsApi = <any>{
     getCompanyCategoriesWithoutTier() {
       return of(companyCategories);
     },
@@ -159,8 +161,8 @@ describe('MenuEstimatesConfig', () => {
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimateFacadeStub) },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade, drawingFacadeStub) },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
-        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        { provide: WbsStateService, useFactory: () => wbsStateServiceStub },
+        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApiStub },
+        { provide: HcuiWbsApi, useFactory: () => hcuiWbsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         {
           provide: AllEstimatesMenuService,
@@ -522,12 +524,12 @@ describe('MenuEstimatesConfig', () => {
         region: region,
       };
 
-      const wbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
+      const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+      jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
 
-      const wbsFacade = TestBed.inject(WbsFacade);
+      const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
 
-      jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
+      jest.spyOn(hcuiWbsApi, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{
@@ -599,13 +601,13 @@ describe('MenuEstimatesConfig', () => {
         region: region,
       };
 
-      const wbsStateService = TestBed.inject(WbsStateService);
+      const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
 
-      jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
+      jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of(companySettings));
 
-      const wbsFacade = TestBed.inject(WbsFacade);
+      const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
 
-      jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
+      jest.spyOn(hcuiWbsApi, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{

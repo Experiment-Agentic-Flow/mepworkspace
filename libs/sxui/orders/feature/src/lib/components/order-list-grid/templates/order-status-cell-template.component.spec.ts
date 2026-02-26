@@ -1,4 +1,5 @@
 import { TestBed, waitForAsync } from "@angular/core/testing";
+import { provideZoneChangeDetection } from '@angular/core';
 import { OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
 import { TranslocoLocaleService } from "@jsverse/transloco-locale";
 import { OrderStatusCellTemplateComponent } from "./order-status-cell-template.components";
@@ -16,8 +17,9 @@ describe('OrderStatusCellTemplateComponent', () => {
           {
             provide: TranslocoLocaleService,
             useFactory: () => translocoLocaleServiceStub
-          }
-        ]
+          },
+        provideZoneChangeDetection()
+      ]
       }).compileComponents();
     })
   );

@@ -1,5 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectComponent } from './project.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -80,6 +81,7 @@ describe('ProjectComponent', () => {
           },
         },
         { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

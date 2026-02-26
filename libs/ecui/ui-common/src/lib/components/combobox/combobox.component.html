@@ -2,47 +2,81 @@
 <!--<label for="{{id}}" *ngIf="includeMagicLabel" class="magic-label" id="{{id}}Label">{{showMagicLabel ? label : "&nbsp;"}}</label>-->
 <!-- Relative position is REQUIRED to position and scroll the dropdown -->
 <div id="{{id}}DivCombo" [style.border-bottom]="cssBorderBottom" style="height: 100%; background-color: transparent; position: relative" tabindex="-1" (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (focusout)="onFocusOut($event)">
-    <div id="{{id}}" [ngClass]="isCssNoBorder ? 'no-border' : 'border'" contenteditable="false" class="d-flex flex-row w-100" [ngClass]="(changeStyle)?'align-items':'align-item'" style="height: 100%; display: flex; outline-width: 0px; align-items: center;" (click)="onClick()" title="{{title}}">
+  <div id="{{id}}" [ngClass]="isCssNoBorder ? 'no-border' : 'border'" contenteditable="false" class="d-flex flex-row w-100" [ngClass]="(changeStyle)?'align-items':'align-item'" style="height: 100%; display: flex; outline-width: 0px; align-items: center;" (click)="onClick()" title="{{title}}">
     <!-- <div id="{{id}}" contenteditable="false" class="flexColumnContainer" [ngClass]="[(changeStyle)?'align-items':'align-item', (isCssNoBorder) ? 'no-border' : ''] " style="display: flex; outline-width: 0px; align-items: center;" (click)="onClick()" title="{{title}}"> -->
 
-        <div [ngClass]="(textStyle)?'combo-icon-medium':'svg-size'" class="flex-column" *ngIf="iconLeft">
-            <img [ngClass]="(textStyle)?'svg-icon-medium':''" src="{{'../assets/images/' + iconLeft}}"/>
-        </div>
-        <div class="flex-column useEllipses w-100 d-flex justify-content-between"><!-- style="padding-left: 1em"-->
-            <!-- (ED - 121918) Not sure about using integer comparison here.  What if combobox works off something other than an int id?  Not generic enough. -->
-            <!-- (DVR - 02MAY20129) With the change to Mongo, in most cases ids are now strings.  Changed selectedValue test to check "!= undefined" rather than ">= 0." This means "-1" is not a legit way to represent unassigned - use "undefined" instead-->
-            <span *ngIf="!(selectedValue != undefined) && !hasError" class="placeholder-text" [ngClass]="[(textStyle)?'placeholder-text-font-medium':'placeholder-text', (changeStyle)?'placeholder-style':'']" [style.font-weight]="fontWeight">{{placeHolder}}</span>
-            <span *ngIf="!(selectedValue != undefined) && hasError" class="placeholder-error-text" [ngClass]="[(textStyle)?'placeholder-error-text-font-medium':'placeholder-error-text', (changeStyle)?'placeholder-error-style':'']" [style.font-weight]="fontWeight">{{placeHolder}}</span>
-            <span *ngIf="selectedValue != undefined  && !isIconItemList" class="selected-text" [ngClass]="(textStyle)?'selected-text-font-medium':'selected-text'">{{selectedText}}</span>
-            <span *ngIf="selectedValue != undefined && isIconItemList" class="selectedText-Dropdwn">
-                <!-- TODO: Switch to font icons instead of mat icon -->
-                <img *ngIf="isSelected && selectedItem" src="{{'../assets/images/' + selectedItem.icon}}" class="roleIcon" style="vertical-align: text-top;"/>
-                <span [ngClass]="(isSelected)?'selected-Text':''" title="{{selectedText}}" data-placement="top">{{selectedText}}</span>
-            </span>
-        </div>
-        <div [ngClass]="(textStyle)?'combo-icon-medium':'combo-icon'" class="flex-column d-flex justify-content-between" style="cursor: pointer; margin-right: 7px;"
-            tabindex="0" (click)="onClickIcon()" click-on-enter-or-space> <!-- Focus on divCombo for vscroll to work -->
-            <!-- WTF? -->
-            <i *ngIf="isSvgIcon && icon" style="font-size: 24px;" class="ticons ticons-arrow_drop_down" [style.color]="setArrowDropdownIconColor" [ngClass]="[(textStyle)?'svg-icon-medium':'', (hasError && isErrorchangeStyle)?'error-iconColor':'']"></i>
-            <div *ngIf="!isSvgIcon" style="font-size: 24px; margin-left: 2px"><i [ngClass]="'ticons ticons-' + icon"></i></div>
-        </div>
+    @if (iconLeft) {
+      <div [ngClass]="(textStyle)?'combo-icon-medium':'svg-size'" class="flex-column">
+        <img [ngClass]="(textStyle)?'svg-icon-medium':''" src="{{'../assets/images/' + iconLeft}}"/>
+      </div>
+    }
+    <div class="flex-column useEllipses w-100 d-flex justify-content-between"><!-- style="padding-left: 1em"-->
+      <!-- (ED - 121918) Not sure about using integer comparison here.  What if combobox works off something other than an int id?  Not generic enough. -->
+      <!-- (DVR - 02MAY20129) With the change to Mongo, in most cases ids are now strings.  Changed selectedValue test to check "!= undefined" rather than ">= 0." This means "-1" is not a legit way to represent unassigned - use "undefined" instead-->
+      @if (!(selectedValue != undefined) && !hasError) {
+        <span class="placeholder-text" [ngClass]="[(textStyle)?'placeholder-text-font-medium':'placeholder-text', (changeStyle)?'placeholder-style':'']" [style.font-weight]="fontWeight">{{placeHolder}}</span>
+      }
+      @if (!(selectedValue != undefined) && hasError) {
+        <span class="placeholder-error-text" [ngClass]="[(textStyle)?'placeholder-error-text-font-medium':'placeholder-error-text', (changeStyle)?'placeholder-error-style':'']" [style.font-weight]="fontWeight">{{placeHolder}}</span>
+      }
+      @if (selectedValue != undefined  && !isIconItemList) {
+        <span class="selected-text" [ngClass]="(textStyle)?'selected-text-font-medium':'selected-text'">{{selectedText}}</span>
+      }
+      @if (selectedValue != undefined && isIconItemList) {
+        <span class="selectedText-Dropdwn">
+          <!-- TODO: Switch to font icons instead of mat icon -->
+          @if (isSelected && selectedItem) {
+            <img src="{{'../assets/images/' + selectedItem.icon}}" class="roleIcon" style="vertical-align: text-top;"/>
+          }
+          <span [ngClass]="(isSelected)?'selected-Text':''" title="{{selectedText}}" data-placement="top">{{selectedText}}</span>
+        </span>
+      }
     </div>
-    <div *ngIf="!userOption" id="{{id}}Suggestions" class="dropdown-List flex-row w-100" [hidden]="!visible" style="box-shadow: 0 0 6px 0 rgba(0,0,0,0.3); margin-top:5px; max-height: 201px;">
-        <div class="dropdown-row d-flex flex-column" [ngClass]="[(textStyle)?'dropdown-optionRow-medium':'dropdown-optionRow', (isSelected)?'dropdown-Row':'']" *ngFor="let option of source" (click)="onSelect(option)" (mouseenter)="onRowEnter(option)" (mouseleave)="onRowLeave(option)"
-             [style.background-color]="bgColor(option)" [style.text-align]="textAlign" (keydown)="onItemKeyDown($event)">
-             <span class="dropdown-optionName pl-3">{{option.name}}</span>
-        </div>
+    <div [ngClass]="(textStyle)?'combo-icon-medium':'combo-icon'" class="flex-column d-flex justify-content-between" style="cursor: pointer; margin-right: 7px;"
+      tabindex="0" (click)="onClickIcon()" click-on-enter-or-space> <!-- Focus on divCombo for vscroll to work -->
+      <!-- WTF? -->
+      @if (isSvgIcon && icon) {
+        <i style="font-size: 24px;" class="ticons ticons-arrow_drop_down" [style.color]="setArrowDropdownIconColor" [ngClass]="[(textStyle)?'svg-icon-medium':'', (hasError && isErrorchangeStyle)?'error-iconColor':'']"></i>
+      }
+      @if (!isSvgIcon) {
+        <div style="font-size: 24px; margin-left: 2px"><i [ngClass]="'ticons ticons-' + icon"></i></div>
+      }
     </div>
-    <div *ngIf="userOption && !isIconItemList" id="{{id}}SuggestionsWithIcon" class="dropdown-userList flex-row w-100" [hidden]="!visible">
-        <div class="dropdown-optionRow flexColumnContainer" *ngFor="let option of source" (click)="onSelect(option)" (mouseenter)="onRowEnter(option)" (mouseleave)="onRowLeave(option)" [style.background-color]="bgColor(option)">
-            <span class="flexColumnStatic" style="height:20px; width: 25px;"><img *ngIf="userOption && selectedItem === option" src="assets/images/wizard-tick-icon.svg" style="height:20px; width: 25px;"/></span>
-            <span class="flexColumnFill" style="text-align: center;">{{option.name}}</span>
+  </div>
+  @if (!userOption) {
+    <div id="{{id}}Suggestions" class="dropdown-List flex-row w-100" [hidden]="!visible" style="box-shadow: 0 0 6px 0 rgba(0,0,0,0.3); margin-top:5px; max-height: 201px;">
+      @for (option of source; track option) {
+        <div class="dropdown-row d-flex flex-column" [ngClass]="[(textStyle)?'dropdown-optionRow-medium':'dropdown-optionRow', (isSelected)?'dropdown-Row':'']" (click)="onSelect(option)" (mouseenter)="onRowEnter(option)" (mouseleave)="onRowLeave(option)"
+          [style.background-color]="bgColor(option)" [style.text-align]="textAlign" (keydown)="onItemKeyDown($event)">
+          <span class="dropdown-optionName pl-3">{{option.name}}</span>
         </div>
+      }
     </div>
-    <div *ngIf="userOption && isIconItemList" id="{{id}}SuggestionsWithIcon" class="dropdown-List flex-row w-100" [hidden]="!visible" style="box-shadow: 0 0 6px 0 rgba(0,0,0,0.3); margin-top:4px; max-height: 201px;">
-        <div class="dropdown-Row flexColumnContainer" [ngClass]="{'isSelected':dropdown-Row}" style="align-items:center" *ngFor="let option of source" (click)="onSelect(option)" (mouseenter)="onRowEnter(option)" (mouseleave)="onRowLeave(option)" [style.background-color]="bgColor(option)">
-            <span *ngIf="isSelected" class="flexColumnStatic role" style="height:20px; width: 25px; padding-left:4px;"><img *ngIf="userOption && isSelected" [src]="option.icon" class="roleIcon"/></span>
-            <span class="flexColumnFill dropdown-optionName" title="{{option.name}}" data-placement="top">{{option.name}}</span>
+  }
+  @if (userOption && !isIconItemList) {
+    <div id="{{id}}SuggestionsWithIcon" class="dropdown-userList flex-row w-100" [hidden]="!visible">
+      @for (option of source; track option) {
+        <div class="dropdown-optionRow flexColumnContainer" (click)="onSelect(option)" (mouseenter)="onRowEnter(option)" (mouseleave)="onRowLeave(option)" [style.background-color]="bgColor(option)">
+          <span class="flexColumnStatic" style="height:20px; width: 25px;">@if (userOption && selectedItem === option) {
+            <img src="assets/images/wizard-tick-icon.svg" style="height:20px; width: 25px;"/>
+          }</span>
+          <span class="flexColumnFill" style="text-align: center;">{{option.name}}</span>
         </div>
+      }
     </div>
+  }
+  @if (userOption && isIconItemList) {
+    <div id="{{id}}SuggestionsWithIcon" class="dropdown-List flex-row w-100" [hidden]="!visible" style="box-shadow: 0 0 6px 0 rgba(0,0,0,0.3); margin-top:4px; max-height: 201px;">
+      @for (option of source; track option) {
+        <div class="dropdown-Row flexColumnContainer" [ngClass]="{'isSelected':dropdown-Row}" style="align-items:center" (click)="onSelect(option)" (mouseenter)="onRowEnter(option)" (mouseleave)="onRowLeave(option)" [style.background-color]="bgColor(option)">
+          @if (isSelected) {
+            <span class="flexColumnStatic role" style="height:20px; width: 25px; padding-left:4px;">@if (userOption && isSelected) {
+              <img [src]="option.icon" class="roleIcon"/>
+            }</span>
+          }
+          <span class="flexColumnFill dropdown-optionName" title="{{option.name}}" data-placement="top">{{option.name}}</span>
+        </div>
+      }
+    </div>
+  }
 </div>

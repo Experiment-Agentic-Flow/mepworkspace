@@ -15,8 +15,8 @@ import { ProjectFacade } from './project.facade';
 describe('ProjectEffects', () => {
   let actions$: Observable<Action> = of();
   let effects: ProjectEffects;
-  let createEventService: jasmine.SpyObj<CreateEventService>;
-  let viewProjectService: jasmine.SpyObj<ViewProjectService>;
+  let createEventService: jest.Mocked<CreateEventService>;
+  let viewProjectService: jest.Mocked<ViewProjectService>;
   let projectFacade: ProjectFacade;
 
   const projectFacadeStub: ProjectFacade = <any>{  
@@ -35,14 +35,14 @@ describe('ProjectEffects', () => {
                   provide: ProjectFacade,
                   useFactory: () => projectFacadeStub
                  },
-                 { provide: CreateEventService, useValue: {getSupplyOptions : jasmine.createSpy()}},
-                 { provide: ViewProjectService, useValue: {getSupplyOptions : jasmine.createSpy()}},
+                 { provide: CreateEventService, useValue: {getSupplyOptions : jest.fn()}},
+                 { provide: ViewProjectService, useValue: {getSupplyOptions : jest.fn()}},
                  ProjectEffects
       ],
     });
 
-    createEventService = TestBed.inject(CreateEventService) as jasmine.SpyObj<CreateEventService>;
-    viewProjectService = TestBed.inject(ViewProjectService) as jasmine.SpyObj<ViewProjectService>;
+    createEventService = TestBed.inject(CreateEventService) as jest.Mocked<CreateEventService>;
+    viewProjectService = TestBed.inject(ViewProjectService) as jest.Mocked<ViewProjectService>;
     projectFacade = TestBed.inject(ProjectFacade) as ProjectFacade;
     effects = TestBed.inject(ProjectEffects);
   })

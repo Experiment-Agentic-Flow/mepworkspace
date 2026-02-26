@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
@@ -51,7 +50,6 @@ import { SingleMultipleOrNone } from 'devextreme/common';
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
   imports: [
-    CommonModule,
     SharedContentUnifiedSearchUiModule,
     SharedUserInterfaceMepGridModule,
     DxDataGridModule,
@@ -94,6 +92,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
   @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
+  @Output() detailsExpanded: EventEmitter<string> = new EventEmitter<string>();
 
   private readonly unsubscribe$ = new Subject<void>();
   private filterCategoriesSubject = new BehaviorSubject<Array<ResultFilterCategory>>([]);
@@ -120,6 +119,10 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private contentReadySubject = new BehaviorSubject<boolean>(false);
   private contentReady$ = this.contentReadySubject.asObservable();
   private readonly noDataText: string;
+
+  setDetails(_details: any[]) {
+    /*no implementation needed*/
+  }
 
   constructor(
     private translocoService: TranslocoService,

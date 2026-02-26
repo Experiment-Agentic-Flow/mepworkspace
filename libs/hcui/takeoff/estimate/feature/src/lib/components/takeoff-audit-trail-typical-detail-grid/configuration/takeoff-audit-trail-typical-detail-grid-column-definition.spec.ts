@@ -8,7 +8,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { QuantityColumnFactory } from '../../../services/quantity-column.factory';
+import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
 
 describe('TakeoffAuditTrailTypicalDetailGridColumnDefinition', () => {

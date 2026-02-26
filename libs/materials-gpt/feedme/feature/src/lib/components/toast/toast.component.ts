@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ToastConfig, ToastMode } from '@hcworkspace/materials-gpt/feedme/model';
 
@@ -6,7 +7,8 @@ import { ToastConfig, ToastMode } from '@hcworkspace/materials-gpt/feedme/model'
   selector: 'mep-toast',
   templateUrl: './toast.component.html',
   styleUrl: './toast.component.scss',
-  standalone: false
+  standalone: true,
+  imports: [CommonModule],
 })
 export class ToastComponent implements OnInit {
   @Input() toastConfig: ToastConfig;

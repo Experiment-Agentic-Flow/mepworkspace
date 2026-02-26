@@ -3,6 +3,7 @@ import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimat
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
+import { ColorUtilities } from '../../utils/color-utilities';
 import { StyleConstants } from '../config/style-constants';
 
 @Injectable({
@@ -12,19 +13,6 @@ export class AnnotationObjectStyler {
   readonly DEFAULT_COLOR = '#000000';
 
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
-
-  convertHexToRGBA(hex: string, opacity: number) {
-    if (hex.length > 7) {
-      return hex;
-    }
-
-    hex = hex.replace('#', '');
-    const r = parseInt(hex.substring(0, 2), 16);
-    const g = parseInt(hex.substring(2, 4), 16);
-    const b = parseInt(hex.substring(4, 6), 16);
-
-    return `rgba(${r},${g},${b},${opacity})`;
-  }
 
   createSelectShadow() {
     const options = this.buildShadowOptions(StyleConstants.SELECT_SHADOW);
@@ -73,6 +61,7 @@ export class AnnotationObjectStyler {
         AnnotationGroupType.rectangle,
         AnnotationGroupType.rectangularWorkspace,
         AnnotationGroupType.areaTakeoff,
+        AnnotationGroupType.avoidanceArea,
       ].includes(obj.groupType) ||
       [AnnotationType.amorphousVertex, AnnotationType.circle].includes(obj.type) ||
       (obj.groupType === AnnotationGroupType.arrow && obj.type === AnnotationType.triangle)
@@ -82,11 +71,20 @@ export class AnnotationObjectStyler {
 
     if (objectStyles.isTakeoff) {
       if (!objectStyles.counted) {
-        objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, 0.01);
-        objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.circleOpacity);
+        objectStyles.stroke = ColorUtilities.convertHexToRGBA(objectStyles.stroke, 0.01);
+        objectStyles.fill = ColorUtilities.convertHexToRGBA(
+          objectStyles.fill,
+          StyleConstants.STYLE_OPTIONS.circleOpacity
+        );
       } else if (!objectStyles.linked) {
-        objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
-        objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
+        objectStyles.stroke = ColorUtilities.convertHexToRGBA(
+          objectStyles.stroke,
+          StyleConstants.STYLE_OPTIONS.unlinkedOpacity
+        );
+        objectStyles.fill = ColorUtilities.convertHexToRGBA(
+          objectStyles.fill,
+          StyleConstants.STYLE_OPTIONS.unlinkedOpacity
+        );
       }
     } else if (
       obj.groupType === AnnotationGroupType.freehandHighlighter ||
@@ -111,9 +109,10 @@ export class AnnotationObjectStyler {
       obj.type === AnnotationType.polygonWorkspace ||
       obj.type === AnnotationType.rectangle ||
       obj.type === AnnotationType.polygon ||
+      obj.type === AnnotationType.avoidanceArea ||
       obj.groupType === MiscFabricGroupType.patternSearchBox
     ) {
-      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
+      objectStyles.fill = ColorUtilities.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
     }
 
     obj.set({

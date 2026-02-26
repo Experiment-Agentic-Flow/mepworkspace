@@ -15,7 +15,7 @@ import {
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DxButtonComponent, DxListComponent } from 'devextreme-angular';
@@ -192,6 +192,7 @@ describe('AssignProjectParameterValuesComponent', () => {
       providers: [
         { provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade },
         { provide: LocalStorageService, useValue: mockLocalStorageService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     messageService = TestBed.inject(ReceiveMessageHandler);

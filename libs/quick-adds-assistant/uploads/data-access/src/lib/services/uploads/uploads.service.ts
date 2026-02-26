@@ -17,8 +17,8 @@ export class UploadsService {
     return this.httpClient.post<{ uploadUrl: string }>(`${this.baseUri}/fileUploads`, { fileName });
   }
 
-  uploadResult(fileNames: string[]): Observable<{ uploadUrls: string[] }> {
-    return this.httpClient.post<{ uploadUrls: string[] }>(`${this.baseUri}/resultUploads`, { fileNames });
+  uploadResult(fileNames: string[], isTrainingData: boolean): Observable<{ uploadUrls: string[] }> {
+    return this.httpClient.post<{ uploadUrls: string[] }>(`${this.baseUri}/resultUploads`, { fileNames, isTrainingData });
   }
 
   getFileUploads(pageSize: number, pageNumber: number): Observable<HttpResponse<PaginatedFileUploads>> {
@@ -93,5 +93,9 @@ export class UploadsService {
 
   generateAnalyticsReport(resultUploadIds: string[]): Observable<{downloadUrl: string}> {
     return this.httpClient.post<{downloadUrl: string}>(`${this.baseUri}/resultUploads/TrendReport`, { resultUploadIds });
+  }
+
+  deleteFromTrainingData(reportId: number): Observable<void> {
+    return this.httpClient.delete<void>(`${this.baseUri}/resultUploads/${reportId}/trainingData`);
   }
 }

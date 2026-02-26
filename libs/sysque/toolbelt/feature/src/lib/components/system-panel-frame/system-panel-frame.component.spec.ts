@@ -12,7 +12,7 @@ import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, provideZoneChangeDetection } from '@angular/core';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { RootPathSelectorComponent } from '../root-path-selector/root-path-selector.component';
 import { PanelDetails } from '../../models/panel-detail';
@@ -239,6 +239,7 @@ describe('SystemPanelFrameComponent', () => {
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
         { provide: SystemOperationsService, useValue: systemOperationsService },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

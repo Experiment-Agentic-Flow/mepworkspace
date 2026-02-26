@@ -1,17 +1,18 @@
-import { first, Observable, of, map, withLatestFrom, switchMap, catchError, throwError, finalize, tap, from, mergeMap, toArray } from 'rxjs';
+import { first, Observable, of, map, withLatestFrom, switchMap, catchError, from, mergeMap, toArray } from 'rxjs';
 import { inject, Injectable } from '@angular/core';
 import { EstimateItem } from '../../../../data/EstimateItem';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
-import { FormulaEngineManager } from '../../view/formulaengine-manager';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { VariableValue, Formula, FormulaTools } from '@hcworkspace/ecui/shared/formulas/model';
 import { EvaluatedFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
-import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { PassValue } from '../../../../data/pass';
 import { EstimateItemWithOutOfSyncMeasurements, PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements, UpdateFromOutOfSyncMeasurementsResult } from './update-from-out-of-sync-measurements-result.model';
-import { translate, TranslocoService } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
+import { StateService as ApplicationServicesStateService } from '../../../../application-services/state.service';
 
 interface EvaluatedFormulaResultWithContext {
   result: EvaluatedFormulaResult,
@@ -36,12 +37,24 @@ export class LinkedMeasurementsService {
   private readonly formulaEngineManager = inject(FormulaEngineManager);
   private readonly unitRepository = inject(UnitRepository);
   private readonly translocoService = inject(TranslocoService);
+  private readonly applicationServicesStateService = inject(ApplicationServicesStateService);
+  private readonly assemblyFormulaRepository = inject(AssemblyFormulaRepository);
+
   private formulaRetrievalConcurrencyLimit: number = 5; // Define how many formulas to retrieve concurrently. Note some of the formulas will actually be available in the repository
   private formulaEvaluationConcurrencyLimit: number = 5; // Define how many formulas to evaluate concurrently. Note some of the formulas will be evaluated locally.
 
+  public getUpdatedValuesFromOutOfSyncMeasurements(estimateItems: Map<string,EstimateItem>): Observable<UpdateFromOutOfSyncMeasurementsResult> {
+    return this.getUpdatedValuesFromOutOfSyncMeasurementOrMeasurements(estimateItems);
+  }
+ 
+  public getUpdatedValuesFromOneChangedMeasurement(estimateItems: Map<string,EstimateItem>, measurement: Measurement): Observable<UpdateFromOutOfSyncMeasurementsResult> {
+    return this.getUpdatedValuesFromOutOfSyncMeasurementOrMeasurements(estimateItems, measurement);
+  }  
+
   // Return the updated pass values corresponding to the out of sync measurements linked to the input estimate items
   // No changes are done on the estimate items themselves
-  public getUpdatedValuesFromOutOfSyncMeasurements(estimateItems: Map<string,EstimateItem>): Observable<UpdateFromOutOfSyncMeasurementsResult> {
+  private getUpdatedValuesFromOutOfSyncMeasurementOrMeasurements(estimateItems: Map<string,EstimateItem>, onlyThisMeasurement?: Measurement): Observable<UpdateFromOutOfSyncMeasurementsResult> {
+    let getUnitByCode: (code: string) => UnitWithCode;
     const operationResult: UpdateFromOutOfSyncMeasurementsResult = { 
       itemsWithOutOfSyncMeasurements: []
     };
@@ -50,21 +63,30 @@ export class LinkedMeasurementsService {
       return of(operationResult);
     }
 
-    // At the moment this class only supports items from the same estimate
-    const estimateId = estimateItems.values().next().value.estimateId;
-
-    return this.measurementsApi.getMeasurementsByEstimateId(estimateId).pipe(
+    const allowMissingMeasurements = !!onlyThisMeasurement;
+    let measurements$: Observable<Measurement[]>;
+    if (onlyThisMeasurement) {
+      measurements$ = of([onlyThisMeasurement]); 
+    } else {
+      // At the moment this class only supports items from the same estimate
+      const estimateId = estimateItems.values().next().value.estimateId;
+      measurements$ = this.measurementsApi.getMeasurementsByEstimateId(estimateId);
+    }
+    
+    return measurements$.pipe(
       withLatestFrom(this.unitRepository.getUnits()),
       first(),
       switchMap(([measurements, allUnitsWithCode]) => {
+        const unitRepositoryByKey = this.unitRepository.getRepositoryByKey();
         const measurementsByIds = new Map<string, Measurement>();
         for (const measurement of measurements) {
           measurementsByIds.set(measurement.id, measurement);
         }
+        
+        getUnitByCode = (code: string) => unitRepositoryByKey.getByKey(code);
+        const estimateItemsWithOutOfSyncAnnotations = this.getEstimateItemsWithOutOfSyncMeasurements(estimateItems, measurementsByIds, allowMissingMeasurements, getUnitByCode);
 
-        const estimateItemsWithOutOfSyncAnnotations = this.getEstimateItemsWithOutOfSyncMeasurements(estimateItems, measurementsByIds, allUnitsWithCode);
-
-        const requiredFormulas$ = this.retrieveFormulasForOutOfSyncPasses(estimateItemsWithOutOfSyncAnnotations, this.formulaEngineManager, allUnitsWithCode, this.unitRepository.getRepositoryByKey());
+        const requiredFormulas$ = this.retrieveFormulasForOutOfSyncPasses(estimateItemsWithOutOfSyncAnnotations, this.formulaEngineManager, getUnitByCode);
         return requiredFormulas$.pipe(
           map(formulasWithContext => ({ formulasWithContext, estimateItemsWithOutOfSyncAnnotations }))
         );
@@ -76,8 +98,8 @@ export class LinkedMeasurementsService {
           foundPassWithOutOfSyncMeasurements.formula = formulaWithContext.formula;
           foundPassWithOutOfSyncMeasurements.failureReason = formulaWithContext.failureReason;
         }
-
-        const formulaEvaluations$ = this.runFormulaEvaluations(estimateItemsWithOutOfSyncAnnotations, this.formulaEngineManager, this.unitRepository.getRepositoryByKey());
+    
+        const formulaEvaluations$ = this.runFormulaEvaluations(estimateItemsWithOutOfSyncAnnotations, this.formulaEngineManager, getUnitByCode);
         return formulaEvaluations$.pipe(
           map(resultsWithContext => ({ resultsWithContext, estimateItemsWithOutOfSyncAnnotations }))
         );
@@ -110,8 +132,8 @@ export class LinkedMeasurementsService {
             if (!currentPass.failureReason) {
               currentPass.updatedPassResult = new PassValue(
                 currentPass.originalPass.result?.name,
-                currentPass.originalPass.result?.unit, 
-                formulaResult.resultVariableValue?.value, 
+                currentPass.originalPass.result?.unit,
+                formulaResult.resultVariableValue?.value,
                 currentPass.originalPass.result?.valueName,
                 currentPass.originalPass.result?.drawingId,
                 currentPass.originalPass.result?.annotationId,
@@ -119,19 +141,21 @@ export class LinkedMeasurementsService {
               currentPass.updatedPassValues = formulaEvaluationResultWithContext.usedPassValues;
             }
           } else {
-            currentPass.failureReason = formulaEvaluationResultWithContext.failureReason || this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUnknownError')
+            currentPass.failureReason = formulaEvaluationResultWithContext.failureReason || this.translocoService.translate('updateFromLinkedMeasurements.formulaEvaluationUnknownError');
           }
         }
+
         operationResult.itemsWithOutOfSyncMeasurements = Array.from(estimateItemsWithOutOfSyncAnnotations.values());
         return operationResult;
       })
     );
   }
-  
+
   private getEstimateItemsWithOutOfSyncMeasurements(
     estimateItems: Map<string, EstimateItem>, 
     measurementsByIds: Map<string, Measurement>, 
-    allUnitsWithCode: UnitWithCode[]
+    allowMissingMeasurements: boolean,
+    getUnitByCode: (code: string) => UnitWithCode
   ): Map<string,EstimateItemWithOutOfSyncMeasurements> {
     const estimateItemsWithOutOfSyncAnnotations = new Map<string,EstimateItemWithOutOfSyncMeasurements>();
     for (const [itemId, item] of estimateItems) {
@@ -149,7 +173,7 @@ export class LinkedMeasurementsService {
                 console.warn('The annotation itself is no longer linked', correspondingMeasurement);
               }
 
-              const {measurementValue, failureReason} = this.getMeasurementValueByUnit(this.unitRepository, allUnitsWithCode, correspondingMeasurement, passValue.unit);
+              const {measurementValue, failureReason} = this.getMeasurementValueByUnit(correspondingMeasurement, passValue.unit, getUnitByCode);
 
               if (measurementValue === passValue.value) {
                 // No change
@@ -160,7 +184,7 @@ export class LinkedMeasurementsService {
                   failureReason: failureReason
                 });
               }
-            } else {
+            } else if ( ! allowMissingMeasurements) {
               outOfSyncPassValues.set(passValue.name, {
                   originalPassValue: passValue,
                   updatedMeasurementValue: null,
@@ -212,7 +236,7 @@ export class LinkedMeasurementsService {
   private retrieveFormulasForOutOfSyncPasses(
     estimateItemsWithOutOfSyncAnnotations: Map<string, EstimateItemWithOutOfSyncMeasurements>, 
     formulaEngineManager: FormulaEngineManager, 
-    allUnitsWithCode: UnitWithCode[], unitWithCodeRepository: RepositoryByKey<UnitWithCode>
+    getUnitByCode: (code: string) => UnitWithCode
   ) : Observable<FormulaWithContext[]> {
     const formulas$: Observable<FormulaWithContext>[] = [];
     
@@ -227,12 +251,12 @@ export class LinkedMeasurementsService {
 
         let currentPassFormula$ : Observable<Formula> = currentItemFormula$;
         if (passWithOutOfSyncMeasurements.originalPass.formulaId) {
-          currentPassFormula$ = LinkedMeasurementsService.getFormulaForPass(
+          currentPassFormula$ = LinkedMeasurementsService.getFormulaById(
             passWithOutOfSyncMeasurements.originalPass.formulaId, 
-            formulaEngineManager.formulaRepository, allUnitsWithCode, unitWithCodeRepository);        
+            formulaEngineManager.formulaRepository, getUnitByCode);        
         } else {
           if (!currentItemFormula$) {
-            currentItemFormula$ = LinkedMeasurementsService.getFormulaForEstimateItem(formulaEngineManager, itemWithUpdates.estimateItem);            
+            currentItemFormula$ = LinkedMeasurementsService.getFormulaForAssemblyEstimateItem(this.assemblyFormulaRepository, itemWithUpdates.estimateItem);
           }
           currentPassFormula$ = currentItemFormula$; 
         }
@@ -269,7 +293,7 @@ export class LinkedMeasurementsService {
   private runFormulaEvaluations(
     estimateItemsWithOutOfSyncAnnotations: Map<string,EstimateItemWithOutOfSyncMeasurements>,
     formulaEngineManager: FormulaEngineManager,
-    unitByCodeRepository: RepositoryByKey<UnitWithCode>
+    getUnitByCode: (code: string) => UnitWithCode,
   ): Observable<EvaluatedFormulaResultWithContext[]> {
     const formulaEvaluations$: Observable<EvaluatedFormulaResultWithContext>[] = [];
 
@@ -306,7 +330,7 @@ export class LinkedMeasurementsService {
           usedPassValues.push(usedPassValue);
         }
 
-        const currentEvaluationResult$ = formulaEngineManager.evaluateFormula(passWithUpdates.formula, variableValues, (code: string) => unitByCodeRepository.getByKey(code));
+        const currentEvaluationResult$ = formulaEngineManager.evaluateFormula(passWithUpdates.formula, variableValues, getUnitByCode);
 
         const evaluationResultWithContext$ = currentEvaluationResult$.pipe(
           map((formulaEvaluationResult : EvaluatedFormulaResult) => ({
@@ -337,88 +361,75 @@ export class LinkedMeasurementsService {
     );
   }
 
-  // TODOSS - partially copied from takeoff-calculator.component
-  private static getFormulaForEstimateItem(formulaEngineManager: FormulaEngineManager, estimateItem: EstimateItem): Observable<Formula | null>
-  {
+  private static getFormulaForAssemblyEstimateItem(
+    assemblyFormulaRepository: AssemblyFormulaRepository, 
+    estimateItem: EstimateItem): Observable<Formula | null> {
     let result: Observable<Formula | null> = of(null);
 
     if (estimateItem.isAssemblyMember) {
-      result = formulaEngineManager.assemblyFormulaRepository.getAssemblyMemberFormulaById(
+      result = assemblyFormulaRepository.getAssemblyMemberFormulaById(
         estimateItem.assemblyHeaderId,
         estimateItem.assemblyMemberId
       );
     } else if (estimateItem.isAssemblyHeader) {
-      result = formulaEngineManager.assemblyFormulaRepository.getAssemblyFormulaById(estimateItem.assemblyHeaderId);
+      result = assemblyFormulaRepository.getAssemblyFormulaById(estimateItem.assemblyHeaderId);
     }
 
     return result;
   }
 
-  // TODOSS - copied from takeoff-calculator.component
-  private static getFormulaForPass(
+  private static getFormulaById(
     formulaId: string, 
     formulaRepository: FormulaRepository, 
-    allUnitsWithCode: UnitWithCode[], 
-    unitByCodeRepository: RepositoryByKey<UnitWithCode>
+    getUnitByCode: (code: string) => UnitWithCode
   ): Observable<Formula> {
     if (Formula.isAutoFormulaId(formulaId)) {
-      const formula = LinkedMeasurementsService.createAutoFormulaFromFormulaId(formulaId, allUnitsWithCode, unitByCodeRepository);
+      const formula = FormulaTools.createAutoFormulaFromFormulaId(formulaId, getUnitByCode);
       return of(formula);
     } else {
       return formulaRepository.getById(formulaId);
     }
   }
 
-  // TODOSS - copied from takeoff-calculator.component
-  private static createAutoFormulaFromFormulaId(formulaId: string, allUnitsWithCode: UnitWithCode[], unitByCodeRepository: RepositoryByKey<UnitWithCode>): Formula {
-    let formula: Formula = undefined;
-    let unit = Formula.decomposeAutoFormulaId(formulaId);
-    const unitNumber = allUnitsWithCode.find((unitWithCode) => unitWithCode.code === '');
-    const unitTypeNameOfNumber = unitNumber?.unitTypeDisplayName;
-    formula = FormulaTools.createAutoFormula(
-      unit,
-      (code: string) => unitByCodeRepository.getByKey(code),
-      unitTypeNameOfNumber
-    );
-
-    return formula;
-  }
-
   private getMeasurementValueByUnit(
-    unitRepository: UnitRepository, 
-    allUnitsWithCode: UnitWithCode[], 
     measurement: Measurement, 
-    unit: string
+    unit: string,
+    getUnitByCode: (code: string) => UnitWithCode
   ): {measurementValue: number, failureReason?: string} {
-    const unitByCode = allUnitsWithCode.find(unitByCode => unitByCode.code === unit);
-    if (unitByCode) {
-      return this.getMeasurementValueByUnitTypeName(unitRepository, measurement, unit, unitByCode.unitTypeDisplayName);
+    const unitWithCode = getUnitByCode(unit);
+    if ( ! unitWithCode) {
+      return {measurementValue: 0, failureReason: this.translocoService.translate('updateFromLinkedMeasurements.passUnitNotRecognized')};
     }
 
-    return {measurementValue: 0, failureReason: this.translocoService.translate('updateFromLinkedMeasurements.passUnitNotRecognized')};
-  }
-
-  private getMeasurementValueByUnitTypeName(unitRepository: UnitRepository, measurement: Measurement, 
-    unit: string, unitTypeDisplayName: string    
-  ): {measurementValue: number, failureReason?: string} {
+    let unitTypeDisplayName = unitWithCode.unitTypeDisplayName;
     let measurementValue = 0;
+    let measurementFromValue = 0;
+    let fromUnit: string;
 
     if (unitTypeDisplayName === UnitTypeTypeName.Length) {
-      const length = measurement.length;
-      if (length !== 0) {
-        measurementValue = unitRepository.doUnitConversion(length, this.getDrawingLengthUnit(), unit); 
+      // the AnnotationQuantityProcessor rounds lengths to 2 decimal places this way so we do that here for consistency
+      measurementFromValue = Number(measurement.length.toFixed(2));
+      if (measurementFromValue !== 0) {
+        fromUnit = this.getDrawingLengthUnit();
       }
     } else if (unitTypeDisplayName === UnitTypeTypeName.Area) {
-      const area = measurement.area;
-      if (area !== 0) {
-        measurementValue = unitRepository.doUnitConversion(area, this.getDrawingAreaUnit(), unit);
+      // the AnnotationQuantityProcessor rounds areas to 2 decimal places this way so we do that here for consistency      
+      measurementFromValue = Number(measurement.area.toFixed(2));
+      if (measurementFromValue !== 0) {
+        fromUnit = this.getDrawingAreaUnit();
       }
     } else if (unitTypeDisplayName === UnitTypeTypeName.Count) {
-      const count = measurement.count;
-      if (count !== 0) {
-        measurementValue = unitRepository.doUnitConversion(count, this.getDrawingCountUnit(), unit);
+      measurementFromValue = measurement.count;
+      if (measurementFromValue !== 0) {
+        fromUnit = this.getDrawingCountUnit();
       }
     }
+
+    if (measurementFromValue) {
+      const fromUnitwithCode = getUnitByCode(fromUnit);
+      measurementValue = UnitRepository.doUnitConversion(measurementFromValue, fromUnitwithCode, unitWithCode);
+    }
+
     let failureReason: string = null;
     if (!measurementValue) {
       failureReason = this.translocoService.translate('updateFromLinkedMeasurements.measurementUnitDoesntMatchPass') + ` ${unitTypeDisplayName}`;
@@ -427,18 +438,15 @@ export class LinkedMeasurementsService {
     return {measurementValue, failureReason};
   }
 
-  // TODOSS - These methods below are copied from takeoff-calculator.component
   private getDrawingAreaUnit(): string {
-    // Since we only support imperial, we always have only 'sqft' from canvas.
-    return 'sqft';
+    return this.applicationServicesStateService.getDrawingAreaUnit();
   }
 
   private getDrawingLengthUnit(): string {
-    // Since we only support imperial, we always have only 'ft' from canvas.
-    return 'ft';
+    return this.applicationServicesStateService.getDrawingLengthUnit();
   }
 
   private getDrawingCountUnit(): string {
-    return 'each';
+    return this.applicationServicesStateService.getDrawingCountUnit();
   }
 }

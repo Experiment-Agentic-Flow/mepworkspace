@@ -24,6 +24,7 @@ export interface PropertyInfo {
   isHidden?: boolean;
   modelName?: string;
   modelId?: string;
+  activatedDate?: Date | string;
 }
 
 export interface ActivePropertiesInfo {

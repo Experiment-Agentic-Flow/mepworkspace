@@ -71,8 +71,8 @@ export class QuickAddsAssistantUploadsFacade {
     this.store.dispatch(UploadsActions.cancelResultUpload({ resultUploadId, fileName }));
   }
 
-  uploadResult(files: File[]): void {
-    this.store.dispatch(UploadsActions.uploadResult({ files }));
+  uploadResult(files: File[], isTrainingData: boolean): void {
+    this.store.dispatch(UploadsActions.uploadResult({ files, isTrainingData }));
   }
 
   selectResultUploads(resultUploadIds: string[]): void {
@@ -89,5 +89,9 @@ export class QuickAddsAssistantUploadsFacade {
 
   clearAnalyticsReportDownloadUrl(): void {
     this.store.dispatch(UploadsActions.clearAnalyticsReportDownloadUrl());
+  }
+
+  deleteFromTrainingData(reportId: number, reportName: string): void {
+    this.store.dispatch(UploadsActions.deleteFromTrainingData({ reportId, reportName }));
   }
 }

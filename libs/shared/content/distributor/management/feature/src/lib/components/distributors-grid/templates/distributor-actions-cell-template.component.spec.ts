@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { DistributorActionsCellTemplateComponent } from "./distributor-actions-cell-template.component";
 import { TestBed, fakeAsync, tick, waitForAsync } from "@angular/core/testing";
 import { DxDataGridModule, DxTemplateModule } from "devextreme-angular";
@@ -41,8 +41,9 @@ describe('DistributorActionsCellTemplateComponent', () => {
         declarations: [WrapperComponent, DistributorActionsCellTemplateComponent],
         providers: [
           { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
-          { provide: DistributorsGridComponent, useFactory: () => distributorGridStub }
-        ]
+          { provide: DistributorsGridComponent, useFactory: () => distributorGridStub },
+        provideZoneChangeDetection()
+      ]
       }).compileComponents();
     })
   );

@@ -1,4 +1,5 @@
 import { subHours, subDays } from 'date-fns';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MEPLastEditComponent } from './last-edit.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -20,6 +21,9 @@ describe('lastTimeEdited', () => {
         TranslocoLocaleModule
       ],
       declarations: [MEPLastEditComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
 

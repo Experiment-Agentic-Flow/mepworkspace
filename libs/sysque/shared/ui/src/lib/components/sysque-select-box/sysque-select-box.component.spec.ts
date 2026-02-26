@@ -7,7 +7,7 @@ import { SysqueSelectBoxComponent } from './sysque-select-box.component';
 import { DxSelectBoxComponent, DxTemplateDirective } from 'devextreme-angular';
 import { CommonModule } from '@angular/common';
 import { MockComponent, MockDirective } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 // Mocking DxSelectBoxComponent
 class MockDxSelectBoxComponent {
@@ -27,7 +27,8 @@ describe('SysqueSelectBoxComponent', () => {
       declarations: [SysqueSelectBoxComponent, MockComponent(DxSelectBoxComponent), MockDirective(DxTemplateDirective)],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
       providers: [
-        { provide: DxSelectBoxComponent, useClass: MockDxSelectBoxComponent }
+        { provide: DxSelectBoxComponent, useClass: MockDxSelectBoxComponent },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

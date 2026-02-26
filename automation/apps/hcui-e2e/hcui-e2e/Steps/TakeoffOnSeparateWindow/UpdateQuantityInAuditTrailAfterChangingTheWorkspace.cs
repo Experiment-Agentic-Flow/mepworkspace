@@ -99,7 +99,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     public void WhenTheEstimatorChangesTheScaleOfTheWorkspaceWhereTheAnnotationIsPresent()
     {
       PointCoords[] selectWSCoords = { new(400, 400) };
-      PointCoords[] deSelectWSCoords = { new(85, 50) };
+      PointCoords[] deSelectWSCoords = { new(40, 40) };
 
       _workspaceHelper.ChangeWorkspaceScale(selectWSCoords, deSelectWSCoords);
     }
@@ -202,7 +202,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
 
     public void DrawARectangularWorkspace()
     {
-      RectangleCoords drawWSCoords = new(150, 150, 700, 650);
+      RectangleCoords drawWSCoords = new(50, 50, 700, 650);
 
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("RectangularWorkspace", drawWSCoords);

@@ -17,7 +17,7 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../../data-access/test/mocks/fabric-canvas-mock';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Connection from '../core/connection';
 import Decoration from '../core/decoration';
@@ -226,7 +226,7 @@ describe('AnnotationClipboard', () => {
     (objectFactory.getActiveProperties as jest.Mock).mockImplementation(
       () => spyResult.objectFactory.getActiveProperties
     );
-    (objectFactory.getWorkspaceIndexedLabel as jest.Mock).mockImplementation((label) => label + ' ' + 1);
+    (objectFactory.getIndexedValue as jest.Mock).mockImplementation((label) => label + ' ' + 1);
 
     (workspaceUtil.getCollidingObjects as jest.Mock).mockReturnValue([]);
   });
@@ -676,7 +676,6 @@ describe('AnnotationClipboard', () => {
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
 
       expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(expect.anything(), {
-        isNew: true,
         actionType: ActionType.paste,
       });
     });
@@ -970,7 +969,6 @@ describe('AnnotationClipboard', () => {
           expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
 
           expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith([workspace, line], {
-            isNew: true,
             actionType: ActionType.paste,
           });
         });

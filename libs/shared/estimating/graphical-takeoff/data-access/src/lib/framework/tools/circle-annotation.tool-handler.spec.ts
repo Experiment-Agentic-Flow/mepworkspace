@@ -11,7 +11,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Config from '../config/config';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -207,9 +207,6 @@ describe('CircleAnnotationToolHandler', () => {
       expect(saved[0]).toBe(circle);
       expect(options).toEqual(
         expect.objectContaining({
-          isNew: true,
-          notify: true,
-          context: null,
           actionType: ActionType.createGroup,
         })
       );

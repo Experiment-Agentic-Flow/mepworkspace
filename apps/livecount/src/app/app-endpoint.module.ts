@@ -10,6 +10,7 @@ import {
   DRAWINGS_HOST_URI_OVERRIDE,
   NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { DRAWING_COMPARE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/drawing-compare/tokens';
 import {
   COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE,
   ESTIMATE_DATA_HOST_URI_OVERRIDE,
@@ -24,11 +25,15 @@ import {
   AUTHENTICATION_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/platform/mep-authenticate/tokens';
 import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-license/tokens';
+import { ASSEMBLY_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
+import { SCHEDULES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/schedules/tokens';
+import { LIST_MANAGEMENT_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 
 @NgModule({
   providers: [
     // Overrides
     // { provide: ANNOTATIONS_HOST_URI_OVERRIDE, useValue: 'http://localhost:12485' },
+    // { provide: DRAWING_COMPARE_HOST_URI_OVERRIDE, useValue: 'https://localhost:47353' },
     // { provide: DRAWINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:29791' },
     // { provide: CONVERSION_HOST_URI_OVERRIDE, useValue: 'http://localhost:47162' },
     // { provide: COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'http://localhost:59445' },
@@ -45,6 +50,9 @@ import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-lice
     // { provide: AUTHORIZATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:49791' },
     // { provide: AUTHENTICATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:57642' },
     // { provide: LICENSE_HOST_URI_OVERRIDE, useValue: 'http://localhost:5000' },
+    // { provide: ASSEMBLY_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
+    // { provide: SCHEDULES_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
+    // { provide: LIST_MANAGEMENT_HOST_OVERRIDE_URI, useValue: 'https://localhost:57296' },
   ],
 })
 export class AppEndpointModule {}

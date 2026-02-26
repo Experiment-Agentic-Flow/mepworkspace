@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MockIdentityService } from '../../../testing/mocks/mock-identity-service';
 import { MockModalService } from '../../../testing/mocks/mock-modal.service';
 import { MockStateService } from '../../../testing/mocks/mock-state.service';
@@ -28,7 +29,8 @@ describe('RefreshTokenComponent', () => {
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: IdentityService, useClass: MockIdentityService },
-        { provide: ModalService, useClass: MockModalService }
+        { provide: ModalService, useClass: MockModalService },
+        provideZoneChangeDetection()
       ],
       imports: [ModalModule.forRoot()]
     })

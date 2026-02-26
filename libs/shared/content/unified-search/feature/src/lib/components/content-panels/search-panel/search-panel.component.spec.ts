@@ -4,7 +4,7 @@ import { ContentHostDirective } from '../../../directives/content-host.directive
 import { of, EMPTY } from 'rxjs';
 import { SearchProviderFacade, SearchFacade } from '@hcworkspace/shared/content/unified-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { ISearchPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { MockService } from 'ng-mocks';
 
@@ -48,6 +48,7 @@ describe('SearchPanelComponent', () => {
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: SearchFacade, useFactory: () => searchFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

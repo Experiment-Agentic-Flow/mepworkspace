@@ -1,4 +1,5 @@
 export * from './lib/shared-user-interface-mep-grid.module';
+export * from './lib/shared-user-interface-mep-grid-notifications.module';
 export * from './lib/components/column-picker/column-picker-item.model';
 export * from './lib/components/mep-grid/mep-grid.component';
 export * from './lib/components/mep-grid/options/grid-options';
@@ -29,3 +30,14 @@ export * from './lib/components/mep-grid/services/mep-grid-helper.service';
 export * from './lib/models/row-move.model';
 export * from './lib/models/mep-grid-context-menu';
 export * from './lib/components/context-menu/mep-grid-context-menu.component';
+export {
+  createCustomSave,
+  createCustomLoad,
+  createLocalStorageSave,
+  createLocalStorageLoad,
+} from './lib/utils/state-storing-helpers';
+export type {
+  GridStateStoringOptions,
+  GridLocalStorageOptions,
+} from './lib/utils/state-storing-helpers';
+export * from './lib/components/mep-grid/templates/mep-grid-cell.component';

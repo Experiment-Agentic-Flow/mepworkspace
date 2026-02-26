@@ -36,7 +36,7 @@ import { ManageProjectService } from '../../services/manage-project.service';
   selector: 'mep-manage-project',
   templateUrl: './manage-project.component.html',
   styleUrls: ['./manage-project.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild(EmailInputComponent) emailInput: EmailInputComponent;
@@ -92,12 +92,16 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnInit() {
+    this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {
+      this.currentUserId = userId;
+    });
+
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
       this.selectedProject = <any>project;
       this.addressUuid = project?.address?.text;
 
       if (!this.isNewProject) {
-        this.setEditValues();
+        this.resetProjectForm();
       }
     });
 
@@ -106,10 +110,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       if (!this.isNewProject) {
         this.setEditValues();
       }
-    });
-
-    this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {
-      this.currentUserId = userId;
     });
   }
 
@@ -260,9 +260,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   private resetProjectForm() {
-    if (!this.isNewProject) {
+    if (!this.isNewProject && this.selectedProject) {
       this.projectsFacade.loadUsersForProject(this.selectedProject.id);
-      this.setEditValues();
 
       if (this.isProjectAddressVisible) {
         this.loadAddressInformation();
@@ -418,7 +417,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   private loadAddressInformation() {
     this.projectsFacade.address$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
-      if(response?.address) {
+      if (response?.address) {
         const { address } = response;
         let civicAddress = {
           address1: address?.address1,

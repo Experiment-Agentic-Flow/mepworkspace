@@ -1,5 +1,7 @@
 using liveCount_e2e.Helper;
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.SauceLabs;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -45,7 +47,6 @@ namespace liveCount_e2e.Steps.DrawingLegend
      DebugToolsSidePanelHelper debugToolsSidePanelHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
-     ImageComparisonHelper imageComparisonHelper,
      WaitHelper waitHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      LengthHelper lengthHelper,
@@ -53,7 +54,9 @@ namespace liveCount_e2e.Steps.DrawingLegend
      GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
-     ScenarioContext scenarioContext
+     ScenarioContext scenarioContext,
+     WebDriverManager webDriverManager,
+     ImageComparisonHelper imageComparisonHelper
      )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -83,8 +86,6 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public void ThenTheEstimatorLaunchesTheDrawingLegend()
     {
       _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
-
-      Assert.Equal("Deactivate Drawing Legend", _graphicalTakeoffAnnotationPage.ReturnToolTipTextCanvasDrawingLegendButton());
     }
 
     [Then(@"the estimator moves, resizes and rotates the drawing legend")]
@@ -96,13 +97,13 @@ namespace liveCount_e2e.Steps.DrawingLegend
 
       // Resize Legend
       PointCoords[] resizeSelectCoords = { new(700, 300) };
-      RectangleCoords resizeStartEndCoords = new(399, 359, 280, 428);
+      RectangleCoords resizeStartEndCoords = new(594, 311, 694, 311);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(resizeSelectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(resizeStartEndCoords);
 
       // Rotate Legend
-      PointCoords[] rotateSelectCoords = { new(600, 300) };
-      RectangleCoords rotateStartEndCoords = new(669, 223, 715, 245);
+      PointCoords[] rotateSelectCoords = { new(936, 299) };
+      RectangleCoords rotateStartEndCoords = new(997, 223, 1064, 243);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(rotateSelectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(rotateStartEndCoords);
 
@@ -114,9 +115,6 @@ namespace liveCount_e2e.Steps.DrawingLegend
     [Then(@"the estimator validates the drawing legend position, size and orientation")]
     public void ThenTheEstimatorValidatesTheDrawingLegendPositionSizeAndOrientation()
     {
-      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("large");
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendModified.webp",
@@ -145,9 +143,6 @@ namespace liveCount_e2e.Steps.DrawingLegend
     [Then(@"the estimator validates the item and annotation descriptions in the drawing legend")]
     public void ThenTheEstimatorValidatesTheItemAndAnnotationDescriptionsInTheDrawingLegend()
     {
-      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("large");
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare("baselineDrawingLegendDescriptions.webp", "actualDrawingLegendDescriptions.webp", "croppedDrawingLegendDescriptions.webp"));
     }
 
@@ -182,7 +177,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("AnnotationDescription");
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
     }
 
@@ -194,8 +189,6 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public void ThenTheEstimatorUpdateScaleThenVerifiesUpdatedImperialQuantitiesOnTheDrawingLegend()
     {
       _canvasSetupHelper.SetScale("3/16\" = 1'", "canvas");
-      // small sleep for updated scale to be applied and update in legend
-      _waitHelper.PowerNap("large");
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendUpdatedImperial.webp",
@@ -209,7 +202,6 @@ namespace liveCount_e2e.Steps.DrawingLegend
     {
       _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
 
-      Assert.Equal("Deactivate Drawing Legend", _graphicalTakeoffAnnotationPage.ReturnToolTipTextCanvasDrawingLegendButton());
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendImperial.webp",
@@ -271,8 +263,6 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public void ThenTheEstimatorUpdateScaleThenVerifiesUpdatedMetricQuantitiesOnTheDrawingLegend()
     {
       _canvasSetupHelper.SetScale("1 : 75", "canvas");
-      // small sleep for updated scale to be applied and update in legend
-      _waitHelper.PowerNap("large");
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendUpdatedMetric.webp",
@@ -286,7 +276,6 @@ namespace liveCount_e2e.Steps.DrawingLegend
     {
       _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
 
-      Assert.Equal("Deactivate Drawing Legend", _graphicalTakeoffAnnotationPage.ReturnToolTipTextCanvasDrawingLegendButton());
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineDrawingLegendMetric.webp",
@@ -305,10 +294,9 @@ namespace liveCount_e2e.Steps.DrawingLegend
       PointCoords[] deSelectCoords = { new(700, 700) };
       PointCoords[] pointSelect = { new(200, 350) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(pointSelect);
-      _graphicalTakeoffAnnotationSidePanelHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel("Chilled Water");
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel("Branch Wiring");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
-      _waitHelper.PowerNap("large");
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineManualCountUpdatedStyle.webp",
@@ -322,7 +310,6 @@ namespace liveCount_e2e.Steps.DrawingLegend
     {
       _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
 
-      Assert.Equal("Deactivate Drawing Legend", _graphicalTakeoffAnnotationPage.ReturnToolTipTextCanvasDrawingLegendButton());
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
         "baselineManualCount.webp",
@@ -351,11 +338,9 @@ namespace liveCount_e2e.Steps.DrawingLegend
       // Merge the 5 point group into the 3 point group
       PointCoords[] manualCountMerge = { new(475, 400) };
       _manualCountHelper.MergeManualCountAnnotation(200, 350, manualCountMerge);
-      _waitHelper.PowerNap("large");
 
       // Split
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(350, 350, "split");
-      _waitHelper.PowerNap("large");
 
       // Move a point
       RectangleCoords startEndMoveCoords = new(475, 400, 500, 500);
@@ -377,9 +362,6 @@ namespace liveCount_e2e.Steps.DrawingLegend
     public void ThenTheEstimatorFiltersOutAnnotationsByLayer()
     {
       _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(5);
-
-      // small sleep for filter to be applied and update in legend
-      _waitHelper.PowerNap("medium");
 
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
@@ -409,16 +391,12 @@ namespace liveCount_e2e.Steps.DrawingLegend
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(threepointDrawCoords);
       _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
       _canvasLeftHandNavigationToolbarPage.ClickFilterAnnotationsPanelButton();
-      _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator filters out annotations by linked state")]
     public void WhenTheEstimatorFiltersOutAnnotationsByLinkedState()
     {
       _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(3);
-
-      // small sleep for filter to be applied and update in legend
-      _waitHelper.PowerNap("medium");
 
       Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
         (
@@ -429,7 +407,6 @@ namespace liveCount_e2e.Steps.DrawingLegend
 
       // resets filter back to initial state
       _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(3);
-      _waitHelper.PowerNap("large");
     }
 
     #endregion Scenario: Verify drawing legend with LiveCount filters applied

@@ -3,7 +3,6 @@
     *dxTemplate="let cell of 'cellValidationTemplate'"
     [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField"
-    [title]="cell.data[cell.column.name]?.value ? cell.data[cell.column.name]?.value : ''"
     [ngClass]="{
       'cell-value-manually-changed': !!cell.data[cell.column.name]?.isManuallyEdited && cell.data.origin !== 'Manual',
       'highlight-text': cell.row.isExpanded,
@@ -24,11 +23,8 @@
           </div>
         }
 
-        <div class="cell-value-container text-truncate">
-          {{
-            cell.data[cell.column.name]?.value
-              | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-          }}
+        <div class="cell-value-container text-truncate" [title]="cell.text">
+          {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
         </div>
 
         @if (!cell.data?.id && !cell.data[cell.column.name]?.pendingAnnotation) {
@@ -42,57 +38,57 @@
       </div>
     } @else if (cell.data[cell.column.name]?.isManuallyEdited && cell.data.origin !== 'Manual') {
       <div class="d-flex manually-edited-cell-container">
-        <div #undoIconContainer class="undo-icon-container" *ngIf="cell.data[cell.column.name]?.isManuallyEdited">
-          <button
-            type="button"
-            class="btn btn-icon-only undo-button"
-            aria-label="Undo"
-            (click)="onRestoreButtonClick(cell)"
-            #undoButton
-          >
-            <i class="modus-icons undo-icon" aria-hidden="true">undo</i>
-          </button>
+        @if (cell.data[cell.column.name]?.isManuallyEdited) {
+          <div #undoIconContainer class="undo-icon-container">
+            <button
+              type="button"
+              class="btn btn-icon-only undo-button"
+              aria-label="Undo"
+              (click)="onRestoreButtonClick(cell)"
+              #undoButton
+            >
+              <i class="modus-icons undo-icon" aria-hidden="true">undo</i>
+            </button>
+            <dx-tooltip
+              id="undoButtonTooltip"
+              [target]="undoButton"
+              position="top"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+            >
+              <div *dxTemplate="let data of 'content'" class="quantity-takeoff-cell-floating-tooltip">
+                {{ cell.data.parentId ? t('restoreQuantities') : t('recalculateQuantities') }}
+              </div>
+            </dx-tooltip>
+          </div>
+        }
+        <div class="cell-value-container text-truncate" [title]="cell.text" #manuallyEditedValueContainer>
+          <span class="asterik-symbol">*</span>
+          <span>
+            @switch (cell.column.dataType) {
+              @case ('number') {
+                {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+              }
+              @default {
+                {{ cell.text }}
+              }
+            }
+          </span>
+        </div>
+        @if (cell.data[cell.column.name]?.isManuallyEdited && !cell.data[cell.column.name]?.hasAnnotation) {
           <dx-tooltip
-            id="undoButtonTooltip"
-            [target]="undoButton"
+            id="valueTooltip"
+            [target]="manuallyEditedValueContainer"
             position="top"
             showEvent="dxhoverstart"
             hideEvent="dxhoverend"
+            class="quantity-takeoff-cell-floating-tooltip"
           >
-            <div *dxTemplate="let data of 'content'" class="quantity-takeoff-cell-floating-tooltip">
-              {{ cell.data.parentId ? t('restoreQuantities') : t('recalculateQuantities') }}
+            <div *dxTemplate="let data of 'content'">
+              {{ t('manualOverwrittenValue') }}
             </div>
           </dx-tooltip>
-        </div>
-        <div class="cell-value-container text-truncate" #manuallyEditedValueContainer>
-          <span class="asterik-symbol">*</span>
-          <span>
-            <ng-container [ngSwitch]="cell.column.dataType">
-              <ng-container *ngSwitchCase="'number'">
-                {{
-                  cell.data[cell.column.name]?.value
-                    | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-                }}
-              </ng-container>
-              <ng-container *ngSwitchDefault>
-                {{ extensionMethods.customCellDisplayValue(cell) }}
-              </ng-container>
-            </ng-container>
-          </span>
-        </div>
-        <dx-tooltip
-          *ngIf="cell.data[cell.column.name]?.isManuallyEdited && !cell.data[cell.column.name]?.hasAnnotation"
-          id="valueTooltip"
-          [target]="manuallyEditedValueContainer"
-          position="top"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-          class="quantity-takeoff-cell-floating-tooltip"
-        >
-          <div *dxTemplate="let data of 'content'">
-            {{ t('manualOverwrittenValue') }}
-          </div>
-        </dx-tooltip>
+        }
       </div>
     } @else {
       <div class="d-flex normal-cell-container">
@@ -119,12 +115,11 @@
             </div>
           }
 
-          <span class="cell-value-container">{{
-            cell.data[cell.column.name]?.value
-              | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+          <span class="cell-value-container text-truncate" [title]="cell.text">{{
+            cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
           }}</span>
         } @else {
-          <span class="cell-value-container"> {{ extensionMethods.customCellDisplayValue(cell) }}</span>
+          <span class="cell-value-container text-truncate" [title]="cell.text"> {{ cell.text }}</span>
         }
       </div>
     }

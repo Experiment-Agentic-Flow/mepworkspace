@@ -36,6 +36,9 @@ module.exports = {
       "^@/(.*)$": "<rootDir>/src/$1",
       '^flat': '<rootDir>/../../../../node_modules/flat/index.js',
       '^availableLanguages': '<rootDir>/../../../common/data-access/src/lib/common.models',
+      '^apps/(.*)$': '<rootDir>/../../../../apps/$1',
+      '^libs/(.*)$': '<rootDir>/../../../../libs/$1',
+      '^@hcworkspace/(.*)$': '<rootDir>/../../../../libs/$1/src/index.ts',
     },
     reporters: [
       'default',

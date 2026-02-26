@@ -98,8 +98,14 @@ export class CableProtectionComponent {
   }
 
   onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
-    this.protectivedeviceFacade.removeDevice(deviceType);
+    if (this.ownerId && this.locationId) {
+      this.protectivedeviceFacade.removeDevice(this.projectId, this.ownerId, this.locationId, deviceType);
+    }
   }
+
+  onUpdateIsExemptFromEarthFaultSelectivityChecks(event: { isExempt: boolean; deviceType: CircuitProtectionDeviceType }): void {
+    this.protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks(event.isExempt, event.deviceType);
+  } 
 
   saveCableProtection(): void {
     if (this.ownerId && this.locationId) {

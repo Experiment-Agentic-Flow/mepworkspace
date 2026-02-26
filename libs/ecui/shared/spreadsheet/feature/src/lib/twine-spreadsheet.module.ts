@@ -20,9 +20,7 @@ import { TablePopupComponent } from './table-popup/table-popup.component';
 import { SelectDialogComponent } from './select-dialog/select-dialog.component';
 @NgModule({
     imports: [
-        CommonModule, FormsModule, WjGridModule, WjInputModule, TranslocoModule, TranslocoLocaleModule, UiCommonModule, UtilsCommonModule
-    ],
-    declarations: [
+        CommonModule, FormsModule, WjGridModule, WjInputModule, TranslocoModule, TranslocoLocaleModule, UiCommonModule, UtilsCommonModule,
         InsertColumnComponent,
         UnitEditorComponent,
         SpreadsheetComponent,

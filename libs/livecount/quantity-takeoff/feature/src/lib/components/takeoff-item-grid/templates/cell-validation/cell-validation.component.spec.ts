@@ -1,9 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  ConnectFileItem,
-  QuantityTakeoffItemQuantitiesFacade,
-  QuantityTakeoffManagerFacade,
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { ConnectFileItem, QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
@@ -15,12 +11,13 @@ import { PropertyType } from '@hcworkspace/livecount/models/model';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { QuantityTakeoffGridsNewRowManagementService } from '../../../../services/quantity-takeoff-grids-new-row-management.service';
 
 describe('CellValidationComponent', () => {
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
-  let quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade;
+  let quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService;
   let drawingsApi: DrawingsApi;
   let fixture: ComponentFixture<CellValidationComponent>;
   let component: CellValidationComponent;
@@ -28,11 +25,17 @@ describe('CellValidationComponent', () => {
   beforeEach(async () => {
     quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade);
     spyOnAllFunctions(quantityTakeoffManagerFacade);
-    quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade);
-    jest.spyOn(quantityTakeoffItemQuantitiesFacade, 'setActiveQuantity');
-    jest.spyOn(quantityTakeoffItemQuantitiesFacade, 'removeCommittedAnnotationGroup');
+    quantityTakeoffGridsNewRowManagementService = MockService(QuantityTakeoffGridsNewRowManagementService);
+    spyOnAllFunctions(quantityTakeoffGridsNewRowManagementService);
     drawingsApi = MockService(DrawingsApi, {
-      selectedDrawing: signal({ id: 'drawing-123', connectFileId: 'file-456', name: 'Sample Drawing' } as Drawing),
+      selectedDrawing: signal({ 
+        id: 'drawing-123', 
+        connectFileId: 'file-456', 
+        name: 'Sample Drawing',
+        scale: {
+          id: 'scale-456',
+        } as Scale
+      } as Drawing),
     });
 
     await TestBed.configureTestingModule({
@@ -49,8 +52,9 @@ describe('CellValidationComponent', () => {
       providers: [
         provideTranslocoLocale(),
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
-        { provide: QuantityTakeoffItemQuantitiesFacade, useValue: quantityTakeoffItemQuantitiesFacade },
+        { provide: QuantityTakeoffGridsNewRowManagementService, useValue: quantityTakeoffGridsNewRowManagementService },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -120,6 +124,46 @@ describe('CellValidationComponent', () => {
 
       // Assert
       expect(result).toBe(true);
+    });
+
+    it('should return true when drawing has valid scale', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'count' },
+        data: {},
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.Number),
+      };
+
+      // Act
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
+
+      // Assert
+      expect(result).toBe(true);
+    });
+
+    it('should return false when drawing has no scale', () => {
+      // Arrange
+      const cellMock = {
+        column: { name: 'count' },
+        data: {},
+      };
+      component.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+        getQuantityCellPropertyType: jest.fn().mockReturnValue(PropertyType.Number),
+      };
+      
+      // Update only scale property while preserving existing properties
+      drawingsApi.selectedDrawing.set({ 
+        ...drawingsApi.selectedDrawing(),
+        scale: null
+      } as Drawing);
+
+      // Act
+      const result = component.shouldShowAnnotationLinkIcon(cellMock);
+
+      // Assert
+      expect(result).toBe(false);
     });
 
     it('should return false when drawing is not selected', () => {
@@ -287,7 +331,7 @@ describe('CellValidationComponent', () => {
       } as unknown as jest.Mocked<dxDataGrid>;
     });
 
-    it('should set active quantity as count when property type is Number', (done) => {
+    it('should link annotation to count field when property type is Number', (done) => {
       // Arrange
       const cellMock = {
         column: { name: 'count' },
@@ -302,7 +346,7 @@ describe('CellValidationComponent', () => {
       component.onAnnotationLinkIconClick(cellMock);
 
       // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).toHaveBeenCalledWith(
+      expect(quantityTakeoffGridsNewRowManagementService.linkAnnotationToField).toHaveBeenCalledWith(
         'count',
         QuantityAnnotationType.count
       );
@@ -312,7 +356,7 @@ describe('CellValidationComponent', () => {
       });
     });
 
-    it('should set active quantity as length when property type is LengthMeasure', (done) => {
+    it('should link annotation to length field when property type is LengthMeasure', (done) => {
       // Arrange
       const cellMock = {
         column: { name: 'length' },
@@ -327,7 +371,7 @@ describe('CellValidationComponent', () => {
       component.onAnnotationLinkIconClick(cellMock);
 
       // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).toHaveBeenCalledWith(
+      expect(quantityTakeoffGridsNewRowManagementService.linkAnnotationToField).toHaveBeenCalledWith(
         'length',
         QuantityAnnotationType.length
       );
@@ -337,7 +381,7 @@ describe('CellValidationComponent', () => {
       });
     });
 
-    it('should set active quantity as area when property type is AreaMeasure', (done) => {
+    it('should link annotation to area field when property type is AreaMeasure', (done) => {
       // Arrange
       const cellMock = {
         column: { name: 'area' },
@@ -352,7 +396,7 @@ describe('CellValidationComponent', () => {
       component.onAnnotationLinkIconClick(cellMock);
 
       // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).toHaveBeenCalledWith(
+      expect(quantityTakeoffGridsNewRowManagementService.linkAnnotationToField).toHaveBeenCalledWith(
         'area',
         QuantityAnnotationType.area
       );
@@ -377,7 +421,7 @@ describe('CellValidationComponent', () => {
       component.onAnnotationLinkIconClick(cellMock);
 
       // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.setActiveQuantity).toHaveBeenCalledWith(
+      expect(quantityTakeoffGridsNewRowManagementService.linkAnnotationToField).toHaveBeenCalledWith(
         'customField',
         QuantityAnnotationType.count
       );
@@ -393,15 +437,15 @@ describe('CellValidationComponent', () => {
       createComponent();
     });
 
-    it('should remove committed annotation group when cell has annotation', () => {
+    it('should remove linked annotation when cell has annotation', () => {
       // Arrange
-      const annotationGroupId = 'annotation-group-123';
+      const annotationId = 'annotation-123';
       const cellMock = {
         column: { name: 'count' },
         data: {
           count: {
             hasAnnotation: true,
-            quantityTakeoffId: annotationGroupId,
+            annotationId,
             value: 10,
           },
         },
@@ -411,66 +455,10 @@ describe('CellValidationComponent', () => {
       component.onCancelAnnotationClick(cellMock);
 
       // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup).toHaveBeenCalledWith(
-        annotationGroupId
+      expect(quantityTakeoffGridsNewRowManagementService.removeLinkedAnnotationFromField).toHaveBeenCalledWith(
+        'count',
+        annotationId
       );
-    });
-
-    it('should not remove annotation group when cell has no annotation', () => {
-      // Arrange
-      const cellMock = {
-        column: { name: 'count' },
-        data: {
-          count: {
-            hasAnnotation: false,
-            value: 10,
-          },
-        },
-      };
-
-      // Act
-      component.onCancelAnnotationClick(cellMock);
-
-      // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup).not.toHaveBeenCalled();
-    });
-
-    it('should not remove annotation group when hasAnnotation is undefined', () => {
-      // Arrange
-      const cellMock = {
-        column: { name: 'count' },
-        data: {
-          count: {
-            value: 10,
-          },
-        },
-      };
-
-      // Act
-      component.onCancelAnnotationClick(cellMock);
-
-      // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup).not.toHaveBeenCalled();
-    });
-
-    it('should not remove annotation group when annotation ID is missing', () => {
-      // Arrange
-      const cellMock = {
-        column: { name: 'count' },
-        data: {
-          count: {
-            hasAnnotation: true,
-            quantityTakeoffId: null,
-            value: 10,
-          },
-        },
-      };
-
-      // Act
-      component.onCancelAnnotationClick(cellMock);
-
-      // Assert
-      expect(quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup).not.toHaveBeenCalled();
     });
   });
 });

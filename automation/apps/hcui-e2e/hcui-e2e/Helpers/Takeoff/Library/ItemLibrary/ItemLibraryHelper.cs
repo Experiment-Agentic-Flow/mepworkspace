@@ -284,10 +284,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       _itemLibraryPage.ClickMenuProjects();
       _waitHelper.WaitUntilUrlContains("projects");
       _projectsPage.WaitUntilCreateButtonVisible();
-      if (_favoritesListsPage.IsMyContentMenuIsCollapsed())
-      {
-        _favoritesListsPage.ClickMenuMyContent();
-      }
+      _favoritesListsPage.ClickMenuMyContent();
       _itemLibraryPage.ClickItemLibrary();
       _waitHelper.WaitUntilUrlContains("mycontent");
       _spinner.WaitForBackgroundSpinnerToBeInvisible();
@@ -327,7 +324,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
     public void TakeoffItem(EstimateLineItemData item, string quantity)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _itemsPage.ClickFirstDataRow();
+      _contentSearchPage.ClickFirstDataRowMyContent();
       _itemsPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
 

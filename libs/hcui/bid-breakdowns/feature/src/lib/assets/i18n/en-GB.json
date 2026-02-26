@@ -1,0 +1,47 @@
+{
+  "bidBreakdowns": "Bid Breakdowns",
+  "bidBreakdownsGrid": {
+    "columns": {
+      "name": "Name",
+      "unallocatedCost": "Unallocated Cost",
+      "groupedBy": "Grouped By",
+      "roundTotal": "Round Total",
+      "autoAllocationMethod": "Auto Allocation Method"
+    }
+  },
+  "bidBreakdownViewGrid": {
+    "columns": {
+      "description": "Description",
+      "total": "Total",
+      "totalQty": "Total / Qty",
+      "quantity": "Quantity",
+      "totalMaterialLabor": "Total Material & Labour",
+      "material": "Material",
+      "totalLaborHrs": "Total Labour (Hrs)",
+      "totalLabor": "Total Labour",
+      "labor": "Labour",
+      "laborHrs": "Labour (Hrs)",
+      "laborFact": "Labour Fact.",
+      "laborFactHrs": "Labour Fact. (Hrs)",
+      "indLabor": "Ind. Labour",
+      "indLaborHrs": "Ind. Labour (Hrs)",
+      "equipment": "Prelims",
+      "genExp": "Overheads",
+      "subContractors": "Sub-contractors",
+      "quotes": "Quotes",
+      "adjustments": "Adjustments",
+      "overhead": "Overheads",
+      "markup": "Markup",
+      "materialQty": "Material / Qty",
+      "totalLaborQty": "Total Labour / Qty",
+      "totalMaterialLaborQty": "Total Material & Labour / Qty",
+      "equipmentQty": "Prelims / Qty",
+      "genExpQty": "Overheads / Qty",
+      "subContractorsQty": "Sub-contractors / Qty",
+      "quotesQty": "Quotes / Qty",
+      "overheadQty": "Overheads / Qty",
+      "markupQty": "Markup / Qty",
+      "adjustmentsQty": "Adjustments / Qty"
+    }
+  }
+}

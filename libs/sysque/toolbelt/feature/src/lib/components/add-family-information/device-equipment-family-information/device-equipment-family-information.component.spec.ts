@@ -18,7 +18,7 @@ import { SysquePdfLocationComponent } from '../../../../../../../shared/ui/src/l
 import { MockComponent } from 'ng-mocks';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 import { AlertComponent } from '../../../../../../../shared/ui/src/lib/components/alert';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('DeviceEquipmentFamilyInformationComponent', () => {
   let component: DeviceEquipmentFamilyInformation;
@@ -82,7 +82,8 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
       ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
       providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-                  { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+                  { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -1,0 +1,7 @@
+<dialog #dialog (click)="onDialogClick($event)" (close)="closeDialog()">
+  <div *transloco="let t; read: 'sharedComponents.apiErrors'">
+    <i class="modus-icons">alert</i>
+    <h4>{{ t('title', { title }) }}</h4>
+    <p [innerHTML]="t('message', { errors: message() })"></p>
+  </div>
+</dialog>

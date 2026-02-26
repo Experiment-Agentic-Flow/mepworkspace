@@ -10,6 +10,7 @@ import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 export class ManagePropertyButtonComponent {
   @Input() activeColumnsList: PropertyInfo[];
   @Input() inactiveColumnsList: PropertyInfo[];
+  @Input() disabled = false;
 
   @Output() columnConfigApplied = new EventEmitter<PropertyInfo[]>();
   @Output() managePropertyPopupClosed = new EventEmitter<void>();

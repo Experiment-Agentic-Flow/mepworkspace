@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { LaborComponent } from './labor.component';
 import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -21,7 +22,7 @@ describe('LaborComponent', () => {
   let router: Router;
   let closeoutFacadeStub: CloseoutFacade;
   let estimatesApi: EstimatesApi;
-  let featureFlagsApi: FeatureFlagsApi
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
@@ -35,7 +36,7 @@ describe('LaborComponent', () => {
 
     featureFlagsApi = MockService(FeatureFlagsApi);
     featureFlagsApi.isUkLicenseFlag$ = of(true);
-    
+
     router = MockService(Router, {
       navigate: jest.fn(),
     });
@@ -63,6 +64,7 @@ describe('LaborComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: Router, useValue: router },
         provideTranslocoLocale(),
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(LaborComponent);
@@ -259,7 +261,7 @@ describe('LaborComponent', () => {
         const crewRateButton = document.querySelector('#crewRateBtn');
 
         expect(crewRateButton).toBeDefined();
-        expect(crewRateButton.textContent).toEqual(testCase.expected);
+        expect(crewRateButton.textContent.trim()).toEqual(testCase.expected);
       });
     });
 
@@ -277,7 +279,7 @@ describe('LaborComponent', () => {
         const breakButton = document.querySelector('#breakBtn');
 
         expect(breakButton).toBeDefined();
-        expect(breakButton.textContent).toEqual(testCase.expected);
+        expect(breakButton.textContent.trim()).toEqual(testCase.expected);
       });
     });
 
@@ -295,7 +297,7 @@ describe('LaborComponent', () => {
         const indirectLaborButton = document.querySelector('#btnIndirectLaborStart');
 
         expect(indirectLaborButton).toBeDefined();
-        expect(indirectLaborButton.textContent).toEqual(testCase.expected);
+        expect(indirectLaborButton.textContent.trim()).toEqual(testCase.expected);
       });
     });
   });

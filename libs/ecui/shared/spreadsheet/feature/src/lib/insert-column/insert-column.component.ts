@@ -1,14 +1,16 @@
 import { Component, Output, EventEmitter, ViewChild, ElementRef, Input, AfterViewChecked } from '@angular/core';
 
-import { DisplayCategory, FocusHelper } from "@hcworkspace/ecui/utils-common";
-import { FieldInfoSelectionMode, FieldInfoHeaderMode } from '@hcworkspace/ecui/ui-common';
+import { ClickOnEnterOrSpaceDirective, DisplayCategory, FocusHelper } from "@hcworkspace/ecui/utils-common";
+import { FieldInfoSelectionMode, FieldInfoHeaderMode, PrimaryButtonComponent, TextInputComponent, FieldListComponent } from '@hcworkspace/ecui/ui-common';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { TranslocoDirective } from '@jsverse/transloco';
+
 
 @Component({
   selector: 'twineworkspace-insert-column',
   templateUrl: './insert-column.component.html',
   styleUrls: ['./insert-column.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, PrimaryButtonComponent, TextInputComponent, FieldListComponent, ClickOnEnterOrSpaceDirective]
 })
 export class InsertColumnComponent implements AfterViewChecked{
 

@@ -127,6 +127,27 @@ describe('DesignationsSearchAdapter', () => {
       expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-2', pageNumber, pageSize, undefined);
     });
 
+    it('should map the search results to include an id and the total count of items that were matched', () => {
+      const subject = TestBed.inject(DesignationsSearchAdapter);
+      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      const filters = [] as SearchFilterCategory[];
+      const pageNumber = 1;
+      const pageSize = 50;
+      jest
+        .spyOn(assemblySearchService, 'getAssemblies')
+        .mockReturnValue(of({ totalItems: 30, items: [{ assemblyId: 'test-id', name: 'test-name' }] } as any));
+
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      expect(emits[0]).toEqual({
+        totalCount: 30,
+        data: [{ id: 'test-id', assemblyId: 'test-id', name: 'test-name', hasDetails: true }],
+      });
+    });
+
     it('should throw error and show the toast error message when an error occurs', () => {
       const subject = TestBed.inject(DesignationsSearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
@@ -213,6 +234,22 @@ describe('DesignationsSearchAdapter', () => {
         undefined,
         '123456'
       );
+    });
+  });
+
+  describe('loadResultDetails', () => {
+    it('should load result details for a given designation ID, all components having an unique identifier stored in the id field', () => {
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      jest
+        .spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
+        .mockReturnValue(of({ assemblyId: 'id', items: [{ componentId: 'id1' }] }));
+
+      const subject = TestBed.inject(DesignationsSearchAdapter);
+      const emits: any[] = [];
+      subject.loadResultDetails('id').subscribe((details) => emits.push(details));
+
+      var items = emits[0];
+      expect(items[0].id).toBeDefined();
     });
   });
 });

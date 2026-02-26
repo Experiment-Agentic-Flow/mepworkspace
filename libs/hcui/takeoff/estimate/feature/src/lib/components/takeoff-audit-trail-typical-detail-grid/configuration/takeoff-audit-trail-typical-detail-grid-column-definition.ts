@@ -8,7 +8,11 @@ import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
-import { QuantityColumnFactory } from '../../../services/quantity-column.factory';
+import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
+import {
+  CountLengthCellTemplateComponent,
+  CountLengthEditCellTemplateComponent,
+} from '@hcworkspace/hcui/takeoff/shared/ui';
 
 @Injectable()
 export class TakeoffAuditTrailTypicalDetailGridColumnDefinition {
@@ -26,7 +30,6 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition {
     private drawingsApi: DrawingsApi,
     private quantityColumnFactory: QuantityColumnFactory
   ) {
-
     this.wbsColumns = this.wbsColumnFactory.createColumns({
       allowFiltering: true,
       allowEditing: true,
@@ -136,9 +139,31 @@ export class TakeoffAuditTrailTypicalDetailGridColumnDefinition {
     width: 150,
   });
 
-  length = this.quantityColumnFactory.createQuantityColumn('length', false);
+  length = this.quantityColumnFactory.createQuantityColumn(
+    'length',
+    {
+      templateName: 'countLengthTemplate',
+      component: CountLengthCellTemplateComponent,
+    },
+    {
+      templateName: 'countLengthEditCellTemplate',
+      component: CountLengthEditCellTemplateComponent,
+    },
+    false
+  );
 
-  count = this.quantityColumnFactory.createQuantityColumn('count', false);
+  count = this.quantityColumnFactory.createQuantityColumn(
+    'count',
+    {
+      templateName: 'countLengthTemplate',
+      component: CountLengthCellTemplateComponent,
+    },
+    {
+      templateName: 'countLengthEditCellTemplate',
+      component: CountLengthEditCellTemplateComponent,
+    },
+    false
+  );
 
   drawingCalculateDisplayValue(lineItem) {
     const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);

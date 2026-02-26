@@ -68,6 +68,24 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
     { dispatch: false }
   );
 
+  syncLinkedAnnotationGroup$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorAction.syncLinkedAnnotationGroup),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
+        map(([action, _]) => {
+          const bcAction = SplitWindowBroadcastActions.broadcastSyncLinkedAnnotationGroup({
+            estimateLineItemId: action.estimateLineItemId,
+            measurementId: action.measurementId,
+            itemDescription: action.itemDescription,
+          });
+          this.broadcastService.publish(bcAction);
+        })
+      ),
+    { dispatch: false }
+  );
+
   //the link annotation success action from main application will be intercepted here
   //and broadcast an action to split window drawing if we are in split mode
   //the broadcast action will be mapped with a command action from annotations

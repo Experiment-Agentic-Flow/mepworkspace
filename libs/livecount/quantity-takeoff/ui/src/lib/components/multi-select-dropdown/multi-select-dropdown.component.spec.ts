@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MultiSelectDropdownComponent } from './multi-select-dropdown.component';
 import { TranslocoService } from '@jsverse/transloco';
+import { FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('MultiSelectDropdownComponent', () => {
   let component: MultiSelectDropdownComponent;
@@ -13,6 +15,7 @@ describe('MultiSelectDropdownComponent', () => {
       declarations: [MultiSelectDropdownComponent],
       providers: [
         { provide: TranslocoService, useValue: translocoServiceMock },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(MultiSelectDropdownComponent);
@@ -28,62 +31,93 @@ describe('MultiSelectDropdownComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should toggle dropdownOpen', () => {
-    component.dropdownOpen = false;
+  describe('onToggleDropdown', () => {
+    it('should close dropdown onToggleDropdown', () => {
+      component.dropdownOpen = true;
+      component.onToggleDropdown();
+      expect(component.dropdownOpen).toBe(false);
+    });
 
-    component.toggleDropdown();
+    it('should set allSelected to true when opening dropdown with all items selected', () => {
+      component.dataSource = [
+        { id: '1', name: 'Item 1', selected: true },
+        { id: '2', name: 'Item 2', selected: true },
+      ];
+      component.dropdownOpen = false;
+      component.allSelected = false;
 
-    expect(component.dropdownOpen).toBe(true);
+      component.onToggleDropdown();
+      expect(component.allSelected).toBe(true);
+    });
 
-    component.toggleDropdown();
-    expect(component.dropdownOpen).toBe(false);
+    it('should select all when onSelectAllToggled is called', () => {
+      const event = { target: { checked: true } };
+
+      component.onSelectAllToggled(event);
+
+      expect(component.dataSource.every((f) => f.selected)).toBe(true);
+      expect(component.allSelected).toBe(true);
+    });
+
+    it('should deselect all when onSelectAllToggled is called with false', () => {
+      const event = { target: { checked: false } };
+      component.onSelectAllToggled(event);
+      expect(component.dataSource.every((f) => !f.selected)).toBe(true);
+      expect(component.allSelected).toBe(false);
+    });
   });
 
-  it('should close dropdown onToggleDropdown', () => {
+  it('should set dropdownOpen to false', () => {
     component.dropdownOpen = true;
-    component.onToggleDropdown();
+
+    component.close();
+
     expect(component.dropdownOpen).toBe(false);
   });
 
-  it('should select all when onSelectAllToggled is called', () => {
-    const event = { target: { checked: true } };
+  describe('onApplyFields', () => {
+      it('should emit correct event structure with filterCategory and fields on onApplyFields', () => {
+    const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
+    component.filterCategory = FilterCategoryType.Models;
+    component.dataSource[0].selected = false;
+    component.dataSource[1].selected = true;
+    component.dropdownOpen = true;
 
-    component.onSelectAllToggled(event);
+    component.onApplyFields();
 
-    expect(component.dataSource.every(f => f.selected)).toBe(true);
-    expect(component.allSelected).toBe(true);
+    expect(emitSpy).toHaveBeenCalledWith({
+      type: 'models',
+      items: [component.dataSource[1]],
+    });
+    expect(component.dropdownOpen).toBe(false);
   });
 
-  it('should deselect all when onSelectAllToggled is called with false', () => {
-    const event = { target: { checked: false } };
-    component.onSelectAllToggled(event);
-    expect(component.dataSource.every(f => !f.selected)).toBe(true);
-    expect(component.allSelected).toBe(false);
-  });
-
-  it('should emit selected fields on onApplyFields', () => {
-    const emitSpy = jest.spyOn(component.modelsSelectionApplied, 'emit');
+  it('should emit propertySet type when filterCategory is propertySets', () => {
+    const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
+    component.filterCategory = FilterCategoryType.PropertySets;
     component.dataSource[0].selected = true;
     component.dataSource[1].selected = false;
-    component.dropdownOpen = true;
-    component.onApplyFields();
-    expect(emitSpy).toHaveBeenCalledWith([
-      component.dataSource[0],
-    ]);
-    expect(component.dropdownOpen).toBe(false);
-  });
 
-  describe('selectedModelsCount', () => {
+    component.onApplyFields();
+
+    expect(emitSpy).toHaveBeenCalledWith({
+      type: 'propertySets',
+      items: [component.dataSource[0]],
+    });
+  });
+  }) 
+
+  describe('selectedItemsCount', () => {
     it('should return all if all the models are selected', () => {
       translocoServiceMock.translate.mockReturnValue('All');
       component.dataSource.forEach((f) => (f.selected = true));
-      expect(component.selectedModelsCount).toBe('All');
+      expect(component.selectedItemsCount).toBe('All');
     });
 
     it('should return respective count value if not all models are selected', () => {
       component.dataSource[0].selected = true;
       component.dataSource[1].selected = false;
-      expect(component.selectedModelsCount).toBe(' 1 '); // Note: spaces are included in the title
+      expect(component.selectedItemsCount).toBe('1');
     });
   });
 

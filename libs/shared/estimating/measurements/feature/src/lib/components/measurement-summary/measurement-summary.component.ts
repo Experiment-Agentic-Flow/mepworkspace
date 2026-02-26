@@ -23,7 +23,14 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/
 import { DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid, { Column, ContextMenuPreparingEvent, FilterRow, InitializedEvent } from 'devextreme/ui/data_grid';
+import { exportDataGrid } from 'devextreme/excel_exporter';
+import { Workbook } from 'exceljs';
+import saveAs from 'file-saver';
+import { format } from 'date-fns';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
+
+type fileSaverType = { saveAs: Function };
+type excelExporterType = { exportDataGrid };
 
 export const measurementSummary_showOnlyFromCurrentDrawing_settingsKey =
   'measurementSummary_showOnlyFromCurrentDrawing';
@@ -73,6 +80,8 @@ export class MeasurementSummaryComponent {
   private readonly columnPickerPaddingHeightOffset = 100;
   columnPickerMaxHeight = signal<string>(null);
   private readonly dxGridInstance = signal<dxDataGrid>(undefined);
+  fileSaver: fileSaverType = { saveAs };
+  excelExporter: excelExporterType = { exportDataGrid };
 
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
@@ -323,10 +332,10 @@ export class MeasurementSummaryComponent {
     ];
   });
 
-  readonly hiddenColumns = linkedSignal<string[]>(() => {
-    const userSettings = this.userSettingsApi.userSettings();
-    return userSettings?.[measurementSummary_hiddenColumns_settingsKey] ?? [];
-  });
+  readonly hiddenColumns = this.userSettingsApi.linkedSetting<string[]>(
+    measurementSummary_hiddenColumns_settingsKey,
+    []
+  );
 
   private readonly gridOptionsSorting: MEPGridOptions['sorting'] = { mode: 'multiple' };
 
@@ -396,13 +405,54 @@ export class MeasurementSummaryComponent {
 
   readonly isDownloadDisabled = computed(() => !this.measurementsFacade.selectedEstimateMeasurements().length);
 
-  readonly showOnlyFromCurrentDrawing = linkedSignal<boolean>(() => {
-    const userSettings = this.userSettingsApi.userSettings();
-    return userSettings?.[measurementSummary_showOnlyFromCurrentDrawing_settingsKey] ?? false;
-  });
+  readonly showOnlyFromCurrentDrawing = this.userSettingsApi.linkedSetting(
+    measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
+    false
+  );
 
   download() {
-    this.measurementsFacade.downloadSummary();
+    const grid = this.dxGridInstance();
+
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet(this.translate('title'));
+
+    this.excelExporter
+      .exportDataGrid({
+        component: grid,
+        worksheet,
+        selectedRowsOnly: false,
+      })
+      .then(() => {
+        // headers and freeze/pin logic handling with an extra row if we have a band column ie (quantity)
+        const hasBandColumns = grid.getVisibleColumns(0).some((col) => col.isBand);
+        const headerRowCount = hasBandColumns ? 2 : 1;
+        worksheet.views = [{ state: 'frozen', ySplit: headerRowCount }];
+        worksheet.getRow(headerRowCount).alignment = { vertical: 'bottom' };
+
+        // fit column widths to data
+        worksheet.columns.forEach((column) => {
+          let maxLength = 0;
+          column.eachCell({ includeEmpty: false }, (cell) => {
+            const text = String(cell.value);
+            maxLength = Math.max(maxLength, text.length);
+            // ensure numeric strings are stored as numbers in Excel for proper sorting and filtering
+            const asNumber = parseFloat(cell.value);
+            if (!isNaN(asNumber)) {
+              cell.value = asNumber;
+            }
+          });
+          column.width = Math.max(maxLength + 2, 8);
+        });
+
+        // file title logic
+        const estimateName = this.selectedEstimate().name;
+        const currentDate = format(new Date(), 'yyyyMMdd');
+        const fileName = `${estimateName}_${currentDate}.xlsx`;
+
+        workbook.xlsx.writeBuffer().then((buffer) => {
+          this.fileSaver.saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
+        });
+      });
   }
 
   close() {
@@ -411,11 +461,6 @@ export class MeasurementSummaryComponent {
 
   setShowOnlyFromCurrentDrawing(showOnlyFromCurrentDrawing: boolean) {
     this.showOnlyFromCurrentDrawing.set(showOnlyFromCurrentDrawing);
-
-    this.userSettingsApi.updateUserSettings(
-      measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
-      showOnlyFromCurrentDrawing
-    );
   }
 
   onContextMenuPreparing(e: ContextMenuPreparingEvent) {
@@ -565,8 +610,6 @@ export class MeasurementSummaryComponent {
     this.hiddenColumns.update((columns) => {
       const updatedColumns = columns.filter((column) => !visibleColumns.includes(column));
       const updatedHiddenColumns = [...updatedColumns, ...hiddenColumns];
-
-      this.userSettingsApi.updateUserSettings(measurementSummary_hiddenColumns_settingsKey, updatedHiddenColumns);
 
       return updatedHiddenColumns;
     });

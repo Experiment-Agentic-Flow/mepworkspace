@@ -7,6 +7,9 @@ import {
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
   FabricObject,
+  FabricPathwayAnnotation,
+  FabricPathwayCircleAnnotation,
+  FabricPathwayLineAnnotation,
   FabricTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -18,7 +21,7 @@ import { ContextInfo } from '../events/context.processor';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
-import AnnotationSaveProcessor from './annotation-save-processor';
+import { AnnotationSaveProcessor } from './annotation-save-processor';
 import Connection from './connection';
 import { PendingSelectionManager } from './pending-selection.manager';
 import Utilities from './utilities';
@@ -111,7 +114,10 @@ export class AnnotationSplitProcessor implements OnDestroy {
     }
   }
 
-  activateSplitMode(selectedObject: FabricObject, selectedAnnotationGroup: FabricTakeoffAnnotation[]): void {
+  activateSplitMode(
+    selectedObject: FabricObject,
+    selectedAnnotationGroup: (FabricTakeoffAnnotation | FabricPathwayAnnotation)[]
+  ): void {
     this.subscription = this.pendingSelectionManager.annotationsSelected$
       .pipe(
         takeUntil(this.unsubscribe),
@@ -174,8 +180,8 @@ export class AnnotationSplitProcessor implements OnDestroy {
   }
 
   splitConnectedLineAtACirclePoint(
-    circleToSplitFrom: FabricLengthTakeoffCircleAnnotation,
-    selectedAnnotationGroup: FabricLengthTakeoffAnnotation[]
+    circleToSplitFrom: FabricLengthTakeoffCircleAnnotation | FabricPathwayCircleAnnotation,
+    selectedAnnotationGroup: (FabricLengthTakeoffAnnotation | FabricPathwayAnnotation)[]
   ) {
     //Split into 2 annotation groups
     const indexOfCircleToSplitFrom = selectedAnnotationGroup.indexOf(circleToSplitFrom);
@@ -212,9 +218,6 @@ export class AnnotationSplitProcessor implements OnDestroy {
     //change that lines length to handle the point that was added
     if (newGroup.length > 0) {
       this.annotationSaveProcessor.saveAnnotationObjects([...newGroup, ...selectedAnnotationGroup], {
-        isNew: false,
-        notify: true,
-        context: null,
         actionType: ActionType.split,
       });
     }
@@ -237,9 +240,6 @@ export class AnnotationSplitProcessor implements OnDestroy {
     // only save if there is both an original group that was split and a new group that denotes what annotations were split
     if (newGroup.length > 0) {
       this.annotationSaveProcessor.saveAnnotationObjects([...objectsToSplit, ...newGroup], {
-        isNew: false,
-        notify: true,
-        context: null,
         actionType: ActionType.split,
       });
     }
@@ -301,9 +301,6 @@ export class AnnotationSplitProcessor implements OnDestroy {
     this.updateOrdinalValues(groupTwo);
 
     this.annotationSaveProcessor.saveAnnotationObjects([...groupOne, ...groupTwo], {
-      isNew: false,
-      notify: true,
-      context: null,
       actionType: ActionType.split,
     });
 
@@ -359,8 +356,8 @@ export class AnnotationSplitProcessor implements OnDestroy {
   }
 
   splitConnectedLineAtPointOnLine(
-    line: FabricLengthTakeoffLineAnnotation,
-    annotationGroup: FabricLengthTakeoffAnnotation[],
+    line: FabricLengthTakeoffLineAnnotation | FabricPathwayLineAnnotation,
+    annotationGroup: (FabricLengthTakeoffAnnotation | FabricPathwayAnnotation)[],
     clickLocation: { x: number; y: number }
   ) {
     const { group: groupWithNewPoint } = this.annotationAddPointProcessor.addPointToLine(
@@ -370,7 +367,9 @@ export class AnnotationSplitProcessor implements OnDestroy {
     );
 
     const lineIndex = groupWithNewPoint.indexOf(line);
-    const circleToSplitFrom = groupWithNewPoint[lineIndex + 1] as FabricLengthTakeoffCircleAnnotation;
+    const circleToSplitFrom = groupWithNewPoint[lineIndex + 1] as
+      | FabricLengthTakeoffCircleAnnotation
+      | FabricPathwayCircleAnnotation;
 
     this.splitConnectedLineAtACirclePoint(circleToSplitFrom, groupWithNewPoint);
   }

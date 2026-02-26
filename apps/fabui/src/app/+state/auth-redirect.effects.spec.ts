@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Router, ActivatedRoute } from '@angular/router';
-import { Observable, of } from 'rxjs';
-import { AuthRedirectEffects } from './auth-redirect.effects';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Observable, of } from 'rxjs';
+import { AuthRedirectEffects } from './auth-redirect.effects';
 
 describe('AuthRedirectEffects', () => {
   let effects: AuthRedirectEffects;
@@ -13,6 +13,7 @@ describe('AuthRedirectEffects', () => {
   let mockActivatedRoute: any;
 
   beforeEach(() => {
+    sessionStorage.clear();
     mockRouter = {
       navigate: jest.fn().mockResolvedValue(true),
       navigateByUrl: jest.fn().mockResolvedValue(true),
@@ -51,7 +52,19 @@ describe('AuthRedirectEffects', () => {
       actions$ = of(action);
 
       effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
+        done();
+      });
+    });
+
+    it('should navigate to stored returnUrl when query param is missing', (done) => {
+      sessionStorage.setItem('fabui.returnUrl', '/projects/123');
+      const action = { type: MepAuthenticateActionTypes.SetToken };
+      mockActivatedRoute.snapshot.queryParams = {};
+      actions$ = of(action);
+
+      effects.loginSuccessRedirect$.subscribe(() => {
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/projects/123');
         done();
       });
     });
@@ -74,7 +87,7 @@ describe('AuthRedirectEffects', () => {
       actions$ = of(action);
 
       effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
         done();
       });
     });
@@ -125,7 +138,7 @@ describe('AuthRedirectEffects', () => {
       effects.loginSuccessRedirect$.subscribe({
         complete: () => {
           // The important part: router navigation was called
-          expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
+          expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
           done();
         },
       });
@@ -133,8 +146,8 @@ describe('AuthRedirectEffects', () => {
   });
 
   describe('loadFeatureFlags$', () => {
-    it('should dispatch loadInitialFeatureFlags when SessionAcquired is dispatched', (done) => {
-      const action = { type: MepAuthenticateActionTypes.SessionAcquired };
+    it('should dispatch loadInitialFeatureFlags when SetToken is dispatched', (done) => {
+      const action = { type: MepAuthenticateActionTypes.SetToken };
       actions$ = of(action);
 
       effects.loadFeatureFlags$.subscribe((result) => {
@@ -145,7 +158,7 @@ describe('AuthRedirectEffects', () => {
     });
 
     it('should pass null for applicationSpecificFeatureFlags', (done) => {
-      const action = { type: MepAuthenticateActionTypes.SessionAcquired };
+      const action = { type: MepAuthenticateActionTypes.SetToken };
       actions$ = of(action);
 
       effects.loadFeatureFlags$.subscribe((result: any) => {
@@ -155,21 +168,19 @@ describe('AuthRedirectEffects', () => {
       });
     });
 
-    it('should map SessionAcquired to loadInitialFeatureFlags action', (done) => {
-      const action = { type: MepAuthenticateActionTypes.SessionAcquired };
+    it('should map SetToken to loadInitialFeatureFlags action', (done) => {
+      const action = { type: MepAuthenticateActionTypes.SetToken };
       actions$ = of(action);
 
       effects.loadFeatureFlags$.subscribe((result) => {
-        expect(result).toEqual(
-          FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null })
-        );
+        expect(result).toEqual(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }));
         done();
       });
     });
 
-    it('should handle multiple SessionAcquired actions', (done) => {
-      const action1 = { type: MepAuthenticateActionTypes.SessionAcquired };
-      const action2 = { type: MepAuthenticateActionTypes.SessionAcquired };
+    it('should handle multiple SetToken actions', (done) => {
+      const action1 = { type: MepAuthenticateActionTypes.SetToken };
+      const action2 = { type: MepAuthenticateActionTypes.SetToken };
       actions$ = of(action1, action2);
 
       const results: any[] = [];
@@ -213,8 +224,8 @@ describe('AuthRedirectEffects', () => {
       actions$ = of(action);
 
       effects.loginSuccessRedirect$.subscribe(() => {
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
-        expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
+        expect(mockRouter.navigate).not.toHaveBeenCalled();
         done();
       });
     });
@@ -233,7 +244,7 @@ describe('AuthRedirectEffects', () => {
     });
 
     it('should handle session acquisition and feature flag loading', (done) => {
-      const action = { type: MepAuthenticateActionTypes.SessionAcquired };
+      const action = { type: MepAuthenticateActionTypes.SetToken };
       actions$ = of(action);
 
       effects.loadFeatureFlags$.subscribe((result) => {
@@ -251,7 +262,7 @@ describe('AuthRedirectEffects', () => {
 
       effects.loginSuccessRedirect$.subscribe(() => {
         // Empty string is falsy, should navigate to home
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
+        expect(mockRouter.navigateByUrl).toHaveBeenCalledWith('/home');
         done();
       });
     });
@@ -285,4 +296,3 @@ describe('AuthRedirectEffects', () => {
     });
   });
 });
-

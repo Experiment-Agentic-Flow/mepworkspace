@@ -8,7 +8,7 @@ import { ElectricalSettingsInfo } from '../../../models/electrical-settings-mode
 import { ELECTRICAL_SETTINGS_FACADE_TOKEN, IElectricalSettingsFacade } from '../../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { concat, of } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxButtonComponent, DxSelectBoxComponent, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
@@ -77,7 +77,8 @@ describe('ElectricalSettingsComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: ELECTRICAL_SETTINGS_FACADE_TOKEN, useValue: facade },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CustomFieldWrapperComponent } from './custom-wrapper.component';
 import { By } from '@angular/platform-browser';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('CustomFieldWrapperComponent', () => {
   let component: CustomFieldWrapperComponent;
@@ -11,6 +11,9 @@ describe('CustomFieldWrapperComponent', () => {
      TestBed.configureTestingModule({
       declarations: [
         CustomFieldWrapperComponent,
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

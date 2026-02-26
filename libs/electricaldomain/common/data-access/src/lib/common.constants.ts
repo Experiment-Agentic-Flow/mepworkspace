@@ -53,3 +53,7 @@ export const VoltageDropReserve: string = 'VoltageDropReserve';
 export const voltageDropReserveInPercent: string = 'voltageDropReserveInPercent';
 
 export const noExternalNavRequired: string = 'noExternalNavRequired';
+
+// Gainsight Tracking Event Names
+export const EVENT_ED_APPLY_BUTTON_PRESSED = 'ED_ApplyButtonPressed';
+export const EVENT_ED_COMPONENT_CHANGE_CABLE = 'ED_ComponentChange_Cable';

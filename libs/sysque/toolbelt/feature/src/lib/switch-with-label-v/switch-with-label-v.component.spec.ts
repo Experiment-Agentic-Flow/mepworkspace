@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SwitchWithLabelVComponent } from './switch-with-label-v.component';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -23,6 +23,9 @@ describe('SwitchWithLabelVComponent', () => {
       declarations: [SwitchWithLabelVComponent],
       imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SwitchWithLabelVComponent);

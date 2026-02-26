@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { Routes } from '@angular/router';
-import { Component, signal } from '@angular/core';
+import { Component, signal, provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MockService } from 'ng-mocks';
@@ -44,6 +44,7 @@ describe('ApierrorComponent', () => {
       providers: [
         { provide: Store, useFactory: () => ({ select: () => {} }) },
         { provide: AuthenticateApi, useValue: authenticateApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

@@ -1,4 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import {
   DevExtremeModule,
@@ -17,6 +18,9 @@ describe('GroupingSelectionComponent', () => {
     TestBed.configureTestingModule({
       imports: [ DevExtremeModule],
       declarations: [GroupingSelectionComponent, MockComponent(GroupItemSelectorComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

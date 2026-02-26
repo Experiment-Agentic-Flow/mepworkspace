@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { BlendedrateComponent } from './blendedrate.component';
 import {
   DevextremeTestDoublesModule,
@@ -57,6 +58,7 @@ describe('BlendedrateComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection()
       ],
       imports: [
         DevextremeTestDoublesModule,

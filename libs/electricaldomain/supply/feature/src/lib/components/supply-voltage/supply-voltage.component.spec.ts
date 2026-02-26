@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { dummyNumberOpts } from '../../../test-setup';
 import { SupplyVoltageComponent } from './supply-voltage.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 describe('SupplyVoltageComponent', () => {
@@ -41,7 +41,9 @@ describe('SupplyVoltageComponent', () => {
       ],
       providers:[provideMockStore({}), 
           { provide: SupplyFacade, useValue: supplyFacade },
-          { provide: ApplyStateService, useValue: applyService }]
+          { provide: ApplyStateService, useValue: applyService },
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyVoltageComponent);

@@ -1,11 +1,14 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { QuantityCellTemplateComponent } from './quantity-cell-template.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('QuantityCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [QuantityCellTemplateComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     TestBed.overrideComponent(QuantityCellTemplateComponent, {

@@ -15,23 +15,25 @@ export interface ModelsState {
   modelsLoaded: boolean;
   modelsLoadError?: any;
   selectedConnectFileId?: string;
-  model3DTakeoffItemsAdding?: boolean;
+  isModelsOperationInProgress: boolean;
   model3DTakeoffItemsAdded?: boolean;
   properties: PropertyInfo[];
   templates: Template[];
   templatesLoaded?: boolean;
   modelsOrchestratorState: ModelsOrchestratorState;
+  modelConversionInProgress?: number;
 }
 export const initialState: ModelsState = {
   modelsList: [],
   modelsLoaded: false,
   modelsLoadError: undefined,
   selectedConnectFileId: undefined,
-  model3DTakeoffItemsAdding: false,
+  isModelsOperationInProgress: false,
   model3DTakeoffItemsAdded: undefined,
   properties: undefined,
   templates: [],
   templatesLoaded: false,
+  modelConversionInProgress: undefined,
   modelsOrchestratorState: modelsOrchestratorInitialState,
 };
 
@@ -44,7 +46,8 @@ export const partialModelsReducer = createReducer<ModelsState>(
       modelsLoaded: false,
       modelsLoadError: undefined,
       model3DTakeoffItemsAdded: undefined,
-      model3DTakeoffItemsAdding: false,
+      isModelsOperationInProgress: false,
+      modelConversionInProgress: undefined,
       selectedConnectFileId: state.selectedConnectFileId,
       modelsOrchestratorState: modelsOrchestratorInitialState,
     };
@@ -63,18 +66,18 @@ export const partialModelsReducer = createReducer<ModelsState>(
   on(ModelsActions.addModel, (state, action) => ({
     ...state,
     model3DTakeoffItemsAdded: undefined,
-    model3DTakeoffItemsAdding: true,
+    modelConversionInProgress: 0,
   })),
   on(ModelsActions.addModelSuccess, (state, action) => ({
     ...state,
     modelsList: [...(state.modelsList ?? []), action.model],
     model3DTakeoffItemsAdded: action.model.isModelConverted === true ? true : undefined,
-    model3DTakeoffItemsAdding: !action.model.isModelConverted,
+    modelConversionInProgress: action.model.isModelConverted ? 100 : state.modelConversionInProgress,
   })),
   on(ModelsActions.addModelError, (state, action) => ({
     ...state,
     model3DTakeoffItemsAdded: false,
-    model3DTakeoffItemsAdding: false,
+    modelConversionInProgress: undefined,
   })),
   on(ModelsActions.selectedModel, (state, action) => ({
     ...state,
@@ -84,9 +87,18 @@ export const partialModelsReducer = createReducer<ModelsState>(
     ...state,
     model3DTakeoffItemsAdded: undefined,
   })),
-  on(ModelsActions.deleteModelSuccess, (state, action) => ({
+  on(ModelsActions.deleteModels, (state, action) => ({
     ...state,
-    modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
+    isModelsOperationInProgress: true,
+  })),
+  on(ModelsActions.deleteModelsSuccess, (state, action) => ({
+    ...state,
+    modelsList: state.modelsList.filter((model) => !action.modelIds.includes(model.id)),
+    isModelsOperationInProgress: false,
+  })),
+  on(ModelsActions.deleteModelsFailure, (state, action) => ({
+    ...state,
+    isModelsOperationInProgress: false,
   })),
   on(ModelsActions.updateModelsSuccess, (state, action) => {
     let updatedModelsList = [...state.modelsList];
@@ -130,14 +142,20 @@ export const partialModelsReducer = createReducer<ModelsState>(
       model.id === action.jobModelId ? { ...model, fileDownloadUrl: action.downloadUrl } : model
     ),
     model3DTakeoffItemsAdded: true,
-    model3DTakeoffItemsAdding: false,
+    isModelsOperationInProgress: false,
+    modelConversionInProgress: undefined,
   })),
   on(ModelsActions.handleModelConversionFailure, (state, action) => ({
     ...state,
-    model3DTakeoffItemsAdding: false,
+    isModelsOperationInProgress: false,
     modelsList: state.modelsList.filter((model) => model.id !== action.jobModelId),
-    model3DTakeoffItemsAdded: false
-  }))
+    model3DTakeoffItemsAdded: false,
+    modelConversionInProgress: undefined,
+  })),
+  on(ModelsActions.updateModelConversionInProgress, (state, action) => ({
+    ...state,
+    modelConversionInProgress: action.percentage,
+  })),
 );
 
 // // If you want to combine reducers, export a root reducer function instead:

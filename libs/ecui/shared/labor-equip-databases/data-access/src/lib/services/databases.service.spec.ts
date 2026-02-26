@@ -39,7 +39,7 @@ describe('DatabaseService', () => {
   describe('getRateTableDbs', () => {
     it('should make a request to get all databases', () => {
       const configStub: LaborEquipDatabasesConfig = TestBed.inject(LaborEquipDatabasesConfig);
-      spyOnProperty(configStub, 'laborEquipDatabasesURI').and.returnValue('http://service/labor-rate-table');
+      jest.spyOn(configStub, 'laborEquipDatabasesURI', 'get').mockReturnValue('http://service/labor-rate-table');
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DatabaseService = TestBed.inject(DatabaseService);
@@ -56,7 +56,7 @@ describe('DatabaseService', () => {
   describe('createRateTableDb', () => {
     it('should make a request to the database endpoint with the given db information', () => {
       const configStub: LaborEquipDatabasesConfig = TestBed.inject(LaborEquipDatabasesConfig);
-      spyOnProperty(configStub, 'laborEquipDatabasesURI').and.returnValue('http://service/labor-rate-table');
+      jest.spyOn(configStub, 'laborEquipDatabasesURI', 'get').mockReturnValue('http://service/labor-rate-table');
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DatabaseService = TestBed.inject(DatabaseService);
@@ -80,7 +80,7 @@ describe('DatabaseService', () => {
   describe('updateRateTableDb', () => {
     it('should make a update request to the database endpoint with the given db information', () => {
       const configStub: LaborEquipDatabasesConfig = TestBed.inject(LaborEquipDatabasesConfig);
-      spyOnProperty(configStub, 'laborEquipDatabasesURI').and.returnValue('http://service/labor-rate-table');
+      jest.spyOn(configStub, 'laborEquipDatabasesURI', 'get').mockReturnValue('http://service/labor-rate-table');
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DatabaseService = TestBed.inject(DatabaseService);
@@ -100,7 +100,7 @@ describe('DatabaseService', () => {
   describe('deleteRateTableDb', () => {
     it('should make a delete request to the database endpoint with the given db information', () => {
       const configStub: LaborEquipDatabasesConfig = TestBed.inject(LaborEquipDatabasesConfig);
-      spyOnProperty(configStub, 'laborEquipDatabasesURI').and.returnValue('http://service/labor-rate-table');
+      jest.spyOn(configStub, 'laborEquipDatabasesURI', 'get').mockReturnValue('http://service/labor-rate-table');
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DatabaseService = TestBed.inject(DatabaseService);

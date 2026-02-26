@@ -4,7 +4,7 @@ import { CableCpcComponent } from './cable-cpc.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, Cpc, CpcOptions, GenericCpcConductor, GenericCpcConductorOptions, IntegralCpcConductorOptions, SeparateCpcConductor, SeparateCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { CableSeparateCpcComponent } from '../cable-separate-cpc/cable-separate-cpc.component';
 import { CableArmouredCpcComponent } from '../cable-armoured-cpc/cable-armoured-cpc.component';
 import { CableSheathedCpcComponent } from '../cable-sheathed-cpc/cable-sheathed-cpc.component';
@@ -91,7 +91,9 @@ describe('CableCpcComponent', () => {
 
         TranslocoTestingModule.forRoot({ langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' } })
       ],
-      providers: [{ provide: CableFacade, useValue: cableFacade }],
+      providers: [{ provide: CableFacade, useValue: cableFacade },
+        provideZoneChangeDetection()
+      ],
       schemas: [NO_ERRORS_SCHEMA]
     });
     fixture = TestBed.createComponent(CableCpcComponent);

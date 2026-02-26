@@ -24,7 +24,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private EstimateLineItemData _cancelContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
 
     PointCoords singlePoint = new(407, 400);
-    PointCoords[] singlePointCoordsSelection = { new(407, 400) };
+    PointCoords[] singlePointCoordsSelection = { new(149, 145) };
     RectangleCoords xyRecCoords = new(185, 157, 433, 437);
 
     public DeleteAnnotationFromPrimaryDrawingWindow

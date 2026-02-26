@@ -3,7 +3,7 @@ import { CorrespondenceFrequencyTemplateComponent } from './correspondence-frequ
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 
 validateDevExtremeLicense();
@@ -69,6 +69,7 @@ describe('CorrespondenceFrequencyTemplateComponent', () => {
           provide: TranslocoLocaleService,
           useFactory: () => translocoLocaleServiceStub,
         },
+        provideZoneChangeDetection()
       ],
     })
     .compileComponents();

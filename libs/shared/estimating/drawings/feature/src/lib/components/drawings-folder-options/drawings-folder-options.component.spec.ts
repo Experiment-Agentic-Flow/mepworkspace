@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ConnectFileOrFolderItem,
@@ -52,6 +53,7 @@ describe('DrawingFolderOptionsComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -78,6 +78,7 @@ Scenario: Estimator edits Length based Assembly item
 		| regionIndustry |
 		| USElec         |
 
+@p1
 Scenario: Estimator edits Count and Length based Assembly item
 	Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Length and Count Assembly item in Fullscreen Takeoff

@@ -6,7 +6,7 @@ import { MaterialDetailsComponent } from './material-details.component';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { GaugesGridConfig } from './configuration/gauges-grid-config';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -102,7 +102,8 @@ describe('MaterialDetailsComponent', () => {
           },
           { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
-        ],
+        provideZoneChangeDetection()
+      ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       }).compileComponents();
 

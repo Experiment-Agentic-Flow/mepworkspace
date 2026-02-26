@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -32,7 +33,9 @@ describe('AddImageWithoutConnectComponent', () => {
         MockComponent(LinkEstimateWithoutProjectComponent),
         AddImageWithoutConnectComponent,
       ],
-      providers: [{ provide: EstimatesFacade, useValue: estimatesFacade }],
+      providers: [{ provide: EstimatesFacade, useValue: estimatesFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

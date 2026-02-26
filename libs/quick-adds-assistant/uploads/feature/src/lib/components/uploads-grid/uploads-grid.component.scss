@@ -57,7 +57,14 @@
   display: none;
 }
 
-.action-pair {
+.action-container {
   display: inline-flex;
   align-items: center;
+  justify-content: end;
+}
+
+.action-data-row {
+  justify-content: end;
+  display: flex;
+  margin-right: 8px;
 }

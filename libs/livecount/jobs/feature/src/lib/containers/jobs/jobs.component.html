@@ -8,8 +8,6 @@
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
 >
-  <h2 id="jobsTitle" class="title" *ngIf="showAllJobs">{{ t('allJobsTitle') }}</h2>
-
   @if (isDataLoaded) {
     <mep-estimate-grid
       id="mepEstimateGrid"

@@ -9,15 +9,15 @@ import { CostCenter as CostCenterVM, Item as CLItem } from '@hcworkspace/ecui/sh
 import { ItemRowContainerComponent } from './ItemRowContainerComponent';
 import { ItemRow, Item, ItemUpdate, GrandCostItem, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Expanded } from '../ItemsContainer/ItemsContainerComponent';
-import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   Item as ItemVM,
   CostLibraryItemService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ElementRef, SimpleChange } from '@angular/core';
-import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { ElementRef, SimpleChange, provideZoneChangeDetection } from '@angular/core';
+import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
 import { Cost as CostItem, Cost as CostVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of, throwError } from 'rxjs';
 import { WbsType, WbsItem, WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -31,7 +31,7 @@ import {
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { RowHelperColors, UtilsCommonModule, TrackableChangeUpdate, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
-import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
+import { ItemFormItemRowComponent, ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -77,7 +77,6 @@ describe(ItemRowContainerComponent.name, () => {
         ItemRowContainerComponent,
         ItemFormItemRowComponent,
         ItemFormGrandRowComponent,
-        ItemFormCostRowComponent
       ],
       imports: [
         FormsModule, HttpClientModule, RouterTestingModule, 
@@ -95,7 +94,8 @@ describe(ItemRowContainerComponent.name, () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
@@ -33,7 +33,7 @@ describe('EstimateLineItemService', () => {
     });
 
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
-      getLoadFunction() {},
+      getLoadFunction() { },
     };
 
     estimateItemUpdateNotificationsService = MockService(EstimateItemUpdateNotificationsService);
@@ -85,9 +85,9 @@ describe('EstimateLineItemService', () => {
     };
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
+      onBeforeSend: (method: any, options: any) => { },
       loadUrl: `summaryURI`,
-      errorHandler: (error) => {},
+      errorHandler: (error) => { },
     };
 
     jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
@@ -132,9 +132,9 @@ describe('EstimateLineItemService', () => {
 
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
+      onBeforeSend: (method: any, options: any) => { },
       loadUrl: `estimateLineItemUri`,
-      errorHandler: (error) => {},
+      errorHandler: (error) => { },
     };
 
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -164,9 +164,9 @@ describe('EstimateLineItemService', () => {
 
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
+      onBeforeSend: (method: any, options: any) => { },
       loadUrl: `estimateLineItemUri`,
-      errorHandler: (error) => {},
+      errorHandler: (error) => { },
     };
 
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -179,7 +179,7 @@ describe('EstimateLineItemService', () => {
       },
     };
     estimateLineItemService.getDataSourceConfiguration(null, requestOptions);
-    const beforeSendOptions = { headers: <any>{}, data: {} as any };
+    const beforeSendOptions = { headers: <any>{}, data: { values: '{"netPrice":1}' } as any };
     createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
 
     expect(beforeSendOptions.data.estimateId).toEqual('123');
@@ -196,9 +196,9 @@ describe('EstimateLineItemService', () => {
 
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
+      onBeforeSend: (method: any, options: any) => { },
       loadUrl: `estimateLineItemUri`,
-      errorHandler: (error) => {},
+      errorHandler: (error) => { },
     };
 
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -217,6 +217,60 @@ describe('EstimateLineItemService', () => {
     expect(beforeSendOptions.data).toBeNull();
   });
 
+  const testCases = [
+    { propertyName: 'netPrice' },
+    { propertyName: 'labor' },
+    { propertyName: 'discountMultiplier' },
+  ];
+  testCases.forEach((testCase) => {
+    describe(testCase.propertyName, () => {
+      it('should add updated items itemId, sizeString, replacedId, isDesignation to request and set the key to empty array', () => {
+        const options = { data: {} };
+        const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+        const getStore = (options: any) => {
+          const store = new CustomStore(options);
+          store.load = (): any => {
+            return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+          };
+          return store;
+        };
+        const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+        const requestOptions: RequestOptions = {
+          filterOptions: <FilterOptions>{
+            catalog: 'Custom',
+            estimateId: '123',
+          },
+        };
+        var datasourceConfig = estimateLineItemService.getDataSourceConfiguration(null, requestOptions);
+
+        const updateItem = {
+          id: '1',
+          itemId: 'item-id',
+          sizeString: 'size',
+          replacedId: 'replace-id',
+          isDesignation: false,
+        };
+        const otherItem = { id: '2', itemId: 'x', sizeString: 'y', replaceId: 'z', isDesignation: true };
+        jest.spyOn(datasourceConfig, 'items').mockReturnValue([updateItem, otherItem]);
+
+        const beforeSendOptions: any = {
+          headers: {},
+          data: {
+            key: '1',
+            values: JSON.stringify({ [testCase.propertyName]: 1 }),
+          },
+        };
+        createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+        expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
+        expect(beforeSendOptions.data.itemId).toEqual('item-id');
+        expect(beforeSendOptions.data.sizeString).toEqual('size');
+        expect(beforeSendOptions.data.alternateReplacedId).toEqual('replace-id');
+        expect(beforeSendOptions.data.isDesignation).toEqual(false);
+      });
+    });
+  });
+
   it('should not append estimateId on options data when method is not update before making update request', () => {
     const getStore = (options: any) => {
       const store = new CustomStore(options);
@@ -228,9 +282,9 @@ describe('EstimateLineItemService', () => {
 
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
+      onBeforeSend: (method: any, options: any) => { },
       loadUrl: `estimateLineItemUri`,
-      errorHandler: (error) => {},
+      errorHandler: (error) => { },
     };
 
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -492,6 +546,8 @@ describe('EstimateLineItemService', () => {
       workBreakdown2: 'workBreakdown2',
       workBreakdown3: 'workBreakdown3',
       workBreakdown4: 'workBreakdown4',
+      workBreakdown5: 'workBreakdown5',
+      workBreakdown6: 'workBreakdown6',
     };
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -512,6 +568,8 @@ describe('EstimateLineItemService', () => {
           workBreakdown2: estimateLineItem.workBreakdown2,
           workBreakdown3: estimateLineItem.workBreakdown3,
           workBreakdown4: estimateLineItem.workBreakdown4,
+          workBreakdown5: estimateLineItem.workBreakdown5,
+          workBreakdown6: estimateLineItem.workBreakdown6,
         },
       ],
       estimateId: '123',
@@ -529,9 +587,9 @@ describe('EstimateLineItemService', () => {
 
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
+      onBeforeSend: (method: any, options: any) => { },
       loadUrl: `summaryURI`,
-      errorHandler: (error) => {},
+      errorHandler: (error) => { },
     };
 
     const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
@@ -648,12 +706,12 @@ describe('EstimateLineItemService', () => {
         } as EstimateLineItem;
 
         const requestData = {
-          itemToReplaceId: '123456',
-          itemId: '2',
+          estimateLineItemId: '123456',
+          existingItemId: '2',
           estimateId: '888',
-          substituteItem: selectedLineItem,
-          sizeString: '2',
-          isReplaceAllEnabled: isReplaceAllEnabled,
+          replacementComponent: selectedLineItem,
+          existingItemSizeString: '2',
+          isReplaceAllInstances: isReplaceAllEnabled,
         };
 
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -662,20 +720,22 @@ describe('EstimateLineItemService', () => {
         subject.replaceEstimateLineItem(requestData).subscribe();
 
         const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-        const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records/replace`);
-        expect(request.request.body.substituteItem.id).toBeUndefined();
-        expect(request.request.method).toEqual('PUT');
+        const request = httpTestingController.expectOne(
+          `${estimateLineItemURI}/v2/estimatelineitem/components/replace`
+        );
+        expect(request.request.body.replacementComponent.id).toBeUndefined();
+        expect(request.request.method).toEqual('POST');
         expect(request.request.body.estimateId).toEqual(requestData.estimateId);
-        expect(request.request.body.itemToReplaceId).toEqual(requestData.itemToReplaceId);
-        expect(request.request.body.substituteItem).toEqual(requestData.substituteItem);
-        expect(request.request.body.sizeString).toEqual(requestData.sizeString);
-        expect(request.request.body.itemId).toEqual(requestData.itemId);
+        expect(request.request.body.estimateLineItemId).toEqual(requestData.estimateLineItemId);
+        expect(request.request.body.replacementComponent).toEqual(requestData.replacementComponent);
+        expect(request.request.body.existingItemSizeString).toEqual(requestData.existingItemSizeString);
+        expect(request.request.body.existingItemId).toEqual(requestData.existingItemId);
       })
     );
 
-    it('should call notifyEstimateItemUpdate when request succeeds and contains an itemId', () => {
+    it('should call notifyEstimateItemUpdate when request succeeds and contains an existingItemId', () => {
       // Arrange
-      const requestData = { itemId: 'test-id' };
+      const requestData = { existingItemId: 'test-id' };
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
@@ -684,16 +744,16 @@ describe('EstimateLineItemService', () => {
 
       // Assert - respond to the HTTP request
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records/replace`);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/components/replace`);
       request.flush({ success: true });
 
       // Assert - verify the notification was triggered
       expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).toHaveBeenCalledTimes(1);
     });
 
-    it('should not call notifyEstimateItemUpdate when request succeeds but request has no itemId', () => {
+    it('should not call notifyEstimateItemUpdate when request succeeds but request has no existingItemId', () => {
       // Arrange
-      const requestData = { otherData: 'test' }; // Missing itemId
+      const requestData = { otherData: 'test' }; // Missing existingItemId
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
@@ -702,7 +762,7 @@ describe('EstimateLineItemService', () => {
 
       // Assert - respond to the HTTP request
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records/replace`);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/components/replace`);
       request.flush({ success: true });
 
       // Assert - verify the notification was not triggered
@@ -711,7 +771,7 @@ describe('EstimateLineItemService', () => {
 
     it('should not call notifyEstimateItemUpdate when request fails', () => {
       // Arrange
-      const requestData = { itemId: 'test-id' };
+      const requestData = { existingItemId: 'test-id' };
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
@@ -720,7 +780,7 @@ describe('EstimateLineItemService', () => {
 
       // Assert - respond with error to the HTTP request
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records/replace`);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/components/replace`);
       request.flush({ message: 'Network error' }, { status: 500, statusText: 'Server Error' });
 
       // Assert - verify the notification was not triggered
@@ -802,6 +862,8 @@ describe('EstimateLineItemService', () => {
       workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
       workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
       workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+      workBreakdown5: { value: 'WBS5', action: WbsUpdateAction.Set },
+      workBreakdown6: { value: 'WBS6', action: WbsUpdateAction.Set },
     };
 
     const results = [];
@@ -820,11 +882,416 @@ describe('EstimateLineItemService', () => {
       WorkBreakdown2: wbsUpdateRequest.workBreakdown2,
       WorkBreakdown3: wbsUpdateRequest.workBreakdown3,
       WorkBreakdown4: wbsUpdateRequest.workBreakdown4,
+      WorkBreakdown5: wbsUpdateRequest.workBreakdown5,
+      WorkBreakdown6: wbsUpdateRequest.workBreakdown6,
     });
 
     request.flush(true);
 
     expect(results.length).toEqual(1);
     expect(results[0]).toBe(true);
+  });
+
+  describe('replaceAssembly', () => {
+    it('should replace the Assembly with correct request payload', () => {
+      const requestData = {
+        estimateId: 'estimate-123',
+        estimateLineItemId: 'assembly-456',
+        newDescription: 'New Assembly Description',
+        newItemId: 'new-item-789',
+        catalog: Catalog.Assemblies,
+        replaceAll: false,
+        components: [
+          {
+            catalog: Catalog.Custom,
+            discountMultiplier: 1,
+            itemDescription: 'Component 1',
+            itemId: 'comp-1',
+            labor: 10,
+            laborQuantity: 5,
+            measureType: ItemMeasureType.Count,
+            netPrice: 100,
+            origin: Origin.Manual,
+            priceQuantity: 5,
+            unitPrice: 20,
+            calculationBaseType: CalculationBaseType.Count,
+            itemFrequency: 1,
+            itemQuantity: 5,
+          },
+        ],
+      };
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      subject.replaceAssembly(requestData).subscribe();
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/assemblylineitem/replaceAssembly`);
+
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual(requestData);
+      expect(request.request.body.estimateId).toEqual(requestData.estimateId);
+      expect(request.request.body.estimateLineItemId).toEqual(requestData.estimateLineItemId);
+      expect(request.request.body.newDescription).toEqual(requestData.newDescription);
+      expect(request.request.body.newItemId).toEqual(requestData.newItemId);
+      expect(request.request.body.catalog).toEqual(requestData.catalog);
+      expect(request.request.body.replaceAll).toEqual(requestData.replaceAll);
+      expect(request.request.body.components).toEqual(requestData.components);
+    });
+
+    it('should replace the Assembly with replaceAll flag set to true', () => {
+      const requestData = {
+        estimateId: 'estimate-999',
+        estimateLineItemId: 'assembly-888',
+        newDescription: 'Replace All Assembly',
+        newItemId: 'new-item-999',
+        catalog: Catalog.Luckins,
+        replaceAll: true,
+        components: [],
+      };
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      subject.replaceAssembly(requestData).subscribe();
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/assemblylineitem/replaceAssembly`);
+
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body.replaceAll).toEqual(true);
+    });
+
+    it('should call notifyEstimateItemUpdate when request succeeds and contains an estimateLineItemId', () => {
+      const requestData = {
+        estimateId: 'estimate-123',
+        estimateLineItemId: 'assembly-456',
+        newDescription: 'New Assembly',
+        newItemId: 'new-item-123',
+        catalog: Catalog.Custom,
+        replaceAll: false,
+        components: [],
+      };
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      subject.replaceAssembly(requestData).subscribe();
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/assemblylineitem/replaceAssembly`);
+      request.flush({ success: true });
+
+      expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call notifyEstimateItemUpdate when request succeeds but request has no estimateLineItemId', () => {
+      const requestData = {
+        estimateId: 'estimate-123',
+        newDescription: 'New Assembly',
+        newItemId: 'new-item-123',
+        catalog: Catalog.Custom,
+        replaceAll: false,
+        components: [],
+      };
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      subject.replaceAssembly(requestData).subscribe();
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/assemblylineitem/replaceAssembly`);
+      request.flush({ success: true });
+
+      expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).not.toHaveBeenCalled();
+    });
+
+    it('should not call notifyEstimateItemUpdate when request fails', () => {
+      const requestData = {
+        estimateId: 'estimate-123',
+        estimateLineItemId: 'assembly-456',
+        newDescription: 'New Assembly',
+        newItemId: 'new-item-123',
+        catalog: Catalog.Custom,
+        replaceAll: false,
+        components: [],
+      };
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      subject.replaceAssembly(requestData).subscribe(
+        () => { },
+        () => { }
+      );
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/assemblylineitem/replaceAssembly`);
+      request.flush({ message: 'Network error' }, { status: 500, statusText: 'Server Error' });
+
+      expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getAuditTrailDataSourceConfiguration', () => {
+    it('should validate that an estimate id has been specified', () => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const getStore = (options: any) => {
+        const store = new CustomStore(options);
+        store.load = (): any => {
+          return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+        };
+        return store;
+      };
+      const options: AspNetData.Options = {
+        key: 'id',
+        onBeforeSend: (method: any, options: any) => { },
+        loadUrl: `auditTrailURI`,
+        errorHandler: (error) => { },
+      };
+
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+      
+      expect(() => estimateLineItemService.getAuditTrailDataSourceConfiguration(null, '')).toThrow('Invalid options provided: estimate id was not provided!');
+    });
+
+    it('should check the value of the data source', () => {
+      const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+
+      jest.spyOn(auditTrailLoadService, 'getLoadFunction').mockReturnValue(() => {
+        return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+      });
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const result: any = service.getAuditTrailDataSourceConfiguration(null, 'testEstimateId');
+
+      expect(result).toBeDefined();
+      expect(result.key()).toEqual('id');
+    });
+
+    it('should append authorization token on header before making request', () => {
+      const getStore = (options: any) => {
+        const store = new CustomStore(options);
+        store.load = (): any => {
+          return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+        };
+        return store;
+      };
+
+      const options: AspNetData.Options = {
+        key: 'id',
+        onBeforeSend: (method: any, options: any) => { },
+        loadUrl: `auditTrailUri`,
+        errorHandler: (error) => { },
+      };
+
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+      
+      estimateLineItemService.getAuditTrailDataSourceConfiguration(null, '123');
+      const beforeSendOptions = { headers: <any>{} };
+      createStoreSpy.mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
+
+      expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
+    });
+
+    it('should append estimateId on options data before making update request', () => {
+      const getStore = (options: any) => {
+        const store = new CustomStore(options);
+        store.load = (): any => {
+          return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+        };
+        return store;
+      };
+
+      const options: AspNetData.Options = {
+        key: 'id',
+        onBeforeSend: (method: any, options: any) => { },
+        loadUrl: `auditTrailUri`,
+        errorHandler: (error) => { },
+      };
+
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+     
+      estimateLineItemService.getAuditTrailDataSourceConfiguration(null, '123');
+      const beforeSendOptions = { headers: <any>{}, data: { values: '{"netPrice":1}' } as any };
+      createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+      expect(beforeSendOptions.data.estimateId).toEqual('123');
+    });
+
+    it('should not append estimateId on options data when options data is null before making update request', () => {
+      const getStore = (options: any) => {
+        const store = new CustomStore(options);
+        store.load = (): any => {
+          return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+        };
+        return store;
+      };
+
+      const options: AspNetData.Options = {
+        key: 'id',
+        onBeforeSend: (method: any, options: any) => { },
+        loadUrl: `auditTrailUri`,
+        errorHandler: (error) => { },
+      };
+
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+      
+      estimateLineItemService.getAuditTrailDataSourceConfiguration(null, '123');
+      const beforeSendOptions = { headers: <any>{}, data: null } as any;
+      createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+      expect(beforeSendOptions.data).toBeNull();
+    });
+
+    testCases.forEach((testCase) => {
+      describe(`${testCase.propertyName} for audit trail`, () => {
+        it('should add updated items itemId, sizeString, replacedId, isDesignation to request and set the key to empty array', () => {
+          const options = { data: {} };
+          const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+          const getStore = (options: any) => {
+            const store = new CustomStore(options);
+            store.load = (): any => {
+              return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+            };
+            return store;
+          };
+          const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+          
+          var datasourceConfig = estimateLineItemService.getAuditTrailDataSourceConfiguration(null, '123');
+
+          const updateItem = {
+            id: '1',
+            itemId: 'item-id',
+            sizeString: 'size',
+            replacedId: 'replace-id',
+            isDesignation: false,
+          };
+          const otherItem = { id: '2', itemId: 'x', sizeString: 'y', replaceId: 'z', isDesignation: true };
+          jest.spyOn(datasourceConfig, 'items').mockReturnValue([updateItem, otherItem]);
+
+          const beforeSendOptions: any = {
+            headers: {},
+            data: {
+              key: '1',
+              values: JSON.stringify({ [testCase.propertyName]: 1 }),
+            },
+          };
+          createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+          expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
+          expect(beforeSendOptions.data.itemId).toEqual('item-id');
+          expect(beforeSendOptions.data.sizeString).toEqual('size');
+          expect(beforeSendOptions.data.alternateReplacedId).toEqual('replace-id');
+          expect(beforeSendOptions.data.isDesignation).toEqual(false);
+        });
+      });
+    });
+
+    it('should not append estimateId on options data when method is not update', () => {
+      const getStore = (options: any) => {
+        const store = new CustomStore(options);
+        store.load = (): any => {
+          return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+        };
+        return store;
+      };
+
+      const options: AspNetData.Options = {
+        key: 'id',
+        onBeforeSend: (method: any, options: any) => { },
+        loadUrl: `auditTrailUri`,
+        errorHandler: (error) => { },
+      };
+
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+      
+      estimateLineItemService.getAuditTrailDataSourceConfiguration(null, '123');
+      const beforeSendOptions = { headers: {}, data: {} } as any;
+      createStoreSpy.mock.calls[0][0].onBeforeSend('load', beforeSendOptions);
+
+      expect(beforeSendOptions.data).toEqual({});
+    });
+
+    it('should set loadParams with estimateId', () => {
+      const getStore = (options: any) => new CustomStore(options);
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
+        expect(options.loadParams).toEqual({
+          estimateId: '123',
+        });
+        return getStore(options);
+      });
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      service.getAuditTrailDataSourceConfiguration(null, '123');
+
+      expect(createStoreSpy).toHaveBeenCalled();
+    });
+
+    it('should notify with an update failed message for update request failure', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+
+      jest.spyOn(toastService, 'error');
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => 'estimateTakeoffFeature.changeNotSavedMessage')
+        .mockReturnValue('changeNotSavedMessage');
+
+      const getMockStore = (options: any) => {
+        const store = new CustomStore(options);
+        return store;
+      };
+
+      let configuredOptions: AspNetData.Options;
+      jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
+        configuredOptions = options;
+        return getMockStore(options);
+      });
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      service.getAuditTrailDataSourceConfiguration(null, 'testEstimateId');
+
+      // Act
+      configuredOptions.onBeforeSend('update', {});
+      configuredOptions.errorHandler({ message: 'error' } as Error);
+
+      expect(toastService.error).toHaveBeenCalledWith('changeNotSavedMessage');
+    });
+
+    it('should notify with a failed message for non-update request failures', () => {
+      const toastService = TestBed.inject(ToastService);
+      jest.spyOn(toastService, 'error');
+
+      const getMockStore = (options: any) => {
+        const store = new CustomStore(options);
+        return store;
+      };
+
+      let configuredOptions: AspNetData.Options;
+      jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
+        configuredOptions = options;
+        return getMockStore(options);
+      });
+
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      service.getAuditTrailDataSourceConfiguration(null, 'testEstimateId');
+
+      // Act
+      configuredOptions.onBeforeSend('load', {});
+      configuredOptions.errorHandler({ message: 'load error' } as Error);
+
+      expect(toastService.error).toHaveBeenCalledWith('load error');
+    });
   });
 });

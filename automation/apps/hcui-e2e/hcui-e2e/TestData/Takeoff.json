@@ -146,23 +146,23 @@
   // 12 Takeoff a Trimble Recommended list from drill down "Pipe"
   {
     "CatalogNumber": "01036",
-    "DiscountMultiplier": "",
+    "DiscountMultiplier": "1.000",
     "Manufacturer": "Cerro Flow",
     "Drawing": "No drawing",
     "ItemDescription": "Cerro CU Pipe Type L Hard Copper Solder x Solder",
     "Labor": "0.045",
     "MeasureType": "Length Based",
-    "NetPrice": "0.00",
+    "NetPrice": "114.20",
     "Origin": "Manual",
-    "Price": "0.00",
-    "PriceUnit": "1",
+    "Price": "114.20",
+    "PriceUnit": "20",
     "LaborUnit": "1",
     "Count": "0.00",
     "Length": "10.00",
     "TotalLabor": "0.450",
     "Size": "1/2",
     "Source": "Trade Service",
-    "TotalPrice": "0.00",
+    "TotalPrice": "57.10",
     "Area": "Area 1"
   },
   // 13 Takeoff a Trimble Recommended list from drill down "Valves"

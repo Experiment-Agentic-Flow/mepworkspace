@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomePageContentComponent } from './home-page-content.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('HomePageContentComponent', () => {
   let component: HomePageContentComponent;
@@ -10,6 +10,9 @@ describe('HomePageContentComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [HomePageContentComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePageContentComponent);

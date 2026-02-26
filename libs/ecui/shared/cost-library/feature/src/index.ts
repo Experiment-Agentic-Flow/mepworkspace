@@ -14,5 +14,4 @@ export * from './lib/components/assemblies/edit-formula-definition/edit-formula-
 export * from './lib/components/systemlevel-tables/systemlevel-tables.component'
 export * from './lib/containers/cost-library/cost-library.component';
 export * from './lib/containers/libraries/libraries.component';
-export * from './lib/components/variables/variable-utilities';
 export * from './lib/application-services/state.service';

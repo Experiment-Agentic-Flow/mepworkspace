@@ -5,6 +5,7 @@ export interface UploadResult {
   fileNames: string[];
   uploadedAt: Date;
   status: string;
+  isTrainingData: boolean;
   statusDetail?: string;
   reports?: Report;
 }

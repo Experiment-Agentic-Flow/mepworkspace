@@ -79,11 +79,11 @@
     font-size: $font-size-14;
     font-weight: $font-weight-semi-bold;
     line-height: 20px !important;
-    color: $col_gray_14 !important;
+    color: $col_neutral_gray_8 !important;
   }
 
   .dx-treelist-column-chooser-button {
-    background: $col-white;
+    background: $col_neutral_white;
     border: none;
 
     .dx-icon {
@@ -116,7 +116,7 @@
     }
 
     .custom-column-chooser-btn {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
     }
   }
 
@@ -169,7 +169,7 @@
 
 :host ::ng-deep .price-request-details-outer-wrapper {
   padding: 16px;
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   height: calc(100vh - 60px);
 
   .dx-treelist {
@@ -178,10 +178,9 @@
 
   .list-count {
     padding: 16px 24px;
-    background-color: $col-white;
+    background-color: $col_neutral_white;
     font-family: $sans-serif;
   }
-
 
   .margin-right-24 {
     margin-right: 24px;
@@ -195,7 +194,7 @@
 :host ::ng-deep #priceRequestDetailListGrid {
   .dx-datagrid .dx-datagrid-rowsview {
     .dx-column-lines > td {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
       font-family: $sans-serif !important;
     }
   }
@@ -205,15 +204,15 @@
     border-top: none;
 
     tr:nth-child(1).dx-column-lines > td {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
     }
 
     tr:nth-child(2).dx-column-lines {
-      border-top: 1px solid $col_gray_11;
+      border-top: 1px solid $col_neutral_gray_1;
     }
 
     tr:nth-child(2).dx-column-lines > td {
-      border-right: 1px solid $col_gray_11;
+      border-right: 1px solid $col_neutral_gray_1;
     }
 
     td {
@@ -226,7 +225,7 @@
   }
 
   .dx-datagrid tr.dx-row.dx-data-row {
-    border-color: $col_gray_11;
+    border-color: $col_neutral_gray_1;
   }
 
   .dx-column-indicators {
@@ -234,7 +233,7 @@
   }
 
   .dx-datagrid-column-chooser-button {
-    background: $col-white;
+    background: $col_neutral_white;
     border: none;
 
     .dx-icon {
@@ -257,8 +256,8 @@
   }
 
   .dx-treelist-header-panel {
-    border-left: 1px solid $col_gray_11;
-    border-right: 1px solid $col_gray_11;
+    border-left: 1px solid $col_neutral_gray_1;
+    border-right: 1px solid $col_neutral_gray_1;
   }
 }
 
@@ -289,15 +288,15 @@
 }
 
 ::ng-deep .custom-column-chooser-btn {
-  border-right: 1px solid $col_gray_11;
+  border-right: 1px solid $col_neutral_gray_1;
 }
 
 ::ng-deep .job-analysis-breadcrumbs {
   height: 49px;
-  border: 1px solid $col_gray_11;
+  border: 1px solid $col_neutral_gray_1;
   padding: 12px 24px;
   font-size: 16px;
-  background-color: $col-white;
+  background-color: $col_neutral_white;
 
   .breadcrumb .breadcrumb-inactive {
     color: #0063a3;

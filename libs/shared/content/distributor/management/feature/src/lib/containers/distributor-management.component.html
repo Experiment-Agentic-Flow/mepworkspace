@@ -1,7 +1,9 @@
 <div class="distributor-management-container bg-white" *transloco="let t; read: 'distributorManagement'">
-  <div class="distributor-management-breadcrumbs" *ngIf="(breadcrumbList$ | async).length > 0">
-    <mep-breadcrumb [breadcrumbList]="breadcrumbList$ | async"></mep-breadcrumb>
-  </div>
+  @if ((breadcrumbList$ | async).length > 0) {
+    <div class="distributor-management-breadcrumbs">
+      <mep-breadcrumb [breadcrumbList]="breadcrumbList$ | async"></mep-breadcrumb>
+    </div>
+  }
   <div class="content">
     <router-outlet></router-outlet>
   </div>

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AccordionComponent } from './accordion.component';
 
@@ -7,6 +8,9 @@ describe('AccordionComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       declarations: [AccordionComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
       .compileComponents();
   });

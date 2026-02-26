@@ -9,8 +9,8 @@ import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 })
 export class ProductDetailsService {
   constructor(
-    private httpClient: HttpClient,
-    @Inject(CONTENT_BASE_URI) private baseUri: string
+    private readonly httpClient: HttpClient,
+    @Inject(CONTENT_BASE_URI) private readonly baseUri: string
   ) {}
 
   getProductDetails(productId: number | string): Observable<ProductDetails> {

@@ -6,12 +6,12 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   CanvasSettings,
   KeyboardShortcuts,
   SegmentLengths,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
@@ -24,14 +24,14 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
-  canvasSettings$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
+  canvasSettings$ = this.sharedUserCompanySettingsApi.userCompanySettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
 
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableTrimbleConnectProjects$ = of(false);
 
-  keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$.pipe(
+  keyboardShortcuts$ = this.sharedUserCompanySettingsApi.userCompanySettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
@@ -39,15 +39,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   selectedSubJob$ = of(<SubJob>{});
   showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
-  showSegmentLength$ = combineLatest([
-    this.canvasSettings$.pipe(pluck('showSegmentLength')),
-    this.drawingsFacade.selectedDrawing$.pipe(pluck('scale', 'scaleType')),
-  ]).pipe(
-    map(([selectedSegmentLength, scaleType]) => {
-      return selectedSegmentLength === SegmentLengths.showWhenSelected && scaleType !== ScaleType.NoScale;
-    })
-  );
-  showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
 
   deleteDrawingOverlay = (drawingOverlayId: string) => {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
@@ -69,7 +60,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
-    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
+    private sharedUserCompanySettingsApi: SharedUserCompanySettingsApi,
     private stylesFacade: StylesFacade
   ) {
     super();

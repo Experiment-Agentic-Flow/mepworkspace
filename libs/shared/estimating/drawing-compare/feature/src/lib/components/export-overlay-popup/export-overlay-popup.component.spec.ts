@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import {
   DxPopupTestDoubleComponent,
@@ -45,6 +46,7 @@ describe('ExportOverlayDialogComponent', () => {
       providers: [
         { provide: SharedEstimatingGraphicalTakeoffFeatureApi, useFactory: () => sharedEstimatingGraphicalTakeoffFeatureApiStub },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

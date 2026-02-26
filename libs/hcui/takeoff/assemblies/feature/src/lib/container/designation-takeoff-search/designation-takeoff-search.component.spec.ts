@@ -9,7 +9,7 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
-import { Component, Input } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
@@ -62,6 +62,7 @@ let coreTakeoffFacade: CoreTakeoffFacade;
         { provide: DesignationTakeoffSearchConfigFactoryService, useValue: designationTakeoffSearchConfigFactoryService },
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

@@ -6,17 +6,17 @@
   }
   #sidePanel .title {
     font-size: 18px;
-    color: $col_gray_8;
+    color: $col_neutral_gray_8;
     padding-left: 8px;
     &:lang(en) {
       padding-top: 8px;
       padding-bottom: 8px;
-    }    
+    }
     margin: 4px 0 0 0;
   }
 
   .header {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
     height: 48px;
   }
 
@@ -25,7 +25,7 @@
   }
 
   #closePanel {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
     padding: 8px;
     font-size: 20px;
   }
@@ -35,9 +35,9 @@
     height: 48px;
     min-height: 48px;
     padding-right: 5px;
-    background-color: $col_white;
-    border-left: 1px solid $col_gray_2;
-    border-top: 1px solid $col_gray_2;
+    background-color: $col_neutral_white;
+    border-left: 1px solid $col_neutral_gray_2;
+    border-top: 1px solid $col_neutral_gray_2;
     button {
       margin: 4px;
     }
@@ -56,8 +56,8 @@
   font-weight: $font-weight-semi-bold;
   height: 44px;
   padding: 11px 0 0 8px;
-  background: $col_gray_half;
-  color: $col_gray_8;
+  background: #f9f9fb;
+  color: $col_neutral_gray_8;
 }
 
 .theme-form-grid-group {

@@ -1,80 +1,84 @@
 @use '../closeout-devextreme-overrides/closeout-overrides.scss' as *;
 
 .center-grid {
-    display: flex;
-    justify-content: center;
-    flex-direction: column;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
 
-    .header {
-        padding-bottom: 8px;
+  .header {
+    padding-bottom: 8px;
 
-        .ticons {
-            font-size: 20px; 
-            margin-bottom: -4px; 
-            display: block;
-        }
+    .ticons {
+      font-size: 20px;
+      margin-bottom: -4px;
+      display: block;
     }
+  }
 }
 
 :host ::ng-deep #btnAddLabor {
-    border-radius: 8px;
-    border: 1px dashed #D0D0D7;
-    width: 100%;
-    background-color: $col_neutral_white;
-    color: #1f7bb5; 
-    height: 70px;
-    padding: 12px;
-  
-    & .dx-template-wrapper.dx-button-content {
-      font-weight: normal;
-      padding-top: 4px;
-    }
-  
-    & span {
-      font-weight: normal;
-    }
+  border-radius: 8px;
+  border: 1px dashed #d0d0d7;
+  width: 100%;
+  background-color: $col_neutral_white;
+  color: #1f7bb5;
+  height: 70px;
+  padding: 12px;
+
+  & .dx-template-wrapper.dx-button-content {
+    font-weight: normal;
+    padding-top: 4px;
+  }
+
+  & span {
+    font-weight: normal;
+  }
 }
 
-:host ::ng-deep #gridContainerCrewRate .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
-    border-bottom-width: 1px;
+:host
+  ::ng-deep
+  #gridContainerCrewRate
+  .dx-datagrid-borders
+  > .dx-datagrid-rowsview.dx-last-row-border
+  tbody:last-child
+  > .dx-data-row:nth-last-child(2) {
+  border-bottom-width: 1px;
 }
-  
+
 #btnAddLabor:hover {
-    background-color: #dcdcdc;
+  background-color: #dcdcdc;
 }
-
 
 .direct-labor-footer {
-    height: 64px;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    border: 1px solid #E2E2E7;
-    border-top: none;
-    padding: 0 18px;
+  height: 64px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  border: 1px solid #e2e2e7;
+  border-top: none;
+  padding: 0 18px;
 }
 
 .crew-cost {
-    font-size: 12px;
+  font-size: 12px;
 }
 
 .crew-cost-title {
-    font-size: 10px;
+  font-size: 10px;
 }
 
 .crew-cost-value {
-    font-weight: bold;
+  font-weight: bold;
 }
 
 .crewrate-popup-title {
-    font-size: 18px;
-    padding-bottom: 0px;
+  font-size: 18px;
+  padding-bottom: 0px;
 }
 
 .deleteDirectLaborIcon {
-    margin: -10px;
-    padding: 10px 2px;
-    cursor: pointer;
-    color: $col_gray_6;
+  margin: -10px;
+  padding: 10px 2px;
+  cursor: pointer;
+  color: $col_neutral_gray_6;
 }
-  

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -31,6 +32,7 @@ describe('HvacTakeoffToolbarComponent', () => {
       ],
       declarations: [ HvacTakeoffToolbarComponent ],
       providers: [
+        provideZoneChangeDetection()
       ]
     })
     .compileComponents();

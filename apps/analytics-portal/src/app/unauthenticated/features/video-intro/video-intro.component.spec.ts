@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { PublicService } from '../../../../../src/app/services/public.service';
 import { MockPublicService } from '../../../../../src/testing/mocks/mock-public.service';
@@ -15,7 +16,8 @@ describe('VideoIntroComponent', () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [
-        { provide: PublicService, useValue: mockPublicService }
+        { provide: PublicService, useValue: mockPublicService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

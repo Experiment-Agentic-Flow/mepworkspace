@@ -25,7 +25,7 @@ import { SummaryGridComponent } from '../components/summary-grid/summary-grid.co
 import { SummaryComponent } from './summary.component';
 import { ESTIMATE_BOM_TRANSFER_BASE_URI } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 
 validateDevExtremeLicense();
@@ -88,6 +88,7 @@ describe('SummaryComponent', () => {
         { provide: ESTIMATE_BOM_TRANSFER_BASE_URI, useFactory: () => bomTransferUri },
         { provide: BomTransferService, useFactory: () => bomTransferServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectFacadeStub },
+        provideZoneChangeDetection()
       ],
       imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, DxFileUploaderModule, DxTemplateModule],
     }).compileComponents();

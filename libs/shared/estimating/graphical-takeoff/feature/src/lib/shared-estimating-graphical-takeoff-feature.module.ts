@@ -41,6 +41,7 @@ import { SharedEstimatingGraphicalTakeoffFeatureApiService } from './api-service
 import { AddEndpointComponent } from './components/add-endpoint/add-endpoint.component';
 import { AddImageWithoutConnectComponent } from './components/add-image-without-connect/add-image-without-connect.component';
 import { AddImageComponent } from './components/add-image/add-image.component';
+import { AutoBranchingRouteSelectorComponent } from './components/auto-branching-route-selector/auto-branching-route-selector.component';
 import { CalibrateScalePaneComponent } from './components/calibrate-scale/calibrate-scale.component';
 import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
 import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/canvas-lasso-toolbar.component';
@@ -56,12 +57,12 @@ import { IsoQuantityPopupComponent } from './components/iso-quantity-popup/iso-q
 import { KeyboardShortcutsComponent } from './components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { LinkToEstimatingComponent } from './components/link-to-estimating/link-to-estimating.component';
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
+import { SelectionRectangleButtonsManagerComponent } from './components/selection-rectangle-buttons-manager/selection-rectangle-buttons-manager.component';
 import { SelectionRectangleButtonsComponent } from './components/selection-rectangle-buttons/selection-rectangle-buttons.component';
 import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-buttons.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { UpperCaseKeyboardShortcutPipe } from './pipes/upperCaseKeyboardShortcutPipe';
 import { featureScopeFactory } from './transloco.scope';
-import { SelectionRectangleButtonsManagerComponent } from './components/selection-rectangle-buttons-manager/selection-rectangle-buttons-manager.component';
 
 @NgModule({
   imports: [
@@ -110,6 +111,7 @@ import { SelectionRectangleButtonsManagerComponent } from './components/selectio
     DrawingScaleSelectComponent,
     DrawingFullNamePipe,
     LinkToEstimatingComponent,
+    AutoBranchingRouteSelectorComponent,
   ],
   declarations: [
     AddImageComponent,
@@ -135,6 +137,7 @@ import { SelectionRectangleButtonsManagerComponent } from './components/selectio
     CanvasLassoToolbarComponent,
   ],
   exports: [
+    AutoBranchingRouteSelectorComponent,
     DetachedGraphicalTakeoffComponent,
     CanvasLayoutComponent,
     DrawingsListPanelComponent,

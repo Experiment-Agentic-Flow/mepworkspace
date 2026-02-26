@@ -5,7 +5,11 @@ import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
+import {
+  DiscountMultiplierCellTemplateComponent,
+  LaborCellTemplateComponent,
+  NetPriceCellTemplateComponent,
+} from '@hcworkspace/takeoff/shared/ui';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
@@ -13,12 +17,19 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { WbsColumnFactory } from '@hcworkspace/hcui/wbs/feature';
+import { QuantityColumnFactory } from '@hcworkspace/hcui/takeoff/shared/util';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/hcui/takeoff/shared/ui';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let translocoService: TranslocoService;
   let hcuiWbsApi: HcuiWbsApi;
   let hcuiEstimatesApi: HcuiEstimatesApi;
   let drawingsApi: DrawingsApi;
+  const translocoLocaleServiceStub = <any>{
+    localizeNumber() {},
+  };
 
   beforeEach(() => {
     translocoService = MockService(TranslocoService, {
@@ -56,6 +67,11 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       ],
       providers: [
         TakeoffAuditTrailGridColumnDefinition,
+        QuantityColumnFactory,
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleServiceStub,
+        },
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApi },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
@@ -179,12 +195,28 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         propertyName: 'count',
         expected: {
           dataField: 'count',
+          alignment: 'right',
+          width: 95,
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          allowSorting: false,
+          allowEditing: true,
         },
       },
       {
         propertyName: 'length',
         expected: {
           dataField: 'length',
+          alignment: 'right',
+          width: 95,
+          customCellTemplate: {
+            templateName: 'countLengthTemplate',
+            component: CountLengthCellTemplateComponent,
+          },
+          allowSorting: false,
+          allowEditing: true,
         },
       },
       {
@@ -209,9 +241,19 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: DiscountMultiplierCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
+          editorOptions: { format: '#0.000', step: 0},
+          validationRules: [
+            {
+              type: 'range',
+              min: 0.0,
+              max: 10.0,
+              message: 'caption',
+            },
+          ],
           width: 75,
           allowSorting: false,
           allowFiltering: true,
+          allowEditing: true,
         },
       },
       {
@@ -219,8 +261,20 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'netPrice',
           alignment: 'right',
-          cellTemplate: 'precisionTwoCell',
+          customCellTemplate: {
+            templateName: 'netPriceCellTemplate',
+            component: NetPriceCellTemplateComponent,
+          },
           headerCellTemplate: 'currencyHeaderCell',
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0},
+          validationRules: [
+            {
+              type: 'range',
+              min: 0.0,
+              message: 'caption',
+            },
+          ],
           width: 50,
           allowSorting: false,
           allowFiltering: true,
@@ -231,8 +285,20 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'labor',
           alignment: 'right',
+          customCellTemplate: {
+            templateName: 'laborCellTemplate',
+            component: LaborCellTemplateComponent,
+          },
           headerCellTemplate: 'defaultHeaderCell',
-          cellTemplate: 'precisionThreeCell',
+          allowEditing: true,
+          editorOptions: { format: '#0.000', step: 0},
+          validationRules: [
+            {
+              type: 'range',
+              min: 0.0,
+              message: 'caption',
+            },
+          ],
           width: 50,
           allowSorting: false,
           allowFiltering: true,
@@ -342,26 +408,26 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   });
 
   describe('wbsColumns', () => {
-      let wbsColumnFactory;
-      const mockWbsColumns = [
-        { dataField: 'wbs1', caption: 'WBS 1' },
-        { dataField: 'wbs2', caption: 'WBS 2' },
-      ];
-      beforeEach(() => {
-        wbsColumnFactory = TestBed.inject(WbsColumnFactory);
-        jest.spyOn(wbsColumnFactory, 'createColumns').mockReturnValue(mockWbsColumns);
-      });
-  
-      it('should initialize wbsColumns with filtering and editing enabled', () => {
-        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-  
-        expect(wbsColumnFactory.createColumns).toHaveBeenCalledWith({
-          allowFiltering: true,
-          allowEditing: true,
-        });
-        expect(definitions.workBreakdownColumns).toEqual(mockWbsColumns);
-      });
+    let wbsColumnFactory;
+    const mockWbsColumns = [
+      { dataField: 'wbs1', caption: 'WBS 1' },
+      { dataField: 'wbs2', caption: 'WBS 2' },
+    ];
+    beforeEach(() => {
+      wbsColumnFactory = TestBed.inject(WbsColumnFactory);
+      jest.spyOn(wbsColumnFactory, 'createColumns').mockReturnValue(mockWbsColumns);
     });
+
+    it('should initialize wbsColumns with filtering and editing enabled', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(wbsColumnFactory.createColumns).toHaveBeenCalledWith({
+        allowFiltering: true,
+        allowEditing: true,
+      });
+      expect(definitions.workBreakdownColumns).toEqual(mockWbsColumns);
+    });
+  });
 
   describe('custom validation', () => {
     it('should return false when lineitem is an assembly and quantity is zero', () => {

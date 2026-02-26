@@ -1,23 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { GetSession, SessionAcquired } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { ObservableWithSubscriptions } from 'jest-marbles/typings';
 import { Observable, of } from 'rxjs';
-
-import { GetSession, SessionAcquired } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -96,20 +93,20 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
   });
 
-  it('should dispatch clearApplicationSettings on TermsActions.userHasAcceptedTerms action', () => {
+  it('should dispatch clearApplicationSettings on TermsOfServiceEvents.userHasAcceptedTerms action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+    actions$ = hot('a', { a: TermsOfServiceEvents.userHasAcceptedTerms() });
 
     expect(subject.clearApplicationSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
     );
   });
 
-  it('should dispatch clearApplicationSettings on TermsActions.acceptedTermsSuccess action', () => {
+  it('should dispatch clearApplicationSettings on TermsOfServiceEvents.acceptedTermsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+    actions$ = hot('a', { a: TermsOfServiceEvents.acceptedTermsSuccess() });
 
     expect(subject.clearApplicationSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
@@ -199,7 +196,7 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should dispatch TermsActions.getAcceptanceTermsStatus on LicenseActions.loadLicenseSuccess action with getByTag payload set to true', () => {
+  it('should dispatch TermsOfServiceCommands.getAcceptanceTermsStatus on LicenseActions.loadLicenseSuccess action with getByTag payload set to true', () => {
     const customer = { id: '1234', sku: 'sku22' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
@@ -217,7 +214,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: trimbleLicense }) });
 
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
-      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
+      hot('a', { a: TermsOfServiceCommands.getAcceptanceTermsStatus('sku22', true) })
     );
   });
 

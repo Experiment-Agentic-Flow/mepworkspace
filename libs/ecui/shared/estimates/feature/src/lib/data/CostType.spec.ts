@@ -1,6 +1,6 @@
 import { CostType } from './CostType';
-import { CostTypeFlags, CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { CostType as CostTypeVM } from "@hcworkspace/ecui/shared/cost-types/data-access";
+import { CostTypeFlags, CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
+import { CostType as CostTypeVM } from "@hcworkspace/ecui/shared/cost-types/model";
 
 describe('Cost Type', () => {
     let costType: CostType;
@@ -27,14 +27,6 @@ describe('Cost Type', () => {
         expect(costType.getFieldValue('code')).toEqual('101');
 
         expect(costType.typeDisplayName).toEqual('Cost Type');
-    });
-
-    it('iconNameToCostCategory',()=>{
-        expect(CostType.iconNameToCostCategory(CostTypeVM.iconNames.Labor)).toEqual(CostCategory.Labor);
-        expect(CostType.iconNameToCostCategory(CostTypeVM.iconNames.Equipment)).toEqual(CostCategory.Equipment);
-        expect(CostType.iconNameToCostCategory(CostTypeVM.iconNames.Material)).toEqual(CostCategory.Material);
-        expect(CostType.iconNameToCostCategory(CostTypeVM.iconNames.Subcontractor)).toEqual(CostCategory.Subcontractor);
-        expect(CostType.iconNameToCostCategory(CostTypeVM.iconNames.Other)).toEqual(CostCategory.Other);
     });
 
     it('hasHours', () => {

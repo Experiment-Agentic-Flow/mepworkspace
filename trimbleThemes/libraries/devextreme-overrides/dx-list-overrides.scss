@@ -1,36 +1,36 @@
 @use '../../core/colors.scss' as colors;
 
-.dx-datagrid .dx-row > td{
+.dx-datagrid .dx-row > td {
   padding: 0;
 }
 
-.dx-datagrid tr.dx-row.dx-data-row{
-  border-color: colors.$col_gray_1;
+.dx-datagrid tr.dx-row.dx-data-row {
+  border-color: colors.$col_neutral_gray_1;
 }
 
 // Headers styling
-.dx-datagrid div.dx-datagrid-headers{
-  border: 1px solid colors.$col_gray_1;
-  border-bottom:none;
+.dx-datagrid div.dx-datagrid-headers {
+  border: 1px solid colors.$col_neutral_gray_1;
+  border-bottom: none;
 }
 
 tr.dx-header-row td {
-  height:40px;
-  background-color: colors.$col_gray_half;
+  height: 40px;
+  background-color: #f9f9fb;
 
-  &.dx-editor-cell{
-    background-color:colors.$col_white;
+  &.dx-editor-cell {
+    background-color: colors.$col_neutral_white;
   }
 
-  & div.dx-datagrid-text-content{
+  & div.dx-datagrid-text-content {
     height: 40px;
     padding: 0 8px;
     font-size: 12px;
     font-weight: 600;
-    color: colors.$col_trimble_gray;
-    text-align:left;
-    background-color: colors.$col_gray_half;
-    border: 1px colors.$col_gray_1;
+    color: colors.$col_trimble_brand_neutral_gray;
+    text-align: left;
+    background-color: #f9f9fb;
+    border: 1px colors.$col_neutral_gray_1;
 
     // Should be supported by all browsers unless we need OLD IE (like 6ish)
     display: flex;
@@ -45,66 +45,74 @@ tr.dx-header-row td {
 
 // Non-header row styling
 .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
-  height:40px;
-  background-color: colors.$col_gray_half;
+  height: 40px;
+  background-color: #f9f9fb;
   vertical-align: middle;
-  text-align:center;
+  text-align: center;
   padding: 0 8px;
 
-  &.dx-editor-cell{
-    background-color:colors.$col_white;
+  &.dx-editor-cell {
+    background-color: colors.$col_neutral_white;
   }
 
-  & div.dx-template-wrapper{
+  & div.dx-template-wrapper {
     //padding: 0 8px;
-    vertical-align:middle;
+    vertical-align: middle;
     font-size: 12px;
-    color: colors.$col_trimble_gray;
-    background-color: colors.$col_gray_half;
-    border: 1px colors.$col_gray_1;
-    height:40px;
+    color: colors.$col_trimble_brand_neutral_gray;
+    background-color: #f9f9fb;
+    border: 1px colors.$col_neutral_gray_1;
+    height: 40px;
     line-height: 40px;
   }
 }
 
-.dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-row-inserted td div.dx-template-wrapper{
-    background-color: colors.$col_white;
+.dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-row-inserted td div.dx-template-wrapper {
+  background-color: colors.$col_neutral_white;
 }
 
 // Highlight rows on hover
 .dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td {
-  background-color: colors.$col_yellow_pale_darkened;
+  background-color: #faf5df;
 
-  & div.dx-template-wrapper{
-    background-color: colors.$col_yellow_pale_darkened;
+  & div.dx-template-wrapper {
+    background-color: #faf5df;
   }
 }
 
-.dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td.editable-cell:not(.dx-focused) {
-  background-color: colors.$col_yellow_pale_2;
+.dx-datagrid
+  .dx-datagrid-content
+  .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(
+    .dx-row-focused
+  )
+  > td.editable-cell:not(.dx-focused) {
+  background-color: #fffaeb;
 }
 
-.dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td:not(.dx-focused) {
-  background-color: colors.$col_yellow_pale_darkened;
+.dx-datagrid
+  .dx-datagrid-content
+  .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(
+    .dx-row-focused
+  )
+  > td:not(.dx-focused) {
+  background-color: #faf5df;
 }
-
-
 
 // Styling for "group" rows, collapsible rows
 tr.dx-row.dx-group-row {
   height: 40px;
-  color: colors.$col_trimble_gray;
+  color: colors.$col_trimble_brand_neutral_gray;
 
-  & > td{
-    background-color: colors.$col_white;
+  & > td {
+    background-color: colors.$col_neutral_white;
     padding: 0;
-    height:40px;
+    height: 40px;
 
-    & > div{
-      display:flex;
+    & > div {
+      display: flex;
       align-items: center;
       height: 100%;
-      color: colors.$col_trimble_gray;
+      color: colors.$col_trimble_brand_neutral_gray;
 
       // Group summaries on right aligned columns
       &[style^='text-align: right'] {
@@ -114,33 +122,33 @@ tr.dx-row.dx-group-row {
     }
   }
 
-  & > td.dx-command-expand.dx-datagrid-expand{
-    padding:0;
-    color: colors.$col_trimble_gray;
+  & > td.dx-command-expand.dx-datagrid-expand {
+    padding: 0;
+    color: colors.$col_trimble_brand_neutral_gray;
   }
 }
 
 // Change color/pointer of editable cells
-.dx-datagrid .dx-datagrid-content tr.dx-data-row td.editable-cell{
-  background-color: colors.$col_white;
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td.editable-cell {
+  background-color: colors.$col_neutral_white;
   cursor: pointer;
-  &  > div{
-    background-color: colors.$col_white;
+  & > div {
+    background-color: colors.$col_neutral_white;
     cursor: pointer;
   }
 }
 
-.dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td.editable-cell{
-  background-color: colors.$col_yellow_pale_2;
+.dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td.editable-cell {
+  background-color: #fffaeb;
   cursor: pointer;
-  &  > div{
-    background-color: colors.$col_yellow_pale_2;
+  & > div {
+    background-color: #fffaeb;
     cursor: pointer;
   }
 }
 
 .dx-datagrid .dx-datagrid-content tr.dx-data-row td div.warning-cell-value {
-  border-left: 2px solid colors.$col_yellow_dark_2;
+  border-left: 2px solid colors.$col_yellow_dark;
   margin-left: -8px;
 }
 
@@ -161,28 +169,27 @@ tr.dx-row.dx-group-row {
 }
 .dx-datagrid-rowsview .dx-row-focused.dx-data-row:not(.dx-edit-row) > td,
 .dx-datagrid-rowsview .dx-row-focused.dx-data-row:not(.dx-edit-row) > tr > td {
-    border-top: 1px solid colors.$col_yellow_light;
-    border-bottom: 1px solid colors.$col_yellow_light;
+  border-top: 1px solid colors.$col_yellow_light;
+  border-bottom: 1px solid colors.$col_yellow_light;
 }
 
-
 // Styles to hack DevExtreme's dx-list reordering to allow for full row dragging
-dx-list.full-row-reorder .dx-list-reorder-handle-container{
+dx-list.full-row-reorder .dx-list-reorder-handle-container {
   position: relative;
-  top:0;
-  left:0;
+  top: 0;
+  left: 0;
   width: 0px;
   height: 118px;
 }
 
-dx-list.full-row-reorder .dx-list-reorder-handle-container .dx-list-reorder-handle{
+dx-list.full-row-reorder .dx-list-reorder-handle-container .dx-list-reorder-handle {
   width: 670px;
   height: 100%;
   position: absolute;
-  top:0;
+  top: 0;
   left: 0;
-  &::before{
-    display:none;
+  &::before {
+    display: none;
   }
 }
 
@@ -190,13 +197,13 @@ dx-list.full-row-reorder .dx-list-item.dx-item {
   height: 118px;
 }
 
-dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content{
+dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content {
   pointer-events: none;
   z-index: 300;
 }
 
 dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content img,
-dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content i{
+dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content i {
   pointer-events: auto;
   cursor: pointer;
 }
@@ -205,6 +212,6 @@ dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item
 .dx-datagrid-revert-tooltip {
   display: none;
 }
-.dx-revert-button{
+.dx-revert-button {
   display: none;
 }

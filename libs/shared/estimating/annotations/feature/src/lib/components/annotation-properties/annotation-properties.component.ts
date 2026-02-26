@@ -4,8 +4,6 @@ import {
   computed,
   effect,
   Input,
-  input,
-  linkedSignal,
   OnDestroy,
   signal,
   Signal,
@@ -58,18 +56,13 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
 
-  readonly customPanel = input<{ template: TemplateRef<unknown>; title: Signal<string> } | undefined>(undefined);
-
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
   @ViewChild('rightCanvasPanelHeaderTemplate') rightCanvasPanelHeaderTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsStyleTemplate') annotationDetailsStyleTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsLayerTemplate') annotationDetailsLayerTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsPropertiesTemplate') annotationDetailsPropertiesTemplate: TemplateRef<any>;
-  @ViewChild('annotationDetailsCustomTemplate') annotationDetailsCustomTemplate: TemplateRef<any>;
 
-  readonly autoOpenEnabled = linkedSignal(
-    () => this.userSettingsApi.userSettings()?.[autoOpenAnnotationDetails_settingsKey] ?? true
-  );
+  readonly autoOpenEnabled = this.userSettingsApi.linkedSetting(autoOpenAnnotationDetails_settingsKey, true);
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -85,45 +78,18 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     distinctUntilChanged()
   );
 
-  private readonly defaultAnnotationDetailsSectionsOrder = [
-    STYLE_SECTION_ID,
-    LAYER_SECTION_ID,
-    ANNOTATION_PROPERTIES_SECTION_ID,
-  ];
-  private readonly annotationDetailsSectionsOrder = computed(() => {
-    // The user settings are saved per user and application, so there will be no overlap with other applications
-    // (e.g. changing the order of panels in one application won't affect another).
-    const userSettings = this.userSettingsApi.userSettings();
-    if (!userSettings?.[annotationDetailsSectionsOrder_settingsKey]) {
-      // If the user settings are not available, use the default order
-      let sectionsOrder = [...this.defaultAnnotationDetailsSectionsOrder];
-      if (this.customPanel()) {
-        sectionsOrder.push(ANNOTATION_CUSTOM_SECTION_ID);
-      }
-      return signal<string[]>(sectionsOrder);
-    }
-
-    // Backwards compatibility for old user settings which did not include the custom section
-    let sectionsOrder = userSettings[annotationDetailsSectionsOrder_settingsKey];
-    if (this.customPanel() && !sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
-      // If the custom panel order is not in the user settings, add the custom panel last
-      sectionsOrder = [...sectionsOrder, ANNOTATION_CUSTOM_SECTION_ID];
-    } else if (!this.customPanel() && sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
-      // If the custom panel is not provided, but available in the user settings, remove it. At the moment this doesn't happen.
-      sectionsOrder = sectionsOrder.filter((sectionId) => sectionId !== ANNOTATION_CUSTOM_SECTION_ID);
-    }
-    return signal<string[]>(sectionsOrder);
-  });
+  private readonly sectionsOrder = this.userSettingsApi.linkedSetting(annotationDetailsSectionsOrder_settingsKey,
+    [STYLE_SECTION_ID, LAYER_SECTION_ID, ANNOTATION_PROPERTIES_SECTION_ID]
+  );
 
   private readonly annotationDetailsSectionsCollapsed = signal<AnnotationDetailsSectionCollapsed[]>([
     { id: STYLE_SECTION_ID, collapsed: false },
     { id: LAYER_SECTION_ID, collapsed: false },
     { id: ANNOTATION_PROPERTIES_SECTION_ID, collapsed: false },
-    { id: ANNOTATION_CUSTOM_SECTION_ID, collapsed: false },
   ]);
 
   readonly annotationDetailsSections = computed(() => {
-    return this.annotationDetailsSectionsOrder()().map((sectionId): AnnotationDetailsSection => {
+    return this.sectionsOrder().map((sectionId): AnnotationDetailsSection => {
       const section = this.annotationDetailsSectionsCollapsed().find((s) => s.id === sectionId);
 
       switch (sectionId) {
@@ -151,14 +117,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
             templateRef: this.annotationDetailsPropertiesTemplate,
             collapsed: section.collapsed,
           };
-        case ANNOTATION_CUSTOM_SECTION_ID:
-          return {
-            id: sectionId,
-            headerTitleKey: 'customPanel', // This isn't translated since if the custom panel is provided, it should have its own title
-            headerTitle: this.customPanel()?.title,
-            templateRef: this.annotationDetailsCustomTemplate,
-            collapsed: section.collapsed,
-          };
+        
       }
     });
   });
@@ -169,6 +128,14 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private userSettingsApi: UserSettingsApi
   ) {
+    effect(() => {
+      const sectionsOrder = this.sectionsOrder();
+      if (sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
+        // remove custom section since the custom panel no longer exists, this code remains for backwards compatibility reasons. Will be removed when MEPTW-6303 is completed.        
+        this.sectionsOrder.set(sectionsOrder.filter((x) => x !== ANNOTATION_CUSTOM_SECTION_ID));
+      }
+    });
+
     this.annotationsFacade.toggleAnnotationDetailsPanel$.pipe(takeUntilDestroyed()).subscribe(() => {
       const state = this.sharedGraphicalTakeoffApi.rightCanvasPanelData()?.id !== annotationDetailsCanvasPanelId;
       this.setAnnotationDetailsRightCanvasPanel(state);
@@ -211,6 +178,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
         AnnotationGroupType.polygonWorkspace,
         AnnotationGroupType.areaTakeoff,
         AnnotationGroupType.polygon,
+        AnnotationGroupType.avoidanceArea,
         AnnotationGroupType.rectangle,
         AnnotationGroupType.circle,
         AnnotationGroupType.manualCountTakeoff,
@@ -231,6 +199,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
         AnnotationGroupType.polygonWorkspace,
         AnnotationGroupType.areaTakeoff,
         AnnotationGroupType.polygon,
+        AnnotationGroupType.avoidanceArea,
         AnnotationGroupType.rectangle,
         AnnotationGroupType.circle,
         AnnotationGroupType.manualCountTakeoff,
@@ -276,15 +245,12 @@ export class AnnotationPropertiesComponent implements OnDestroy {
 
   setAutoOpen(e: { value?: boolean }) {
     this.autoOpenEnabled.set(e.value);
-    this.userSettingsApi.updateUserSettings(autoOpenAnnotationDetails_settingsKey, e.value);
   }
 
   drop(event: CdkDragDrop<CdkDropList>) {
-    this.annotationDetailsSectionsOrder().update((order) => {
+    this.sectionsOrder.update((order) => {
       const updatedOrder = [...order];
       moveItemInArray(updatedOrder, event.previousIndex, event.currentIndex);
-
-      this.userSettingsApi.updateUserSettings(annotationDetailsSectionsOrder_settingsKey, updatedOrder);
       return updatedOrder;
     });
   }

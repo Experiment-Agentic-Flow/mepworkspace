@@ -20,9 +20,11 @@ export enum ModelsActionTypes {
   selectedModel = '[Models] Selected Model',
   resetModel3DTakeoffItemsAdded = '[Models] Reset Model 3D Takeoff Items Added',
   handleModelConversionFailure = '[Models] Handle Model Conversion Failure',
-  deleteModel = '[Models] Delete Model',
-  deleteModelSuccess = '[Models] Delete Model Success',
-  deleteModelError = '[Models] Delete Model Error',
+  deleteModels = '[Models] Delete Models',
+  deleteModelsSuccess = '[Models] Delete Models Success',
+  deleteModelsFailure = '[Models] Delete Models Failure',
+  createDeleteModelsSignalRConnection = '[Models] Create Delete Models SignalR Connection',
+  disconnectDeleteModelsSignalR = '[Models] Disconnect Delete Models SignalR',
   saveTemplate = '[Models] Save Template',
   saveTemplateSuccess = '[Models] Save Template Success',
   saveTemplateFailure = '[Models] Save Template Failure',
@@ -35,8 +37,12 @@ export enum ModelsActionTypes {
   getAllTemplates = '[Models] Get All Templates',
   getAllTemplatesSuccess = '[Models] Get All Templates Success',
   updateJobModelFileDownloadUrl = '[Models] Update Job Model File Download URL',
+  updateModelConversionInProgress = '[Models] Update Model Conversion In Progress',
 }
-export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ estimateId: string }>());
+export const loadModels = createAction(
+  ModelsActionTypes.LoadModels,
+  props<{ estimateId: string; includeFileDownloadURL: boolean }>()
+);
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
 export const modelsLoadError = createAction(ModelsActionTypes.ModelsLoadError, props<{ error: any }>());
 export const addModel = createAction(ModelsActionTypes.addModel, props<{ model: AddModelDetails }>());
@@ -60,9 +66,9 @@ export const updateJobModelFileDownloadUrl = createAction(
 export const updateModelsError = createAction(ModelsActionTypes.updateModelsError, props<{ error: any }>());
 export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());
 export const resetModel3DTakeoffItemsAdded = createAction(ModelsActionTypes.resetModel3DTakeoffItemsAdded);
-export const deleteModel = createAction(ModelsActionTypes.deleteModel, props<{ model: Model3D }>());
-export const deleteModelSuccess = createAction(ModelsActionTypes.deleteModelSuccess, props<{ modelId: string }>());
-export const deleteModelError = createAction(ModelsActionTypes.deleteModelError, props<{ error: any }>());
+export const deleteModels = createAction(ModelsActionTypes.deleteModels, props<{ modelIds: string[] }>());
+export const deleteModelsSuccess = createAction(ModelsActionTypes.deleteModelsSuccess, props<{ modelIds: string[] }>());
+export const deleteModelsFailure = createAction(ModelsActionTypes.deleteModelsFailure, props<{ error: any }>());
 export const saveTemplate = createAction(ModelsActionTypes.saveTemplate, props<{ template: Template }>());
 export const saveTemplateSuccess = createAction(ModelsActionTypes.saveTemplateSuccess, props<{ template: Template }>());
 export const saveTemplateFailure = createAction(ModelsActionTypes.saveTemplateFailure, props<{ template: Template }>());
@@ -91,6 +97,16 @@ export const getAllTemplatesSuccess = createAction(
 );
 
 export const handleModelConversionFailure = createAction(
-  ModelsActionTypes.handleModelConversionFailure, 
+  ModelsActionTypes.handleModelConversionFailure,
   props<{ jobModelId: string }>()
 );
+
+export const updateModelConversionInProgress = createAction(
+  ModelsActionTypes.updateModelConversionInProgress,
+  props<{ percentage: number }>()
+);
+
+
+export const createDeleteModelsSignalRConnection = createAction(ModelsActionTypes.createDeleteModelsSignalRConnection);
+
+export const disconnectDeleteModelsSignalR = createAction(ModelsActionTypes.disconnectDeleteModelsSignalR);

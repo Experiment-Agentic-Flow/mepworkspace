@@ -13,7 +13,7 @@ import { MepCustomerComponent } from './mep-customer.component';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockDirective } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
-import { DebugElement } from '@angular/core';
+import { DebugElement, provideZoneChangeDetection } from '@angular/core';
 
 describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;
@@ -62,6 +62,7 @@ describe('MepCustomerComponent', () => {
 
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

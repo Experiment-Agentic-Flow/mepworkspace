@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DETECTED_SCALE_NAME_NOT_FOUND, Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AiErrorIcon } from '@hcworkspace/shared/user-interface/icons';
@@ -24,7 +25,9 @@ describe('DrawingScaleSelectComponent', () => {
         }),
         MockModule(NgSelectModule),
       ],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     component = undefined;

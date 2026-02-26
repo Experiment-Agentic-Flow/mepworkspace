@@ -1,5 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { CreateProjectComponent, ConnectLicense } from './create-project.component';
 import { InvitePersonsComponent } from './InvitePersonsComponent';
 import { SearchPersonComponent } from './SearchPersonComponent';
@@ -151,6 +152,7 @@ describe('CreateProjectComponent', () => {
           ProjectArchitectServiceStub.provide(),
           ProjectClientServiceStub.provide(),
           { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+          provideZoneChangeDetection()
         ],
       })
         .compileComponents()
@@ -696,12 +698,12 @@ describe('CreateProjectComponent', () => {
     expect(component.validateArchitectBlur()).toBeFalsy();
   });
 
-  it('on getInnerHtmlById', () => {
+  it('on getInnerTextById', () => {
     const dummyElement = document.createElement('id');
-    expect(component.getInnerHtmlById('id')).toBe('???');
+    expect(component.getInnerTextById('id')).toBe('???');
 
     document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
-    expect(component.getInnerHtmlById('id')).toBe('');
+    expect(component.getInnerTextById('id')).toBe('');
   });
 
   it('tooltipArchitectCombo', () => {

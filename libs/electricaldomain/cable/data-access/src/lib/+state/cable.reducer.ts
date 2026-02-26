@@ -3,6 +3,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as CableActions from './cable.actions';
 import { CableEntity, CalculatedValues } from './cable.models';
 import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ViewCable } from './cable.models';
 
 export const CABLE_FEATURE_KEY = 'cable';
 
@@ -16,6 +17,8 @@ export interface CableState extends CableEntity { //, ButtonStatus {
   validationErrors: Dictionary<string, Dictionary<string, boolean>>;
   isApplying: boolean;
   isCpcChecked: boolean;
+  bulkCables: CableEntity[];
+  bulkCablesLoaded: boolean;
 }
 
 export interface CablePartialState {
@@ -27,11 +30,29 @@ export const initialCableState: CableState = {
   loaded: false,
   validationErrors: {},
   isApplying: false,
-  isCpcChecked: true
+  isCpcChecked: true,
+  bulkCables: [],
+  bulkCablesLoaded: false
 };
 
 const reducer = createReducer(
   initialCableState,
+
+    on(CableActions.getBulkCables, (state) => ({
+    ...state,
+    bulkCablesLoaded: false,
+    error: null,
+  })),
+  on(CableActions.getBulkCablesSuccess, (state, { cables }) => ({
+    ...state,
+    bulkCables: cables,
+    bulkCablesLoaded: true,
+  })),
+  on(CableActions.getBulkCablesFailure, (state, { error }) => ({
+    ...state,
+    error,
+    bulkCablesLoaded: true,
+  })),
 
   on(CableActions.getCableOptions,
     (state) => ({
@@ -62,9 +83,9 @@ const reducer = createReducer(
   })),
 
   on(CableActions.updateCableOptions, (state) => ({
-    ...state, 
-    loaded: false, 
-    error: null, 
+    ...state,
+    loaded: false,
+    error: null,
   })),
   on(CableActions.updateCableOptionsSuccess, (state, { cable }) => ({
     ...state,
@@ -247,11 +268,47 @@ const reducer = createReducer(
     },
   })),
 
-  on(CableActions.setCableLength, (state, { cableLength }) => ({
+  on(CableActions.setCableLength, (state, { length }) => ({
     ...state,
     cableEntity: {
       ...state.cableEntity,
-      currentState: { ...state.cableEntity?.currentState, cableLength: cableLength },
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cableLength: { ...state.cableEntity?.currentState?.cableLength!, length: length }
+      },
+    },
+  })),
+
+  on(CableActions.setOverrideDesignAllowance, (state, { overrideDesignAllowance }) => ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cableLength: { ...state.cableEntity?.currentState?.cableLength!, overrideDesignAllowance: overrideDesignAllowance }
+      },
+    },
+  })),
+
+  on(CableActions.setShouldOverrideDesignAllowance, (state, { shouldOverrideDesignAllowance }) => ({
+  		  ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cableLength: { ...state.cableEntity?.currentState?.cableLength!, shouldOverrideDesignAllowance: shouldOverrideDesignAllowance }
+      },
+    },
+  })),
+
+  on(CableActions.setOverrideDesignAllowanceType, (state, { overrideDesignAllowanceType }) => ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cableLength: { ...state.cableEntity?.currentState?.cableLength!, overrideDesignAllowanceType: overrideDesignAllowanceType }
+      },
     },
   })),
 

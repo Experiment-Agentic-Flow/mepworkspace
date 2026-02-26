@@ -5,7 +5,6 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { Models3DConfig } from '../config/models.config';
 import { AdditionalPsets, AddModelDetails, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, PropertyType, ReferenceObjectPsetProperties, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
-import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
 import { MockService } from 'ng-mocks';
 import { signal } from '@angular/core';
@@ -46,7 +45,7 @@ describe('ModelsService', () => {
   describe('getModels', () => {
     it('should return models', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
-      subject.loadModels('estimate-id').subscribe((models: Model3D[]) => {
+      subject.loadModels('estimate-id', true).subscribe((models: Model3D[]) => {
         expect(models.length).toEqual(1);
       });
     });
@@ -123,36 +122,29 @@ describe('ModelsService', () => {
     }));
   });
 
-  describe('deleteModel', () => {
-    it('should delete Model', () => {
-      const subject: ModelsService = TestBed.inject(ModelsService);
-      let model: Model3D = {
-        id: 'modelID',
-        estimateId: '',
-        connectFileId: '',
-        name: '3D Model File Name',
-        thumbnailPath: '',
-        createdDate: '',
-        status: '',
-        groupingDefinition: [],
-        selectedItemTypes: [],
-        activeProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
-        isModelConverted: false,
-      };
+  describe('deleteModels', () => {
+  it('should delete multiple models with query parameters', () => {
+    const subject: ModelsService = TestBed.inject(ModelsService);
+    const jobId = 'jobID123';
+    const groupId = 'groupID456';
+    const modelIds = ['modelID1', 'modelID2', 'modelID3'];
 
-      subject.deleteModel(model).subscribe();
+    subject.deleteModels(jobId, groupId, modelIds).subscribe();
 
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
-      const request = httpTestingController.expectOne(
-        `${model3DQuantityTakeoffURI}/Connect3DModel/${model.id}/${model.estimateId}`
-      );
-      expect(request.request.method).toEqual('DELETE');
-    });
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+    
+    const request = httpTestingController.expectOne(
+      (req) => req.url === `${model3DQuantityTakeoffURI}/Connect3DModel`
+    );
+    
+    expect(request.request.method).toEqual('DELETE');
+    expect(request.request.params.getAll('modelIds')).toEqual(modelIds);
+    expect(request.request.params.get('jobId')).toEqual(jobId);
+    expect(request.request.params.get('groupId')).toEqual(groupId);
   });
+});
+
   describe('add3DModelTakeoffItems', () => {
     it('should add 3DModelTakeoffItems', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);

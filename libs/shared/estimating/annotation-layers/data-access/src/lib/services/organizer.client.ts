@@ -1,17 +1,17 @@
 import { filter, takeWhile } from 'rxjs/operators';
 import { Inject, Injectable, OnDestroy } from '@angular/core';
 import * as TC from 'trimble-connect-sdk';
-import { LayersStateService } from '../application-services/layers-state.service';
 import { LayersConfig } from '../config/layersConfig';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class OrganizerClient extends TC.Organizer implements OnDestroy {
   isAlive = true;
-  constructor(@Inject(LayersConfig) private layersConfig: LayersConfig, private stateService: LayersStateService) {
+  constructor(@Inject(LayersConfig) private layersConfig: LayersConfig, private authenticateApi: AuthenticateApi) {
     super();
-    this.stateService.accessToken$
+    this.authenticateApi.accessToken$
       .pipe(
         takeWhile(() => this.isAlive),
         filter((token) => token != null)

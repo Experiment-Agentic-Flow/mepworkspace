@@ -1,4 +1,4 @@
-import { Component, Directive, Input } from '@angular/core';
+import { Component, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import {
   MEPCellNotificationOptions,
@@ -50,6 +50,9 @@ describe('SummaryNotficationCellTemplate', () => {
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [WrapperComponent, SummaryNotficationCellTemplateComponent, MEPCellNotificationDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 
@@ -90,7 +93,7 @@ describe('SummaryNotficationCellTemplate', () => {
   }));
 
   describe('isCellManuallyChanged', () => {
-    it('should add cell manually changed class if cell value manually changed and grouping not applied', fakeAsync(() => {
+    it('should add cell manually changed class if cell value manually changed', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
       component.extensionMethods = { isCellManuallyChanged: () => true };
@@ -101,19 +104,6 @@ describe('SummaryNotficationCellTemplate', () => {
       const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
       expect(cellTemplate.classList).toContain('cell-value-manually-changed');
-    }));
-
-    it('should add not cell manually changed class if grouping applied eventhough cell value manually changed', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.extensionMethods = { isCellManuallyChanged: () => true };
-      component.isGroupingApplied = true;
-      fixture.detectChanges();
-      tick(100);
-
-      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-
-      expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
     }));
 
     it('should add not cell manually changed class if cell value is not manually changed', fakeAsync(() => {

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GuestPopupFormComponent } from './guest-popup-form.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { GuestTermsService } from '../../../services/guest-terms/guest-terms.service';
 import { PopupControlService } from '../../../services/popup/popup-control.service';
@@ -59,6 +59,7 @@ describe('GuestPopupFormComponent', () => {
         { provide: PopupControlService, useValue: popupControlServiceStub },
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: CONTENT_BASE_URI, useValue: baseUri },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

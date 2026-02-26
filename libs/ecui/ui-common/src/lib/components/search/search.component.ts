@@ -1,11 +1,14 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FocusHelper } from '@hcworkspace/ecui/utils-common';
+import { NgStyle } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   selector: 'search',
   templateUrl: './search.component.html',
-  styleUrls: [ './search.component.css' ],
-  standalone: false
+  styleUrls: ['./search.component.css'],
+  imports: [NgStyle, FormsModule, ClickOnEnterOrSpaceDirective]
 })
 export class SearchComponent {
   @Input() id: string;

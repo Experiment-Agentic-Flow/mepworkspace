@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -72,6 +72,7 @@ describe('NewLayerComponent', () => {
         { provide: LayersFacade, useValue: layersFacade },
         { provide: FormBuilder, useFactory: () => formBuilder },
         TranslocoModule,
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

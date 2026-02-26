@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TreeViewComponent } from './tree-view.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { SearchService } from '../../services/search.service';
@@ -84,6 +85,7 @@ describe('TreeViewComponent', () => {
           provide: ActivatedRoute,
           useValue: mockActivatedRoute,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

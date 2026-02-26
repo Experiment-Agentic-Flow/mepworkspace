@@ -161,6 +161,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimension);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPastedDimension);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.DimensionAssertHelper(_defaultStyleData, _updatedStyleData);
     }
@@ -181,6 +182,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _dimensionHelper.DrawDimensionOnLayerStyle("default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.DimensionAssertHelper(_defaultStyleData, _dimensionLengthImperial);
     }
@@ -197,6 +199,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectDimensionCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.DimensionAssertHelper(_defaultStyleData, _updatedStyleData);
     }
@@ -222,13 +225,11 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimensionCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPastedDimensionCoords);
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.DimensionAssertHelper(_customStyleData, _resizedDimensionMetric);
     }
 
@@ -307,12 +308,10 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       PointCoords[] deSelectDimension = { new(500, 500) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimension);
-      _waitHelper.PowerNap("large");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimension);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimension);
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
 
@@ -328,7 +327,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 
       _canvasScaleHelper.CalibrateDrawingScale(calibrateCoords, "100");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
-      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();  
       _assertHelper.DimensionAssertHelper(_defaultStyleData, _dimensionLengthCalibratedScale);
     }
 
@@ -345,7 +344,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.DimensionAssertHelper(_defaultStyleData, _updatedDrawingPageScale);
     }
 

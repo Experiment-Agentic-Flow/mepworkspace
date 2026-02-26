@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { GetDeviceRequest, GetFilteredRequest } from './protectivedevice.models';
 import * as ProtectivedeviceSelectors from './protectivedevice.selectors';
@@ -50,9 +50,9 @@ export class ProtectivedeviceFacade {
     this.store.dispatch(ProtectivedeviceActions.addDevice({ projectId, ownerId, locationId, deviceType }));
   }
 
-  removeDevice(deviceType: CircuitProtectionDeviceType): void {
+  removeDevice(projectId: string, ownerId: string, locationId: string, deviceType: CircuitProtectionDeviceType): void {
     this.navigationService.action = NavigationServiceAction.Remove;
-    this.store.dispatch(ProtectivedeviceActions.removeDevice({ deviceType }));
+    this.store.dispatch(ProtectivedeviceActions.removeDevice({ projectId, ownerId, locationId, deviceType }));
   }
 
   getCurrentlySelectedDevice(getDeviceRequest: GetDeviceRequest): void {
@@ -86,4 +86,8 @@ export class ProtectivedeviceFacade {
         break;
     }
   }
+
+  updateIsExemptFromEarthFaultSelectivityChecks(isExemptFromEarthFaultSelectivityChecks: boolean, deviceType: CircuitProtectionDeviceType): void {
+    this.store.dispatch(ProtectivedeviceActions.setIsExemptFromEarthFaultSelectivityChecks({ isExemptFromEarthFaultSelectivityChecks, deviceType }));
+  };
 }

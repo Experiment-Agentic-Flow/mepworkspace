@@ -1,5 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { GroupSortPanelComponent } from './group-sort-panel.component';
 import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -18,6 +19,7 @@ describe('GroupSortPanelComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        GroupSortPanelComponent, GroupSortRowComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -27,8 +29,8 @@ describe('GroupSortPanelComponent', () => {
         }),
         UiCommonModule
       ],
-      declarations: [GroupSortPanelComponent, GroupSortRowComponent],
       providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

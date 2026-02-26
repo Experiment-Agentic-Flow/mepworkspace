@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ConfirmDownloadPopupComponent } from './confirm-download-popup.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { BehaviorSubject } from 'rxjs';
 import { ConfirmDownloadPopupDescription, PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
@@ -20,7 +20,9 @@ describe('ConfirmDownloadPopupComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ConfirmDownloadPopupComponent],
-      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }],
+      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

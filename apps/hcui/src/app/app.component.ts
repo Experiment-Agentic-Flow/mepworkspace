@@ -1,7 +1,11 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import {
+  NavigationFacade,
+  NavigationSidebarPersistenceService,
+} from '@hcworkspace/shared/application/navigation/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -31,6 +35,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private projectsFacade: ProjectsFacade,
     private navigationFacade: NavigationFacade,
+    private navigationSidebarPersistenceService: NavigationSidebarPersistenceService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private aptrinsicService: AptrinsicService,
@@ -40,13 +45,14 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private logRocketService: LogRocketService
   ) {
-    let isSidebarExpanded = false;
-
-    this.navigationFacade.isSidebarExpandedOverride$.pipe(take(1)).subscribe((expanded) => {
-      isSidebarExpanded = expanded;
-    });
-
-    this.navigationFacade.setIsSidebarExpanded(isSidebarExpanded);
+    // Get persisted sidebar state or default to true for hcui
+    this.navigationSidebarPersistenceService
+      .getSidebarState()
+      .pipe(take(1), takeUntilDestroyed())
+      .subscribe((persistedState) => {
+        const isSidebarExpanded = persistedState?.isSidebarExpanded ?? true;
+        this.navigationFacade.setIsSidebarExpanded(isSidebarExpanded);
+      });
   }
 
   ngOnInit(): void {
@@ -101,7 +107,7 @@ export class AppComponent implements OnInit, OnDestroy {
       if (event.key.startsWith('ngxmw_w')) {
         return; // Ignore multi-window events to prevent pollution of the redux dev tools action log
       }
-      
+
       this.store.dispatch(new Storage(event.key));
     });
 

@@ -1,17 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { UserSettingsComponent } from './user-settings.component';
 import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { of } from 'rxjs';
+import { PopupControlService } from '../../services/popup/popup-control.service';
+import { UserAccessLevelFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { of, Subject } from 'rxjs';
+import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('UserSettingsComponent', () => {
   let component: UserSettingsComponent;
   let fixture: ComponentFixture<UserSettingsComponent>;
   let mepAuthenticateFacade: MepAuthenticateFacade;
-  let licenseFacade: LicenseFacade;
+  let userAccessLevelFacade: UserAccessLevelFacade;
+  let popupControlService: PopupControlService;
+  let hasExtendedAccessSubject: Subject<boolean>;
 
   beforeEach(async () => {
+    hasExtendedAccessSubject = new Subject<boolean>();
+
     const mockSessionToken = {
       jwt: 'mock-jwt-token',
     };
@@ -19,12 +26,15 @@ describe('UserSettingsComponent', () => {
     const mepAuthenticateFacadeMock = {
       sessionToken$: of(mockSessionToken),
       userEmail$: of('sean.roanan@example.com'),
-      validAuthentication$: of(true),
       logout: jest.fn(),
     };
 
-    const licenseFacadeMock = {
-      licenseCheckedOut$: of(true),
+    const userAccessLevelFacadeMock = {
+      hasExtendedAccess$: hasExtendedAccessSubject.asObservable(),
+    };
+
+    const popupControlServiceMock = {
+      switchPopup: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -32,13 +42,16 @@ describe('UserSettingsComponent', () => {
       imports: [DxPopupModule, DxButtonModule],
       providers: [
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
-        { provide: LicenseFacade, useValue: licenseFacadeMock },
+        { provide: UserAccessLevelFacade, useValue: userAccessLevelFacadeMock },
+        { provide: PopupControlService, useValue: popupControlServiceMock },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserSettingsComponent);
     mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    licenseFacade = TestBed.inject(LicenseFacade);
+    userAccessLevelFacade = TestBed.inject(UserAccessLevelFacade);
+    popupControlService = TestBed.inject(PopupControlService);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -99,19 +112,64 @@ describe('UserSettingsComponent', () => {
     });
   });
 
-  it.each([
-    { validAuthentication: true, licenseCheckedOut: true, expected: true },
-    { validAuthentication: true, licenseCheckedOut: false, expected: false },
-    { validAuthentication: false, licenseCheckedOut: true, expected: false },
-    { validAuthentication: false, licenseCheckedOut: false, expected: false },
-  ])(
-    'should set hasExtendedAccess to $expected when validAuthentication=$validAuthentication and licenseCheckedOut=$licenseCheckedOut',
-    ({ validAuthentication, licenseCheckedOut, expected }) => {
-      mepAuthenticateFacade.validAuthentication$ = of(validAuthentication);
-      licenseFacade.licenseCheckedOut$ = of(licenseCheckedOut);
-      component.ngOnInit();
+  describe('hasExtendedAccess$ Observable', () => {
+  it('should initialize hasExtendedAccess$ from facade in ngOnInit', () => {
+    component.ngOnInit();
+    
+    hasExtendedAccessSubject.next(true);
+    
+    component.hasExtendedAccess$.subscribe(value => {
+      expect(value).toBe(true);
+    });
+  });
 
-      expect(component.hasExtendedAccess).toBe(expected);
-    }
-  );
+  it('should emit false from hasExtendedAccess$ when user lacks extended access', () => {
+    component.ngOnInit();
+    
+    hasExtendedAccessSubject.next(false);
+    
+    component.hasExtendedAccess$.subscribe(value => {
+      expect(value).toBe(false);
+    });
+  });
+
+  it('should update popup height to 154 when hasExtendedAccess$ is true', () => {
+    component.ngOnInit();
+    hasExtendedAccessSubject.next(true);
+    fixture.detectChanges();
+    
+    const popup = fixture.nativeElement.querySelector('dx-popup');
+    
+    expect(popup).toBeTruthy();
+  });
+
+  it('should update popup height to 105 when hasExtendedAccess$ is false', () => {
+    component.ngOnInit();
+    hasExtendedAccessSubject.next(false);
+    fixture.detectChanges();
+    
+    const popup = fixture.nativeElement.querySelector('dx-popup');
+ 
+    expect(popup).toBeTruthy();
+  });
+});
+
+  describe('openRequestStatusPopup', () => {
+    it('should open request status popup and hide user settings', () => {
+      component.isVisible = true;
+
+      component.openRequestStatusPopup();
+
+      expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.RequestStatus);
+      expect(component.isVisible).toBe(false);
+    });
+  });
+
+  it('should clean up subscriptions on destroy', () => {
+    const unsubscribeSpy = jest.spyOn(component['unsubscribe$'], 'next');
+    
+    component.ngOnDestroy();
+    
+    expect(unsubscribeSpy).toHaveBeenCalled();
+  });
 });

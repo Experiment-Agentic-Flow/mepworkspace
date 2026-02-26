@@ -1,23 +1,30 @@
-<div id="allEstimatesGrid" data-product-id="allEstimatesPage" [mepSpinner]="!isDataLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
+<div
+  id="allEstimatesGrid"
+  data-product-id="allEstimatesPage"
+  [mepSpinner]="!isDataLoaded"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
   <ng-container>
-    <mep-estimate-grid
-      *ngIf="isDataLoaded"
-      id="mepEstimateGrid"
-      #mepEstimateGrid
-      [dataSource]="allEstimates"
-      [gridOptions]="gridOptions"
-      [hideCreateEstimateButton]="hideCreateEstimateButton"
-      [hideCopyEstimateWithTakeoffButton]="hideCopyEstimateWithTakeoffButton"
-      [hideEditEstimateButton]="hideEditEstimateButton"
-      (createEstimateEvent)="onCreateEstimate()"
-      (editEstimateEvent)="onEditEstimate($event)"
-      (rowDoubleClickEvent)="onRowDblClick($event)"
-      (copyEstimateWithTakeoffEvent)="onCopyEstimateWithTakeoff($event)"
-      [mepSpinner]="isBusy()"
-      mepSpinnerSize="large"
-      mepSpinnerPosition="centre"
-    >
-    </mep-estimate-grid>
+    @if (isDataLoaded) {
+      <mep-estimate-grid
+        id="mepEstimateGrid"
+        #mepEstimateGrid
+        [dataSource]="allEstimates"
+        [gridOptions]="gridOptions"
+        [hideCreateEstimateButton]="hideCreateEstimateButton"
+        [hideCopyEstimateWithTakeoffButton]="hideCopyEstimateWithTakeoffButton"
+        [hideEditEstimateButton]="hideEditEstimateButton"
+        (createEstimateEvent)="onCreateEstimate()"
+        (editEstimateEvent)="onEditEstimate($event)"
+        (rowDoubleClickEvent)="onRowDblClick($event)"
+        (copyEstimateWithTakeoffEvent)="onCopyEstimateWithTakeoff($event)"
+        [mepSpinner]="isBusy()"
+        mepSpinnerSize="large"
+        mepSpinnerPosition="centre"
+      >
+      </mep-estimate-grid>
+    }
 
     <mep-manage-estimate
       manageEstimateComponent
@@ -30,12 +37,12 @@
       [projectId]="projectId"
     ></mep-manage-estimate>
 
-     <mep-copy-estimate
+    <mep-copy-estimate
       copyEstimateComponent
       (close)="onCloseCopyEstimatePopup()"
       [isPopUpVisible]="isCopyEstimatePopUpVisible"
       [duplicateEstimate]="duplicateEstimate"
-      ></mep-copy-estimate>
+    ></mep-copy-estimate>
 
     @if (isInvalidMcaaSnackbarVisible()) {
       <mep-snackbar

@@ -571,7 +571,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
         return false;
       }
       const ln = FieldUtils.toLocaleLowerCase(this.centerName.value);
-      if (this.library.costCenters.any((p) => p.id !== this.editingCenterId && FieldUtils.toLocaleLowerCase(p.name) === ln)) {
+      if (this.library.costCenters.some((p) => p.id !== this.editingCenterId && FieldUtils.toLocaleLowerCase(p.name) === ln)) {
         this.centerName.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
         this.showSpaceAndScrollDown(true);
         return false;

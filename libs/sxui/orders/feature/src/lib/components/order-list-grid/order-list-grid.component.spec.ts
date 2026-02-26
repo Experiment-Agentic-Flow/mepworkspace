@@ -1,4 +1,5 @@
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { provideZoneChangeDetection } from '@angular/core';
 import { EMPTY, of } from 'rxjs';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { MockService, MockComponent, MockDirective } from 'ng-mocks';
@@ -138,6 +139,7 @@ describe('OrderListGridComponent', () => {
         { provide: OrderListGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -7,7 +7,7 @@ import { EMPTY, of } from 'rxjs';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { using } from 'jasmine-test-cases';
 import { AltCellTemplateComponent } from './templates/alt-cell-template.component';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
@@ -59,6 +59,7 @@ describe('PriceRequestDetailsListGridComponent', () => {
       declarations: [PriceRequestDetailsListGridComponent, DxTemplateStubDirective, MockComponent(AltCellTemplateComponent), MockComponent(MepBreadcrumbComponent) ],
       providers: [
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();

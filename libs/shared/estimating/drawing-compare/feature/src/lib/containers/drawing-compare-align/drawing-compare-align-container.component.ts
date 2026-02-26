@@ -1,8 +1,8 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { Component, effect, EventEmitter, OnDestroy, OnInit, Output, untracked, ViewChild } from '@angular/core';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   Drawing,
@@ -15,20 +15,19 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { defaultDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { Subject } from 'rxjs';
 import { skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
-import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 @Component({
   selector: 'mep-drawing-compare-align-container',
   templateUrl: './drawing-compare-align-container.component.html',
   styleUrls: ['./drawing-compare-align-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy {
   @ViewChild('saveOverlayModal') modal: DxPopupComponent;
@@ -37,8 +36,8 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   @Output() toggleSpinner = new EventEmitter<boolean>();
 
   estimateId = null;
-  manualAlignStep1Annotations: Annotation[] = [];
-  manualAlignStep2Annotations: Annotation[] = [];
+  manualAlignStep1Points: { x: number; y: number }[] = [];
+  manualAlignStep2Points: { x: number; y: number }[] = [];
   isInManualAlignMode = false;
   drawingCompareMode: DrawingCompareMode = null;
   canCopyAllAnnotations = false;
@@ -57,7 +56,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   userId: string;
 
   constructor(
-    private annotationsApi: AnnotationsApi,
     private annotationsConfig: AnnotationsConfig,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
@@ -80,15 +78,23 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
       this.estimateId = selectedEstimateId;
     });
 
-    this.annotationsApi.currentAnnotation$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
-      if (this.drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1) {
-        this.manualAlignStep1Annotations = annotationGroup?.annotations || [];
-        this.isNextBtnDisabled = this.manualAlignStep1Annotations.length !== 2;
+    effect(() => {
+      const tool = this.sharedGraphicalTakeoffApi.canvasTool();
+      if (tool?.name !== MiscFabricGroupType.manualDrawingAlign) {
+        return;
       }
-      if (this.drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2) {
-        this.manualAlignStep2Annotations = annotationGroup?.annotations || [];
-        this.isNextBtnDisabled = this.manualAlignStep2Annotations.length !== 2;
-      }
+
+      const { points } = tool;
+      untracked(() => {
+        if (this.drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1) {
+          this.manualAlignStep1Points = points;
+          this.isNextBtnDisabled = this.manualAlignStep1Points.length !== 2;
+        }
+        if (this.drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep2) {
+          this.manualAlignStep2Points = points;
+          this.isNextBtnDisabled = this.manualAlignStep2Points.length !== 2;
+        }
+      });
     });
   }
 
@@ -229,7 +235,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.snackbarService.toggleManualAlignStepOne(true);
     this.drawingCompareMode = DrawingCompareMode.manual;
     this.canvasManager.activateManualAlignmentMode();
-    this.sharedGraphicalTakeoffApi.setCanvasTool({ name: MiscFabricGroupType.manualDrawingAlign }, false);
+    this.sharedGraphicalTakeoffApi.setCanvasTool({ name: MiscFabricGroupType.manualDrawingAlign, points: [] }, false);
   }
 
   onCopyAllAnnotations() {
@@ -255,20 +261,20 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     const points = [];
 
     const originalDrawingCoordsPoint1 = {
-      x: this.manualAlignStep1Annotations[0].left,
-      y: this.manualAlignStep1Annotations[0].top,
+      x: this.manualAlignStep1Points[0].x,
+      y: this.manualAlignStep1Points[0].y,
     };
     const originalDrawingCoordsPoint2 = {
-      x: this.manualAlignStep1Annotations[1].left,
-      y: this.manualAlignStep1Annotations[1].top,
+      x: this.manualAlignStep1Points[1].x,
+      y: this.manualAlignStep1Points[1].y,
     };
     const revisedDrawingCoordsPoint1 = {
-      x: this.manualAlignStep2Annotations[0].left,
-      y: this.manualAlignStep2Annotations[0].top,
+      x: this.manualAlignStep2Points[0].x,
+      y: this.manualAlignStep2Points[0].y,
     };
     const revisedDrawingCoordsPoint2 = {
-      x: this.manualAlignStep2Annotations[1].left,
-      y: this.manualAlignStep2Annotations[1].top,
+      x: this.manualAlignStep2Points[1].x,
+      y: this.manualAlignStep2Points[1].y,
     };
 
     points.push({ key: 'a', value: originalDrawingCoordsPoint1.x });
@@ -302,15 +308,13 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
       submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
-      input:
-        this.getOverlayName(),
+      input: this.getOverlayName(),
       existingOverlays$: this.drawingsApi.drawingOverlays$,
     };
   }
 
   private getOverlayName() {
     const getFullname = (drawing: Drawing) => {
-      if (!drawing) return '';
       return drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
     };
 
@@ -464,8 +468,8 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
 
   private resetManualAlignValues() {
     this.isInManualAlignMode = false;
-    this.manualAlignStep1Annotations = [];
-    this.manualAlignStep2Annotations = [];
+    this.manualAlignStep1Points = [];
+    this.manualAlignStep2Points = [];
     this.isNextBtnDisabled = true;
   }
 

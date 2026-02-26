@@ -378,6 +378,39 @@ describe('AutocountFacade', () => {
     });
   });
 
+   describe('runAIForSelectedDrawingsV2', () => {
+    it('should dispatch run AI for selected drawings v2 action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.runAIForSelectedDrawingsV2(
+        'estimateId',
+        [
+          {
+            pngDrawingUrl: 'drawingUrl1',
+            pdfDrawingUrl: 'pdfDrawingUrl1'
+          }
+        ],
+        ['category1', 'category2'],
+        [
+          { key: 'scheduleItem1', category: 'categoryA' }
+        ]
+      );
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.runAIForSelectedDrawingsV2({
+          estimateId: 'estimateId',
+          drawingsUrls: [
+            {
+              pngDrawingUrl: 'drawingUrl1',
+              pdfDrawingUrl: 'pdfDrawingUrl1'
+            }
+          ],
+          categories: ['category1', 'category2'],
+          scheduleItems: [ { key: 'scheduleItem1', category: 'categoryA' } ],
+        })
+      );
+    });
+  });
+
+
   describe('loadDoneAIDetectionsForEstimate', () => {
     it('should dispatch load done AI detections for estimate action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);

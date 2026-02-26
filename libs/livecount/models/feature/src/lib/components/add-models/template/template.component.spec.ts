@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TemplateComponent } from './template.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
@@ -62,7 +63,8 @@ describe('TemplateComponent', () => {
         { provide: AddModelDialogService, useValue: addModelDialogServiceMock },
         { provide: TranslocoService, useValue: translocoServiceSpy },
         { provide: MepToastService, useValue: mepToastServiceSpy },
-        { provide: MepDialogService, useValue: dialogService }
+        { provide: MepDialogService, useValue: dialogService },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(TemplateComponent, {

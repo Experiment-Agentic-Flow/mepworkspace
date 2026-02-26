@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import * as TermsActions from './terms-of-service.actions';
-import { TermsService } from '../services/terms.service';
-import { map, switchMap, catchError, tap } from 'rxjs/operators';
-import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { of } from 'rxjs';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { TermsService } from '../services/terms.service';
+import * as TermsActions from './terms-of-service.actions';
 
 @Injectable()
 export class TermsOfServiceEffects {
@@ -19,13 +20,13 @@ export class TermsOfServiceEffects {
   loadTermsOfService$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TermsActions.getTermsOfService),
-      switchMap(action =>
+      switchMap((action) =>
         this.termsService.getTermsOfService(action.sku, action.getByTag).pipe(
-          map(result => {
+          map((result) => {
             return TermsActions.loadTermsSuccess(result);
           }),
-          catchError(error => {
-            return of(TermsActions.termsError({ message: 'Failed to load terms', error }))
+          catchError((error) => {
+            return of(TermsActions.termsError({ message: 'Failed to load terms', error }));
           })
         )
       )
@@ -39,7 +40,8 @@ export class TermsOfServiceEffects {
         tap((error) => {
           console.error(error);
           this.toastService.error(`${error.payload.message}`);
-          this.router.navigate(['apiError']);})
+          this.router.navigate(['apiError']);
+        })
       ),
     { dispatch: false }
   );
@@ -47,13 +49,13 @@ export class TermsOfServiceEffects {
   acceptTermsOfService$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TermsActions.acceptTermsOfService),
-      switchMap(action =>
+      switchMap((action) =>
         this.termsService.acceptTermsOfService(action.payload).pipe(
           map(() => {
-            return TermsActions.acceptedTermsSuccess();
+            return TermsOfServiceEvents.acceptedTermsSuccess();
           }),
-          catchError(error => {
-            return of(TermsActions.termsError({ message: 'Failed to accept terms of service', error }))
+          catchError((error) => {
+            return of(TermsActions.termsError({ message: 'Failed to accept terms of service', error }));
           })
         )
       )
@@ -62,17 +64,17 @@ export class TermsOfServiceEffects {
 
   acceptanceTermsStatus$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TermsActions.getAcceptanceTermsStatus),
-      switchMap(action =>
+      ofType(TermsOfServiceCommands.getAcceptanceTermsStatus),
+      switchMap((action) =>
         this.termsService.getAcceptanceTermsStatus(action.sku, action.getByTag).pipe(
           map((result) => {
             if (result) {
-              return TermsActions.userHasAcceptedTerms();
+              return TermsOfServiceEvents.userHasAcceptedTerms();
             }
-            return TermsActions.userNeedsToAcceptTerms();
+            return TermsOfServiceEvents.userNeedsToAcceptTerms();
           }),
-          catchError(error => {
-            return of(TermsActions.termsError({ message: 'Failed to load accepted terms status', error }))
+          catchError((error) => {
+            return of(TermsActions.termsError({ message: 'Failed to load accepted terms status', error }));
           })
         )
       )

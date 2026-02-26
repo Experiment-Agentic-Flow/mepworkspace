@@ -11,7 +11,7 @@ import { ParamCategory } from '../../models/add-project-parameter-category';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
 import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxButtonComponent, DxListComponent, DxRadioGroupComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
@@ -112,7 +112,9 @@ describe('AddProjectParameterComponent', () => {
         CommonModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade }],
+      providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

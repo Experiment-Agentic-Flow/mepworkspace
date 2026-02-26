@@ -26,10 +26,18 @@
           >
           </mep-takeoff-toolbar>
         </div>
-        <div class="aseembly-item-search-grid" [ngSwitch]="activeToolbarItem$ | async">
-          <ng-container *ngSwitchCase="toolbarOptions.Favorites" [ngTemplateOutlet]="assemblyFavoriteItemSearch"></ng-container>
-          <ng-container *ngSwitchCase="toolbarOptions.Search" [ngTemplateOutlet]="assemblyItemSearch"></ng-container>
-          <ng-container *ngSwitchCase="toolbarOptions.CustomItem" [ngTemplateOutlet]="assemblyItemSearchCustomItems"></ng-container>
+        <div class="aseembly-item-search-grid">
+          @switch (activeToolbarItem$ | async) {
+            @case (toolbarOptions.Favorites) {
+              <ng-container [ngTemplateOutlet]="assemblyFavoriteItemSearch"></ng-container>
+            }
+            @case (toolbarOptions.Search) {
+              <ng-container [ngTemplateOutlet]="assemblyItemSearch"></ng-container>
+            }
+            @case (toolbarOptions.CustomItem) {
+              <ng-container [ngTemplateOutlet]="assemblyItemSearchCustomItems"></ng-container>
+            }
+          }
         </div>
       </div>
     </ng-template>
@@ -64,7 +72,7 @@
         </button>
       </div>
     </div>
-    <mep-custom-item-takeoff-grid      
+    <mep-custom-item-takeoff-grid
       [isGridEditingDisabled]="true"
       [isToolbarVisible]="false"
       gridStoreKey="add-assembly-custom-item-grid"

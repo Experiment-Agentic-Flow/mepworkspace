@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -125,6 +126,7 @@ describe('EstimatesComponent', () => {
           FormsModule,
           UiCommonModule,
           UtilsCommonModule,
+          FormatDatePipe,
           TranslocoTestingModule.forRoot({
             langs: { en: {} },
             translocoConfig: {
@@ -134,7 +136,7 @@ describe('EstimatesComponent', () => {
           }),
           TranslocoLocaleModule,
         ],
-        declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
+        declarations: [EstimatesComponent, ImportEstimateComponent],
         providers: [
             { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
           { provide: EstimateService, useFactory: () => estimateServiceStub },
@@ -155,7 +157,8 @@ describe('EstimatesComponent', () => {
               estimateURI: 'http://service/estimates',
             },
           },
-        ],
+        provideZoneChangeDetection()
+      ],
       }).compileComponents();
     });
 

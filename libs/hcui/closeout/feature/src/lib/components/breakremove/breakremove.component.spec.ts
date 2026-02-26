@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { BreakremoveComponent } from './breakremove.component';
 import { BreakdownType, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
@@ -29,7 +30,9 @@ describe('BreakremoveComponent', () => {
         }),
       ],
       declarations: [BreakremoveComponent],
-      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BreakremoveComponent);

@@ -1,16 +1,18 @@
-<div id="featureRateTablesAndCrewsId" *ngIf="featureRateTablesAndCrews && crew"> 
-  <twineworkspace-labeq-creworfleet 
-  [crewOrFleet]="crew"
-  [labEqType]="labEqType"
-  [tradesOrPieces]="trades"
-  [rateTables]="rateTables"
-  [rateTableMembers]="selectedRateTableMembers"
-  [crews]="allCrews"
-  [breadcrumbItems]="breadcrumbItems"
-  [isCrew]="true"
-  (selectedRateTable)="rateTableSelected($event)"
-  (updateCrewFleet)="onUpdateCrew($event)"
-  (codeUpdated) ="onUpdateCrewCode($event)"
-  (nameUpdated) ="onUpdateCrewName($event)"
-  ></twineworkspace-labeq-creworfleet>
-</div>
+@if (featureRateTablesAndCrews && crew) {
+  <div id="featureRateTablesAndCrewsId">
+    <twineworkspace-labeq-creworfleet
+      [crewOrFleet]="crew"
+      [labEqType]="labEqType"
+      [tradesOrPieces]="trades"
+      [rateTables]="rateTables"
+      [rateTableMembers]="selectedRateTableMembers"
+      [crews]="allCrews"
+      [breadcrumbItems]="breadcrumbItems"
+      [isCrew]="true"
+      (selectedRateTable)="rateTableSelected($event)"
+      (updateCrewFleet)="onUpdateCrew($event)"
+      (codeUpdated) ="onUpdateCrewCode($event)"
+      (nameUpdated) ="onUpdateCrewName($event)"
+    ></twineworkspace-labeq-creworfleet>
+  </div>
+}

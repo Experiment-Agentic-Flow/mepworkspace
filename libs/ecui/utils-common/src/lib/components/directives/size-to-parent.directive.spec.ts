@@ -7,25 +7,6 @@ export class MockElementRef extends ElementRef {
 
 // TODO: figure out why get error: Can't resolve all parameters for ElementRef
 describe(SizeToParentDirective.name, () => {
-  // let component: SizeToParentDirective;
-  // let fixture: ComponentFixture<SizeToParentDirective>;
-  // let renderer2: Renderer2;
-  // let elementRef: ElementRef;
-
-  // beforeEach(async(() => {
-  //   TestBed.configureTestingModule({
-  //     declarations: [SizeToParentDirective],
-  //     providers: [Renderer2, { provide: ElementRef, useClass: MockElementRef }]
-  //   }).compileComponents();
-  // }));
-
-  //beforeEach(() => {
-  //fixture = TestBed.createComponent(SizeToParentDirective);
-  //renderer2 = fixture.componentRef.injector.get<Renderer2>(Renderer2 as Type<Renderer2>);
-  //elementRef = fixture.componentRef.injector.get<ElementRef>(ElementRef as Type<ElementRef>);
-  //component = fixture.componentInstance;
-  //});
-
   it('ngAfterViewInit and ngDoCheck', () => {
     const str = {
       nativeElement: {},

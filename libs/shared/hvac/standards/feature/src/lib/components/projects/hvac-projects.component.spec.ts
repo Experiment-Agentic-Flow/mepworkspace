@@ -7,7 +7,7 @@ import {
 import { MockComponent, MockService } from 'ng-mocks';
 
 import { HvacProjectsComponent } from './hvac-projects.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
@@ -85,6 +85,7 @@ describe('ProjectsComponent', () => {
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SharedProjectsComponent, useFactory: () => projectsGridStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

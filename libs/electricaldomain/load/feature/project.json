@@ -2,31 +2,20 @@
   "name": "electricaldomain-load-feature",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/electricaldomain/load/feature/src",
-  "prefix": "mep",
-  "tags": [
-    "scope:electricaldomain",
-    "type:feature"
-  ],
+  "prefix": "lib",
+  "tags": [],
   "projectType": "library",
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": [
-          "libs/electricaldomain/load/feature/**/*.ts",
-          "libs/electricaldomain/load/feature/**/*.html"
-        ]
-      }
+      "executor": "@nx/eslint:lint"
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/electricaldomain/load/feature/src/test.ts",
-        "tsConfig": "libs/electricaldomain/load/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/electricaldomain/load/feature/karma.conf.js"
+        "jestConfig": "libs/electricaldomain/load/feature/jest.config.ts"
       },
       "outputs": [
-        "{workspaceRoot}/testreports/electricaldomain-load-feature"
+        "{workspaceRoot}/coverage/{projectRoot}"
       ]
     }
   }

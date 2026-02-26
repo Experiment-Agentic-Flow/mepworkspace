@@ -1,14 +1,14 @@
-import { ChangeDetectorRef, ElementRef } from '@angular/core';
+import { ChangeDetectorRef, ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { StoreModule } from '@ngrx/store';
-import { KeyboardEventKey } from '../../../../../ui-common/src/lib/components/common/keyboard';
-import { TextInputLogic } from '../../../../../ui-common/src/lib/components/textinput/logic/text-input-logic';
-import { TextInputComponent } from '../../../../../ui-common/src/lib/components/textinput/textinput.component';
-import { UiCommonModule } from '../../../../../ui-common/src/lib/ui-common.module';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TakeoffItemsComponent } from './takeoff-items.component';
 
 describe('TakeoffItemsComponent', () => {
@@ -30,7 +30,10 @@ describe('TakeoffItemsComponent', () => {
         TranslocoLocaleModule,
         StoreModule.forRoot({})
       ],
-      declarations: [TakeoffItemsComponent]
+      declarations: [TakeoffItemsComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

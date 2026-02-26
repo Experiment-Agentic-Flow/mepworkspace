@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AlternatesGroupingTemplateComponent } from './alternates-grouping-template.component';
 
@@ -19,6 +20,9 @@ describe('AlternatesGroupingTemplateComponent', () => {
         }),
       ],
       declarations: [AlternatesGroupingTemplateComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AlternatesGroupingTemplateComponent);

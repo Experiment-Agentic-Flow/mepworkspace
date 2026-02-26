@@ -1,4 +1,5 @@
 import { APP_BASE_HREF, CommonModule } from '@angular/common';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -23,6 +24,7 @@ describe('BreadcrumbComponent', () => {
       providers: [
         { provider: ActivatedRoute, useValue: activatedRoute },
         { provide: APP_BASE_HREF, useValue: '/' },
+        provideZoneChangeDetection()
       ],
     })
       .compileComponents()

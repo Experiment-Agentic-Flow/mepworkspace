@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing"
+import { provideZoneChangeDetection } from '@angular/core';
 import { TestHelper } from '../../test-helper';
 import { BaseButton } from "./base-button";
 
@@ -8,7 +9,11 @@ describe(BaseButton.name, () => {
   beforeEach(() => {
     baseButton = new BaseButton();
     baseButton.id = "btn";
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [
+        provideZoneChangeDetection()
+      ]
+    });
   });
 
   test('should create with default text', () => {

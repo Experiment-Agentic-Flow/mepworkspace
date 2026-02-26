@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Observable, Subject, map, takeUntil } from 'rxjs';
 import {
@@ -18,10 +18,10 @@ import {
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
-    selector: 'mep-wbs-tags-grid',
-    templateUrl: './wbs-tags-grid.component.html',
-    styleUrls: ['./wbs-tags-grid.component.scss'],
-    imports: [CommonModule, SharedUserInterfaceMepGridModule]
+  selector: 'mep-wbs-tags-grid',
+  templateUrl: './wbs-tags-grid.component.html',
+  styleUrls: ['./wbs-tags-grid.component.scss'],
+  imports: [SharedUserInterfaceMepGridModule],
 })
 export class WbsTagsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -46,7 +46,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
 
   private setupNoDataInfoGraphic() {
     this.gridOptions.noDataInfoGraphic = {
-      imageSrc: 'assets/estimation/images/no-items.svg',
+      imageSrc: 'assets/shared/images/no-items.svg',
       title: this.translocoService.translate('wbs.grid.noItems'),
       message: this.translocoService.translate('wbs.grid.noItemsDescription'),
       showOnlyOnInitialLoad: false,

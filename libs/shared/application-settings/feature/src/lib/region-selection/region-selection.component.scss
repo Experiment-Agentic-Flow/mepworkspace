@@ -26,12 +26,12 @@
 }
 
 #region ::ng-deep .region-form .dx-button-mode-contained.dx-button-default {
-  background-color: $col_trimble_blue_mid;
+  background-color: $col_blue;
 }
 
 .selectLabel {
   font-weight: 600;
-  color: $col_gray_6;
+  color: $col_neutral_gray_6;
   font-size: $font-size-xsmall;
   line-height: 15px;
   margin-bottom: 3px;
@@ -49,12 +49,12 @@
     text-align: left;
 
     &.ng-option-marked {
-      background-color: $col_trimble_gray_light;
+      background-color: $col_neutral_gray_light;
     }
   }
 
   & .ng-select-container {
-    border: 1px solid $col_gray_1;
+    border: 1px solid $col_neutral_gray_1;
     border-radius: 0;
   }
 }
@@ -106,10 +106,10 @@
 .industry-item {
   text-align: left;
   :focus {
-    outline: $col_blue_pale_2;
+    outline: $col_blue_pale;
   }
   & input[type='checkbox'] {
-    accent-color: $col_trimble_blue_mid;
+    accent-color: $col_blue;
     vertical-align: middle;
   }
   & label {
@@ -117,7 +117,7 @@
     font-size: $font-size-small;
     line-height: 18px;
     letter-spacing: 0.0025em;
-    color: $col_trimble_gray;
+    color: $col_trimble_brand_neutral_gray;
   }
   & span {
     vertical-align: middle;

@@ -26,7 +26,7 @@ import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { AddSubtractZero } from '@hcworkspace/ecui/ui-common';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Pass, PassTable, PassType, PassValue } from '../data/pass';
 import { Guid } from 'guid-typescript';
@@ -202,8 +202,8 @@ export class EstimateItem extends EstimateItemBase {
   costItemsByCode: { [costTypeCode: string]: CostItem };
 
   get isLinkedToCanvas(): boolean {
-    return Object.values(this.passesByNumber).any((pass) => {
-      return pass.values.any((pv) => {
+    return Object.values(this.passesByNumber).some((pass) => {
+      return pass.values.some((pv) => {
         return !!pv.annotationId;
       });
     });
@@ -317,79 +317,10 @@ export class EstimateItem extends EstimateItemBase {
 
   set formulaName(value: string) {
     if (this.estimate && this.estimate.formulaRepository) {
-      this.formula = this.estimate.formulaRepository.firstOrDefault((f) => f.name === value);
+      this.formula = this.estimate.formulaRepository.find((f) => f.name === value);
       this.formulaId = this.formula ? this.formula.id : '';
     }
   }
-
-  /*
-    formulaUnit: string;
-
-    private _formulaDefinition: string;
-    set formulaDefinition(value: string) {
-        this._formulaDefinition = value;
-    }
-
-    get formulaDefinition(): string {
-
-        if (this.assemblyHeaderId) {
-            // nothing to do
-        } else {
-
-            let assemblyParent = this.parentItems.firstOrDefault(ei => !!ei.assemblyHeaderId); // find the parent that has an assemblyHeaderId
-
-            if (assemblyParent) {
-                if (this._formulaDefinition == undefined) {
-
-                }
-            } else {
-                if (this.formulaId) {
-                    if (this._formulaDefinition == undefined) {
-                        // TODO: load the formula
-                        this._formulaDefinition = "";
-                        this._formulaVariables = [];
-                    }
-                } else {
-                    // make a simple auto-formula
-                    let variable = new Variable();
-                    variable.name = this.takeoffUnit;
-                    variable.unit = this.takeoffUnit;
-                    this._formulaVariables.push(variable);
-                    this._formulaDefinition = variable.name;
-                }
-            }
-        }
-
-        return this._formulaDefinition;
-    }
-
-    private _formulaVariables: Variable[];
-    set formulaVariables(value: Variable[]) {
-        this._formulaVariables = value;
-    }
-
-    get formulaVariables(): Variable[] {
-        let variables: Variable[] = [];
-
-        if (this.assemblyHeaderId) {
-            variables = this._formulaVariables;
-        } else {
-
-            let assemblyParent = this.parentItems.firstOrDefault(ei => !!ei.assemblyHeaderId); // find the parent that has an assemblyHeaderId
-
-            if (assemblyParent) {
-                variables = assemblyParent.formulaVariables;
-            } else {
-                // TODO: load the formula
-                this._formulaDefinition = "";
-                this._formulaVariables = [];
-                variables = this._formulaVariables;
-            }
-        }
-
-        return variables;
-    }
-*/
 
   constructor(estimateOrEstimateId: string | Estimate, id: string) {
     super(estimateOrEstimateId, id);
@@ -406,15 +337,25 @@ export class EstimateItem extends EstimateItemBase {
     this.childItems = [];
     this.parentItems = [];
 
-    if (!this.costItemsByCode) this.costItemsByCode = {};
+    if (this.code == undefined) {
+      this.code = "";
+    }
 
-    if (!this.wbsItemsByCode) this.wbsItemsByCode = {};
+    if (!this.costItemsByCode) {
+      this.costItemsByCode = {};
+    }
+
+    if (!this.wbsItemsByCode) {
+      this.wbsItemsByCode = {};
+    }
 
     // TODO remove this once we have this sorted out in the correct place
     if (this.takeoffQuantityMultiplier === 0 || this.takeoffQuantityMultiplier === undefined)
       this.takeoffQuantityMultiplier = 1;
 
-    if (this.takeoffQuantity === undefined) this.takeoffQuantity = 0;
+    if (this.takeoffQuantity === undefined) {
+      this.takeoffQuantity = 0;
+    }
 
     this.takeoffQuantityAdjusted = this.takeoffQuantity * this.takeoffQuantityMultiplier;
   }
@@ -865,8 +806,11 @@ export class EstimateItem extends EstimateItemBase {
     costCenter?: { id: string; name: string }
   ): string {
     let costType: CostType | { code: string; costCategory: string | CostCategory };
-    if (costItemOrType instanceof CostItem) costType = costItemOrType.costType;
-    else costType = costItemOrType;
+    if (costItemOrType instanceof CostItem) {
+      costType = costItemOrType.costType;
+    } else {
+      costType = costItemOrType;
+    }
 
     if (costType) {
       let key = costType.code;
@@ -897,7 +841,9 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     name = EstimateItem.nameof('wbsItemsByCode') + '.' + wbsTypeCode;
-    if (fieldName) name += '.' + fieldName;
+    if (fieldName) {
+      name += '.' + fieldName;
+    }
 
     return name;
   }
@@ -925,7 +871,7 @@ export class EstimateItem extends EstimateItemBase {
     const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, '');
     if (!wbsItem) {
       const wbsTypes = this.estimate.wbsTypes.getAll();
-      const wbsType = wbsTypes.firstOrDefault((wt) => wt.code === wbsTypeCode);
+      const wbsType = wbsTypes.find((wt) => wt.code === wbsTypeCode);
       if (wbsType) 
         wbsItem = wbsType.unassignedWbsItem;
     }
@@ -1763,8 +1709,8 @@ export class EstimateItem extends EstimateItemBase {
             } else {
               oldName = oldValue ?? '';
               newName = newValue ?? '';
-              oldFormula = estimateItem.estimate.formulaRepository.firstOrDefault((f) => f.name === oldName);
-              newFormula = estimateItem.estimate.formulaRepository.firstOrDefault((f) => f.name === newName);
+              oldFormula = estimateItem.estimate.formulaRepository.find((f) => f.name === oldName);
+              newFormula = estimateItem.estimate.formulaRepository.find((f) => f.name === newName);
               oldId = oldFormula ? oldFormula.id ?? '' : '';
               newId = newFormula ? newFormula.id ?? '' : '';
             }
@@ -1849,18 +1795,6 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     return trackableChangeUpdate;
-  }
-
-  repairInconsistentCalculations(): void {
-    let total = 0;
-    let totalUnitCost = 0;
-    Object.values(this.costItemsByCode).forEach((costItem) => {
-      total += Undefined.toZero(costItem.totalAdjusted);
-      totalUnitCost += Undefined.toZero(costItem.unitCostAdjusted);
-    });
-
-    this.total = total;
-    this.totalUnitCost = totalUnitCost;
   }
 
   // This is a list of all the fields that total on estimateItems.  It gets built the first time

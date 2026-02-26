@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { FinalsubcontractorComponent } from './finalsubcontractor.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -27,7 +28,9 @@ describe('FinalsubcontractorComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [FinalsubcontractorComponent],
-      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinalsubcontractorComponent);

@@ -2,16 +2,16 @@
 
 ::ng-deep .dx-sortable-clone.dx-sortable-dragging {
   .dx-treelist-rowsview .dx-row > td {
-    background-color: colors.$col_gray_1;
-    color: colors.$col_trimble_gray;
+    background-color: colors.$col_neutral_gray_1;
+    color: colors.$col_trimble_brand_neutral_gray;
     border: none;
   }
 
   .dx-treelist-rowsview.dx-treelist-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated.dx-fixed-columns {
-     background-color: colors.$col_gray_1;
+    background-color: colors.$col_neutral_gray_1;
   }
 
   span {
-    color: colors.$col_gray_6;
+    color: colors.$col_neutral_gray_6;
   }
 }

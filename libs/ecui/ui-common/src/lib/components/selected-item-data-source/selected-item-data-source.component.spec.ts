@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -13,10 +14,9 @@ describe('SelectedItemDataSourceComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [
-        KeysDownDirective
-      ],
-      imports: [FormsModule, 
+      imports: [
+        KeysDownDirective,
+        FormsModule, 
         GetSuggestionsDataSourceComponent,
         SelectedItemDataSourceComponent,
         TranslocoTestingModule.forRoot({
@@ -27,6 +27,9 @@ describe('SelectedItemDataSourceComponent', () => {
           }
         }),
         TranslocoLocaleModule
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

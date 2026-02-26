@@ -1481,6 +1481,25 @@ describe('Autocount Reducer', () => {
         },
       ]);
     });
+
+     it('should update categories to include the schedule item keys', () => {
+      const state = {
+        pendingAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2', 'A2'] }],
+      } as AutocountState;
+
+      const drawings: AIDetectionStatus[] = [
+        {
+         drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'], 
+        scheduleItems: [{ key: 'A1', category: 'category3'}, { key: 'A2', category: 'category4'}]
+      }] ;
+      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
+      expect(result.pendingAIDetections).toEqual([
+        {
+          drawingUrl: 'drawingUrl1',
+          categories: ['category1', 'category2', 'A2', 'category3', 'category4', 'A1'],
+        },
+      ]);
+    });
   });
 
   describe('on loadDoneAIDetectionsForEstimateSuccess', () => {

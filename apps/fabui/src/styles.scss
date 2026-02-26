@@ -1,3 +1,5 @@
-@import 'trimbleThemes/theme.scss'; // Import the main Trimble theme file which includes all necessary styles
+@use '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
+@use '@trimble-oss/moduswebcomponents/modus-icons.css';
 
-/* You can add global styles to this file, and also import other style files */
+@import './styles/theme.scss';
+@import './styles/viewer3d-side-panel-overrides.scss';

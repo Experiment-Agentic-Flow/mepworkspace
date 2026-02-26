@@ -28,7 +28,7 @@ import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchService } from '../../services/content-search.service';
 import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchComponent } from './content-search.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 import { SearchResultsToobarComponent } from '../../components/content-panels/search-results-toolbar/search-results-toolbar.component';
@@ -101,6 +101,9 @@ describe('ContentSearchComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     TestBed.overrideProvider(ContentSearchService, { useFactory: () => contentSearchServiceStub });

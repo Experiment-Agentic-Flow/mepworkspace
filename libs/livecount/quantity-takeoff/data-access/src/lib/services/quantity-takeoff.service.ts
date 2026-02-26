@@ -3,13 +3,12 @@ import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeo
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { TranslocoService } from '@jsverse/transloco';
+import { Observable } from 'rxjs';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails, ChangeSetUpdateRequest } from '../models/change-set-details';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
+import { ManualTakeoffBatchModificationRequest } from '../models/manual-takeoff-batch-modification-request.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +18,6 @@ export class QuantityTakeoffService {
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private stateService: StateService,
     private httpClient: HttpClient,
-    private translocoService: TranslocoService,
     private estimatesApi: EstimatesApi
   ) {}
 
@@ -35,8 +33,12 @@ export class QuantityTakeoffService {
     });
   }
 
-  addManualTakeoffEntries(manualTakeoffData: ConnectFileItem[]): Observable<boolean> {
-    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoff`, manualTakeoffData, {
+  /**
+   * Applies batch modifications to manual takeoff data
+   * @param request - Contains items to upsert and/or ID to delete
+   */
+  applyTakeoffChanges(request: ManualTakeoffBatchModificationRequest): Observable<boolean> {
+    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoff/ApplyTakeoffChanges`, request, {
       headers: this.getHeaders(),
     });
   }
@@ -47,28 +49,14 @@ export class QuantityTakeoffService {
     });
   }
 
-  deleteManualTakeoffEntry(id: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoff/${id}`, {
-      headers: this.getHeaders(),
-    });
-  }
-  
-  publishTakeoffData(connectFileItems: ConnectFileItem[]): Observable<boolean> {
-    const jobId = this.estimatesApi.selectedEstimateId();
+  publishTakeoffData(connectFileItems: ConnectFileItem[], estimateId?: string): Observable<boolean> {
+    const jobId = estimateId ?? this.estimatesApi.selectedEstimateId();
     const params = new HttpParams().set('jobId', jobId);
     return this.httpClient.post<boolean>(
       `${this.quantityTakeoffBaseURI}/takeoffItems/publishTakeoffData`,
       connectFileItems,
       { headers: this.getHeaders(), params }
     );
-  }
-
-  getItemTypes(): ItemType[] {
-    let itemTypeKeys = Object.keys(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
-    return itemTypeKeys.map((key) => ({
-      id: key,
-      name: this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${key}`),
-    }));
   }
 
   deleteTakeoffItem(id: string) {
@@ -108,8 +96,6 @@ export class QuantityTakeoffService {
   }
 
   getChangeSetsForEstimate(estimateId: string): Observable<ChangeSetDetails[]> {
-    return this.httpClient.get<ChangeSetDetails[]>(
-      `${this.quantityTakeoffBaseURI}/Changeset/${estimateId}`
-    );
+    return this.httpClient.get<ChangeSetDetails[]>(`${this.quantityTakeoffBaseURI}/Changeset/${estimateId}`);
   }
 }

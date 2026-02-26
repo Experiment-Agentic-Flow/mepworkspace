@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MEPTemplateDirective } from './mep-template.directive';
@@ -19,6 +19,9 @@ describe('MEPTemplateDirective', () => {
         WrapperComponent,
         MEPTemplateDirective,
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   }));

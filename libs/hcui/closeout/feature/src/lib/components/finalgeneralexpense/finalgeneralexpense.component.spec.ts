@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { FinalgeneralexpenseComponent } from './finalgeneralexpense.component';
@@ -32,7 +33,9 @@ describe('FinalgeneralexpenseComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [FinalgeneralexpenseComponent],
-      providers: [{ provide: CloseoutFacade, useValue: closeoutFacadeStub }],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinalgeneralexpenseComponent);

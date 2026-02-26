@@ -9,11 +9,11 @@ import { Type } from 'ng-mocks';
 
 @Component({
   template: `<ng-template contentHost></ng-template>`,
-  standalone: false
+  standalone: false,
 })
 @Component({
-    selector: 'mock-cell-template',
-    standalone: false
+  selector: 'mock-cell-template',
+  standalone: false,
 })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
@@ -21,8 +21,8 @@ class MockCellTemplateComponent extends BaseCellTemplateComponent {
 }
 
 @Component({
-    selector: 'mock-edit-cell-template',
-    standalone: false
+  selector: 'mock-edit-cell-template',
+  standalone: false,
 })
 class MockEditCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
@@ -30,8 +30,8 @@ class MockEditCellTemplateComponent extends BaseCellTemplateComponent {
 }
 
 @Component({
-    selector: 'mock-header-cell-template',
-    standalone: false
+  selector: 'mock-header-cell-template',
+  standalone: false,
 })
 class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
@@ -39,8 +39,8 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
 }
 
 @Component({
-    selector: 'mep-mock-group-cell-template',
-    standalone: false
+  selector: 'mep-mock-group-cell-template',
+  standalone: false,
 })
 class MockGroupCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
@@ -69,6 +69,7 @@ describe('CustomCellTemplateLoader', () => {
             };
             return componentRef;
           }),
+        clear: jest.fn(),
       },
     };
 
@@ -153,7 +154,6 @@ describe('CustomCellTemplateLoader', () => {
         MockCellTemplateComponent,
         MockEditCellTemplateComponent,
       ],
-
     },
   ];
 

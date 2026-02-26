@@ -1,10 +1,8 @@
 import {
-  AISchedule,
   Assembly,
   AssemblyItemUi,
   AssemblyOrchestrationRequest,
   ContentList,
-  AiDesignationsOrchestrationRequest,
   ListCategories,
   ListStatusMode,
   SplitterConfig,
@@ -12,9 +10,7 @@ import {
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
-import * as AiDesignationsActions from './ai-designations/ai-designations.actions';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
-import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
@@ -33,12 +29,7 @@ export interface AssembliesState {
   selectedList: ContentList;
   showOrderedContent: boolean;
   assemblyOrchestrationRequest?: AssemblyOrchestrationRequest;
-  aiSchedules: AISchedule[];
-  showAISchedulesPreviewPanel: boolean;
-  aiSelectedDrawing: Drawing;
   selectedDesignationInUse: boolean;
-  currentSchedule: AISchedule;
-  aiSchedulesInProgress: string[]; //list of drawing ids that are in progress for AI Schedule generation
 }
 
 export interface AssembliesPartialState {
@@ -60,12 +51,7 @@ export const initialState: AssembliesState = {
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
   showOrderedContent: false,
   assemblyOrchestrationRequest: undefined,
-  aiSchedules: [],
-  showAISchedulesPreviewPanel: false,
-  aiSelectedDrawing: null, // Drawing selected for AI Schedules
   selectedDesignationInUse: undefined,
-  currentSchedule: null,
-  aiSchedulesInProgress: [],
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -153,125 +139,10 @@ const assembliesReducer = createReducer(
       selectedCategories: action.categories,
     };
   }),
-  on(AiDesignationsActions.showAISchedulesPreviewPanel, (state) => {
-    return {
-      ...state,
-      showAISchedulesPreviewPanel: !state.showAISchedulesPreviewPanel,
-    };
-  }),
-  on(AiDesignationsActions.drawingSelected, (state, action) => {
-    return {
-      ...state,
-      aiSelectedDrawing: action.drawing,
-    };
-  }),
-  on(AiDesignationsActions.getAiDesignationsReturned, (state, action) => {
-    const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
-      (drawingId) => drawingId !== action.aiSchedule.drawingId
-    );
+ 
+  
 
-    return {
-      ...state,
-      currentSchedule: { ...action.aiSchedule },
-      aiSchedulesInProgress: [...schedulesInProgressFiltered],
-    };
-  }),
-  on(AiDesignationsActions.orchestrateGetAiDesignations, (state, action) => {
-    return {
-      ...state,
-      aiSchedulesInProgress: [...state.aiSchedulesInProgress, action.aiDesignationsRequest.drawingId],
-    };
-  }),
-  on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
-    const currentSchedule = { ...state.currentSchedule, name: action.listName };
-
-    const aiSchedulesFiltered = state.aiSchedules.filter(
-      (schedule) => schedule.drawingId !== currentSchedule.drawingId
-    );
-
-    return {
-      ...state,
-      aiSchedules: [...aiSchedulesFiltered, currentSchedule],
-      showAISchedulesPreviewPanel: true,
-      currentSchedule: null,
-    };
-  }),
-  on(AiDesignationsActions.createAiDesignationsCancelled, (state, action) => {
-    const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.drawingId !== action.drawingId);
-
-    const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
-      (drawingId) => drawingId !== action.drawingId
-    );
-
-    return {
-      ...state,
-      aiSchedules: [...aiSchedulesFiltered],
-      currentSchedule: null,
-      aiSchedulesInProgress: [...schedulesInProgressFiltered],
-    };
-  }),
-  on(
-    AiDesignationsActions.getAiDesignationsNoResultsFound,
-    AiDesignationsActions.getAiDesignationsFailed,
-    (state, action) => {
-      const aiSchedulesFiltered = state.aiSchedules.filter(
-        (schedule) => schedule.drawingId !== action.aiSchedule.drawingId
-      );
-
-      const schedulesInProgressFiltered = state.aiSchedulesInProgress?.filter(
-        (drawingId) => drawingId !== action.aiSchedule.drawingId
-      );
-
-      return {
-        ...state,
-        aiSchedules: [...aiSchedulesFiltered, { ...action.aiSchedule }],
-        currentSchedule: null,
-        showAISchedulesPreviewPanel: false,
-        aiSchedulesInProgress: [...schedulesInProgressFiltered],
-      };
-    }
-  ),
-  on(AiDesignationsActions.createAiDesignationsSuccess, (state, action) => {
-    const aiSchedulesFiltered = state.aiSchedules.filter((schedule) => schedule.drawingId !== action.drawingId);
-
-    return {
-      ...state,
-      aiSchedules: [...aiSchedulesFiltered],
-      showAISchedulesPreviewPanel: false,
-    };
-  }),
-  on(AiDesignationsActions.deleteAllSchedules, (state) => {
-    return {
-      ...state,
-      aiSchedules: [],
-      showAISchedulesPreviewPanel: false,
-    };
-  }),
-
-  on(AiDesignationsActions.aiDesignationDescriptionChanged, (state, action) => {
-    const updatedSchedules = state.aiSchedules.map((schedule) => {
-      if (schedule.id === action.scheduleId) {
-        return {
-          ...schedule,
-          designations: schedule.designations.map((designation) => {
-            if (designation.id === action.designationId) {
-              return {
-                ...designation,
-                description: action.newDescription,
-              };
-            }
-            return designation;
-          }),
-        };
-      }
-      return schedule;
-    });
-
-    return {
-      ...state,
-      aiSchedules: [...updatedSchedules],
-    };
-  }),
+ 
   on(AssembliesActions.resetError, (state) => ({
     ...state,
     error: null,

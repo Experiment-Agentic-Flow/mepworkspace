@@ -1,9 +1,14 @@
 import { Component, Input, Output, AfterViewInit, EventEmitter, ViewChild } from "@angular/core"
 import { BaseComboComponent } from "../combobox/base-combo.component";
-import { ISearchType, SearchProvider, SuggestionSelection } from "./search-providers";
-import { TextInputLogic } from "../textinput/logic/text-input-logic";
+import { CodeNumberAndNameSearchType, ISearchType, SearchProvider, SuggestionSelection } from "./search-providers";
+import { TextInputLogic, TextInputLogicMode } from "../textinput/logic/text-input-logic";
 import { KeyboardEventKey } from '../common/keyboard';
 import { TextInputComponent } from "../textinput/textinput.component";
+import { NgClass } from "@angular/common";
+import { InputLabelComponent } from "../input-label/input-label.component";
+import { JQueryEventToDomEventDirective } from "@hcworkspace/ecui/utils-common";
+import { ClickOnEnterOrSpaceDirective } from "@hcworkspace/ecui/utils-common";
+import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
 
 // AutoCompleteComponent auto-completes a user's input for places or names, by providing suggestions for the user to choose one from.
 // A place could be the location of a project or the address of a customer's client, and it gets suggestions from provides like Google Places DB or equivalent.
@@ -15,8 +20,8 @@ import { TextInputComponent } from "../textinput/textinput.component";
 @Component({
     selector: "auto-complete",
     templateUrl: "./auto-complete.component.html",
-    styleUrls: ['../bs-dropdown/base-dropdown/base-dropdown.css', '../bs-combobox/bs-combobox.component.css', '../textinput/textinput.component.css'],
-  standalone: false
+    styleUrls: ['./auto-complete.component.css', '../bs-dropdown/base-dropdown/base-dropdown.css', '../bs-combobox/bs-combobox.component.css', '../textinput/textinput.component.css'],
+    imports: [InputLabelComponent, JQueryEventToDomEventDirective, NgClass, ClickOnEnterOrSpaceDirective, TextInputComponent, TextInputErrorComponent]
 })
 export class AutoCompleteComponent extends BaseComboComponent<ISearchType> implements AfterViewInit {  
     @Input() searchProvider: SearchProvider;
@@ -71,6 +76,14 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     @Input() items: any[];
     @Input() dataTestField: string;
     @Input() dropListSelectedIndex = 0;
+
+    // optional for text-input
+    @Input() rightPlaceholder: string;
+    @Input() rightLabel = true;
+    @Input() isRightLabelReadOnly = true;
+    @Input() rightTextSize: string;
+    @Input() rightTextTitle: string;
+  
 
     dropdownFocused = false;
     isSelected = false;
@@ -142,6 +155,22 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             return this.searchProvider ? this.searchProvider.suggestions : undefined;
         else
             this.hideDropdown();
+    }
+
+    // playing around with dealing with number plus string display  
+    suggestionIsNumberAndString(suggestion: ISearchType): boolean {
+      return suggestion instanceof CodeNumberAndNameSearchType;
+    }
+
+    suggestionToNumberAndString1(suggestion: ISearchType): string {
+      const text = this.suggestionToString(suggestion);
+      const parts = text.split('\t');
+      return parts[0] ?? '';
+    }
+    suggestionToNumberAndString2(suggestion: ISearchType): string {
+      const text = this.suggestionToString(suggestion);
+      const parts = text.split('\t');
+      return parts[1] ?? '';
     }
 
     suggestionToString(suggestion: ISearchType): string {
@@ -221,7 +250,11 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         this.textInput.errorCode = "";
         this.isSelected = true;
         this.hideDropdown();
-        this.textInput.value = this.suggestionToTextInputValue(suggestion);
+        if (this.textInput.logicMode === TextInputLogicMode.Text)
+          this.textInput.value = this.suggestionToTextInputValue(suggestion);
+        else
+          this.textInput.parseNumberValues(this.suggestionToTextInputValue(suggestion), true);
+
         // Can be used Later
         // this.textInput.focused = false;
         // this.dropdownFocused = false;

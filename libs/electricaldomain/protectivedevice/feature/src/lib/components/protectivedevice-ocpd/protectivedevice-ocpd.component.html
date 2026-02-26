@@ -15,9 +15,11 @@
                     [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
                     [isInputEnabledValue]= "isInputEnabledSignal()"
                     [calculatedNominalRating]="deviceCombinationEntity?.options?.ocpd?.calculatedNominalRating"
+                    [selectivityChecksOptsAvailable]="deviceCombinationEntity.options?.ocpd?.isExemptFromEarthFaultSelectivityChecks?.available"
                     [showSwitch]="v('ocpd.switch').visible"
                      (addDevice)="onAddDevice($event)" 
-                    (removeDevice)="onRemoveDevice($event)">
+                    (removeDevice)="onRemoveDevice($event)"
+                    (updateIsExemptFromEarthFaultSelectivityChecks)="onUpdateIsExemptFromEarthFaultSelectivityChecks($event)">
                 </mep-electricaldomain-device>
             </div>
 

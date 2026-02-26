@@ -151,8 +151,8 @@ describe('AnnotationObjectStyler', () => {
 
       expect(obj.set).toHaveBeenCalledWith(
         expect.objectContaining({
-          stroke: 'rgba(160,241,205,0.01)',
-          fill: 'rgba(255,255,51,0.1)',
+          stroke: 'rgba(160, 241, 205, 0.01)',
+          fill: 'rgba(255, 255, 51, 0.1)',
         })
       );
     });
@@ -181,6 +181,7 @@ describe('AnnotationObjectStyler', () => {
     [
       { groupType: AnnotationGroupType.polygonWorkspace, type: 'type', expected: true },
       { groupType: AnnotationGroupType.polygon, type: 'type', expected: true },
+      { groupType: AnnotationGroupType.avoidanceArea, type: 'type', expected: true },
       { groupType: AnnotationGroupType.rectangle, type: 'type', expected: true },
       { groupType: AnnotationGroupType.rectangularWorkspace, type: 'type', expected: true },
       { groupType: AnnotationGroupType.areaTakeoff, type: 'type', expected: true },
@@ -260,27 +261,31 @@ describe('AnnotationObjectStyler', () => {
     describe('set fill depending on type and groupType', () => {
       [
         {
-          type: 'circle',
+          type: AnnotationType.circle,
           groupType: 'circle',
         },
         {
-          type: 'rectangleWorkspace',
-          groupType: 'rectangleWorkspace',
+          type: AnnotationType.rectangularWorkspace,
+          groupType: AnnotationGroupType.rectangularWorkspace,
         },
         {
-          type: 'polygonWorkspace',
-          groupType: 'polygonWorkspace',
+          type: AnnotationType.polygonWorkspace,
+          groupType: AnnotationGroupType.polygonWorkspace,
         },
         {
-          type: 'rect',
-          groupType: 'rectangle',
+          type: AnnotationType.rectangle,
+          groupType: AnnotationGroupType.rectangle,
         },
         {
-          type: 'polygon',
-          groupType: 'connectedPolygon',
+          type: AnnotationType.polygon,
+          groupType: AnnotationGroupType.polygon,
         },
         {
-          type: 'rect',
+          type: AnnotationType.avoidanceArea,
+          groupType: AnnotationGroupType.avoidanceArea,
+        },
+        {
+          type: AnnotationType.rectangle,
           groupType: MiscFabricGroupType.patternSearchBox,
         },
       ].forEach((testCase) =>
@@ -296,7 +301,7 @@ describe('AnnotationObjectStyler', () => {
 
           expect(obj.set).toHaveBeenCalledWith(
             expect.objectContaining({
-              fill: 'rgba(255,255,51,0.1)',
+              fill: 'rgba(255, 255, 51, 0.1)',
             })
           );
         })
@@ -313,11 +318,11 @@ describe('AnnotationObjectStyler', () => {
 
         expect(obj.set).toHaveBeenCalledWith(
           expect.objectContaining({
-            fill: 'rgba(206,255,51,0.1)',
+            fill: 'rgba(206, 255, 51, 0.1)',
           })
         );
       });
-      
+
       it(`should apply selection rectangle styling when groupType = ${MiscFabricGroupType.selectionRectangle}`, () => {
         const obj = {
           groupType: MiscFabricGroupType.selectionRectangle,
@@ -325,15 +330,15 @@ describe('AnnotationObjectStyler', () => {
         };
 
         annotationObjectStyler.setSpecialStyle(obj);
-        
+
         // First call is for 'shadow', null
         expect(obj.set).toHaveBeenNthCalledWith(1, 'shadow', null);
-        
+
         // Second call should set stroke, fill, and strokeDashArray
         expect(obj.set).toHaveBeenNthCalledWith(2, {
           stroke: StyleConstants.SELECTION_RECTANGLE_STYLE.stroke,
           fill: StyleConstants.SELECTION_RECTANGLE_STYLE.fill,
-          strokeDashArray: StyleConstants.SELECTION_RECTANGLE_STYLE.strokeDashArray
+          strokeDashArray: StyleConstants.SELECTION_RECTANGLE_STYLE.strokeDashArray,
         });
       });
     });
@@ -354,19 +359,6 @@ describe('AnnotationObjectStyler', () => {
             strokeDashArray: null,
           })
         );
-      });
-    });
-  });
-
-  describe('convertHexToRGBA', () => {
-    [
-      ['#000000', 0.1, 'rgba(0,0,0,0.1)'],
-      ['#aabbcc', 0.5, 'rgba(170,187,204,0.5)'],
-      ['#ffffff', 1, 'rgba(255,255,255,1)'],
-    ].forEach(([hex, opacity, rgba]) => {
-      it(`should convert ${hex} and ${opacity} to ${rgba}`, () => {
-        const result = annotationObjectStyler.convertHexToRGBA(hex as string, opacity as number);
-        expect(result).toBe(rgba as string);
       });
     });
   });

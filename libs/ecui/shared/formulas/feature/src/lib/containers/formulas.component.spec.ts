@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormulasComponent } from './formulas.component';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -38,7 +39,8 @@ describe('FormulasComponent', () => {
       ],
       providers: [
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
-        { provide: FormulaService, useFactory: () => formulaServiceStub }
+        { provide: FormulaService, useFactory: () => formulaServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

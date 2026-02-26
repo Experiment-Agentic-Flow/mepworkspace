@@ -1,96 +1,97 @@
 <div style="padding: 0 8px" *transloco="let tl;">
-  <ng-container *ngIf="allTradePieceList?.length ; else noTrade">
-  <div class="ml-2 title"> {{ isRateTable ? tl('labEqRateTable.panelToolbar.tradeList.selectTradePieceListPlaceholder') : tl('labEqRateTable.panelToolbar.tradeList.selectTradesPlaceholder') }} </div>
-  <div class="ml-1">
-    <text-input
-    #searchTextInput
-    [id]="'searchTextInput'"
-    class="dropdown-toggle bs-combo"
-    [placeHolder]="'search'"
-    [textInput]="searchTextLogic"
-    [title]="searchTextLogic?.value"
-    [isCssMedium]="true"
-    [restoreFocusOnError]="false"
-    [isBubbleErrorToolTip]="true"
-    [simulateNextInputControlOnEnter]="false"
-    leftIcon="search"
-    [leftIconFontSize]="15"  
-    [iconSize]="'25px'"
-    [rightIconIsMaterial]="true"
-    [rightIconTabIndex]="0"
-    (keyup)="onKeyUp($event)"
-    (focusout)="onSearchTextChanged()"
-  >
-  </text-input>
-  </div>
-  <div class="row m-0" style="padding-top: 20px;">
-    <div class="col">
-      <div *ngIf="includeAllCheck" class="col">
-        <custom-checkbox
-          id="checkbox-input-all"
-          [value]="'all'"
-          [checked]="isChecked(allCheckBoxId)"
-          (onCheckbox)="checkBoxClicked(allCheckBoxId)"
-          [paddingLeft]="22"
-          [disabled]="isDisabled(allCheckBoxId)"
+  @if (allTradePieceList?.length ) {
+    <div class="ml-2 title"> {{ isRateTable ? tl('labEqRateTable.panelToolbar.tradeList.selectTradePieceListPlaceholder') : tl('labEqRateTable.panelToolbar.tradeList.selectTradesPlaceholder') }} </div>
+    <div class="ml-1">
+      <text-input
+        #searchTextInput
+        [id]="'searchTextInput'"
+        class="dropdown-toggle bs-combo"
+        [placeHolder]="'search'"
+        [textInput]="searchTextLogic"
+        [title]="searchTextLogic?.value"
+        [isCssMedium]="true"
+        [restoreFocusOnError]="false"
+        [isBubbleErrorToolTip]="true"
+        [simulateNextInputControlOnEnter]="false"
+        leftIcon="search"
+        [leftIconFontSize]="15"
+        [iconSize]="'25px'"
+        [rightIconIsMaterial]="true"
+        [rightIconTabIndex]="0"
+        (keyup)="onKeyUp($event)"
+        (focusout)="onSearchTextChanged()"
         >
-        </custom-checkbox>
-        <span
-          id="checkbox-label-all"
-          [title]="allCheckBoxLabel"
-          class="useEllipses"
-          (click)="checkBoxClicked(allCheckBoxId)"
-          style="width: 100%; font-size: 14px; cursor: pointer"
-        >
-          {{ allCheckBoxLabel }}
-        </span>
-  
-        <div style="padding-top: 20px;"></div>
-      </div>
-
-      <div *ngIf="includeSearchFilter" class="col">
-        <!-- TODO: put search-filter here -->
-      <div style="padding-top: 20px;"></div>
-      </div>
-
-      <div *ngFor="let item of tradePieceList" class="col mt-2">
-        <custom-checkbox
-          id="checkbox-input-{{ item.id }}"
-          [value]="item.id"
-          [checked]="isChecked(item.id)"
-          (onCheckbox)="checkBoxClicked(item.id)"
-          [paddingLeft]="22"
-        >
-        </custom-checkbox>
-        <span
-          id="checkbox-label-{{ item.id }}"
-          [title]="checkBoxLabel(item)"
-          class="useEllipses ml-1"
-          (click)="checkBoxClicked(item.id)"
-          style="width: 100%; font-size: 14px;"
-        >
-          {{ checkBoxLabel(item) }}
-        </span>
-  
+      </text-input>
+    </div>
+    <div class="row m-0" style="padding-top: 20px;">
+      <div class="col">
+        @if (includeAllCheck) {
+          <div class="col">
+            <custom-checkbox
+              id="checkbox-input-all"
+              [value]="'all'"
+              [checked]="isChecked(allCheckBoxId)"
+              (onCheckbox)="checkBoxClicked(allCheckBoxId)"
+              [paddingLeft]="22"
+              [disabled]="isDisabled(allCheckBoxId)"
+              >
+            </custom-checkbox>
+            <span
+              id="checkbox-label-all"
+              [title]="allCheckBoxLabel"
+              class="useEllipses"
+              (click)="checkBoxClicked(allCheckBoxId)"
+              style="width: 100%; font-size: 14px; cursor: pointer"
+              >
+              {{ allCheckBoxLabel }}
+            </span>
+            <div style="padding-top: 20px;"></div>
+          </div>
+        }
+        @if (includeSearchFilter) {
+          <div class="col">
+            <!-- TODO: put search-filter here -->
+            <div style="padding-top: 20px;"></div>
+          </div>
+        }
+        @for (item of tradePieceList; track item) {
+          <div class="col mt-2">
+            <custom-checkbox
+              id="checkbox-input-{{ item.id }}"
+              [value]="item.id"
+              [checked]="isChecked(item.id)"
+              (onCheckbox)="checkBoxClicked(item.id)"
+              [paddingLeft]="22"
+              >
+            </custom-checkbox>
+            <span
+              id="checkbox-label-{{ item.id }}"
+              [title]="checkBoxLabel(item)"
+              class="useEllipses ml-1"
+              (click)="checkBoxClicked(item.id)"
+              style="width: 100%; font-size: 14px;"
+              >
+              {{ checkBoxLabel(item) }}
+            </span>
+          </div>
+        }
       </div>
     </div>
-  </div>
-</ng-container>
-<ng-template #noTrade>
-  <div style="padding-top: 50%;">
-    <twineworkspace-empty-state 
-          [id]="'emptyStateTrade'"
-          [icon]="'emptyStateTrade.svg'"
-          [iconWidth]="'121px'"
-          [iconHeight]="'83px'"
-          [titleWidth]="'280px'"
-          [isHorizontal]="false"
-          maxTextWidth="320px"
-          [title]="'labEqRateTable.panelToolbar.tradeList.emptyStateTradeTitle' | transloco"
-          [innerText]="'labEqRateTable.panelToolbar.tradeList.emptyStateTradeText' | transloco"
-          [backgroundColor]="transparent">
-    </twineworkspace-empty-state>
-  </div>
-</ng-template>
+  } @else {
+    <div style="padding-top: 50%;">
+      <twineworkspace-empty-state
+        [id]="'emptyStateTrade'"
+        [icon]="'emptyStateTrade.svg'"
+        [iconWidth]="'121px'"
+        [iconHeight]="'83px'"
+        [titleWidth]="'280px'"
+        [isHorizontal]="false"
+        maxTextWidth="320px"
+        [title]="'labEqRateTable.panelToolbar.tradeList.emptyStateTradeTitle' | transloco"
+        [innerText]="'labEqRateTable.panelToolbar.tradeList.emptyStateTradeText' | transloco"
+        [backgroundColor]="transparent">
+      </twineworkspace-empty-state>
+    </div>
+  }
 
 </div>

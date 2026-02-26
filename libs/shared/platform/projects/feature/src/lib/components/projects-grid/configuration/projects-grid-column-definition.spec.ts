@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ProjectsGridColumnDefinition } from './projects-grid-column-definition';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 describe('ProjectsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -128,7 +129,7 @@ describe('ProjectsGridColumnDefinition', () => {
         firstName: 'testFirstName',
         lastName: 'testLastName',
       },
-    };
+    } as ProjectResponse;
 
     expect(definitions.modifyByDisplayValue(testRowData)).toEqual('testFirstName testLastName');
   });
@@ -149,7 +150,18 @@ describe('ProjectsGridColumnDefinition', () => {
           },
         ],
       },
-    };
+    } as ProjectResponse;
     expect(definitions.projectOwnershipDisplayValue(testRowData)).toEqual('testName | testSource');
+  });
+
+  it('should show empty string for projectOwnershipDisplayValue if no account is present', () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(ProjectsGridColumnDefinition);
+    const testRowData = {} as ProjectResponse;
+    expect(definitions.projectOwnershipDisplayValue(testRowData)).toEqual('');
   });
 });

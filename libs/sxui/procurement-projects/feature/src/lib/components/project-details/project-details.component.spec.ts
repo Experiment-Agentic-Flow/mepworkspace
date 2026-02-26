@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
 
@@ -22,6 +23,9 @@ describe('ProjectDetailsComponent', () => {
         }),
       ],
       declarations: [ProjectDetailsComponent, MockComponent(ProjectDistributorsGridComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

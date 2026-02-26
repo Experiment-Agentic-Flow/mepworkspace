@@ -1,4 +1,4 @@
-import { EventEmitter, signal } from '@angular/core';
+import { EventEmitter, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -38,6 +38,7 @@ describe('ContentListContainerComponent', () => {
         { provide: ContentListFacade, useFactory: () => contentListFacade },
         { provide: ContextFacade, useFactory: () => contextFacade },
         { provide: ContentListManagementFacade, useFactory: () => contentListManagementFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

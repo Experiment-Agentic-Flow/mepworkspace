@@ -4,7 +4,7 @@ import { CorrespondenceTypeHeaderTemplateComponent } from './correspondence-type
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { Component, Directive, Input } from '@angular/core';
+import { Component, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { CorrespondenceTypeTemplateComponent } from './correspondence-type-template.component';
@@ -57,6 +57,7 @@ describe('correspondenceTypeHeaderTemplate', () => {
       ],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        provideZoneChangeDetection()
       ]
     })
       .compileComponents();

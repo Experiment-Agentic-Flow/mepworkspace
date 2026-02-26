@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DxPopupModule } from 'devextreme-angular';
 import { ConfirmationPopupComponent } from './confirmation-popup.component';
 
@@ -10,6 +11,9 @@ describe('ConfirmationPopupComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ConfirmationPopupComponent],
       imports: [DxPopupModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConfirmationPopupComponent);

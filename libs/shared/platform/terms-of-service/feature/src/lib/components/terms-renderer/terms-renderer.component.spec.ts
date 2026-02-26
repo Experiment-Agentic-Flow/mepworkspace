@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { PdfViewerConfig } from '@hcworkspace/shared/platform/terms-of-service/ui';
@@ -7,8 +7,9 @@ import { EMPTY, of } from 'rxjs';
 import { TermsRendererComponent } from './terms-renderer.component';
 
 @Component({
-  selector: 'mep-terms-view', template: '',
-  standalone: false
+  selector: 'mep-terms-view',
+  template: '',
+  standalone: false,
 })
 class TermsViewComponent {
   @Input() pdfUrl;
@@ -20,17 +21,16 @@ describe('TermsRendererComponent', () => {
   let fixture: ComponentFixture<TermsRendererComponent>;
 
   const termsOfServiceFacadeStub = {
-    termsDownloadUrl$: EMPTY
+    termsDownloadUrl$: EMPTY,
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ TermsRendererComponent,  MockComponent(TermsViewComponent) ],
-      providers: [
-        { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub }
-      ]
-    })
-    .compileComponents();
+      declarations: [TermsRendererComponent, MockComponent(TermsViewComponent)],
+      providers: [{ provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub },
+        provideZoneChangeDetection()
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -45,16 +45,16 @@ describe('TermsRendererComponent', () => {
 
   it('should set the pdfUrl$ with the url from termsFacade', () => {
     const termsFacade = TestBed.inject(TermsOfServiceFacade);
-    termsFacade.termsDownloadUrl$ = of("test-url");
+    termsFacade.termsDownloadUrl$ = of('test-url');
 
     fixture = TestBed.createComponent(TermsRendererComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     const emits = [];
-    component.pdfUrl$.subscribe(e => emits.push(e));
+    component.pdfUrl$.subscribe((e) => emits.push(e));
 
-    expect(emits[0]).toEqual("test-url");
+    expect(emits[0]).toEqual('test-url');
   });
 
   it('should set showDownloadButton to true on pdfViewerConfiguration object', () => {

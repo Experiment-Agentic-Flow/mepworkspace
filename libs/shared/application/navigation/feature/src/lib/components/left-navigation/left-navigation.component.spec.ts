@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { MockComponent, MockProvider, MockService } from 'ng-mocks';
@@ -21,6 +22,7 @@ describe('LeftNavigationComponent', () => {
           useValue: MockProvider(NAVIGATION_STATE_SERVICE, { menuOptions$: of({ menuTop: [], menuBottom: [] }) }),
         },
         { provide: NavigationFacade, useValue: navigationFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

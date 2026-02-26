@@ -5,7 +5,7 @@ import {
   MEP_AUTHENTICATE_FEATURE_KEY,
   MepAuthenticateActionTypes,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LOGIN_ORCHESTRATION_FEATURE_KEY } from './login-orchestration/login-orchestration.reducer';
+import { AdminAssistPortalConstants } from '../../settings/admin-assist-portal-constants';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -33,7 +33,11 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
   return (state: State<AppState>, action: any) => {
     const keys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
-      LOGIN_ORCHESTRATION_FEATURE_KEY
+      AdminAssistPortalConstants.ADMIN_ASSIST_FEATURE_KEY,
+      AdminAssistPortalConstants.LOGIN_ORCHESTRATION_FEATURE_KEY,
+      AdminAssistPortalConstants.SPINNER_FEATURE_KEY,
+      AdminAssistPortalConstants.TOAST_MESSAGE_FEATURE_KEY,
+      AdminAssistPortalConstants.ERP_REGISTRATION_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

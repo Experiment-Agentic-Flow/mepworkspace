@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } 
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, firstValueFrom, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
-import { TreeViewNode, ParentNode, TreeNode } from '@hcworkspace/vendorweb3d/search/model';
+import { TreeViewNode, ParentNode, TreeNode, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import { SearchService } from '../../services/search.service';
 import {
   ItemClickEvent,
@@ -11,7 +11,6 @@ import {
   ItemRenderedEvent,
   Node,
 } from 'devextreme/ui/tree_view';
-import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import { ActivatedRoute } from '@angular/router';
 import { SearchViewModes, ToggleButton, TreeViewType } from '@hcworkspace/vendorweb3d/shared/model';
 
@@ -50,9 +49,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   readonly productlineIndex = 3;
 
   constructor(
-    private searchFacade: Vendorweb3dSearchFacade,
-    private searchService: SearchService,
-    private route: ActivatedRoute
+    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly searchService: SearchService,
+    private readonly route: ActivatedRoute
   ) {
     this.createChildren = this.createChildren.bind(this);
   }
@@ -97,10 +96,10 @@ export class TreeViewComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$),
         filter(
           (selectedSchedule: Schedule) =>
-            selectedSchedule && (selectedSchedule.schedulePath != null || selectedSchedule.path != null)
+            selectedSchedule?.schedulePath != null || selectedSchedule?.path != null
         ),
         tap((selectedSchedule: Schedule) => {
-          if (selectedSchedule && selectedSchedule.schedulePath) {
+          if (selectedSchedule?.schedulePath) {
             this.activeSchedulePath = selectedSchedule.schedulePath;
             const advancedPathSegments = selectedSchedule.schedulePath.replace('.\\', '').split('\\');
 

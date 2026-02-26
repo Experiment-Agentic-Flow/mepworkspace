@@ -4,3 +4,19 @@
     display: block;
     min-width: 568px;
 }
+
+.override-label-container {
+    display: flex; 
+    width: 276px; 
+    align-items: center;
+}
+
+.override-label-text {
+    width: 100%; 
+    line-height: 32px;
+}
+
+.input-text {
+    width: 276px;
+    padding: 0px;
+}

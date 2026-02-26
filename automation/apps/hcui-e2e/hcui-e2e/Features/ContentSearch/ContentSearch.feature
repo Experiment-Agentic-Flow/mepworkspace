@@ -2,7 +2,6 @@ Feature: ContentSearch
 
 	Tests for Content Search
 
-@contentSearch
 Scenario: Search and Takeoff a count based Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
@@ -14,7 +13,6 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@contentSearch
 Scenario: Cancel full screen Takeoff for a count based Trade Service item 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
@@ -26,7 +24,6 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@contentSearch
 Scenario: Search and Takeoff a count based assembly in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
@@ -38,7 +35,6 @@ Examples:
   | regionIndustry |
   | USElec         |
   
-@contentSearch
 Scenario: Cancel full screen Takeoff for a count based Assembly
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
@@ -50,7 +46,6 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@contentSearch
 Scenario: Search and Takeoff a length based assembly in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
@@ -62,7 +57,6 @@ Examples:
   | regionIndustry |
   | USElec         |
   
-@contentSearch
 Scenario: Cancel Content Search for NA Elec length based Assemblies
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
@@ -74,7 +68,6 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@contentSearch
 Scenario: Search and Takeoff a length and count based assembly in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
@@ -86,7 +79,6 @@ Examples:
   | regionIndustry |
   | USElec         |
   
-@contentSearch
 Scenario: Cancel Content Search for NA Elec length and count based Assemblies
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
@@ -98,7 +90,6 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@contentSearch
 Scenario: Search and Takeoff a length based Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
@@ -110,7 +101,6 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@contentSearch
 Scenario: Cancel Takeoff a length based Trade Service item
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and clicks the takeoff without drawings button
@@ -122,7 +112,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@contentSearch
+@p1
 Scenario: Search and Takeoff a count based NECA Normal Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator has created a project and NECA Normal estimate without drawings
@@ -134,7 +124,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@contentSearch
+@p1
 Scenario: Search and Takeoff a count based NECA Difficult Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator has created a project and NECA Difficult estimate without drawings
@@ -146,7 +136,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-@contentSearch
+@p1
 Scenario: Search and Takeoff a count based NECA Very Difficult Trade Service item in full screen
   Given the estimator for <regionIndustry> has logged in
   And the estimator has created a project and NECA Very Difficult estimate without drawings

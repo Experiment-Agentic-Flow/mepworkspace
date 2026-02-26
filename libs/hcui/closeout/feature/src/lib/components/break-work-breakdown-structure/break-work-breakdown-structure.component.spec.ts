@@ -19,7 +19,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WorkBreakdownCategoryColorDirective } from './work-breakdown-category-color.directive';
 import { MockDirective, MockService } from 'ng-mocks';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { provideNgReflectAttributes } from '@angular/core';
+import { provideNgReflectAttributes, provideZoneChangeDetection } from '@angular/core';
 
 describe('BreakWorkBreakdownStructureComponent', () => {
   let component: BreakWorkBreakdownStructureComponent;
@@ -85,6 +85,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
         provideNgReflectAttributes(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

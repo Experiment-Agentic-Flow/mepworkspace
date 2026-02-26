@@ -1,5 +1,5 @@
-import { DownloadUtils } from './download-utils';
 import { TestBed } from '@angular/core/testing';
+import { DownloadUtils } from './download-utils';
 
 describe('DownloadUtils', () => {
   let downloadUtils: DownloadUtils;
@@ -23,6 +23,19 @@ describe('DownloadUtils', () => {
 
       expect(URL.createObjectURL).toHaveBeenCalledWith(blob);
       expect(downloadUtils.downloadUrl).toHaveBeenCalledWith('blob-url', fileName);
+    });
+  });
+
+  describe('downloadFile', () => {
+    it('should download a file', () => {
+      const file = new File(['test'], 'drawing-name.pdf', { type: 'application/pdf' });
+      global.URL.createObjectURL = jest.fn(() => 'file-url');
+      jest.spyOn(downloadUtils, 'downloadUrl');
+
+      downloadUtils.downloadFile(file);
+
+      expect(URL.createObjectURL).toHaveBeenCalledWith(file);
+      expect(downloadUtils.downloadUrl).toHaveBeenCalledWith('file-url', 'drawing-name.pdf');
     });
   });
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { of, throwError } from 'rxjs';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { FiltersService } from '../../services/filters.service';
@@ -53,7 +54,8 @@ describe('AlertSetupComponent', () => {
         { provide: StateService, useClass: MockStateService },
         { provide: FiltersService, useClass: MockFiltersService},
         { provide: ErrorService, useClass: MockErrorService},
-        { provide: AlertsService, useClass: MockAlertsService}
+        { provide: AlertsService, useClass: MockAlertsService},
+        provideZoneChangeDetection()
       ],
       imports: [
         ReactiveFormsModule

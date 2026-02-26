@@ -1,13 +1,17 @@
 <div style="width: 100%; margin-top: 5px" *transloco="let tl; read:'filterCondition'">
-    <!-- TODO: Date/number inputs in future, esp. the former in G Sheet has more control -->
-    <div *ngIf="condition.requireInput1">
-        <!-- TODO: Type check? For now, users will have to learn quickly from their mistake -->
-        <input id="{{id}}-input1" tabindex="0" [(ngModel)]="condition.input1" placeholder="{{tl('value')}}" (change)="inputChanged.emit(1)"
-            class="condition-input"/>
+  <!-- TODO: Date/number inputs in future, esp. the former in G Sheet has more control -->
+  @if (condition.requireInput1) {
+    <div>
+      <!-- TODO: Type check? For now, users will have to learn quickly from their mistake -->
+      <input id="{{id}}-input1" tabindex="0" [(ngModel)]="condition.input1" placeholder="{{tl('value')}}" (change)="inputChanged.emit(1)"
+        class="condition-input"/>
     </div>
-    <ng-container *ngIf="condition.requireInput2" style="border: 1px solid #EAEAEF">
-        <div id="and" style="padding: 3px;">{{tl('and')}}</div>
-        <input id="{{id}}-input2" tabindex="0" [(ngModel)]="condition.input2" placeholder="{{tl('value')}}" (change)="inputChanged.emit(2)"
-            class="condition-input"/>
+  }
+  @if (condition.requireInput2) {
+    <ng-container style="border: 1px solid #EAEAEF">
+      <div id="and" style="padding: 3px;">{{tl('and')}}</div>
+      <input id="{{id}}-input2" tabindex="0" [(ngModel)]="condition.input2" placeholder="{{tl('value')}}" (change)="inputChanged.emit(2)"
+        class="condition-input"/>
     </ng-container>
+  }
 </div>

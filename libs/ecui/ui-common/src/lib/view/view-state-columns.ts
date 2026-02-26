@@ -198,13 +198,13 @@ export class ViewStateColumns {
 
     public setFrozenColumnByFieldName(fieldName: string) {
         if (this.columns) {
-            if (fieldName && ! this.columns.firstOrDefault(ci => ci.fieldName == fieldName))
+            if (fieldName && ! this.columns.find(ci => ci.fieldName == fieldName))
                 fieldName = "";
             
             if ( ! fieldName)
                 this.viewState.setFrozenColumnCount(0);
             else {
-                const ci = this.columns.firstOrDefault(ci => ci.fieldName == fieldName);
+                const ci = this.columns.find(ci => ci.fieldName == fieldName);
                 const index = this.columns.indexOf(ci);
                 this.viewState.setFrozenColumnCount(index+1);
             }

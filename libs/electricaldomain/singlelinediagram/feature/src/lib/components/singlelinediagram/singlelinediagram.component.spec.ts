@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { StoreModule } from '@ngrx/store';
 import { SingleLineDiagramComponent } from './singlelinediagram.component';
 import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
@@ -22,7 +23,9 @@ describe('SingleLineDiagramComponent', () => {
       declarations: [SingleLineDiagramComponent],
       imports: [StoreModule.forRoot({}), RouterModule.forRoot([]),BrowserAnimationsModule],
       providers: [ProjectFacade, 
-        {  provide: ElectricalDomainAuthService, useValue: authService }]
+        {  provide: ElectricalDomainAuthService, useValue: authService },
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SingleLineDiagramComponent);

@@ -140,11 +140,9 @@ export class CustomItemsTakeoffEffects {
           sizeString: state.contentSize,
           sizes: state.sizeDimensions,
           catalog: <Catalog>state.contentCatalog,
-          drawingId: action.annotationGroups?.[0]?.drawingId, // The line item will use the drawingId from the annotation group if available
         };
         return TakeoffOrchestratorAction.generateLineItem({
           estimateLineItem: line,
-          annotationGroups: action?.annotationGroups,
         });
       })
     )

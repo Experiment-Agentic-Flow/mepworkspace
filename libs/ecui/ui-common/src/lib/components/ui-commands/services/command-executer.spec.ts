@@ -62,7 +62,7 @@ describe(CommandExecuter.name, () => {
     let commandNameMap;
     expect(
       () => (commandNameMap = new CommandNameMap('test', new TestCommandNamesMap(), 'test.Refresh', 'test.Refresh'))
-    ).toThrowError('CommandNameMap: commandThis[executeName] is invalid');
+    ).toThrow('CommandNameMap: commandThis[executeName] is invalid');
     class TestCommandNamesMap1 {
       static get Refresh(): string {
         return 'test.Refresh';
@@ -73,7 +73,7 @@ describe(CommandExecuter.name, () => {
       static error: 'error';
     }
 
-    expect(() => (commandNameMap = new CommandNameMap('test', TestCommandNamesMap1, 'error', 'error'))).toThrowError(
+    expect(() => (commandNameMap = new CommandNameMap('test', TestCommandNamesMap1, 'error', 'error'))).toThrow(
       'CommandNameMap: commandThis[executeName] is invalid'
     );
   });

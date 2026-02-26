@@ -1,7 +1,8 @@
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PageNotFoundComponent } from './page-not-found.component';
+import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { PageNotFoundComponent } from './page-not-found.component';
 
 describe('PageNotFoundComponent', () => {
   let component: PageNotFoundComponent;
@@ -12,6 +13,9 @@ describe('PageNotFoundComponent', () => {
       imports: [PageNotFoundComponent, TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       }), RouterModule.forRoot([])],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(PageNotFoundComponent);

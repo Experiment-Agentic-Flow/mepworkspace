@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DistributorPriceCellTemplateComponent } from './distributor-price-cell-template.component';
 
 describe('DistributorPriceCellTemplateComponent', () => {
@@ -41,6 +42,9 @@ describe('DistributorPriceCellTemplateComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [DistributorPriceCellTemplateComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
 
       fixture = TestBed.createComponent(DistributorPriceCellTemplateComponent);

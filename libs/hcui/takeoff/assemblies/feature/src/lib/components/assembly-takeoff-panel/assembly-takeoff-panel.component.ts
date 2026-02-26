@@ -1,9 +1,8 @@
 import { Component, Input, OnDestroy, OnInit, Signal } from '@angular/core';
-import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { Subject } from 'rxjs';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-assembly-takeoff-panel',
@@ -29,8 +28,8 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
     this.currency = this.estimatesApi.currency;
   }
 
-  onTakeoffCommitted(annotationGroups?: AnnotationGroup[]) {
-    this.assemblyFacade.takeoffCommitted(annotationGroups);
+  onTakeoffCommitted() {
+    this.assemblyFacade.takeoffCommitted();
   }
 
   onAddAssemblyItemClicked() {

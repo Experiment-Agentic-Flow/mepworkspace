@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ElectricalConnectionType, SpecificPhase, SelectionOptions, NumberOptions, VoltageDropMode, VoltageDropSupplyType, VoltageDropSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('SupplyConnectionVoltageComponent', () => {
   let component: SupplyConnectionVoltageComponent;
@@ -67,7 +67,9 @@ describe('SupplyConnectionVoltageComponent', () => {
       imports: [SupplyConnectionVoltageComponent,TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       }),],
-      providers:[provideMockStore({}), {provide: SupplyFacade, useValue: supplyFacade} ]
+      providers:[provideMockStore({}), {provide: SupplyFacade, useValue: supplyFacade},
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyConnectionVoltageComponent);

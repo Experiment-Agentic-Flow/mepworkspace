@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestHelper } from '../../../test-helper';
@@ -23,15 +24,14 @@ describe(BsConfirmModalComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [
+      imports: [
         BsConfirmModalComponent,
         PrimaryButtonComponent,
         InputLabelComponent,
         TextInputComponent,
         TextInputErrorComponent,
-        PlusMinusTextInputComponent
-      ],
-      imports: [FormsModule, RouterTestingModule, 
+        PlusMinusTextInputComponent,
+        FormsModule, RouterTestingModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -40,6 +40,9 @@ describe(BsConfirmModalComponent.name, () => {
           }
         }),
         TranslocoLocaleModule
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

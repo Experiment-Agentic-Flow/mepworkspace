@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TabComponent, TabsComponent } from './tabs.component';
@@ -12,8 +12,10 @@ describe(TabsComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [TabComponent, TabsComponent],
-      imports: [UtilsCommonModule]
+      imports: [TabComponent, TabsComponent, UtilsCommonModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 
@@ -123,7 +125,7 @@ describe(TabsComponent.name, () => {
       </twn-tab>
     </twn-tabs>
   `,
-  standalone: false
+  imports: [TabsComponent, TabComponent],
 })
 class TestTabsComponent {
   @ViewChild(TabsComponent) tabsComp: TabsComponent;
@@ -135,8 +137,7 @@ describe(TestTabsComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [TestTabsComponent, TabComponent, TabsComponent],
-      imports: [UtilsCommonModule]
+      imports: [TestTabsComponent, TabComponent, TabsComponent, UtilsCommonModule]
     }).compileComponents();
   });
 

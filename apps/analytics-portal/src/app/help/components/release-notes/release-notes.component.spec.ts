@@ -1,5 +1,5 @@
 import {  TestBed } from '@angular/core/testing';
-import { Pipe, PipeTransform, Injectable, CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, Directive, Input, Output } from '@angular/core';
+import { Pipe, PipeTransform, Injectable, CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, Directive, Input, Output, provideZoneChangeDetection } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ReleaseNotesComponent } from './release-notes.component';
 import { ReleaseNotesService } from '../../../../../src/app/services/release-notes.service';
@@ -159,7 +159,8 @@ describe('ReleaseNotesComponent', () => {
       schemas: [ CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA ],
       providers: [
         { provide: ReleaseNotesService, useValue: service },
-        { provide: StateService, useValue: mockStateService }
+        { provide: StateService, useValue: mockStateService },
+        provideZoneChangeDetection()
       ]
     }).overrideComponent(ReleaseNotesComponent, {
 

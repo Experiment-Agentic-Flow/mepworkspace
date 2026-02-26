@@ -1,16 +1,17 @@
 <div [ngClass]="isEstimateItem? 'estimate-item-row': 'item-row'" style="outline: 0;" class="centerVertical row w-100" (focus)="onFocus()" (focusout)="onFocusOut()">
   <!-- <ng-container *ngFor="let dataEntryLogicBlock of dataEntryLogicBlocks; let ix = index">
-    <data-entry *ngFor="let dataEntryLogic of dataEntryLogicBlock" [id]="dataEntryLogic.id" [logic]="dataEntryLogic" [style.width]="dataEntryLogic.dataEntryInfo.width"
-      (onFocusEvent)="onFocus()" (onFocusOutEvent)="onFocusOut()"></data-entry>
-  </ng-container> -->
-  <ng-container *ngFor="let dataEntryLogicBlock of dataEntryLogicBlocks; let ix = index">
-    <div
-      [ngStyle]="{ 'padding-bottom': ix === dataEntryLogicBlocks.length-1 ? '13px' : '8px' }">
-
-        <span *ngFor="let dataEntryLogic of dataEntryLogicBlock" style="display: inline-block; vertical-align: top;">
-            <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"
-            (onFocusEvent)="onFocus()" (onFocusOutEvent)="onFocusOut()"></data-entry>
-        </span>
-    </div>
-  </ng-container>  
+  <data-entry *ngFor="let dataEntryLogic of dataEntryLogicBlock" [id]="dataEntryLogic.id" [logic]="dataEntryLogic" [style.width]="dataEntryLogic.dataEntryInfo.width"
+  (onFocusEvent)="onFocus()" (onFocusOutEvent)="onFocusOut()"></data-entry>
+</ng-container> -->
+@for (dataEntryLogicBlock of dataEntryLogicBlocks; track dataEntryLogicBlock; let ix = $index) {
+  <div
+    [ngStyle]="{ 'padding-bottom': ix === dataEntryLogicBlocks.length-1 ? '13px' : '8px' }">
+    @for (dataEntryLogic of dataEntryLogicBlock; track dataEntryLogic) {
+      <span style="display: inline-block; vertical-align: top;">
+        <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"
+        (onFocusEvent)="onFocus()" (onFocusOutEvent)="onFocusOut()"></data-entry>
+      </span>
+    }
+  </div>
+}
 </div>

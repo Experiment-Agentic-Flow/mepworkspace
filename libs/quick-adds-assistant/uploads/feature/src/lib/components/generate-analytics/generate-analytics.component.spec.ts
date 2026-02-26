@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { GenerateAnalyticsComponent } from './generate-analytics.component';
 
 describe('GenerateAnalyticsComponent', () => {
@@ -8,6 +9,9 @@ describe('GenerateAnalyticsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [GenerateAnalyticsComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(GenerateAnalyticsComponent);

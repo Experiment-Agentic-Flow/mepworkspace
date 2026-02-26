@@ -15,6 +15,7 @@ import { JobsPageConfig } from './configuration/jobs-page-config';
 import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory';
 import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 @Component({
   selector: 'mep-jobs',
@@ -46,6 +47,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
 
   isOnEditJob = this.livecountJobsFacade.isOnEditJob;
   isSpinnerVisible$: Observable<boolean>;
+  private readonly estimateLastOpenedService = inject(EstimateLastOpenedService);
 
   constructor(
     private jobsPageConfig: JobsPageConfig,
@@ -80,7 +82,9 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
       )
       .subscribe(([estimates, selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
         this.projectId = selectedProjectId;
-        this.allEstimates = this.jobsPageConfig.configurePage(hasProjectsFeatureOnLC, this.projectId, estimates);
+        const estimatesInfo = this.jobsPageConfig.configurePage(hasProjectsFeatureOnLC, this.projectId, estimates);
+        
+        this.allEstimates = this.estimateLastOpenedService.enrichEstimatesWithLastOpenedDates(estimatesInfo);
         if (hasProjectsFeatureOnLC) {
           this.projectId = selectedProjectId;
         } else {
@@ -132,6 +136,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
 
   onRowDblClick(estimate: Estimate) {
     this.stateService.selectEstimate(estimate.id);
+    this.estimateLastOpenedService.updateEstimateLastOpened(estimate.id);
   }
 
   onEditEstimate(estimate: Estimate) {

@@ -1,4 +1,4 @@
-import { SimpleChange, SimpleChanges } from '@angular/core';
+import { SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
@@ -41,6 +41,7 @@ describe('AddImageComponent', () => {
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ImageAnnotationProcessor, useValue: imageAnnotationProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        provideZoneChangeDetection()
       ],
     });
   });

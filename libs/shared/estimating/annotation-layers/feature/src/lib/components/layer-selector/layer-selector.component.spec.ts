@@ -1,4 +1,4 @@
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -39,7 +39,9 @@ describe('LayerSelectorComponent', () => {
         DevextremeTestDoublesModule,
       ],
       declarations: [LayerSelectorComponent, MockDirective(DxTemplateDirective)],
-      providers: [{ provide: LayersFacade, useValue: layersFacade }],
+      providers: [{ provide: LayersFacade, useValue: layersFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -41,6 +41,9 @@ describe('WorkBreakdownCategoryColorDirective', () => {
     TestBed.configureTestingModule({
       imports: [CommonModule],
       declarations: [WrapperComponent, WorkBreakdownCategoryColorDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(WrapperComponent);

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
@@ -69,6 +70,7 @@ describe('AttachmentsComponent', () => {
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: ProjectsApi, useValue: projectsApi },
         { provide: EstimatesApi, useValue: estimatesApiStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

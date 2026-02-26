@@ -1,15 +1,12 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
-import {
-  QuantityTakeoffManagerFacade,
-  ConnectFileItem,
-  QuantityTakeoffItemQuantitiesFacade,
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityTakeoffManagerFacade, ConnectFileItem } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { PropertyResetRequest, QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { QuantityTakeoffGridsNewRowManagementService } from '../../../../services/quantity-takeoff-grids-new-row-management.service';
 
 @Component({
   selector: 'mep-cell-validation',
@@ -27,10 +24,11 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
     PropertyType.LengthMeasure,
     PropertyType.AreaMeasure,
   ];
+  private readonly selectedDrawing = this.drawingsApi.selectedDrawing;
 
   constructor(
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
+    private quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService,
     private drawingsApi: DrawingsApi
   ) {
     super();
@@ -50,10 +48,11 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
   shouldShowAnnotationLinkIcon(cell: { data?: any; column?: { name: string } }): boolean {
     // Call the extension method to determine property type for this cell.
     const propertyType = this.extensionMethods?.getQuantityCellPropertyType?.(cell);
+    const scale = this.selectedDrawing()?.scale;
     return (
       propertyType !== undefined &&
       this.annotationSupportedPropertyTypes.includes(propertyType) &&
-      !!this.drawingsApi.selectedDrawing()
+      !!scale // Checking scale implicitly validates drawing exists (scale is a property of drawing)
     );
   }
 
@@ -76,22 +75,16 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
         annotationType = QuantityAnnotationType.count;
     }
 
-    this.quantityTakeoffItemQuantitiesFacade.setActiveQuantity(cell.column.name, annotationType);
+    this.quantityTakeoffGridsNewRowManagementService.linkAnnotationToField(cell.column.name, annotationType);
 
     this.closeEditCell(cell.component);
   }
 
   onCancelAnnotationClick(cell) {
     const fieldName = cell.column.name;
+    const annotationId = cell.data[fieldName].annotationId;
 
-    if (!!cell.data[fieldName]?.hasAnnotation) {
-      // Get the annotation ID from the cell data if available
-      const annotationGroupId = cell.data[fieldName].quantityTakeoffId;
-
-      if (!!annotationGroupId) {
-        this.quantityTakeoffItemQuantitiesFacade.removeCommittedAnnotationGroup(annotationGroupId);
-      }
-    }
+    this.quantityTakeoffGridsNewRowManagementService.removeLinkedAnnotationFromField(fieldName, annotationId);
   }
 
   private closeEditCell(grid: dxDataGrid): void {

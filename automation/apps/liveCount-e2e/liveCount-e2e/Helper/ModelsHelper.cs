@@ -75,13 +75,13 @@ namespace liveCount_e2e.Helper
     public void AddAModelToJob()
     {
       _modelsPage.ClickAddModelButton();
-      _waitHelper.PowerNap("xlarge");
+     // _waitHelper.PowerNap("xlarge");
       // Selects the model file from the Document Manager
       _modelsPage.SelectRootFolderAddModelDialog();
-      _waitHelper.PowerNap("large");
+      //_waitHelper.PowerNap("large");
       _modelsPage.SelectAModelFileFromAddModelDialog(1);
       // Clicks the Continue button after selecting the model file
-      _waitHelper.PowerNap("medium");
+      //_waitHelper.PowerNap("medium");
       _modelsPage.ClickAddModelConfirmButtonInAddModelDialog();
       _toastsPage.WaitForVisibilityOfToastMessage();
     }

@@ -20,7 +20,7 @@ import * as models from 'powerbi-models';
 import { TabbedReportsComponent } from './tabbed-reports.component';
 import { ErrorComponent } from '../shared/error/error.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ElementRef, NO_ERRORS_SCHEMA } from '@angular/core';
+import { ElementRef, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { MockInternalNotificationService } from '../../testing/mocks/mock-internal-notification.service';
 import { ContractorReportsComponent } from './contractor-reports.component';
@@ -93,7 +93,8 @@ describe('ContractorReportsComponent', () => {
         { provide: ModalService, useClass: MockModalService},
         { provide: IdentityService, useClass: MockIdentityService},
         { provide: InternalNotificationService, useClass: MockInternalNotificationService},
-  ],
+        provideZoneChangeDetection()
+      ],
 
       imports: [HttpClientModule,
         RouterTestingModule.withRoutes([

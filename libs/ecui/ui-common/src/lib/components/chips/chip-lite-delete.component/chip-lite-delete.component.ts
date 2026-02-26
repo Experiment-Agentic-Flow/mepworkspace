@@ -1,6 +1,7 @@
 import { Component, Output, EventEmitter, ViewEncapsulation, Input } from "@angular/core"
 import { KeyboardEventKey } from '../../common/keyboard';
 import { ChipLiteComponent } from "../chip-lite.component/chip-lite.component";
+import { NgStyle } from "@angular/common";
 
 /**
  * Light weight chip with a label and delete event.
@@ -13,7 +14,7 @@ import { ChipLiteComponent } from "../chip-lite.component/chip-lite.component";
         "./chip-lite-delete.component.css"
     ],
     encapsulation: ViewEncapsulation.None,
-  standalone: false
+    imports: [NgStyle]
 })
 export class ChipLiteDeleteComponent extends ChipLiteComponent{
 

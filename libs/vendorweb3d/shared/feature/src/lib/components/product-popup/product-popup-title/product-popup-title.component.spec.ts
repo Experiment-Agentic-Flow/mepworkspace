@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProductPopupTitleComponent } from './product-popup-title.component';
 import { DxButtonModule } from 'devextreme-angular';
 import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
@@ -11,6 +12,9 @@ describe('ProductPopupTitleComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ProductPopupTitleComponent, ImageFallbackDirective],
       imports: [DxButtonModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductPopupTitleComponent);

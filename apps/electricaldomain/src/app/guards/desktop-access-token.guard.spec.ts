@@ -41,7 +41,7 @@ describe('MepAuthGuard', () => {
     const validAuthMarbles = hot('a', { a: 'token' });
     const expected$ = hot('d', { d: true });
 
-    spyOnProperty(mepAuthenticateFacade, 'sessionToken$').and.returnValue(validAuthMarbles);
+    jest.spyOn(mepAuthenticateFacade, 'sessionToken$', 'get').mockReturnValue(validAuthMarbles);
 
     const routeSnapshot = new ActivatedRouteSnapshot();
     routeSnapshot.queryParams = { }
@@ -52,7 +52,7 @@ describe('MepAuthGuard', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     const validAuthMarbles = hot('a', { a: null });
 
-    spyOnProperty(mepAuthenticateFacade, 'sessionToken$').and.returnValue(validAuthMarbles);
+    jest.spyOn(mepAuthenticateFacade, 'sessionToken$', 'get').mockReturnValue(validAuthMarbles);
     
     const routeSnapshot = new ActivatedRouteSnapshot();
     routeSnapshot.queryParams = { }

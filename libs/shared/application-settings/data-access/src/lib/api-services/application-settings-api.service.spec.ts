@@ -56,8 +56,8 @@ describe('ApplicationSettingsApiService', () => {
         city: 'Test City',
         stateProvince: 'TS',
         postalCode: '12345',
-        country: 'Test Country',
-      };
+        country: 'Test Country'
+      } as CompanyDetails;
 
       jest.spyOn(applicationSettingsFacade, 'saveCompanyDetails');
 

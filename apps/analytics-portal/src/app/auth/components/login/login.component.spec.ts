@@ -1,4 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, RouterModule } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -26,7 +27,8 @@ describe('LoginComponent', () => {
         { provide: StateService, useClass: MockStateService },
         { provide: IdentityService, useClass: MockIdentityService },
         { provide: ErrorService, useClass: MockErrorService },
-        { provide: ProfilesService, useClass: MockProfilesService}
+        { provide: ProfilesService, useClass: MockProfilesService},
+        provideZoneChangeDetection()
       ],
       imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule,
       RouterTestingModule.withRoutes([])

@@ -8,7 +8,7 @@ export interface UploadsState {
   isFileUploading: boolean;
   isFileUploaded: boolean;
   lastLoadedAt: Date;
-  uploadingFileName: string;
+  selectedFileName: string;
   reloadFileUploadsGrid: boolean;
   reloadResultUploadsGrid: boolean;
   fileUploads: PaginatedFileUploads;
@@ -22,6 +22,8 @@ export interface UploadsState {
   analyticsDownloadUrl: string;
   analyticsGeneratingInProgress: boolean;
   selectionCleared: boolean;
+  isDeletedFromTrainingData: boolean;
+  isDeletedFromTrainingDataFailed: boolean;
 }
 
 export interface UploadsPartialState {
@@ -32,7 +34,7 @@ export const initialState: UploadsState = {
   isFileUploading: false,
   isFileUploaded: false,
   lastLoadedAt: null,
-  uploadingFileName: null,
+  selectedFileName: null,
   reloadFileUploadsGrid: false,
   reloadResultUploadsGrid: false,
   fileUploads: {
@@ -62,12 +64,14 @@ export const initialState: UploadsState = {
   analyticsDownloadUrl: null,
   analyticsGeneratingInProgress: false,
   selectionCleared: false,
+  isDeletedFromTrainingData: false,
+  isDeletedFromTrainingDataFailed: false,
 };
 
 const emptyStateCopy: UploadsState = {
   isFileUploading: false,
   isFileUploaded: false,
-  uploadingFileName: null,
+  selectedFileName: null,
   lastLoadedAt: null,
   reloadFileUploadsGrid: false,
   reloadResultUploadsGrid: false,
@@ -98,6 +102,8 @@ const emptyStateCopy: UploadsState = {
   analyticsDownloadUrl: null,
   analyticsGeneratingInProgress: false,
   selectionCleared: false,
+  isDeletedFromTrainingData: false,
+  isDeletedFromTrainingDataFailed: false,
 };
 
 const emptyPaginatedState = {
@@ -119,7 +125,7 @@ export const uploadsReducer = createReducer(
   on(UploadsActions.uploadFile, (state, action) => ({
     ...state,
     isFileUploading: true,
-    uploadingFileName: action.file.name,
+    selectedFileName: action.file.name,
     isFileUploaded: false,
     failedToUploadFile: false,
   })),
@@ -155,6 +161,8 @@ export const uploadsReducer = createReducer(
       isPaused: false,
       isCancelled: false,
       selectionCleared: false,
+      isDeletedFromTrainingData: false,
+      isDeletedFromTrainingDataFailed: false,
     };
   }),
   on(UploadsActions.loadFileUploadsSuccess, (state, action) => ({
@@ -213,7 +221,7 @@ export const uploadsReducer = createReducer(
   }),
   on(UploadsActions.pauseFileUpload, (state, action) => ({
     ...state,
-    uploadingFileName: action.fileName,
+    selectedFileName: action.fileName,
     isPaused: false,
   })),
   on(UploadsActions.pauseFileUploadSuccess, (state) => ({
@@ -243,7 +251,7 @@ export const uploadsReducer = createReducer(
   on(UploadsActions.cancelFileUpload, (state, action) => ({
     ...state,
     isCancelled: false,
-    uploadingFileName: action.fileName,
+    selectedFileName: action.fileName,
   })),
   on(UploadsActions.cancelFileUploadSuccess, (state) => ({
     ...state,
@@ -258,7 +266,7 @@ export const uploadsReducer = createReducer(
   on(UploadsActions.uploadResult, (state, action) => ({
     ...state,
     isFileUploading: true,
-    uploadingFileName:
+    selectedFileName:
       action.files.length === 1 ? action.files[0].name : `${action.files[0].name}, + ${action.files.length - 1}`,
     isFileUploaded: false,
     failedToUploadFile: false,
@@ -287,6 +295,8 @@ export const uploadsReducer = createReducer(
       failedToUploadCSVFile: false,
       isCancelled: false,
       selectionCleared: false,
+      isDeletedFromTrainingData: false,
+      isDeletedFromTrainingDataFailed: false,
     };
   }),
   on(UploadsActions.loadResultUploadsSuccess, (state, action) => ({
@@ -307,7 +317,7 @@ export const uploadsReducer = createReducer(
   on(UploadsActions.cancelResultUpload, (state, action) => ({
     ...state,
     isCancelled: false,
-    uploadingFileName: action.fileName,
+    selectedFileName: action.fileName,
   })),
   on(UploadsActions.cancelResultUploadSuccess, (state) => ({
     ...state,
@@ -322,7 +332,7 @@ export const uploadsReducer = createReducer(
   on(UploadsActions.selectedResultUploadIds, (state, { resultUploadIds }) => ({
     ...state,
     selectedResultUploadIds: Array.from(new Set([...resultUploadIds])),
-    selectionCleared: false
+    selectionCleared: false,
   })),
   on(UploadsActions.clearSelectedResultUploads, (state) => ({
     ...state,
@@ -345,5 +355,19 @@ export const uploadsReducer = createReducer(
   on(UploadsActions.clearAnalyticsReportDownloadUrl, (state) => ({
     ...state,
     analyticsDownloadUrl: null,
+  })),
+  on(UploadsActions.deleteFromTrainingData, (state, action) => ({
+    ...state,
+    isDeletedFromTrainingData: false,
+    selectedFileName: action.reportName,
+    isDeletedFromTrainingDataFailed: false,
+  })),
+  on(UploadsActions.deleteFromTrainingDataSuccess, (state) => ({
+    ...state,
+    isDeletedFromTrainingData: true,
+  })),
+  on(UploadsActions.deleteFromTrainingDataFailure, (state) => ({
+    ...state,
+    isDeletedFromTrainingDataFailed: true,
   }))
 );

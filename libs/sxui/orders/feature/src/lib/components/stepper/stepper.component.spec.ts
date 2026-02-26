@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StepperComponent } from "./stepper.component";
 
@@ -32,6 +33,9 @@ describe('StepperComponent', () => {
         })
       ],
       declarations: [StepperComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

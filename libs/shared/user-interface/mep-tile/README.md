@@ -55,7 +55,3 @@ The tile component follows the Trimble design system with:
 
 The tile design is based on the Figma specifications:
 [Figma Design Link](https://www.figma.com/design/5fscHHe1mWfXHSV6G52vWz/branch/4H1VReXfpCxXJzzwawFzJ5/Estimation-MEP---Main?m=auto&node-id=11910-179844&t=tjGtMrigJgtJSzAp-1)
-
-## Feature Flag
-
-To use the estimate landing page with tiles, ensure the feature flag `TruEst_DEV_EstimateLandingPage` is enabled.

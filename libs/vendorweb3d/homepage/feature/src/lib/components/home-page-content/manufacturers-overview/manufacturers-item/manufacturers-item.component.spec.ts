@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ManufacturersItemComponent } from './manufacturers-item.component';
 import { By } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
@@ -18,6 +19,9 @@ describe('ManufacturersItemComponent', () => {
     await TestBed.configureTestingModule({
       imports: [RouterModule.forRoot([])],
       declarations: [ManufacturersItemComponent, ImageFallbackDirective, SkeletonImageLoaderComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManufacturersItemComponent);

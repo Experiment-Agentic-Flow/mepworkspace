@@ -1,6 +1,7 @@
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SpecificPhaseComponent } from './specific-phase.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { SpecificPhaseComponent } from './specific-phase.component';
 
 describe('SpecificPhaseComponent', () => {
   let component: SpecificPhaseComponent;
@@ -13,6 +14,9 @@ describe('SpecificPhaseComponent', () => {
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         }),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SpecificPhaseComponent);

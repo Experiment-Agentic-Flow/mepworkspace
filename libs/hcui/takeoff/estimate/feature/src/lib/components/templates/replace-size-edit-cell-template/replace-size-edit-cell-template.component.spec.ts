@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -24,6 +25,7 @@ describe('ReplaceSizeEditCellTemplateComponent', () => {
       providers: [
         ReplaceSizeEditCellTemplateComponent,
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

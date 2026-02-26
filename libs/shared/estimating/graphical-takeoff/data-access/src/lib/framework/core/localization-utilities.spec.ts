@@ -17,9 +17,7 @@ describe('LocalizationUtilities', () => {
   };
 
   let sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-    get loadedDrawingScale() {
-      return signal({ drawingUoM: { abbreviation: 'ft' } } as Scale);
-    },
+    loadedDrawingScale: signal({ drawingUoM: { abbreviation: 'ft' } } as Scale),
   });
 
   beforeEach(() => {
@@ -55,16 +53,51 @@ describe('LocalizationUtilities', () => {
   });
 
   it('should localize a string', () => {
-    jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockReturnValue(
-      ({
-        drawingUoM: { abbreviation: 'm' },
-      } as Scale)
-    );
+    sharedGraphicalTakeoffFacade.loadedDrawingScale = signal({ drawingUoM: { abbreviation: 'm' } } as Scale);
     const value = '456.23';
 
     jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('456,23');
 
     const localizedValue = localizationUtilities.localizeNumber(value);
     expect(localizedValue).toEqual('456,23m');
+  });
+
+  describe('with optional uoMAbbreviation parameter', () => {
+    it('should use provided uoMAbbreviation instead of facade value', () => {
+      const value = 100.5;
+      const optionalUoM = 'm';
+
+      jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('100,50');
+      // Note: loadedDrawingScale getter is still accessed due to || operator evaluation
+      sharedGraphicalTakeoffFacade.loadedDrawingScale = signal({ drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+      const localizedValue = localizationUtilities.localizeNumber(value, optionalUoM);
+
+      expect(localizedValue).toEqual('100,50m');
+    });
+    it('should fallback to facade value when uoMAbbreviation is undefined', () => {
+      const mockSignal = signal({ drawingUoM: { abbreviation: 'ft' } } as Scale);
+      sharedGraphicalTakeoffFacade.loadedDrawingScale = mockSignal;
+      const value = 50.25;
+
+      jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('50,25');
+
+      const localizedValue = localizationUtilities.localizeNumber(value, undefined);
+
+      expect(localizedValue).toEqual('50,25ft');
+    });
+
+    it('should fallback to facade value when uoMAbbreviation is empty string', () => {
+      const mockSignal = signal({ drawingUoM: { abbreviation: 'ft' } } as Scale);
+      sharedGraphicalTakeoffFacade.loadedDrawingScale = mockSignal;
+      const value = 75.5;
+
+      jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('75,50');
+
+      // Empty string is falsy, so it will use facade value due to || operator
+      const localizedValue = localizationUtilities.localizeNumber(value, '');
+
+      expect(localizedValue).toEqual('75,50ft');
+    });
   });
 });

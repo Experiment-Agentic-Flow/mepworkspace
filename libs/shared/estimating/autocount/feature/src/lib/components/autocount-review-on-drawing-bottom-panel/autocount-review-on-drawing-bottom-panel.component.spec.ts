@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
@@ -58,6 +58,7 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
           provide: SearchResultService,
           useValue: searchResultService,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

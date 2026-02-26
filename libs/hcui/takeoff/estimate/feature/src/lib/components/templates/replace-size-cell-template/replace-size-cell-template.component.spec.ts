@@ -1,5 +1,5 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -50,6 +50,7 @@ describe('ReplaceSizeCellTemplateComponent', () => {
       declarations: [ReplaceSizeCellTemplateComponent, WrapperComponent],
       providers: [
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
