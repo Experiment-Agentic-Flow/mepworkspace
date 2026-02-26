@@ -5,6 +5,7 @@ This script automatically updates `jest.config.ts` files with coverage threshold
 ## Purpose
 
 When unit tests fail due to increased code coverage (actual coverage exceeds current thresholds), this script:
+
 1. Parses the CI/CD log file to extract actual coverage percentages
 2. Locates the corresponding `jest.config.ts` files in the monorepo
 3. Updates them with `coverageThreshold` configuration matching the actual coverage
@@ -29,12 +30,14 @@ npx tsx tools/update-coverage-thresholds.ts plan-1425672156-KARMAANGJOB-6.txt
 ### Output
 
 The script will:
+
 - Parse the log file and extract coverage data for each project
 - Search for the corresponding `jest.config.ts` file
 - Add or skip coverage threshold configuration
 - Print a summary of updated/skipped/not-found files
 
 Example output:
+
 ```
 📖 Parsing log file: plan-1425672156-KARMAANGJOB-6.txt
 
@@ -57,6 +60,7 @@ Example output:
 ### 1. Log Parsing
 
 The script scans the log file for:
+
 - Project names: `nx run <project-name>:test`
 - Coverage summaries containing:
   ```
@@ -69,6 +73,7 @@ The script scans the log file for:
 ### 2. File Location
 
 For each project, it:
+
 1. Searches `libs/` and `apps/` directories
 2. Finds the `project.json` with matching name
 3. Locates the `jest.config.ts` in the same directory
@@ -76,6 +81,7 @@ For each project, it:
 ### 3. Coverage Evaluation
 
 The script checks coverage values:
+
 - **If all metrics are 100%**: No threshold is added (project already has perfect coverage)
 - **If any metric is below 100%**: Threshold configuration is added
 
@@ -87,15 +93,15 @@ If a `jest.config.ts` doesn't already have `coverageThreshold` and coverage is b
 
 ```typescript
 export default jestConfigBuilder('project-name', {
-    coverageThreshold: {
-      global: {
-        statements: 100,
-        branches: 98,
-        functions: 100,
-        lines: 100,
-      },
+  coverageThreshold: {
+    global: {
+      statements: 100,
+      branches: 98,
+      functions: 100,
+      lines: 100,
     },
-  });
+  },
+});
 ```
 
 The percentages are floored (e.g., 98.03% → 98) to prevent future failures due to minor coverage fluctuations.
@@ -105,6 +111,7 @@ The percentages are floored (e.g., 98.03% → 98) to prevent future failures due
 ## Files Modified
 
 After running, you can review changes with:
+
 ```bash
 git diff --stat
 git diff libs/path/to/project/jest.config.ts
@@ -115,6 +122,7 @@ git diff libs/path/to/project/jest.config.ts
 ### "Could not find jest.config.ts"
 
 Some projects may:
+
 - Not have a `jest.config.ts` file (karma tests only)
 - Have non-standard directory structures
 - Be apps vs libs with different naming conventions
@@ -128,6 +136,7 @@ Files with existing `coverageThreshold` are skipped to preserve custom configura
 ### Syntax Errors After Update
 
 If the generated files have syntax issues, verify:
+
 - The `jestConfigBuilder` pattern matches your project
 - Run the fix script: `npx tsx tools/fix-jest-config-syntax.ts`
 
@@ -144,6 +153,7 @@ The script is located at `tools/update-coverage-thresholds.ts`. Key areas:
 ### Testing Changes
 
 Test on a subset first:
+
 ```bash
 # Create a test log with just one project
 grep -A 50 "shared-platform-project-files-feature" plan-*.txt > test-log.txt

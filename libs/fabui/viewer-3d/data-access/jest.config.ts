@@ -13,11 +13,11 @@ export default jestConfigBuilder('fabui/viewer-3d/data-access', {
   },
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse)'],
   coverageThreshold: {
-      global: {
-        statements: 98,
-        branches: 100,
-        functions: 94,
-        lines: 98,
-      },
-    }
+    global: {
+      statements: 98,
+      branches: 100,
+      functions: 94,
+      lines: 98,
+    },
+  },
 });
