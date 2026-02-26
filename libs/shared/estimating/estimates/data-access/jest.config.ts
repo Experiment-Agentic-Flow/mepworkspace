@@ -4,10 +4,10 @@ import jestConfigBuilder from '../../../../../jest.config-builder.mts';
 export default jestConfigBuilder('shared/estimating/estimates/data-access', {
     coverageThreshold: {
       global: {
-        functions: 98,
-        statements: 98,
-        branches: 19,
-        lines: 98,
+        statements: 100,
+        branches: 100,
+        functions: 100,
+        lines: 100,
       },
-    },
+    }
   });

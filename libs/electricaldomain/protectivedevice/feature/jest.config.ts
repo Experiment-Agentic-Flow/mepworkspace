@@ -26,12 +26,12 @@ module.exports = {
     coverageDirectory: '<rootDir>/../../../../testreports/electricaldomain-protectivedevice-feature/coverage',
     coverageThreshold: {
       global: {
-        branches: 19,
-        functions: 1,
-        lines: 1,
-        statements: 1
-      }
-    },
+        statements: 83,
+        branches: 57,
+        functions: 75,
+        lines: 82,
+      },
+    }
     moduleNameMapper: {
       "^@/(.*)$": "<rootDir>/src/$1",
       '^flat': '<rootDir>/../../../../node_modules/flat/index.js',

@@ -3,13 +3,13 @@ import jestConfigBuilder from '../../../../jest.config-builder.mts';
 const config = {
   ...jestConfigBuilder('materials-gpt/feedme/data-access'),
   coverageThreshold: {
-    global: {
-      branches: 19,
-      functions: 95,
-      lines: 95,
-      statements: 95,
-    },
-  },
+      global: {
+        statements: 100,
+        branches: 100,
+        functions: 100,
+        lines: 100,
+      },
+    }
 };
 
 export default config;

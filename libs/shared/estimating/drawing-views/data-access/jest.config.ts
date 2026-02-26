@@ -5,9 +5,9 @@ export default jestConfigBuilder('shared/estimating/drawing-views/data-access', 
     coverageThreshold: {
       global: {
         statements: 99,
-        branches: 19,
+        branches: 100,
         functions: 96,
         lines: 99,
       },
-    },
+    }
   });

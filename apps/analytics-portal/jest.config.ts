@@ -4,11 +4,11 @@ import jestConfigBuilder from '../../jest.config-builder.mts';
 export default jestConfigBuilder('analytics-portal', {
     coverageThreshold: {
       global: {
-        statements: 75,
-        branches: 19,
-        functions: 75,
-        lines: 75,
+        statements: 89,
+        branches: 79,
+        functions: 78,
+        lines: 89,
       },
-    },
+    }
   });
  
