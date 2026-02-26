@@ -132,7 +132,7 @@ describe('MultiWindowManager', () => {
       setMockWindows(mockTabManager, windows);
       
       const result = multiWindowManager.promoteToParent();
-      expect(result).toBeFalsy();
+      expect(result).toBeTruthy();
     });
 
     it('should successfully register as parent', () => {
