@@ -11,22 +11,6 @@
     }
   },
   "targets": {
-    "build": {
-      "executor": "@nx/angular:ng-packagr-lite",
-      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
-      "options": {
-        "project": "libs/fabui/shared/ui-components/ng-package.json"
-      },
-      "configurations": {
-        "production": {
-          "tsConfig": "libs/fabui/shared/ui-components/tsconfig.lib.prod.json"
-        },
-        "development": {
-          "tsConfig": "libs/fabui/shared/ui-components/tsconfig.lib.json"
-        }
-      },
-      "defaultConfiguration": "production"
-    },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
