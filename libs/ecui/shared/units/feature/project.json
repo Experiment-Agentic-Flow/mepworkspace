@@ -5,6 +5,11 @@
   "sourceRoot": "libs/ecui/shared/units/feature/src",
   "prefix": "twineworkspace",
   "tags": ["scope:ecui-shared", "type:feature"],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -15,14 +20,10 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/ecui/shared/units/feature/jest.config.ts"
+        "jestConfig": "libs/ecui/shared/units/feature/jest.config.ts",
+        "tsConfig": "libs/ecui/shared/units/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-shared-units-feature"]
-    }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "style": "scss"
     }
   }
 }

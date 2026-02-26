@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BidBreakdownItem } from '@hcworkspace/hcui/bid-breakdowns/model';
+import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as BidBreakdownActions from './bid-breakdown.actions';
 import { BidBreakdownFacade } from './bid-breakdown.facade';
@@ -10,7 +10,7 @@ describe('BidBreakdownFacade', () => {
   let facade: BidBreakdownFacade;
   let store: MockStore;
 
-  const mockBidBreakdowns: BidBreakdownItem[] = [
+  const mockBidBreakdowns: BidBreakdownDefinition[] = [
     {
       name: 'System',
       unallocatedCost: 9999,
@@ -66,10 +66,58 @@ describe('BidBreakdownFacade', () => {
     });
 
     it('should select bid breakdowns', () => {
-      store.overrideSelector(bidBreakdownQuery.getBidBreakdowns, mockBidBreakdowns);
+      store.overrideSelector(bidBreakdownQuery.getBidBreakdownDefinitions, mockBidBreakdowns);
       store.refreshState();
 
-      expect(facade.bidBreakdowns()).toEqual(mockBidBreakdowns);
+      expect(facade.bidBreakdownDefinitions()).toEqual(mockBidBreakdowns);
+    });
+
+    it('should get currently selected bid breakdown item', () => {
+      const selectedItem: BidBreakdownDefinition = {
+        name: 'Unit',
+        unallocatedCost: 56757,
+        groupedBy: 'Unit',
+        roundTotal: 1000,
+        autoAllocationMethod: 'Labour',
+      };
+      store.overrideSelector(bidBreakdownQuery.getSelectedBidBreakdownDefinition, selectedItem);
+      store.refreshState();
+
+      expect(facade.selectedBidBreakdownDefinition()).toEqual(selectedItem);
+    });
+
+    it('should return null when no item is selected', () => {
+      store.overrideSelector(bidBreakdownQuery.getSelectedBidBreakdownDefinition, null);
+      store.refreshState();
+
+      expect(facade.selectedBidBreakdownDefinition()).toBeNull();
+    });
+
+    it('should dispatch selectedBidBreakdownDefinition action with the provided item', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const bidBreakdownDefinition: BidBreakdownDefinition = {
+        name: 'System',
+        unallocatedCost: 9999,
+        groupedBy: 'System',
+        roundTotal: 10,
+        autoAllocationMethod: 'Material',
+      };
+
+      facade.selectBidBreakdownDefinition(bidBreakdownDefinition);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        BidBreakdownActions.selectBidBreakdownDefinition({ bidBreakdownDefinition })
+      );
+    });
+  });
+
+  describe('clearSelectedBidBreakdownDefinition', () => {
+    it('should dispatch clearSelectedBidBreakdownDefinition action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.clearSelectedBidBreakdownDefinition();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(BidBreakdownActions.clearSelectedBidBreakdownDefinition());
     });
   });
 });

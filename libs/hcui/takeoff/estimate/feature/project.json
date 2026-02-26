@@ -27,7 +27,8 @@
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles"]
-        }
+        },
+        "tsConfig": "libs/hcui/takeoff/estimate/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-estimate-feature"]
     }

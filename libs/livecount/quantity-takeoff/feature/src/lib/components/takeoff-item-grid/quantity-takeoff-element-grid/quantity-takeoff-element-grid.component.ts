@@ -10,7 +10,7 @@ import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
-import { filter, pairwise, tap } from 'rxjs/operators';
+import { filter, pairwise } from 'rxjs/operators';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
@@ -50,9 +50,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   isRowSelected: boolean;
   isItemRowSelected: boolean;
   doNotTriggerOnSelectionChanged = false;
-
-  private isGridDisposing = false;
-  private activeAddTakeoffWorkflow = AddTakeoffWorkflow.None;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -155,7 +152,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.onToolbarPreparing = (e) => {
       e.toolbarOptions.visible = false;
     };
-    this.gridOptions.onDisposing = (e) => this.onGridDisposing(e);
   }
 
   private onInitNewRow(e): void {
@@ -196,17 +192,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   private onRowUpdated(e): void {
     this.elementUpdated.emit(e.key);
-  }
-
-  private onGridDisposing(e): void {
-    this.isGridDisposing = true;
-    const changes = e.component.option('editing').changes;
-    const newRowActive = changes.some((change) => change.type === 'insert');
-
-    if (newRowActive) {
-      this.quantityTakeoffGridsNewRowManagementService.cancelNewRowChanges();
-      this.quantityTakeoffGridsCoordinatorService.setActiveAddTakeoffWorkflow(AddTakeoffWorkflow.None);
-    }
   }
 
   private buildStore() {
@@ -283,15 +268,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$
       .pipe(
         pairwise(),
-        tap(([_, currentWorkflow]) => {
-          this.activeAddTakeoffWorkflow = currentWorkflow;
-        }),
         filter(
           ([previousWorkflow, currentWorkflow]) =>
             previousWorkflow === AddTakeoffWorkflow.AddElement &&
             currentWorkflow === AddTakeoffWorkflow.None &&
-            this.elementGrid.dxGrid.instance.option('editing.mode') === 'batch' &&
-            !this.isGridDisposing
+            this.elementGrid.dxGrid.instance.option('editing.mode') === 'batch'
         ),
         takeUntilDestroyed()
       )

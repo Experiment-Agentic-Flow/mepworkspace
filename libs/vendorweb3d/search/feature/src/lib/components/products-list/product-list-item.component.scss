@@ -22,11 +22,12 @@
   }
 
   .chekbox-container {
-    margin-right: 20px;
+    margin-right: 12px;
     display: flex;
     border-radius: 4px;
     .custom-checkbox {
-      padding: 8px;
+      padding: 0;
+      margin-right: 8px;
     }
 
     &:hover {
@@ -35,7 +36,7 @@
   }
 
   .product-image {
-    margin-right: 5px;
+    margin-right: 16px;
     img {
       width: 72px;
       height: 70px;
@@ -50,13 +51,44 @@
     overflow: hidden;
   }
 
-  .manufacturers {
+  .manufacturer-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 4px;
+  }
+
+  .manufacturers,
+  .brand {
     font-size: $font-size-12;
-    font-weight: $font-weight-bold;
     line-height: 18px;
     letter-spacing: 0.15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .manufacturers {
+    font-weight: $font-weight-bold;
     color: $primary-prog-grey6;
-    margin-bottom: 4px;
+  }
+
+  .brand {
+    display: inline-block;
+    padding: 0px 6px;
+    font-size: $font-size-10;
+    font-weight: 600;
+    line-height: 16px;
+    color: $buildable-content-primary;
+    background-color: $secondary-prog-grey0_5;
+    border-radius: 12px;
+    margin-top: 0px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: fit-content;
   }
 
   .description {

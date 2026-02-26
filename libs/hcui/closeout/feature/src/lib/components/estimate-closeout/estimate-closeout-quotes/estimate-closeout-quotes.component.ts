@@ -1,9 +1,17 @@
 import { Component, computed, effect, OnDestroy, OnInit, Signal, signal, ViewChild } from '@angular/core';
 import { MepGridApi, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
-import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, getDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultCreateToolbarItem,
+  defaultCustomButtonToolbarItem,
+  getDeleteToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@jsverse/transloco';
-import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  CloseoutQuote,
+  CloseoutQuotesFacade,
+  CustomStoreProviderService,
+} from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateCloseoutQuotesGridColumnDefinition } from './configuration/estimate-closeout-quotes-grid-column-definition';
 import { TranslocoLocaleService } from '@jsverse/transloco-locale';
@@ -40,9 +48,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   gridDisabled: boolean = false;
   focusedCell: { rowKey: string; dataField: string };
 
-  costAllocationEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_CostAllocation
-  );
+  costAllocationEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_CostAllocation);
 
   constructor(
     private customStoreProviderService: CustomStoreProviderService,
@@ -146,8 +152,8 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         ...defaultCustomButtonToolbarItem,
         visible: this.costAllocationEnabled(),
         id: 'allocateCost',
-        text: this.translocoService.translate('closeoutFeature.quotesGrid.allocateCost'),
-        tooltipText: this.translocoService.translate('closeoutFeature.quotesGrid.allocateCostTooltip'),
+        text: this.translocoService.translate('closeoutFeature.allocateCost'),
+        tooltipText: this.translocoService.translate('closeoutFeature.allocateQuotesTooltip'),
         templateCssClass: 'theme-button-primary-outline',
         itemClicked: () => {
           this.onAllocateCostClicked();
@@ -164,8 +170,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.gridOptions.noDataInfoGraphic = {
       imageSrc: '',
       title: this.translocoService.translate(`closeoutFeature.quotesGrid.noQuotesPlaceholderTitle`),
-      message: this.translocoService.translate(`closeoutFeature.quotesGrid.noQuotesPlaceholderMessage`, {
-      }),
+      message: this.translocoService.translate(`closeoutFeature.quotesGrid.noQuotesPlaceholderMessage`, {}),
       showOnlyOnInitialLoad: false,
     };
 
@@ -186,7 +191,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         tax: null,
         overhead: null,
         markup: null,
-        total: null
+        total: null,
       } as CloseoutQuote;
     };
 
@@ -205,7 +210,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
   private onAllocateCostClicked() {
     this.router.navigate(['/estimate-closeout/cost-allocation'], {
-      state: { filterByCostCategory: 'Quotes' }
+      state: { filterByCostCategory: 'Quotes' },
     });
   }
 

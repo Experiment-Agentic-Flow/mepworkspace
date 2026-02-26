@@ -1,8 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import {
-  PropertyResetRequest,
-  QuantityTakeoffItem
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyResetRequest, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
@@ -15,7 +12,6 @@ export enum QuantityTakeoffManagerActionTypes {
   ResetIsTakeoffItemDeleted = '[Quantity Takeoff Manager] Reset Is Takeoff Item Deleted',
   LoadTakeoffManager = '[Quantity Takeoff Manager] Load Takeoff Manager',
   TakeoffManagerLoadedSuccess = '[Quantity Takeoff Manager] Takeoff Manager Loaded Success',
-  ResetIsTakeoffManagerLoaded = '[Quantity Takeoff Manager] Reset Is Takeoff Manager Loaded',
   TakeoffEntryDeleteSuccess = '[Quantity Takeoff Manager] Delete Takeoff Entry Success',
   TakeoffEntryDeleteFailure = '[Quantity Takeoff Manager] Delete Takeoff Entry Failure',
   SetCurrentGridState = '[Quantity Takeoff Manager] Set Current Grid State',
@@ -63,27 +59,20 @@ export const rowSelected = createAction(
   props<{ value: QuantityTakeoffItem }>()
 );
 
-export const clearRowSelection = createAction(
-  QuantityTakeoffManagerActionTypes.ClearRowSelection
-);
+export const clearRowSelection = createAction(QuantityTakeoffManagerActionTypes.ClearRowSelection);
 
-export const resetIsTakeoffItemDeleted = createAction(
-  QuantityTakeoffManagerActionTypes.ResetIsTakeoffItemDeleted
-);
+export const resetIsTakeoffItemDeleted = createAction(QuantityTakeoffManagerActionTypes.ResetIsTakeoffItemDeleted);
 
 export const loadTakeoffManager = createAction(
-  QuantityTakeoffManagerActionTypes.LoadTakeoffManager
+  QuantityTakeoffManagerActionTypes.LoadTakeoffManager,
+  props<{ parentId: string }>()
 );
 export const takeoffManagerLoadedSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.TakeoffManagerLoadedSuccess
-);
-export const resetIsTakeoffManagerLoaded = createAction(
-  QuantityTakeoffManagerActionTypes.ResetIsTakeoffManagerLoaded
+  QuantityTakeoffManagerActionTypes.TakeoffManagerLoadedSuccess,
+  props<{ parentId: string }>()
 );
 
-export const takeoffEntryDeleteSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.TakeoffEntryDeleteSuccess
-);
+export const takeoffEntryDeleteSuccess = createAction(QuantityTakeoffManagerActionTypes.TakeoffEntryDeleteSuccess);
 export const takeoffEntryDeleteFailure = createAction(
   QuantityTakeoffManagerActionTypes.TakeoffEntryDeleteFailure,
   props<{ error: any }>()
@@ -94,7 +83,7 @@ export const setCurrentGridState = createAction(
   props<{ gridState: any }>()
 );
 export const setGridEdited = createAction(
-  QuantityTakeoffManagerActionTypes.SetGridEdited, 
+  QuantityTakeoffManagerActionTypes.SetGridEdited,
   props<{ edited: boolean }>()
 );
 
@@ -102,17 +91,13 @@ export const set3DObjectsToHighlight = createAction(
   QuantityTakeoffManagerActionTypes.Set3DObjectsToHighlight,
   props<{ value: Objects3DIdentifier }>()
 );
-export const clear3DObjectsToHighlight = createAction(
-  QuantityTakeoffManagerActionTypes.Clear3DObjectsToHighlight
-);
+export const clear3DObjectsToHighlight = createAction(QuantityTakeoffManagerActionTypes.Clear3DObjectsToHighlight);
 
 export const resetProperty = createAction(
   QuantityTakeoffManagerActionTypes.ResetProperty,
-  props<{ propertyResetRequest: PropertyResetRequest  }>()
+  props<{ propertyResetRequest: PropertyResetRequest }>()
 );
-export const elementResetCompleted = createAction(
-  QuantityTakeoffManagerActionTypes.ElementResetCompleted
-);
+export const elementResetCompleted = createAction(QuantityTakeoffManagerActionTypes.ElementResetCompleted);
 export const removePropertyChangeset = createAction(
   QuantityTakeoffManagerActionTypes.RemovePropertyChangeset,
   props<{ removePropertyChangesetRequest: ChangeSetUpdateRequest }>()
@@ -129,14 +114,9 @@ export const setDrawingSelected = createAction(
   props<{ drawingSelected: boolean }>()
 );
 
-export const clearDrawingSelected = createAction(
-  QuantityTakeoffManagerActionTypes.ClearDrawingSelected
-);
+export const clearDrawingSelected = createAction(QuantityTakeoffManagerActionTypes.ClearDrawingSelected);
 
-export const set3DView = createAction(
-  QuantityTakeoffManagerActionTypes.Set3DView,
-  props<{ value: boolean }>()
-);
+export const set3DView = createAction(QuantityTakeoffManagerActionTypes.Set3DView, props<{ value: boolean }>());
 
 export const loadActiveProperties = createAction(
   QuantityTakeoffManagerActionTypes.LoadActiveProperties,
@@ -166,11 +146,11 @@ export const processConnectModelsDataFailure = createAction(
 export const downloadConnectModels = createAction(
   QuantityTakeoffManagerActionTypes.DownloadConnectModels,
   props<{ jobModelsList: Model3D[] }>()
-)
+);
 
 export const downloadConnectModelsSuccess = createAction(
   QuantityTakeoffManagerActionTypes.DownloadConnectModelsSuccess,
-  props<{ result: boolean, jobModelsList: Model3D[] }>()
+  props<{ result: boolean; jobModelsList: Model3D[] }>()
 );
 
 export const downloadConnectModelsFailure = createAction(
@@ -220,7 +200,7 @@ export const addTakeoffEntryFailure = createAction(
 
 export const deleteTakeoffEntry = createAction(
   QuantityTakeoffManagerActionTypes.DeleteTakeoffEntry,
-  props<{ 
+  props<{
     itemToDelete: ConnectFileItem;
     parentToUpdate?: ConnectFileItem;
   }>()
@@ -228,7 +208,7 @@ export const deleteTakeoffEntry = createAction(
 
 export const updateTakeoffEntry = createAction(
   QuantityTakeoffManagerActionTypes.UpdateTakeoffEntry,
-  props<{ 
+  props<{
     itemToUpdate: ConnectFileItem;
     propertyName: string;
     parentToUpdate?: ConnectFileItem;

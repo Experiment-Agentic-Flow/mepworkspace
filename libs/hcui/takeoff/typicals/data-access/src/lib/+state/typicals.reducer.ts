@@ -1,3 +1,4 @@
+
 import { Action, createReducer, on } from '@ngrx/store';
 import * as TypicalsActions from './typicals.actions';
 import { TypicalDefinition } from '@hcworkspace/hcui/takeoff/typicals/model';
@@ -56,7 +57,7 @@ export const reducer = createReducer(
     ...state,
     isExistingTypical: action.typicalItemExists,
   })),
-  on(TypicalsActions.editTypicalSuccess, TakeoffOrchestratorEvents.editTypicalSuccess, (state) => ({
+  on(TakeoffOrchestratorEvents.editTypicalSuccess, (state) => ({
     ...state,
     isTypicalSuccessfullyUpdated: true,
     isExistingTypical: undefined,

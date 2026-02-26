@@ -1,0 +1,87 @@
+<div class="settings-section">
+  <div class="section-content">
+    <!-- Current Tags Display -->
+    <div class="form-field">
+      <modus-wc-input-label label-text="Project Tags" size="md"></modus-wc-input-label>
+      <p class="field-helper-text">Add tags to help identify and categorize this project</p>
+
+      <!-- Add New Tag Input -->
+      <div class="tag-autocomplete">
+        <div class="tag-input-row">
+          <modus-wc-text-input
+            placeholder="Type a tag and press Enter..."
+            [value]="newTagInput()"
+            [includeSearch]="true"
+            [includeClear]="!!newTagInput()"
+            size="md"
+            (inputChange)="onTagInputChange($event)"
+            (inputFocus)="onTagInputFocus()"
+            (inputBlur)="onTagInputBlur()"
+            (keydown.enter)="onTagInputEnter()"
+            (keydown.escape)="onTagInputEscape()"
+            (keydown.arrowdown)="onTagInputArrowDown()"
+            (keydown.arrowup)="onTagInputArrowUp()">
+          </modus-wc-text-input>
+        </div>
+
+        <!-- Suggestions Dropdown -->
+        @if (showDropdown() && newTagInput().trim()) {
+          <div class="tag-suggestions-dropdown">
+            @if (filteredAvailableTags().length > 0) {
+              <div class="suggestions-section">
+                <div class="section-label">Available Tags</div>
+                @for (tag of filteredAvailableTags(); track tag; let i = $index) {
+                  <div
+                    class="suggestion-item"
+                    [class.highlighted]="highlightedSuggestionIndex() === i"
+                    (click)="onTagSelect(tag)"
+                    (mouseenter)="tagHighlightIndex.emit(i)">
+                    <modus-wc-icon name="tag" size="sm"></modus-wc-icon>
+                    <span>{{ tag }}</span>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (!tagExistsInAvailable() && !tagAlreadyAdded()) {
+              <div class="suggestions-section create-section">
+                <div
+                  class="suggestion-item create-new"
+                  [class.highlighted]="highlightedSuggestionIndex() === filteredAvailableTags().length"
+                  (click)="onTagCreate()">
+                  <modus-wc-icon name="add" size="sm"></modus-wc-icon>
+                  <span>Create "<strong>{{ newTagInput().trim() }}</strong>"</span>
+                </div>
+              </div>
+            }
+
+            @if (tagAlreadyAdded()) {
+              <div class="no-suggestions">
+                <span>Tag already added to project</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Tags Display using Modus Chips -->
+      <div class="tags-display">
+        @if (projectTags() && projectTags().length > 0) {
+          @for (tag of projectTags(); track tag) {
+            <modus-wc-chip
+              [label]="tag"
+              [showRemove]="true"
+              size="md"
+              (chipRemove)="onChipClose(tag)">
+            </modus-wc-chip>
+          }
+        } @else {
+          <p class="tags-empty-state">
+            <modus-wc-icon name="tag" size="sm"></modus-wc-icon>
+            No tags added yet. Add tags to help categorize your project.
+          </p>
+        }
+      </div>
+    </div>
+  </div>
+</div>

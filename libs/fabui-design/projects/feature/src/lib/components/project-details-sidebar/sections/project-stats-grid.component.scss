@@ -1,0 +1,70 @@
+// ============================================================
+// Project Stats Grid Component
+// ============================================================
+
+.sidebar-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.sidebar-stat-card-wrapper {
+  background: var(--fab-color-surface-primary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
+  box-shadow: var(--fab-shadow-card);
+  padding: 0.75rem;
+  transition: box-shadow 0.2s ease;
+  
+  &:hover {
+    box-shadow: var(--fab-shadow-card-hover);
+  }
+}
+
+.sidebar-stat-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-stat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.sidebar-stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--fab-color-text-primary);
+  line-height: 1.2;
+}
+
+.sidebar-stat-label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--fab-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  line-height: 1.2;
+}
+
+.sidebar-stat-detail {
+  font-size: 0.625rem;
+  color: var(--fab-color-text-tertiary);
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  
+  .stat-separator {
+    color: var(--fab-color-text-disabled);
+  }
+}
+
+// Dark mode handled automatically via --fab-* global variables

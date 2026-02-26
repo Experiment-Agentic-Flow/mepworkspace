@@ -44,6 +44,8 @@ export const inGroundProperties = createSelector(getCableState, (state: CableSta
 export const thermalInsulation = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.thermalInsulation);
 export const parallelCables = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.parallelCablesSettings);
 export const isApplying = createSelector(getCableState, (state: CableState) => state.isApplying);
+export const selectBulkCables = createSelector(getCableState, (state: CableState) => state.bulkCables);
+export const selectBulkCablesLoaded = createSelector(getCableState, (state: CableState) => state.bulkCablesLoaded);
 export const selectError = createSelector(
     getCableState,
     (state: CableState) => state.error ?? null
@@ -110,9 +112,9 @@ export const isApplyEnabled = createSelector(
     isInputEnabled,
     selectValidationErrors,
     selectIsCpcChecked,
-    (isInputEnabledValue, validationErrors, isCpcChecked) => 
-        isInputEnabledValue && 
-        Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0) && 
+    (isInputEnabledValue, validationErrors, isCpcChecked) =>
+        isInputEnabledValue &&
+        Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0) &&
         isCpcChecked
 );
 
@@ -287,6 +289,7 @@ export const connectionTypeOptions = createSelector(getCableState, (state: Cable
 
 
 export const overriddenDesignAllowance = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableLength?.overrideDesignAllowance);
+export const cableSizeId = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.size?.id);
 export const neutralCableSizeId = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableNeutralSetting?.reducedNeutralSizeId);
 export const euroClassification = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.euroClassification?.euroClass);
 export const projectId = createSelector(getCableState, (state: CableState) => state.projectId);

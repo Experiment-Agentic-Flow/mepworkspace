@@ -62,4 +62,8 @@ export class ProjectFilesFacade {
   getConnectFileDownloadUrl(fileId: string): Promise<{ id: string; versionId: string; url: string }> {
     return this.projectFilesService.getConnectFileDownloadUrl(fileId);
   }
+
+  renameFileInConnect(fileId: string, newFileName: string): Promise<{ id: string; name: string }> {
+    return this.projectFilesService.renameFileInConnect(fileId, newFileName);
+  }
 }

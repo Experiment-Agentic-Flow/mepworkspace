@@ -1,10 +1,5 @@
 import { Injectable, inject, Signal } from '@angular/core';
-import {
-  createGridOptions,
-  createSelectionOptions,
-  createToolbarOptions,
-  MEPGridOptions
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
 import { TranslocoService } from '@jsverse/transloco';
 import { BreakdownItem } from '@hcworkspace/hcui/closeout/model';
@@ -17,7 +12,8 @@ export class CostAllocationWbsGridConfig {
   getGridOptions(
     dataSource: BreakdownItem[],
     currencySymbol: Signal<string>,
-    getToBeDistributedAmount: () => number
+    getToBeDistributedAmount: () => number,
+    onCreateNewTag: () => void
   ): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,
@@ -29,22 +25,22 @@ export class CostAllocationWbsGridConfig {
       allowColumnReordering: false,
       editing: {
         allowUpdating: true,
-        mode: 'cell'
+        mode: 'cell',
       },
       selection: createSelectionOptions({
         mode: 'multiple',
         showCheckBoxesMode: 'always',
-        selectAllMode: 'page'
+        selectAllMode: 'page',
       }),
       sorting: {
-        mode: 'none'
+        mode: 'none',
       },
       filterRow: {
-        visible: false
+        visible: false,
       },
       scrolling: {
         mode: 'standard',
-        showScrollbar: 'always'
+        showScrollbar: 'always',
       },
       summary: {
         totalItems: [
@@ -57,28 +53,36 @@ export class CostAllocationWbsGridConfig {
               return 'To be distributed: ' + currencySymbol() + formatted;
             },
             alignment: 'right',
-            cssClass: 'allocation-summary-text'
+            cssClass: 'allocation-summary-text',
           },
           {
             column: 'percentage',
             summaryType: 'count',
             customizeText: () => '',
-            cssClass: 'summary-cell-empty'
+            cssClass: 'summary-cell-empty',
           },
           {
             column: 'amount',
             summaryType: 'count',
             customizeText: () => '',
-            cssClass: 'summary-cell-empty'
+            cssClass: 'summary-cell-empty',
           },
           {
             column: 'containsTakeoffs',
             summaryType: 'count',
             customizeText: () => '',
-            cssClass: 'summary-cell-empty'
-          }
-        ] as any[]
-      }
+            cssClass: 'summary-cell-empty',
+          },
+        ] as any[],
+      },
+      noDataInfoGraphic: {
+        imageSrc: '',
+        title: this.translocoService.translate('closeoutFeature.wbsCostAllocation.noBreakdowns'),
+        message: this.translocoService.translate('closeoutFeature.wbsCostAllocation.noBreakdownsMessage'),
+        showOnlyOnInitialLoad: false,
+        buttonText: this.translocoService.translate('closeoutFeature.wbsCostAllocation.newBreakdownTag'),
+        buttonAction: onCreateNewTag,
+      },
     });
 
     return options;

@@ -7,12 +7,14 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 import { UserSettingsMenuComponent } from './user-settings-menu.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { ApplicationRef, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationRef, provideZoneChangeDetection, signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('UserSettingsMenuComponent', () => {
   let component: UserSettingsMenuComponent;
   let fixture: ComponentFixture<UserSettingsMenuComponent>;
   let navigationFacade: NavigationFacade;
+  let mockFeatureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     navigationFacade = MockService(NavigationFacade);
@@ -21,6 +23,10 @@ describe('UserSettingsMenuComponent', () => {
     navigationFacade.isUserSettingsPopoverVisible$ = EMPTY;
     navigationFacade.topbarElements$ = EMPTY;
     navigationFacade.userSettings$ = EMPTY;
+
+    mockFeatureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -47,7 +53,8 @@ describe('UserSettingsMenuComponent', () => {
           }),
         },
         { provide: NavigationFacade, useValue: navigationFacade },
-        provideZoneChangeDetection()
+        { provide: FeatureFlagsApi, useValue: mockFeatureFlagsApi },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -240,13 +247,16 @@ describe('UserSettingsMenuComponent', () => {
     });
   });
 
-  it('should toggle the popover', () => {
+  it('should toggle the popover and close gainsight when feature flag is disabled', () => {
+    (mockFeatureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(false));
+
     initComponent();
     component.togglePopover();
     fixture.detectChanges();
 
     expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
     expect(navigationFacade.toggleUserSettingsPopover).toHaveBeenCalled();
+    expect(component.isProfilePanelOpen()).toBe(false);
   });
 
   it('should set navSettingsIcons', () => {
@@ -289,6 +299,24 @@ describe('UserSettingsMenuComponent', () => {
 
       expect(component.isTrimbleAssistantPopUpVisible).toBe(false);
     });
+
+    it('should close profile panel when it is open', () => {
+      initComponent();
+      component.isProfilePanelOpen.set(true);
+
+      component.onClickTrimbleAssistant();
+
+      expect(component.isProfilePanelOpen()).toBe(false);
+    });
+
+    it('should not affect profile panel when it is already closed', () => {
+      initComponent();
+      component.isProfilePanelOpen.set(false);
+
+      component.onClickTrimbleAssistant();
+
+      expect(component.isProfilePanelOpen()).toBe(false);
+    });
   });
   describe('closeTrimbleAssistantPopUp', () => {
     it('should set isTrimbleAssistantPopUpVisible to false when called', () => {
@@ -296,8 +324,90 @@ describe('UserSettingsMenuComponent', () => {
       component.isTrimbleAssistantPopUpVisible = true;
 
       component.closeTrimbleAssistantPopUp();
-      
+
       expect(component.isTrimbleAssistantPopUpVisible).toBe(false);
+    });
+  });
+
+  describe('profile panel', () => {
+    describe('when feature flag is enabled', () => {
+      beforeEach(() => {
+        (mockFeatureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      });
+
+      it('should open profile panel when togglePopover is called and panel is closed', () => {
+        initComponent();
+        component.isProfilePanelOpen.set(false);
+
+        component.togglePopover();
+
+        expect(component.isProfilePanelOpen()).toBe(true);
+        expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
+        expect(navigationFacade.toggleUserSettingsPopover).not.toHaveBeenCalled();
+      });
+
+      it('should close profile panel when togglePopover is called and panel is already open', () => {
+        initComponent();
+        component.isProfilePanelOpen.set(true);
+
+        component.togglePopover();
+
+        expect(component.isProfilePanelOpen()).toBe(false);
+        expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
+        expect(navigationFacade.toggleUserSettingsPopover).not.toHaveBeenCalled();
+      });
+
+      it('should open profile panel when toggleProfilePanelVisibility is called and panel is closed', () => {
+        initComponent();
+        component.isProfilePanelOpen.set(false);
+
+        component.toggleProfilePanelVisibility();
+
+        expect(component.isProfilePanelOpen()).toBe(true);
+      });
+
+      it('should close profile panel when toggleProfilePanelVisibility is called and panel is open', () => {
+        initComponent();
+        component.isProfilePanelOpen.set(true);
+
+        component.toggleProfilePanelVisibility();
+
+        expect(component.isProfilePanelOpen()).toBe(false);
+      });
+
+      it('should close profile panel when closeProfilePanel is called', () => {
+        initComponent();
+        component.isProfilePanelOpen.set(true);
+
+        component.closeProfilePanel();
+
+        expect(component.isProfilePanelOpen()).toBe(false);
+      });
+
+      it('should close profile panel in closeAllPopups when panel is open', () => {
+        initComponent();
+        component.isProfilePanelOpen.set(true);
+
+        component.closeAllPopups();
+
+        expect(component.isProfilePanelOpen()).toBe(false);
+      });
+    });
+
+    describe('when feature flag is disabled', () => {
+      beforeEach(() => {
+        (mockFeatureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(false));
+      });
+
+      it('should not open profile panel when togglePopover is called', () => {
+        initComponent();
+
+        component.togglePopover();
+
+        expect(component.isProfilePanelOpen()).toBe(false);
+        expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
+        expect(navigationFacade.toggleUserSettingsPopover).toHaveBeenCalled();
+      });
     });
   });
 });

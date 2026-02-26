@@ -1,0 +1,101 @@
+<div class="tab-content">
+  <!-- Creation Mode: active when user clicks "Create New Assembly" -->
+  @if (showCreateForm()) {
+    <!-- Creation/Edit mode header -->
+    <div class="creation-mode-header">
+      <span class="creation-mode-title">{{ editingAssembly() ? 'Editing Assembly' : 'Creating Assemblies' }}</span>
+      <modus-wc-button
+        variant="outlined"
+        color="primary"
+        size="sm"
+        (buttonClick)="onCancelCreate()">
+        Done
+      </modus-wc-button>
+    </div>
+
+    <!-- Validation error alert -->
+    @if (creationError()) {
+      <div class="inline-alert">
+        <modus-wc-alert
+          variant="error"
+          [alertTitle]="creationError()!"
+          icon="warning">
+        </modus-wc-alert>
+      </div>
+    }
+
+    <!-- WP conflict warning -->
+    @if (wpConflictWarning()) {
+      <div class="inline-alert">
+        <modus-wc-alert
+          variant="warning"
+          [alertTitle]="wpConflictWarning()!"
+          icon="warning">
+        </modus-wc-alert>
+      </div>
+    }
+
+    <!-- Inline instruction alert -->
+    @if (selectedElementIds().length === 0 && !creationError() && !wpConflictWarning()) {
+      <div class="inline-alert">
+        <modus-wc-alert
+          variant="info"
+          alert-title="Select parts in the 3D viewer to create an assembly"
+          icon="cursor">
+        </modus-wc-alert>
+      </div>
+    }
+
+    <!-- Selection details (always visible in creation mode) -->
+    <fabui-selection-section
+      [selectedElementIds]="selectedElementIds()"
+      [preview]="currentPreview()"
+      (highlightRequested)="onHighlightSelection()"
+      (clearRequested)="onClearSelection()"
+      (selectAllRequested)="onSelectAll()"
+      (deselectAllRequested)="onDeselectAll()"
+      (elementToggled)="onElementToggled($event)"
+      (addMoreToggled)="onAddMoreToggled($event)">
+    </fabui-selection-section>
+
+    <!-- Assembly Form (always visible in creation mode, button disabled until selection) -->
+    <fabui-assembly-form
+      [selectedCount]="selectedElementIds().length"
+      [selectedElementIds]="selectedElementIds()"
+      [loosePartToWpMap]="loosePartToWpMap"
+      [workPackages]="allWorkPackages()"
+      [allAssemblies]="allAssemblies()"
+      [nextColor]="nextAssemblyColor()"
+      [loading]="assemblyLoading()"
+      [suggestedName]="currentPreview()?.suggestedName || ''"
+      [editingAssembly]="editingAssembly()"
+      (formSubmitted)="onFormSubmitted($event)"
+      (cancelRequested)="onCancelCreate()">
+    </fabui-assembly-form>
+  } @else {
+    <!-- Default state: "Create New Assembly" button always visible -->
+    <div class="create-button-section">
+      <modus-wc-button
+        variant="filled"
+        color="primary"
+        size="md"
+        [fullWidth]="true"
+        (buttonClick)="onShowCreateForm()">
+        <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+        Create New Assembly
+      </modus-wc-button>
+    </div>
+  }
+
+  <!-- Assembly List (always visible) -->
+  <fabui-assembly-list
+    [assemblies]="allAssemblies()"
+    [activeAssemblyId]="activeAssembly()?.id || null"
+    [disabled]="showCreateForm()"
+    (assemblyClicked)="onAssemblyClick($event)"
+    (editRequested)="onAssemblyEdit($event)"
+    (deleteRequested)="onAssemblyDelete($event)"
+    (showAllRequested)="onShowAllAssemblies()"
+    (colorizeAllRequested)="onColorizeAllAssemblies()">
+  </fabui-assembly-list>
+</div>

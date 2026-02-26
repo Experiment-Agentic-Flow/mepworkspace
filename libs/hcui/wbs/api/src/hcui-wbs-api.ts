@@ -1,4 +1,4 @@
-import { Signal } from '@angular/core';
+import { Signal, WritableSignal } from '@angular/core';
 import { WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 import { Observable } from 'rxjs';
 import { WbsReferenceData, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
@@ -17,6 +17,7 @@ export abstract class HcuiWbsApi {
   nodesLoaded$: Observable<boolean>;
   createNodeSuccess$: Observable<void>;
   selectedCategory$: Observable<{ id: string; name: string; treeName: string; forestId: string; industry: Industry }>;
+  categoryWbsTagId: WritableSignal<string>;
   abstract selectedTags: Signal<WbsNodeExtended[]>;
   abstract setSelectedTags(wbsNodesExtended: WbsNodeExtended[]): void;
   abstract suggestedTags: Signal<WbsNodeExtended[]>;
