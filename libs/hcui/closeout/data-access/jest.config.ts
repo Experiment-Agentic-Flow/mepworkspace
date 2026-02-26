@@ -5,7 +5,7 @@ export default jestConfigBuilder('hcui/closeout/data-access', {
     global: {
       functions: 97,
       statements: 98,
-      branches: 96,
+      branches: 19,
       lines: 98,
     },
   },

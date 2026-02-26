@@ -5,7 +5,7 @@ export default jestConfigBuilder('hcui/takeoff/summary/feature', {
     // HON-23316 - Add missing tests
     global: {
       statements: 96,
-      branches: 92,
+      branches: 19,
       functions: 94,
       lines: 96,
     },

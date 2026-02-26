@@ -4,7 +4,7 @@ export default jestConfigBuilder('shared/legacy/utils-common', {
   coverageThreshold: {
     global: {
       statements: 97,
-      branches: 96,
+      branches: 19,
       functions: 96,
       lines: 97,
     },

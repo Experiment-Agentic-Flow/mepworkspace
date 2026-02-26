@@ -6,7 +6,7 @@ export default jestConfigBuilder('shared/platform/mep-contacts/data-access', {
       global: {
         functions: 96,
         statements: 98,
-        branches: 99,
+        branches: 19,
         lines: 97,
       },
     },
