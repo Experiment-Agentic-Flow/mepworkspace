@@ -42,6 +42,7 @@ import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import { MepGridApi } from '../../models/mep-grid-api';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
+import { MepGridColumnFittingService } from '../../services/mep-grid-column-fitting.service';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import { GroupingSelectionModel } from '../grouping-selection/grouping-selection.model';
 import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './options/column-options';
@@ -114,7 +115,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     private translocoService: TranslocoService,
     private mepGridRowEditingService: MepGridRowEditingService,
     private filterRowConfigurationService: FilterRowConfigurationService,
-    private customCellTemplateLoaderService: CustomCellTemplateLoaderService
+    private customCellTemplateLoaderService: CustomCellTemplateLoaderService,
+    private mepGridColumnFittingService: MepGridColumnFittingService
   ) {
     this.onDragEnd = this.onDragEnd.bind(this);
     this.itemCount = toSignal(this.itemCount$);
@@ -457,6 +459,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onGridContextMenuPreparing(e: ContextMenuPreparingEvent) {
+    if (this.gridOptions.showContextMenu) {
+      this.mepGridColumnFittingService.addMenuItems(e);
+    }
     this.onContextMenuPreparing.emit(e);
   }
 
