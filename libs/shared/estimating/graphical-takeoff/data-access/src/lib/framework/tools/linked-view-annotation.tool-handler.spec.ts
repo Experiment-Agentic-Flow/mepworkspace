@@ -46,7 +46,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
         return signal(MODES.select);
       },
       get canvasTool() {
-        return signal({ name: AnnotationGroupType.linkedView, paused: false } as CanvasTool);
+        return signal({ name: AnnotationGroupType.linkedView } as CanvasTool);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -105,9 +105,8 @@ describe('LinkedViewAnnotationToolHandler', () => {
       it('should do nothing', () => {
         const event = new MouseEvent('test', { button: 2 });
 
-        jest.spyOn(tool, 'addLink');
         tool.onMouseUp({ e: event });
-        expect(tool.addLink).not.toHaveBeenCalled();
+        expect(objectFactory.buildLinkedView).not.toHaveBeenCalled();
       });
     });
 
@@ -115,66 +114,15 @@ describe('LinkedViewAnnotationToolHandler', () => {
       it('should do nothing if in pan mode', () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
         const event = { e: { button: 0 } };
-        jest.spyOn(tool, 'addLink');
 
         tool.onMouseUp({ e: event });
 
-        expect(tool.addLink).not.toHaveBeenCalled();
-      });
-
-      it('should reset options if active tool is paused', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockReturnValue({
-          name: AnnotationGroupType.linkedView,
-          currentStep: LinkedViewStep.firstLinkAdded,
-          paused: true,
-        });
-        jest.spyOn(tool, 'resetOptions');
-        const event = new MouseEvent('test', { button: 0 });
-
-        tool.onMouseUp({ e: event });
-
-        expect(tool.resetOptions).toHaveBeenCalled();
-      });
-
-      it('should call addLink if active is not paused ', () => {
-        const event = { e: { button: 0 } };
-
-        jest.spyOn(tool, 'addLink').mockReturnValue();
-
-        tool.onMouseUp(event);
-
-        expect(tool.addLink).toHaveBeenCalledWith(event);
+        expect(objectFactory.buildLinkedView).not.toHaveBeenCalled();
       });
     });
-  });
 
-  describe('isActive', () => {
-    it('should return true if active tool name is linkedView', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({
-          name: AnnotationGroupType.linkedView,
-          currentStep: LinkedViewStep.firstLinkAdded,
-          paused: false,
-        })
-      );
-
-      const isActive = tool.isActive();
-
-      expect(isActive).toBe(true);
-    });
-
-    it('should return false if active tool name is not linkedView', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
-
-      const isActive = tool.isActive();
-
-      expect(isActive).toBe(false);
-    });
-  });
-
-  describe('addLink', () => {
     it('should add a link and call linkAdded with group + transform', () => {
-      const event = { e: { id: 'call_test' } };
+      const event = { e: { id: 'call_test', button: 0 } };
       ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 120, y: 450 });
       jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('group_test_id');
       jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').mockImplementation(() => {
@@ -185,7 +133,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       const converterGroup = { id: 'group_123', drawingId: 'draw_123' } as AnnotationGroup;
       jest.spyOn(fabricAnnotationConverter, 'toLinkedViewAnnotationGroup').mockReturnValue(converterGroup as any);
 
-      tool.addLink(event);
+      tool.onMouseUp(event);
 
       expect(fabricAnnotationConverter.toLinkedViewAnnotationGroup).toHaveBeenCalledWith(<any>{ id: 'test' });
 
@@ -208,6 +156,29 @@ describe('LinkedViewAnnotationToolHandler', () => {
     });
   });
 
+  describe('isActive', () => {
+    it('should return true if active tool name is linkedView', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
+        signal({
+          name: AnnotationGroupType.linkedView,
+          currentStep: LinkedViewStep.addingSecondLink,
+        })
+      );
+
+      const isActive = tool.isActive();
+
+      expect(isActive).toBe(true);
+    });
+
+    it('should return false if active tool name is not linkedView', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
+
+      const isActive = tool.isActive();
+
+      expect(isActive).toBe(false);
+    });
+  });
+
   describe('cancelRun', () => {
     it('should remove the unsaved linked view annotations from the canvas and reset the tool state ', () => {
       const event = { e: { button: 0 } };
@@ -227,7 +198,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       jest.spyOn(tool, 'resetLinkAnnotations');
       jest.spyOn(objectFactory, 'buildLinkedView').mockReturnValue(<any>{ id: 'test' });
       jest.spyOn(ObjectUtils, 'destroy').mockImplementation();
-      tool.addLink(event);
+      tool.onMouseUp(event);
 
       tool.cancelRun({ isExternal: null });
 

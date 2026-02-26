@@ -1,4 +1,11 @@
 {
+  "cancel": "Annuleren",
+  "annotationMergeToast": {
+    "toastContent": "Selecteer annotatie om samen te voegen"
+  },
+  "annotationSplitToast": {
+    "toastContent": "Selecteer het gedeelte om gelinkt te houden aan de Estimating applicatie"
+  },
   "contextMenu": {
     "addPoint": "Punt toevoegen",
     "split": "Splitsen",
@@ -69,15 +76,8 @@
     "nameLabel": "Naam"
   },
   "linkedView": {
-    "secondStepInstructions": {
-      "content": "Navigeer naar de tekening en het gebied waar u het tweede punt wilt plaatsen. Als u klaar bent, drukt u op de knop Volgende en plaatst u vervolgens het tweede punt.",
-      "nextButton": "Volgende",
-      "cancelButton": "Annuleren"
-    },
-    "firstStepInstructions": {
-      "content": "Plaats het eerste punt op de tekening.",
-      "cancelButton": "Annuleren"
-    }
+    "secondStepInstructions": "Navigeer naar de tekening en het gebied waar u het tweede punt wilt plaatsen.",
+    "firstStepInstructions": "Plaats het eerste punt op de tekening."
   },
   "projectsWithoutConnect": {
     "title": "Afbeelding toevoegen",
@@ -214,7 +214,6 @@
     "orthogonalRoutes": "Orthogonale routes",
     "snackbar": {
       "selectEndpoint": "Selecteer het eindpunt waarmee u verbinding wilt maken.",
-      "cancelButton": "Annuleren",
       "createEndpointOnDrawing": "Teken en geef een naam aan het nieuwe eindpunt waarmee u verbinding wilt maken."
     },
     "toast": {
