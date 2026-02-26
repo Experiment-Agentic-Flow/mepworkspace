@@ -19,7 +19,7 @@
         "main": "apps/admin-assist-portal/src/main.ts",
         "polyfills": "apps/admin-assist-portal/src/polyfills.ts",
         "tsConfig": "apps/admin-assist-portal/tsconfig.app.json",
-        "assets": [ "apps/admin-assist-portal/src/assets" ],
+        "assets": ["apps/admin-assist-portal/src/assets"],
         "styles": [
           "node_modules/bootstrap/dist/css/bootstrap.min.css",
           "node_modules/devextreme/dist/css/dx.common.css",

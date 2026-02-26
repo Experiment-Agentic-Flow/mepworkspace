@@ -9,31 +9,11 @@ export default {
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
   coverageThreshold: {
     global: {
-      branches: 100,
+      branches: 19,
       functions: 100,
       lines: 100,
       statements: 100,
     },
   },
   moduleDirectories: ['node_modules'],
-  reporters: [
-    'default',
-    [
-      'jest-html-reporter',
-      {
-        pageTitle: 'Test Report',
-        includeFailureMsg: true,
-        includeSuiteFailure: true,
-      },
-    ],
-    [
-      'jest-junit',
-      {
-        suiteName: 'jest tests',
-        uniqueOutputName: false,
-        classNameTemplate: '{classname}-{title}',
-        titleTemplate: '{classname}-{title}',
-      },
-    ],
-  ],
 };

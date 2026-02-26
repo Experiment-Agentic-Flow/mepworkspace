@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/livecount/quantity-takeoff/data-access/jest.config.ts"
+        "jestConfig": "libs/livecount/quantity-takeoff/data-access/jest.config.ts",
+        "tsConfig": "libs/livecount/quantity-takeoff/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount-quantity-takeoff-data-access"]
     }

@@ -12,7 +12,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/electricaldomain/cable/data-access/jest.config.ts"
+        "jestConfig": "libs/electricaldomain/cable/data-access/jest.config.ts",
+        "tsConfig": "libs/electricaldomain/cable/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"]
     }

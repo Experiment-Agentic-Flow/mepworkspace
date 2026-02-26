@@ -63,7 +63,6 @@ export type PenAnnotationTool = { name: AnnotationGroupType.pen };
 export type DimensionAnnotationTool = { name: AnnotationGroupType.dimension };
 export type LinkedViewAnnotationTool = {
   name: AnnotationGroupType.linkedView;
-  paused: boolean;
   currentStep: LinkedViewStep;
 };
 export type ImageAnnotationTool = { name: AnnotationGroupType.image };

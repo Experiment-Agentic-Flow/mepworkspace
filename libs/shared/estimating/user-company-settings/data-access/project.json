@@ -27,7 +27,8 @@
         "jestConfig": "libs/shared/estimating/user-company-settings/data-access/jest.config.ts",
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
-        }
+        },
+        "tsConfig": "libs/shared/estimating/user-company-settings/data-access/tsconfig.spec.json"
       }
     }
   }

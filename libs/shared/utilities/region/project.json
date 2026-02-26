@@ -10,7 +10,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-region"],
       "options": {
-        "jestConfig": "libs/shared/utilities/region/jest.config.ts"
+        "jestConfig": "libs/shared/utilities/region/jest.config.ts",
+        "tsConfig": "libs/shared/utilities/region/tsconfig.spec.json"
       },
       "configurations": {
         "ci": {
