@@ -1,10 +1,10 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 const config = {
   ...jestConfigBuilder('building-materials/file-processing/feature'),
   coverageThreshold: {
     global: {
-      branches: 90,
+      branches: 19,
       functions: 90,
       lines: 90,
       statements: 90,

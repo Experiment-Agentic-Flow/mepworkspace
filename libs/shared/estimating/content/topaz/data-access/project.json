@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/content/topaz/data-access/jest.config.ts"
+        "jestConfig": "libs/shared/estimating/content/topaz/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/content/topaz/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-topaz-data-access"]
     }

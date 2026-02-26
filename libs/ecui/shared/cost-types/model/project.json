@@ -5,6 +5,11 @@
   "sourceRoot": "libs/ecui/shared/cost-types/model/src",
   "prefix": "twineworkspace",
   "tags": ["scope:ecui-shared", "type:model"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -18,11 +23,6 @@
       "options": {
         "jestConfig": "libs/ecui/shared/cost-types/model/jest.config.ts"
       }
-    }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "styleext": "scss"
     }
   }
 }
