@@ -1,0 +1,154 @@
+@import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep {
+  .upload-file-modal {
+    background-color: #0006;
+
+    .close-modal {
+      cursor: pointer;
+    }
+
+    .modus-wc-modal-box {
+      max-width: 634px;
+      background-color: $col_neutral_white;
+    }
+
+    .modus-wc-input-label {
+      .required-indicator {
+        display: inline;
+        padding: 0;
+      }
+    }
+
+    .modus-wc-file-dropzone {
+      .dropzone-content {
+        width: 100%;
+        height: auto;
+        padding: 0;
+        border-radius: 8px;
+        border: 2px dashed $col_neutral_gray_6;
+        background-color: $col_neutral_gray_light;
+
+        &.dragging-over {
+          border: 2px dashed $col_blue;
+          background-color: $col_blue_pale;
+          color: $col_neutral_gray_10;
+        }
+      }
+
+      .default-content > span {
+        display: none;
+      }
+
+      .default-content > div {
+        display: block !important;
+      }
+    }
+
+    .save-modal-btn {
+      position: relative;
+      overflow: hidden;
+      background-color: $col_blue;
+      color: $col_neutral_white;
+      border-color: $col_blue;
+
+      &:disabled {
+        opacity: 0.3;
+      }
+
+      &:hover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(255, 255, 255, 0.15);
+        pointer-events: none;
+      }
+
+      &:active::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
+    }
+  }
+
+  .discard-upload-modal {
+    .modus-wc-modal-box {
+      max-width: 383px;
+      background-color: $col_neutral_white;
+    }
+
+    .discard-btn {
+      position: relative;
+      overflow: hidden;
+      background-color: $col_red_dark;
+      border-color: $col_red_dark;
+
+      &:hover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(255, 255, 255, 0.15);
+        pointer-events: none;
+      }
+
+      &:active::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+      }
+    }
+  }
+
+  .invalid-file-toast {
+    z-index: 1000;
+    .invalid-file-alert {
+      .title {
+        font-size: 16px;
+        font-weight: 400;
+      }
+
+      .modus-wc-btn {
+        &:hover {
+          background-color: transparent;
+        }
+        .modus-wc-icon {
+          font-size: 18px;
+        }
+      }
+    }
+  }
+}
+
+.file-upload-title {
+  font-weight: 700;
+  color: $col_neutral_gray_10;
+}
+
+.file-upload-content-label {
+  color: $col_neutral_gray_8;
+}
+
+.file-upload-dropzone {
+  font-size: 12px;
+  padding: 22px 0;
+
+  .dropzone-title {
+    font-weight: 600;
+    .dropzone-title-highlight {
+      color: $col_blue;
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .dropzone-subtitle {
+    font-weight: 400;
+    color: $col_neutral_gray_6;
+  }
+}
