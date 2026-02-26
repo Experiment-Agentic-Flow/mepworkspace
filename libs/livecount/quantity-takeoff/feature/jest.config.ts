@@ -1,4 +1,4 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 import { join } from 'path';
 
 const config = jestConfigBuilder('livecount/quantity-takeoff/feature', {

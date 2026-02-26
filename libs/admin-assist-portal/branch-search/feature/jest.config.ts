@@ -1,4 +1,4 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 const config = {
   ...jestConfigBuilder('admin-assist-portal/branch-search/feature'),
