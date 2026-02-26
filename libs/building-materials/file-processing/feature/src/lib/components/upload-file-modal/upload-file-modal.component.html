@@ -29,7 +29,6 @@
       ></mep-uploaded-file-info>
     } @else {
       <modus-wc-file-dropzone
-        max-total-file-size-bytes="104857600"
         id="file-upload-dropzone"
         include-state-icon="false"
         file-dragged-over-instructions=""
@@ -46,7 +45,9 @@
     }
   </span>
   <modus-wc-button slot="footer" color="tertiary" id="close-modal-btn" (click)="closeModal()">Close</modus-wc-button>
-  <modus-wc-button slot="footer" color="primary" id="save-modal-btn" disabled="true">Save</modus-wc-button>
+  <modus-wc-button slot="footer" color="primary" id="save-modal-btn" custom-class="save-modal-btn" disabled="true"
+    >Save</modus-wc-button
+  >
 </modus-wc-modal>
 
 <modus-wc-modal
@@ -64,9 +65,7 @@
   <span slot="content" class="p-0">
     <p class="">Are you sure you want to cancel? All entered metadata will be discarded.</p>
   </span>
-  <modus-wc-button slot="footer" color="tertiary" custom-class="keep-editing-btn" (click)="closeDiscardModal()"
-    >Keep Editing</modus-wc-button
-  >
+  <modus-wc-button slot="footer" color="tertiary" (click)="closeDiscardModal()">Keep Editing</modus-wc-button>
   <modus-wc-button slot="footer" color="danger" custom-class="discard-btn" (click)="discardChanges()"
     >Discard</modus-wc-button
   >
