@@ -1,17 +1,17 @@
 @use '../closeout-devextreme-overrides/closeout-overrides.scss' as *;
 
-:host ::ng-deep tr.dx-header-row>td.dx-datagrid-action {
-    text-align: left !important;
+:host ::ng-deep tr.dx-header-row > td.dx-datagrid-action {
+  text-align: left !important;
 }
 
 :host ::ng-deep .dx-revert-button {
   display: none !important;
 }
 
-.equipment-content{
-  padding: 12px 24px 24px 24px; 
-  background-color: #F9F9FB; 
-  border: 1px solid #DEDEE0;
+.equipment-content {
+  padding: 12px 24px 24px 24px;
+  background-color: #f9f9fb;
+  border: 1px solid #dedee0;
   display: inline-block;
 }
 
@@ -22,42 +22,42 @@
 }
 
 :host ::ng-deep #btnAddEquipment {
-   margin: 8px 16px 8px;
+  margin: 4px 8px;
 }
 
-  .closeout-footer {
-    width: 100%;
-    display: flex;
-    justify-content: flex-end;
-    padding: 0 24px;
-    border-top: 1px solid #DADADC;
-    box-shadow: 0 1px 0 0 #E2E2E7;
-    height: 72px;
-    margin: 0 -15px;
-    position: absolute;
-    bottom: 0;
+.closeout-footer {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 24px;
+  border-top: 1px solid #dadadc;
+  box-shadow: 0 1px 0 0 #e2e2e7;
+  height: 72px;
+  margin: 0 -15px;
+  position: absolute;
+  bottom: 0;
 }
 
 .closeout-footer > div {
-    text-align: right;
+  text-align: right;
 }
 
 .closeout-footer-equipcost,
 .closeout-footer-totalcost {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .closeout-footer-title {
   font-size: 10px;
-	color: #1B1A26;
+  color: #1b1a26;
 }
 
 .closeout-footer-value {
-    font-size: 18px;
-    font-weight: 600;
-    color: #1B1A26;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1b1a26;
 }
 
 .closeout-footer-totalcost {
@@ -68,17 +68,23 @@
   margin: -10px;
   padding: 10px 2px;
   cursor: pointer;
-  color: #8C8B96;
+  color: #8c8b96;
 }
 
-:host ::ng-deep  #gridRentalEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
-  border-color: transparent;  
+:host ::ng-deep #gridRentalEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {
+  border-color: transparent;
 }
 
 :host ::ng-deep #gridRentalEquipment .dx-datagrid-headers table td div.dx-datagrid-text-content {
   white-space: normal;
 }
 
-:host ::ng-deep #gridRentalEquipment .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+:host
+  ::ng-deep
+  #gridRentalEquipment
+  .dx-datagrid-borders
+  > .dx-datagrid-rowsview.dx-last-row-border
+  tbody:last-child
+  > .dx-data-row:nth-last-child(2) {
   border-bottom-width: 1px;
 }

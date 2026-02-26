@@ -83,8 +83,12 @@
       ],
       "@hcworkspace/ecui/shared/formulas/feature": ["libs/ecui/shared/formulas/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/model": ["libs/ecui/shared/formulas/model/src/index.ts"],
-      "@hcworkspace/ecui/shared/formulas-calculator/data-access": ["libs/ecui/shared/formulas-calculator/data-access/src/index.ts"],
-      "@hcworkspace/ecui/shared/formulas-calculator/feature": ["libs/ecui/shared/formulas-calculator/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/formulas-calculator/data-access": [
+        "libs/ecui/shared/formulas-calculator/data-access/src/index.ts"
+      ],
+      "@hcworkspace/ecui/shared/formulas-calculator/feature": [
+        "libs/ecui/shared/formulas-calculator/feature/src/index.ts"
+      ],
       "@hcworkspace/ecui/shared/formulas-calculator/model": ["libs/ecui/shared/formulas-calculator/model/src/index.ts"],
       "@hcworkspace/ecui/shared/keyquantitytypes/data-access": [
         "libs/ecui/shared/keyquantitytypes/data-access/src/index.ts"
@@ -192,7 +196,6 @@
       "@hcworkspace/fmsconnect/feature": ["libs/fmsconnect/feature/src/index.ts"],
       "@hcworkspace/fmsconnect/model": ["libs/fmsconnect/model/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
-
       "@hcworkspace/fabui/shared/data-access": ["libs/fabui/shared/data-access/src/index.ts"],
       "@hcworkspace/fabui/shared/feature": ["libs/fabui/shared/feature/src/index.ts"],
       "@hcworkspace/fabui/shared/util": ["libs/fabui/shared/util/src/index.ts"],
@@ -205,7 +208,6 @@
       "@hcworkspace/fabui/projects/models": ["libs/fabui/projects/model/src/index.ts"],
       "@hcworkspace/fabui/viewer3D/data-access": ["libs/fabui/viewer-3d/data-access/src/index.ts"],
       "@hcworkspace/fabui/viewer3D/models": ["libs/fabui/viewer-3d/model/src/index.ts"],
-
       "@hcworkspace/hcui/application-settings/data-access": ["libs/hcui/application-settings/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/api": ["libs/hcui/closeout/api/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
@@ -925,9 +927,9 @@
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "mep-tile": ["libs/shared/user-interface/mep-tile/src/index.ts"],
-      "@hcworkspace/shared/profile-panel/model": ["libs/shared/profile-panel/model/src/index.ts"],
-      "@hcworkspace/shared/profile-panel/data-access": ["libs/shared/profile-panel/data-access/src/index.ts"],
-      "@hcworkspace/shared/profile-panel/feature": ["libs/shared/profile-panel/feature/src/index.ts"],
+      "@hcworkspace/shared/user-profile/model": ["libs/shared/user-profile/model/src/index.ts"],
+      "@hcworkspace/shared/user-profile/data-access": ["libs/shared/user-profile/data-access/src/index.ts"],
+      "@hcworkspace/shared/user-profile/feature": ["libs/shared/user-profile/feature/src/index.ts"],
       "sld": ["libs/electricaldomain/sld/src/index.ts"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
       "wijmo-validator": ["wijmo-license-validator.ts"]
