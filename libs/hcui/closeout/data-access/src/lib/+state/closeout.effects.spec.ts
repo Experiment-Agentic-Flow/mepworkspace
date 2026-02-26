@@ -1722,4 +1722,39 @@ describe('CloseoutEffects', () => {
       expect(effects.errorMessage.customText).toBe('A client-side or network error occurred in action: StartLabor.');
     }, 0);
   });
+
+  describe('loadCostAllocation$', () => {
+    it('should dispatch costAllocationLoaded with data from service on success', () => {
+      const costAllocations = [
+        {
+          id: 'ca-1',
+          estimateId: 'est-1',
+          description: 'Labor',
+          costGroupName: 'Labor',
+          costGroupId: 'cg-1',
+          costItemId: 'ci-1',
+          cost: 100,
+          wbsCostAllocations: [],
+        },
+      ];
+      jest.spyOn(closeoutService, 'getCostAllocation').mockReturnValue(of(costAllocations as any));
+
+      actions = hot('-a-|', { a: CloseoutActions.loadCostAllocation({ estimateId: 'est-1' }) });
+
+      expect(effects.loadCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.costAllocationLoaded({ payload: costAllocations as any }) })
+      );
+    });
+
+    it('should dispatch costAllocationLoadError on service error', () => {
+      const error = new Error('cost allocation error');
+      jest.spyOn(closeoutService, 'getCostAllocation').mockReturnValue(throwError(() => error));
+
+      actions = hot('-a-|', { a: CloseoutActions.loadCostAllocation({ estimateId: 'est-1' }) });
+
+      expect(effects.loadCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.costAllocationLoadError({ error }) })
+      );
+    });
+  });
 });
