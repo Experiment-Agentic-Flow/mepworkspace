@@ -3,13 +3,13 @@ import jestConfigBuilder from '../../jest.config-builder.mts';
 const baseConfig = jestConfigBuilder('fabui', {
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
   coverageThreshold: {
-    global: {
-      statements: 80,
-      branches: 19,
-      functions: 80,
-      lines: 80,
-    },
-  },
+      global: {
+        statements: 95,
+        branches: 92,
+        functions: 84,
+        lines: 95,
+      },
+    }
 });
 
 export default {

@@ -3,13 +3,13 @@ import jestConfigBuilder from '../../../../jest.config-builder.mts';
 const config = {
   ...jestConfigBuilder('vendorweb3d/manufacturers/data-access'),
   coverageThreshold: {
-    global: {
-      branches: 19,
-      functions: 95,
-      lines: 95,
-      statements: 95,
-    },
-  },
+      global: {
+        statements: 98,
+        branches: 100,
+        functions: 95,
+        lines: 97,
+      },
+    }
 };
 
 export default config;

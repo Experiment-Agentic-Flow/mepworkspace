@@ -4,13 +4,13 @@ import jestConfigBuilder from '../../jest.config-builder.mts';
 const config = {
   ...jestConfigBuilder('building-materials'),
   coverageThreshold: {
-    global: {
-      branches: 19,
-      functions: 90,
-      lines: 90,
-      statements: 90,
-    },
-  },
+      global: {
+        statements: 100,
+        branches: 100,
+        functions: 100,
+        lines: 100,
+      },
+    }
 };
 
 export default config;

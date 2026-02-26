@@ -4,11 +4,11 @@ export default jestConfigBuilder('shared/content/list-management/feature',
   {
     coverageThreshold: {
       global: {
-        branches: 19,
+        statements: 98,
+        branches: 100,
         functions: 95,
         lines: 98,
-        statements: 98,
       },
-    },
+    }
   }
 );

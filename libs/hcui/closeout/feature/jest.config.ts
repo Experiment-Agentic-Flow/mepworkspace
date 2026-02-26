@@ -4,11 +4,11 @@ export default jestConfigBuilder('hcui/closeout/feature', {
     coverageThreshold: {
       global: {
         statements: 96,
-        branches: 19,
-        functions: 93,
-        lines: 96
+        branches: 91,
+        functions: 94,
+        lines: 97,
       },
-    },
+    }
   });
   
 

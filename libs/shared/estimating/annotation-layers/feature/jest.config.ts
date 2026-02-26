@@ -5,10 +5,10 @@ export default jestConfigBuilder('shared/estimating/annotation-layers/feature', 
     coverageThreshold: {
       global: {
         statements: 100,
-        branches: 19,
-        functions: 96,
+        branches: 100,
+        functions: 100,
         lines: 100,
       },
-    },
+    }
   });
 
