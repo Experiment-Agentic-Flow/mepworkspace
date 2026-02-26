@@ -33,12 +33,12 @@ describe('ContentSearchConfigurationService', () => {
       providerConfig.providerKey = 'mock-provider-key';
       providerConfig.searchAdapter = <any>{};
 
-      expect(() => subject.validateProviderConfig(providerConfig)).not.toThrowError();
+      expect(() => subject.validateProviderConfig(providerConfig)).not.toThrow();
     });
 
     it('should error when no provider configuration has been specified', () => {
       const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
-      expect(() => subject.validateProviderConfig(undefined)).toThrowError(
+      expect(() => subject.validateProviderConfig(undefined)).toThrow(
         'Invalid provider configuration. Configuration is not defined'
       );
     });
@@ -47,7 +47,7 @@ describe('ContentSearchConfigurationService', () => {
       const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
 
       const providerConfig = new MockProviderConfig();
-      expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
+      expect(() => subject.validateProviderConfig(providerConfig)).toThrow(
         'Invalid provider configuration. A name for the provider must be specified'
       );
     });
@@ -57,7 +57,7 @@ describe('ContentSearchConfigurationService', () => {
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'MockProvider';
-      expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
+      expect(() => subject.validateProviderConfig(providerConfig)).toThrow(
         'Invalid provider configuration. A key for the provider must be specified'
       );
     });
@@ -68,7 +68,7 @@ describe('ContentSearchConfigurationService', () => {
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'MockProvider';
       providerConfig.providerKey = 'MockProviderKey';
-      expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
+      expect(() => subject.validateProviderConfig(providerConfig)).toThrow(
         'Invalid provider configuration. No search adapter provided'
       );
     });
@@ -84,7 +84,7 @@ describe('ContentSearchConfigurationService', () => {
         filterCategoriesSupported: true,
       };
 
-      expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
+      expect(() => subject.validateProviderConfig(providerConfig)).toThrow(
         'Invalid adapter configuration. Adapter implementation missing: runSearchQuery'
       );
     });
@@ -100,7 +100,7 @@ describe('ContentSearchConfigurationService', () => {
         filterCategoriesSupported: true,
       };
 
-      expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
+      expect(() => subject.validateProviderConfig(providerConfig)).toThrow(
         'Invalid adapter configuration. Adapter implementation missing: runPagedSearchQuery'
       );
     });

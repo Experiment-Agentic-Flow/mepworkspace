@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/user-interface/industry-toolbar/jest.config.ts"
+        "jestConfig": "libs/shared/estimating/user-interface/industry-toolbar/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/user-interface/industry-toolbar/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-user-interface-industry-toolbar"]
     }

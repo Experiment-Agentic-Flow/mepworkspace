@@ -25,8 +25,7 @@
   "nameRequired": "Name is required",
   "duplicateName": "Please enter a unique name",
   "toast": {
-    "drawCustomSymbolPointToastContent": "Draw a rectangle around the graphical area you wish to use to create a custom symbol",
-    "cancelButton": "Cancel"
+    "drawCustomSymbolPointToastContent": "Draw a rectangle around the graphical area you wish to use to create a custom symbol"
   },
   "noCompanySymbolsAddedMessage": "No company symbols have been added",
   "createCustomSymbolsFromTakeoffPageMessage": "You can create custom symbols from the Takeoff page.",

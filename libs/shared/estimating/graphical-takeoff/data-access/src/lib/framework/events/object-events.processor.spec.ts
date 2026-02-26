@@ -1362,8 +1362,8 @@ describe('ObjectEventsProcessor', () => {
       } as MepCanvas;
 
       const e = Object.create(MouseEvent.prototype);
-      e.offsetX = 10;
-      e.offsetY = 15;
+      Object.defineProperty(e, 'offsetX', { value: 10 });
+      Object.defineProperty(e, 'offsetY', { value: 15 });
 
       const event = {
         selected: [annotationGroup],

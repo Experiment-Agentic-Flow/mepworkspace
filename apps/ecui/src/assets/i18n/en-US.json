@@ -925,7 +925,7 @@
       "estimateItem": "by editing in Edit Estimate Item",
       "estimate": "by editing Estimate Info",
       "totalsPageItem": "by editing in Manage Totals Page"
-    }, 
+    },
     "initialize": "by initializing",
     "reprice": "by repricing",
     "referencedItemDeleted": "Referenced item deleted",
@@ -977,7 +977,7 @@
     "emptyStateNoItemTitle": "No Estimate Item is selected",
     "emptyStateNoItemInnerText": "The Takeoff Calculator has nothing to display",
     "emptyStateCombinedTotalItemTitle": "A Combined Total Estimate Item is selected",
-    "emptyStateCombinedTotalItemInnerText": "The Takeoff Caclulator cannot be used for this type of Estimate Item",    
+    "emptyStateCombinedTotalItemInnerText": "The Takeoff Caclulator cannot be used for this type of Estimate Item",
     "emptyStateLoadingTitle": "The Takeoff Calculator is loading",
     "emptyStateLoadingInnerText": "Variables associated with the selected estimate item will be shown here."
   },
@@ -1462,12 +1462,12 @@
         "institutional": "Institutional",
         "other": "Other",
         "residential": "Residential"
-      }        
+      }
     },
     "tabName": {
-      "jobEstimate": "Job/Estimate",  
-      "client": "Client",  
-      "custom": "Custom"  
+      "jobEstimate": "Job/Estimate",
+      "client": "Client",
+      "custom": "Custom"
     },
     "errorMessage": {
       "updateFailedSectionFieldName": "Update to \"{{section}} {{fieldDisplayName}}\" failed."
@@ -1529,13 +1529,13 @@
       "name": "Name",
       "estimateInfo": {
         "sectionNames": {
-          "jobEstimate": "Job/Estimate",  
-          "client": "Client",  
+          "jobEstimate": "Job/Estimate",
+          "client": "Client",
           "wbs": "WBS",
           "misc": "Miscellaneous"
-        }, 
+        },
         "sections": {
-          "jobEstimate" :  {
+          "jobEstimate": {
             "jobSize": "Job Size",
             "jobUnit": "Job Unit",
             "jobCode": "Job Code",
@@ -1561,7 +1561,7 @@
             "websiteAddress": "Website Address",
             "faxNumber": "Fax Number"
           },
-          "wbs" : {
+          "wbs": {
             "attributeWbsTypeIds": "Add Items WBS Attributes",
             "alternateWbsTypeIds": "Alternate WBS",
             "alternateBaseEstimateName": "Alternate Base Estimate Name"
@@ -2159,14 +2159,6 @@
       "isometricScaleName": "Not To Scale",
       "meters": "Meter",
       "feet": "Feet"
-    },
-    "annotationMergeToast": {
-      "toastContent": "Select annotation to merge",
-      "cancelButton": "Cancel"
-    },
-    "annotationSplitToast": {
-      "toastContent": "Select section to keep linked to estimating",
-      "cancelButton": "Cancel"
     },
     "split": {
       "success": "Annotation was successfully split",

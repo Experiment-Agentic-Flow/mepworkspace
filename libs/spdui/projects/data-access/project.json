@@ -20,7 +20,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/spdui/projects/data-access/jest.config.ts"
+        "jestConfig": "libs/spdui/projects/data-access/jest.config.ts",
+        "tsConfig": "libs/spdui/projects/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/spdui-projects-data-access"]
     }

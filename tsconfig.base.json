@@ -11,9 +11,9 @@
     "skipLibCheck": true,
     "target": "es2015",
     "typeRoots": ["node_modules/@types"],
-    "lib": ["es2017", "dom", "esnext.intl", "es2018.promise"],
+    "lib": ["es2022", "dom", "esnext.intl", "es2018.promise"],
     "baseUrl": "./",
-    "module": "esnext",
+    "module": "preserve",
     "paths": {
       "@hcworkspace/analytics-portal/data-sharing": ["libs/analytics-portal/data-sharing/src/index.ts"],
       "@hcworkspace/building-materials/file-processing/data-access": [

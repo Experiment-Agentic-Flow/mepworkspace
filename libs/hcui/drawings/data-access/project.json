@@ -4,28 +4,26 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/drawings/data-access/src",
   "prefix": "mep",
-  "targets": {
-    "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": [
-          "libs/hcui/drawings/data-access/**/*.ts",
-          "libs/hcui/drawings/data-access/**/*.html"
-        ]
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "jestConfig": "libs/hcui/drawings/data-access/jest.config.ts"
-      },
-      "outputs": ["{workspaceRoot}/testreports/hcui-drawings-data-access"]
-    }
-  },
+  "tags": ["scope:hcui", "type:data-access"],
   "generators": {
     "@nx/angular:component": {
       "style": "scss"
     }
   },
-  "tags": ["scope:hcui", "type:data-access"]
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/drawings/data-access/**/*.ts", "libs/hcui/drawings/data-access/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/hcui/drawings/data-access/jest.config.ts",
+        "tsConfig": "libs/hcui/drawings/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-drawings-data-access"]
+    }
+  }
 }
