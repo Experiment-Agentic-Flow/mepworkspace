@@ -9,7 +9,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { of, Subject } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateBomDefinitionRequest, JobContentsSource } from '@hcworkspace/sxui/procurement-projects/model';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -63,6 +63,7 @@ describe('CreateBomComponent', () => {
           provide: MepAuthenticateFacade,
           useFactory: () => mockAuthServiceStub,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

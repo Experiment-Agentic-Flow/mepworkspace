@@ -7,13 +7,14 @@ import {
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridOptions, RowMove } from '@hcworkspace/shared/user-interface/mep-grid';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentList } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
@@ -48,13 +49,13 @@ describe('AssembliesGridComponent', () => {
       editing: {
         mode: 'cell',
       },
-      columnAutoWidth: false,
+      columnAutoWidth: true,
       toolbarOptions: {
         visible: false,
         items: [],
         reorderItems: { isVisible: signal(true) },
       } as any,
-      stateStoring: { enabled: true },
+      stateStoring: { enabled: false },
     } as MEPGridOptions;
 
     contentListManagementApiMock = MockService(ContentListManagementApiService, {
@@ -118,6 +119,11 @@ describe('AssembliesGridComponent', () => {
           provide: FeatureFlagsApi,
           useValue: featureFlagsApi,
         },
+        {
+          provide: UserSettingsApi,
+          useValue: MockService(UserSettingsApi),
+        },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssembliesGridComponent, {
@@ -543,8 +549,8 @@ describe('AssembliesGridComponent', () => {
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
       expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(component.gridOptions.scrolling.columnRenderingMode).toEqual('virtual');
-      expect(component.gridOptions.columnAutoWidth).toEqual(false);
-      expect(component.gridOptions.stateStoring.enabled).toEqual(false);
+      expect(component.gridOptions.columnAutoWidth).toEqual(true);
+      expect(component.gridOptions.stateStoring.enabled).toEqual(true);
       expect(component.gridOptions.rowDragging.group).toEqual('none');
       expect(component.gridOptions.rowDragging.allowDropInsideItem).toBe(false);
       expect(component.gridOptions.rowDragging.allowReordering).toBe(false);
@@ -589,6 +595,24 @@ describe('AssembliesGridComponent', () => {
           location: 'before',
         })
       );
+    });
+
+    it('should use designationsGrid settings key when assemblyCategory is Designation', () => {
+      const assembly = { id: '1', name: 'assembly 1' } as Assembly;
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      contentListManagementApiMock.selectedList$ = of({ id: 'testList' } as ContentList);
+
+      const gridApi = { deactivateReordering: jest.fn() };
+      fixture = TestBed.createComponent(AssembliesGridComponent);
+      component = fixture.componentInstance;
+      component.assemblyCategory = AssemblyCategory.Designation;
+      fixture.detectChanges();
+      component.onGridApiReady(gridApi);
+
+      expect(component.gridOptions.stateStoring.enabled).toEqual(true);
+      expect(component.gridOptions.stateStoring.type).toEqual('custom');
+      expect(typeof component.gridOptions.stateStoring.customSave).toEqual('function');
+      expect(typeof component.gridOptions.stateStoring.customLoad).toEqual('function');
     });
 
     describe('defaultDeleteToolbarItem', () => {

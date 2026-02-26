@@ -22,14 +22,12 @@ export interface LoadPartialState {
   readonly [LOAD_FEATURE_KEY]: LoadState;
 }
 
-export const loadAdapter: EntityAdapter<LoadEntity> = createEntityAdapter<LoadEntity>();
-
-export const initialLoadState: LoadState = loadAdapter.getInitialState({
+export const initialLoadState: LoadState = {
   // set initial required properties
   loaded: false,
   isApplying: false,
   validationErrors: {}
-});
+};
 
 const reducer = createReducer(
   initialLoadState,

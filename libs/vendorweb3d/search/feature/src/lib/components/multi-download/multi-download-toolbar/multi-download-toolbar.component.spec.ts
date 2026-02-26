@@ -15,7 +15,7 @@ import {
   ProductDetails,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
@@ -66,6 +66,7 @@ describe('MultiDownloadToolbarComponent', () => {
         { provide: DownloadFilesService, useValue: mockFileDownloadService },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         DownloadService,
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

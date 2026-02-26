@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProcurementProject, BomModel, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
@@ -160,6 +160,7 @@ describe('LandingPageComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

@@ -1,5 +1,4 @@
 export * from './lib/clipboard-instruction/clipboard-instruction.component';
-export * from './lib/components/test-grid.component';
 export * from './lib/insert-column/insert-column.component';
 export * from './lib/column-popup.component';
 export * from './lib/estimate/estimateitem-commandnames';
@@ -8,8 +7,6 @@ export * from './lib/insert-column/insert-column.component';
 export * from './lib/modify-cells/modify-cells.component';
 export * from './lib/modify-cells/modify-cells-model';
 export * from './lib/modify-cells/modify-cells-utils';
-export * from './lib/pipes/custom-date.pipe';
-export * from './lib/pipes/format-grid-value-pipe';
 export * from './lib/print-option/print-option.component';
 export * from './lib/select-dialog/select-dialog.component';
 export * from './lib/select-dialog/selection-model';

@@ -1,9 +1,5 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.CircleData;
 using liveCount_e2e.TestData.CommonAnnotationData;
-using liveCount_e2e.TestData.Dimension;
-using liveCount_e2e.TestData.LengthData;
-using liveCount_e2e.TestData.WorkspaceData;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -11,9 +7,7 @@ using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
 using TechTalk.SpecFlow;
-using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
 using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
@@ -118,8 +112,8 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
-      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_type);
       // Commented Out until HON-32692 is resolved
@@ -143,7 +137,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _rectangularWorkspaceHelper.DrawRectangleWorkspaceOnLayerStyle(drawWSCoords, "default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
-      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_type);
       _assertHelper.WorkspaceAssertHelper("Workspace 1", "1/8\" = 1'");
@@ -182,12 +176,10 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
-      _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       _assertHelper.AnnotationTypeAssertHelper(_type);
       // Commented Out until HON-32692 is resolved
@@ -285,8 +277,6 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       PointCoords[] selectWSCoords = { new(200, 375) };
       PointCoords[] calibrationCoords = { new(450, 50), new(625, 50) };
       _rectangularWorkspaceHelper.CalibrateExistingRectangularWorkspace(selectWSCoords, calibrationCoords, "25");
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("10.08 m");
       ValidateDimensionAnnotationForRectangularWorkspace("6.72 m");
       ValidateCircleAnnotationForRectangularWorkspace("35.49 m", "21.12 m");
@@ -304,7 +294,6 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateWorkspaceScaleAnnotationSidePanel("metric");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
-      _waitHelper.PowerNap("large");
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("1.27 m");
       ValidateDimensionAnnotationForRectangularWorkspace("0.85 m");
       ValidateCircleAnnotationForRectangularWorkspace("0.56 m", "2.66 m");
@@ -401,6 +390,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     {
       PointCoords[] selectAreaCoords = { new(1000, 500) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
@@ -409,6 +399,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     {
       PointCoords[] selectCircleCoords = { new(500, 400) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
@@ -417,8 +408,8 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     {
       PointCoords[] selectDimCoords = { new(350, 250) };
 
-      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       Assert.Equal(expectedDimLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
     }
 
@@ -426,6 +417,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     {
       PointCoords[] selectPolygonCoords = { new(875, 225) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
@@ -434,6 +426,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     {
       PointCoords[] selectRectangleCoords = { new(200, 550) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectangleCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
@@ -442,6 +435,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     {
       PointCoords[] selectlengthCoords = { new(150, 150) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectlengthCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       Assert.Equal(expectedLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 

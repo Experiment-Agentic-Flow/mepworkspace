@@ -9,7 +9,7 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -166,9 +166,6 @@ describe('RectangleTool', () => {
       expect(saveCall[0][0]).toBe(rectangle);
       expect(saveCall[1]).toEqual(
         expect.objectContaining({
-          isNew: true,
-          notify: true,
-          context: null,
           actionType: ActionType.createGroup,
         })
       );

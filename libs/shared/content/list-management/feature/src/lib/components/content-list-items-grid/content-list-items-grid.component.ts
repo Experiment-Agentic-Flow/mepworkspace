@@ -34,6 +34,8 @@ import {
   amberCellNotificationOption,
   createExtensionMethods,
   RowMove,
+  createLocalStorageSave,
+  createLocalStorageLoad,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   getDefaultCustomHtmlToolbarItem,
@@ -65,10 +67,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private isReadonlyContentList = signal(false);
   private mepGridApi: MepGridApi;
   private isDeleteInProgress = false;
-  
+
   hasNoLists = false;
   selectedListId = signal<string>(undefined);
-  
+
   gridOptions: MEPGridOptions;
   isSanitizedContentShown: Signal<boolean> = signal(false);
 
@@ -129,13 +131,11 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.isReadonlyContentList = computed(() => this.contentListFacade.selectedList()?.isSeeded) as any;
 
     runInInjectionContext(this.environmentInjector, () => {
-      effect(
-        () => {
-          this.selectedListId.set(this.contentListFacade.selectedList()?.id);
-          this.mepGrid?.dxGrid?.instance.cancelEditData();
-          this.reloadGrid();
-        }
-      );
+      effect(() => {
+        this.selectedListId.set(this.contentListFacade.selectedList()?.id);
+        this.mepGrid?.dxGrid?.instance.cancelEditData();
+        this.reloadGrid();
+      });
 
       this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
         this.reloadGrid();
@@ -182,16 +182,13 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         allowUpdating: this.listItemOptions.isCreateItemEnabled(),
         selectTextOnEditStart: true,
       }),
+      scrolling: { mode: 'virtual', rowRenderingMode: 'virtual' },
       allowColumnReordering: true,
       stateStoring: {
         enabled: true,
         type: 'custom',
-        customSave: (state) => {
-          this.customSave(state, gridStoreKey);
-        },
-        customLoad: () => {
-          return this.customLoad(gridStoreKey);
-        },
+        customSave: createLocalStorageSave({ storageKey: gridStoreKey }),
+        customLoad: createLocalStorageLoad({ storageKey: gridStoreKey }),
       },
     });
 
@@ -234,8 +231,33 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.setupNoDataInfoGraphic();
     this.setupToolbarOptions();
 
-    this.gridOptions.extensionMethods = createExtensionMethods({
-      showCellNotification: this.showSanitizedDataCellNotification,
+
+    this.gridOptions.onEditorPreparing = (e) => {
+      if (e.parentType === 'dataRow' && e.editorName === 'dxTextBox') {
+        const defaultValueChangeHandler = e.editorOptions.onValueChanged;
+
+        e.editorOptions.onValueChanged = (args) => {
+          if (typeof args.value === 'string') {
+            const trimmedValue = args.value.trim();
+            args.value = trimmedValue;
+            defaultValueChangeHandler(args);
+          }
+        };
+      }
+    };
+
+    // The computing of cell notifications incurs a performance hit as all cells are evaluated even if no notification is needed.
+    // Notifications are only needed in the case when sanitized content is being shown, therefore toggling them on and off based on that state.
+    runInInjectionContext(this.environmentInjector, () => {
+      effect(() => {
+        if (this.contextFacade.isSanitizedContentShown()) {
+          this.gridOptions.extensionMethods = createExtensionMethods({
+            showCellNotification: this.showSanitizedDataCellNotification,
+          });
+        } else {
+          this.gridOptions.extensionMethods = null;
+        }
+      });
     });
   }
 
@@ -316,8 +338,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.tooltipProvider.getAddItemTooltip(this.isReadonlyContentList)),
         itemClicked: () => {
-          this.addItemClicked.emit(true),
-          this.mepGridApi.deactivateReordering();
+          this.addItemClicked.emit(true), this.mepGridApi.deactivateReordering();
         },
       }),
       getPrimaryToolbarItem({
@@ -405,18 +426,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         return notification;
       }
     }
-  };
-
-  private customLoad(gridStoreKey: string): any {
-    const storedState = localStorage.getItem(gridStoreKey);
-    const state = JSON.parse(storedState);
-    if (state) delete state.pageIndex; // Delete pageIndex for the users that have it stored already to avoid issues with pagination
-    return state;
-  };
-
-  private customSave(state: any, gridStoreKey: string) {
-    state.selectedRowKeys = []; // Empties selected row keys before state is saved
-    localStorage.setItem(gridStoreKey, JSON.stringify(state));
   };
 
   ngOnDestroy(): void {

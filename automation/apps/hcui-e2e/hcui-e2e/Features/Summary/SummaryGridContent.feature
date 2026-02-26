@@ -33,6 +33,7 @@ Scenario: Estimator takeoff a Count based Trade Service Item and verify the same
 		  | regionIndustry |
 		  | USElec         |
 
+@p1
 Scenario: Estimator takeoff a Length based Trade Service Item and verify the same in Summary
 	  Given the estimator for <regionIndustry> has logged in
     And the estimator takeoff a length based Trade Service item in Fullscreen Takeoff
@@ -103,6 +104,7 @@ Scenario: Estimator takeoff a Length only Assembly Item and verify the same in S
 		  | regionIndustry |
 		  | USElec         |
 
+@p1
 Scenario: Estimator takeoff a Length and Count Assembly Item and verify the same in Summary
 	  Given the estimator for <regionIndustry> has logged in
     And the estimator takeoff a Length and Count Assembly item in Fullscreen Takeoff

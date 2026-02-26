@@ -1,4 +1,5 @@
 import { By } from '@angular/platform-browser';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync, fakeAsync, tick } from '@angular/core/testing';
 import { EMPTY, Subject, of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -97,6 +98,7 @@ describe('DistributorsSelectComponent', () => {
         { provide: DistributorsSelectGridConfig, useFactory: () => gridConfigStub },
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacade },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

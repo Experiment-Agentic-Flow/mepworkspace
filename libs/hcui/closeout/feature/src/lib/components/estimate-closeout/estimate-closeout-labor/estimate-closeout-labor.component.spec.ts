@@ -16,7 +16,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { LaborComponent } from '../../labor/labor.component';
 import { SubgroupComponent } from '../../subgroup/subgroup.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('EstimateCloseoutLaborComponent', () => {
   let component: EstimateCloseoutLaborComponent;
@@ -44,6 +44,7 @@ describe('EstimateCloseoutLaborComponent', () => {
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

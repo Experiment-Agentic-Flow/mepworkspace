@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
@@ -43,6 +44,7 @@ describe('SendToProcurementComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: DialogRef, useFactory: () => dialogRefStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

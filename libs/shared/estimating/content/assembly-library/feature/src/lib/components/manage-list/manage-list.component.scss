@@ -16,8 +16,8 @@
 
     align-items: center;
     padding: 0 10px;
-    color: $col_gray_7;
-    background-color: $col_white;
+    color: #7b7a86;
+    background-color: $col_neutral_white;
     margin: 5px 5px 0 0;
   }
   .form-group {
@@ -42,7 +42,7 @@
     span {
       font-size: 14px;
       font-weight: 400;
-      color: $col_trimble_gray;
+      color: $col_trimble_brand_neutral_gray;
       user-select: none;
       vertical-align: middle;
     }

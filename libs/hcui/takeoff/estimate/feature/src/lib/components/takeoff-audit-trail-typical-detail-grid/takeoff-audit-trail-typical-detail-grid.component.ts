@@ -4,10 +4,11 @@ import {
   MEPGridComponent,
   createExtensionMethods,
   MEPGridHelperService,
+  MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { filter, map, Subject, takeUntil, tap } from 'rxjs';
+import { filter, map, Subject, takeUntil } from 'rxjs';
 import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './configuration/takeoff-audit-trail-typical-detail-grid-column-definition';
 import { TakeoffAuditTrailTypicalDetailGridConfig } from './configuration/takeoff-audit-trail-typical-detail-grid.config';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -40,6 +41,7 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
 
   constructor(
     private gridConfig: TakeoffAuditTrailTypicalDetailGridConfig,
+    private columnDefinition: TakeoffAuditTrailTypicalDetailGridColumnDefinition,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private mepGridHelperService: MEPGridHelperService,
     private viewContainerRef: ViewContainerRef
@@ -61,10 +63,10 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
 
     const wbsCellTemplateExtensions: WbsCellTemplateExtensions = {
       isWbsCellReadOnly: (cell) => {
-        return !this.headerWbsCategoryName() || this.isCellWbsMatchingTypicalWbs(cell.column.dataField)
+        return !this.headerWbsCategoryName() || this.isCellWbsMatchingTypicalWbs(cell.column.dataField);
       },
       isWbsCellHidden: (cell) => {
-        return this.isCellWbsMatchingTypicalWbs(cell.column.dataField)
+        return this.isCellWbsMatchingTypicalWbs(cell.column.dataField);
       },
     };
     const combinedExtensionMethods = {
@@ -129,8 +131,11 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
   }
 
   onEditingStart(e) {
-    if (!this.headerWbsCategoryName() || this.isCellWbsMatchingTypicalWbs(e.column.dataField)) {
+    const isWbsColumn = this.isWbsColumn(e.column);
+
+    if (isWbsColumn && (!this.headerWbsCategoryName() || this.isCellWbsMatchingTypicalWbs(e.column.dataField))) {
       e.cancel = true;
+      return;
     }
   }
 
@@ -148,6 +153,10 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  private isWbsColumn(column: MEPColumnOptions): boolean {
+    return this.columnDefinition.wbsColumns.some((wbsCol) => wbsCol.dataField === column.dataField);
   }
 
   private isCellWbsMatchingTypicalWbs(dataField: string) {

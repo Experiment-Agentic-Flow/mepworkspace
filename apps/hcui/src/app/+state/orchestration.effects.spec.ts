@@ -12,6 +12,7 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
+import * as SchedulesActions from '@hcworkspace/shared/estimating/schedules/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -22,12 +23,9 @@ import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
-import { signal } from '@angular/core';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
-  let featureFlagsApiStub: any;
 
   beforeEach(() => {
     const router: Router = <any>{
@@ -46,11 +44,6 @@ describe('Orchestration effects', () => {
 
     const estimateFacadeStub: EstimatesFacade = <any>{
       selectedEstimate$: EMPTY,
-    };
-
-    featureFlagsApiStub = {
-      isUkLicenseFlag$: EMPTY,
-      getFlagStatus: jest.fn((flag: string) => signal(false)),
     };
 
     const estimateLastOpenedServiceStub = MockService(EstimateLastOpenedService, {
@@ -74,7 +67,6 @@ describe('Orchestration effects', () => {
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedServiceStub },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -211,6 +203,7 @@ describe('Orchestration effects', () => {
   describe('selectOrCreateEstimate$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree}
           and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
+          and ${SchedulesActions.deleteAllSchedules}
           actions on ${EstimateActions.loadAndSelectEstimateSuccess}`, () => {
       actions$ = hot('a', {
         a: EstimateActions.loadAndSelectEstimateSuccess({
@@ -221,23 +214,26 @@ describe('Orchestration effects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.selectOrCreateEstimate$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: SchedulesActions.deleteAllSchedules(),
         })
       );
     });
 
     it(`should dispatch ${LayersActions.initializeEstimateTree}
           and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
+          and ${SchedulesActions.deleteAllSchedules}
       actions on ${EstimateActions.createEstimateSuccess}`, () => {
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.selectOrCreateEstimate$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: SchedulesActions.deleteAllSchedules(),
         })
       );
     });
@@ -256,6 +252,7 @@ describe('Orchestration effects', () => {
   it(`should dispatch ${LayersActions.initializeEstimateTree},
     ${AnnotationsActions.updateCurrentAdderOrElevationValue}
     and ${ProjectsActions.selectProject}
+    and ${SchedulesActions.deleteAllSchedules}
     actions on ${HcuiEstimateActions.openEstimateOnCreateSuccess}`, () => {
     const estimateFacade = TestBed.inject(EstimatesFacade);
     const projectId = 'proj1';
@@ -269,36 +266,16 @@ describe('Orchestration effects', () => {
     const subject = TestBed.inject(OrchestrationEffects);
 
     expect(subject.openEstimateOnCreateSuccess$).toBeObservable(
-      cold('(abc)', {
+      cold('(abcd)', {
         a: LayersActions.initializeEstimateTree(),
         b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         c: ProjectsActions.selectProject(projectId),
+        d: SchedulesActions.deleteAllSchedules(),
       })
     );
   });
 
-  it('should redirect to takeoff-options when the openEstimateOnCreateSuccess action is dispatched and isEstimateLandingPageEnabled is false', () => {
-    featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(false));
-    const estimateFacade = TestBed.inject(EstimatesFacade);
-    estimateFacade.selectedEstimate$ = of(<any>{
-      projectId: 'projectId',
-    });
-
-    const router = TestBed.inject(Router);
-    jest.spyOn(router, 'navigate');
-
-    actions$ = hot('--a', {
-      a: HcuiEstimateActions.openEstimateOnCreateSuccess(),
-    });
-
-    const subject = TestBed.inject(OrchestrationEffects);
-    subject.openEstimateOnCreateSuccess$.subscribe(() => {
-      expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
-    });
-  });
-
-  it('should redirect to estimate-landing-page when the openEstimateOnCreateSuccess action is dispatched and isEstimateLandingPageEnabled is true', () => {
-    featureFlagsApiStub.getFlagStatus = jest.fn(() => signal(true));
+  it('should redirect to estimate-landing-page when the openEstimateOnCreateSuccess action is dispatched', () => {
     const estimateFacade = TestBed.inject(EstimatesFacade);
     estimateFacade.selectedEstimate$ = of(<any>{
       projectId: 'projectId',

@@ -7,8 +7,9 @@ import { BrowserModule } from "@angular/platform-browser";
 import { AppRoutingModule } from "./app-routing.module";
 import { RouterModule } from "@angular/router";
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { AdminAssistPortalLoginFeatureModule, LoginOrchestrationStateServiceInterface } from '@hcworkspace/admin-assist-portal/login/feature';
-import { AdminAssistPortalHomeFeatureModule } from "@hcworkspace/admin-assist-portal/home/feature";
+import { AdminAssistPortalLoginFeatureModule, LoginStateServiceInterface } from '@hcworkspace/admin-assist-portal/login/feature';
+import { AdminAssistPortalHomeFeatureModule, HomeStateServiceInterface } from "@hcworkspace/admin-assist-portal/home/feature";
+import { AdminAssistPortalBranchSearchFeatureModule, BranchSearchStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-search/feature";
 import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
@@ -27,8 +28,18 @@ import { LoginOrchestrationStateService } from "./module-services/login-ochestra
 import { CommonModule } from "@angular/common";
 import { LoginOrchestrationEffects } from "./+state/login-orchestration/login-orchestration.effects";
 import { AppEndpointModule } from "./app-endpoint.module";
-import * as loginReducer from './+state/login-orchestration/login-orchestration.reducer';
+import * as spinnerReducer from './+state/spinner/spinner.reducer';
+import * as toastMessageReducer from './+state/toast-message/toast-message.reducer';
 import { loginOrchestrationReducer } from "./+state/login-orchestration/login-orchestration.reducer";
+import { adminAssistReducer } from "./+state/admin-assist/admin-assist.reducer";
+import { AdminAssistEffects } from "./+state/admin-assist/admin-assist.effects";
+import { AdminAssistPortalStateService } from "./module-services/admin-assist-portal-state.service";
+import { AdminAssistPortalTransitionFeatureModule, TransitionStateServiceInterface } from "@hcworkspace/admin-assist-portal/transition/feature";
+import { AdminAssistPortalBranchConfigFeatureModule, BranchConfigStateServiceInterface } from "@hcworkspace/admin-assist-portal/branch-config/feature";
+import { AdminAssistPortalConstants } from "../settings/admin-assist-portal-constants";
+import { AdminAssistPortalSharedFeatureModule } from "@hcworkspace/admin-assist-portal/shared/feature";
+import { erpRegistrationReducer } from "./+state/erp-registration/erp-registration.reducer";
+import { ErpRegistrationEffects } from "./+state/erp-registration/erp-registration.effects";
 
 @NgModule({
   declarations: [AppComponent],
@@ -52,9 +63,25 @@ import { loginOrchestrationReducer } from "./+state/login-orchestration/login-or
     }),
     provideTranslocoLocale(),
     { 
-      provide: LoginOrchestrationStateServiceInterface, 
+      provide: LoginStateServiceInterface, 
       useExisting: LoginOrchestrationStateService 
     },
+    { 
+      provide: HomeStateServiceInterface, 
+      useExisting: AdminAssistPortalStateService 
+    },
+    { 
+      provide: BranchSearchStateServiceInterface, 
+      useExisting: AdminAssistPortalStateService 
+    }, 
+    {
+      provide: TransitionStateServiceInterface,
+      useExisting: AdminAssistPortalStateService 
+    },
+    {
+      provide: BranchConfigStateServiceInterface,
+      useExisting: AdminAssistPortalStateService
+    }
   ],
   imports: [
     AppEndpointModule,
@@ -72,16 +99,24 @@ import { loginOrchestrationReducer } from "./+state/login-orchestration/login-or
         strictActionSerializability: false,
       },
     }),
-    StoreModule.forFeature(loginReducer.LOGIN_ORCHESTRATION_FEATURE_KEY, loginOrchestrationReducer),
-    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
+    StoreModule.forFeature(AdminAssistPortalConstants.LOGIN_ORCHESTRATION_FEATURE_KEY, loginOrchestrationReducer),
+    StoreModule.forFeature(AdminAssistPortalConstants.ADMIN_ASSIST_FEATURE_KEY, adminAssistReducer),
+    StoreModule.forFeature(AdminAssistPortalConstants.SPINNER_FEATURE_KEY, spinnerReducer.spinnerReducer),
+    StoreModule.forFeature(AdminAssistPortalConstants.TOAST_MESSAGE_FEATURE_KEY, toastMessageReducer.toastMessageReducer),
+    StoreModule.forFeature(AdminAssistPortalConstants.ERP_REGISTRATION_FEATURE_KEY, erpRegistrationReducer),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects, AdminAssistEffects, ErpRegistrationEffects]),
     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,
     TranslocoLocaleModule,
     BrowserAnimationsModule,
     ModusAngularComponentsModule,
+    AdminAssistPortalSharedFeatureModule,
+    AdminAssistPortalTransitionFeatureModule,
     AdminAssistPortalLoginFeatureModule,
-    AdminAssistPortalHomeFeatureModule
+    AdminAssistPortalHomeFeatureModule,
+    AdminAssistPortalBranchSearchFeatureModule,
+    AdminAssistPortalBranchConfigFeatureModule
   ],
   bootstrap: [AppComponent],
 })

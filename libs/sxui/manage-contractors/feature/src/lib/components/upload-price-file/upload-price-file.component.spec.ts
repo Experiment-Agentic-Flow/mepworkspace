@@ -6,7 +6,7 @@ import { Contractor } from '@hcworkspace/sxui/manage-contractors/model';
 import { of, EMPTY } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { DxPopupModule } from 'devextreme-angular';
 
 describe('UploadPriceFileComponent', () => {
@@ -78,6 +78,7 @@ describe('UploadPriceFileComponent', () => {
       ],
       providers:[
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

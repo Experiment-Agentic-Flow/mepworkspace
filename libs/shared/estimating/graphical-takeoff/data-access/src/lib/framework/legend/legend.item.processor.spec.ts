@@ -1,5 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ManualCountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ManualCountTakeoffAnnotation,
+  Annotation,
+  AnnotationGroupWith,
+  CountTakeoffAnnotationGroup,
+  CountTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -19,7 +25,7 @@ describe('LegendItemProcessor', () => {
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
-    (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({
+    (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue({
       countedLength: 1,
       countedCount: 10,
     });
@@ -53,40 +59,83 @@ describe('LegendItemProcessor', () => {
   describe('generateLegendItems', () => {
     describe('no generated items', () => {
       it('should not generateLegendItems because of no annotations in group', () => {
-        const annotationGroups = [];
-        annotationGroups.push([]);
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations: [],
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+          },
+        ];
 
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
         expect(legendItems.length).toEqual(0);
       });
 
       it('should not generateLegendItems because of no quantity', () => {
-        const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id', {
-          length: undefined,
+        const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, {
+          groupId: 'group-id',
+          extension: { length: undefined },
         });
-        (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue(<any>{ countedLength: 0 });
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue(<any>{
+          countedLength: 0,
+        });
 
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+          },
+        ];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(legendItems.length).toEqual(0);
       });
 
       it('should not generateLegendItems because of no group type', () => {
-        const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id');
+        const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, { groupId: 'group-id' });
         annotations.forEach((x) => (x.groupType = undefined));
 
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+          },
+        ];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(legendItems.length).toEqual(0);
       });
 
       it('should not generateLegendItems because of invalid group type', () => {
-        const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id');
+        const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, {
+          groupId: 'group-id',
+        });
         annotations.forEach((x) => (x.groupType = ''));
 
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+          },
+        ];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(legendItems.length).toEqual(0);
@@ -95,14 +144,26 @@ describe('LegendItemProcessor', () => {
 
     describe('groupType = connectedLine', () => {
       it('should generateLegendItems for a connected line', () => {
-        (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue({
           countedLength: 10,
           totalCount: 100,
           countedCount: 20,
         });
-        const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id');
+        const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, {
+          groupId: 'group-id',
+        });
 
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+          },
+        ];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(legendItems[0].quantity).toEqual(10);
@@ -112,7 +173,7 @@ describe('LegendItemProcessor', () => {
 
     describe('groupType = pointGroup', () => {
       it('should generateLegendItems', () => {
-        (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue({
           countedLength: 50,
           countedCount: 100,
         });
@@ -121,7 +182,17 @@ describe('LegendItemProcessor', () => {
           counted: true,
         });
 
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+          },
+        ];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(legendItems[0].quantity).toEqual(100);
@@ -131,7 +202,7 @@ describe('LegendItemProcessor', () => {
 
     describe('groupType = searchResults', () => {
       it('should generateLegendItems', () => {
-        (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue({
           countedLength: 10,
           countedCount: 5,
         });
@@ -141,7 +212,17 @@ describe('LegendItemProcessor', () => {
           counted: true,
         });
 
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+          },
+        ];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(legendItems[0].quantity).toEqual(5);
@@ -151,9 +232,41 @@ describe('LegendItemProcessor', () => {
 
     it('should generateLegendItems for all groupTypes of annotations', () => {
       const annotationGroups = [
-        AnnotationsHelper.generateAnnotationObjects.circles(5, { groupType: 'pointGroup', counted: true }),
-        AnnotationsHelper.generateAnnotationObjects.circles(5, { groupType: 'searchResults', counted: true }),
-        AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id'),
+        {
+          id: 'group-1',
+          annotations: AnnotationsHelper.generateAnnotationObjects.circles(5, {
+            groupType: 'pointGroup',
+            counted: true,
+          }),
+          drawingId: 'drawing-1',
+          estimateLineItemId: 'item-1',
+          estimateId: 'estimate-1',
+          order: 0,
+          user: { id: 'user-1', name: 'Test User' },
+        },
+        {
+          id: 'group-2',
+          annotations: AnnotationsHelper.generateAnnotationObjects.circles(5, {
+            groupType: 'searchResults',
+            counted: true,
+          }),
+          drawingId: 'drawing-1',
+          estimateLineItemId: 'item-2',
+          estimateId: 'estimate-1',
+          order: 1,
+          user: { id: 'user-1', name: 'Test User' },
+        },
+        {
+          id: 'group-3',
+          annotations: AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, {
+            groupId: 'group-id',
+          }),
+          drawingId: 'drawing-1',
+          estimateLineItemId: 'item-3',
+          estimateId: 'estimate-1',
+          order: 2,
+          user: { id: 'user-1', name: 'Test User' },
+        },
       ];
 
       const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
@@ -173,7 +286,17 @@ describe('LegendItemProcessor', () => {
           counted: true,
         });
 
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+          },
+        ];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
         expect(legendItems.length).toEqual(1);
 
@@ -185,11 +308,22 @@ describe('LegendItemProcessor', () => {
       });
 
       it(`should generateLegendItems from annotations with strokeWidth > max strokeWidth (${MAX_STROKE_WIDTH})`, () => {
-        const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id', {
-          strokeWidth: 50,
+        const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(5, {
+          groupId: 'group-id',
+          extension: { strokeWidth: 50 },
         });
 
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+          },
+        ];
         legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(fabric.Line).toHaveBeenCalled();
@@ -200,9 +334,19 @@ describe('LegendItemProcessor', () => {
       });
 
       it(`should build lines with length = ${LINE_LENGTH}`, () => {
-        const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(2);
+        const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2);
 
-        legendItemProcessor.generateLegendItems([annotations]);
+        legendItemProcessor.generateLegendItems([
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+          },
+        ]);
 
         expect(fabric.Line).toHaveBeenCalled();
         const fabricLineCoords = (fabric.Line as any as jest.Mock).mock.calls[
@@ -222,11 +366,22 @@ describe('LegendItemProcessor', () => {
       ].forEach((testCase) => {
         if (testCase.expectedForCircle) {
           it(`should contain ${testCase.prop} for circles`, () => {
-            const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'group-id', {
-              [testCase.prop]: testCase.value,
+            const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+              groupId: 'group-id',
+              extension: { [testCase.prop]: testCase.value },
             });
 
-            const annotationGroups = [annotations];
+            const annotationGroups = [
+              {
+                id: 'group-1',
+                annotations,
+                drawingId: 'drawing-1',
+                estimateLineItemId: 'item-1',
+                estimateId: 'estimate-1',
+                order: 0,
+                user: { id: 'user-1', name: 'Test User' },
+              },
+            ];
             const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
             const styleItemCircle = legendItems[0].style.find((x) => x.type === 'circle');
@@ -236,11 +391,22 @@ describe('LegendItemProcessor', () => {
 
         if (!testCase.expectedForLine) {
           it(`should NOT contain ${testCase.prop} for lines`, () => {
-            const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'group-id', {
-              [testCase.prop]: testCase.value,
+            const annotations = AnnotationsHelper.generateFabricAnnotations_lengthTakeoff(2, {
+              groupId: 'group-id',
+              extension: { [testCase.prop]: testCase.value },
             });
 
-            const annotationGroups = [annotations];
+            const annotationGroups = [
+              {
+                id: 'group-1',
+                annotations,
+                drawingId: 'drawing-1',
+                estimateLineItemId: 'item-1',
+                estimateId: 'estimate-1',
+                order: 0,
+                user: { id: 'user-1', name: 'Test User' },
+              },
+            ];
             const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
 
             const styleItemCircle = legendItems[0].style.find((x) => x.type === 'line');
@@ -253,14 +419,24 @@ describe('LegendItemProcessor', () => {
         const annotations = AnnotationsHelper.generateAnnotationObjects.circles(5, {
           groupType: 'pointGroup',
           counted: true,
-        }) as UngroupedAnnotation<ManualCountTakeoffAnnotation>[];
+        }) as ManualCountTakeoffAnnotation[];
         annotations[0].baseFill = 'red';
         annotations[1].baseFill = 'blue';
         annotations[2].baseFill = 'pink';
         annotations[3].baseFill = 'pink';
         annotations[4].baseFill = 'blue';
 
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+          },
+        ];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].style[0].style.fill).toEqual('pink');
@@ -272,9 +448,19 @@ describe('LegendItemProcessor', () => {
         const annotations = AnnotationsHelper.generateAnnotationObjects.circles(1, {
           groupType: 'pointGroup',
           counted: true,
-        }) as UngroupedAnnotation<ManualCountTakeoffAnnotation>[];
+        }) as ManualCountTakeoffAnnotation[];
 
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+          },
+        ];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].style[0].style.opacity).toEqual(0.4);
@@ -286,9 +472,19 @@ describe('LegendItemProcessor', () => {
         const annotations = AnnotationsHelper.generateAnnotationObjects.circles(1, {
           groupType: 'pointGroup',
           counted: true,
-        }) as UngroupedAnnotation<ManualCountTakeoffAnnotation>[];
+        }) as ManualCountTakeoffAnnotation[];
 
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+          },
+        ];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].style[0].style.opacity).toEqual(1);
@@ -296,7 +492,7 @@ describe('LegendItemProcessor', () => {
     });
 
     describe('description', () => {
-      let annotations: UngroupedAnnotation[];
+      let annotations: CountTakeoffAnnotation[];
       beforeEach(() => {
         annotations = AnnotationsHelper.generateAnnotationObjects.circles(5, {
           groupType: 'pointGroup',
@@ -307,12 +503,19 @@ describe('LegendItemProcessor', () => {
       it('should split a long description', () => {
         (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
 
-        annotations.forEach((x) => {
-          x.description =
-            "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.";
-        });
-
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+            description:
+              "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.",
+          },
+        ] as CountTakeoffAnnotationGroup[];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].description).toEqual([
@@ -325,11 +528,18 @@ describe('LegendItemProcessor', () => {
       it('should not split a short description', () => {
         (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
 
-        annotations.forEach((x) => {
-          x.description = 'Lorem Ipsum';
-        });
-
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+            description: 'Lorem Ipsum',
+          },
+        ] as CountTakeoffAnnotationGroup[];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].description).toEqual(['Lorem Ipsum']);
@@ -338,12 +548,19 @@ describe('LegendItemProcessor', () => {
       it('should split a long uppercase description', () => {
         (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
 
-        annotations.forEach((x) => {
-          x.description =
-            'CONTRARY TO POPULAR BELIEF, LOREM IPSUM IS NOT SIMPLY RANDOM TEXT. IT HAS ROOTS IN A PIECE OF CLASSICAL LATIN LITERATURE FROM 45 BC, MAKING IT OVER 2000 YEARS OLD.';
-        });
-
-        const annotationGroups = [annotations];
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+            description:
+              'CONTRARY TO POPULAR BELIEF, LOREM IPSUM IS NOT SIMPLY RANDOM TEXT. IT HAS ROOTS IN A PIECE OF CLASSICAL LATIN LITERATURE FROM 45 BC, MAKING IT OVER 2000 YEARS OLD.',
+          },
+        ] as CountTakeoffAnnotationGroup[];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].description).toEqual([
@@ -353,29 +570,39 @@ describe('LegendItemProcessor', () => {
         ]);
       });
 
-      it('should use annotation description if linked', () => {
-        (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
-
-        annotations.forEach((x) => {
-          x.description = 'Accubid item description';
-          x.customDescription = 'User annotation description';
-        });
-
-        const annotationGroups = [annotations];
+      it('should use annotation description if available', () => {
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+            description: 'Accubid item description',
+            customDescription: '',
+          },
+        ] as CountTakeoffAnnotationGroup[];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].description).toEqual(['Accubid item description']);
       });
 
-      it('should use custom description if unlinked', () => {
-        (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(false);
-
-        annotations.forEach((x) => {
-          x.description = 'Item description';
-          x.customDescription = 'User annotation description';
-        });
-
-        const annotationGroups = [annotations];
+      it('should use custom description if annotation description not available', () => {
+        const annotationGroups = [
+          {
+            id: 'group-1',
+            annotations,
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+            estimateId: 'estimate-1',
+            order: 0,
+            user: { id: 'user-1', name: 'Test User' },
+            description: '',
+            customDescription: 'User annotation description',
+          },
+        ] as CountTakeoffAnnotationGroup[];
         const result = legendItemProcessor.generateLegendItems(annotationGroups);
 
         expect(result[0].description).toEqual(['User annotation description']);

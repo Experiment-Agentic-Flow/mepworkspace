@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from "@angular/core/testing";
 import { DxTemplateHost, DxTemplateModule } from "devextreme-angular";
 import { DxDataGridModule } from "devextreme-angular/ui/data-grid";
@@ -40,6 +40,9 @@ describe('ComponentNameCellTemplateComponent', () => {
           ComponentNameCellTemplateComponent,
           MockComponent(ComparisonItemComponent)
         ],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     })
   );

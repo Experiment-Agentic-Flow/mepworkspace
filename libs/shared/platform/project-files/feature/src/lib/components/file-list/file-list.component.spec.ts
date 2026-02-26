@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxScrollViewComponent } from 'devextreme-angular';
@@ -26,6 +27,9 @@ describe('FileListComponent', () => {
           },
         }),
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(FileListComponent);

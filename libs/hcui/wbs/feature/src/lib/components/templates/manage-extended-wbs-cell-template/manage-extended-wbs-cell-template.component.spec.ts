@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Input, Directive } from '@angular/core';
+import { Input, Directive, provideZoneChangeDetection } from '@angular/core';
 import { ManageExtendedWbsCellTemplateComponent } from './manage-extended-wbs-cell-template.component';
 
 describe('ManageExtendedWbsCellTemplateComponent', () => {
@@ -18,6 +18,9 @@ describe('ManageExtendedWbsCellTemplateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ManageExtendedWbsCellTemplateComponent, DxTemplateStubDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

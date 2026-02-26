@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 
 import { By } from '@angular/platform-browser';
@@ -66,6 +67,7 @@ describe('PriceSettingsComponent', () => {
       providers: [
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

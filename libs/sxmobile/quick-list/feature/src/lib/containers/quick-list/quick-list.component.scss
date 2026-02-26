@@ -46,7 +46,7 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    border-bottom: 1px solid #B7B9C3;
+    border-bottom: 1px solid #b7b9c3;
 
     .info {
       display: flex;
@@ -88,7 +88,7 @@
   .quick-list-comment,
   .delivery-details-container,
   .delivery-date-container {
-    background-color: $col_white;
+    background-color: $col_neutral_white;
     padding: 16px;
     margin-top: 0;
     margin-bottom: 8px;
@@ -99,9 +99,9 @@
   }
 
   .quick-list-footer {
-    border-top: 1px solid #E0E1E9;
+    border-top: 1px solid #e0e1e9;
     padding: 12px 16px;
-    background-color: $col_white;
+    background-color: $col_neutral_white;
     position: fixed;
     bottom: 64px;
     left: 0;
@@ -126,7 +126,7 @@
 
   .theme-input {
     min-height: 80px;
-    border: 1px solid $col_trimble_gray;
+    border: 1px solid $col_trimble_brand_neutral_gray;
     padding: 12px;
     border-radius: 4px;
     resize: none;
@@ -193,7 +193,7 @@
   .add-custom-item-container {
     display: flex;
     padding: 10px;
-    background-color: $col_white;
+    background-color: $col_neutral_white;
     margin-top: 10px;
     border-radius: 8px;
   }
@@ -228,7 +228,7 @@
 
   .requisition-name {
     &-container {
-      background-color: $col_white;
+      background-color: $col_neutral_white;
       padding: 16px;
       margin-bottom: 8px;
       border-radius: 4px;
@@ -236,7 +236,7 @@
       .theme-input {
         height: 48px !important;
         min-height: 48px !important;
-        border: 1px solid $col_trimble_gray;
+        border: 1px solid $col_trimble_brand_neutral_gray;
         padding: 12px;
         border-radius: 4px;
         resize: none;
@@ -247,7 +247,7 @@
       font-size: $font-size-12;
       font-weight: $font-weight-bold;
       line-height: 18px;
-      color: $col-gray_8;
+      color: $col_neutral_gray_8;
       word-break: break-all;
     }
   }

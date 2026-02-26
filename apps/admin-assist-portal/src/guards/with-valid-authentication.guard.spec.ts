@@ -43,7 +43,7 @@ describe('canActivateWithValidAuthentication', () => {
     expect(authenticatedLoginSpy).toHaveBeenCalled();
   });
 
-  it('should parse the "login" url to an url tree if the authentication is not valid', async () => {
+  it('should parse the "transition" url to an url tree if the authentication is not valid', async () => {
     mepAuthenticateFacade.validAuthentication$ = of(false);
     jest.spyOn(mepAuthenticateFacade, 'authenticatedLogin').mockImplementation();
 
@@ -51,6 +51,6 @@ describe('canActivateWithValidAuthentication', () => {
       firstValueFrom(canActivateWithValidAuthentication(undefined, undefined) as Observable<GuardResult>)
     );
 
-    expect((result as UrlTree).toString()).toEqual('login');
+    expect((result as UrlTree).toString()).toEqual('transition');
   });
 });

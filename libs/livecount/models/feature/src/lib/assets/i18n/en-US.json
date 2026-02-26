@@ -5,6 +5,7 @@
   },
   "newModelList": {
     "name": "Name",
+    "version": "Version",
     "status": "Status",
     "dateFormat": "MM/dd/yyyy",
     "uploaded": "Uploaded",
@@ -26,7 +27,9 @@
     "applyFields": "Apply Fields",
     "deleteModel": {
       "deleteModelAndTakeoffItems": "Delete Model and Takeoff Items",
-      "deleteModelAndTakeoffItemsMessage": "Deleting a model will also delete all associated takeoff items in your project. <br/> <br/> Are you sure you want to delete the model and the takeoff items? This cannot be undone.<br/> <br/>"
+      "deleteModelAndTakeoffItemsMessage": "Deleting a model will also delete all associated takeoff items in your project. <br/> <br/> Are you sure you want to delete the model and the takeoff items? This cannot be undone.<br/> <br/>",
+      "deleteSuccessful": "Successfully deleted",
+      "deleteFailed": "Failed to delete"
     },
     "selectItemTypes": {
       "title": "Select Item Types",
@@ -61,6 +64,9 @@
     },
     "selectContextMenu": {
       "all": "All"
+    },
+    "modelConversion": {
+      "processingModel": "Processing 3D model"
     },
     "addModelTemplate": {
       "templateDropdownLabel": "Template",
@@ -101,8 +107,6 @@
     "cancel": "Cancel",
     "discard": "Discard changes"
   },
-
-
   "saveAs": {
     "copy": "Copy",
     "label": "Enter a name for your new template",

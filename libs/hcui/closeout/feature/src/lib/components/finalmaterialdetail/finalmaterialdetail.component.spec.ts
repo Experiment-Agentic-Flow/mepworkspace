@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { FinalmaterialdetailComponent } from './finalmaterialdetail.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Router } from '@angular/router';
@@ -35,6 +36,7 @@ describe('FinalmaterialdetailComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacade },
         { provide: Router, useValue: router },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

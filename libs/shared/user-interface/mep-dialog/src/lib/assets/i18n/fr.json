@@ -16,5 +16,6 @@
   "confirmation": "Confirmation",
   "discardChangesTitle": "Changements dans les rejets ?",
   "discardChangesMessage": "Les modifications apportées ne seront pas sauvegardées",
-  "discardButton": "Rejeter"
+  "discardButton": "Rejeter",
+  "doNotShowAgainText": "Ne plus afficher"
 }

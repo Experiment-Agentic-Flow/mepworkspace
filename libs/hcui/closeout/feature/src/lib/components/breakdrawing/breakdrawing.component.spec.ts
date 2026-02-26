@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Breakdown, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -83,6 +84,7 @@ describe('BreakdrawingComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -8,7 +8,7 @@ import { EstimateCloseoutComponent } from './estimate-closeout.component';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockDirective, MockService } from 'ng-mocks';
 import { NavigationEnd, Router } from '@angular/router';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -73,6 +73,7 @@ describe('EstimateCloseoutComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: ReportsApi, useValue: reportsApi },
         { provide: Router, useValue: router },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -293,5 +294,24 @@ describe('EstimateCloseoutComponent', () => {
       { wbsCategory: 'WorkBreakdown4', productId: 'finalPricingGenerateQuotationByAreaButton' },
       { wbsCategory: 'WorkBreakdown2', productId: 'finalPricingGenerateQuotationBySystemButton' },
     ]);
+  });
+
+  it('should set hideFooter to true if route contains quotes or cost-allocation', () => {
+    initComponent();
+
+    const navEventOtherUrl = new NavigationEnd(1, '/other-url', '/other-url');
+    routerEvents.next(navEventOtherUrl);
+
+    expect(component.hideFooter).toBe(false);
+
+    const navEventQuotesUrl = new NavigationEnd(1, '/quotes', '/quotes');
+    routerEvents.next(navEventQuotesUrl);
+
+    expect(component.hideFooter).toBe(true);
+
+    const navEventCostAllocationUrl = new NavigationEnd(1, '/cost-allocation', '/cost-allocation');
+    routerEvents.next(navEventCostAllocationUrl);
+
+    expect(component.hideFooter).toBe(true);
   });
 });

@@ -33,11 +33,13 @@
             {{ t('newViewSaveButton') }}
           </button>
         </div>
-        <ng-container *ngIf="saveViewForm?.controls['name']?.errors?.duplicate">
-          <label class="theme-input-error-message" *ngIf="saveViewForm?.controls['name']?.errors?.duplicate">
-            {{ t('invalidViewName') }}
-          </label>
-        </ng-container>
+        @if (saveViewForm?.controls['name']?.errors?.duplicate) {
+          @if (saveViewForm?.controls['name']?.errors?.duplicate) {
+            <label class="theme-input-error-message">
+              {{ t('invalidViewName') }}
+            </label>
+          }
+        }
       </div>
     </form>
     <hr />
@@ -57,24 +59,25 @@
   </div>
 
   <div #viewsListSection id="viewListSection">
-    <div
-      *ngFor="let v of viewsLoaded ? filteredViews : []"
-      class="view-container"
-      title="{{ v.name }}"
-      [ngClass]="{ 'selected-pinned-view': v?.id === selectedPinnedView?.id }"
-    >
-      <div>
-        <img class="view-panel-icon" src="assets/estimation/images/icon-single-view.svg" />
-      </div>
-      <div class="name" (click)="selectPinnedView(v)">
-        {{ v.name }}
-        <div id="viewDrawingName">
-          {{ v.drawingName }}
+    @for (v of viewsLoaded ? filteredViews : []; track v) {
+      <div
+        class="view-container"
+        title="{{ v.name }}"
+        [ngClass]="{ 'selected-pinned-view': v?.id === selectedPinnedView?.id }"
+      >
+        <div>
+          <img class="view-panel-icon" src="assets/estimation/images/icon-single-view.svg" />
+        </div>
+        <div class="name" (click)="selectPinnedView(v)">
+          {{ v.name }}
+          <div id="viewDrawingName">
+            {{ v.drawingName }}
+          </div>
+        </div>
+        <div class="delete-icon">
+          <i class="ticons ticons-trash_outline" title="{{ t('deleteView') }}" (click)="deletePinnedView(v)"></i>
         </div>
       </div>
-      <div class="delete-icon">
-        <i class="ticons ticons-trash_outline" title="{{ t('deleteView') }}" (click)="deletePinnedView(v)"></i>
-      </div>
-    </div>
+    }
   </div>
 </ng-container>

@@ -167,6 +167,16 @@
       "cannotDeleteDrawing": "Sie können die ausgewählte( n) Zeichnung(en) nicht löschen, weil es bereits Abnahmen oder Anmerkungen gibt, die eine oder mehreren der ausgewählten Zeichnungen zugeordnet sind. Bitte löschen Sie alle Anmerkungen in der Zeichnung, um die Zeichnung zu löschen"
     },
     "setScale": "Massstab einstellen",
+    "connectSync": {
+      "uploadIndividualDrawingsToConnect": "[Upload individual drawings to Trimble Connect]",
+      "importingMultiPagePdfsResultsInSeparateDrawings": "[Importing multi-page PDFs results in separate drawings. By adding individual drawings back into Trimble Connect, you can organize them into different folders.]",
+      "totalCountDrawingWillBeUploaded": "[{{ totalCount }} drawings will be uploaded.]",
+      "allDrawingsAreAlreadyIndividuallyInConnect": "[All drawings are already individually uploaded to the Trimble Connect project.]",
+      "doneCountOutOfTotalCountUploaded": "[{{ doneCount }} out of {{ totalCount }} have been uploaded.]",
+      "totalCountUploaded": "[{{ totalCount }} have been uploaded.]",
+      "failCountFailedToUpload": "[{{ failCount }} failed to upload.]",
+      "syncDrawingsNameToTrimbleConnect": "[Sync drawing names to Trimble Connect]"
+    },
     "cannotSetScaleMultipleDrawings": {
       "message": "Sie können den Massstab für die ausgewählte(n ) Zeichnung(en) nicht einstellen, weil es bereits Abnahmen oder Anmerkungen gibt, die eine oder mehreren der ausgewählten Zeichnungen zugeordnet sind. Bitte deselektiren Sie die Zeichnungen, die Anmerkungen enthalten, um den Massstab für mehrere Zeichnungen festzulegen",
       "OkButtonText": "OK"
@@ -208,8 +218,14 @@
   "runAIOnDrawings": {
     "runAI": "Run AI (Beta)",
     "selectFirstDrawing": "Select first the drawings on which you would like to run the AI processes",
-    "runAIProcesses": "Run AI Processes",
-    "chooseWhichAIProcesses": "Choose which AI processes to run on the selected drawing(s).",
+    "aiTakeoff": "Automatic takeoff",
+    "runaiTakeoff": "Run auto takeoff",
+    "chooseWhichAIProcesses": "Choose which automatic takeoff processes to run on the selected drawing(s).",
+    "schedulesForAutoCount": "Use schedules for Auto Count",
+    "schedulesForAutoCountTooltip": "Run Auto Count searches based on the keys from schedules. Schedules must be scanned beforehand.",
+    "noSchedules": "No schedules have been scanned.",
+    "scanSchedules": "Scan schedules",
+    "symbolRecognition": "Generic symbol recognition",
     "automateTakeoffInProgress": "Automate Takeoff in progress",
     "automateTakeoffProcessCompleted": "Automate Takeoff process completed",
     "beta": "Beta",
@@ -223,5 +239,40 @@
       "motorsAndControls": "Motors and Controls",
       "powerDistributionEquipment": "Power Distribution Equipment"
     }
+  },
+  "downloadDrawings": {
+    "downloadDrawings": "[Download Drawings]",
+    "selectDetailsToInclude": "[Select which details you would like to include in the downloaded drawings.]",
+    "horizontalLengths": "[Horizontal lengths]",
+    "verticalLengths": "[Vertical lengths]",
+    "cancel": "[Cancel]",
+    "download": "[Download]"
+  },
+  "scheduleCategories": {
+    "Communications": "[Communications]",
+    "ConduitsAndRaceways": "[Conduits and Raceways]",
+    "ControlsAndSensors": "[Controls and Sensors]",
+    "Dampers": "[Dampers]",
+    "DuctFittings": "[Duct Fittings]",
+    "Ducts": "[Ducts]",
+    "FireAlarm": "[Fire Alarm]",
+    "FireProtectionSystems": "[Fire Protection Systems]",
+    "Insulation": "[Insulation]",
+    "ScheduleLightingFixtures": "[Lighting Fixtures]",
+    "MechanicalEquipment": "[Mechanical Equipment]",
+    "MotorizedAndHVACEquipment": "[Motorized and HVAC Equipment]",
+    "MotorsAndControls": "[Motors and Controls]",
+    "OutletsAndReceptacles": "[Outlets and Receptacles]",
+    "PipeFittings": "[Pipe Fittings]",
+    "Pipes": "[Pipes]",
+    "PlumbingFixtures": "[Plumbing Fixtures]",
+    "PowerDistributionEquipment": "[Power Distribution Equipment]",
+    "Security": "[Security]",
+    "SwitchesAndSensors": "[Switches and Sensors]",
+    "TanksAndStorage": "[Tanks and Storage]",
+    "TerminalUnits": "[Terminal Units]",
+    "TrapsAndDrains": "[Traps and Drains]",
+    "Valves": "[Valves]",
+    "Uncategorized": "[Uncategorized]"
   }
 }

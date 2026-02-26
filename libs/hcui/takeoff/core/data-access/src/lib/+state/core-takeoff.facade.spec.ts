@@ -9,7 +9,6 @@ import * as TakeoffSelectors from './core-takeoff.selectors';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CoreTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -193,7 +192,7 @@ describe('CoreTakeoffFacade', () => {
       const subject = TestBed.inject(CoreTakeoffFacade);
       const emits = [];
 
-      subject.takeoffSuccess$.subscribe((emit) => emits.push(emit));
+      subject.takeoffCreated$.subscribe((emit) => emits.push(emit));
 
       actions$.next(CoreTakeoffAction.takeoffCommitSuccess());
 
@@ -201,12 +200,12 @@ describe('CoreTakeoffFacade', () => {
     });
   });
 
-  describe('takeoffSaveSuccess$', () => {
+  describe('takeoffSaved$', () => {
     it('should emit when the takeoff commit was successful', () => {
       const subject = TestBed.inject(CoreTakeoffFacade);
       const emits = [];
 
-      subject.takeoffSaveSuccess$.subscribe((emit) => emits.push(emit));
+      subject.takeoffSaved$.subscribe((emit) => emits.push(emit));
 
       actions$.next(CoreTakeoffAction.takeoffCommitSuccess());
 
@@ -217,7 +216,7 @@ describe('CoreTakeoffFacade', () => {
       const subject = TestBed.inject(CoreTakeoffFacade);
       const emits = [];
 
-      subject.takeoffSaveSuccess$.subscribe((emit) => emits.push(emit));
+      subject.takeoffSaved$.subscribe((emit) => emits.push(emit));
 
       actions$.next(CoreTakeoffAction.takeoffEditSuccess());
 
@@ -291,14 +290,11 @@ describe('CoreTakeoffFacade', () => {
     it('should dispatch an action to commit takeoff', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.dispatch = jest.fn();
-      const mockAnnotationGroups = [{ id: 'group1' } as AnnotationGroup, { id: 'group2' } as AnnotationGroup];
 
       const subject = TestBed.inject(CoreTakeoffFacade);
-      subject.commitTakeoff(mockAnnotationGroups);
+      subject.commitTakeoff();
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        CoreTakeoffAction.commitTakeoff({ annotationGroups: mockAnnotationGroups })
-      );
+      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.commitTakeoff());
     });
   });
 

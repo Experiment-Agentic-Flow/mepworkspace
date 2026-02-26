@@ -4,7 +4,7 @@ import { CableMetallicConduitCpcComponent } from './cable-metallic-conduit-cpc.c
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions, metallicConduitCpc } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('CableMetallicConduitCpcComponent', () => {
   let component: CableMetallicConduitCpcComponent;
@@ -22,7 +22,9 @@ describe('CableMetallicConduitCpcComponent', () => {
       imports: [CableMetallicConduitCpcComponent,
         TranslocoTestingModule.forRoot({langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }})	
       ],
-      providers:[{provide:CableFacade, useValue: cableFacade}]
+      providers:[{provide:CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ]
     });
     fixture = TestBed.createComponent(CableMetallicConduitCpcComponent);
     component = fixture.componentInstance;

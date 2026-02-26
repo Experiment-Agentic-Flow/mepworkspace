@@ -11,7 +11,7 @@ export const environment: IEnvironment = {
   type: 'dev',
   production: false,
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local%20Agentic-N8N-Webhook&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local%20Agentic-N8N-Webhook%20iam&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',
   consumerKey: '29a1e17f-dd66-40f4-84fe-0cd4b9aed1ab',
@@ -21,9 +21,6 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
 
   features: {
-    settings: true,
-    craftTableAssemblyTakeoff: false,
-    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
     isProjectAddressVisible: false,

@@ -4,11 +4,9 @@
   display: flex;
   flex-direction: column;
   height: calc(100vh - 226px);
-  border-top: 1px solid $col_gray_2;
-  border-bottom: 1px solid $col_gray_2;
+  border-top: 1px solid $col_neutral_gray_2;
+  border-bottom: 1px solid $col_neutral_gray_2;
   margin: 0 14px 16px 14px;
-
-
 }
 
 :host ::ng-deep .distributors-select-grid-container mep-grid {
@@ -23,20 +21,20 @@
   }
 
   .dx-datagrid-headers .dx-header-row {
-    border-left: 1px solid $col_gray_2;
-    border-right: 1px solid $col_gray_2;
-    border-bottom: 1px solid $col_gray_2;
+    border-left: 1px solid $col_neutral_gray_2;
+    border-right: 1px solid $col_neutral_gray_2;
+    border-bottom: 1px solid $col_neutral_gray_2;
   }
 
-  .dx-datagrid-headers+.dx-datagrid-rowsview, .dx-datagrid-rowsview.dx-datagrid-after-headers {
-    border-top: 1px solid $col_gray_2;
+  .dx-datagrid-headers + .dx-datagrid-rowsview,
+  .dx-datagrid-rowsview.dx-datagrid-after-headers {
+    border-top: 1px solid $col_neutral_gray_2;
     border-bottom: none;
   }
 
   .mep-spinner-background {
-    opacity: 1.0;
+    opacity: 1;
   }
-
 }
 :host ::ng-deep #distributorsGrid {
   .dx-template-wrapper {
@@ -44,10 +42,10 @@
   }
 
   .dx-header-row td {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-datagrid-text-content {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
   }
 }

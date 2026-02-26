@@ -1,0 +1,39 @@
+<ng-container>
+  <div id="polar-settings" *transloco="let t; read: 'settings'">
+    @if (polarSettingsForm) {
+      <form [formGroup]="polarSettingsForm" novalidate>
+        <div>
+          <h3>
+            {{ t('polarSettings.polarSettings') }}
+            <hr class="margin-top" />
+          </h3>
+        </div>
+        <div class="polar-heading">
+          <input type="checkbox" class="polar-count-enabled" formControlName="polarCountEnabled" />
+          <span class="label-text">{{ t('polarSettings.polarCountEnabled') }} </span>
+        </div>
+        <div>
+          <h3>
+            {{ t('polarSettings.polarAngles') }}
+            <hr class="margin-top" />
+          </h3>
+        </div>
+        <div class="polar-values">
+          @for (polarOption of polarOptions; track polarOption) {
+            <div class="radio">
+              <div class="margin-top">
+                <input
+                  type="radio"
+                  class="angle-interval"
+                  [value]="polarOption.value"
+                  formControlName="angleInterval"
+                />
+                <span class="label-text"> {{ polarOption.label }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </form>
+    }
+  </div>
+</ng-container>

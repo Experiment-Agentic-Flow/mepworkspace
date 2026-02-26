@@ -1,27 +1,25 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-#hvacTakeoffToolbarContainer { 
+#hvacTakeoffToolbarContainer {
   height: 48px;
-  border-top: 1px solid $col_gray_2;
-  border-bottom: 1px solid $col_gray_2;
+  border-top: 1px solid $col_neutral_gray_2;
+  border-bottom: 1px solid $col_neutral_gray_2;
   margin-top: 17px;
   box-sizing: content-box;
 
   .dx-toolbar {
-    
     :host ::ng-deep .dx-toolbar-items-container {
       height: 46px;
       width: 100%;
     }
 
     ::ng-deep .dx-toolbar-before {
-      width:100%
+      width: 100%;
     }
 
-    ::ng-deep .dx-toolbar-item{
-      width:50%;
+    ::ng-deep .dx-toolbar-item {
+      width: 50%;
     }
-
   }
 
   .dx-toolbar-item-content {
@@ -45,7 +43,7 @@
     @include trimble-icon-wrapper;
   }
 
-  .favorites-dx-toolbar{
+  .favorites-dx-toolbar {
     padding-left: 10px;
   }
 
@@ -63,10 +61,12 @@
     background-color: inherit;
     border-bottom: transparent 2.5px solid;
     border-radius: 0;
-    transition: color ease-in-out 0.3s, border-color ease-in-out 0.3s;
+    transition:
+      color ease-in-out 0.3s,
+      border-color ease-in-out 0.3s;
 
     :host ::ng-deep path {
-      fill: $col_gray_8 !important;
+      fill: $col_neutral_gray_8 !important;
       transition: ease-in-out 0.3s;
     }
 
@@ -76,21 +76,21 @@
       border-bottom-color: $col_blue;
 
       :host ::ng-deep path {
-          fill: $col_blue !important;
+        fill: $col_blue !important;
       }
     }
 
     &:not(.active):hover {
       background-color: unset !important;
-      border-bottom-color: $col_gray_2;
-      color: $col_gray_10;
+      border-bottom-color: $col_neutral_gray_2;
+      color: #474655;
 
       .toolbar-icon {
         &::before {
           color: inherit !important;
         }
         :host ::ng-deep path {
-          fill: $col_gray_10 !important;
+          fill: #474655 !important;
         }
       }
     }

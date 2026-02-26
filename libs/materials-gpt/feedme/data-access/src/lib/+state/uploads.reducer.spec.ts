@@ -124,7 +124,12 @@ describe('Uploads Reducer', () => {
   });
 
   it('should set fileUploads.loading true on loadFileUploads', () => {
-    const action = UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1 });
+    const action = UploadsActions.loadFileUploads({
+      pageSize: 10,
+      pageNumber: 1,
+      sortBy: 'dateUploaded',
+      sortDirection: 'asc',
+    });
     const result = uploadsReducer(initialState, action);
     expect(result.fileUploads.loading).toBe(true);
     expect(result.failedToLoadUploads).toBe(false);
@@ -203,11 +208,11 @@ describe('Uploads Reducer', () => {
   });
 
   describe('uploadsReducer delete file', () => {
-    it('should set isDeleted to false and set uploadingFileNames on deleteFile', () => {
+    it('should set isDeleted to false and set uploadingFileNames on selectedFileName', () => {
       const action = UploadsActions.deleteFile({ fileId: 1, fileName: 'test.pdf' });
       const state = uploadsReducer(initialState, action);
       expect(state.isDeleted).toBe(false);
-      expect(state.deleteFileName).toBe('test.pdf');
+      expect(state.selectedFileName).toBe('test.pdf');
     });
 
     it('should set isDeleted to true on deleteFileSuccess', () => {
@@ -223,5 +228,171 @@ describe('Uploads Reducer', () => {
       const state = uploadsReducer(prevState, action);
       expect(state.isDeleted).toBe(false);
     });
+  });
+
+  it('should set catalogSuppliers and loading false on loadCatalogSuppliersSuccess', () => {
+    const catalogSuppliers = {
+      items: [{ id: '1', name: 'Supplier1' }],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 5,
+    };
+    const action = UploadsActions.loadCatalogSuppliersSuccess({ catalogSuppliers });
+    const state = uploadsReducer(initialState, action);
+    expect(state.catalogSuppliers.items).toEqual([{ id: '1', name: 'Supplier1' }]);
+  });
+
+  it('should clear catalogSuppliers on clearCatalogSuppliers', () => {
+    const prevState = {
+      ...initialState,
+      catalogSuppliers: { ...initialState.catalogSuppliers, items: [{ id: '1', name: 'Supplier1' }] },
+    };
+    const action = UploadsActions.clearCatalogSuppliers();
+    const state = uploadsReducer(prevState, action);
+    expect(state.catalogSuppliers).toEqual(emptyPaginatedState);
+  });
+
+  it('should set catalogSuppliers.items to [] if action.catalogSuppliers.items is undefined', () => {
+    const catalogSuppliers = {
+      items: undefined,
+      itemCount: 0,
+      totalPages: 0,
+      totalItems: 0,
+      pageNumber: 1,
+      pageSize: 5,
+    };
+    const action = UploadsActions.loadCatalogSuppliersSuccess({ catalogSuppliers });
+    const state = uploadsReducer(initialState, action);
+    expect(state.catalogSuppliers.items).toEqual([]);
+  });
+
+  it('should not change catalogSuppliers on loadCatalogSuppliersFailure', () => {
+    const prevState = {
+      ...initialState,
+      catalogSuppliers: {
+        items: [{ id: '1', name: 'Supplier1' }],
+        itemCount: 1,
+        totalPages: 1,
+        totalItems: 1,
+        pageNumber: 1,
+        pageSize: 5,
+      },
+    };
+    const action = UploadsActions.loadCatalogSuppliersFailure({ errorMessage: 'fail' });
+    const state = uploadsReducer(prevState, action);
+    expect(state.catalogSuppliers).toEqual({
+      items: [{ id: '1', name: 'Supplier1' }],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 5,
+    });
+  });
+
+  it('should not change catalogSuppliers on loadCatalogSuppliers', () => {
+    const prevState = {
+      ...initialState,
+      catalogSuppliers: {
+        items: [{ id: '1', name: 'Supplier1' }],
+        itemCount: 1,
+        totalPages: 1,
+        totalItems: 1,
+        pageNumber: 1,
+        pageSize: 5,
+      },
+    };
+    const action = UploadsActions.loadCatalogSuppliers({ pageSize: 5, pageNumber: 1 });
+    const state = uploadsReducer(prevState, action);
+    expect(state.catalogSuppliers).toEqual({
+      items: [{ id: '1', name: 'Supplier1' }],
+      itemCount: 1,
+      totalPages: 1,
+      totalItems: 1,
+      pageNumber: 1,
+      pageSize: 5,
+    });
+  });
+
+  it('should toggle toggleUploadsGridSearch from false to true', () => {
+    const initial = { ...initialState, toggleUploadsGridSearch: false };
+    const action = UploadsActions.toggleUploadsGridSearch();
+    const result = uploadsReducer(initial, action);
+    expect(result.toggleUploadsGridSearch).toBe(true);
+  });
+
+  it('should toggle toggleUploadsGridSearch from true to false', () => {
+    const initial = { ...initialState, toggleUploadsGridSearch: true };
+    const action = UploadsActions.toggleUploadsGridSearch();
+    const result = uploadsReducer(initial, action);
+    expect(result.toggleUploadsGridSearch).toBe(false);
+  });
+
+  it('should reset toggleUploadsGridSearch to false', () => {
+    const initial = { ...initialState, toggleUploadsGridSearch: true };
+    const action = UploadsActions.resetUploadsGridSearch();
+    const result = uploadsReducer(initial, action);
+    expect(result.toggleUploadsGridSearch).toBe(false);
+  });
+});
+
+describe('uploadsReducer download and preview actions', () => {
+  const initial: any = {
+    ...initialState,
+    isDownloading: false,
+    selectedFileName: null,
+    previewFile: { loading: true, fileBytes: null },
+  };
+
+  it('should set isDownloading true and selectedFileName on downloadFile', () => {
+    const action = UploadsActions.downloadFile({ fileId: 1, fileName: 'test.pdf' });
+    const state = uploadsReducer(initial, action);
+    expect(state.isDownloading).toBe(true);
+    expect(state.selectedFileName).toBe('test.pdf');
+  });
+
+  it('should set isDownloading false on downloadFileFailure', () => {
+    const downloadingState = { ...initial, isDownloading: true };
+    const action = UploadsActions.downloadFileFailure({ errorMessage: 'fail' });
+    const state = uploadsReducer(downloadingState, action);
+    expect(state.isDownloading).toBe(false);
+    expect(state.failedToDownloadFile).toBe(true);
+  });
+
+  it('should set isDownloading false on downloadFileSuccess', () => {
+    const downloadingState = { ...initial, isDownloading: true };
+    const action = UploadsActions.downloadFileSuccess();
+    const state = uploadsReducer(downloadingState, action);
+    expect(state.isDownloading).toBe(false);
+  });
+
+  it('should set previewFile on previewFileSuccess', () => {
+    const prevState = { ...initial, previewFile: null };
+    const testBytes = new ArrayBuffer(8);
+    const action = UploadsActions.previewFileSuccess({ fileBytes: testBytes });
+    const state = uploadsReducer(prevState, action);
+    expect(state.previewFile).toBe(testBytes);
+  });
+
+  it('should set failedToPreviewFile true on previewFileFailure', () => {
+    const prevState = { ...initial, previewFile: null };
+    const action = UploadsActions.previewFileFailure({ errorMessage: 'fail' });
+    const state = uploadsReducer(prevState, action);
+    expect(state.failedToPreviewFile).toBe(true);
+  });
+
+  it('should set failedToPreviewFile false on previewFile', () => {
+    const fileId = 1;
+    const action = UploadsActions.previewFile({ fileId });
+    const state = uploadsReducer(initial, action);
+    expect(state.failedToPreviewFile).toBe(false);
+  });
+
+  it('should set previewFile null on clearPreviewFile', () => {
+    const action = UploadsActions.clearPreviewFile();
+    const state = uploadsReducer(initial, action);
+    expect(state.previewFile).toBe(null);
   });
 });

@@ -1,12 +1,12 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .canvas-alert-content {
-  border-color: $col_modus_yellow_dark;
+  border-color: $col_yellow_dark;
   border-style: solid;
   border-width: 1px 1px 1px 8px;
   border-radius: 2px;
 
-  background-color: $col_white;
+  background-color: $col_neutral_white;
 
   display: flex;
   align-items: center;
@@ -23,7 +23,7 @@
   .ticons {
     font-size: $font-size-16;
   }
-  
+
   .canvas-alert-button {
     cursor: pointer;
     margin-left: auto;

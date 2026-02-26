@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { UserSettingsComponent } from './user-settings.component';
 import { of } from 'rxjs';
 import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
@@ -19,7 +20,9 @@ describe('UserSettingsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [UserSettingsComponent],
       imports: [DxPopupModule, DxButtonModule],
-      providers: [{ provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock }],
+      providers: [{ provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserSettingsComponent);

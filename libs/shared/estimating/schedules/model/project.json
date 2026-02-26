@@ -1,0 +1,24 @@
+{
+  "name": "shared-estimating-schedules-model",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/schedules/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/schedules/model/**/*.ts",
+          "libs/shared/estimating/schedules/model/**/*.html"
+        ]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:estimating", "type:model"]
+}

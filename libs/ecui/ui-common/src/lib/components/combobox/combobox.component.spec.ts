@@ -1,5 +1,5 @@
 import { HttpClientModule } from "@angular/common/http";
-import { EventEmitter, SimpleChange } from "@angular/core";
+import { EventEmitter, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
 import { RouterTestingModule } from "@angular/router/testing";
@@ -14,8 +14,10 @@ describe(ComboBoxComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, HttpClientModule, UtilsCommonModule],
-      declarations: [ComboBoxComponent]
+      imports: [ComboBoxComponent, RouterTestingModule, FormsModule, HttpClientModule, UtilsCommonModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

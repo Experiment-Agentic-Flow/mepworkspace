@@ -429,7 +429,14 @@ describe('EstimateDataService', () => {
       const transactionId = 'transactionId';
 
       subject
-        .createEstimateByOrchestrator(estimate, isNewEstimate, projectInfo, templateEstimateId, transactionId)
+        .createEstimateByOrchestrator(
+          estimate,
+          isNewEstimate,
+          projectInfo,
+          templateEstimateId,
+          'customerForestId',
+          transactionId
+        )
         .subscribe();
 
       const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/estimate');

@@ -266,7 +266,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
     }
   }
 
-  @HostListener('window:resize', ['$event']) onResize() {
+  @HostListener('window:resize') onResize() {
     clearTimeout(this.resizeTimer);
     this.resizeTimer = setTimeout(() => {
       this.handleWindowResize();

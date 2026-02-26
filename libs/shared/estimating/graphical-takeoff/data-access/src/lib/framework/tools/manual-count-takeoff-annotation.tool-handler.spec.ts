@@ -2,17 +2,14 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import {
-  ActionType,
-  AnnotationGroupType,
-  CircleStyle,
-  DrawingCount,
-} from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { ActionType, AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
+  DecorationSpecialTypes,
   FabricManualCountTakeoffAnnotation,
   MODES,
   MultiPageRunInfo,
@@ -26,30 +23,43 @@ import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Config from '../config/config';
 import Constants from '../config/constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
+import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { ManualCountTakeoffAnnotationToolHandler } from './manual-count-takeoff-annotation.tool-handler';
 
 describe('ManualCountTakeoffAnnotationToolHandler', () => {
-  let annotationStylesApi: AnnotationStylesApi;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
+  let annotationsApi: AnnotationsApi;
   let annotationSaveProcessor: AnnotationSaveProcessor;
+  let annotationStylesApi: AnnotationStylesApi;
+  let decoration: Decoration;
+  let fabricAnnotationConverter: FabricAnnotationConverter;
+  let fabricAnnotationUtils: FabricAnnotationUtils;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let utilities: Utilities;
   let tool: ManualCountTakeoffAnnotationToolHandler;
-  let decoration: Decoration;
+  let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
   let spyResults: any;
 
   beforeEach(() => {
+    annotationsApi = MockService(AnnotationsApi, {
+      setPendingAnnotationGroups: jest.fn().mockName('setPendingAnnotationGroups').mockImplementation(),
+      commitPendingAnnotationGroupsByMultiPageId: jest
+        .fn()
+        .mockName('commitPendingAnnotationGroupsByMultiPageId')
+        .mockImplementation(),
+    });
+
     annotationStylesApi = MockService(AnnotationStylesApi, {
       get activeStyle() {
         return signal({} as Style);
@@ -58,6 +68,19 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
+    (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue({});
+
+    fabricAnnotationConverter = MockService(FabricAnnotationConverter);
+    spyOnAllFunctions(fabricAnnotationConverter);
+
+    fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
+      setCurrentAnnotationGroup: jest.fn(),
+    });
+
+    fabricAnnotationConverter = MockService(FabricAnnotationConverter, {
+      fromAnnotationGroups: jest.fn().mockReturnValue([]),
+      toAnnotationGroups: jest.fn().mockReturnValue([]),
+    });
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -87,6 +110,9 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       get takeoffInProgress() {
         return signal(undefined);
       },
+      get isCreatingEndpointOnDrawing() {
+        return signal(false);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -98,22 +124,27 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         .fn()
         .mockName('annotationSaveProcessor.saveAnnotationObjects')
         .mockImplementation((objects) => objects),
-      serializeAllObjects: jest
-        .fn()
-        .mockName('annotationSaveProcessor.serializeAllObjects')
-        .mockImplementation((objects) => objects),
     });
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+    decoration.attach = jest.fn().mockImplementation((objToDecorate) => {
+      objToDecorate.decorations = [];
+    });
+
     jest
       .spyOn(Decoration, 'drawText')
       .mockImplementation((text: string, options) =>
         Object.assign({ specialType: 'textDecoration', text: text, set: jest.fn(() => 'decoration.set') }, options)
       );
-    decoration.attach = jest.fn().mockImplementation((objToDecorate) => {
-      objToDecorate.decorations = [];
-    });
+    jest
+      .spyOn(Decoration, 'drawLink')
+      .mockImplementation((options: any) =>
+        Object.assign(
+          { specialType: DecorationSpecialTypes.linkDecoration, setCoords: jest.fn().mockName('decoration.setCoords') },
+          options
+        )
+      );
 
     workspaceUtil = MockService(WorkspaceUtil, {
       getDetailScale: jest.fn().mockReturnValue({ workspaceId: '' }),
@@ -122,16 +153,20 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     tool = TestBed.configureTestingModule({
       providers: [
-        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: Decoration, useValue: decoration },
+        { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },
+        { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(ManualCountTakeoffAnnotationToolHandler);
+
     tool.initialize(ActiveCanvas.canvas);
 
     ActiveMode.isPanning = false;
@@ -143,9 +178,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     };
 
     ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 2, y: 3 });
-
-    annotationSaveProcessor.serializeAllObjects = jest.fn().mockImplementation(() => [{ id: 'serialized_object_Id' }]);
-    annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue({});
 
     let i = 0;
     objectFactory.buildCircle = jest.fn().mockImplementation((options, left, top) =>
@@ -170,7 +202,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       )
     );
     jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('newTestGuid');
-    jest.spyOn(ObjectUtils, 'destroy');
+    jest.spyOn(ObjectUtils, 'destroy').mockImplementation();
 
     jest.spyOn(PolarUtils, 'getPointerOrPolarCoords').mockImplementation(() => ({ x: 12, y: 13 }));
 
@@ -268,8 +300,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             groupType: AnnotationGroupType.manualCountTakeoff,
             ordinal: 1,
             decorationText: null,
-            width: 25,
-            height: 25,
           })
         );
 
@@ -286,8 +316,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             counted: true,
             takeoffId: 'test_takeoffId',
             decorationText: null,
-            width: 25,
-            height: 25,
+
             selectable: false,
           })
         );
@@ -309,8 +338,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             takeoffId: null,
             ordinal: 1,
             decorationText: null,
-            width: 25,
-            height: 25,
           })
         );
 
@@ -323,13 +350,12 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             groupId: 'newTestGuid',
             groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: null,
-            height: 25,
+
             left: 2,
             ordinal: 1,
             selectable: false,
             top: 3,
             type: 'circle',
-            width: 25,
           })
         );
 
@@ -338,10 +364,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, 2, 3);
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedPoint);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
-        expect(annotationSaveProcessor.serializeAllObjects).toHaveBeenCalledWith([addedPoint]);
-        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
-          { id: 'serialized_object_Id' },
-        ]);
+        expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledWith([addedPoint]);
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
@@ -360,8 +383,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             takeoffId: null,
             ordinal: 3,
             decorationText: null,
-            width: 25,
-            height: 25,
             pointText: null,
           })
         );
@@ -382,8 +403,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             ordinal: 1,
             counted: true,
             decorationText: null,
-            width: 25,
-            height: 25,
             selectable: false,
           })
         );
@@ -398,8 +417,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             ordinal: 2,
             counted: true,
             decorationText: null,
-            width: 25,
-            height: 25,
             selectable: false,
           })
         );
@@ -414,8 +431,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             ordinal: 3,
             counted: true,
             decorationText: null,
-            width: 25,
-            height: 25,
+
             selectable: false,
           })
         );
@@ -455,8 +471,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             takeoffId: undefined,
             ordinal: 1 + 1, // add to run
             decorationText: null,
-            width: 25,
-            height: 25,
             pointText: '',
           })
         );
@@ -470,13 +484,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
             groupId: 'defined-groupId',
             groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: undefined,
-            height: 25,
             left: 12,
             ordinal: 1 + 1, // add to run
             selectable: false,
             top: 13,
             type: 'circle',
-            width: 25,
           })
         );
       });
@@ -517,10 +529,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         tool.onMouseUp({ e: event });
 
-        const points = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+        const points = jest.spyOn(fabricAnnotationUtils, 'setCurrentAnnotationGroup').mock.calls[0][0];
 
         expect(points.length).toEqual(2);
-        expect(points[0]).toBe(spyResults.Selector.getObjectGroup[0]);
+        expect(points[0]).toEqual(spyResults.Selector.getObjectGroup[0]);
         expect(points[1]).toEqual(
           expect.objectContaining({
             baseFill: 'lastPoint.baseFill',
@@ -632,7 +644,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(addedCircle.workspaceId).toEqual('workspaceId');
       });
 
-      it('should build multi-page circle on continuedRun', () => {
+      it('should build multi-page circle on continuedRun and display multi-page link', () => {
         const mockDrawingCounts: DrawingCount[] = [];
 
         const mockRunInfo: MultiPageRunInfo = {
@@ -681,8 +693,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           multiPageId: mockRunInfo.multiPageId,
           description: mockRunInfo.additionOptions.description,
           takeoffId: mockRunInfo.additionOptions.takeoffId,
-          width: 25,
-          height: 25,
         });
 
         const addedCircle: any = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0];
@@ -696,9 +706,38 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           thisDrawingName: sharedGraphicalTakeoffFacade.loadedDrawingName(),
           allCounts: mockRunInfo.drawingCounts,
         });
-
         expect(addedCircle.multiPageId).toEqual(mockRunInfo.multiPageId);
+        expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
+
+        expect(Decoration.drawLink).toHaveBeenCalledWith({
+          position: 'left',
+          multiDrawingLink: addedCircle.multiDrawingLink,
+        });
+
+        const resultsFromDrawLink = (Decoration.drawLink as jest.Mock).mock.results;
+        const linkDecoration = resultsFromDrawLink[0].value;
+        expect(linkDecoration).toEqual(
+          expect.objectContaining({
+            specialType: DecorationSpecialTypes.linkDecoration,
+            position: 'left',
+            multiDrawingLink: addedCircle.multiDrawingLink,
+          })
+        );
+        expect(linkDecoration.setCoords).toHaveBeenCalled();
+
+        expect(decoration.attach).toHaveBeenCalledWith(addedCircle, linkDecoration, true);
       });
+    });
+
+    it('should handle creating new endpoint on drawing', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isCreatingEndpointOnDrawing').mockReturnValue(true);
+      jest.spyOn(tool, 'endRun').mockImplementation();
+
+      const event = new MouseEvent('test', { button: 0 });
+      tool.onMouseUp({ e: event });
+
+      expect(tool.endRun).toHaveBeenCalledWith({ continueRun: false, notify: true });
+      expect(sharedGraphicalTakeoffFacade.createEndpointOnDrawingNextStep).toHaveBeenCalledWith('newTestGuid');
     });
 
     it('should do nothing when panMode is active', () => {
@@ -734,7 +773,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
 
-    it('should save a valid run', () => {
+    it('should save a valid run if is not multi-page', () => {
       tool.onMouseUp({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
       tool.endRun({});
@@ -752,10 +791,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
       expect(saveOptions).toEqual(
         expect.objectContaining({
-          isNew: true,
-          notify: true,
-          context: null,
-          runEnded: true,
           actionType: ActionType.createGroup,
         })
       );
@@ -765,151 +800,45 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       );
     });
 
+    it('should commit pending annotations groups for multi-page', () => {
+      const mockRunInfo: MultiPageRunInfo = {
+        isNew: true,
+        revisionId: 'revisionId',
+        drawingName: 'drawingName',
+        linkPointId: 'linkPointId',
+        additionOptions: {
+          layerId: 'layerId',
+          styleId: 'styleId',
+          baseFill: 'baseFill',
+          baseStroke: 'baseStroke',
+          baseVertexStroke: 'baseVertexStroke',
+          strokeWidth: 3,
+          opacity: 1,
+          description: 'description',
+          takeoffId: 'test-takeoffId',
+        },
+        drawingCounts: [],
+        groupId: 'test-group-id',
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        multiPageId: 'test-multi-page-id',
+      };
+
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(mockRunInfo));
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+
+      tool.endRun({});
+
+      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledExactlyOnceWith([]);
+      expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).toHaveBeenCalledExactlyOnceWith(
+        mockRunInfo.multiPageId
+      );
+      expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalledOnce();
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
+    });
+
     describe('if continuing run', () => {
-      it('if run is not continued, it should save annotations with the "multiDrawingLink" property', () => {
-        jest
-          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-          .mockImplementation(signal({ name: AnnotationGroupType.manualCountTakeoff, addToGroupId: undefined }));
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(undefined));
-        jest.spyOn(annotationQuantityProcessor, 'getQuantities').mockReturnValue({
-          countedLength: 0,
-          countedCount: 2,
-          countedSegments: 0,
-        } as Quantities);
-
-        const continueRun = true;
-        tool.onMouseUp({ e: new MouseEvent('test') });
-
-        (objectFactory.buildCircle as jest.Mock).mockClear().mockImplementation((options, left, top) => {
-          return Object.assign(
-            {
-              left,
-              top,
-              showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
-              updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
-            },
-            options,
-            {
-              baseFill: 'lastPoint.baseFill',
-              baseStroke: 'lastPoint.baseStroke',
-              baseVertexStroke: 'lastPoint.baseVertexStroke',
-              circleStyle: 'lastPoint.circleStyle',
-              customDescription: 'lastPoint.customDescription',
-              description: 'lastPoint.description',
-              fill: 'lastPoint.fill',
-              id: 'last-circle-id',
-              layerId: 'lastPoint.layerId',
-              left: 112,
-              multiPageId: 'lastPoint.multiPageId',
-              opacity: 0.4,
-              ordinal: 1,
-              pointText: 'lastPoint.pointText',
-              pointTextBackground: 'lastPoint.pointTextBackground',
-              pointTextColor: 'lastPoint.pointTextColor',
-              radius: 2,
-              stroke: 'lastPoint.stroke',
-              strokeWidth: 3,
-              styleId: 'lastPoint.styleId',
-              symbolPointId: 'lastPoint.symbolPointId',
-              takeoffId: 'lastPoint.takeoffId',
-              top: 113,
-              vertexStroke: 'lastPoint.stroke',
-            }
-          );
-        });
-
-        tool.onMouseUp({ e: new MouseEvent('test') });
-
-        tool.endRun({ continueRun: continueRun });
-
-        const allCounts = [
-          {
-            count: 2,
-            drawingName: sharedGraphicalTakeoffFacade.loadedDrawingName(),
-            groupId: 'newTestGuid',
-            length: 0,
-            linkPointId: 'last-circle-id',
-            revisionId: sharedGraphicalTakeoffFacade.loadedDrawingId(),
-            segment: 0,
-          },
-        ];
-
-        const expectedRunInfo: MultiPageRunInfo = {
-          isNew: true,
-          additionOptions: {
-            baseFill: 'lastPoint.baseFill',
-            baseStroke: 'lastPoint.baseStroke',
-            baseVertexStroke: 'lastPoint.baseVertexStroke',
-            circleStyle: 'lastPoint.circleStyle' as CircleStyle,
-            customDescription: 'lastPoint.customDescription',
-            description: 'lastPoint.description',
-            fill: 'lastPoint.fill',
-            layerId: 'lastPoint.layerId',
-            opacity: 0.4,
-            ordinal: 1,
-            pointText: 'lastPoint.pointText',
-            pointTextBackground: 'lastPoint.pointTextBackground',
-            pointTextColor: 'lastPoint.pointTextColor',
-            radius: 2,
-            stroke: 'lastPoint.stroke',
-            strokeWidth: 3,
-            styleId: 'lastPoint.styleId',
-            symbolPointId: 'lastPoint.symbolPointId',
-            takeoffId: 'lastPoint.takeoffId',
-            vertexStroke: 'lastPoint.stroke',
-          },
-          drawingCounts: allCounts,
-          drawingName: sharedGraphicalTakeoffFacade.loadedDrawingName(),
-          groupId: 'newTestGuid',
-          groupType: AnnotationGroupType.manualCountTakeoff,
-          linkPointId: 'last-circle-id',
-          revisionId: sharedGraphicalTakeoffFacade.loadedDrawingId(),
-          multiPageId: 'lastPoint.multiPageId',
-        };
-        expect(sharedGraphicalTakeoffFacade.setMultiPageRunInfo).toHaveBeenCalledWith({
-          ...expectedRunInfo,
-          additionOptions: expect.objectContaining(expectedRunInfo.additionOptions),
-        });
-
-        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
-        const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveAnnotationObjects').mock.lastCall;
-        const saveObjects = saveObjectsArgs[0];
-        const lastCircle: any = saveObjects[1];
-
-        expect(lastCircle.multiDrawingLink).toEqual({
-          linkRevisionId: 'PENDING',
-          linkDrawingName: 'PENDING',
-          linkPointId: 'PENDING',
-          linkGroupId: 'PENDING',
-          thisRevisionId: sharedGraphicalTakeoffFacade.loadedDrawingId(),
-          thisDrawingName: sharedGraphicalTakeoffFacade.loadedDrawingName(),
-          allCounts: allCounts,
-        });
-
-        expect(lastCircle.baseFill).toEqual('lastPoint.baseFill');
-        expect(lastCircle.baseStroke).toEqual('lastPoint.baseStroke');
-        expect(lastCircle.baseVertexStroke).toEqual('lastPoint.baseVertexStroke');
-        expect(lastCircle.opacity).toEqual(0.4);
-        expect(lastCircle.strokeWidth).toEqual(3);
-        expect(lastCircle.counted).toEqual(true);
-        expect(lastCircle.description).toEqual('lastPoint.description');
-        expect(lastCircle.layerId).toEqual('lastPoint.layerId');
-        expect(lastCircle.styleId).toEqual('lastPoint.styleId');
-        expect(lastCircle.groupType).toEqual(AnnotationGroupType.manualCountTakeoff);
-
-        const options = saveObjectsArgs[1];
-        expect(options).toEqual({
-          isNew: true,
-          notify: true,
-          context: null,
-          runEnded: !continueRun,
-          actionType: ActionType.createGroup,
-        });
-
-        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      });
-
-      it('if run is continued, it should add all counts to previous drawing counts', () => {
+      it('should add all counts to previous drawing counts', () => {
         const previousDrawingCounts = [
           {
             count: 5,
@@ -950,7 +879,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           countedCount: 2,
           countedSegments: 0,
         } as any;
-        annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(expectedQuantities);
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue(expectedQuantities);
 
         tool.onMouseUp({ e: new MouseEvent('test') });
         tool.onMouseUp({ e: new MouseEvent('test') });
@@ -1009,9 +938,8 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           },
         ]);
 
-        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
-        const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveAnnotationObjects').mock.lastCall;
-        const saveObjects = saveObjectsArgs[0];
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
+        const saveObjects = (fabricAnnotationConverter.toAnnotationGroups as jest.Mock).mock.lastCall[0];
 
         const firstCircle = saveObjects[0] as any;
         const lastCircle = saveObjects[1] as any;
@@ -1108,7 +1036,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           countedCount: 2,
           countedSegments: 0,
         } as any;
-        annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(expectedQuantities);
+        (annotationQuantityProcessor.getIndividualGroupQuantities as jest.Mock).mockReturnValue(expectedQuantities);
 
         tool.onMouseUp({ e: new MouseEvent('test') });
 
@@ -1120,9 +1048,8 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(runInfo).not.toBeNull();
         expect(runInfo.drawingCounts.length).toEqual(3);
 
-        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
-        const saveObjectsArgs = jest.spyOn(annotationSaveProcessor, 'saveAnnotationObjects').mock.lastCall;
-        const saveObjects = saveObjectsArgs[0];
+        expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
+        const saveObjects = (fabricAnnotationConverter.toAnnotationGroups as jest.Mock).mock.lastCall[0];
 
         const lastCircle = saveObjects[0] as any;
 
@@ -1327,7 +1254,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(ActiveCanvas.canvas.remove).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
         expect(ObjectUtils.destroy).not.toHaveBeenCalled();
-        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).not.toHaveBeenCalled();
+        expect(fabricAnnotationUtils.setCurrentAnnotationGroup).not.toHaveBeenCalled();
       });
 
       it('should remove the point from canvas', () => {
@@ -1336,6 +1263,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
 
+        (fabricAnnotationUtils.setCurrentAnnotationGroup as jest.Mock).mockClear();
         tool.undoInRun();
 
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledTimes(1);
@@ -1343,11 +1271,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
 
         const addedObjects = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0]);
-        const points = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
-        expect(points[0]).toEqual(addedObjects[0]);
-        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
-          { id: 'serialized_object_Id' },
-        ]);
+        expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledWith([addedObjects[0]]);
       });
 
       it('should not cancel if last added point is reverted while not adding to run', () => {

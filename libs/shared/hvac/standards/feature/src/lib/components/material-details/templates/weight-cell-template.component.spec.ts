@@ -1,7 +1,7 @@
 import { waitForAsync, TestBed, tick } from '@angular/core/testing';
 import { WeightCellTemplateComponent } from './weight-cell-template.component';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('WeightCellTemplateComponent', () => {
   const unitConversionServiceStub = <any>{
@@ -15,7 +15,8 @@ describe('WeightCellTemplateComponent', () => {
         {
           provide: UnitConversionService,
           useFactory: () => unitConversionServiceStub,
-        }
+        },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();

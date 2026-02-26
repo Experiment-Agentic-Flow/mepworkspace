@@ -81,7 +81,7 @@ export class SpreadsheetHelper {
 
         doc.append(html);
         // Or just use the grid
-        //doc.append(this.flexGrid.hostElement.innerHTML);
+        //doc.append(this.flexGrid.hostElement.innerText);
     }
 
     public renderStyles(rowStyles: { [ name: string]: CssStyleOverride }): string {

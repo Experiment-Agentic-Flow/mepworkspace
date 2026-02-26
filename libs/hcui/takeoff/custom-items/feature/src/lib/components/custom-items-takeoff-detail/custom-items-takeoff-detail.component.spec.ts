@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -41,7 +42,9 @@ describe('CustomItemsTakeoffDetailComponent', () => {
         MockComponent(ItemSizeComponent),
         MockDirective(MEPFormTemplateDirective),
       ],
-      providers: [{ provide: CoreTakeoffFacade, useValue: coreTakeoffFacade }],
+      providers: [{ provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     TestBed.overrideProvider(CustomItemsTakeoffDetailFacade, { useFactory: () => customItemsTakeoffDetailFacade });

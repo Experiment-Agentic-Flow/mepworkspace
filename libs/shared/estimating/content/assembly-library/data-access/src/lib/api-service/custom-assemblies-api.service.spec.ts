@@ -5,7 +5,6 @@ import { of } from 'rxjs';
 import { CustomAssembliesApiService } from './custom-assemblies-api.service';
 import { AssembliesFacade } from '../+state/assemblies.facade';
 import {
-  AiDesignationsFacade,
   AssembliesService,
   ContentListManagerService,
 } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
@@ -15,18 +14,13 @@ describe('CustomAssembliesApiService', () => {
   let contentListManagerService: ContentListManagerService;
   let assembliesService: AssembliesService;
   let assembliesFacade: AssembliesFacade;
-  let aiDesignationsFacade: AiDesignationsFacade;
 
   beforeEach(() => {
     discoverySearchService = MockService(DiscoverySearchService);
     contentListManagerService = MockService(ContentListManagerService);
     assembliesService = MockService(AssembliesService);
     assembliesFacade = MockService(AssembliesFacade);
-
-    aiDesignationsFacade = MockService(AiDesignationsFacade, {
-      onShowHideAISChedulesPreviewPanelClicked: jest.fn(),
-    });
-
+ 
     TestBed.configureTestingModule({
       providers: [
         CustomAssembliesApiService,
@@ -34,7 +28,6 @@ describe('CustomAssembliesApiService', () => {
         { provide: ContentListManagerService, useValue: contentListManagerService },
         { provide: AssembliesService, useValue: assembliesService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
-        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
       ],
     });
   });
@@ -109,14 +102,6 @@ describe('CustomAssembliesApiService', () => {
       const itemIds = null;
       subject.getContentListItemsDetails(itemIds);
       expect(contentListManagerService.getItemsByIds).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('onShowHideAISChedulesPreviewPanelClicked', () => {
-    it('should call onShowHideAISChedulesPreviewPanelClicked from AssembliesFacade', () => {
-      const subject = TestBed.inject(CustomAssembliesApiService);
-      subject.onShowHideAISChedulesPreviewPanelClicked();
-      expect(aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked).toHaveBeenCalled();
     });
   });
 });

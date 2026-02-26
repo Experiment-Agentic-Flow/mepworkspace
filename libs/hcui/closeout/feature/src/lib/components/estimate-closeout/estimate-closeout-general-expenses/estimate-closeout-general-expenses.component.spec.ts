@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { NEVER, of } from 'rxjs';
@@ -57,6 +58,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

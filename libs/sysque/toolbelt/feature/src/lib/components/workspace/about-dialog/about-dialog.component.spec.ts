@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { CommonModule } from '@angular/common';
 import { DxButtonComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ABOUT_DIALOG_FACADE_TOKEN, IAboutDialogFacade } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { DxoSeriesTemplateComponent } from 'devextreme-angular/ui/nested';
@@ -35,7 +35,8 @@ describe('AboutDialogComponent', () => {
       imports: [SysqueFrameModule, CommonModule],
       providers: [
           { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade },
-          { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+          { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

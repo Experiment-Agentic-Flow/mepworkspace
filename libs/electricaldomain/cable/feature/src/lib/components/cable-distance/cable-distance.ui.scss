@@ -1,1 +1,10 @@
 @use '../../../../../../common/styles/common.correctionfactor.scss' as *;
+
+.cable-distance-sub-container {
+    display: flex;
+    align-items: flex-start;
+}
+
+.error-text {
+    line-height: 15px;
+}

@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Actions } from '@ngrx/effects';
@@ -36,6 +36,10 @@ describe('AnnotationsApiService', () => {
       get selectedAnnotationGroups() {
         return signal([]);
       },
+      pendingAnnotationGroupsById$: of({
+        'group-id-1': { id: 'group-id-1' } as AnnotationGroup,
+        'group-id-2': { id: 'group-id-2' } as AnnotationGroup,
+      }),
     });
     spyOnAllFunctions(annotationsFacade);
 
@@ -470,6 +474,14 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('commitPendingAnnotationGroupById', () => {
+    it('should call commitPendingAnnotationGroupById on the facade with the group id', () => {
+      TestBed.inject(AnnotationsApiService).commitPendingAnnotationGroupById('groupId');
+
+      expect(annotationsFacade.commitPendingAnnotationGroupById).toHaveBeenCalledWith('groupId');
+    });
+  });
+
   describe('discardPendingAnnotationGroups', () => {
     it('should call discardPendingAnnotationGroup on the facade for each group ID', () => {
       const annotationsApi = TestBed.inject(AnnotationsApiService);
@@ -532,6 +544,20 @@ describe('AnnotationsApiService', () => {
       TestBed.inject(AnnotationsApiService).linkAnnotationGroup('annotation-group-id', 'takeoff-id');
 
       expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('annotation-group-id', 'takeoff-id');
+    });
+  });
+
+   describe('updateDescriptionsByTakeoffIds', () => {
+    it('should update the annotation description by takeoff id', () => {
+      jest.spyOn(annotationsFacade, 'updateDescriptionsByTakeoffIds').mockImplementation();
+      const descriptionByTakeoffIds: DescriptionByTakeoffIds[] = [{
+        takeoffIds: ['takeoff-id-1', 'takeoff-id-2'],
+        description: 'New Description',
+      }]
+
+      TestBed.inject(AnnotationsApiService).updateDescriptionsByTakeoffIds(descriptionByTakeoffIds);
+
+      expect(annotationsFacade.updateDescriptionsByTakeoffIds).toHaveBeenCalledWith(descriptionByTakeoffIds);
     });
   });
 });

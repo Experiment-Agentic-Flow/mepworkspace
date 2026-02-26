@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { PATTERN_IMAGE_DPI, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
@@ -14,7 +14,6 @@ import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/ap
 import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
@@ -28,24 +27,19 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class PatternSearchToolHandler extends CanvasToolHandler {
+  private readonly autoCountApi = inject(AutocountApi);
+  private readonly autoRenameApi = inject(AutoRenameApi);
+  private readonly calculate = inject(Calculate);
+  private readonly drawingsApi = inject(DrawingsApi);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly patternUtilities = inject(PatternUtils);
+  private readonly symbolPointsApi = inject(SymbolPointsApi);
+  private readonly utilities = inject(Utilities);
+  private readonly workspaceUtil = inject(WorkspaceUtil);
+
   private mouseState: 'down' | 'up';
   private rectangle: fabric.Rect;
   private mouseStartCoord: { x: number; y: number };
-
-  constructor(
-    private calculate: Calculate,
-    private objectFactory: ObjectFactory,
-    private patternUtilities: PatternUtils,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
-    private autoCountApi: AutocountApi,
-    private autoRenameApi: AutoRenameApi,
-    private drawingsApi: DrawingsApi,
-    private symbolPointsApi: SymbolPointsApi,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
 
   isActive(): boolean {
     return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === patternSearchToolName;

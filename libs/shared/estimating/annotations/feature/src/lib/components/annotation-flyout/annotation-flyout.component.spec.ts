@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AnnotationsFacade, AnnotationsState } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
@@ -21,7 +22,7 @@ describe('AnnotationFlyoutComponent', () => {
     annotationsFacade.currentAnnotation$ = EMPTY;
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
-    jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue({
+    jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue({
       totalCount: 0,
       countedCount: 0,
       totalSegments: 0,
@@ -41,8 +42,8 @@ describe('AnnotationFlyoutComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [AnnotationFlyoutComponent],
@@ -50,6 +51,7 @@ describe('AnnotationFlyoutComponent', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: StateService, useValue: stateService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -96,7 +98,7 @@ describe('AnnotationFlyoutComponent', () => {
       });
 
       it('should update quantities', () => {
-        jest.spyOn(annotationQuantityProcessor, "getGroupQuantities").mockReturnValue({
+        jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockReturnValue({
           totalCount: 10,
           countedCount: 5,
           totalSegments: 7,

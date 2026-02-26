@@ -7,7 +7,7 @@ import { ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.comp
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let component: DetachedGraphicalTakeoffToolbarComponent;
@@ -60,6 +60,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
         { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: StateService, useValue: stateService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

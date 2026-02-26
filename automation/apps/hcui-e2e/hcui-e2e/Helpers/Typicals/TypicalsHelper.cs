@@ -158,6 +158,8 @@ namespace hcui_e2e.Helpers.Typicals
       Assert.Equal(wbsCategory, _typicalsPage.ReturnSelectedWbsCategory());
       Assert.Equal(typicalsData.Quantity, _typicalsPage.ReturnQuantityForWbsTag(wbsTag));
       Assert.Equal(estimateLineItemData.ItemDescription, _typicalsPage.ReturnTextForItemDescription(0));
+      _typicalsPage.ClickScrollBar(index);
+      _typicalsPage.MoveSummaryScrollbarToRight(xyCoords);
       Assert.Equal(estimateLineItemData.NetPrice, _typicalsPage.ReturnTextForNetPrice(0));
       Assert.Equal(estimateLineItemData.TotalPrice, _typicalsPage.ReturnTextForTotalPrice(0));
     }

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ManageEstimateComponent } from '@hcworkspace/hcui/estimates/feature';
@@ -95,6 +96,7 @@ describe('ProjectsComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

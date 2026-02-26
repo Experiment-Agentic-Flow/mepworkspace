@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
@@ -19,6 +20,9 @@ describe('RenameDrawingComponent', () => {
         }),
       ],
       declarations: [RenameDrawingMenuComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

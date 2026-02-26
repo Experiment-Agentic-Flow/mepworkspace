@@ -1,4 +1,5 @@
-import { CostType as CostTypeVM } from '../../../../../../cost-types/data-access/src/lib/models/viewmodel/costtype';
+import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostItemFlags, ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
 import { WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostCenter as CostCenterVM } from './costcenter';
 import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
@@ -12,18 +13,9 @@ export class Cost {
   rate: number;
   quantityAdjustment: number;
   unitCost: number;
-  //total: number;
   jobCostCategory: WbsItem;
   costType: CostTypeVM;
   costCenter: CostCenterVM;
-
-  // get costItemFlags(): number {
-  //   return this.flags;
-  // }
-
-  // set costItemFlags(value: number)  {
-  //   this.flags = value;
-  // }
 
   get conversionInverted(): number {
     if (this.conversion)
@@ -72,11 +64,6 @@ export class Cost {
       this.conversionByUnitIsInverted = false;
   }
 
-
-  // static isCostItemEmpty(cost: Cost): boolean {
-  //   return !cost.code && !cost.conversion && !cost.unit && !cost.unitCost && !cost.rate && !cost.quantityAdjustment;
-  // }
-
   static fromDto(
     dto: CostDto,
     systemWbsTypes: WbsType[] | RepositoryById<WbsType>,
@@ -94,19 +81,19 @@ export class Cost {
 
     if (dto.jobCostCategoryId) {
       //@ts-ignore
-      const jccWbsType = systemWbsTypes.firstOrDefault(wbsType => wbsType.isJobCostCategory === true);
+      const jccWbsType = systemWbsTypes.find(wbsType => wbsType.isJobCostCategory === true);
       if (jccWbsType && jccWbsType.wbsItems)
-        vm.jobCostCategory = jccWbsType.wbsItems.firstOrDefault(jcc => jcc.id === dto.jobCostCategoryId);
+        vm.jobCostCategory = jccWbsType.wbsItems.find(jcc => jcc.id === dto.jobCostCategoryId);
     }
 
     if (dto.costCenterId && costCenters) {
       //@ts-ignore
-      vm.costCenter = costCenters.firstOrDefault(cc => cc.id === dto.costCenterId);
+      vm.costCenter = costCenters.find(cc => cc.id === dto.costCenterId);
     }
 
     if (dto.costTypeId && systemCostTypes) {
       //@ts-ignore
-      vm.costType = systemCostTypes.firstOrDefault(ct => ct.id === dto.costTypeId);
+      vm.costType = systemCostTypes.find(ct => ct.id === dto.costTypeId);
       if (!vm.costType) {
         console.log("Failed to find  costType with id '" + dto.costTypeId);
       }
@@ -132,58 +119,4 @@ export class Cost {
     return dto;
   }
 }
-
-// these are duplicated in costItem.ts - should movee to a central location
-export enum AdjustmentMethod {
-  None = 0,
-  Multiply = 1,
-  MarkupPercent = 2,
-  MarkupAmount = 3,
-  DiscountPercent = 4,
-  DiscountAmount = 5,
-  MarginPercent = 6,
-  MultiplyZeroToOne = 7
-}
-
-// these are duplicated in costItem.ts - should movee to a central location
-export enum CostItemFlags {
-  None = 0,
-  showConversionInverted = 1,
-}
-
-export enum ConversionUnitKey {
-  TimePerQty = "T/Q",
-  QtyPerTime = "Q/T",
-}
-
-// export enum ConversionFlags {
-//   None = 0,
-//   ZeroIsOne = 1,
-//   DoNotRecalc = 2
-// }
-
-// export enum QuantityFlags {
-//   None = 0,
-//   IsTotalizable = 4,
-// }
-
-export enum CostTypeFlags {
-  None = 0,
-  ConversionZeroIsOne = 1,
-  ConversionDoNotRecalc = 2,
-  QuantityIsNotTotalizable = 4,
-  HasRate = 8,
-  HasUnit = 16,
-  IsDefaultCostType = 64 // future use, if we allow users UI to this
-}
-
-// info that will help the analytics folks
-export enum CostCategory {
-    None = '',
-    Labor = 'labor',
-    Material = 'material',
-    Equipment = 'equipment',
-    Subcontractor = 'subcontractor',
-    Other = 'other'
-  }
-  
+ 

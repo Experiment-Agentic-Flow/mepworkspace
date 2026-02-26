@@ -64,13 +64,16 @@ export class AnnotationsFacade {
           return false;
         }
 
-        if (replacedGroup.estimateLineItemId !== savedGroup.estimateLineItemId) {
+        if (
+          ('estimateLineItemId' in replacedGroup && replacedGroup.estimateLineItemId) !==
+          ('estimateLineItemId' in savedGroup && savedGroup.estimateLineItemId)
+        ) {
           // the group was (un)linked or linked to a different item
           return true;
         }
 
-        const replacedQty = this.annotationQuantityProcessor.getGroupQuantities(replacedGroup);
-        const savedQty = this.annotationQuantityProcessor.getGroupQuantities(savedGroup);
+        const replacedQty = this.annotationQuantityProcessor.getMeasurementQuantities(replacedGroup);
+        const savedQty = this.annotationQuantityProcessor.getMeasurementQuantities(savedGroup);
         const changed = !this.annotationQuantityProcessor.areQuantitiesEqual(replacedQty, savedQty);
         return changed;
       });
@@ -82,7 +85,6 @@ export class AnnotationsFacade {
   );
 
   currentAnnotation$ = this.store.select(this.annotationsSelectors.getCurrentAnnotationGroup);
-  isAnnotationGroupsUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupsUpdated);
   isAnnotationGroupDeleted$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupError);
   isAnnotationScaleUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationScaleUpdated);
@@ -104,7 +106,7 @@ export class AnnotationsFacade {
         groupType === AnnotationGroupType.lengthTakeoff ||
         groupType === AnnotationGroupType.pathway
       ) {
-        const { countedLength } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+        const { countedLength } = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
         return parseFloat(countedLength.toFixed(2));
       }
     })
@@ -118,7 +120,7 @@ export class AnnotationsFacade {
         this.annotationObjectInfo.isCountable(annotationGroup?.annotations[0]) ||
         groupType === AnnotationGroupType.pathway
       ) {
-        const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+        const { countedCount, totalCount } = this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
         return {
           counted: countedCount,
           totalCount,
@@ -165,7 +167,7 @@ export class AnnotationsFacade {
 
         if ([AnnotationGroupType.lengthTakeoff, AnnotationGroupType.pathway].includes(groupType)) {
           const { countedSegments, totalSegments } =
-            this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+            this.annotationQuantityProcessor.getMeasurementQuantities(annotationGroup);
           return { countedSegments, totalCount: totalSegments };
         }
         return { countedSegments: 0, totalCount: 0 };
@@ -257,10 +259,6 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.resetCurrentAnnotationGroup());
   }
 
-  updateAnnotationsGroups(annotationGroups: AnnotationGroupSaveObject[]) {
-    this.store.dispatch(AnnotationActions.updateAnnotationGroups(annotationGroups));
-  }
-
   loadAnnotationsForDrawing(drawingId: string) {
     this.store.dispatch(AnnotationActions.loadDrawingAnnotations(drawingId));
   }
@@ -275,7 +273,7 @@ export class AnnotationsFacade {
 
   /**
    * Sets (initializes or replaces) a pending annotation group, which is only available on the client side and not yet
-   * saved to the server. Call `commitPendingAnnotationGroup` afterwards to save the pending group to the server, or
+   * saved to the server. Call `commitPendingAnnotationGroup*` afterwards to save the pending group to the server, or
    * `discardPendingAnnotationGroup` to discard it.
    *
    * Example use case: Image annotations are created as pending groups and are only saved to the server once the source
@@ -456,7 +454,7 @@ export class AnnotationsFacade {
 
   handleGroupDeletion(groupToDeleteId: string) {
     const annotationGroupToDelete = this.annotationGroups().find((group) => group.id === groupToDeleteId);
-    if ('takeoffId' in annotationGroupToDelete.annotations[0] && annotationGroupToDelete.annotations[0].takeoffId) {
+    if ('estimateLineItemId' in annotationGroupToDelete && annotationGroupToDelete.estimateLineItemId) {
       this.store.dispatch(AnnotationActions.linkedAnnotationGroupsDeletionRequiresHandling(annotationGroupToDelete));
     } else {
       this.deleteAnnotationGroupById(groupToDeleteId);
@@ -480,7 +478,7 @@ export class AnnotationsFacade {
   }
 
   handleGroupPersistence(data: AnnotationGroupPersistenceData) {
-    if (data.groupsToSave.some((group) => group.estimateLineItemId)) {
+    if (data.groupsToSave.some((group) => 'estimateLineItemId' in group && group.estimateLineItemId)) {
       this.store.dispatch(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(data));
     } else {
       this.persistGroups(data);

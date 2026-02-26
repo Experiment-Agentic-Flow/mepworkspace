@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MatchStatusCellTemplateComponent } from './match-status-cell-template.component';
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 
 describe('MatchStatusCellTemplateComponent', () => {
   let component: MatchStatusCellTemplateComponent;
@@ -16,6 +16,9 @@ describe('MatchStatusCellTemplateComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [MatchStatusCellTemplateComponent, DxTemplateStubDirective],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
       fixture = TestBed.createComponent(MatchStatusCellTemplateComponent);
       component = fixture.componentInstance;

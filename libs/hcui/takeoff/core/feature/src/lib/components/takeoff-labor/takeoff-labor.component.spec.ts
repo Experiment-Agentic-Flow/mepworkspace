@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffLaborFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -39,6 +40,7 @@ describe('TakeoffLaborComponent', () => {
       providers: [
         { provide: TakeoffLaborFacade, useFactory: () => takeoffLaborFacade },
         TakeoffLaborGridColumnDefinition,
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(TakeoffLaborComponent, {

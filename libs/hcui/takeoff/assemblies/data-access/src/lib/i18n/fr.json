@@ -1,0 +1,8 @@
+{
+  "editAssembly": {
+    "updateEditedAssembly": {
+      "success": "Vos modifications ont été enregistrées avec succès",
+      "failure": "Vos modifications n'ont pas été enregistrées avec succès"
+    }
+  }
+}

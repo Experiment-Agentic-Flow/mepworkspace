@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import {
   Annotation,
+  AnnotationGroup,
   AnnotationGroupType,
+  AnnotationWith,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
   ManualCountTakeoffAnnotation,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@jsverse/transloco';
@@ -41,18 +42,18 @@ export class LegendItemProcessor {
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
-    private annotationQuantity: AnnotationQuantityProcessor,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private translocoService: TranslocoService
   ) {}
 
   /**
-   * Creates an array of legend items based on an array of grouped annotations.
+   * Creates an array of legend items based on an array of annotation groups.
    */
-  generateLegendItems(annotations: UngroupedAnnotation[][]) {
+  generateLegendItems(annotationGroups: AnnotationGroup[]) {
     const legendItems: LegendItem[] = [];
 
-    annotations.forEach((annotationGroup) => {
-      if (annotationGroup.length > 0) {
+    annotationGroups.forEach((annotationGroup) => {
+      if (annotationGroup.annotations.length > 0) {
         const item = this.buildLegendItem(annotationGroup);
         if (item) {
           legendItems.push(item);
@@ -67,30 +68,34 @@ export class LegendItemProcessor {
    * Build a legend item based on a group of filtered annotations.
    * Requirements: same user, same takeoff, same group type
    */
-  private buildLegendItem(annotations: UngroupedAnnotation[]) {
+  private buildLegendItem(annotationGroup: AnnotationGroup) {
+    const { annotations } = annotationGroup;
+    const firstAnnotation = annotations[0];
+
     const legendItem: LegendItem = {
       estimator: '',
       quantity: 0,
       type: { key: '', value: '' },
       description: [''],
-      showQuantity: annotations[0].groupType === AnnotationGroupType.lengthTakeoff,
+      showQuantity: firstAnnotation.groupType === AnnotationGroupType.lengthTakeoff,
       svgShapes: [],
       style: this.readStyle(annotations),
     };
 
-    annotations.forEach((annotation) => {
-      if (!this.trySetBasicProperties(annotation, legendItem)) {
-        return;
-      }
+    if (!this.trySetBasicPropertiesFromGroup(annotationGroup, legendItem)) {
+      return undefined;
+    }
 
-      this.setSvgAnnotation(annotation, legendItem);
-      this.setDescription(annotation, legendItem);
-    });
+    this.setSvgAnnotation(firstAnnotation, legendItem);
+
+    this.setDescriptionFromGroup(annotationGroup, legendItem);
+
+    const quantities = this.annotationQuantityProcessor.getIndividualGroupQuantities(annotationGroup);
 
     if (legendItem.type.key === AnnotationGroupType.lengthTakeoff) {
-      legendItem.quantity = this.annotationQuantity.getQuantities(annotations).countedLength;
+      legendItem.quantity = quantities.countedLength;
     } else if (legendItem.type.key === AnnotationGroupType.manualCountTakeoff) {
-      legendItem.quantity = this.annotationQuantity.getQuantities(annotations).countedCount;
+      legendItem.quantity = quantities.countedCount;
     }
 
     if (legendItem.quantity === 0) {
@@ -153,12 +158,12 @@ export class LegendItemProcessor {
   }
 
   /**
-   * Takes the annotation's description and attaches it to the legend item.
+   * Takes the annotation group's description and attaches it to the legend item.
    */
-  private setDescription(currentAnnotation: UngroupedAnnotation, legendItem: LegendItem) {
-    const description = this.annotationObjectInfo.isLinked(currentAnnotation)
-      ? currentAnnotation.description
-      : currentAnnotation.customDescription;
+  private setDescriptionFromGroup(annotationGroup: AnnotationGroup, legendItem: LegendItem) {
+    const description =
+      ('description' in annotationGroup && annotationGroup.description) ||
+      ('customDescription' in annotationGroup && annotationGroup.customDescription);
     if (!description) {
       return;
     }
@@ -208,20 +213,22 @@ export class LegendItemProcessor {
   }
 
   /**
-   * Sets the legend item's view type and estimator's initials.
+   * Sets the legend item's view type and estimator's initials from annotation group.
    * @returns true if properties were set, false otherwise.
    */
-  private trySetBasicProperties(currentAnnotation: UngroupedAnnotation, legendItem: LegendItem) {
-    if (!currentAnnotation.groupType) {
+  private trySetBasicPropertiesFromGroup(annotationGroup: AnnotationGroup, legendItem: LegendItem) {
+    const firstAnnotation = annotationGroup.annotations[0];
+
+    if (!firstAnnotation.groupType) {
       return false;
     }
 
-    if (!currentAnnotation.userName) {
+    if (!annotationGroup.user?.name) {
       return false;
     }
 
     if (!legendItem.type.key) {
-      legendItem.type.key = this.convertToLegendType(currentAnnotation.groupType);
+      legendItem.type.key = this.convertToLegendType(firstAnnotation.groupType);
       switch (legendItem.type.key) {
         case 'pointGroup':
         default: {
@@ -240,7 +247,7 @@ export class LegendItemProcessor {
     }
 
     if (!legendItem.estimator) {
-      legendItem.estimator = this.extractInitials(currentAnnotation.userName);
+      legendItem.estimator = this.extractInitials(annotationGroup.user.name);
     }
 
     return true;
@@ -333,8 +340,8 @@ export class LegendItemProcessor {
         'angle',
         'flipX',
         'flipY',
-      ] as (keyof LengthTakeoffCircleAnnotation | ManualCountTakeoffAnnotation)[],
-    };
+      ],
+    } as const;
     const styleModels = [circleStyleModel, lineStyleModel];
 
     styleModels.forEach((styleModel) => {
@@ -342,7 +349,7 @@ export class LegendItemProcessor {
         return;
       }
 
-      const style = {};
+      const style: Record<string, any> = {};
       const propertyNames = styleModel.properties;
 
       styleModel.annotationPropertiesToRead.forEach((annotationPropertyName, i) => {
@@ -354,7 +361,7 @@ export class LegendItemProcessor {
           style[propertyName] =
             annotation.strokeWidth > this.maxStrokeWidth ? this.maxStrokeWidth : annotation.strokeWidth;
         } else {
-          style[propertyName] = annotation[annotationPropertyName];
+          style[propertyName] = (annotation as any)[annotationPropertyName];
         }
       });
 
@@ -373,7 +380,11 @@ export class LegendItemProcessor {
    * @param type annotation's type from which style is extracted
    * @param style style extracted from annotation
    */
-  private updateVoteMap(voteMap: { type: string; styles: { style: string; votes: number }[] }[], type: string, style) {
+  private updateVoteMap(
+    voteMap: { type: string; styles: { style: string; votes: number }[] }[],
+    type: string,
+    style: Record<string, any>
+  ) {
     let voteMapItem = voteMap.find((item) => item.type === type);
     const styleString = JSON.stringify(style);
 

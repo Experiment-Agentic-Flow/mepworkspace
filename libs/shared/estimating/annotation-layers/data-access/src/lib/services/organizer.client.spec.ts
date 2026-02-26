@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
-import { LayersStateService } from '../application-services/layers-state.service';
 import { LayersConfig } from '../config/layersConfig';
 import { OrganizerClient } from './organizer.client';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('OrganizerClient', () => {
   const layersConfig: LayersConfig = <any>{
     organizerURI: 'https://org-test.uri.com',
     environmentType: 'test',
   };
-  const layersStateService: LayersStateService = <any>{
+  const authenticateApi: AuthenticateApi = <any>{
     accessToken$: EMPTY,
   };
 
@@ -19,7 +19,7 @@ describe('OrganizerClient', () => {
       providers: [
         OrganizerClient,
         { provide: LayersConfig, useFactory: () => layersConfig },
-        { provide: LayersStateService, useFactory: () => layersStateService },
+        { provide: AuthenticateApi, useFactory: () => authenticateApi },
       ],
     })
   );
@@ -30,9 +30,9 @@ describe('OrganizerClient', () => {
   });
 
   it('should populate config when token is defined', () => {
-    const layersStateService: LayersStateService = TestBed.inject(LayersStateService);
+    const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
     const TOKEN: string = '1234567890';
-    layersStateService.accessToken$ = of(TOKEN);
+    authenticateApi.accessToken$ = of(TOKEN);
 
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
 
@@ -46,10 +46,10 @@ describe('OrganizerClient', () => {
   });
 
   test.each([[null], [undefined]])('should NOT populate config when token is undefined', (token: string) => {
-    const layersStateService: LayersStateService = TestBed.inject(LayersStateService);
-    layersStateService.accessToken$ = of(token);
+    const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
+    authenticateApi.accessToken$ = of(token);
 
-    const orgClient: OrganizerClient = new OrganizerClient(layersConfig, layersStateService);
+    const orgClient: OrganizerClient = new OrganizerClient(layersConfig, authenticateApi);
 
     expect(orgClient).toBeTruthy();
     expect(orgClient.config).toBeTruthy();

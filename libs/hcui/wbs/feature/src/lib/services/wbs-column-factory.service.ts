@@ -14,39 +14,45 @@ export class WbsColumnFactory {
 
   constructor() {}
 
-  createColumns(options: { allowFiltering: boolean; allowEditing: boolean; }): MEPColumnOptions[] {
+  createColumns(options: { allowFiltering: boolean; allowEditing: boolean }): MEPColumnOptions[] {
     // Get list of all WBS trees associated with the current estimate
     const estimateWbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList() || [];
 
     // Create a column for each WBS tree
-    var columns = estimateWbsTrees.map((tree) => {
-      const wbsDataField = this.getWbsDataFieldName(tree.name);
-      var wbsColumnOptions = createColumnOptions({
-        dataField: wbsDataField,
-        caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
-        customCellTemplate: {
-          templateName: WbsCellTemplateComponent.templateName,
-          component: WbsCellTemplateComponent,
-        },
-        customEditCellTemplate: {
-          templateName: WbsEditCellTemplateComponent.templateName,
-          component: WbsEditCellTemplateComponent,
-        },
-        allowEditing: options.allowEditing,
-        width: 100,
-        allowFiltering: options.allowFiltering,
-        allowSorting: false,
+    var columns = estimateWbsTrees
+      .sort((a, b) => this.getTranslatedWbsTreeName(a.name).localeCompare(this.getTranslatedWbsTreeName(b.name)))
+      .map((tree) => {
+        const wbsDataField = this.getWbsDataFieldName(tree.name);
+        var wbsColumnOptions = createColumnOptions({
+          dataField: wbsDataField,
+          caption: this.getTranslatedWbsTreeName(tree.name),
+          customCellTemplate: {
+            templateName: WbsCellTemplateComponent.templateName,
+            component: WbsCellTemplateComponent,
+          },
+          customEditCellTemplate: {
+            templateName: WbsEditCellTemplateComponent.templateName,
+            component: WbsEditCellTemplateComponent,
+          },
+          allowEditing: options.allowEditing,
+          width: 100,
+          allowFiltering: options.allowFiltering,
+          allowSorting: false,
+        });
+        if (options.allowFiltering) {
+          wbsColumnOptions.lookup = this.wbsColumnFilterService.getWbsNodeLookup(tree.id);
+          wbsColumnOptions.calculateFilterExpression = (filterValue) => {
+            return [wbsDataField, '=', filterValue === -1 ? null : filterValue];
+          };
+        }
+        return wbsColumnOptions;
       });
-      if (options.allowFiltering) {
-        wbsColumnOptions.lookup = this.wbsColumnFilterService.getWbsNodeLookup(tree.id)
-        wbsColumnOptions.calculateFilterExpression = (filterValue) => {
-          return [wbsDataField, '=', filterValue === -1 ? null : filterValue];
-        };
-      }
-      return wbsColumnOptions;
-    });
 
     return columns;
+  }
+
+  private getTranslatedWbsTreeName(wbsTreeName: string): string {
+    return this.translocoService.translate('workBreakdownStructure.treeNames.' + wbsTreeName);
   }
 
   private getWbsDataFieldName(defaultTreeName: string) {

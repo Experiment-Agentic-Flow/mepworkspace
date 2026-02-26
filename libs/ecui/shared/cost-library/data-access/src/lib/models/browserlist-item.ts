@@ -1,6 +1,8 @@
-
-import { ItemDto, CostDto, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ElementRef } from '@angular/core';
+
+import { AssemblyDto } from './assembly';
+import { CostDto } from './dto/costlibraries/cost';
+import { ItemDto } from './dto/costlibraries/item';
 
 // we only need the minuimum shape of a WbsItem
 interface WbsItemBaseDto {

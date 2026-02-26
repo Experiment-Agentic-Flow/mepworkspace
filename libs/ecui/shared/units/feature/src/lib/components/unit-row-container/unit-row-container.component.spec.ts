@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { RouterTestingModule } from '@angular/router/testing';
 import { UnitRowContainerComponent } from './unit-row-container.component';
@@ -151,13 +152,14 @@ describe('UnitsRowContainerComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
+        StoreModule.forRoot({}),
+        UnitRowContainerComponent, UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent
       ],
-      declarations: [UnitRowContainerComponent, UnitRowExpandedComponent, MockComponent(MoreMenuComponent), BsComboBoxComponent, TextInputComponent, TextInputErrorComponent],
       providers: [
         SnackbarService, { provide: Store },
         //{ provide: UnitService, useFactory: () => unitServiceStub },        
-        { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
+        { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });
@@ -247,8 +249,8 @@ describe('UnitsRowContainerComponent', () => {
     //new unit delete
     component.allUnitRows.push(newUnit);
     component.setUnit = newUnit;
-    spyOn(component.newRowDelete, 'emit');
-    const hasErrorEmitSpy = spyOn(component.hasError,"emit");
+    jest.spyOn(component.newRowDelete, 'emit');
+    const hasErrorEmitSpy = jest.spyOn(component.hasError,"emit");
     component.onMoreMenuItem(MoreKeys.Duplicate);
     expect(component.newRowDelete.emit).not.toHaveBeenCalled();
     component.onMoreMenuItem(MoreKeys.Delete);
@@ -258,7 +260,7 @@ describe('UnitsRowContainerComponent', () => {
     //existing unit delete
     component.setUnit = allUnits[1];
     const unitsFacade = TestBed.inject(UnitsFacade);
-    spyOn(unitsFacade, 'deleteUnit');
+    jest.spyOn(unitsFacade, 'deleteUnit');
     component.onMoreMenuItem(MoreKeys.Delete);
     expect(component.isDisabled).toBeTruthy();
     expect(unitsFacade.deleteUnit).toHaveBeenCalledWith('2');
@@ -271,14 +273,13 @@ describe('UnitsRowContainerComponent', () => {
     expect(hasErrorEmitSpy).toHaveBeenCalled();
 
     component.unitRow.showCantDeleteModal = () => { };
-    spyOn(component.unitRow, 'showCantDeleteModal')
+    jest.spyOn(component.unitRow, 'showCantDeleteModal')
     component.onMoreMenuItem(MoreKeys.Delete);
     expect(component.unitRow.showCantDeleteModal).toHaveBeenCalled();
     expect(hasErrorEmitSpy).toHaveBeenCalled();
   })
 
   it('should check onkeyup expand or collapse 1', () => {
-    spyOn(component.unitRow.divUnitRow, 'scrollIntoView');
     component.unitRow.isExpanded = false;
     component.onKeyupExpandOrCollapse({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(component.unitRow.isExpanded).toBeTruthy();
@@ -299,14 +300,14 @@ describe('UnitsRowContainerComponent', () => {
 
   it('should check onkeypress expand or collapse', () => {
     let event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     component.onKeypressExpandOrCollapse(event);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
     event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     component.onKeypressExpandOrCollapse(event);
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(event.stopPropagation).not.toHaveBeenCalled();
@@ -316,8 +317,8 @@ describe('UnitsRowContainerComponent', () => {
     component.allUnitRows.push(newUnit);
     component.setUnit = newUnit;
     const unitsFacade = TestBed.inject(UnitsFacade);
-    spyOn(unitsFacade, 'createUnit');
-    const hasErrorEmitSpy = spyOn(component.hasError,"emit");
+    jest.spyOn(unitsFacade, 'createUnit');
+    const hasErrorEmitSpy = jest.spyOn(component.hasError,"emit");
     component.saveChanges();
     expect(hasErrorEmitSpy).toHaveBeenCalled();
 
@@ -332,7 +333,7 @@ describe('UnitsRowContainerComponent', () => {
     component.allUnitRows.push(newUnit);
     component.setUnit = newUnit;
     const unitsFacade = TestBed.inject(UnitsFacade);
-    spyOn(unitsFacade, 'createUnit');
+    jest.spyOn(unitsFacade, 'createUnit');
     component.unitRow.isCreateSave = true;
     component.saveChanges();
     expect(unitsFacade.createUnit).not.toHaveBeenCalled()
@@ -340,7 +341,7 @@ describe('UnitsRowContainerComponent', () => {
 
   it('should check save changes - update unit 1', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
-    spyOn(unitsFacade, 'editUnit');
+    jest.spyOn(unitsFacade, 'editUnit');
     component.setUnit = allUnits[0];
     component.unitRow.nameLogic.setValueDirect('m1');
     component.unitRow.aliasesLogic.setValueDirect('m1');
@@ -353,7 +354,7 @@ describe('UnitsRowContainerComponent', () => {
 
   it('should check save changes - update unit 2', () => {
     const unitsFacade = TestBed.inject(UnitsFacade);
-    spyOn(unitsFacade, 'editUnit');
+    jest.spyOn(unitsFacade, 'editUnit');
     component.setUnit = allUnits[1];
     component.saveChanges();
     expect(unitsFacade.editUnit).toHaveBeenCalledTimes(0);
@@ -505,7 +506,7 @@ describe('UnitsRowContainerComponent', () => {
     expect(component.unitRowPageY).toBe(20);
 
     component.allUnitRows[1].codeLogic.errorCode = 'errorCode';
-    spyOn(component.allUnitRows[1], 'setFocusOnErrorElement');
+    jest.spyOn(component.allUnitRows[1], 'setFocusOnErrorElement');
     component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
     expect(component.allUnitRows[1].setFocusOnErrorElement).toHaveBeenCalled();
 
@@ -519,7 +520,6 @@ describe('UnitsRowContainerComponent', () => {
 
   it('should check row focus 2', () => {
     component.onUnitRowMouseDown({ pageX: 10, pageY: 10 } as MouseEvent);
-    spyOn(document, 'elementFromPoint').withArgs(component.unitRowPageX, component.unitRowPageY).and.returnValue(undefined);
     component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent, true);
     expect(component.unitRow.isRowSelected).toBeTruthy();
   })
@@ -527,14 +527,14 @@ describe('UnitsRowContainerComponent', () => {
   it('should check row focusout', () => {
     component.unitRow.unit.id = undefined;
     component.unitRow.isCreateSave = true;
-    const unitRowContainer = spyOn(component.unitRowContainer.nativeElement, 'contains');
-    unitRowContainer.and.returnValue(true as boolean);
+    const unitRowContainer = jest.spyOn(component.unitRowContainer.nativeElement, 'contains');
+    unitRowContainer.mockReturnValue(true as boolean);
     component.onUnitRowFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
     expect(component.unitRow.isRowSelected).toBeTruthy();
 
     component.unitRow.unit.id = '1';
     component.unitRow.codeLogic.errorCode = 'errorCode';
-    unitRowContainer.and.returnValue(false as boolean);
+    unitRowContainer.mockReturnValue(false as boolean);
     component.onUnitRowFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
     expect(component.unitRow.isRowSelected).toBeTruthy();
   });

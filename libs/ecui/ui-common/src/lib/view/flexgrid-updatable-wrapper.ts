@@ -248,7 +248,7 @@ export class FlexGridUpdatableWrapper {
         this.setSelectionToColumn(hitTest.col);
     } else if (hitTest.cellType == CellType.Cell) {
       const cells = this.getSelectedCells();
-      if (!cells.any((cell) => cell.rowIndex === hitTest.row && cell.colIndex === hitTest.col))
+      if (!cells.some((cell) => cell.rowIndex === hitTest.row && cell.colIndex === hitTest.col))
         this.setSelectionToCell(hitTest.row, hitTest.col);
     }
   }
@@ -298,7 +298,7 @@ export class FlexGridUpdatableWrapper {
     this._wijmoColumns = wijmoColumns;
     const columns = new Array<ColumnInfo>();
     wijmoColumns.forEach((wjColumn) => {
-      const match = this._columns.firstOrDefault((vc) => vc.fieldName === wjColumn.name);
+      const match = this._columns.find((vc) => vc.fieldName === wjColumn.name);
       if (match) {
         match.width = wjColumn.width;
         columns.push(match);
@@ -372,9 +372,26 @@ export class FlexGridUpdatableWrapper {
     return num;
   }
 
+  private countPaddingRows(): number {
+    const paddingRows = this._flexGrid.rows.filter((x) => {
+      const isViewRow = x instanceof ViewRow;
+      if (isViewRow) {
+        const viewRowtoCheckForPadding = x as ViewRow;
+        if (ViewRow.isPaddingRow(viewRowtoCheckForPadding)) {
+          return true;
+        }
+      }
+      return false;
+    });
+
+    return paddingRows.length;
+  }
+
   resetNumberOfPaddingRows() {
-    const oldNum = this.numberOfPaddingRows;
+    const oldNum = this.countPaddingRows();
     this.numberOfPaddingRows = this.calcDynamicRows();
+
+    this._flexGrid.rows.beginUpdate();
 
     if (oldNum < this.numberOfPaddingRows) {
       for (let i = 0; i < this.numberOfPaddingRows - oldNum; i++) {
@@ -391,6 +408,8 @@ export class FlexGridUpdatableWrapper {
         }
       }
     }
+
+    this._flexGrid.rows.endUpdate();
   }
 
   resetPaddingRowOnToggleCollapse(row: ViewGroupRow): void {

@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -11,13 +11,12 @@ import {
 } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { CreateCustomItemDetailComponent } from '../create-custom-item-detail/create-custom-item-detail.component';
 import { CreateCustomItemPanelComponent } from './create-custom-item-panel.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CreateCustomItemPanelComponent', () => {
   const customItemsPanelFacade = MockService(CreateCustomItemPanelFacade, { takeoffCommitted() {} });
@@ -57,6 +56,7 @@ describe('CreateCustomItemPanelComponent', () => {
       providers: [
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 
@@ -147,9 +147,7 @@ describe('CreateCustomItemPanelComponent', () => {
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
 
-      let wbsComponent = fixture.debugElement
-        .query(By.directive(WbsSelectComponent))
-        .injector.get(WbsSelectComponent);
+      let wbsComponent = fixture.debugElement.query(By.directive(WbsSelectComponent)).injector.get(WbsSelectComponent);
 
       expect(wbsComponent.isTitleVisible).toBe(true);
       expect(wbsComponent.useSuggestedTags).toBe(true);
@@ -176,11 +174,9 @@ describe('CreateCustomItemPanelComponent', () => {
     it('should call takeoffCommitted()', () => {
       initComponent();
 
-      const mockAnnotationGroups = [{ id: '123', annotations: [] } as AnnotationGroup];
-
       const facade = TestBed.inject(CreateCustomItemPanelFacade);
       const takeoffCommittedSpy = jest.spyOn(facade, 'takeoffCommitted');
-      component.onTakeoffCommitted(mockAnnotationGroups);
+      component.onTakeoffCommitted();
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();
     });

@@ -1,76 +1,76 @@
-import { AppEndpointModule } from './app/app-endpoint.module';
+import { CommonModule, DatePipe } from '@angular/common';
+import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from '@angular/common/http';
 import { enableProdMode, importProvidersFrom } from '@angular/core';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
-import { CommonModule, DatePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { routes } from './app/routes';
-import { AppComponent } from './app/app.component';
-import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from '@angular/common/http';
-import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { provideTransloco } from '@jsverse/transloco';
-import { provideTranslocoLocale } from '@jsverse/transloco-locale';
-import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
-import { NavigationStateService } from './app/module-services/navigation-state.service';
-import { TermsStateService } from './app/module-services/terms-state.service';
-import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import {
+  SharedApplicationLoginOrchestrationDataAccessModule,
+  StateService as SharedLoginOrchestrationStateServiceInterface,
+} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
-import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
-import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
-import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
+import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
+import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
-import { metaReducers, reducers } from './app/+state/app.reducer';
-import { LoginOrchestrationEffects } from './app/+state/login-orchestration/login-orchestration.effects';
-import { environment } from './environments/environment';
-import { mepAuthenticateDataAccessConfig } from './app/module-configs/mep-authenticate-data-access.config';
-import { mepLicenseConfig } from './app/module-configs/mep-license.config';
-import { applicationSettingsConfig } from './app/module-configs/application-settings.config';
-import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
-import { navigationConfig } from './app/module-configs/navigation.config';
-import { logrocketDataAccessConfig } from './app/module-configs/logrocket-data-access.config';
-import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
 import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
 } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
 import { AssemblyItemsUpdateMonitor } from '@hcworkspace/shared/estimating/content/assembly-library/feature';
-import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
-import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
-import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
-import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { SharedEstimatesDataAccessModule } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
-import { UtilsCommonStateService } from './app/module-services/utils-common-state.service';
-import {
-  StateService as UtilsCommonStateServiceInterface,
-  SharedLegacyUtilsCommonModule,
-} from '@hcworkspace/shared/legacy/utils-common';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/content/assembly-library/api';
-import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
-import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
-import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
-import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 import { SharedEstimatingItemLibraryDataAccessModule } from '@hcworkspace/shared/estimating/content/item-library/data-access';
+import { SharedEstimatingContentTopazDataAccessModule } from '@hcworkspace/shared/estimating/content/topaz/data-access';
+import { SharedEstimatesDataAccessModule } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import {
+  SharedLegacyUtilsCommonModule,
+  StateService as UtilsCommonStateServiceInterface,
+} from '@hcworkspace/shared/legacy/utils-common';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
+import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
+import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { provideTransloco } from '@jsverse/transloco';
+import { provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
+import { metaReducers, reducers } from './app/+state/app.reducer';
+import { LoginOrchestrationEffects } from './app/+state/login-orchestration/login-orchestration.effects';
+import { AppEndpointModule } from './app/app-endpoint.module';
+import { AppComponent } from './app/app.component';
+import { applicationSettingsConfig } from './app/module-configs/application-settings.config';
+import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
+import { logrocketDataAccessConfig } from './app/module-configs/logrocket-data-access.config';
+import { mepAuthenticateDataAccessConfig } from './app/module-configs/mep-authenticate-data-access.config';
+import { mepLicenseConfig } from './app/module-configs/mep-license.config';
+import { navigationConfig } from './app/module-configs/navigation.config';
+import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
+import { NavigationStateService } from './app/module-services/navigation-state.service';
+import { UtilsCommonStateService } from './app/module-services/utils-common-state.service';
+import { routes } from './app/routes';
+import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
+import { environment } from './environments/environment';
 
 if (environment.production) {
   enableProdMode();
@@ -155,7 +155,6 @@ bootstrapApplication(AppComponent, {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },

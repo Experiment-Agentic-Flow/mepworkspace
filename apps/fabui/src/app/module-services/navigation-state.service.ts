@@ -1,12 +1,12 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable, Signal } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
-import { Observable, of } from 'rxjs';
-import { filter, map, take } from 'rxjs/operators';
+import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
+import { TranslocoService } from '@jsverse/transloco';
+import { combineLatest, Observable, of } from 'rxjs';
+import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -18,27 +18,32 @@ export class NavigationStateService implements StateService {
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
 
-  constructor(
-    private mepAuthenticationFacade: MepAuthenticateFacade,
-    private navigationFacade: NavigationFacade,
-    private featureFlagsApi: FeatureFlagsApi,
-    mepFeatureService: MepFeatureService
-  ) {
-    mepFeatureService
-      .requestFeatureFlags()
-      .pipe(take(1))
-      .subscribe((flags) => {
-        this.featureFlags = flags;
+  private readonly mepAuthenticationFacade = inject(MepAuthenticateFacade);
+  private readonly navigationFacade = inject(NavigationFacade);
+  private readonly featureFlagsApi = inject(FeatureFlagsApiService);
+  private readonly translocoService = inject(TranslocoService);
 
-        this.menuOptions$ = this.navigationFacade.menuType$.pipe(
-          filter((menuType) => !!menuType),
-          map((_) => this.defaultMenu())
+  constructor() {
+    // Combine menuType$ with feature flags data to make menu reactive
+    this.menuOptions$ = combineLatest([
+      this.navigationFacade.menuType$.pipe(filter((menuType) => !!menuType)),
+      this.featureFlagsApi.featureFlagData$,
+      this.translocoService.selectTranslateObject('menu'),
+    ]).pipe(
+      // Only rebuild menu when feature flags actually change (deep comparison)
+      distinctUntilChanged((prev, curr) => {
+        return (
+          JSON.stringify(prev[1]) === JSON.stringify(curr[1]) && JSON.stringify(prev[2]) === JSON.stringify(curr[2])
         );
+      }),
+      map(([menuType, featureFlags, menuTranslations]) => {
+        return this.defaultMenu(menuTranslations as Record<string, string>);
+      })
+    );
 
-        navigationFacade.setMenuType('Home');
-        navigationFacade.setIsSidebarShown(true);
-        navigationFacade.setIsSidebarExpanded(true);
-      });
+    this.navigationFacade.setMenuType('Home');
+    this.navigationFacade.setIsSidebarShown(true);
+    this.navigationFacade.setIsSidebarExpanded(true);
 
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
@@ -47,91 +52,84 @@ export class NavigationStateService implements StateService {
     this.headerText$ = of('');
   }
 
-  private defaultMenu(): MenuOptions {
+  private defaultMenu(menuTranslations: Record<string, string>): MenuOptions {
     return {
       menuTop: [
         {
           id: 'home',
-          text: 'Home',
-          link: '/',
+          text: this.getMenuLabel(menuTranslations, 'home'),
+          link: '/home',
           icon: 'home.svg',
           items: [],
           dataProductId: 'home',
         },
-        this.mikeTest1(),
-        this.mikeTest2(),
-        this.mikeTest3(),
-        this.mikeTest4(),
-        this.mikeTest5(),
-        // {
-        //   id: 'projects',
-        //   text: 'Projects',
-        //   link: '/projects',
-        //   icon: 'icon-project.svg',
-        //   items: [],
-        //   dataProductId: 'projects',
-        // },
-      ],
-      menuBottom: [],
-    };
-  }
-
-  private mikeTest1(): Menu {
-    const menu = this.getFeatureFlagStatus('C2F_Repair')
-      ? {
-          id: 'mikeTest1',
-          text: 'Simple Component',
-          link: '/mike-test1',
+        {
+          id: 'projects',
+          text: this.getMenuLabel(menuTranslations, 'projects'),
+          link: '/projects',
           icon: 'icon-project.svg',
           items: [],
-          dataProductId: 'mikeTest1',
-        }
-      : ({ id: 'mikeTest1', text: 'C2F_Repair Feature rqd', items: [] } as Menu);
-    return menu;
-  }
-
-  private mikeTest2(): Menu {
-    return {
-      id: 'mikeTest2',
-      text: 'NgRx Service',
-      link: '/mike-test2',
-      icon: 'icon-project.svg',
-      items: [],
-      dataProductId: 'mikeTest2',
+          dataProductId: 'projects',
+        },
+         {
+          id: '3dViewer',
+          text: this.getMenuLabel(menuTranslations, '3Dviewer'),
+          link: '/3Dviewer',
+          icon: 'cube',
+          items: [],
+          dataProductId: '3dViewer',
+        },
+      ],
+      menuBottom: this.getFeatureFlagStatus('Corsa_Sandbox')
+        ? [
+            {
+              id: 'sandbox',
+              text: this.getMenuLabel(menuTranslations, 'sandbox'),
+              link: '/sandbox',
+              icon: 'labs.svg',
+              items: [
+                // {
+                //   id: 'projectsDemo',
+                //   text: this.getMenuLabel(menuTranslations, 'projectsDemo'),
+                //   link: '/sandbox/projects',
+                //   icon: 'icon-project.svg',
+                //   items: [],
+                //   dataProductId: 'projectsDemo',
+                // },
+                this.viewer3d(),
+                // this.settings(menuTranslations),
+              ],
+              dataProductId: 'sandbox',
+            },
+          ]
+        : [],
     };
   }
 
-  private mikeTest3(): Menu {
+  private viewer3d(): Menu {
     return {
-      id: 'mikeTest3',
-      text: 'Sample Pie Chart',
-      link: '/mike-test3',
-      icon: 'icon-project.svg',
+      id: 'viewer3d',
+      text: '3D Viewer',
+      link: '/sandbox/viewer-3d',
+      icon: 'cube',
       items: [],
-      dataProductId: 'mikeTest3',
+      dataProductId: 'viewer3d',
     };
   }
 
-  private mikeTest4(): Menu {
+  private settings(menuTranslations: Record<string, string>): Menu {
     return {
-      id: 'mikeTest4',
-      text: 'Sample Data Grid',
-      link: '/mike-test4',
-      icon: 'icon-project.svg',
+      id: 'settings',
+      text: this.getMenuLabel(menuTranslations, 'settings'),
+      link: '/sandbox/settings',
+      icon: 'settings',
       items: [],
-      dataProductId: 'mikeTest4',
+      dataProductId: 'settings',
     };
   }
 
-  private mikeTest5(): Menu {
-    return {
-      id: 'mikeTest5',
-      text: 'Sample Dashboard',
-      link: '/mike-test5',
-      icon: 'icon-project.svg',
-      items: [],
-      dataProductId: 'mikeTest5',
-    };
+  private getMenuLabel(menuTranslations: Record<string, string>, key: string): string {
+    return menuTranslations?.[key] || `menu.${key}`;
   }
 
   logout() {
@@ -139,18 +137,11 @@ export class NavigationStateService implements StateService {
   }
 
   getHeaderIcon() {
-    return '../assets/images/application-logo.svg';
+    return '../assets/images/corsa-icon.svg';
   }
 
   getFeatureFlagStatus(flagName: string): boolean {
-    // This is the preferred, correct way to get a Feature Flag status, as a Signal.
-    // However, loadFeatureFlags$ in feature-flags.effects.ts isn't working for fabui for some reason...
-    // requestFeatureFlags() isn't being called even though the loadFeatureFlags$ effect is triggered.
-    //
-    // const test: Signal<boolean> = this.featureFlagsApi.getFlagStatus(flagName);
-    // return test();
-
-    // For now, simply check the list of flags returned by MepFeatureService in the constructor
-    return this.featureFlags.includes(flagName);
+    const test: Signal<boolean> = this.featureFlagsApi.getFlagStatus(flagName);
+    return test();
   }
 }

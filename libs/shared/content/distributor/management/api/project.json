@@ -1,0 +1,8 @@
+{
+  "name": "shared-content-distributor-management-api",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/content/distributor/management/api/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["domain:shared", "type:api", "scope:lib"]
+}

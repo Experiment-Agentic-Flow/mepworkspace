@@ -1,0 +1,74 @@
+.wizard-step-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.wizard-step-form__fieldset {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+}
+
+.wizard-step-form__legend {
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.wizard-step-form__grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.wizard-step-form__field-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+}
+
+.wizard-step-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.wizard-step-form__label {
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+
+.wizard-step-form__field > input,
+.wizard-step-form__field > select,
+.wizard-step-form__field > textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  resize: vertical;
+}
+
+.wizard-step-form__readout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px dashed #d1d5db;
+  background-color: #ffffff;
+  min-height: 5rem;
+}
+
+.wizard-step-form__value {
+  font-weight: 600;
+  color: #111827;
+}
+
+.wizard-step-form__placeholder {
+  color: #9ca3af;
+  font-size: 0.875rem;
+}

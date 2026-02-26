@@ -1,129 +1,165 @@
-<div *ngIf="{ setting: length$ | async, opts: lengthOptions$ | async  } as cableLength">
-    <div class="length-container" *ngIf="cableLength.setting !== undefined && cableLength.opts !== undefined">
-        <div *transloco="let t;">
-            <label class="length-section-header-text">{{t('cable.details.designLength')}}</label>
-            <div class="length-details-section">
-                <div class="modus-text-input" style="padding: 0px !important;" [class.disabled]="!isInputEnabledSignal()"> 
-                    <div class="label-container length-inputtext-header">
-                        <label>{{t('cable.details.cableLength')}}</label>
-                    </div>
-                    <div class="input-container medium"
-                        [ngClass]="{'error' : !checkIfDesignLengthValid(designLengthModel.value, cableLength.opts.length) }">
-
-                        <input id="designLength" 
-                            name="{{cableLengthInputName}}" 
-                            type="number" 
-                            step="any"
-                            maxlength="10" 
-                            #designLengthModel="ngModel"
-                            [(ngModel)]="cableLength.setting.length" 
-                            (input)="onCableLengthEditing(designLengthModel, cableLength.opts.length)" 
-                            (change)="onCableLengthEditComplete(cableLength.setting, cableLength.opts.length)"
-                            [readonly]="isCableLengthReadOnly"
-                            />
-                    </div>
-                    <label *ngIf="!checkIfDesignLengthValid(designLengthModel.value, cableLength.opts.length)"
-                        class="sub-text error">{{t('cable.details.errors.cableLength', {min: cableLength.opts.length.minValue, max: cableLength.opts.length.maxValue} )}}</label>
-                </div>
-            </div>
-            <div *uiconfig="'cable.navigation.details.designAllowance'" class="length-details-section">
-                <div style="display: flex; flex-direction: row;">
-                    <label class="length-section-designallowance-header-text"
-                        style="display: flex; align-self: center; width: 120px;">{{t('cable.details.designAllowance')}}</label>
-                    <div class="override-button-container">
-                        <mep-electricaldomain-override-button
-                            [shouldOverride]="cableLength.setting.shouldOverrideDesignAllowance"
-                            [isInputEnabledValue]="isInputEnabledSignal()"
-                            (updateOverride)="updateOverrideDesignAllowance($event, cableLength.setting)"
-                            [lockBtnToolTip]="t('cable.details.resetDesignAllowance')" [unlockBtnToolTip]="t('cable.details.setDesignAllowance')">
-                        </mep-electricaldomain-override-button>
-                    </div>
-                </div>
-                <div>
-                    <div>
-                        <mat-chip-list class="common-chips-section"
-                            *ngIf="cableLength.opts.overrideDesignAllowanceType !== null && cableLength.opts.overrideDesignAllowanceType.available === true">
-                            <mat-chip ngDefaultControl id="allowance_{{opt.value}}" class="common-chip"
-                                *ngFor="let opt of cableLength.opts.overrideDesignAllowanceType.availableOptions"
-                                [editable]="false"
-                                [disabled]="cableLength.setting.shouldOverrideDesignAllowance === false 
+@if ({ setting: length$ | async, opts: lengthOptions$ | async }; as cableLength) {
+<div>
+  @if (cableLength.setting !== undefined && cableLength.opts !== undefined) {
+  <div class="length-container">
+    <div *transloco="let t;">
+      <label class="length-section-header-text">{{t('cable.details.designLength')}}</label>
+      <div class="length-details-section">
+        <div class="modus-text-input" style="padding: 0px !important" [class.disabled]="!isInputEnabledSignal()">
+          <div class="label-container length-inputtext-header">
+            <label>{{t('cable.details.cableLength')}}</label>
+          </div>
+          <div
+            class="input-container medium"
+            [ngClass]="{'error' : !checkIfDesignLengthValid(designLengthModel.value, cableLength.opts.length) }"
+          >
+            <input
+              id="designLength"
+              name="{{cableLengthInputName}}"
+              type="number"
+              step="any"
+              maxlength="10"
+              #designLengthModel="ngModel"
+              [(ngModel)]="cableLength.setting.length"
+              (input)="onCableLengthEditing(designLengthModel, cableLength.opts.length)"
+              (change)="onCableLengthEditComplete(cableLength.setting, cableLength.opts.length)"
+              [readonly]="isCableLengthReadOnly"
+            />
+          </div>
+          @if (!checkIfDesignLengthValid(designLengthModel.value, cableLength.opts.length)) {
+          <label class="sub-text error"
+            >{{t('cable.details.errors.cableLength', {min: cableLength.opts.length.minValue, max:
+            cableLength.opts.length.maxValue} )}}</label
+          >
+          }
+        </div>
+      </div>
+      <div
+        *uiconfig="'cable.navigation.details.designAllowance'"
+        class="length-details-section design-allowance-section"
+      >
+        <div style="display: flex; flex-direction: row">
+          <label
+            class="length-section-designallowance-header-text"
+            style="display: flex; align-self: center; width: 120px"
+            >{{t('cable.details.designAllowance')}}</label
+          >
+          <div class="override-button-container">
+            <mep-electricaldomain-override-button
+              [shouldOverride]="cableLength.setting.shouldOverrideDesignAllowance"
+              [isInputEnabledValue]="isInputEnabledSignal()"
+              (updateOverride)="updateShouldOverrideDesignAllowance($event, cableLength.setting)"
+              [lockBtnToolTip]="t('cable.details.resetDesignAllowance')"
+              [unlockBtnToolTip]="t('cable.details.setDesignAllowance')"
+            >
+            </mep-electricaldomain-override-button>
+          </div>
+        </div>
+        <div>
+          <div>
+            @if (cableLength.opts.overrideDesignAllowanceType !== null &&
+            cableLength.opts.overrideDesignAllowanceType.available === true) {
+            <mat-chip-list class="common-chips-section">
+              @for (opt of cableLength.opts.overrideDesignAllowanceType.availableOptions; track opt) {
+              <mat-chip
+                ngDefaultControl
+                id="allowance_{{opt.value}}"
+                class="common-chip"
+                [editable]="false"
+                [disabled]="cableLength.setting.shouldOverrideDesignAllowance === false 
                                             || !isInputEnabledSignal() 
                                             || !this.checkIfDesignAllowanceValid(cableLength.setting.overrideDesignAllowance, cableLength.opts.overrideDesignAllowance)"
-                                disableRipple="true"
-                                [highlighted]="opt.value === cableLength.setting.overrideDesignAllowanceType"
-                                [(ngModel)]="cableLength.setting.overrideDesignAllowanceType"
-                                (click)="updateOverrideDesignAllowanceType(opt.value, cableLength.setting)">
-                                {{opt.displayValue}}
-                            </mat-chip>
-                        </mat-chip-list>
+                disableRipple="true"
+                [highlighted]="opt.value === cableLength.setting.overrideDesignAllowanceType"
+                [(ngModel)]="cableLength.setting.overrideDesignAllowanceType"
+                (click)="updateOverrideDesignAllowanceType(opt.value, cableLength.setting)"
+              >
+                {{opt.displayValue}}
+              </mat-chip>
+              }
+            </mat-chip-list>
+            }
 
-                        <div class="length-section-container">
-                            <!--Overidden Design allowance-->
-                            <div class="modus-text-input"
-                                [ngClass]="{'disabled': cableLength.setting.shouldOverrideDesignAllowance === false || !isInputEnabledSignal() }">
-                                <div class="label-container length-inputtext-header">
-                                    <label>{{t('cable.details.overriddenDesignAllowance')}}
-                                        ({{unitsDetermination(cableLength.setting.overrideDesignAllowanceType)}})</label>
-                                </div>
-                                <div class="input-container medium"
-                                    [ngClass]="{
-                                        'error' : !checkIfDesignAllowanceValid(overrideDesignAllowanceModel.value, cableLength.opts.overrideDesignAllowance)
-                                    }">
-
-                                    <input id="overrideDesignAllowance" 
-                                        name="{{overrideDesignAllowanceInputName}}" 
-                                        type="number" 
-                                        maxlength="10" 
-                                        #overrideDesignAllowanceModel="ngModel"
-                                        [(ngModel)]="cableLength.setting.overrideDesignAllowance"
-                                        (input)="onOverrideDesignAllowanceEditing(overrideDesignAllowanceModel, cableLength.opts.overrideDesignAllowance)" 
-                                        (change)="onOverrideDesignAllowanceEditComplete(cableLength.setting, cableLength.opts.overrideDesignAllowance)"
-                                        />
-                                </div>
-                                <label
-                                    *ngIf="!checkIfDesignAllowanceValid(overrideDesignAllowanceModel.value, cableLength.opts.overrideDesignAllowance)"
-                                    class="sub-text error">{{t('cable.details.errors.overriddenDesignAllowance',
-                                    {unit: unitsDetermination(cableLength.setting.overrideDesignAllowanceType),
-                                    min: cableLength.opts.overrideDesignAllowance.minValue,
-                                    max: cableLength.opts.overrideDesignAllowance.maxValue} )}}</label>
-                            </div>
-
-                            <!--Calc design allowance-->
-                            <div class="modus-text-input" [ngClass]="{'disabled' : true }">
-                                <div class="label-container length-inputtext-header">
-                                    <label>{{t('cable.details.calcDesignAllowance')}}</label>
-                                </div>
-                                <div class="input-container medium">
-
-                                    <input id="calcDesignAllowance" 
-                                        name="calcDesignAllowance" 
-                                        type="text" 
-                                        maxlength="10" 
-                                        disabled="true" 
-                                        [value]="calculateDesignAllowance(cableLength.setting) | number: '0.0-2'" 
-                                        />
-                                </div>
-                            </div>
-
-                            <!--Total Length-->
-                            <div class="modus-text-input" [ngClass]="{'disabled' : true }">
-                                <div class="label-container length-inputtext-header">
-                                    <label style="line-height: 32px;">{{t('cable.details.totalLength')}}</label>
-                                </div>
-                                <div class="input-container medium">
-
-                                    <input id="totalLength" 
-                                        name="totalLength" 
-                                        type="text" 
-                                        maxlength="10" 
-                                        disabled="true" 
-                                        [value]="totalLength(cableLength.setting.length) | number: '0.0-2'" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="length-section-container">
+              <!--Overidden Design allowance-->
+              <div
+                class="modus-text-input"
+                [ngClass]="{'disabled': cableLength.setting.shouldOverrideDesignAllowance === false || !isInputEnabledSignal() }"
+                style="padding: 0px"
+              >
+                <div class="label-container length-inputtext-header design-input-header">
+                  <label
+                    >{{t('cable.details.overriddenDesignAllowance')}}
+                    ({{unitsDetermination(cableLength.setting.overrideDesignAllowanceType)}})</label
+                  >
                 </div>
+                <div
+                  class="input-container medium"
+                  [ngClass]="{
+                                        'error' : !checkIfDesignAllowanceValid(overrideDesignAllowanceModel.value, cableLength.opts.overrideDesignAllowance)
+                                    }"
+                >
+                  <input
+                    id="overrideDesignAllowance"
+                    name="{{overrideDesignAllowanceInputName}}"
+                    type="number"
+                    maxlength="10"
+                    #overrideDesignAllowanceModel="ngModel"
+                    [(ngModel)]="cableLength.setting.overrideDesignAllowance"
+                    (input)="onOverrideDesignAllowanceEditing(overrideDesignAllowanceModel, cableLength.opts.overrideDesignAllowance)"
+                    (change)="onOverrideDesignAllowanceEditComplete(cableLength.setting, cableLength.opts.overrideDesignAllowance)"
+                  />
+                </div>
+                @if (!checkIfDesignAllowanceValid(overrideDesignAllowanceModel.value,
+                cableLength.opts.overrideDesignAllowance)) {
+                <label class="sub-text error"
+                  >{{t('cable.details.errors.overriddenDesignAllowance', {unit:
+                  unitsDetermination(cableLength.setting.overrideDesignAllowanceType), min:
+                  cableLength.opts.overrideDesignAllowance.minValue, max:
+                  cableLength.opts.overrideDesignAllowance.maxValue} )}}</label
+                >
+                }
+              </div>
+
+              <!--Calc design allowance-->
+              <div class="modus-text-input" [ngClass]="{'disabled' : true }">
+                <div class="label-container length-inputtext-header design-input-header">
+                  <label>{{t('cable.details.calcDesignAllowance')}}</label>
+                </div>
+                <div class="input-container medium">
+                  <input
+                    id="calcDesignAllowance"
+                    name="calcDesignAllowance"
+                    type="text"
+                    maxlength="10"
+                    disabled="true"
+                    [value]="calculateDesignAllowance(cableLength.setting) | number: '0.0-2'"
+                  />
+                </div>
+              </div>
+
+              <!--Total Length-->
+              <div class="modus-text-input" [ngClass]="{'disabled' : true}">
+                <div class="label-container length-inputtext-header design-input-header">
+                  <label style="line-height: 32px">{{t('cable.details.totalLength')}}</label>
+                </div>
+                <div class="input-container medium">
+                  <input
+                    id="totalLength"
+                    name="totalLength"
+                    type="text"
+                    maxlength="10"
+                    disabled="true"
+                    [value]="totalLength(cableLength.setting.length) | number: '0.0-2'"
+                  />
+                </div>
+              </div>
             </div>
+          </div>
         </div>
+      </div>
     </div>
+  </div>
+  }
 </div>
+}

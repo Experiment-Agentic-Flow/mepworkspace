@@ -1,5 +1,4 @@
-import { Injectable } from '@angular/core';
-import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
+import { inject, Injectable, Signal } from '@angular/core';
 import {
   MEPColumnOptions,
   createColumnOptions,
@@ -8,13 +7,21 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../item-library-flags';
+import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 
 @Injectable()
 export class ItemLibraryGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  private readonly translocoService = inject(TranslocoService);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+
+  private readonly isSupplierPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_SupplierPricing_CustomItems
+  );
 
   getNAColumns(): MEPColumnOptions[] {
-    return [
+    const columns = [
       this.catalogNumber,
       this.description,
       this.size,
@@ -25,6 +32,11 @@ export class ItemLibraryGridColumnDefinition {
       this.discountMultiplier,
       this.netPrice,
       this.priceQuantity,
+    ];
+    if (this.isSupplierPricingEnabled()) {
+      columns.push(this.upcCode);
+    }
+    columns.push(
       this.laborHours,
       this.labor2Hours,
       this.labor3Hours,
@@ -32,12 +44,13 @@ export class ItemLibraryGridColumnDefinition {
       this.necaDifficult,
       this.necaVeryDifficult,
       this.laborQuantity,
-      this.measureType,
-    ];
+      this.measureType
+    );
+    return columns;
   }
 
   getUKColumns(): MEPColumnOptions[] {
-    return [
+    const columns = [
       this.catalogNumber,
       this.description,
       this.size,
@@ -48,12 +61,12 @@ export class ItemLibraryGridColumnDefinition {
       this.discountMultiplier,
       this.netPrice,
       this.priceQuantity,
-      this.laborHours,
-      this.labor2Hours,
-      this.labor3Hours,
-      this.laborQuantity,
-      this.measureType,
     ];
+    if (this.isSupplierPricingEnabled()) {
+      columns.push(this.tsiCode);
+    }
+    columns.push(this.laborHours, this.labor2Hours, this.labor3Hours, this.laborQuantity, this.measureType);
+    return columns;
   }
 
   private get catalogNumber() {
@@ -212,8 +225,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.laborHours.caption`),
       customCellTemplate: {
-        templateName: 'mepTimeFormattedTooltip',
-        component: TimeFormattedTooltipCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       dataField: 'itemProps.laborHours',
       dataType: 'number',
@@ -235,8 +248,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.caption`),
       customCellTemplate: {
-        templateName: 'mepTimeFormattedTooltip',
-        component: TimeFormattedTooltipCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       dataField: 'itemProps.labor2Hours',
       dataType: 'number',
@@ -257,8 +270,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.caption`),
       customCellTemplate: {
-        templateName: 'mepTimeFormattedTooltip',
-        component: TimeFormattedTooltipCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       dataField: 'itemProps.labor3Hours',
       dataType: 'number',
@@ -279,8 +292,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal.caption`),
       customCellTemplate: {
-        templateName: 'mepTimeFormattedTooltip',
-        component: TimeFormattedTooltipCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       dataField: 'itemProps.necaNormal',
       dataType: 'number',
@@ -301,8 +314,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.caption`),
       customCellTemplate: {
-        templateName: 'mepTimeFormattedTooltip',
-        component: TimeFormattedTooltipCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       dataField: 'itemProps.necaDifficult',
       dataType: 'number',
@@ -323,8 +336,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.caption`),
       customCellTemplate: {
-        templateName: 'mepTimeFormattedTooltip',
-        component: TimeFormattedTooltipCellTemplateComponent,
+        templateName: 'mepLaborHoursCell',
+        component: LaborHoursCellTemplateComponent,
       },
       dataField: 'itemProps.necaVeryDifficult',
       dataType: 'number',
@@ -372,5 +385,46 @@ export class ItemLibraryGridColumnDefinition {
       },
       allowHiding: false,
     });
+  }
+
+  private get upcCode() {
+    return createColumnOptions({
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.priceCode`),
+      dataField: 'itemProps.upc',
+      dataType: 'string',
+      validationRules: [
+        {
+          type: 'stringLength',
+          max: 20,
+          message: this.translocoService.translate(`${featureScopeName}.columns.priceCodeMaxLengthError`),
+        },
+      ],
+      setCellValue: this.createPriceCodeSetter('upc'),
+    });
+  }
+
+  private get tsiCode() {
+    return createColumnOptions({
+      allowEditing: true,
+      caption: this.translocoService.translate(`${featureScopeName}.columns.priceCode`),
+      dataField: 'itemProps.tsi',
+      dataType: 'string',
+      validationRules: [
+        {
+          type: 'stringLength',
+          max: 20,
+          message: this.translocoService.translate(`${featureScopeName}.columns.priceCodeMaxLengthError`),
+        },
+      ],
+      setCellValue: this.createPriceCodeSetter('tsi'),
+    });
+  }
+
+  private createPriceCodeSetter(fieldName: 'upc' | 'tsi') {
+    return (newData, value) => {
+      newData.itemProps = newData.itemProps || {};
+      newData.itemProps[fieldName] = typeof value === 'string' ? value.trim() : value;
+    };
   }
 }

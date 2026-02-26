@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChildren, QueryList } from '@angular/core';
 import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
-import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FilterableItem, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
 
 type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
@@ -11,7 +12,8 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
   styleUrls: ['./manage-property-row.component.scss'],
   standalone: false,
 })
-export class ManagePropertyRowComponent implements OnInit {
+export class ManagePropertyRowComponent {
+  readonly FilterCategoryType = FilterCategoryType;
   quantityTypes = [
     PropertyType.LengthMeasure,
     PropertyType.AreaMeasure,
@@ -19,19 +21,28 @@ export class ManagePropertyRowComponent implements OnInit {
     PropertyType.Number,
   ];
 
+  @ViewChildren(MultiSelectDropdownComponent) dropdowns!: QueryList<MultiSelectDropdownComponent>;
   @Input() dataSource: PropertyInfo[];
   @Input() allowItemReordering: boolean;
   @Input() showHideColumnCheckbox: boolean;
   @Input() isActiveList: boolean;
-  @Input() modelList: ModelPropertiesFilterType[] = [];
+  @Input() modelList: FilterableItem[] = [];
+  @Input() propertySetsList: FilterableItem[] = [];
+  @Input() propertyTypesList: FilterableItem[] = [];
 
   @Output() itemStateChanged = new EventEmitter<string>();
   @Output() columnsReordered = new EventEmitter<PropertyInfo[]>();
   @Output() columnVisibilityChanged = new EventEmitter<PropertyInfo>();
-  @Output() modelsSelectionApplied = new EventEmitter<ModelPropertiesFilterType[]>();
-  constructor() {}
+  @Output() filterSelectionApplied = new EventEmitter<FilterableItem[]>();
 
-  ngOnInit() {}
+  handleDropdownOpen(openedDropdown: MultiSelectDropdownComponent): void {
+    // Close all other dropdowns when one opens
+    this.dropdowns.forEach((dropdown) => {
+      if (dropdown !== openedDropdown && dropdown.dropdownOpen) {
+        dropdown.close();
+      }
+    });
+  }
 
   emitItemStateChange(itemId) {
     this.itemStateChanged.emit(itemId);
@@ -62,7 +73,7 @@ export class ManagePropertyRowComponent implements OnInit {
     this.columnVisibilityChanged.emit(property);
   }
 
-  applyModelSelection(models){
-    this.modelsSelectionApplied.emit(models)
+  handleSelectionApplied(selectedItems) {
+    this.filterSelectionApplied.emit(selectedItems);
   }
 }

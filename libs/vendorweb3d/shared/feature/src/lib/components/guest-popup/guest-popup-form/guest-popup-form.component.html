@@ -3,9 +3,10 @@
 
   <form [formGroup]="guestForm" (ngSubmit)="onSubmit()">
     <div class="input-container">
-      <label>Full Name</label>
+      <label for="fullName">Full Name</label>
       <dx-text-box
         ngDefaultControl
+        [inputAttr]="{ id: 'fullName' }"
         valueChangeEvent="input"
         [formControl]="fullName"
         validationMessageMode="always"
@@ -16,9 +17,10 @@
     </div>
 
     <div class="input-container">
-      <label>Email</label>
+      <label for="email">Email</label>
       <dx-text-box
         ngDefaultControl
+        [inputAttr]="{ id: 'email' }"
         valueChangeEvent="input"
         [formControl]="email"
         [validationStatus]="email.invalid && email.dirty ? FormValidTypes.Invalid : FormValidTypes.Valid"
@@ -28,9 +30,10 @@
     </div>
 
     <div class="input-container">
-      <label>Company Name (Optional)</label>
+      <label for="companyName">Company Name (Optional)</label>
       <dx-text-box
         ngDefaultControl
+        [inputAttr]="{ id: 'companyName' }"
         valueChangeEvent="input"
         [formControl]="companyName"
         width="100%"

@@ -130,17 +130,16 @@ export class LibraryTakeoffEffects {
             color: state.color,
             finish: state.finish,
             upc: state.upc,
+            tsi: state.tsi,
           },
           priceOrigin: state.priceOrigin,
           discountMultiplier: state.discountMultiplier,
           unitPrice: state.unitPrice,
           laborOrigin: state.laborOrigin,
           laborType: state.laborType,
-          drawingId: action.annotationGroups?.[0]?.drawingId, // The line item will use the drawingId from the annotation group if available
         };
         return TakeoffOrchestratorAction.generateLineItem({
           estimateLineItem: line,
-          annotationGroups: action?.annotationGroups,
         });
       })
     )

@@ -1,7 +1,7 @@
 import { IntegerOnlyDirective } from './integer-only.directive';
 import { NgControl } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
 
 @Component({
@@ -25,7 +25,9 @@ describe('IntegerOnlyDirective', () => {
     TestBed.configureTestingModule({
       declarations: [IntegerOnlyDirective, TestComponent],
       imports: [FormsModule, ReactiveFormsModule],
-      providers: [{ provide: NgControl, useClass: MockNgControl }],
+      providers: [{ provide: NgControl, useClass: MockNgControl },
+        provideZoneChangeDetection()
+      ],
     });
 
     fixture = TestBed.createComponent(TestComponent);

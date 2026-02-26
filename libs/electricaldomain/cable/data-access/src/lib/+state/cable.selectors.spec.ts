@@ -1,4 +1,3 @@
-import { CableEntity } from './cable.models';
 import { CablePartialState, initialCableState } from './cable.reducer';
 import * as CableSelectors from './cable.selectors';
 

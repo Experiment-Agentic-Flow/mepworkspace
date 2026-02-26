@@ -4,7 +4,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { FormBuilder } from '@angular/forms';
 import { of } from 'rxjs';
 import { BomModel } from '@hcworkspace/sxui/search/model';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 
@@ -72,7 +72,8 @@ describe('AddBomPopupComponent', () => {
       declarations: [AddBomPopupComponent],
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

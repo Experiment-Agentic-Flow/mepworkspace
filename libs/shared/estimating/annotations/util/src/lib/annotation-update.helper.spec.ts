@@ -1,48 +1,40 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  Annotation,
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationPropertiesToUpdate,
   AnnotationType,
-  AreaTakeoffAnnotation,
-  ArrowAnnotation,
-  AutoCountTakeoffAnnotation,
-  CircleAnnotation,
+  AreaTakeoffAnnotationGroup,
+  ArrowAnnotationGroup,
+  AutoCountTakeoffAnnotationGroup,
+  AvoidanceAreaAnnotationGroup,
+  CircleAnnotationGroup,
   CircleStyle,
-  DimensionAnnotation,
-  FreehandHighlighterAnnotation,
-  LengthTakeoffAnnotation,
-  LineHighlighterAnnotation,
-  ManualCountTakeoffAnnotation,
-  NoteAnnotation,
-  PenAnnotation,
-  PolygonAnnotation,
-  PolygonWorkspaceAnnotation,
-  RectangleAnnotation,
-  RectangularWorkspaceAnnotation,
-  UngroupedAnnotation,
+  DimensionAnnotationGroup,
+  FreehandHighlighterAnnotationGroup,
+  LengthTakeoffAnnotationGroup,
+  LineHighlighterAnnotationGroup,
+  ManualCountTakeoffAnnotationGroup,
+  NoteAnnotationGroup,
+  PenAnnotationGroup,
+  PolygonAnnotationGroup,
+  PolygonWorkspaceAnnotationGroup,
+  RectangleAnnotationGroup,
+  RectangularWorkspaceAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockService } from 'ng-mocks';
 import { AnnotationQuantityProcessor, Quantities } from './annotation-quantity.processor';
 import { AnnotationUpdateHelper } from './annotation-update.helper';
-import { AnnotationSerializer } from './annotation.serializer';
 
 describe('AnnotationUpdateHelper', () => {
-  let annotationSerializer: AnnotationSerializer;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
 
   beforeEach(() => {
-    annotationSerializer = MockService(AnnotationSerializer);
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor, {
-      getQuantities: jest.fn(),
+      getIndividualGroupQuantities: jest.fn(),
     });
-
     TestBed.configureTestingModule({
-      providers: [
-        { provide: AnnotationSerializer, useValue: annotationSerializer },
-        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
-      ],
+      providers: [{ provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor }],
     });
   });
 
@@ -50,9 +42,9 @@ describe('AnnotationUpdateHelper', () => {
     const testCases: Record<
       string,
       {
-        originalGroup: AnnotationGroup<Annotation>;
+        originalGroup: AnnotationGroup;
         props: AnnotationPropertiesToUpdate;
-        expectedGroup: AnnotationGroup<Annotation>;
+        expectedGroup: AnnotationGroup;
       }
     > = {
       'Rectangular Workspace': {
@@ -72,7 +64,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.75,
             },
           ],
-        } as AnnotationGroup<RectangularWorkspaceAnnotation>,
+        } as RectangularWorkspaceAnnotationGroup,
         props: {
           styleId: 'new-style-id',
           baseFill: 'new fill',
@@ -97,7 +89,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.25,
             },
           ],
-        } as AnnotationGroup<RectangularWorkspaceAnnotation>,
+        } as RectangularWorkspaceAnnotationGroup,
       },
       'Polygon Workspace': {
         originalGroup: {
@@ -116,7 +108,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.75,
             },
           ],
-        } as AnnotationGroup<PolygonWorkspaceAnnotation>,
+        } as PolygonWorkspaceAnnotationGroup,
         props: {
           styleId: 'new-style-id',
           baseFill: 'new fill',
@@ -141,7 +133,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.25,
             },
           ],
-        } as AnnotationGroup<PolygonWorkspaceAnnotation>,
+        } as PolygonWorkspaceAnnotationGroup,
       },
       'Area Takeoff': {
         originalGroup: {
@@ -160,7 +152,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.75,
             },
           ],
-        } as AnnotationGroup<AreaTakeoffAnnotation>,
+        } as AreaTakeoffAnnotationGroup,
         props: {
           customDescription: 'new custom description',
           styleId: 'new-style-id',
@@ -186,7 +178,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.25,
             },
           ],
-        } as AnnotationGroup<AreaTakeoffAnnotation>,
+        } as AreaTakeoffAnnotationGroup,
       },
       'Length Takeoff': {
         originalGroup: {
@@ -246,7 +238,7 @@ describe('AnnotationUpdateHelper', () => {
               connectionIds: [{ attach: 'end', lineId: 'line3' }],
             },
           ],
-        } as AnnotationGroup<LengthTakeoffAnnotation>,
+        } as LengthTakeoffAnnotationGroup,
         props: {
           customDescription: 'new custom description',
           selectedAnnotationIds: ['circle2', 'circle3'],
@@ -354,7 +346,7 @@ describe('AnnotationUpdateHelper', () => {
               connectionIds: [{ attach: 'end', lineId: 'line3' }],
             },
           ],
-        } as AnnotationGroup<LengthTakeoffAnnotation>,
+        } as LengthTakeoffAnnotationGroup,
       },
       'Length Takeoff with point text from style': {
         originalGroup: {
@@ -420,7 +412,7 @@ describe('AnnotationUpdateHelper', () => {
               counted: true,
             },
           ],
-        } as AnnotationGroup<LengthTakeoffAnnotation>,
+        } as LengthTakeoffAnnotationGroup,
         props: {
           customDescription: 'new custom description',
           styleId: 'new-style-id',
@@ -490,7 +482,7 @@ describe('AnnotationUpdateHelper', () => {
               pointText: 'new point text',
             },
           ],
-        } as AnnotationGroup<LengthTakeoffAnnotation>,
+        } as LengthTakeoffAnnotationGroup,
       },
       'Manual Count Takeoff': {
         originalGroup: {
@@ -522,7 +514,7 @@ describe('AnnotationUpdateHelper', () => {
               styleId: 'old-style-id',
             },
           ],
-        } as AnnotationGroup<ManualCountTakeoffAnnotation>,
+        } as ManualCountTakeoffAnnotationGroup,
         props: {
           customDescription: 'new custom description',
           selectedAnnotationIds: ['circle2', 'circle3'],
@@ -586,7 +578,7 @@ describe('AnnotationUpdateHelper', () => {
               styleId: 'old-style-id',
             },
           ],
-        } as AnnotationGroup<ManualCountTakeoffAnnotation>,
+        } as ManualCountTakeoffAnnotationGroup,
       },
       'Auto Count Takeoff': {
         originalGroup: {
@@ -618,7 +610,7 @@ describe('AnnotationUpdateHelper', () => {
               styleId: 'old-style-id',
             },
           ],
-        } as AnnotationGroup<AutoCountTakeoffAnnotation>,
+        } as AutoCountTakeoffAnnotationGroup,
         props: {
           customDescription: 'new custom description',
           selectedAnnotationIds: ['circle2', 'circle3'],
@@ -682,7 +674,7 @@ describe('AnnotationUpdateHelper', () => {
               styleId: 'old-style-id',
             },
           ],
-        } as AnnotationGroup<AutoCountTakeoffAnnotation>,
+        } as AutoCountTakeoffAnnotationGroup,
       },
       Polygon: {
         originalGroup: {
@@ -700,7 +692,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.75,
             },
           ],
-        } as AnnotationGroup<PolygonAnnotation>,
+        } as PolygonAnnotationGroup,
         props: {
           styleId: 'new-style-id',
           baseFill: 'new fill',
@@ -724,7 +716,49 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.25,
             },
           ],
-        } as AnnotationGroup<PolygonAnnotation>,
+        } as PolygonAnnotationGroup,
+      },
+      AvoidanceArea: {
+        originalGroup: {
+          id: 'group-id',
+          annotations: [
+            {
+              id: 'a-id',
+              type: AnnotationType.avoidanceArea,
+              groupType: AnnotationGroupType.avoidanceArea,
+              styleId: 'old-style-id',
+              baseFill: 'old fill',
+              baseVertexStroke: 'old outline',
+              baseStrokeDashArray: [1],
+              strokeWidth: 1,
+              opacity: 0.75,
+            },
+          ],
+        } as AvoidanceAreaAnnotationGroup,
+        props: {
+          styleId: 'new-style-id',
+          baseFill: 'new fill',
+          baseVertexStroke: 'new outline',
+          baseStrokeDashArray: [2, 2],
+          strokeWidth: 2,
+          opacity: 0.25,
+        },
+        expectedGroup: {
+          id: 'group-id',
+          annotations: [
+            {
+              id: 'a-id',
+              type: AnnotationType.avoidanceArea,
+              groupType: AnnotationGroupType.avoidanceArea,
+              styleId: 'new-style-id',
+              baseFill: 'new fill',
+              baseVertexStroke: 'new outline',
+              baseStrokeDashArray: [2, 2],
+              strokeWidth: 2,
+              opacity: 0.25,
+            },
+          ],
+        } as AvoidanceAreaAnnotationGroup,
       },
       Rectangle: {
         originalGroup: {
@@ -742,7 +776,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.75,
             },
           ],
-        } as AnnotationGroup<RectangleAnnotation>,
+        } as RectangleAnnotationGroup,
         props: {
           styleId: 'new-style-id',
           baseFill: 'new fill',
@@ -766,7 +800,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.25,
             },
           ],
-        } as AnnotationGroup<RectangleAnnotation>,
+        } as RectangleAnnotationGroup,
       },
       Circle: {
         originalGroup: {
@@ -782,7 +816,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.75,
             },
           ],
-        } as AnnotationGroup<CircleAnnotation>,
+        } as CircleAnnotationGroup,
         props: {
           styleId: 'new-style-id',
           baseFill: 'new fill',
@@ -804,7 +838,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.25,
             },
           ],
-        } as AnnotationGroup<CircleAnnotation>,
+        } as CircleAnnotationGroup,
       },
       Note: {
         originalGroup: {
@@ -819,7 +853,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.75,
             },
           ],
-        } as AnnotationGroup<NoteAnnotation>,
+        } as NoteAnnotationGroup,
         props: {
           styleId: 'new-style-id',
           baseFill: 'new fill',
@@ -843,7 +877,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.25,
             },
           ],
-        } as AnnotationGroup<NoteAnnotation>,
+        } as NoteAnnotationGroup,
       },
       Arrow: {
         originalGroup: {
@@ -870,7 +904,7 @@ describe('AnnotationUpdateHelper', () => {
               connectionIds: [{ attach: 'end', lineId: 'line', mirrorObjId: 'circle' }],
             },
           ],
-        } as AnnotationGroup<ArrowAnnotation>,
+        } as ArrowAnnotationGroup,
         props: {
           selectedAnnotationIds: ['triangle', 'circle'],
           baseFill: 'new fill',
@@ -919,7 +953,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.25,
             },
           ],
-        } as AnnotationGroup<ArrowAnnotation>,
+        } as ArrowAnnotationGroup,
       },
       'Line Highlighter': {
         originalGroup: {
@@ -978,7 +1012,7 @@ describe('AnnotationUpdateHelper', () => {
               connectionIds: [{ attach: 'end', lineId: 'line3' }],
             },
           ],
-        } as AnnotationGroup<LineHighlighterAnnotation>,
+        } as LineHighlighterAnnotationGroup,
         props: {
           selectedAnnotationIds: ['circle2', 'circle3'],
           baseStroke: 'new line color',
@@ -1053,7 +1087,7 @@ describe('AnnotationUpdateHelper', () => {
               connectionIds: [{ attach: 'end', lineId: 'line3' }],
             },
           ],
-        } as AnnotationGroup<LineHighlighterAnnotation>,
+        } as LineHighlighterAnnotationGroup,
       },
       'Freehand Highlighter': {
         originalGroup: {
@@ -1074,7 +1108,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.75,
             },
           ],
-        } as AnnotationGroup<FreehandHighlighterAnnotation>,
+        } as FreehandHighlighterAnnotationGroup,
         props: {
           baseFill: 'new fill',
           selectedAnnotationIds: ['path2'],
@@ -1099,7 +1133,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.25,
             },
           ],
-        } as AnnotationGroup<FreehandHighlighterAnnotation>,
+        } as FreehandHighlighterAnnotationGroup,
       },
       Pen: {
         originalGroup: {
@@ -1120,7 +1154,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.75,
             },
           ],
-        } as AnnotationGroup<PenAnnotation>,
+        } as PenAnnotationGroup,
         props: {
           baseFill: 'new fill',
           selectedAnnotationIds: ['path2'],
@@ -1145,7 +1179,7 @@ describe('AnnotationUpdateHelper', () => {
               opacity: 0.25,
             },
           ],
-        } as AnnotationGroup<PenAnnotation>,
+        } as PenAnnotationGroup,
       },
       Dimension: {
         originalGroup: {
@@ -1172,7 +1206,7 @@ describe('AnnotationUpdateHelper', () => {
               connectionIds: [{ attach: 'end', lineId: 'line1', mirrorObjId: 'vertex1' }],
             },
           ],
-        } as AnnotationGroup<DimensionAnnotation>,
+        } as DimensionAnnotationGroup,
         props: {
           selectedAnnotationIds: ['vertex1', 'vertex2'],
           baseStroke: 'new line color',
@@ -1206,7 +1240,7 @@ describe('AnnotationUpdateHelper', () => {
               baseStroke: 'new line color',
             },
           ],
-        } as AnnotationGroup<DimensionAnnotation>,
+        } as DimensionAnnotationGroup,
       },
     };
 
@@ -1228,7 +1262,7 @@ describe('AnnotationUpdateHelper', () => {
           { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, id: 'line2', counted: false },
           { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, id: 'circle3', counted: false },
         ],
-      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      } as LengthTakeoffAnnotationGroup;
 
       TestBed.inject(AnnotationUpdateHelper).updateGroup_setCircleCounted(group, ['circle2', 'circle3'], true);
 
@@ -1263,7 +1297,7 @@ describe('AnnotationUpdateHelper', () => {
             counted: false,
           },
         ],
-      } as AnnotationGroup<ManualCountTakeoffAnnotation>;
+      } as ManualCountTakeoffAnnotationGroup;
 
       TestBed.inject(AnnotationUpdateHelper).updateGroup_setCircleCounted(group, ['circle2', 'circle3'], true);
 
@@ -1311,7 +1345,7 @@ describe('AnnotationUpdateHelper', () => {
             counted: false,
           },
         ],
-      } as AnnotationGroup<AutoCountTakeoffAnnotation>;
+      } as AutoCountTakeoffAnnotationGroup;
 
       TestBed.inject(AnnotationUpdateHelper).updateGroup_setCircleCounted(group, ['circle2', 'circle3'], true);
 
@@ -1333,7 +1367,7 @@ describe('AnnotationUpdateHelper', () => {
           { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, id: 'line2', counted: false },
           { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, id: 'circle3', counted: false },
         ],
-      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      } as LengthTakeoffAnnotationGroup;
 
       TestBed.inject(AnnotationUpdateHelper).updateGroup_setLineCounted(group, ['line2'], true);
 
@@ -1357,7 +1391,7 @@ describe('AnnotationUpdateHelper', () => {
           { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, id: 'line2' },
           { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, id: 'circle3', adder: 0 },
         ],
-      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      } as LengthTakeoffAnnotationGroup;
 
       TestBed.inject(AnnotationUpdateHelper).updateGroup_setAdderOrElevation(group, ['circle2', 'circle3'], 'adder', 4);
 
@@ -1379,7 +1413,7 @@ describe('AnnotationUpdateHelper', () => {
           { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.line, id: 'line2', elevation: 2 },
           { groupType: AnnotationGroupType.lengthTakeoff, type: AnnotationType.circle, id: 'circle3', elevation: 2 },
         ],
-      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      } as LengthTakeoffAnnotationGroup;
 
       TestBed.inject(AnnotationUpdateHelper).updateGroup_setAdderOrElevation(
         group,
@@ -1490,15 +1524,9 @@ describe('AnnotationUpdateHelper', () => {
             },
           },
         ],
-      } as AnnotationGroup<LengthTakeoffAnnotation>;
-      jest.spyOn(annotationSerializer, 'ungroup').mockImplementation((g) => {
+      } as LengthTakeoffAnnotationGroup;
+      jest.spyOn(annotationQuantityProcessor, 'getIndividualGroupQuantities').mockImplementation((g) => {
         if (g === group) {
-          return g.annotations as UngroupedAnnotation[];
-        }
-        return [];
-      });
-      jest.spyOn(annotationQuantityProcessor, 'getQuantities').mockImplementation((annotations) => {
-        if (annotations === group.annotations) {
           return {
             countedLength: 999,
             countedCount: 99,
@@ -1637,11 +1665,11 @@ describe('AnnotationUpdateHelper', () => {
             connectionIds: [{ attach: 'end', lineId: 'line1' }],
           },
         ],
-      } as AnnotationGroup<LengthTakeoffAnnotation>;
+      } as LengthTakeoffAnnotationGroup;
 
       TestBed.inject(AnnotationUpdateHelper).afterUpdateGroup_updateMultiDrawingLink(group);
 
-      expect(annotationQuantityProcessor.getQuantities).not.toHaveBeenCalled();
+      expect(annotationQuantityProcessor.getIndividualGroupQuantities).not.toHaveBeenCalled();
     });
   });
 });

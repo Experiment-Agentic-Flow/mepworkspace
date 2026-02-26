@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepBreadcrumbComponent } from './mep-breadcrumb.component';
 import { Router } from '@angular/router';
@@ -15,7 +16,9 @@ describe('NavigationBreadcrumbsComponent', () => {
       TestBed.configureTestingModule({
         imports: [RouterTestingModule],
         declarations: [MepBreadcrumbComponent],
-        providers: [{ provide: Router, useFactory: () => routerStub }],
+        providers: [{ provide: Router, useFactory: () => routerStub },
+        provideZoneChangeDetection()
+      ],
       }).compileComponents();
     })
   );

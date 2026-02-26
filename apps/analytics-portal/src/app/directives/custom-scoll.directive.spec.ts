@@ -1,5 +1,5 @@
 // tslint:disable
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Injectable } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Injectable, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -31,7 +31,8 @@ describe('CustomScrollDirective', () => {
     TestBed.configureTestingModule({
       declarations: [CustomScrollDirective, DirectiveTestComponent],
       providers: [
-        { provide: ElementRef, useClass: MockElementRef }
+        { provide: ElementRef, useClass: MockElementRef },
+        provideZoneChangeDetection()
       ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();

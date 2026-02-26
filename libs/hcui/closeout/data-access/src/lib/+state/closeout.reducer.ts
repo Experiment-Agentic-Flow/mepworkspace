@@ -1,18 +1,18 @@
 import { createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import {
-  LaborPayloadModel,
-  EquipmentPayloadModel,
-  GeneralExpensePayloadModel,
+  BreakdownPayloadModel,
   ContractPayloadModel,
+  EquipmentPayloadModel,
   FinalPricingPayloadModel,
-  MaterialPricingModel,
+  GeneralExpensePayloadModel,
+  LaborHoursBreakdown,
+  LaborPayloadModel,
   LaborPricingModel,
+  MaterialPricingModel,
+  QuotesPricingModel,
   RentalEquipmentPricingModel,
   SubContractorsPricingModel,
-  BreakdownPayloadModel,
-  LaborHoursBreakdown,
-  QuotesPricingModel,
 } from '../models';
 import * as CloseoutActions from './closeout.actions';
 
@@ -109,32 +109,6 @@ export const initialCloseoutState: CloseoutState = {
     totalLabor: 0,
   },
 };
-
-export class PricedItemCopy {
-  id: string;
-  fittingId: string;
-  system: string;
-  material: string;
-  materialImage: string;
-  itemDescription: string;
-  itemType: string;
-  manufacturer: string;
-  size: string;
-  quantity: number;
-  quantityUnit: string;
-  price: number;
-  priceUnit: string;
-  discountMultiplier: number;
-  discountMultiplierManuallyChanged: boolean;
-  netPrice: number;
-  netPriceManuallyChanged: boolean;
-  laborHours: number;
-  laborHoursManuallyChanged: boolean;
-  vendor: string;
-  laborFactor: number;
-  subProductName = 'default';
-  drawingName: string;
-}
 
 const reducer = createReducer(
   initialCloseoutState,

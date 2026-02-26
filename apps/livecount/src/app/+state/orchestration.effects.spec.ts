@@ -20,6 +20,7 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as SchedulesActions from '@hcworkspace/shared/estimating/schedules/data-access';
 import {
   refreshDrawings,
   updateCustomerForDrawingsOfEstimateSuccess,
@@ -39,6 +40,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -69,6 +71,10 @@ describe('OrchestrationEffects', () => {
       navigate: jest.fn(),
     });
 
+    const estimateLastOpenedServiceStub = MockService(EstimateLastOpenedService, {
+      updateEstimateLastOpened: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -86,6 +92,7 @@ describe('OrchestrationEffects', () => {
         { provide: LivecountJobsFacade, useValue: livecountJobsFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
         { provide: Router, useValue: router },
+        { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -114,7 +121,7 @@ describe('OrchestrationEffects', () => {
 
   describe('companySettingsLoadedOrSaved$', () => {
     it('should dispatch LoadFeatureFlagsByGroup and UpdateCompanySettingsLoading on CompanySettingsLoaded action', () => {
-      licenseFacade.license$ = of({ accountId: 'test-customer-id' } as TrimbleLicense);
+      licenseFacade.license$ = of({ accountId: 'test-customer-id', productSku: 'test-product-sku' } as TrimbleLicense);
 
       const region = 'UK';
       actions$ = hot('a', {
@@ -127,7 +134,7 @@ describe('OrchestrationEffects', () => {
         hot('(abc)', {
           a: LoginOrchestrationActions.sendGainsightInfo(),
           b: FeatureFlagsActions.loadFeatureFlagsByGroups({
-            groups: [region, 'test-customer-id'],
+            groups: [region, 'test-customer-id', 'test-product-sku'],
             applicationSpecificFeatureFlags: null,
           }),
           c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
@@ -136,6 +143,7 @@ describe('OrchestrationEffects', () => {
     });
 
     it('should dispatch LoadFeatureFlagsByGroup and UpdateCompanySettingsLoading on CompanySettingsSaved action', () => {
+        licenseFacade.license$ = of({  productSku: 'test-product-sku' } as TrimbleLicense);
       const subject = TestBed.inject(OrchestrationEffects);
 
       const region = 'UK';
@@ -147,7 +155,7 @@ describe('OrchestrationEffects', () => {
         hot('(abc)', {
           a: LoginOrchestrationActions.sendGainsightInfo(),
           b: FeatureFlagsActions.loadFeatureFlagsByGroups({
-            groups: [region, undefined],
+            groups: [region, undefined, 'test-product-sku'],
             applicationSpecificFeatureFlags: null,
           }),
           c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
@@ -219,15 +227,19 @@ describe('OrchestrationEffects', () => {
   });
 
   describe('selectEstimate$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.selectEstimate}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} 
+      and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
+      and ${SchedulesActions.deleteAllSchedules}
+      actions on ${EstimateActions.selectEstimate}`, () => {
       actions$ = hot('a', {
         a: EstimateActions.loadAndSelectEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }),
       });
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.selectEstimate$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: SchedulesActions.deleteAllSchedules(),
         })
       );
     });
@@ -360,7 +372,10 @@ describe('OrchestrationEffects', () => {
   describe('clearPendingJobAfterJobSaved$', () => {
     it('should dispatch clearPendingJobToSave action on updateSelectedEstimateSuccess', () => {
       actions$ = hot('a', {
-        a: EstimateActions.updateSelectedEstimateSuccess({ estimate: { id: 'some-id' } as Estimate, showSuccessToast: true}),
+        a: EstimateActions.updateSelectedEstimateSuccess({
+          estimate: { id: 'some-id' } as Estimate,
+          showSuccessToast: true,
+        }),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
@@ -388,16 +403,28 @@ describe('OrchestrationEffects', () => {
   });
 
   describe('openJobOnCreateSuccess$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess}`, () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} 
+      and ${AnnotationsActions.updateCurrentAdderOrElevationValue} 
+      and ${SchedulesActions.deleteAllSchedules}
+      actions on ${EstimateActions.createEstimateSuccess} 
+      and 
+      and update the last opened estimate`, () => {
       featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true });
       actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }) });
+      const estimateLastOpenedService = TestBed.inject(EstimateLastOpenedService);
+
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.openJobOnCreateSuccess$).toBeObservable(
-        cold('(ab)', {
+        cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: SchedulesActions.deleteAllSchedules(),
         })
       );
+
+      subject.openJobOnCreateSuccess$.subscribe(() => {
+        expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith('some-id');
+      });
     });
 
     it(`should navigate to "${ROUTE_PATHS.MODELS}" route when has access to LC_3dQuantityTakeoff FF and on "${
@@ -406,11 +433,13 @@ describe('OrchestrationEffects', () => {
       featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true });
 
       actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+      const estimateLastOpenedService = TestBed.inject(EstimateLastOpenedService);
 
       const subject = TestBed.inject(OrchestrationEffects);
 
       subject.openJobOnCreateSuccess$.subscribe(() => {
         expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.MODELS], { state: { waitForResolver: false } });
+        expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith('some-id');
       });
     });
 
@@ -420,11 +449,12 @@ describe('OrchestrationEffects', () => {
       featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: false });
 
       actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
-
+      const estimateLastOpenedService = TestBed.inject(EstimateLastOpenedService);
       const subject = TestBed.inject(OrchestrationEffects);
 
       subject.openJobOnCreateSuccess$.subscribe(() => {
         expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+        expect(estimateLastOpenedService.updateEstimateLastOpened).toHaveBeenCalledWith('some-id');
       });
     });
   });

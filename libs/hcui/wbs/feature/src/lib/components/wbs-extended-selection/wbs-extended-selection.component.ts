@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
@@ -10,13 +10,14 @@ import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
   templateUrl: './wbs-extended-selection.component.html',
   styleUrls: ['./wbs-extended-selection.component.scss'],
   providers: [WbsSelectionGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   @Input() items: WbsNode[]; //used to display a specific list of items
@@ -44,8 +45,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private wbsFacade: WbsFacade,
     private columnDefinitions: WbsSelectionGridColumnDefinition,
-    private wbsStateService: WbsStateService
-  ) { }
+    private hcuiEstimatesApi: HcuiEstimatesApi
+  ) {}
 
   ngOnInit() {
     this.gridOptions = createGridOptions({
@@ -60,7 +61,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       },
     });
 
-    if(this.selectedKeys == null){
+    if (this.selectedKeys == null) {
       this.useSugestedTags = true;
       //if the selectedKeys input is not defined,the suggestedTags from state will be used
       if (!this.isSimpleMode) {
@@ -70,8 +71,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       this.useSugestedTags = false;
     }
 
-
-    combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.wbsNodes$])
+    combineLatest([this.hcuiEstimatesApi.estimateWbsTreeList$, this.wbsFacade.wbsNodes$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
         this.activeWbsNodesExtended = this.items
@@ -194,7 +194,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
     } else {
-      this.useSugestedTags ? this.wbsFacade.setSuggestedTags(this.selectedNodesExtended) : this.wbsFacade.setSelectedTags(this.selectedNodesExtended);
+      this.useSugestedTags
+        ? this.wbsFacade.setSuggestedTags(this.selectedNodesExtended)
+        : this.wbsFacade.setSelectedTags(this.selectedNodesExtended);
     }
   }
 
@@ -257,7 +259,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.selectedNodesKeys = this.getSelectedNodeKeys();
 
     if (!this.isSimpleMode) {
-      this.useSugestedTags ? this.wbsFacade.setSuggestedTags(this.selectedNodesExtended) : this.wbsFacade.setSelectedTags(this.selectedNodesExtended);
+      this.useSugestedTags
+        ? this.wbsFacade.setSuggestedTags(this.selectedNodesExtended)
+        : this.wbsFacade.setSelectedTags(this.selectedNodesExtended);
 
       //set wbs form controls for each selected nodes, when isSimpleMode is false
       if (this.selectedNodesExtended.length > 0) {

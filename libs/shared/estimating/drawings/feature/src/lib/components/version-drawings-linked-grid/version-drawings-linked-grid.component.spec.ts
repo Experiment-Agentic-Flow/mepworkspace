@@ -1,4 +1,4 @@
-import { SimpleChange, SimpleChanges } from '@angular/core';
+import { SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
@@ -57,6 +57,7 @@ describe('VersionDrawingsLinkedGridComponent', () => {
           provide: VersionDrawingsLinkedGridConfig,
           useFactory: () => gridConfigMock,
         },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(VersionDrawingsLinkedGridComponent, {

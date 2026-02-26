@@ -32,6 +32,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _bySplitContextMenu = By.Id("splitMenuItem");
     private By _byUndoContextMenu = By.Id("undoInRunMenuItem");
     private By _byUnlockContextMenu = By.Id("annotationWorkspaceUnlock");
+    private By _bySetAsEndPointContextMenu = By.Id("setAsEndpointMenuItem");
+    private By _byConnectToEndPointContextMenu = By.Id("connectToEndpoint");
 
     #endregion By Locators
 
@@ -74,6 +76,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextLockedAnnotation() => ActionsHelper.ReturnText(_byUnlockContextMenu);
 
     public void WaitForVisibilityOfCanvasContextMenu() => WaitHelper.WaitUntilElementIsVisible(_byCanvasContextMenu);
+    public void ClickSetAsEndPointContextMenu() => ActionsHelper.Click(_bySetAsEndPointContextMenu);
+
+    public void ClickConnectToEndPointContextMenu() => ActionsHelper.Click(_byConnectToEndPointContextMenu);
+
+    private By GetEndPointNameByText(string menuItemName) =>
+    By.XPath($"//span[contains(@class, 'menu-item-text') and text()='{menuItemName}']");
+
+    public void ClickConnectToEndPointMenuItem(string menuItemName)
+    {
+      var locator = GetEndPointNameByText(menuItemName);
+      ActionsHelper.Click(locator);
+    }
 
     #endregion Methods
   }

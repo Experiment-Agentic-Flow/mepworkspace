@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { HashMap, TranslocoService } from '@jsverse/transloco';
+import { HashMap, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { ViewInfo, ViewInfoType, ViewOperationData, ViewInfoOperations, ViewColumnInfo, ViewInfoKeys } from "../../view/view-info";
 import { TextInputLogic, TextInputValidator } from '../../components/textinput/logic/text-input-logic';
@@ -8,13 +8,20 @@ import { MoreKeys } from '../../components/more-menu/more-menu.component';
 import { KeyboardEventKey } from '../../components/common/keyboard';
 import { FieldFormat, FieldUtils } from '@hcworkspace/ecui/utils-common';
 
+import { TextInputComponent } from '../textinput/textinput.component';
+import { FormsModule } from '@angular/forms';
+import { ClickOnEnterDirective } from '@hcworkspace/ecui/utils-common';
+import { InputLabelComponent } from '../input-label/input-label.component';
+import { BsComboBoxComponent } from '../bs-combobox/bs-combobox.component';
+import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
+
 @Component({
   selector: "view-popup",
   templateUrl: "./view-popup.component.html",
   styleUrls: [
     "../modals/bs-modal.css"
   ],
-  standalone: false
+  imports: [TranslocoDirective, TextInputComponent, FormsModule, ClickOnEnterDirective, InputLabelComponent, BsComboBoxComponent, PrimaryButtonComponent]
 })
 export class ViewPopupComponent {
   consts = {
@@ -321,8 +328,8 @@ export class ViewPopupComponent {
       // For now, view names are unique within each type
       const uviews = this.views.filter(uv => uv.type === this.selectedViewType);
       const found = (this.operation !== ViewInfoOperations.SaveAs && this.operation !== MoreKeys.Duplicate)?
-        uviews.firstOrDefault(uv => FieldUtils.toLocaleLowerCase(uv.name) === ln && uv.id !== this.view.id):
-        uviews.firstOrDefault(uv => FieldUtils.toLocaleLowerCase(uv.name) === ln);
+        uviews.find(uv => FieldUtils.toLocaleLowerCase(uv.name) === ln && uv.id !== this.view.id):
+        uviews.find(uv => FieldUtils.toLocaleLowerCase(uv.name) === ln);
 
       if (found) {
         if (this.operation !== ViewInfoOperations.SaveAs) {

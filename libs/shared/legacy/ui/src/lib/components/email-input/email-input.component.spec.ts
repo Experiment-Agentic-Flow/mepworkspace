@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { EmailInputComponent } from './email-input.component';
 import { FormsModule, NG_VALIDATORS, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
@@ -12,6 +13,9 @@ describe('EmailInputComponent', () => {
     await TestBed.configureTestingModule({
       imports: [NgSelectModule, FormsModule, ReactiveFormsModule],
       declarations: [EmailInputComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

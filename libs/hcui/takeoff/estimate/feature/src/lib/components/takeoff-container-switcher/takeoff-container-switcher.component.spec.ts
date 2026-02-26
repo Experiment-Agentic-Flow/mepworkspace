@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -42,6 +42,7 @@ describe('TakeoffContainerSwitcherComponent', () => {
         { provide: EstimatesApi, useClass: MockEstimatesApi },
         { provide: DrawingsApi, useClass: MockDrawingsApi },
         { provide: CoreTakeoffFacade, useClass: MockCoreTakeoffFacade },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

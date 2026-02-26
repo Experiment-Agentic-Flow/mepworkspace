@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -22,6 +22,9 @@ describe('SliderPanelComponent', () => {
     TestBed.configureTestingModule({
       imports: [DxTooltipModule],
       declarations: [SliderPanelComponent, CdkTrapFocusStubDirective, MockDirective(SpinnerDirective)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

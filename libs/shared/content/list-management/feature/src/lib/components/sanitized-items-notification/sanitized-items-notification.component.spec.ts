@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SanitizedItemsNotificationComponent } from './sanitized-items-notification.component';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { ContextFacade } from '@hcworkspace/shared/content/list-management/data-access';
 
@@ -18,6 +18,7 @@ describe('SanitizedItemsNotificationComponent', () => {
           provide: ContextFacade,
           useFactory: () => contextFacade,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

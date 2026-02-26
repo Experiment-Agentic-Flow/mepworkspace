@@ -1,5 +1,4 @@
-import { LoadEntity } from './load.models';
-import { loadAdapter, LoadPartialState, initialLoadState } from './load.reducer';
+import { LoadPartialState, initialLoadState } from './load.reducer';
 import * as LoadSelectors from './load.selectors';
 
 describe('Load Selectors', () => {

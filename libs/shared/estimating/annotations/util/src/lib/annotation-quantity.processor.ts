@@ -1,48 +1,39 @@
 import { Injectable } from '@angular/core';
 import {
+  Annotation,
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationType,
   DrawingCount,
-  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { groupBy, sortBy } from 'lodash';
-import { AnnotationSerializer } from './annotation.serializer';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationQuantityProcessor {
-  constructor(
-    private annotationSerializer: AnnotationSerializer,
-    private annotationObjectInfo: AnnotationObjectInfo
-  ) {}
+  constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
 
-  getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false): Quantities {
+  getMeasurementQuantities(annotationGroup: AnnotationGroup): Quantities {
     const multiDrawingLink = this.annotationObjectInfo.getValidMultiDrawingLink(annotationGroup);
     if (multiDrawingLink) {
-      const multiPageQuantities = this.getGroupQuantitiesFromAllCounts(multiDrawingLink.allCounts);
+      const otherGroupCounts = multiDrawingLink.allCounts.filter((count) => count.groupId !== annotationGroup.id);
+      const otherGroupsQty = this.getGroupQuantitiesFromAllCounts(otherGroupCounts);
 
-      if (!includePendingRun) {
-        return multiPageQuantities;
-      }
-
-      const annotations = this.annotationSerializer.ungroup(annotationGroup);
-      const currentRunQuantities = this.getQuantities(annotations);
+      const thisGroupQty = this.getIndividualGroupQuantities(annotationGroup);
 
       return {
-        totalCount: multiPageQuantities.totalCount + currentRunQuantities.totalCount,
-        countedCount: multiPageQuantities.countedCount + currentRunQuantities.countedCount,
-        totalSegments: multiPageQuantities.totalSegments + currentRunQuantities.totalSegments,
-        countedSegments: multiPageQuantities.countedSegments + currentRunQuantities.countedSegments,
-        totalLength: Number((multiPageQuantities.totalLength + currentRunQuantities.totalLength).toFixed(2)),
-        countedLength: Number((multiPageQuantities.countedLength + currentRunQuantities.countedLength).toFixed(2)),
-        totalArea: multiPageQuantities.totalArea + currentRunQuantities.totalArea,
+        totalCount: otherGroupsQty.totalCount + thisGroupQty.totalCount,
+        countedCount: otherGroupsQty.countedCount + thisGroupQty.countedCount,
+        totalSegments: otherGroupsQty.totalSegments + thisGroupQty.totalSegments,
+        countedSegments: otherGroupsQty.countedSegments + thisGroupQty.countedSegments,
+        totalLength: Number((otherGroupsQty.totalLength + thisGroupQty.totalLength).toFixed(2)),
+        countedLength: Number((otherGroupsQty.countedLength + thisGroupQty.countedLength).toFixed(2)),
+        totalArea: otherGroupsQty.totalArea + thisGroupQty.totalArea,
       };
     } else {
-      const annotations = this.annotationSerializer.ungroup(annotationGroup);
-      return this.getQuantities(annotations);
+      return this.getIndividualGroupQuantities(annotationGroup);
     }
   }
 
@@ -80,7 +71,7 @@ export class AnnotationQuantityProcessor {
     };
   }
 
-  getQuantities(annotations: UngroupedAnnotation[]): Quantities {
+  getIndividualGroupQuantities(annotationGroup: AnnotationGroup): Quantities {
     let totalCount = 0;
     let countedCount = 0;
     let totalLength = 0;
@@ -88,7 +79,7 @@ export class AnnotationQuantityProcessor {
     let totalSegments = 0;
     let totalArea = 0;
     let countedSegments = 0;
-    annotations = sortBy(annotations, 'ordinal'); //always count groups in an ordinal order
+    const annotations = sortBy(annotationGroup.annotations as Annotation[], 'ordinal'); //always count groups in an ordinal order
     annotations.forEach((annotation, i) => {
       const isCountGroup =
         annotation.groupType === AnnotationGroupType.manualCountTakeoff ||
@@ -169,9 +160,9 @@ export class AnnotationQuantityProcessor {
       }
     });
 
-    if (annotations[1]?.totalIsoLength && annotations[1]?.groupType === 'connectedLine') {
-      totalLength = annotations[1].totalIsoLength;
-      countedLength = annotations[1].totalIsoLength;
+    if ('totalIsoLength' in annotationGroup && annotationGroup.totalIsoLength) {
+      totalLength = annotationGroup.totalIsoLength;
+      countedLength = annotationGroup.totalIsoLength;
     }
 
     return {

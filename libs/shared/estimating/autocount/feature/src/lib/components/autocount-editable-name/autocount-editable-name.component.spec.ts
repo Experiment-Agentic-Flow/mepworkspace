@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -27,6 +28,7 @@ describe('AutoCountEditableNameComponent', () => {
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

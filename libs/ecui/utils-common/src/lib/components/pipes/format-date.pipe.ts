@@ -3,9 +3,8 @@ import { FieldFormatDateMode } from "../field/fieldformat";
 import { FormatParse } from "../localization/formatparse";
 
 @Pipe({
-  name: 'formatDate',
-  pure: false,
-  standalone: false
+    name: 'formatDate',
+    pure: false
 })
 export class FormatDatePipe implements PipeTransform {
   transform(date: Date, format: string = FieldFormatDateMode.DefaultDateAndTime): string {

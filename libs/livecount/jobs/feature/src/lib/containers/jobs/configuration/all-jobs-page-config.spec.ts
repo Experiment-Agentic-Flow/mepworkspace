@@ -49,7 +49,7 @@ describe('AllJobsPageConfig', () => {
   });
 
   it('should provide the right columns to All Jobs grid', () => {
-    const dataFields = ['name', 'projectName', 'estimatorName', 'createdDate'];
+    const dataFields = ['name', 'projectName', 'estimatorName', 'createdDate', 'lastOpenedDate'];
     const config = TestBed.inject(AllJobsPageConfig);
 
     expect(config.gridOptions.columns.length).toEqual(dataFields.length);
@@ -67,7 +67,7 @@ describe('AllJobsPageConfig', () => {
   });
 
   it('should set allowReordering, allowResizing, allowSorting on columns for All Jobs grid', () => {
-    const dataFields = ['name', 'projectName', 'estimatorName', 'createdDate'];
+    const dataFields = ['name', 'projectName', 'estimatorName', 'createdDate', 'lastOpenedDate'];
     const config = TestBed.inject(AllJobsPageConfig);
 
     expect(config.gridOptions.columns.length).toEqual(dataFields.length);

@@ -5,10 +5,12 @@
         <div class="row align-items-center">
           <div class="col text-truncate">{{ tl('title') }}
           </div>
-          <div class="col-auto" *ngIf="fieldSelectionMode == 1">
-            <primary-button [id]="'insertColumnAdd'" text="{{tl('applyButton')}}" title="{{tl('applyButton')}}" [disabled]="selectedIds?.length == 0"
+          @if (fieldSelectionMode == 1) {
+            <div class="col-auto">
+              <primary-button [id]="'insertColumnAdd'" text="{{tl('applyButton')}}" title="{{tl('applyButton')}}" [disabled]="selectedIds?.length == 0"
               [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="onInsertColumn()"></primary-button>
-          </div>
+            </div>
+          }
         </div>
       </div>
     </div>
@@ -19,7 +21,7 @@
             <text-input [id]="'searchTextInput'" [placeHolder]="tl('searchTextPlaceholder')"
               [textInput]="searchTextLogic" [isCssMedium]="true" [title]="searchTextLogic?.value"
               [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isCssNoBorder]="true"
-              [leftIcon]="'search'" [leftIconFontSize]="20" [rightIcon]="rightIcon" [iconSize]="'20px'" [rightIconIsMaterial]="true" 
+              [leftIcon]="'search'" [leftIconFontSize]="20" [rightIcon]="rightIcon" [iconSize]="'20px'" [rightIconIsMaterial]="true"
               [isBubbleErrorToolTip]="true"
               (rightIconClick)="clearAndFocus()">
             </text-input>
@@ -30,7 +32,7 @@
             <twineworkspace-field-list [displayCategories]="displayCategories" [disabledMembers]="disabledMembers"
               [searchText]="searchTextLogic?.hasValue ? searchTextLogic?.value.trim() : ''"
               [searchTextMinLength]="searchTextMinLength" [selectionMode]="fieldSelectionMode" [headerMode]="fieldHeaderMode"
-              (selectedIds)="onSelectedFieldIds($event)" (searchedCount)="onSearchedCount($event)"> 
+              (selectedIds)="onSelectedFieldIds($event)" (searchedCount)="onSearchedCount($event)">
             </twineworkspace-field-list>
           </div>
         </div>
@@ -39,4 +41,4 @@
   </div>
 </div>
 <i id="insertColumnCancel" class="ticons ticons-cancel" tabindex="0" (click)="onClose()" click-on-enter-or-space
-  style="left: 95%;position:absolute;top: -11px;color: white;font-size: 24px; cursor: pointer;"></i>
+style="left: 95%;position:absolute;top: -11px;color: white;font-size: 24px; cursor: pointer;"></i>

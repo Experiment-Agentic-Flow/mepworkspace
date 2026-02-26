@@ -103,4 +103,68 @@ describe('ApplicationSettings Selectors', () => {
     const result = applicationSettingsQuery.getCompanyDetails(storeStateNotLoaded);
     expect(result).toBeUndefined();
   });
+
+  it('getCompanyDetailsError should return error details when error type is "companyDetails"', () => {
+    const errorDetails = { message: 'Failed to save company details', code: 500 };
+    storeState = {
+      applicationSettings: {
+        ...storeState.applicationSettings,
+        error: { type: 'companyDetails', details: errorDetails },
+      },
+    };
+
+    const result = applicationSettingsQuery.getCompanyDetailsError(storeState);
+    expect(result).toEqual(errorDetails);
+  });
+
+  it('getCompanyDetailsError should return null when error type is not "companyDetails"', () => {
+    storeState = {
+      applicationSettings: {
+        ...storeState.applicationSettings,
+        error: { type: 'otherError', details: { message: 'Some other error' } },
+      },
+    };
+
+    const result = applicationSettingsQuery.getCompanyDetailsError(storeState);
+    expect(result).toBeNull();
+  });
+
+  it('getCompanyDetailsError should return null when error is null', () => {
+    storeState = {
+      applicationSettings: {
+        ...storeState.applicationSettings,
+        error: null,
+      },
+    };
+
+    const result = applicationSettingsQuery.getCompanyDetailsError(storeState);
+    expect(result).toBeNull();
+  });
+
+  it('getCompanyDetailsError should return null when error is undefined', () => {
+    storeState = {
+      applicationSettings: {
+        ...storeState.applicationSettings,
+        error: undefined,
+      },
+    };
+
+    const result = applicationSettingsQuery.getCompanyDetailsError(storeState);
+    expect(result).toBeNull();
+  });
+
+  describe('getIsCompanyDetailsLoaded', () => {
+    [true, false].forEach((isLoaded) => {
+      it(`should return ${isLoaded} when isCompanyDetailsLoaded is ${isLoaded}`, () => {
+        storeState = {
+          applicationSettings: {
+            ...storeState.applicationSettings,
+            isCompanyDetailsLoaded: isLoaded,
+          },
+        };
+        const result = applicationSettingsQuery.getIsCompanyDetailsLoaded(storeState);
+        expect(result).toBe(isLoaded);
+      });
+    });
+  });
 });

@@ -1,9 +1,7 @@
 import { Input, Directive } from "@angular/core"
 import { BaseButton } from "../base-button";
 
-@Directive({
-  standalone: false
-})
+@Directive()
 export class TextButton extends BaseButton {
     // Required
     @Input() text: string;

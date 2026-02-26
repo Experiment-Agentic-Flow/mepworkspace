@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
 import { FieldListDropdownComponent } from './field-list-dropdown.component';
@@ -15,15 +16,16 @@ describe(FieldListDropdownComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule],
-      declarations: [
+      imports: [
         FieldListDropdownComponent, 
         TextInputErrorComponent, 
         TextInputComponent, 
-        FieldListComponent
+        FieldListComponent,
+        FormsModule
       ],
       providers: [
-        provideRouter([])
+        provideRouter([]),
+        provideZoneChangeDetection()
       ]
     })
       .compileComponents();

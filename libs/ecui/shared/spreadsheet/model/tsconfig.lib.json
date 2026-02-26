@@ -5,7 +5,7 @@
     "declaration": true,
     "inlineSources": true,
     "types": [],
-    "lib": ["dom", "es2022"]
+    "lib": ["es2022"]
   },
   "angularCompilerOptions": {
     "annotateForClosureCompiler": true,
@@ -15,5 +15,6 @@
     "strictInjectionParameters": true,
     "enableResourceInlining": true
   },
-  "exclude": ["src/test.ts", "**/*.spec.ts"]
+  "include": ["**/*.ts"],
+  "exclude": ["src/test.ts", "jest.config.ts", "**/*.spec.ts"]
 }

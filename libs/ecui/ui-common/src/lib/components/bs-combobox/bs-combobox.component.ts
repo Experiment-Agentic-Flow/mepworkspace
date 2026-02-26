@@ -13,6 +13,8 @@ import {
 } from '@angular/core';
 import { BaseDropdown, BsBaseItem, HierarchicalItem } from '../bs-dropdown/base-dropdown/base-dropdown';
 import { KeyboardEventKey } from '../common/keyboard';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
@@ -21,7 +23,7 @@ import { KeyboardEventKey } from '../common/keyboard';
   selector: 'bs-combo-box',
   templateUrl: './bs-combobox.component.html',
   styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './bs-combobox.component.css'],
-  standalone: false
+  imports: [NgClass, NgTemplateOutlet, TextInputErrorComponent]
 })
 export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked {
   // Need true for valid itemTemplate

@@ -10,7 +10,7 @@ import { Annotation, DisplayUnit } from '../../../../../models/annotation-settin
 import { SysqueOptionLineVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-option-line-vm';
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SysqueOptionsLineComponent } from '../../../../../../../../../shared/ui/src/lib/components/sysque-options-line';
 import { CableTraySpoolTagComponent } from './tag-options/spool-tag';
 import { CableTraySizeTagComponent } from './tag-options/size-tag';
@@ -56,7 +56,9 @@ describe('CableTrayComponent', () => {
       imports: [
         CommonModule
       ],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
+      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

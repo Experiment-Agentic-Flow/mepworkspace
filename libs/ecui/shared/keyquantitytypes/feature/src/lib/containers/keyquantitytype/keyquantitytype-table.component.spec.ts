@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { KeyQuantityTypeTableComponent } from './keyquantitytype-table.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
@@ -62,19 +63,15 @@ describe('KeyQuantityTypeTableComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [
-        KeyQuantityTypeTableComponent,
+      imports: [
         PrimaryButtonComponent,
         BreadcrumbComponent,
-        TableComponent,
-        ComboTitleComponent,
+        MockComponent(TableComponent),
         SpinnerComponent,
         BsSimpleModalComponent,
         TextInputComponent,
         TextInputErrorComponent,
-        MockComponent(MoreMenuComponent),
-      ],
-      imports: [
+        ComboTitleComponent,
         UtilsCommonModule,
         RouterTestingModule,
         FormsModule,
@@ -88,6 +85,8 @@ describe('KeyQuantityTypeTableComponent', () => {
         }),
         TranslocoLocaleModule,
         StoreModule.forRoot({}),
+        KeyQuantityTypeTableComponent,
+        MockComponent(MoreMenuComponent),
       ],
       providers: [
         { provide: Store },
@@ -95,6 +94,7 @@ describe('KeyQuantityTypeTableComponent', () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costtypes' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -238,10 +238,10 @@ describe('KeyQuantityTypeTableComponent', () => {
 
   it('should check create button status', () => {
     component.disableTableCreateButton(true);
-    expect(component.disableCreateButton).toBe(true);
+    expect(component.disableCreateButton()).toBe(true);
 
     component.disableTableCreateButton(false);
-    expect(component.disableCreateButton).toBe(false);
+    expect(component.disableCreateButton()).toBe(false);
   });
 
   it('should showSnackbar', () => {

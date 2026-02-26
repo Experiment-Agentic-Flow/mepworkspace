@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UploadsComponent } from './uploads.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { QuickAddsAssistantUploadsFacade, UploadsService } from '@hcworkspace/quick-adds-assistant/uploads/data-access';
@@ -37,6 +37,7 @@ describe('UploadsComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: QuickAddsAssistantUploadsFacade, useValue: uploadsFacade },
         { provide: UploadsService, useValue: uploadsService },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

@@ -5,7 +5,7 @@
 :host ::ng-deep .dx-number-input {
   border-radius: 0;
   outline: none;
-  border: 1px solid colors.$col_gray_1;
+  border: 1px solid colors.$col_neutral_gray_1;
   height: theme-variables.$spacing-05;
 
   & div.dx-texteditor-container {
@@ -22,12 +22,12 @@
       border-radius: 0px;
       font-weight: font.$font-weight-regular;
       font-size: font.$font-size-14;
-      color: colors.$col_trimble_gray;
+      color: colors.$col_trimble_brand_neutral_gray;
     }
   }
 
   & div.dx-placeholder {
-    color: colors.$col_gray_5;
+    color: colors.$col_neutral_gray_5;
     font-size: font.$font-size-14;
     font-style: font.$font-style-italic;
     font-weight: font.$font-weight-regular;
@@ -35,8 +35,8 @@
 }
 
 :host ::ng-deep .dx-number-input.dx-state-focused {
-  border: 1px solid colors.$col_gray_1;
-  border-bottom: 2px solid colors.$col_trimble_blue;
+  border: 1px solid colors.$col_neutral_gray_1;
+  border-bottom: 2px solid colors.$col_blue;
 }
 
 :host ::ng-deep .dx-number-input div.dx-placeholder::before {

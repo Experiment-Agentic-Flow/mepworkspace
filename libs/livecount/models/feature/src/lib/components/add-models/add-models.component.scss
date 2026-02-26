@@ -58,7 +58,7 @@
   }
 
   .add-models-checkbox-shared {
-    accent-color: $col_trimble_blue_light;
+    accent-color: $col_blue_light;
     width: 16px;
     height: 16px;
     vertical-align: bottom;
@@ -91,7 +91,7 @@
     font-size: $font-size-small;
     line-height: 18px;
     letter-spacing: 0.15px;
-    color: $col_gray_8;
+    color: $col_neutral_gray_8;
     margin: 0;
   }
 
@@ -117,8 +117,8 @@
     align-items: center;
     width: auto;
     border-radius: 2px;
-    background-color: $col_gray_11;
-    color: $col_gray_13;
+    background-color: $col_neutral_gray_1;
+    color: $col_trimble_brand_neutral_gray;
     font-weight: bold;
     margin-left: 10px;
   }
@@ -194,7 +194,7 @@
     overflow: hidden;
     opacity: 0;
     flex-shrink: 0;
-    
+
     &:not(:empty) {
       width: 164px !important;
       min-width: 164px !important;
@@ -214,10 +214,9 @@
         #files-table {
           .active-file {
             .activeFileName {
-              max-width: 400px !important;  
+              max-width: 400px !important;
             }
           }
-          
         }
       }
     }
@@ -225,10 +224,10 @@
 }
 
 .continue-buttons {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: $spacing-02;
-    margin-top: $spacing-03;
-    margin-right: 20px;
-  }
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: $spacing-02;
+  margin-top: $spacing-03;
+  margin-right: 20px;
+}

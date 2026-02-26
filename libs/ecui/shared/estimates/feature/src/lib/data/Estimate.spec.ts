@@ -6,7 +6,7 @@ import { CostType } from './CostType';
 import { MEPEstimateCustomPayload, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CostCenter } from './CostCenter';
 import { TypeId } from './TypeId';
-import { CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { RepositoryById } from  "@hcworkspace/ecui/utils-common";
 import { CostItemBase } from './CostItem';
 import { MockEstimate } from './mockestimate';

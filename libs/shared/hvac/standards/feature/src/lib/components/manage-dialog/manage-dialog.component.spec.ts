@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 
 import { ManageDialogComponent } from './manage-dialog.component';
 import { UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('ManageDialogComponent', () => {
   let component: ManageDialogComponent;
@@ -16,6 +16,9 @@ describe('ManageDialogComponent', () => {
         ManageDialogComponent
       ],
       declarations: [UniqueItemNameDirective],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
       .compileComponents();
 

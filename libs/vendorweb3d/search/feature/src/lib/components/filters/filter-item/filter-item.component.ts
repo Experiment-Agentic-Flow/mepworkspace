@@ -16,7 +16,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   @Input() filters: FilterItem[];
   @Input() filterType: string;
   @Input() showCategories: boolean;
-  private unsubscribe = new Subject<void>();
+  private readonly unsubscribe = new Subject<void>();
   isExpanded = false;
   isManufProductLineActive = false;
   activeValue: string;
@@ -27,9 +27,9 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
   constructor(
-    private searchFacade: Vendorweb3dSearchFacade,
-    private queryParamsService: QueryParamsService,
-    private searchControlService: SearchControlService
+    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly queryParamsService: QueryParamsService,
+    private readonly searchControlService: SearchControlService
   ) {}
 
   displayExprFn = (item: FilterItem | null) => {
@@ -42,6 +42,14 @@ export class FilterItemComponent implements OnInit, OnDestroy {
       return fallbackItem ? fallbackItem.value : this.previousValue;
     }
   };
+
+  get selectedItemTooltip(): string | undefined {
+    if (!this.activeValue || this.activeValue === DEFAULT_FILTER_VALUE) {
+      return undefined;
+    }
+    const selectedItem = this.filters?.find((f) => f.key === this.activeValue);
+    return selectedItem?.field;
+  }
 
   ngOnInit() {
     this.subscribeToFilterState();
@@ -100,7 +108,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     }
 
     setTimeout(() => {
-      this.noDataText = ''; 
+      this.noDataText = '';
       this.selectBox.instance.option('searchValue', '');
       this.selectBox.instance.option('dataSource', this.filters);
     }, 0);

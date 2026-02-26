@@ -1,4 +1,4 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -148,6 +148,7 @@ describe('ContactsComponent', () => {
         { provide: ContactsConfig, useFactory: () => contactsConfigStub },
         { provide: ContactsFacade, useFactory: () => contactsFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -207,7 +208,7 @@ describe('ContactsComponent', () => {
     const contactsPanelComponent = {
       reset: jest.fn(),
     };
-    component.contactsPanel = contactsPanelComponent;
+    component.contactsPanel = contactsPanelComponent as Partial<ContactsPanelComponent> as ContactsPanelComponent;
 
     fixture.detectChanges();
 
@@ -223,11 +224,39 @@ describe('ContactsComponent', () => {
     const contactsPanelComponent = {
       reset: jest.fn(),
     };
-    component.contactsPanel = contactsPanelComponent;
+    component.contactsPanel = contactsPanelComponent as Partial<ContactsPanelComponent> as ContactsPanelComponent;
 
     fixture.detectChanges();
 
     expect(contactsPanelComponent.reset).not.toHaveBeenCalled();
+  });
+
+  it('should not call reset when contactsPanel is undefined', () => {
+    jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(true));
+    
+    fixture = TestBed.createComponent(ContactsComponent);
+    component = fixture.componentInstance;
+
+    const resetSpy = jest.fn();
+    component.contactsPanel = undefined;
+
+    fixture.detectChanges();
+
+    expect(resetSpy).not.toHaveBeenCalled();
+  });
+
+  it('should call reset when contactsPanel is defined', () => {
+    jest.spyOn(contactsFacadeStub, 'alterActionContactStatus$', 'get').mockReturnValue(of(true));
+    
+    fixture = TestBed.createComponent(ContactsComponent);
+    component = fixture.componentInstance;
+
+    const resetSpy = jest.fn();
+    component.contactsPanel = { reset: resetSpy } as Partial<ContactsPanelComponent> as ContactsPanelComponent;
+
+    fixture.detectChanges();
+
+    expect(resetSpy).toHaveBeenCalledTimes(1);
   });
 
   [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
@@ -242,7 +271,7 @@ describe('ContactsComponent', () => {
       const contactsPanelComponent = {
         reset: jest.fn(),
       };
-      component.contactsPanel = contactsPanelComponent;
+      component.contactsPanel = contactsPanelComponent as Partial<ContactsPanelComponent> as ContactsPanelComponent;
       fixture.detectChanges();
 
       component.mepGrid = <MEPGridComponent>{

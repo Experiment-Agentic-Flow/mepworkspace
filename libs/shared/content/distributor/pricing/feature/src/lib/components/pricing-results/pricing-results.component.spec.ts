@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -164,6 +165,7 @@ describe('PriceResultsComponent', () => {
         { provide: DistributorPricingService, useFactory: () => distributorPricingService },
         { provide: PricingResultsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -119,6 +119,7 @@
 
     div.dx-datagrid-text-content {
       background: $white !important;
+      font-size: $font-size-12;
       font-weight: $font-weight-bold !important;
       color: $buildable-content-primary !important;
       line-height: 18px;
@@ -134,23 +135,16 @@
   &.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td.dx-command-select {
     padding-bottom: 10px;
   }
-  .dx-datagrid-content tr.dx-data-row td {
-    padding: 0 !important;
-  }
   .dx-datagrid-headers + .dx-datagrid-rowsview {
     border-top: none;
-  }
-
-  tr.dx-header-row td div.dx-datagrid-text-content {
-    font-size: $font-size-12;
-    font-weight: $font-weight-bold;
-    color: $col_trimble_brand_neutral_gray;
   }
 
   .dx-datagrid-content tr.dx-data-row td {
     font-size: $font-size-12;
     font-weight: $font-weight-regular;
     color: $col_neutral_gray_10;
+    border-right: 1px solid $gray_2;
+    padding: 0 !important;
     overflow: unset;
     text-wrap: wrap;
     word-break: break-word;
@@ -171,8 +165,7 @@
   }
 
   .dx-checkbox .dx-checkbox-icon {
-    border: 2px solid $col_neutral_gray_10;
-    border-color: $col_neutral_gray_10 !important;
+    border: 2px solid $col_neutral_gray_10 !important;
   }
   .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
     background-color: $col_neutral_gray_10 !important;
@@ -183,10 +176,6 @@
     padding-left: 0 !important;
   }
 
-  .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
-    background-color: $col_neutral_gray_10;
-  }
-
   tr.dx-row.dx-header-row td div.dx-datagrid-text-content.dx-text-content-alignment-right {
     justify-content: center;
 
@@ -194,10 +183,6 @@
       justify-content: right;
       padding-right: 16px;
     }
-  }
-
-  .dx-datagrid-content tr.dx-data-row td {
-    border-right: 1px solid $gray_2;
   }
 
   .dx-datagrid-table .dx-row > td {
@@ -382,7 +367,6 @@
     color: $buildable-content-primary;
     padding: 0;
     min-height: auto;
-    field-sizing: content;
   }
 }
 
@@ -463,17 +447,14 @@
   font-size: $font-size-12;
   font-weight: $font-weight-regular;
   line-height: 16.34px;
+  padding: 4px 8px 4px 16px;
+  margin-right: 16px;
+  min-height: 32px;
   color: $buildable-content-primary;
   &.bold {
     font-weight: $font-weight-bold;
     color: $buildable-content-primary;
   }
-}
-
-.dx-treeview-item {
-  padding: 4px 8px 4px 16px;
-  margin-right: 16px;
-  min-height: 32px;
 }
 
 .dx-treeview-toggle-item-visibility {

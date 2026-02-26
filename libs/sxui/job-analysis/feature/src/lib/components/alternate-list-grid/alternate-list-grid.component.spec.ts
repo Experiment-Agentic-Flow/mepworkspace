@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AlternateListGridComponent } from './alternate-list-grid.component';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -180,6 +181,7 @@ describe('AlternateListGridComponent', () => {
       declarations: [AlternateListGridComponent],
       providers: [
         { provide: Router, useFactory: () => routerStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

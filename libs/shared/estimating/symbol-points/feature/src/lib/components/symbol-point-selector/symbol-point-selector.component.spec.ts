@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { Annotation, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
@@ -63,7 +63,9 @@ describe('SymbolPointSelectorComponent', () => {
         MockComponent(PointStyleViewerComponent),
         MockComponent(NgSelectComponent),
       ],
-      providers: [{ provide: SymbolPointsFacade, useValue: symbolPointsFacade }],
+      providers: [{ provide: SymbolPointsFacade, useValue: symbolPointsFacade },
+        provideZoneChangeDetection()
+      ],
     });
   });
 

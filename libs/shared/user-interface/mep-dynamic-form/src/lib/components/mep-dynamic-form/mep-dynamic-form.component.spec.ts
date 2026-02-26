@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MepDynamicFormComponent } from './mep-dynamic-form.component';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -49,6 +50,9 @@ describe('MepDynamicFormComponent', () => {
       declarations: [
         MepDynamicFormComponent,
         MockComponent(FormlyForm),
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

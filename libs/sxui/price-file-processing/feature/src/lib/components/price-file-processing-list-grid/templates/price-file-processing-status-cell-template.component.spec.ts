@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { PriceFileProcessingStatusCellTemplateComponent } from './price-file-processing-status-cell-template.component';
 
 describe('PriceFileProcessingStatusCellTemplateComponent', () => {
@@ -9,6 +10,9 @@ describe('PriceFileProcessingStatusCellTemplateComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [PriceFileProcessingStatusCellTemplateComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
       fixture = TestBed.createComponent(PriceFileProcessingStatusCellTemplateComponent);
       component = fixture.componentInstance;

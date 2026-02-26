@@ -70,11 +70,11 @@ export class LiveCountMessageSender implements OnDestroy {
         withLatestFrom(this.annotationsFacade.selectionFromExternal$),
         takeUntil(this.unsubscribe)
       )
-      .subscribe(([selectedAnnotation, isExternal]) => {
-        if (!isExternal && selectedAnnotation?.estimateLineItemId) {
+      .subscribe(([selectedGroup, isExternal]) => {
+        if (!isExternal && selectedGroup && 'estimateLineItemId' in selectedGroup && selectedGroup.estimateLineItemId) {
           sendMessageCallback({
             action: LiveCountMessageName.selectTakeoff,
-            actionParams: { takeoffId: [selectedAnnotation.estimateLineItemId] },
+            actionParams: { takeoffId: [selectedGroup.estimateLineItemId] },
           });
         }
       });
@@ -92,11 +92,11 @@ export class LiveCountMessageSender implements OnDestroy {
 
         const counts = takeoffIds.map((takeoffId) => {
           const allMeasurements = annotationGroups
-            .filter((group) => group.estimateLineItemId === takeoffId)
+            .filter((group) => 'estimateLineItemId' in group && group.estimateLineItemId === takeoffId)
             .map((group) => {
-              const qty = this.annotationQuantityProcessor.getGroupQuantities(group);
+              const qty = this.annotationQuantityProcessor.getMeasurementQuantities(group);
               return {
-                measurementId: group.multiPageId || group.id,
+                measurementId: ('multiPageId' in group && group.multiPageId) || group.id,
                 pointCount: qty.countedCount,
 
                 // TODO: is segmentCount even used? https://bitbucket.trimble.tools/projects/mtae/repos/enterprise/browse/Source/Common/LiveCount/Accubid.LiveCount/DigitalMeasuringDeviceAdapter.cs?at=9c84ce027f78da553f25706ba4ea4ffec98cf869#1257

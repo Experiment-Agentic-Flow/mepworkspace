@@ -573,7 +573,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
     // let fieldNamesFromChanges: string[];
     // let entity: {id: string};
 
-    // const member = labEqRateTable.members.firstOrDefault(member => member.id === uc.idOfRecord);
+    // const member = labEqRateTable.members.find(member => member.id === uc.idOfRecord);
 
     // const fieldNames = FieldPath.getPropertyPathsFromObject(valuesObject);
     // const fieldNamesOther = FieldPath.getPropertyPathsFromObject(otherValuesObject);

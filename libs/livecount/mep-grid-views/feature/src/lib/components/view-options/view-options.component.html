@@ -1,5 +1,6 @@
-<div *transloco="let t; read: 'mepGridViewsFeature.views'">
+<div id="viewOptions" [class.view-options-disabled]="disabled" *transloco="let t; read: 'mepGridViewsFeature.views'">
   <dx-menu
+    [disabled]="disabled"
     (onItemClick)="onItemClick($event)"
     (onSubmenuShown)="onSubmenuShown()"
     (onSubmenuHidden)="onSubmenuHidden()"

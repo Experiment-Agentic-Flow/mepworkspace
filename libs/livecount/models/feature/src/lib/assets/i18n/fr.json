@@ -5,6 +5,7 @@
   },
   "newModelList": {
     "name": "Nom",
+    "version": "Version",
     "status": "Statut",
     "dateFormat": "jj/mm/aaaa",
     "uploaded": "Téléchargé",
@@ -26,7 +27,9 @@
     "applyFields": "Appliquer les champs",
     "deleteModel": {
       "deleteModelAndTakeoffItems": "Supprimer des éléments de modèle et de relevé",
-      "deleteModelAndTakeoffItemsMessage": "La suppression d'un modèle supprimera également tous les éléments de relevé associés dans votre projet. <br/> <br/> Etes-vous sûr de vouloir supprimer le modèle et les éléments de relevé ? Ça ne peut pas être annulé. <br/> <br/>"
+      "deleteModelAndTakeoffItemsMessage": "La suppression d'un modèle supprimera également tous les éléments de relevé associés dans votre projet. <br/> <br/> Etes-vous sûr de vouloir supprimer le modèle et les éléments de relevé ? Ça ne peut pas être annulé. <br/> <br/>",
+      "deleteSuccessful": "Supprimé avec succès",
+      "deleteFailed": "Erreur lors de la suppression"
     },
     "selectItemTypes": {
       "title": "Sélectionnez les types d'éléments",
@@ -61,6 +64,9 @@
     },
     "selectContextMenu": {
       "all": "Tous"
+    },
+    "modelConversion": {
+      "processingModel": "Traitement du modèle 3D"
     },
     "addModelTemplate": {
       "templateDropdownLabel": "Modèle",

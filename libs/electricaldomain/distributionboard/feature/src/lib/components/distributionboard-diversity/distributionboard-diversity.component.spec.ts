@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -130,7 +130,9 @@ describe('DistributionboardDiversityComponent', () => {
           }
         })
       ],
-      providers: [{ provide: DistributionBoardFacade, useFactory: () => dbFacadeStub }],
+      providers: [{ provide: DistributionBoardFacade, useFactory: () => dbFacadeStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     TestBed.runInInjectionContext(() => {

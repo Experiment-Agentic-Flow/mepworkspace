@@ -28,6 +28,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
   defaultFilters: Filters = {
     categories: [],
     manufacturers: [],
+    alternateManufacturers: [],
     materials: [],
     installTypes: [],
     productTypes: [],
@@ -35,13 +36,13 @@ export class FiltersComponent implements OnInit, OnDestroy {
     pressureClass: [],
   };
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
-  private unsubscribe = new Subject<void>();
+  private readonly unsubscribe = new Subject<void>();
 
   constructor(
-    private searchFacade: Vendorweb3dSearchFacade,
-    private queryParamsService: QueryParamsService,
-    private searchControlService: SearchControlService,
-    private activatedRoute: ActivatedRoute
+    private readonly searchFacade: Vendorweb3dSearchFacade,
+    private readonly queryParamsService: QueryParamsService,
+    private readonly searchControlService: SearchControlService,
+    private readonly activatedRoute: ActivatedRoute
   ) {}
 
   ngOnInit() {
@@ -98,8 +99,8 @@ export class FiltersComponent implements OnInit, OnDestroy {
   }
 
   private createFilterData(type: string, items: SubFiltersItem[]): FilterData {
-    const capitalizedKey = this.capitalizeFirstLetter(type);
-    const data = this.createFilterItems(capitalizedKey, items);
+    const formattedKey = this.formatCamelCaseToSpaces(type);
+    const data = this.createFilterItems(formattedKey, items);
 
     return {
       type: type,
@@ -107,26 +108,30 @@ export class FiltersComponent implements OnInit, OnDestroy {
     };
   }
 
-  private createFilterItems(capitalizedKey: string, items: SubFiltersItem[]): FilterItem[] {
+  private createFilterItems(formattedKey: string, items: SubFiltersItem[]): FilterItem[] {
     const data: FilterItem[] = items.map((item: SubFiltersItem) => ({
       key: item.value,
       field: item.name,
-      value: `${capitalizedKey}: ${item.name}`,
+      value: `${formattedKey}: ${item.name}`,
     }));
 
     data.sort((a, b) => a.field.localeCompare(b.field));
-    
+
     data.unshift({
       key: DEFAULT_FILTER_VALUE,
-      field: `All ${capitalizedKey}`,
-      value: `${capitalizedKey}: All`,
+      field: `All ${formattedKey}`,
+      value: `${formattedKey}: All`,
     });
 
     return data;
   }
 
-  private capitalizeFirstLetter(string: string): string {
-    return string.charAt(0).toUpperCase() + string.slice(1);
+  private formatCamelCaseToSpaces(text: string): string {
+    // Add space before capital letters and capitalize first letter
+    return text
+      .replace(/([A-Z])/g, ' $1')
+      .trim()
+      .replace(/^./, (str) => str.toUpperCase());
   }
 
   ngOnDestroy(): void {

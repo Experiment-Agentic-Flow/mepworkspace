@@ -3,14 +3,14 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
-import { SimpleChanges, SimpleChange } from "@angular/core";
+import { SimpleChanges, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateInfoComponent } from './estimate-info.component';
 import { EstimateError, EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
 import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 
 describe(EstimateInfoComponent.name, () => {
   let component: EstimateInfoComponent;
@@ -50,6 +50,7 @@ describe(EstimateInfoComponent.name, () => {
         RouterTestingModule,
         HttpClientTestingModule,
         UiCommonModule,
+        FormatDatePipe,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -59,11 +60,12 @@ describe(EstimateInfoComponent.name, () => {
         }),
       
       ],
-      declarations: [EstimateInfoComponent, FormatDatePipe],
+      declarations: [EstimateInfoComponent],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub }
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

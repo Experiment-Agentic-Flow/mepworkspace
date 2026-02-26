@@ -9,88 +9,88 @@
       id="{{ id }}-tab1"
       [tabTitle]="tl('costLibrary.createAssembly.generalTab')"
       style="background-color:#F3F3F7"
-    >
+      >
       <!-- <div class="row">
-        <div class=" row col-8 radioButton" style="float: left; margin-top: 28px; line-height: 1.5;">
-          <div class="col-4" style="margin-left: 20px; font-size: 15px;">
-        <div class="row">
-          <div class="col-auto centerVertical" tabindex="0">
-            <input type="radio" class="cursor-pointer" [checked]="true" tabindex="-1" />
+      <div class=" row col-8 radioButton" style="float: left; margin-top: 28px; line-height: 1.5;">
+        <div class="col-4" style="margin-left: 20px; font-size: 15px;">
+          <div class="row">
+            <div class="col-auto centerVertical" tabindex="0">
+              <input type="radio" class="cursor-pointer" [checked]="true" tabindex="-1" />
+            </div>
+            <div class="col-auto centerVertical">
+              <label class="items-assemblies ml-2 mb-0">{{ tl('costLibrary.createAssembly.general.normal') }}</label>
+            </div>
           </div>
-          <div class="col-auto centerVertical">
-            <label class="items-assemblies ml-2 mb-0">{{ tl('costLibrary.createAssembly.general.normal') }}</label>
+        </div>
+        <div class="col-4 ml-4" style="font-size: 15px;">
+          <div class="row">
+            <div class="col-auto centerVertical" tabindex="0">
+              <input type="radio" class="cursor-pointer" [disabled]="true" [checked]="false" tabindex="-1" />
+            </div>
+            <div class="col-auto centerVertical">
+              <label class="items-assemblies ml-2 mb-0">{{ tl('costLibrary.createAssembly.general.pick') }}</label>
+            </div>
           </div>
         </div>
       </div>
-      <div class="col-4 ml-4" style="font-size: 15px;">
-        <div class="row">
-          <div class="col-auto centerVertical" tabindex="0">
-            <input type="radio" class="cursor-pointer" [disabled]="true" [checked]="false" tabindex="-1" />
-          </div>
-          <div class="col-auto centerVertical">
-            <label class="items-assemblies ml-2 mb-0">{{ tl('costLibrary.createAssembly.general.pick') }}</label>
-          </div>
-        </div>
+      <div class="col-4" style="float: right;"></div>
+    </div> -->
+    <div class="row" style="margin: 15px 0px 0px 10px;">
+      <div class="col">
+        <secondary-button
+          id="choose-item-button"
+          text="{{tl('costLibrary.createAssembly.general.chooseMemberItem')}}"
+          title="{{tl('costLibrary.createAssembly.general.chooseMemberItem')}}"
+          height="3em"
+          [darkGreyBgColor]="true"
+          [isButtonMedium]="true"
+          [disabled]="isAssemblyNameHasError"
+          (onButton)="showChangeMemberBrowserPopup()"
+        ></secondary-button>
       </div>
-        </div>
-        <div class="col-4" style="float: right;"></div>
-      </div> -->
-      <div class="row" style="margin: 15px 0px 0px 10px;">
-        <div class="col">
-          <secondary-button 
-            id="choose-item-button"
-            text="{{tl('costLibrary.createAssembly.general.chooseMemberItem')}}"              
-            title="{{tl('costLibrary.createAssembly.general.chooseMemberItem')}}"              
-            height="3em"
-            [darkGreyBgColor]="true"
-            [isButtonMedium]="true"            
-            [disabled]="isAssemblyNameHasError"
-            (onButton)="showChangeMemberBrowserPopup()"
-          ></secondary-button>          
-        </div> 
-      </div> 
-      <div class="row justify-content-between textinput">
-        <div class="col">
-          <text-input
-            id="item"
-            [textInput]="itemLogic"
-            [includeMagicLabel]="true"
-            label="{{ tl('costLibrary.createAssembly.general.item') }}"
-            placeHolder="{{ tl('costLibrary.createAssembly.general.itemPlaceholder') }}"
-            [title]="toolTipItem"
-            [isBubbleErrorToolTip]="true"
-            [isCssMedium]="true"
-            [alwaysShowLabel]="true"
-            [isReadOnly]="true"
-            [disabled]="false"
+    </div>
+    <div class="row justify-content-between textinput">
+      <div class="col">
+        <text-input
+          id="item"
+          [textInput]="itemLogic"
+          [includeMagicLabel]="true"
+          label="{{ tl('costLibrary.createAssembly.general.item') }}"
+          placeHolder="{{ tl('costLibrary.createAssembly.general.itemPlaceholder') }}"
+          [title]="toolTipItem"
+          [isBubbleErrorToolTip]="true"
+          [isCssMedium]="true"
+          [alwaysShowLabel]="true"
+          [isReadOnly]="true"
+          [disabled]="false"
           >
-          </text-input>
-        </div>
+        </text-input>
       </div>
-      <div class="row justify-content-between textinput">
-        <div class="col">
-          <text-input
-            [id]="'itemDescription'"
-            [textInput]="itemDescriptionLogic"
-            [includeMagicLabel]="true"
-            [alwaysShowLabel]="true"
-            label="{{ tl('costLibrary.createAssembly.general.itemDescription') }}"
-            placeHolder=""
-            [maxLength]="itemDescriptionMax + 1"
-            [title]="toolTipItemDescription"
-            [isBubbleErrorToolTip]="true"
-            [isCssMedium]="true"
-            (editingComplete)="onDescriptionChange()"
-            [disabled]="isDisabled"
+    </div>
+    <div class="row justify-content-between textinput">
+      <div class="col">
+        <text-input
+          [id]="'itemDescription'"
+          [textInput]="itemDescriptionLogic"
+          [includeMagicLabel]="true"
+          [alwaysShowLabel]="true"
+          label="{{ tl('costLibrary.createAssembly.general.itemDescription') }}"
+          placeHolder=""
+          [maxLength]="itemDescriptionMax + 1"
+          [title]="toolTipItemDescription"
+          [isBubbleErrorToolTip]="true"
+          [isCssMedium]="true"
+          (editingComplete)="onDescriptionChange()"
+          [disabled]="isDisabled"
           >
-          </text-input>
-        </div>
+        </text-input>
       </div>
-      <!-- Uncomment to add member count section -->
-      <!-- <div
+    </div>
+    <!-- Uncomment to add member count section -->
+    <!-- <div
     class="row justify-content-between"
     style="font-size: 15px; margin-left: 10px; margin-right: 30px; margin-top: 25px; font-weight: 600;"
-  >
+    >
     <div class="col">
       <label>{{ tl('costLibrary.createAssembly.general.countTitle') }}:</label>
     </div>
@@ -107,7 +107,7 @@
         [isBubbleErrorToolTip]="true"
         [isCssMedium]="true"
         [disabled] = "true"
-      >
+        >
       </text-input>
     </div>
   </div>
@@ -123,53 +123,53 @@
         [isBubbleErrorToolTip]="true"
         [isCssMedium]="true"
         [disabled] = "true"
-      >
+        >
       </text-input>
     </div>
   </div> -->
-    </twn-tab>
-    <twn-tab id="{{ id }}-tab2" tabTitle="{{ tl('costLibrary.createAssembly.formulaTab') }}">
-      <twineworkspace-edit-formula-definition
-        [id]="assemblyMember.id+'@editMember'"
-        [formulaDefinition]="assemblyMember.formulaDefinition"
-        [unit]="assemblyMember.unit"
-        [variables]="variables"
-        [formulaMetaData]="assemblyMember.formulaMetaData"
-        [isDisable]="isAssemblyNameHasError"
-        [definitionRowCount]="10"
-        [warningMessage]="warningMessage"
-        (onChanges)="onFormulaDefinitionChanged($event)"
-      ></twineworkspace-edit-formula-definition>
-      <!-- [assemblyMemberItem] = "assemblyMember" -->
+</twn-tab>
+<twn-tab id="{{ id }}-tab2" tabTitle="{{ tl('costLibrary.createAssembly.formulaTab') }}">
+  <twineworkspace-edit-formula-definition
+    [id]="assemblyMember.id+'@editMember'"
+    [formulaDefinition]="assemblyMember.formulaDefinition"
+    [unit]="assemblyMember.unit"
+    [variables]="variables"
+    [formulaMetaData]="assemblyMember.formulaMetaData"
+    [isDisable]="isAssemblyNameHasError"
+    [definitionRowCount]="10"
+    [warningMessage]="warningMessage"
+    (onChanges)="onFormulaDefinitionChanged($event)"
+  ></twineworkspace-edit-formula-definition>
+  <!-- [assemblyMemberItem] = "assemblyMember" -->
 
-    </twn-tab>
-    <twn-tab id="{{ id }}-tab3" tabTitle="{{ tl('costLibrary.createAssembly.formulaTestTab') }}">
-      <div class="container">
-        <twineworkspace-takeoff-calculator  
-          #takeoffCalculator                    
-          [isActive]="true"
-          [showAddSubButtons]="false"
-          [showPassControls]="false"
-          [unitByCodeRepository]="unitByCodeRepository"
-          [formula]="formulaForCalculator"
-          [containerHeight]="memberPanelHeight()"
-          [heightWithoutVariables]="140"
-          [titleHeight]="100"
-        ></twineworkspace-takeoff-calculator>
-      </div>
-    </twn-tab>
-  </twn-tabs>
+</twn-tab>
+<twn-tab id="{{ id }}-tab3" tabTitle="{{ tl('costLibrary.createAssembly.formulaTestTab') }}">
+  <div class="container">
+    <twineworkspace-takeoff-calculator
+      #takeoffCalculator
+      [isActive]="true"
+      [showAddSubButtons]="false"
+      [showPassControls]="false"
+      [unitByCodeRepository]="unitByCodeRepository"
+      [formula]="formulaForCalculator"
+      [containerHeight]="memberPanelHeight()"
+      [heightWithoutVariables]="140"
+      [titleHeight]="100"
+    ></twineworkspace-takeoff-calculator>
+  </div>
+</twn-tab>
+</twn-tabs>
 </div>
 <twineworkspace-bs-component-modal
-    #changeMemberBrowserPopup
-    [id]="'add-item-estimate-modal'"
-    [backgroundColor]="'#F3F3F7'"
-    [class]="['h-100', 'p-4']"
-    [style]="{ width: '80%', left: '10%' }"
+  #changeMemberBrowserPopup
+  [id]="'add-item-estimate-modal'"
+  [backgroundColor]="'#F3F3F7'"
+  [class]="['h-100', 'p-4']"
+  [style]="{ width: '80%', left: '10%' }"
   >
+  @if (showingChangeMemberBrowserPopup) {
     <twineworkspace-add-estimate-item
       #changeMemberBrowser
-      *ngIf="showingChangeMemberBrowserPopup"
       [id]="'add-item-estimate'"
       [attributeWbsTypeIds]="attributeWbsTypeIds"
       [singleSelectFromItemsOnly]="true"
@@ -178,4 +178,5 @@
       (okClicked)="closeChangeMemberBrowserPopup($event, true)"
       (cancelClicked)="closeChangeMemberBrowserPopup($event, false)"
     ></twineworkspace-add-estimate-item>
-  </twineworkspace-bs-component-modal>
+  }
+</twineworkspace-bs-component-modal>

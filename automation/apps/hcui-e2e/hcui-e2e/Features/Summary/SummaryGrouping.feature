@@ -1,4 +1,4 @@
- Feature: Summary Grouping
+Feature: Summary Grouping
 	
  Scenario: Takeoff a count only Assembly item and apply Group By Drawing in a Fullscreen Estimate
   Given the estimator for <regionIndustry> has logged in

@@ -76,6 +76,21 @@ describe('ToastControlService', () => {
       const result = service.getSuccessToastConfig(actionType, fileName);
       expect(result).toEqual(expectedConfig);
     });
+
+    it('should return success toast config for DeleteTrainingData action', () => {
+      const actionType = ActionType.DeleteTrainingData;
+      const fileName = 'test.csv';
+
+      const expectedConfig: ToastConfig = {
+        mode: ToastMode.Success,
+        fileName,
+        message: ToastMessage.DeleteTrainingData,
+        icon: '/assets/images/icons/check-circle-icon.svg',
+      };
+
+      const result = service.getSuccessToastConfig(actionType, fileName);
+      expect(result).toEqual(expectedConfig);
+    });
   });
 
   describe('getInfoToastConfig', () => {

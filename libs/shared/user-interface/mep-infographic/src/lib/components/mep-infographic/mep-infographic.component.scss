@@ -15,7 +15,7 @@
     align-items: center;
     width: 400px;
     height: 100%;
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
     border-radius: 32px;
 
     .infographic-img {
@@ -47,6 +47,13 @@
         min-width: 192px;
         max-width: 380px;
         margin: 0 10px 0 10px;
+      }
+
+      .infographic-actions {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
       }
     }
   }

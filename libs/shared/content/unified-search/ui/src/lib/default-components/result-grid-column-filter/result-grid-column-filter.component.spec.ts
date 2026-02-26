@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ResultsGridColumnFilterComponent } from './result-grid-column-filter.component';
 import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
-import { Component, EventEmitter, Input, Output, NO_ERRORS_SCHEMA } from '@angular/core';
+import { Component, EventEmitter, Input, Output, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { SimpleChange } from '@angular/core';
 import { Position } from 'devextreme/common';
@@ -95,6 +95,7 @@ describe('ResultsGridColumnFilterComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA] // Add this to handle unknown elements/properties
     }).compileComponents();

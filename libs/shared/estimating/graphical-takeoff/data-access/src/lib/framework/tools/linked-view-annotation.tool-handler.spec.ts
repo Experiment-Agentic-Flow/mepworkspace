@@ -12,7 +12,6 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { LinkedViewService } from '../../services/linked-view.service';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
 import Decoration from '../core/decoration';
 import { FabricAnnotationConverter } from '../core/fabric-annotation-converter';
 import { ObjectFactory } from '../core/object-factory';
@@ -21,7 +20,6 @@ import { ObjectUtils } from '../core/utilities.object';
 import { LinkedViewAnnotationToolHandler } from './linked-view-annotation.tool-handler';
 
 describe('LinkedViewAnnotationToolHandler', () => {
-  let annotationSaveProcessor: AnnotationSaveProcessor;
   let decoration: Decoration;
   let drawingApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
@@ -34,9 +32,6 @@ describe('LinkedViewAnnotationToolHandler', () => {
   let utilities: Utilities;
 
   beforeEach(() => {
-    annotationSaveProcessor = MockService(AnnotationSaveProcessor);
-    jest.spyOn(annotationSaveProcessor, 'serializeObject').mockReturnValue(<any>{ id: '12345' });
-
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
@@ -85,7 +80,6 @@ describe('LinkedViewAnnotationToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
-        { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
         { provide: DrawingsApi, useValue: drawingApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FabricAnnotationConverter, useValue: fabricAnnotationConverter },

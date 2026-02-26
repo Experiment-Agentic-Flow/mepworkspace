@@ -39,6 +39,7 @@ Examples:
   | USElec         |
 
 
+@p1
 Scenario: Full screen Takeoff an assembly by adding a favorite Trade service item
   Given the estimator for <regionIndustry> has logged in
   And the estimator add a length based Trade service item to favorite

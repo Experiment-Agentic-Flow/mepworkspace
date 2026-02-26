@@ -8,8 +8,8 @@
   "directLabor": "Direct Labour",
   "breakdownFactoring": "Breakdown Factoring",
   "indirectLabor": "Indirect Labour",
-  "quotesGrid": 
-  {
+  "costAllocation": "Cost Allocation",
+  "quotesGrid": {
     "columns": {
       "description": "Description",
       "cost": "Cost",
@@ -38,6 +38,57 @@
     "deleteQuote": "Delete Quote",
     "deleteQuoteDisabled": "A Quote must be selected to delete it",
     "quoteGridTotal": "Total",
-    "quoteSaveFailureToast": "Failed to save data, please try again"
+    "quoteSaveFailureToast": "Failed to save data, please try again",
+    "allocateCost": "Allocate Cost",
+    "allocateCostTooltip": "Allocate quotes to work breakdowns"
+  },
+  "costAllocationGrid": {
+    "tabs": {
+      "area": "Area",
+      "phase": "Phase",
+      "system": "System",
+      "wbs1": "WBS 1",
+      "wbs2": "WBS 2",
+      "workBreakdown": "Work Breakdown"
+    },
+    "columns": {
+      "description": "Description",
+      "costCategory": "Cost Category",
+      "cost": "Cost"
+    },
+    "costCategories": {
+      "indirectLabor": "Indirect labour",
+      "overhead": "Overheads",
+      "prelims": "Prelims",
+      "quotes": "Quotes",
+      "subContractors": "Sub-contractors"
+    },
+    "filters": {
+      "all": "All",
+      "allocated": "Allocated",
+      "partlyAllocated": "Partly allocated",
+      "notAllocated": "Not allocated"
+    },
+    "noDataTitle": "No Costs Specified",
+    "noDataDescriptionPrefix": "There are no costs to allocate to Work Breakdowns. Add costs in",
+    "noDataDescriptionOr": "or",
+    "links": {
+      "indirectLabor": "Indirect Labour",
+      "rentalEquipment": "Prelims",
+      "generalExpenses": "Overheads",
+      "subContractors": "Sub-contractors",
+      "quotes": "Quotes"
+    }
+  },
+  "wbsCostAllocation": {
+    "noCostSelectedPlaceholderTitle": "No Cost Selected",
+    "noCostSelectedPlaceholderMessage": "Select one or more rows to allocate costs to work breakdowns.",
+    "noBreakdowns": "No Breakdowns",
+    "noBreakdownsMessage": "Create a new breakdown tag for this estimate",
+    "newBreakdownTag": "New Breakdown Tag",
+    "columns": {
+      "breakdown": "Breakdown",
+      "containsTakeoffs": "Contains Takeoffs"
+    }
   }
 }

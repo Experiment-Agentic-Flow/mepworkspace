@@ -42,7 +42,7 @@ import { ContractorStatusDateCellTemplateComponent } from './templates/contracto
 import { ContractorStatusCellTemplateComponent } from './templates/contractor-status-cell-template.component';
 import { ContractorHeaderCustomCellTemplateComponent } from './templates/contractor-header-custom-cell-template';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { DxPromise } from 'devextreme/core/utils/deferred';
 import { By } from '@angular/platform-browser';
 import { CONTRACTOR_BASE_URI } from '@hcworkspace/sxui/manage-contractors/tokens';
@@ -220,7 +220,8 @@ describe('ContractorsListGridComponent', () => {
         { provide: ManageContractorsTranslocoLoadService, useFactory: () => manageContractorsTranslocoLoadServiceStub },
         { provide: ContractorService, useFactory: () => contractorServiceStub },
         [ContractorService, { provide: CONTRACTOR_BASE_URI, useFactory: () => 'http://contractorServiceUrl' }],
-        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub }
+        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+        provideZoneChangeDetection()
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();

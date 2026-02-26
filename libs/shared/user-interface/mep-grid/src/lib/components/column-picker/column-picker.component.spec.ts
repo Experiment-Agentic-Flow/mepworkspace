@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -63,7 +64,9 @@ describe('MEPColumnPickerComponent', () => {
         })
       ],
       declarations: [MEPColumnPickerComponent],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MEPColumnPickerComponent);

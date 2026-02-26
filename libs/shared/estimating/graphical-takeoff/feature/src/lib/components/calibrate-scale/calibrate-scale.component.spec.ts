@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -86,6 +86,7 @@ describe('CalibrateDrawingPaneComponent', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

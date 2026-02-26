@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { NotificationSettingsComponent } from './notification-settings.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
@@ -74,6 +75,7 @@ describe('NotificationSettingsComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

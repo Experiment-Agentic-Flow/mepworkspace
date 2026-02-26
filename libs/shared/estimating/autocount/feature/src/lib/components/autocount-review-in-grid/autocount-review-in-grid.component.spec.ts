@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
@@ -71,6 +71,7 @@ describe('AutoCountReviewInGridComponent', () => {
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: SearchResultService, useValue: searchResultService },
         { provide: MepDialogService, useValue: mepDialogService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

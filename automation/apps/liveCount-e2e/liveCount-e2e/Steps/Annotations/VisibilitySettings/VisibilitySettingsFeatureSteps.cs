@@ -49,16 +49,13 @@ namespace liveCount_e2e.Steps.Annotations.VisibilitySettings
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       VerifyVisibilityToolStateIsRetained();
       _graphicalTakeoffAnnotationPage.ClickShowHideCrossHairButton();
-      _waitHelper.PowerNap();
       _graphicalTakeoffAnnotationPage.ClickPolarModeButton();
-      _waitHelper.PowerNap();
     }
 
     [When(@"the estimator enables crosshairs")]
     public void WhenTheEstimatorEnablesCrosshairs()
     {
       _graphicalTakeoffAnnotationPage.ClickShowHideCrossHairButton();
-      _waitHelper.PowerNap();
     }
 
     [When(@"the estimator enables polar mode")]
@@ -79,7 +76,6 @@ namespace liveCount_e2e.Steps.Annotations.VisibilitySettings
     public void WhenTheEstimatorHidesPointTextFromView()
     {
       _graphicalTakeoffAnnotationPage.ClickShowHidePointTextButton();
-      _waitHelper.PowerNap();
     }
 
     private void VerifyVisibilityToolStateIsRetained()

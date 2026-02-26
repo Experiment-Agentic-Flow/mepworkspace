@@ -42,7 +42,7 @@
     font-size: $font-size-10;
     line-height: 15px;
     letter-spacing: 0.005em;
-    color: $col_gray_14;
+    color: $col_neutral_gray_8;
   }
 
   .dx-popup-bottom.dx-toolbar {
@@ -53,12 +53,12 @@
     font-size: $font-size-20;
     width: 600px;
     height: 200px;
-    border: 2px dashed $col_gray_16;
+    border: 2px dashed $col_neutral_gray_6;
     position: relative;
     text-align: center;
     margin: 0px auto;
-    color: $col_gray_16;
-    background: $col_gray_17;
+    color: $col_neutral_gray_6;
+    background: $col_neutral_gray_light;
     .dropzone {
       width: 80%;
       position: absolute;
@@ -88,17 +88,17 @@
   }
 
   .btn-outline-dark {
-    border: 1px solid $col_gray_13;
+    border: 1px solid $col_trimble_brand_neutral_gray;
   }
 
   .file-info-wrapper {
     width: 260px;
     height: 40px;
-    background: $col_gray_17;
-    border: 1px solid $col_gray_11;
+    background: $col_neutral_gray_light;
+    border: 1px solid $col_neutral_gray_1;
 
     .file-info {
-      border: 1px solid $col_gray_17;
+      border: 1px solid $col_neutral_gray_light;
       padding-top: 5px;
       &-name {
         width: 80%;
@@ -107,7 +107,7 @@
         font-size: $font-size-14;
         line-height: 16px;
         letter-spacing: 0.15px;
-        color: $col_gray_14;
+        color: $col_neutral_gray_8;
         font-weight: $font-weight-semi-bold;
         font-family: $sans-serif;
       }
@@ -121,7 +121,7 @@
         flex-direction: row-reverse;
         .fa-times {
           margin-top: -5px;
-          color: $col_gray_8;
+          color: $col_neutral_gray_8;
           cursor: pointer;
         }
       }
@@ -129,7 +129,7 @@
         margin: auto 0 auto 10px;
         display: flex;
         .fa-check-circle {
-          color: $col_green_2;
+          color: $col_green;
           font-size: 26px;
           margin-right: 10px;
           margin-top: -5px;
@@ -164,7 +164,7 @@
     white-space: normal;
 
     &.ng-option-selected {
-      background-color: $col_white;
+      background-color: $col_neutral_white;
       color: $col_blue_dark;
       font-weight: bold;
 
@@ -178,7 +178,7 @@
     }
 
     &.ng-option-marked:not(.ng-option-selected) {
-      background-color: $col_blue_pale_2;
+      background-color: $col_blue_pale;
       font-weight: 600;
     }
   }
@@ -195,8 +195,8 @@
     box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
   }
   &-thumb {
-    background-color: $col_gray_4;
-    outline: 1px solid $col_gray_9;
+    background-color: #aeaeb6;
+    outline: 1px solid #595868;
   }
 }
 

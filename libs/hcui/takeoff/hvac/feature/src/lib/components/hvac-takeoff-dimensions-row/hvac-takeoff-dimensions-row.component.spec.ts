@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxNumberBoxComponent } from 'devextreme-angular';
@@ -19,7 +20,9 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [HvacTakeoffDimensionsRowComponent, MockComponent(DxNumberBoxComponent)],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

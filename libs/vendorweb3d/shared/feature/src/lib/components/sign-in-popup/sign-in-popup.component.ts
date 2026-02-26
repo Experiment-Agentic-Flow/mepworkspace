@@ -22,12 +22,12 @@ export class SignInPopupComponent implements OnInit, OnDestroy {
   public window = window;
 
   constructor(
-    private popupControlService: PopupControlService,
-    private router: Router,
-    private guestTermsFacade: Vendorweb3dGuestTermsFacade,
-    private guestTermsService: GuestTermsService,
-    private licenseFacade: LicenseFacade,
-    private authenticateFacade: MepAuthenticateFacade
+    private readonly popupControlService: PopupControlService,
+    private readonly router: Router,
+    private readonly guestTermsFacade: Vendorweb3dGuestTermsFacade,
+    private readonly guestTermsService: GuestTermsService,
+    private readonly licenseFacade: LicenseFacade,
+    private readonly authenticateFacade: MepAuthenticateFacade
   ) {}
 
   ngOnInit(): void {

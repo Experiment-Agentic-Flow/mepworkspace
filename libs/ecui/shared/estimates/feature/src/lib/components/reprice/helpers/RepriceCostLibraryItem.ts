@@ -1,5 +1,6 @@
-import { ConversionUnitKey, Cost, CostDto, CostItemFlags, CostLibraryItemService, Item, ItemDto, CostLibraryDto, CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostType, CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { Cost, CostDto, CostLibraryItemService, ItemDto, CostLibraryDto, CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { ConversionUnitKey, CostItemFlags, CostType, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostItem, EstimateItem, WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -63,7 +64,7 @@ export class RepriceCostLibraryItem {
 
     if (this.costCenterId) {
       this.estimateItems = this.estimateItems.filter(item =>
-        Object.values(item.costItemsByCode).firstOrDefault(costDetails => costDetails.costCenterId === this.costCenterId)
+        Object.values(item.costItemsByCode).find(costDetails => costDetails.costCenterId === this.costCenterId)
       );
     }
     const itemIds: string[] = this.estimateItems.map((x) => {
@@ -99,13 +100,13 @@ export class RepriceCostLibraryItem {
            let deletedItem = new DeletedRepricingItem();
            deletedItem.code = deletedClItem.code;
            deletedItem.description= deletedClItem.description;
-           deletedItem.costLibrary = this.costLibraries.firstOrDefault((lib)=>lib.id === deletedClItem?.costLibraryId)?.name;
+           deletedItem.costLibrary = this.costLibraries.find((lib)=>lib.id === deletedClItem?.costLibraryId)?.name;
            if(!deletedItem.costLibrary) {
             deletedItem.costLibrary = this.translation.translate<string>("estimates.estimate.deletedItemPopup.deletedLibraryMessage");
            }
            deletedItems.push( deletedItem);
         });
-        const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'tableModal');
+        const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'tableModal');
         if (modalAdapter) {
           this.createColumnInfos();
           this.deletedItemColumnHeadersLogic.rows = deletedItems;
@@ -153,7 +154,7 @@ export class RepriceCostLibraryItem {
           this.itemPatches = new JsonPatch();
           this.itemRepriced = false;
           const estimateItem = this.estimateItems[ei];
-          const item = this.items.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
+          const item = this.items.find((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
           if(item){
           if (wbsItemFieldNames.length > 0) {
             wbsItemFieldNames.forEach(fieldName => {
@@ -185,7 +186,7 @@ export class RepriceCostLibraryItem {
       if (this.estimateItems && this.estimateItems[index]) {
         this.itemPatches = new JsonPatch();
         const estimateItem = this.estimateItems[index];
-        const item = this.items.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
+        const item = this.items.find((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
         if(item) {
         this.checkClItemCostTypeForUpdate(item, estimateItem, costItemFieldNames);
         }
@@ -251,7 +252,7 @@ export class RepriceCostLibraryItem {
       sourceInfo: sourceInfo,
       popupMessage: this.translation.translate<string>("estimates.estimate.chooseCostCenterPopup.chooseCostCenterDescription", { costLibrary: "<b>" + sourceInfo.sourceName + "</b>" })
     };
-    const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'selectModal');
+    const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'selectModal');
     if (modalAdapter) {
       modalAdapter.confirmClicked = (selectionInfo: selectionInfo[]) => {
         this.costCenterSelectionInfoList.push(selectionInfo[0]);
@@ -438,7 +439,7 @@ export class RepriceCostLibraryItem {
         )
         .map(([costTypeCode]) => costTypeCode);
     }
-    const costCenterId: string = estimateItemCostCenterId !== null ? estimateItemCostCenterId : Object.values(estimateItem.costItemsByCode).firstOrDefault(costDetails => costDetails?.costCenterId !== null)?.costCenterId;
+    const costCenterId: string = estimateItemCostCenterId !== null ? estimateItemCostCenterId : Object.values(estimateItem.costItemsByCode).find(costDetails => costDetails?.costCenterId !== null)?.costCenterId;
     let costCenterAvailable: CostCenterDto;
     if (costCenterId) 
       costCenterAvailable = costLibrary?.costCenters.find(cc => cc.id === costCenterId);
@@ -449,7 +450,7 @@ export class RepriceCostLibraryItem {
 
     if (costTypeCodes.length > 0 || Object.keys(item.costs).length === 0 || costCenterAvailable) {
       //// To fetch only the required cost type
-      const costTypeCodeToUpdate = costTypeCodes.firstOrDefault(
+      const costTypeCodeToUpdate = costTypeCodes.find(
         (costTypeCode) => costTypeCode.split('@')[0] === estimateItemCostTypeCode
       );
 
@@ -488,7 +489,7 @@ export class RepriceCostLibraryItem {
   }
 
   getEstimateItemCostCenter(estimateItem: EstimateItem, costTypeCode: string): string {
-    //const sourceCostCenterId: string = Object.values(estimateItem.costItemsByCode).firstOrDefault(costDetails=>costDetails.costCenterId!== null).costCenterId;
+    //const sourceCostCenterId: string = Object.values(estimateItem.costItemsByCode).find(costDetails=>costDetails.costCenterId!== null).costCenterId;
 
     const sourceCostCenterId: string = estimateItem.getFieldValue("costItemsByCode." + costTypeCode + ".costCenterId");
     return sourceCostCenterId ? sourceCostCenterId : null;
@@ -520,7 +521,7 @@ export class RepriceCostLibraryItem {
   }
 
   addCostType(costTypeId: string, costCenter?: CostCenterDto[]) {
-    const costTypeToAdd = this.costTypes.firstOrDefault(x => x.id === costTypeId);
+    const costTypeToAdd = this.costTypes.find(x => x.id === costTypeId);
     if (costTypeToAdd) {
       if (costCenter?.length > 0) {
         costCenter.forEach(costCenter => {

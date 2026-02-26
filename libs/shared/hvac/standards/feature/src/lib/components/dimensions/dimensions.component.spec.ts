@@ -4,7 +4,7 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { DimensionsComponent } from './dimensions.component';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { EMPTY, Observable, of } from 'rxjs';
 import { Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -114,7 +114,8 @@ describe('DimensionsComponent', () => {
         }, {
           provide: DimensionsGridConfig,
           useValue: gridConfigStub
-        }
+        },
+        provideZoneChangeDetection()
       ],
 
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

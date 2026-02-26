@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { NetworkSummaryComponent } from './networksummary.component';
 import { StoreModule } from '@ngrx/store';
 import { RouterModule } from '@angular/router';
@@ -15,7 +16,9 @@ describe('NetworkSummaryComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [NetworkSummaryComponent],
       imports: [StoreModule.forRoot({}), RouterModule.forRoot([])],
-      providers: [ProjectFacade]
+      providers: [ProjectFacade,
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
   });

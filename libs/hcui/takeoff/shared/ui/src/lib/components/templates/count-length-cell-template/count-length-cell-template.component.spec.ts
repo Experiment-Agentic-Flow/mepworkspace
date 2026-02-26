@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { CountLengthCellTemplateComponent } from './count-length-cell-template.component';
 import { TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
@@ -33,6 +34,7 @@ describe('CountLengthCellTemplateComponent', () => {
         },
         { provide: TranslocoService, useValue: translocoServiceStub },
         DxTemplateHost,
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

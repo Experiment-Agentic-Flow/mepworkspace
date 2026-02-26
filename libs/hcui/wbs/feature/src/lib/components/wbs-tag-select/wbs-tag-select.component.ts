@@ -47,6 +47,7 @@ export class WbsTagSelectComponent {
   readonly wbsTree = input<Partial<WorkBreakdownTree>>({});
   readonly useSuggestedTags = input<boolean>(false);
   readonly isSimpleMode = input<boolean>(false); // used to determine whether is in edit mode from grid
+  readonly columnWidth = input<number | undefined>();
   readonly selectedNodeId = model<string | undefined>();
   readonly onWbsTagSelectionChanged = output<WbsNodeExtended>();
   readonly onWbsTagSelectionCleared = output<void>();
@@ -96,7 +97,19 @@ export class WbsTagSelectComponent {
     return this.wbsTags().filter((tag) => tag.nodeName.toLowerCase().includes(searchTerm));
   });
 
-  onSearchTextChanged(searchText) {
+  readonly dropdownCSSVariables = computed(() => {
+    if (this.isSimpleMode() && this.columnWidth() != null) {
+      const width = `${this.columnWidth()}px`;
+      return {
+        '--dropdown-width': width,
+        '--dropdown-min-width': width,
+        '--dropdown-max-width': width,
+      };
+    }
+    return {};
+  });
+
+  onSearchTextChanged(searchText: string) {
     this.searchText.set(searchText);
   }
 
@@ -127,7 +140,7 @@ export class WbsTagSelectComponent {
           treeName: this.wbsTree().name,
         } as WbsNodeExtended;
       }
-      
+
       // Update selectedNodeId only when it has been set i.e. it is being used to control the current selection
       if (this.selectedNodeId() !== undefined) {
         this.selectedNodeId.set(selectedWbsTag.id);

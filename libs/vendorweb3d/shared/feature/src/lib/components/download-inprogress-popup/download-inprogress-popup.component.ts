@@ -24,7 +24,7 @@ export class DownloadInProgressPopupComponent implements OnDestroy {
   };
   description: string;
 
-  constructor(private popupControlService: PopupControlService) {}
+  constructor(private readonly popupControlService: PopupControlService) {}
 
   close() {
     this.popupControlService.setPopupResponse(PopupResponse.Cancel);

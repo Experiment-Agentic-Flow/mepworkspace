@@ -14,7 +14,7 @@ import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-g
 import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
 import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
@@ -64,6 +64,7 @@ describe('VersionDrawingsLinkComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -207,6 +208,70 @@ describe('VersionDrawingsLinkComponent', () => {
       component.copyAnnotationsToNewVersions();
       expect(orchestrateCopyAnnotationsSpy).not.toHaveBeenCalled();
       expect(component.copyingAnnotations.emit).not.toHaveBeenCalled();
+    });
+
+    it('should set useServiceEndpoint to true when feature flag is enabled', () => {
+      featureFlagsApi = MockService(FeatureFlagsApi, {
+        getFlagStatus: jest.fn().mockReturnValue(signal(true)),
+      });
+      TestBed.overrideProvider(FeatureFlagsApi, { useFactory: () => featureFlagsApi });
+      
+      Guid.create = jest.fn().mockName('Guid.create').mockReturnValue('correlationId');
+      createComponent();
+      jest.spyOn(component.copyingAnnotations, 'emit');
+      component.estimateId = 'estimate-id';
+      component.selectedLinkedDrawings = <any>[
+        { currentDrawing: <any>{ id: '1234', name: 'current_drawing_1' }, newDrawing: <any>{ id: '567' } },
+      ];
+      const orchestrateCopyAnnotationsSpy = jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+
+      component.copyAnnotationsToNewVersions();
+      
+      expect(orchestrateCopyAnnotationsSpy).toHaveBeenCalledWith([
+        {
+          correlationId: 'correlationId',
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: null,
+          useServiceEndpoint: true,
+        },
+      ]);
+      expect(component.copyingAnnotations.emit).toHaveBeenCalledWith(1);
+    });
+
+    it('should set useServiceEndpoint to false when feature flag is disabled', () => {
+      featureFlagsApi = MockService(FeatureFlagsApi, {
+        getFlagStatus: jest.fn().mockReturnValue(signal(false)),
+      });
+      TestBed.overrideProvider(FeatureFlagsApi, { useFactory: () => featureFlagsApi });
+      
+      Guid.create = jest.fn().mockName('Guid.create').mockReturnValue('correlationId');
+      createComponent();
+      jest.spyOn(component.copyingAnnotations, 'emit');
+      component.estimateId = 'estimate-id';
+      component.selectedLinkedDrawings = <any>[
+        { currentDrawing: <any>{ id: '1234', name: 'current_drawing_1' }, newDrawing: <any>{ id: '567' } },
+      ];
+      const orchestrateCopyAnnotationsSpy = jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+
+      component.copyAnnotationsToNewVersions();
+      
+      expect(orchestrateCopyAnnotationsSpy).toHaveBeenCalledWith([
+        {
+          correlationId: 'correlationId',
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: null,
+          useServiceEndpoint: false,
+        },
+      ]);
+      expect(component.copyingAnnotations.emit).toHaveBeenCalledWith(1);
     });
   });
 

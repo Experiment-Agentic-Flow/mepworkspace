@@ -1,50 +1,110 @@
-<ng-container *ngIf="showDevice()">
-    <div class="device-container">
-        <div class="device-header-container">
-            <label class="device-header-text">{{header}}</label>
-        </div>
-
-        <ng-container *transloco="let t">
-            <div class="device-contents-container">
-                @if(showSwitch){
-                <div class="device-switch-container">
-                    <modus-switch [id]="CircuitProtectionDeviceType[this.deviceType] + '_onOff'" #onOff
-                        label="{{t('common.device.on')}}" [checked]="isCheckedOnOff()" [disabled]="isDisabledOnOff() || !isInputEnabled"
-                        (switchClick)="switchClickOnOff(onOff.checked)">
-                    </modus-switch>
-                </div>
-                }
-                <div *ngIf="showDeviceDetails()" class="device-details-container">
-                    <div class="device-details-subcontainer">
-                        <div class="device-text-input-container">
-                            <modus-text-input [id]="CircuitProtectionDeviceType[this.deviceType] + '_deviceName'"
-                                class="device-text-input" label="{{t('common.device.currentDevice')}}" read-only="true"
-                                value="{{getDeviceName()}}">
-                            </modus-text-input>
-                        </div>
-
-                        <div class="device-button-container">
-                            <modus-button [id]="CircuitProtectionDeviceType[this.deviceType] + '_changeDevice'"
-                                class="device-button" size="small" button-style="outline" color="primary"
-                                (click)="changeDevice()" [disabled]="!isInputEnabled">
-                                {{t('common.device.changeDevice')}}
-                            </modus-button>
-                        </div>
-                    </div>
-                </div>
-                <div *ngIf="showSpinner">
-                    <modus-spinner size="1.75rem"></modus-spinner>
-                </div>
-                <div *ngIf="rcdCannotBeSelected()" class="device-warning-container">
-                    <label class="device-warning-text">{{t('common.device.rcdCannotBeSelected')}}</label>
-                </div>
-                <div *ngIf="afddCannotBeSelected()" class="device-warning-container">
-                    <label class="device-warning-text">{{t('common.device.afddCannotBeSelected')}}</label>
-                </div>
-                <div *ngIf="showMsgWhenCheckHidden()" class="device-warning-container">
-                    <label class="device-warning-text">{{t('common.device.setByClientApplication')}}</label>
-                </div>
-            </div>
-        </ng-container>
+@if (showDevice()) {
+  <div class="device-container">
+    <div class="device-header-container">
+      <label class="device-header-text">{{ header }}</label>
     </div>
-</ng-container>
+
+    <ng-container *transloco="let t">
+      <div class="device-contents-container">
+        @if (showSwitch) {
+          <div class="device-switch-container">
+            <modus-switch
+              [id]="CircuitProtectionDeviceType[this.deviceType] + '_onOff'"
+              #onOff
+              label="{{ t('common.device.on') }}"
+              [checked]="isCheckedOnOff()"
+              [disabled]="isDisabledOnOff() || !isInputEnabled"
+              (switchClick)="switchClickOnOff(onOff.checked)"
+            >
+            </modus-switch>
+          </div>
+        }
+        @if (showDeviceDetails()) {
+          <div class="device-details-container">
+            <div class="device-details-subcontainer">
+              <div class="device-text-input-container">
+                <label
+                  class="device-text-input-label"
+                  for="{{ CircuitProtectionDeviceType[this.deviceType] + '_deviceName' }}"
+                >
+                  {{ t('common.device.currentDevice') }}
+                </label>
+                <input
+                  readonly="true"
+                  [id]="CircuitProtectionDeviceType[this.deviceType] + '_deviceName'"
+                  class="device-text-input"
+                  [value]="getDeviceName()"
+                  [title]="getDeviceName()"
+                />
+              </div>
+
+              <div class="device-button-container">
+                <modus-button
+                  [id]="CircuitProtectionDeviceType[this.deviceType] + '_changeDevice'"
+                  class="device-button"
+                  size="small"
+                  button-style="outline"
+                  color="primary"
+                  (click)="changeDevice()"
+                  [disabled]="!isInputEnabled"
+                >
+                  {{ t('common.device.changeDevice') }}
+                </modus-button>
+              </div>
+            </div>
+            @if (selectivityChecksOptsAvailable) {
+              <div class="device-checkbox-container">
+                <modus-checkbox
+                  id="isExemptFromEarthFaultSelectivityChecksCheckbox"
+                  #isExemptFromEarthFaultSelectivityChecksCheckbox
+                  [label]="t('common.device.deviceExemptFromEarthFaultSelectivityChecks')"
+                  size="small"
+                  [checked]="isExemptFromEarthFaultSelectivityChecks"
+                  (checkboxClick)="
+                    onUpdateIsExemptFromEarthFaultSelectivityChecks(
+                      isExemptFromEarthFaultSelectivityChecksCheckbox.checked
+                    )
+                  "
+                  [disabled]="!isInputEnabled"
+                >
+                </modus-checkbox>
+                <mat-icon
+                  id="isExemptFromEarthFaultSelectivityChecksToolTip"
+                  class="modus-icons device-help-icon"
+                  matTooltip="{{
+                    t('common.device.isExemptFromEarthFaultSelectivityChecksToolTip', {
+                      reg1: '536.4',
+                      reg2: '531.3.2',
+                    })
+                  }}"
+                  matTooltipClass="large-tooltip"
+                  >help
+                </mat-icon>
+              </div>
+            }
+          </div>
+        }
+        @if (showSpinner) {
+          <div>
+            <modus-spinner size="1.75rem"></modus-spinner>
+          </div>
+        }
+        @if (rcdCannotBeSelected()) {
+          <div class="device-warning-container">
+            <label class="device-warning-text">{{ t('common.device.rcdCannotBeSelected') }}</label>
+          </div>
+        }
+        @if (afddCannotBeSelected()) {
+          <div class="device-warning-container">
+            <label class="device-warning-text">{{ t('common.device.afddCannotBeSelected') }}</label>
+          </div>
+        }
+        @if (showMsgWhenCheckHidden()) {
+          <div class="device-warning-container">
+            <label class="device-warning-text">{{ t('common.device.setByClientApplication') }}</label>
+          </div>
+        }
+      </div>
+    </ng-container>
+  </div>
+}

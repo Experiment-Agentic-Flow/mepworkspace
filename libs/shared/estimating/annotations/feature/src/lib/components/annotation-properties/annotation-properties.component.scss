@@ -6,7 +6,7 @@
 }
 
 .no-annotation-selected-message-container {
-  background-color: $col_white;
+  background-color: $col_neutral_white;
   .no-annotation-selected-message {
     display: flex;
     flex-direction: column;
@@ -14,8 +14,8 @@
     gap: 12px;
     .svg-icon {
       margin-top: 66px;
-      --fill: #{$col_trimble_gray};
-      --stroke: #{$col_trimble_gray};
+      --fill: #{$col_trimble_brand_neutral_gray};
+      --stroke: #{$col_trimble_brand_neutral_gray};
     }
     .title {
       font-weight: 700;
@@ -62,13 +62,13 @@ header {
   div {
     font-family: $primary-font;
     font-weight: $font-weight-semi-bold;
-    color: $col_gray_8;
+    color: $col_neutral_gray_8;
     flex-grow: 1;
   }
 
   .collapse-icon {
     cursor: pointer;
-    color: $col_gray_8;
+    color: $col_neutral_gray_8;
     font-size: 18px;
   }
 }

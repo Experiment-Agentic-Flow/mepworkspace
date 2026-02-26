@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SupplyFaultLevelCalculatorComponent } from './supply-fault-level-calculator.component';
 
 describe('SupplyFaultLevelCalculatorComponent', () => {
@@ -8,6 +9,9 @@ describe('SupplyFaultLevelCalculatorComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SupplyFaultLevelCalculatorComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

@@ -9,7 +9,7 @@
 @use 'trimbleThemes/core/inputs.scss' as *;
 @use 'trimbleThemes/libraries/flex-layout.scss' as *;
 
-$table-border-style: 1px solid $col_gray_1;
+$table-border-style: 1px solid $col_neutral_gray_1;
 $warning-border-color: #f3a56f;
 
 a.action-link {
@@ -163,7 +163,7 @@ input {
 
 // File Uploader Styles (Made for Drawings page)
 #drawing-list {
-  background-color: $col_gray_half;
+  background-color: #f9f9fb;
   padding-top: 16px;
 }
 
@@ -197,8 +197,8 @@ input {
   & .row-holder {
     padding: 10px 0;
     margin-top: 104px;
-    border-top: 1px solid $col_gray_1;
-    border-bottom: 1px solid $col_gray_1;
+    border-top: 1px solid $col_neutral_gray_1;
+    border-bottom: 1px solid $col_neutral_gray_1;
     background-color: #fffae3;
     height: 124px;
   }

@@ -4,10 +4,7 @@ import { TextInputBase } from './text-input-base';
 /**
  * Attaches auto-suggestion logic to a targeted text input element.
  */
-@Directive({
-  selector: 'text-input-auto-suggest',
-  standalone: false
-})
+@Directive({ selector: 'text-input-auto-suggest' })
 export class TextInputAutoSuggestDirective extends TextInputBase implements OnChanges {
   /**
    * A function that can find suggestions based on the provided input string.

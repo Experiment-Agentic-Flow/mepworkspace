@@ -1,15 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AssemblyMember, AssemblyMemberItem, BrowserListItem, Item, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { AutoCompleteComponent, BsComponentModalComponent, InputLabelComponent, TabComponent, TabsComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import { AutoCompleteComponent, BsComponentModalComponent, TabComponent, TabsComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { EditFormulaDefinitionComponent } from '../edit-formula-definition/edit-formula-definition.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EditAssemblyMemberComponent } from './edit-member.component';
@@ -64,15 +65,14 @@ describe('EditAssemblyMemberComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         EditAssemblyMemberComponent, 
-        BsComponentModalComponent, 
-        TabsComponent, 
-        TextInputComponent, 
-        TabComponent, 
         MockComponent(EditFormulaDefinitionComponent), 
-        InputLabelComponent,
-        AutoCompleteComponent,
       ],
       imports: [
+        AutoCompleteComponent,
+        TabComponent, 
+        TabsComponent, 
+        BsComponentModalComponent, 
+        TextInputComponent, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -86,6 +86,7 @@ describe('EditAssemblyMemberComponent', () => {
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

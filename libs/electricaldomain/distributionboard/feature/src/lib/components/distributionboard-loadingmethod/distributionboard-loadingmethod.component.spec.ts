@@ -5,7 +5,7 @@ import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { DistributionBoardLoadingMethodComponent } from './distributionboard-loadingmethod.component';
 import { of } from 'rxjs';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('DistributionboardLoadingMethodComponent', () => {
   let component: DistributionBoardLoadingMethodComponent;
@@ -126,6 +126,7 @@ describe('DistributionboardLoadingMethodComponent', () => {
   dbFacadeStub.diversity$ = of(diversity);
   dbFacadeStub.diversityOptions$ = of(diversityOptions);
   dbFacadeStub.isInputEnabledSignal = signal<boolean>(true);
+  dbFacadeStub.diversityOptionsSignal = signal(diversityOptions);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -140,7 +141,9 @@ describe('DistributionboardLoadingMethodComponent', () => {
           }
         })
       ],
-      providers: [ { provide: DistributionBoardFacade, useFactory: () => dbFacadeStub } ]
+      providers: [ { provide: DistributionBoardFacade, useFactory: () => dbFacadeStub },
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionBoardLoadingMethodComponent);

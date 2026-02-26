@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using OpenQA.Selenium.Interactions;
 
 namespace MEP.automation.drawingUpload.Pages
 {
@@ -24,8 +25,6 @@ namespace MEP.automation.drawingUpload.Pages
     {
       _webDriverManager = WebDriverManager;
     }
-
-    #region By Locators
 
     public By _byScaleOptions = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byActivatedStatusCombobox = By.CssSelector("[class=\"dx-dropdowneditor-input-wrapper dx-selectbox-container\"]");
@@ -82,11 +81,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byPreviousVersionDrawingDate = By.CssSelector("mep-previous-drawings .drawingCreatedDate");
     private By _byPreviousVersionSubDrawingName = By.CssSelector(".dx-master-detail-row input[name='drawingName']");
     private By _byPreviousVersionSubDrawingVersion = By.CssSelector(".dx-master-detail-row input[name='drawingVersionText']");
-    
-
-    #endregion By Locators
-
-    #region Methods
+    private By _byDownloadDrawingWithOptionsButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
 
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
 
@@ -153,6 +148,8 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickNonActivatedStatusComboBox(int index) => ActionsHelper.Click(_byNonActivatedStatusComboBox, index: index);
 
+    public void ClickOnEqualScaleText(string scale) => ActionsHelper.ClickOnEqualText(_byScalesFlyout, scale);
+
     public void ClickPreviousVersionedDrawingName() => ActionsHelper.Click(_bySelectPreviousVersionedDrawingName, 1);
 
     public void ClickRootFolder(int index) => ActionsHelper.Click(_byDocumentManagerRootFolder, index: index);
@@ -190,8 +187,6 @@ namespace MEP.automation.drawingUpload.Pages
     public bool IsVersionDrawingsContainerDisplayed() => ActionsHelper.IsElementDisplayed(_byVersionDrawingsContainer);
 
     public void MoveToFlyoutScaleByIndex(int index) => ActionsHelper.MoveToElementByIndex(_byScalesFlyout, index);
-
-    public void MoveToScaleDropdown() => ActionsHelper.MoveToLastElement(_byScalesCombobox);
 
     public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(_byScaleOptions);
 
@@ -278,6 +273,21 @@ namespace MEP.automation.drawingUpload.Pages
       UploadDrawingInputField.SendKeys(finalPath);
     }
 
+    public void UploadImage(IEnumerable<(string fileName, FileExtension fileExtension)> images)
+    {
+
+      var paths = images.Select(image =>
+      {
+        var currentPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        var s = Path.DirectorySeparatorChar;
+        var imagePath = $"{currentPath}{s}Images{s}{image.fileName}.{image.fileExtension.ToString().ToLower()}";
+        return imagePath;
+      });
+      var finalPath = string.Join("\n", paths);
+
+      UploadDrawingInputField.SendKeys(finalPath);
+    }
+
     public void UploadDrawingToDocumentManager(string drawingFileName, FileExtension fileExtension)
     {
       WaitHelper.WaitUntilUrlContains("attachments", Times.MINUTE);
@@ -306,11 +316,11 @@ namespace MEP.automation.drawingUpload.Pages
       WaitHelper.WaitUntilTextIsPresentInElementLocated(locator, scaleText);
     }
 
-    public void WaitForInvisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsInvisible(_byAiScaleDetectionSpinner);
+    public void WaitForInvisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsInvisible(_byAiScaleDetectionSpinner, 120000);
 
     public void WaitForVisibilityOfAddDrawingsButton() => WaitHelper.WaitUntilElementIsVisible(_byAddDrawingsButton);
 
-    public void WaitForVisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsVisible(_byAiScaleDetectionSpinner);
+    public void WaitForVisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsVisible(_byAiScaleDetectionSpinner, 120000);
     public string ReturnPreviousVersionDrawingName() => ActionsHelper.ReturnAttributeValue(_byPreviousVersionDrawingName, "value");
     public string ReturnPreviousVersionDrawingVersion() => ActionsHelper.ReturnAttributeValue(_byPreviousVersionDrawingVersion, "value");
     public string ReturnPreviousVersionDrawingScale() => ActionsHelper.ReturnText(_byPreviousVersionDrawingScale);
@@ -320,7 +330,58 @@ namespace MEP.automation.drawingUpload.Pages
     public string ReturnDrawingScaleForPreviousVersion(int index) => ActionsHelper.ReturnText(_byPreviousVersionDrawingScale, index);
     public void ClickSubDrawingVersionNumber(int detailIndex) => ActionsHelper.DoubleClick(_byPreviousVersionSubDrawingVersion, index: detailIndex);
     public void SendKeysSubDrawingVersionNumber(string versionNumber) => ActionsHelper.SendKeys(_byPreviousVersionSubDrawingVersion, versionNumber + Keys.Enter);
-    
-    #endregion Methods
+    public void ClickDownloadDrawingWithOptionsButton() => ActionsHelper.Click(_byDownloadDrawingWithOptionsButton);
+
+    /// <summary>
+    /// Clicks dropdown to open it. Moves to (scrolls to) the option with the specified scale name and clicks it.
+    /// It re-opens the dropdown and tries again if for any reason it closed itself after the initial click.
+    /// </summary>
+    public void SelectScaleByNameInNthDropdown(string scaleName, int dropdownIndex)
+    {
+      ClickDrawingScaleDropdownByIndex(dropdownIndex);
+
+      // Constructing a selector that identifies the text is faster than getting all elements and each element's text.
+      // With SauceLabs, reading the text is a network call for each element which can add up to seconds.
+      var scaleLocator = By.XPath($"//*[@class='ng-option-label' and text()={EscapeXpathText(scaleName)}]");
+
+      new WaitHelper(_webDriverManager).WaitUntil(driver =>
+      {
+        IWebElement option;
+        try
+        {
+          option = driver.FindElement(scaleLocator);
+        }
+        catch (NoSuchElementException)
+        {
+          // There's a known issue that if the drawing grid updates itself then the dropdown will close. If we don't
+          // find the option, we assume the dropdown is closed so we click again to open it.
+          ClickDrawingScaleDropdownByIndex(dropdownIndex);
+          return null;
+        }
+
+        var actions = new Actions(_webDriverManager.WebDriver);
+        actions.Reset();
+        actions.MoveToElement(option).Click(option).Perform();
+        return option;
+      });
+    }
+
+    private static string EscapeXpathText(string text)
+    {
+      if (text.Contains('\'') && text.Contains('"'))
+      {
+        // Xpath does not have a syntax for escaping apostrophes within text literals, so we have to break the string
+        // into parts and re-concatenate them.
+        //
+        // For example:
+        // input: 1/8" = 1'
+        // output: concat('1/8\" = 1', \"'\", '')]
+        var parts = text.Split('\'');
+        return "concat('" + string.Join("', \"'\", '", parts) + "')";
+      }
+
+      // If it does not contain both, just wrap the text in the other type of quote to avoid concat.
+      return text.Contains('\'') ? $"\"{text}\"" : $"'{text}'";
+    }
   }
 }

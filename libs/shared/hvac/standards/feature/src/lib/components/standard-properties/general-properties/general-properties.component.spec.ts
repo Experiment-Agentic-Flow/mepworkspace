@@ -5,7 +5,7 @@ import { GeneralPropertiesComponent } from './general-properties.component';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
 import { UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 
@@ -51,7 +51,8 @@ describe('GeneralPropertiesComponent', () => {
         providers: [
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: HvacStandardsFacade, useValue: hvacFacade },
-        ],
+        provideZoneChangeDetection()
+      ],
         imports: [
           TranslocoTestingModule.forRoot({
             langs: { en: {} },

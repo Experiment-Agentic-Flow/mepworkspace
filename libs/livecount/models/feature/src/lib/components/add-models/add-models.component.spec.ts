@@ -9,7 +9,7 @@ import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/esti
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { CUSTOM_ELEMENTS_SCHEMA, InjectionToken, signal, WritableSignal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, InjectionToken, signal, WritableSignal, provideZoneChangeDetection } from '@angular/core';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -99,6 +99,7 @@ describe(AddModelsComponent.name, () => {
         { provide: DialogService, useValue: dialogServiceStub },
         { provide: AddModelDialogService, useValue: addModelDialogServiceMock },
         { provide: MepToastService, useValue: mepToastService },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })

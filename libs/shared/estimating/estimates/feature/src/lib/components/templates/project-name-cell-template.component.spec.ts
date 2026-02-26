@@ -1,4 +1,4 @@
-import { Component} from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
@@ -32,6 +32,9 @@ describe('ProjectNameCellTemplateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [WrapperComponent, ProjectNameCellTemplateComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

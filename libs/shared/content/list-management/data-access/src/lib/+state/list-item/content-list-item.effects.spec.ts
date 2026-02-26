@@ -450,50 +450,40 @@ describe('ContentListItemEffects', () => {
   });
 
   describe('sanitizedItemsCount$', () => {
-    it('should dispatch an action to sanitizedItemsCountSuccess when sanitizedItemsCount is successful', () => {
+    it('should dispatch an action to sanitizedItemsCountSuccess when count retrieved successfully', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Favorites', 'Electrical']);
 
-      const contentListManagementServiceResponse = cold('a', { a: 1 });
-      const serviceSpy = jest
-        .spyOn(serviceStub, 'sanitizedItemsCount')
-        .mockReturnValue(contentListManagementServiceResponse);
-      actions$ = hot('-a', {
-        a: ListsActions.loadLists({
-          categories: ['Favorites', 'Electrical'],
-        }),
-      }) as any;
+      jest.spyOn(serviceStub, 'sanitizedItemsCount').mockReturnValue(of(5));
 
-      expect(subject.sanitizedItemsCount$).toBeObservable(
-        hot('-a', {
-          a: ListItemActions.sanitizedItemsCountSuccess({
-            sanitizedCount: 1,
-          }),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
+      const emits = [];
+      subject.sanitizedItemsCount$.subscribe((action) => emits.push(action));
+      
+      // Act
+      actions$.next(ListsActions.loadLists({ categories: [], entityId: undefined }));
+
+      // Assert
+      expect(serviceStub.sanitizedItemsCount).toHaveBeenCalledWith(['Favorites', 'Electrical']);
+      expect(emits[0]).toEqual(ListItemActions.sanitizedItemsCountSuccess({ sanitizedCount: 5 }));
     });
 
-    it('should dispatch an action to sanitizedItemsCountFailure when there has been error sanitizedItemsCount', () => {
+    it('should dispatch an action to sanitizedItemsCountFailure when there was an error retrieving count', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Category1', 'Category2']);
+      jest.spyOn(serviceStub, 'sanitizedItemsCount').mockReturnValue(throwError(() => new Error('error')));
+      
+      const emits = [];
+      subject.sanitizedItemsCount$.subscribe((action) => emits.push(action));
 
-      const listResponse = cold('#', {}, errorResponse);
-      jest.spyOn(serviceStub, 'sanitizedItemsCount').mockReturnValue(listResponse);
-      actions$ = hot('-a', {
-        a: ListsActions.loadLists({
-          categories: ['Favorites', 'Electrical'],
-        }),
-      }) as any;
-
-      expect(subject.sanitizedItemsCount$).toBeObservable(
-        hot('-a', { a: ListItemActions.sanitizedItemsCountFailure() })
-      );
+      // Act
+      actions$.next(ListsActions.loadLists({ categories: [], entityId: undefined }));
+      
+      // Asert
+      expect(emits[0]).toEqual(ListItemActions.sanitizedItemsCountFailure());
     });
   });
 

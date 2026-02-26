@@ -32,7 +32,7 @@
   flex-direction: column-reverse;
 }
 
-.sync-data-date-margin{
+.sync-data-date-margin {
   margin-bottom: 12px;
 }
 
@@ -50,7 +50,6 @@
 #orderItemsTotals {
   margin-top: 20px;
   padding: 0px 4px 0px 0px;
-
 
   .theme-input-label {
     border-bottom: 0px;
@@ -72,19 +71,19 @@
 :host ::ng-deep #order-items-grid dx-data-grid {
   min-width: 100%;
   min-height: calc(100% - 55px);
- .dx-template-wrapper {
+  .dx-template-wrapper {
     font-size: $font-size-14;
   }
 
   .dx-header-row td {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
   }
 
   .dx-datagrid-text-content {
-    background-color: $col_gray_light;
+    background-color: $col_neutral_gray_light;
   }
 }
-.margin-right-40{
+.margin-right-40 {
   margin-right: 40px;
 }
 

@@ -38,7 +38,7 @@ export class EstimateFilterValuesProvider implements ValuesProvider {
             else {
                 parts = EstimateItem.getAndSplitWbsItemFieldName(fieldName);
                 if (parts) {
-                    wbsType = this.estimate.wbsTypes.firstOrDefault(wt => wt.code === parts[1]);
+                    wbsType = this.estimate.wbsTypes.find(wt => wt.code === parts[1]);
                     fieldName = parts[2];
                 }
             }

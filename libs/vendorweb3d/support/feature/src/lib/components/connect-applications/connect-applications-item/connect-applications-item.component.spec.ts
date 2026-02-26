@@ -3,7 +3,7 @@ import { ConnectApplicationsItemComponent } from './connect-applications-item.co
 import { ConnectApplicationService } from '../../../services/connect-applications/connect-applications.service';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { Renderer2 } from '@angular/core';
+import { Renderer2, provideZoneChangeDetection } from '@angular/core';
 import {
   CONNECT_APPLICATION_FILE_MOCK,
   CONNECT_APPLICATION_FILE_NAME_MOCK,
@@ -20,7 +20,9 @@ describe('ConnectApplicationsItemComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConnectApplicationsItemComponent],
-      providers: [{ provide: ConnectApplicationService, useValue: connectApplicationServiceStub }, Renderer2],
+      providers: [{ provide: ConnectApplicationService, useValue: connectApplicationServiceStub }, Renderer2,
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConnectApplicationsItemComponent);

@@ -1,32 +1,27 @@
 import {
-  QUANTITY_TAKEOFF_FEATURE_KEY,
-  QuantityTakeoffIdState,
-  QuantityTakeoffPartialState,
-  QuantityTakeoffState,
-  getQuantityTakeoffState,
-} from '../quantity-takeoff.reducer';
+  QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY,
+} from './quantity-takeoff-manager.selectors';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
 import { cloneDeep } from 'lodash';
 import {
   QuantityTakeoffManagerState,
   initialTakeoffManagerState,
-  quantityTakeoffManagerReducer,
 } from './quantity-takeoff-manager.reducer';
 import {
+  ArchitecturalItemTypes,
   PropertyResetRequest,
   QuantityTakeoffItem,
-  QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
 describe('Takeoff Labor Selectors', () => {
-  let storeState: QuantityTakeoffPartialState;
+  let storeState: { [QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY]: QuantityTakeoffManagerState };
   let quantityTakeoffManagerState: QuantityTakeoffManagerState;
 
   beforeEach(() => {
     quantityTakeoffManagerState = cloneDeep(initialTakeoffManagerState);
     storeState = {
-      [QUANTITY_TAKEOFF_FEATURE_KEY]: { quantityTakeoffManager: quantityTakeoffManagerState } as QuantityTakeoffState,
+      [QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY]: quantityTakeoffManagerState,
     };
   });
 
@@ -35,7 +30,7 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.selectedRowTakeoffItem = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
       } as QuantityTakeoffItem;
 
       const result = quantityTakeoffManagerQuery.getQuantityTakeoffManagerState(storeState);
@@ -49,20 +44,12 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.selectedRowTakeoffItem = {
         id: '1',
         itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
+        itemType: ArchitecturalItemTypes.objectType,
       } as QuantityTakeoffItem;
 
       const result = quantityTakeoffManagerQuery.getSelectedRowItem(storeState);
 
       expect(result).toEqual(quantityTakeoffManagerState.selectedRowTakeoffItem);
-    });
-  });
-
-  describe('getTakeoffManagerLoaded', () => {
-    it('should return takeoff manager loaded from state', () => {
-      const result = quantityTakeoffManagerQuery.getTakeoffManagerLoaded(storeState);
-
-      expect(result).toEqual(quantityTakeoffManagerState.isTakeoffManagerLoaded);
     });
   });
 
@@ -103,7 +90,7 @@ describe('Takeoff Labor Selectors', () => {
         fieldName: 'count',
         takeoffData: {
           id: '1',
-          itemType: QuantityTakeoffItemType.other,
+          itemType: ArchitecturalItemTypes.objectType,
           origin: 'test',
           count: { value: 1, isManuallyEdited: false },
         } as ConnectFileItem,
@@ -130,15 +117,6 @@ describe('Takeoff Labor Selectors', () => {
       const result = quantityTakeoffManagerQuery.getDrawingSelection(storeState);
 
       expect(result).toEqual(true);
-    });
-  });
-
-  describe('getQuantityTakeoffIdsForDeletion', () => {
-    it('should return quantityTakeoffIdsForDeletion from state', () => {
-      quantityTakeoffManagerState.quantityTakeoffIdsForDeletion = ['1', '2', '3'];
-      const result = quantityTakeoffManagerQuery.getQuantityTakeoffIdsForDeletion(storeState);
-
-      expect(result).toEqual(quantityTakeoffManagerState.quantityTakeoffIdsForDeletion);
     });
   });
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { UiVersionBannerComponent, BannerLocationProvider, Ping } from './ui-version-banner.component';
 import { By } from '@angular/platform-browser';
@@ -31,8 +32,10 @@ describe('UiVersionBannerComponent', () => {
   async function initTestBed() {
 
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      declarations: [ UiVersionBannerComponent ]
+      imports: [HttpClientTestingModule, UiVersionBannerComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .overrideProvider(BannerLocationProvider, { useValue: new TestBannerLocationProvider(locationMock)})
     .compileComponents()

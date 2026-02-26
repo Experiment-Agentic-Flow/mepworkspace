@@ -6,14 +6,16 @@ import {
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import {
+  ArchitecturalItemTypes,
+  OriginType,
   PropertyResetRequest,
   QuantityTakeoffItem,
-  QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
-describe('QunatityTakeoffItemDetailReducer', () => {
+describe('QuantityTakeoffItemDetailReducer', () => {
   let state: QuantityTakeoffManagerState;
 
   beforeEach(() => {
@@ -31,7 +33,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('quantityTakeoffItemHeightUpdated', () => {
     it('should update height', () => {
-      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.objectType } as QuantityTakeoffItem;
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.rowSelected({ value: row }));
 
       expect(result.selectedRowTakeoffItem).toEqual(row);
@@ -40,58 +42,75 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('clearRowSelection', () => {
     it('should clear the selected row takeoff item', () => {
-      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: ArchitecturalItemTypes.objectType } as QuantityTakeoffItem;
       state.selectedRowTakeoffItem = row;
-      
+
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearRowSelection());
 
       expect(result.selectedRowTakeoffItem).toBeUndefined();
     });
   });
 
-  describe('loadTakeoffManager', () => {
-    it('should set isTakeoffManagerLoaded false on loading', () => {
-      state.isTakeoffManagerLoaded = true;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.loadTakeoffManager());
-
-      expect(result.isTakeoffManagerLoaded).toBeFalsy();
-    });
-  });
-
   describe('takeoffManagerLoadedSuccess', () => {
-    it('should set isTakeoffManagerLoaded true', () => {
-      state.isTakeoffManagerLoaded = false;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.takeoffManagerLoadedSuccess());
-
-      expect(result.isTakeoffManagerLoaded).toBeTruthy();
-    });
-  });
-
-  describe('resetIsTakeoffManagerLoaded', () => {
-    it('should set isTakeoffManagerLoaded false', () => {
-      state.isTakeoffManagerLoaded = true;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
-
-      expect(result.isTakeoffManagerLoaded).toBeFalsy();
-      expect(result.quantityTakeoffIdsForDeletion).toBeUndefined();
-    });
-  });
-
-  describe('itemDelete', () => {
-    it('should set isTakeoffItemDeleted true', () => {
-      const quantityTakeoffIds = ['item1', 'item2'];
+    it('should clear objects3DToBeHighlighted when takeoff manager is loaded', () => {
+      state.objects3DToBeHighlighted = {} as Objects3DIdentifier;
+      const parentId = 'parent-id-1';
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.takeoffEntryDeleteSuccess({ quantityTakeoffIds: quantityTakeoffIds })
+        quantityTakeoffManagerAction.takeoffManagerLoadedSuccess({ parentId })
       );
 
-      expect(result.quantityTakeoffIdsForDeletion).toEqual(quantityTakeoffIds);
+      expect(result.objects3DToBeHighlighted).toBeUndefined();
+    });
+  });
+
+  describe('deleteTakeoffEntry', () => {
+    it('should set isQuantityTakeoffLoading to true on deleteTakeoffEntry', () => {
+      state.isQuantityTakeoffLoading = false;
+      const itemToDelete = {
+        id: 'test-id',
+        estimateId: 'est-1',
+        origin: OriginType.manual,
+      } as ConnectFileItem;
+      const parentToUpdate = {} as ConnectFileItem;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.deleteTakeoffEntry({ itemToDelete, parentToUpdate })
+      );
+
+      expect(result.isQuantityTakeoffLoading).toBe(true);
     });
 
-    it('should set isTakeoffItemDeleted false', () => {
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error: new Error('test') }));
+    it('should set isTakeoffItemDeleted true on takeoffEntryDeleteSuccess', () => {
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.takeoffEntryDeleteSuccess());
 
-      expect(result.quantityTakeoffIdsForDeletion).toBeFalsy();
+      expect(result.isTakeoffItemDeleted).toBe(true);
+    });
+
+    it('should set isQuantityTakeoffLoading to false on takeoffEntryDeleteSuccess', () => {
+      state.isQuantityTakeoffLoading = true;
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.takeoffEntryDeleteSuccess());
+
+      expect(result.isQuantityTakeoffLoading).toBe(false);
+    });
+
+    it('should set isTakeoffItemDeleted false on takeoffEntryDeleteFailure', () => {
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error: new Error('test') })
+      );
+
+      expect(result.isTakeoffItemDeleted).toBe(false);
+    });
+
+    it('should set isQuantityTakeoffLoading to false on takeoffEntryDeleteFailure', () => {
+      state.isQuantityTakeoffLoading = true;
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error: new Error('test') })
+      );
+
+      expect(result.isQuantityTakeoffLoading).toBe(false);
     });
   });
 
@@ -163,14 +182,23 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('setPropertyChangesetRemovalResult', () => {
-    it('should update property reset status', () => {
-      const restoreStatus = true;
+  describe('setPropertyChangesetRemovalSuccess', () => {
+    it('should update property reset status to true', () => {
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.setPropertyChangesetRemovalResult({ isSuccess: restoreStatus })
+        quantityTakeoffManagerAction.setPropertyChangesetRemovalSuccess()
       );
-      expect(result.isPropertyChangesetRemoved).toBe(restoreStatus);
+      expect(result.isPropertyChangesetRemoved).toBe(true);
+    });
+  });
+
+  describe('setPropertyChangesetRemovalFailure', () => {
+    it('should update property reset status to false', () => {
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.setPropertyChangesetRemovalFailure({ error: 'test error' })
+      );
+      expect(result.isPropertyChangesetRemoved).toBe(false);
     });
   });
 
@@ -185,19 +213,14 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
     it('should clear drawing selected', () => {
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearDrawingSelected());
-      expect(result.isDrawingSelected).toBeFalse();
+      expect(result.isDrawingSelected).toBe(false);
     });
   });
 
-  describe('resetQuantityTakeoffIdsAndIsTakeoffItemDeleted', () => {
-    it('should reset quantityTakeoffIdsForDeletion and isTakeoffItemDeleted', () => {
-      state.quantityTakeoffIdsForDeletion = ['1', '2'];
+  describe('resetIsTakeoffItemDeleted', () => {
+    it('should reset isTakeoffItemDeleted', () => {
       state.isTakeoffItemDeleted = true;
-      const result = quantityTakeoffManagerReducer(
-        state,
-        quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted()
-      );
-      expect(result.quantityTakeoffIdsForDeletion).toBeUndefined();
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.resetIsTakeoffItemDeleted());
       expect(result.isTakeoffItemDeleted).toBeUndefined();
     });
   });
@@ -229,7 +252,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
         state,
         quantityTakeoffManagerAction.downloadConnectModels({ jobModelsList })
       );
-      expect(result.isQuantityTakeoffLoading).toBeTruthy();
+      expect(result.isQuantityTakeoffLoading).toBe(true);
     });
   });
 
@@ -252,7 +275,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
         state,
         quantityTakeoffManagerAction.processConnectModelsDataSuccess({ result: true })
       );
-      expect(result.connectModelsDataProcessed).toBeTruthy();
+      expect(result.connectModelsDataProcessed).toBe(true);
     });
 
     it('should set isQuantityTakeoffLoading to false on processConnectModelsDataSuccess', () => {
@@ -261,7 +284,7 @@ describe('QunatityTakeoffItemDetailReducer', () => {
         state,
         quantityTakeoffManagerAction.processConnectModelsDataSuccess({ result: true })
       );
-      expect(result.isQuantityTakeoffLoading).toBeFalsy();
+      expect(result.isQuantityTakeoffLoading).toBe(false);
     });
   });
 

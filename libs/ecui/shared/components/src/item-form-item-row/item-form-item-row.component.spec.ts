@@ -1,4 +1,4 @@
-import { EventEmitter, SimpleChange } from '@angular/core';
+import { EventEmitter, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
@@ -17,8 +17,8 @@ import {
   ItemUpdate
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 
-import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostLibraryConfig} from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import {
   MockCostLibraryItemService,
@@ -83,6 +83,7 @@ describe(ItemFormItemRowComponent.name, () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
         { provide: ItemFormItemRowComponent, useFactory: () => createComponentStub },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

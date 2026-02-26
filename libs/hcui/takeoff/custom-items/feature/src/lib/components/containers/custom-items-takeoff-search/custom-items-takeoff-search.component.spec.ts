@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { CustomItemsTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
@@ -59,7 +60,9 @@ describe('CustomItemsTakeoffSearchComponent', () => {
         MockComponent(CustomItemsTakeoffPanelComponent),
         MockComponent(CreateCustomItemPanelComponent),
       ],
-      providers: [],
+      providers: [
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     TestBed.overrideProvider(CustomItemsTakeoffSearchFacade, { useFactory: () => customItemsTakeoffSearchFacade });

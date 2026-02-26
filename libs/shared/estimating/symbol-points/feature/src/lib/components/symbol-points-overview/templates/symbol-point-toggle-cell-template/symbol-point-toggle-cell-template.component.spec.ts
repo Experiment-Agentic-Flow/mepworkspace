@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective, MockService } from 'ng-mocks';
 import { SymbolPointToggleCellTemplateComponent } from './symbol-point-toggle-cell-template.component';
@@ -17,7 +18,9 @@ describe('WbsExtendedCellTemplateComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SymbolPointToggleCellTemplateComponent, MockDirective(DxTemplateDirective)],
-      providers: [{ provide: SymbolPointsFacade, useValue: symbolPointsFacade }],
+      providers: [{ provide: SymbolPointsFacade, useValue: symbolPointsFacade },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     component = undefined;

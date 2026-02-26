@@ -17,7 +17,7 @@ import { AssemblyItemSearchComponent } from './assembly-item-search.component';
 import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library-takeoff-search-config-factory.service';
 import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('AssemblyTakeoffItemSearchComponent', () => {
   let libraryTakeoffSearchConfigFactoryServiceStub = MockService(LibraryTakeoffSearchConfigFactoryService);
@@ -63,6 +63,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: AssemblyItemsFacade, useFactory: () => itemsFacadeStub },
         { provide: AuthenticateApi, useValue: authenticateApi },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(AssemblyItemSearchComponent, {

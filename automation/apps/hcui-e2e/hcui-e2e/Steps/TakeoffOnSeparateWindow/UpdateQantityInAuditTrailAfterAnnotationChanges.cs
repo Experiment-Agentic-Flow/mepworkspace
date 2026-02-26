@@ -116,7 +116,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [When(@"the estimator Adds Point into the length annotation")]
     public void WhenTheEstimatorAddsPointIntoTheLengthAnnotation()
     {
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(307, 300, "addPoint");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(149, 145, "addPoint");
     }
 
     [When(@"the estimator adds a point to the length annotation")]
@@ -124,7 +124,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       PointCoords[] xyPointCoords = { new(607, 400) };
 
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(407, 400, "addToRun");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(149, 145, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);

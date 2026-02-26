@@ -1,20 +1,13 @@
 {
-    "extends": "./tsconfig.json",
-    "compilerOptions": {
-        "outDir": "../../../../dist/out-tsc",
-        "types": [
-            "jasmine",
-            "node"
-        ],
-        "target": "ES2022",
-        "useDefineForClassFields": false
-    },
-    "include": [
-        "src/**/*.spec.ts",
-        "src/**/*.test.ts",
-        "src/**/*.d.ts"
-    ],
-    "files": [
-        "src/test.ts"
-    ]
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../../../dist/out-tsc",
+    "types": ["jest", "node"],
+    "module": "preserve",
+    "strict": false,
+    "target": "ES2022",
+    "useDefineForClassFields": false
+  },
+  "include": ["src/**/*.test.ts", "src/**/*.spec.ts", "src/**/*.d.ts", "jest.config.ts"],
+  "files": ["src/test-setup.ts"]
 }

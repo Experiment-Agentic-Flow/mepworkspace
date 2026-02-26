@@ -1,10 +1,15 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AnnotationCommands,
   AnnotationGroupPersistenceData,
   AnnotationsApi,
 } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  DescriptionByTakeoffIds,
+  OrderDirection,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -52,8 +57,6 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
 
-  readonly isAnnotationGroupsUpdated$ = this.annotationsFacade.isAnnotationGroupsUpdated$;
-
   readonly isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
 
   readonly linkedAnnotationGroupsPersistenceRequiresHandling$ = this.actions$.pipe(
@@ -67,6 +70,8 @@ export class AnnotationsApiService implements AnnotationsApi {
   );
 
   readonly updateHelper = this.annotationsFacade.updateHelper;
+
+  readonly pendingAnnotationGroups = toSignal(this.annotationsFacade.pendingAnnotationGroupsById$);
 
   loadAnnotationsForDrawing(drawingId: string) {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
@@ -142,6 +147,10 @@ export class AnnotationsApiService implements AnnotationsApi {
     });
   }
 
+  commitPendingAnnotationGroupById(groupId: string): void {
+    this.annotationsFacade.commitPendingAnnotationGroupById(groupId);
+  }
+
   discardPendingAnnotationGroups(groupIds: string[]): void {
     groupIds.forEach((groupId) => {
       this.annotationsFacade.discardPendingAnnotationGroup(groupId);
@@ -162,5 +171,9 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   linkAnnotationGroup(groupId: string, takeoffId: string): void {
     this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
+  }
+
+  updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds: DescriptionByTakeoffIds[]): void {
+    this.annotationsFacade.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds);
   }
 }

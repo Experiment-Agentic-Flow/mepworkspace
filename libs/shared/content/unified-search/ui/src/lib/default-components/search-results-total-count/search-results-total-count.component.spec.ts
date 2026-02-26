@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SearchResultsTotalCountComponent } from './search-results-total-count.component';
@@ -19,6 +20,9 @@ describe('SearchResultsTotalCountComponent', () => {
         }),
       ],
       declarations: [SearchResultsTotalCountComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

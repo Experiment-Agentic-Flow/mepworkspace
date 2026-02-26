@@ -147,7 +147,7 @@ export class ProjectSettingsComponent {
 
       this.getThumbnailUrl(this.project.id);
       if (this.project.projectTypeId !== null && this.projectTypes) {
-        this.projectType = this.projectTypes.firstOrDefault(pt => pt.id === this.project.projectTypeId)?.name;
+        this.projectType = this.projectTypes.find(pt => pt.id === this.project.projectTypeId)?.name;
       }
     }
   }
@@ -643,7 +643,7 @@ export class ProjectSettingsComponent {
     }
 
     if (this.projects && this.projectName.dirty) {
-      const nameInUse = this.projects.any(p => p.name.toLowerCase() === this.projectName.value.toLowerCase());
+      const nameInUse = this.projects.some(p => p.name.toLowerCase() === this.projectName.value.toLowerCase());
       this.projectName.errorCode = nameInUse ? 'projectNameAlreadyExists' : '';
       return false;
     }
@@ -659,12 +659,12 @@ export class ProjectSettingsComponent {
     return WizardHelper.validateLength(this.architectLogic, ProjectArchitectDto.constraints.name.minLength, ProjectArchitectDto.constraints.name.maxLength);
   }
 
-  public getInnerHtmlById(id: string): string {
-    let innerHtml = '???';
+  public getInnerTextById(id: string): string {
+    let innerText = '???';
     const element = document.getElementById(id);
-    if (element) innerHtml = element.innerHTML;
+    if (element) innerText = element.innerText;
 
-    return innerHtml;
+    return innerText;
   }
 
   tooltipArchitectCombo(noItemsMessage: string): string {

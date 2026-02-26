@@ -1,4 +1,4 @@
-import { Component, Directive, Input, forwardRef } from '@angular/core';
+import { Component, Directive, Input, forwardRef, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormsModule, NG_ASYNC_VALIDATORS, NgForm } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -11,6 +11,8 @@ import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Directive({
   selector: '[mepUniqueQuoteName]',
@@ -21,7 +23,7 @@ import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contact
       multi: true,
     },
   ],
-  standalone: false
+  standalone: false,
 })
 class UniqueQuoteNameValidatorStubDirective {
   @Input('mepUniqueQuoteName') originalName;
@@ -51,17 +53,19 @@ describe('SendQuoteComponent', () => {
   };
 
   @Component({
-  selector: 'mep-contact-select', template: '',
-  standalone: false
-})
+    selector: 'mep-contact-select',
+    template: '',
+    standalone: false,
+  })
   class ContactSelectStubComponent {
     @Input() contacts$;
   }
 
   @Component({
-    selector: 'mep-contacts-panel', template: '',
-    standalone: false
-})
+    selector: 'mep-contacts-panel',
+    template: '',
+    standalone: false,
+  })
   class ContactsPanelStubComponent {
     @Input() isSpinnerVisible: boolean;
     @Input() isPanelOpen: boolean;
@@ -85,6 +89,26 @@ describe('SendQuoteComponent', () => {
     openContactsPanel() {},
     closeContactsPanel() {},
     saveContact() {},
+  };
+
+  const sessionToken = signal<SessionToken>({
+    name: 'Test User',
+    email: 'test@example.com',
+  } as SessionToken);
+
+  const authenticateApiStub = <any>{
+    sessionToken: sessionToken,
+    userId$: of('test-user-id'),
+    userId: 'test-user-id',
+    accessToken$: of('test-token'),
+    accessToken: 'test-token',
+    userName$: of('Test User'),
+    userName: 'Test User',
+    userEmail: 'test@example.com',
+    hasIdToken$: of(true),
+    validAuthentication$: of(true),
+    hasIdToken: true,
+    isAuthenticated$: of(true),
   };
 
   beforeEach(async () => {
@@ -114,6 +138,8 @@ describe('SendQuoteComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -302,6 +328,8 @@ describe('SendQuoteComponent', () => {
 
   it('translateTemplate should not set sender properties if isTranslationNeeded is false', () => {
     fixture.detectChanges();
+    component.sender.name = '';
+    component.sender.email = '';
     component.isTranslationNeeded = false;
     component.translateTemplate();
     expect(component.sender.name).toBeFalsy();
@@ -524,10 +552,9 @@ describe('SendQuoteComponent', () => {
         value: {},
       };
 
-      const contactSelectViewChildSpy = jest.spyOn(
-        component.contactSelectComponent,
-        'validateSelectedContacts'
-      ).mockReturnValue(false);
+      const contactSelectViewChildSpy = jest
+        .spyOn(component.contactSelectComponent, 'validateSelectedContacts')
+        .mockReturnValue(false);
 
       expect(component.submitForm(testForm)).toBe(false);
       expect(contactSelectViewChildSpy).toHaveBeenCalledTimes(1);

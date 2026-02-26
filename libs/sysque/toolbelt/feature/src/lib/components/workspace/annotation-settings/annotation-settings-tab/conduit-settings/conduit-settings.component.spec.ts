@@ -10,7 +10,7 @@ import { Annotation, DisplayUnit } from '../../../../../models/annotation-settin
 import { SysqueOptionLineVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-option-line-vm';
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SysqueOptionsLineComponent } from '../../../../../../../../../shared/ui/src/lib/components/sysque-options-line';
 import { ConduitSettingsSpoolTagComponent } from './tag-options/spool-tag';
 import { ConduitSettingsSizeTagComponent } from './tag-options/size-tag';
@@ -59,7 +59,9 @@ describe('ConduitSettingsComponent', () => {
       imports: [
         CommonModule
       ],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
+      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

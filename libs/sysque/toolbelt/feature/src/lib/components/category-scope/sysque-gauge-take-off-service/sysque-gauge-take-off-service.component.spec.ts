@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueGaugeTakeOffServiceComponent } from './sysque-gauge-take-off-service.component';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AngularDraggableDirective } from 'angular2-draggable';
@@ -20,6 +20,9 @@ describe('SysqueGaugeTakeOffServiceComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [MockDirective(AngularDraggableDirective), MockComponent(AlertComponent)],
       imports: [CommonModule, FormsModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueGaugeTakeOffServiceComponent);

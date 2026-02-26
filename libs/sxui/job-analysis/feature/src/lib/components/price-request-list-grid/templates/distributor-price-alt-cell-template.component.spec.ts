@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DistributorPriceAltCellTemplateComponent } from './distributor-price-alt-cell-template.component';
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 
 describe('PriceRequestListGridComponent', () => {
   let component: DistributorPriceAltCellTemplateComponent;
@@ -16,7 +16,10 @@ describe('PriceRequestListGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ DistributorPriceAltCellTemplateComponent, DxTemplateStubDirective ]
+      declarations: [ DistributorPriceAltCellTemplateComponent, DxTemplateStubDirective ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
 

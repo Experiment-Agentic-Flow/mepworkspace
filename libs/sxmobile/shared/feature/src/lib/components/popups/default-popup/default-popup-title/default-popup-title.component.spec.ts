@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DefaultPopupTitleComponent } from './default-popup-title.component';
 import { PopupControlService } from '../../../../services/popup-control.service';
 import { PopupTypes } from '../../../../enums/popup-types.enum';
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 
 const mockOffsetHeight = 100;
 
@@ -18,7 +18,9 @@ describe('DefaultPopupTitleComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DefaultPopupTitleComponent],
-      providers: [{ provide: PopupControlService, useValue: mockPopupControlService }],
+      providers: [{ provide: PopupControlService, useValue: mockPopupControlService },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DefaultPopupTitleComponent);

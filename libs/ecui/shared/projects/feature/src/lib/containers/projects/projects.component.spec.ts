@@ -1,5 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { ProjectsComponent } from './projects.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { FormsModule } from '@angular/forms';
@@ -58,6 +59,7 @@ describe('ProjectsComponent', () => {
 
       await TestBed.configureTestingModule({
         imports: [
+          MockComponent(ComboTitleComponent),
           RouterTestingModule,
           HttpClientTestingModule,
           FormsModule,
@@ -69,12 +71,11 @@ describe('ProjectsComponent', () => {
             }
           }),
           TranslocoLocaleModule,
-        ],
-        declarations: [
           FormatDatePipe,
+        ],
+        declarations: [          
           ProjectsComponent,
           NonDeletedPipe,
-          MockComponent(ComboTitleComponent),
           MockComponent(PrimaryButtonComponent),
           MockComponent(MoreMenuComponent),
           MockComponent(IconButtonComponent),
@@ -93,6 +94,7 @@ describe('ProjectsComponent', () => {
           },
           ProjectServiceStub.provide(),
           { provide: ProjectEstimateService, useFactory: () => projectEstimateServiceStub },
+          provideZoneChangeDetection()
         ],
       }).compileComponents();
     });

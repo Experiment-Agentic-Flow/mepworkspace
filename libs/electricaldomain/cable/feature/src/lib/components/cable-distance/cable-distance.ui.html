@@ -1,74 +1,97 @@
-<div
-    *ngIf="{settings: cableThermalInsulation$ | async, opts: cableThermalInsulationOptions$ | async, calcValue: calculatedCi$ | async } as cableThermalIns">
-    <div *ngIf="cableThermalIns.settings !== undefined && cableThermalIns.opts !== undefined && cableThermalIns.opts.distance.available">
-        <div class="correction-factor-container" *transloco="let t">
-            <div class="correction-factor-sub-container">
-                <div class="modus-text-input correction-factor-label-inputtext-container"
-                     style="width: 240px; line-height: 32px; padding: 0px;" [class.disabled] = "!isInputEnabledSignal()">
-                    <div class="label-container">
-                        <label class="correction-factor-label-text">{{t('cable.details.distance')}}</label>
-                    </div>
-                    <div><label>m</label></div>
+@if ({settings: cableThermalInsulation$ | async, opts: cableThermalInsulationOptions$ | async, calcValue: calculatedCi$
+| async }; as cableThermalIns) {
+<div>
+  @if (cableThermalIns.settings !== undefined && cableThermalIns.opts !== undefined &&
+  cableThermalIns.opts.distance.available) {
+  <div>
+    <div class="correction-factor-container" *transloco="let t">
+      <div class="correction-factor-sub-container cable-distance-sub-container">
+        <div
+          class="modus-text-input correction-factor-label-inputtext-container"
+          style="width: 240px; line-height: 32px; padding: 0px"
+          [class.disabled]="!isInputEnabledSignal()"
+        >
+          <div class="label-container">
+            <label class="correction-factor-label-text">{{t('cable.details.distance')}}</label>
+          </div>
+          <div><label>mm</label></div>
 
-                    <div class="input-container medium"
-                        [ngClass]="{'error' : !checkIfDistanceValid(distanceModel.value, cableThermalIns.opts.distance) }">
-
-                        <input id="distance"
-                            name="{{distanceInputName}}"
-                            type="number" 
-                            maxlength="10" 
-                            #distanceModel="ngModel"
-                            [(ngModel)]="cableThermalIns.settings.distance"
-                            (input)="onDistanceEditing(distanceModel, cableThermalIns.opts.distance)" 
-                            (change)="onDistanceEditComplete(distanceModel.value, cableThermalIns.opts.distance)"
-                            />
-                    </div>
-                    <label *ngIf="!checkIfDistanceValid(distanceModel.value, cableThermalIns.opts.distance)"
-                        class="sub-text error">{{t('cable.details.errors.distance',
-                        {min:cableThermalIns.opts.distance.minValue | number, max: cableThermalIns.opts.distance.maxValue | number})}}</label>
-                </div>
-
-                <div class="modus-text-input correction-factor-label-inputtext-container override-container">
-                    <div class="label-container">
-                        <label class="label-text-normal" style="width: 184px; line-height: 32px;">Ci</label>
-                        <div class="correction-factor-override-button-container">
-                            <mep-electricaldomain-override-button [shouldOverride]="cableThermalIns.settings.shouldOverrideCi"
-                                [isInputEnabledValue]="isInputEnabledSignal()" (updateOverride)="onUpdateShouldOverrideCi($event)">
-                            </mep-electricaldomain-override-button>
-                        </div>
-                    </div>
-
-                    <div class="modus-text-input" style="width: 240px; padding: 0px;"
-                        [ngClass]="{'disabled' : cableThermalIns.settings.shouldOverrideCi === false || !isInputEnabledSignal()}">
-                        
-                        @if (cableThermalIns.settings.shouldOverrideCi) {
-                            <div class="input-container medium correction-factor-input-text"
-                                [ngClass]="{'error' : !checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi) }">
-
-                                <input id="ci" 
-                                    name="{{ciInputName}}" 
-                                    type="number" 
-                                    maxlength="10" 
-                                    #ciModel="ngModel"
-                                    [(ngModel)]="overrideCi" 
-                                    (input)="onOverrideCiEditing(ciModel, cableThermalIns.opts.overrideCi)" 
-                                    (change)="onOverrideCiEditComplete(ciModel.value, cableThermalIns.opts.overrideCi)" 
-                                    />
-                            </div>
-                            <label *ngIf="!checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi)"
-                                class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
-                                {deratingFactor:'Ci', min:cableThermalIns.opts.overrideCi.minValue | number,
-                                max:cableThermalIns.opts.overrideCi.maxValue | number})}}
-                            </label>
-                        }
-                        @else {
-                            <div class="input-container medium cable-temp-input-text">
-                                <input id="ci" name="ci" type="number" [value]="cableThermalIns.calcValue" />
-                            </div>
-                        }
-                    </div>
-                </div>
-            </div>
+          <div
+            class="input-container medium"
+            [ngClass]="{'error' : !checkIfDistanceValid(distanceModel.value, cableThermalIns.opts.distance) }"
+          >
+            <input
+              id="distance"
+              name="{{distanceInputName}}"
+              type="number"
+              maxlength="10"
+              #distanceModel="ngModel"
+              [(ngModel)]="cableThermalIns.settings.distance"
+              (input)="onDistanceEditing(distanceModel, cableThermalIns.opts.distance)"
+              (change)="onDistanceEditComplete(distanceModel.value, cableThermalIns.opts.distance)"
+            />
+          </div>
+          @if (!checkIfDistanceValid(distanceModel.value, cableThermalIns.opts.distance)) {
+          <label class="sub-text error error-text"
+            >{{t('cable.details.errors.distance', {min:cableThermalIns.opts.distance.minValue | number, max:
+            cableThermalIns.opts.distance.maxValue | number})}}</label
+          >
+          }
         </div>
+
+        <div
+          class="modus-text-input correction-factor-label-inputtext-container override-container"
+          style="padding-top: 18px"
+        >
+          <div class="label-container">
+            <label class="label-text-normal" style="width: 184px; line-height: 32px">Ci</label>
+            <div class="correction-factor-override-button-container">
+              <mep-electricaldomain-override-button
+                [shouldOverride]="cableThermalIns.settings.shouldOverrideCi"
+                [isInputEnabledValue]="isInputEnabledSignal()"
+                (updateOverride)="onUpdateShouldOverrideCi($event)"
+              >
+              </mep-electricaldomain-override-button>
+            </div>
+          </div>
+
+          <div
+            class="modus-text-input"
+            style="width: 240px; padding: 0px"
+            [ngClass]="{'disabled' : cableThermalIns.settings.shouldOverrideCi === false || !isInputEnabledSignal()}"
+          >
+            @if (cableThermalIns.settings.shouldOverrideCi) {
+            <div
+              class="input-container medium correction-factor-input-text"
+              [ngClass]="{'error' : !checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi) }"
+            >
+              <input
+                id="ci"
+                name="{{ciInputName}}"
+                type="number"
+                maxlength="10"
+                #ciModel="ngModel"
+                [(ngModel)]="overrideCi"
+                (input)="onOverrideCiEditing(ciModel, cableThermalIns.opts.overrideCi)"
+                (change)="onOverrideCiEditComplete(ciModel.value, cableThermalIns.opts.overrideCi)"
+              />
+            </div>
+            @if (!checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi)) {
+            <label class="sub-text error error-text"
+              >{{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Ci',
+              min:cableThermalIns.opts.overrideCi.minValue | number, max:cableThermalIns.opts.overrideCi.maxValue |
+              number})}}
+            </label>
+            } } @else {
+            <div class="input-container medium cable-temp-input-text">
+              <input id="ci" name="ci" type="number" [value]="cableThermalIns.calcValue" />
+            </div>
+            }
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
+  }
 </div>
+}

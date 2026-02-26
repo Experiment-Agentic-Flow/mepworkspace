@@ -1,21 +1,49 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorState, initialState, takeoffOrchestratorReducer } from './takeoff-orchestrator.reducer';
 
 describe('TakeoffOrchestrator Reducer', () => {
-  describe('should set takeoffResultInformation', () => {
-    it('should set takeoffResultInformation when takeoffCreated()', () => {
-      const takeoffInformation = {
-        estimateLineItems: [{ id: '1' } as EstimateLineItem],
-        annotationGroups: [{ id: '3' } as AnnotationGroup],
-      };
-      const action = TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffInformation });
+  describe('setTakeoffAnnotationGroups', () => {
+    it('should set takeoffAnnotationGroups when setTakeoffAnnotationGroups action is dispatched', () => {
+      const annotationGroups = [
+        { id: 'group-1', annotations: [], drawingId: 'drawing-1', estimateLineItemId: 'item-1' },
+        { id: 'group-2', annotations: [], drawingId: 'drawing-2', estimateLineItemId: 'item-2' },
+      ] as TakeoffAnnotationGroup[];
+      const action = TakeoffOrchestratorActions.setTakeoffAnnotationGroups({ annotationGroups });
 
       const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
       expect(result).toBeDefined();
+      expect(result.takeoffAnnotationGroups).toEqual(annotationGroups);
+      expect(result.takeoffAnnotationGroups.length).toBe(2);
+    });
+  });
+
+  describe('should set takeoffResultInformation', () => {
+    it('should set takeoffResultInformation and clear takeoffAnnotationGroups when takeoffCreated()', () => {
+      const stateWithGroups: TakeoffOrchestratorState = {
+        ...initialState,
+        takeoffAnnotationGroups: [
+          {
+            id: 'group-1',
+            annotations: [],
+            drawingId: 'drawing-1',
+            estimateLineItemId: 'item-1',
+          } as TakeoffAnnotationGroup,
+        ],
+      };
+      const takeoffInformation = {
+        estimateLineItems: [{ id: '1' } as EstimateLineItem],
+        annotationGroups: [{ id: '3' } as TakeoffAnnotationGroup],
+      };
+      const action = TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffInformation });
+
+      const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(stateWithGroups, action);
+
+      expect(result).toBeDefined();
       expect(result.takeoffResultInformation).toBe(takeoffInformation);
+      expect(result.takeoffAnnotationGroups).toEqual([]);
     });
   });
 

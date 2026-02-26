@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, ArchitecturalItemTypes } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxSelectBoxComponent, DxTemplateDirective } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { ItemTypeCellTemplateComponent } from './item-type-cell-template.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('ItemTypeCellTemplateComponent', () => {
   let component: ItemTypeCellTemplateComponent;
@@ -18,7 +18,7 @@ describe('ItemTypeCellTemplateComponent', () => {
     selectedRowItem$: of({
       id: '1',
       itemDescription: 'item',
-      itemType: QuantityTakeoffItemType.other,
+      itemType: ArchitecturalItemTypes.objectType,
       origin: OriginType.manual,
       estimateId: '1',
     }),
@@ -34,13 +34,18 @@ describe('ItemTypeCellTemplateComponent', () => {
             defaultLang: 'en',
           },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      declarations: [ItemTypeCellTemplateComponent, MockDirective(DxTemplateDirective), MockComponent(DxSelectBoxComponent)],
+      declarations: [
+        ItemTypeCellTemplateComponent,
+        MockDirective(DxTemplateDirective),
+        MockComponent(DxSelectBoxComponent),
+      ],
       providers: [
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
+        provideZoneChangeDetection(),
       ],
-      schemas: [NO_ERRORS_SCHEMA]
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });
 
@@ -71,11 +76,11 @@ describe('ItemTypeCellTemplateComponent', () => {
   it('should handle itemTypeChanged correctly', () => {
     createComponent();
     const cell = { setValue: jest.fn() };
-    const event = { value: QuantityTakeoffItemType.other };
+    const event = { value: ArchitecturalItemTypes.objectType };
 
     component.itemTypeChanged(cell, event);
 
-    expect(cell.setValue).toHaveBeenCalledWith(QuantityTakeoffItemType.other);
+    expect(cell.setValue).toHaveBeenCalledWith(ArchitecturalItemTypes.objectType);
   });
 
   it('isElement() should return true if the item has parentId', () => {

@@ -49,31 +49,10 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
-  it("getAvailableLineItemSizes() should return the available size name'", () => {
-    const storeState = { estimateTakeoff: { availableLineItemSizes: [{ size: 'size', laborHours: 1, unitPrice: 2 }] } };
-    const result = estimateTakeoffQuery.getAvailableLineItemSizes(storeState);
-
-    expect(result).toEqual(['size']);
-  });
-
-  it("getIsLineItemDescriptionUniqueError() should return the value for isLineItemDescriptionUniqueError'", () => {
-    const storeState = { estimateTakeoff: { isLineItemDescriptionUniqueError: true } };
-    const result = estimateTakeoffQuery.getIsLineItemDescriptionUniqueError(storeState);
-
-    expect(result).toEqual(true);
-  });
-
   it("getIsAuditTrailLoaded() should return the current 'isAuditTrailLoaded' status", () => {
     const storeState = { estimateTakeoff: { isAuditTrailLoaded: true } };
 
     const result = estimateTakeoffQuery.getIsAuditTrailLoaded(storeState);
-
-    expect(result).toBe(true);
-  });
-
-  it("getIsLineItemsQuantitiesUpdated () should return the value of 'isLineItemsQuantitiesUpdated'", () => {
-    const storeState = { estimateTakeoff: { isLineItemsQuantitiesUpdated: true } };
-    const result = estimateTakeoffQuery.getIsLineItemsQuantitiesUpdated(storeState);
 
     expect(result).toBe(true);
   });
@@ -89,6 +68,13 @@ describe('EstimateTakeoff Selectors', () => {
 it("getIsWbsUpdatedSuccessfully() should return the value of 'isUpdatedWbsSuccessfully'", () => {
   const storeState = { estimateTakeoff: { isUpdatedWbsSuccessfully: true } };
   const result = estimateTakeoffQuery.getIsWbsUpdatedSuccessfully(storeState);
+
+  expect(result).toBe(true);
+});
+
+it("getIsAssemblyReplaced() should return the value of 'isAssemblyReplaced'", () => {
+  const storeState = { estimateTakeoff: { isAssemblyReplaced: true } };
+  const result = estimateTakeoffQuery.getIsAssemblyReplaced(storeState);
 
   expect(result).toBe(true);
 });

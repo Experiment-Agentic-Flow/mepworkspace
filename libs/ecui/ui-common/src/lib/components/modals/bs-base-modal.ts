@@ -18,9 +18,7 @@ export class BaseModalData {
   eventArgs: any;
 }
 
-@Directive({
-  standalone: false
-})
+@Directive()
 export class BsBaseModal {
   @Input() id = "bs-modal";
   @Input() closeClickOutside = false;

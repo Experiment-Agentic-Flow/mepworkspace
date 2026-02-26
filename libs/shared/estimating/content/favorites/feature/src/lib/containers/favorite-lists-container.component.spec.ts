@@ -8,7 +8,7 @@ import { Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-items-grid-column-definition';
 import { FavoriteListsContainerComponent } from './favorite-lists-container.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
@@ -65,6 +65,7 @@ describe('FavoriteListsContainerComponent', () => {
           provide: AuthenticateApi,
           useValue: authenticateApi,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

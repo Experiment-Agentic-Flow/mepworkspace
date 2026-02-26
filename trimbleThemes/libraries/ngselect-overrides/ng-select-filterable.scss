@@ -2,8 +2,8 @@
 @use '../../core/font.scss' as font;
 
 .ng-select {
-  background-color: colors.$col_white;
-  border-color: colors.$col_gray_1;
+  background-color: colors.$col_neutral_white;
+  border-color: colors.$col_neutral_gray_1;
 }
 
 .ng-select .ng-select-container {
@@ -29,31 +29,31 @@
 }
 
 .ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
-  border-color: colors.$col_gray_1;
+  border-color: colors.$col_neutral_gray_1;
 }
 
 /* Scrollbar Styles */
 .ng-select .ng-dropdown-panel .scroll-host {
   /* Firefox */
   scrollbar-width: thin; // px values not supported
-  scrollbar-color: colors.$col_gray_3 colors.$col_white;
+  scrollbar-color: #bfbfc6 colors.$col_neutral_white;
 
   /* Chrome/Webkit */
   &::-webkit-scrollbar {
     width: 4px;
   }
   &::-webkit-scrollbar-thumb {
-    background-color: colors.$col_gray_3;
+    background-color: #bfbfc6;
     border-radius: 8px;
   }
 
   &:hover {
     /* Firefox */
-    scrollbar-color: colors.$col_gray_8 colors.$col_white;
+    scrollbar-color: colors.$col_neutral_gray_8 colors.$col_neutral_white;
 
     /* Chrome/Webkit */
     &::-webkit-scrollbar-thumb {
-      background-color: colors.$col_gray_8;
+      background-color: colors.$col_neutral_gray_8;
     }
   }
 }
@@ -72,7 +72,7 @@
 }
 
 .ng-select .ng-select-container .ng-value-container .ng-placeholder {
-  color: colors.$col_gray_5;
+  color: colors.$col_neutral_gray_5;
   font-family: font.$primary-font;
   font-weight: font.$font-weight-regular;
   font-style: font.$font-style-italic;

@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CanvasLassoToolbarComponent } from './canvas-lasso-toolbar.component';
 import { LassoToolbarButtonsConfig } from './lasso-toolbar-buttons.config';
-import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
+import { ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockComponent, MockService } from 'ng-mocks';
 
@@ -20,7 +21,8 @@ describe('CanvasLassoToolbarComponent', () => {
         MockComponent(ToolbarButtonsComponent),
       ],
       providers: [
-        { provide: LassoToolbarButtonsConfig, useValue: lassoToolbarConfig }
+        { provide: LassoToolbarButtonsConfig, useValue: lassoToolbarConfig },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

@@ -1,8 +1,7 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked } from "@angular/core";
-import { TranslocoService } from "@jsverse/transloco";
+import { Component, OnInit, OnDestroy, AfterViewChecked, signal } from "@angular/core";
+import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
 import { FieldPath, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { DataType, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
-
 import {
   SnackbarService,
   SnackbarEntryMessageType,
@@ -15,20 +14,22 @@ import {
   TableValidateInputField,
   TableGetRowInfo,
   FindState,
-  FindCommandNames,
   TitleBarService,
-  TitleBarMode
+  TitleBarMode,
+  ComboTitleComponent,
+  SpinnerComponent
 } from "@hcworkspace/ecui/ui-common";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { KeyQuantityTypeService, KeyQuantityTypeDto, KeyQuantityType} from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { KeyQuantityTypeRow } from "../../editing-keyquantitytype-row";
 import { Subject, takeUntil } from "rxjs";
 
+
 @Component({
   selector: "twineworkspace-keyquantitytypetable",
   templateUrl: "./keyquantitytype-table.component.html",
   styleUrls: ["./keyquantitytype-table.component.scss"],
-  standalone: false
+  imports: [TranslocoDirective, ComboTitleComponent, TableComponent, SpinnerComponent]
 })
 export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterViewChecked {
   private unsubscribe = new Subject<void>();  
@@ -44,7 +45,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   keyQuantityTypesLoadError: boolean = false;
   keyQuantityTypeColumnInfos: SimpleColumnInfo[] = [];
   selectedKeyQuantityType: KeyQuantityTypeRow;
-  disableCreateButton: boolean;
+  disableCreateButton = signal<boolean>(false);
   
   allKeyQuantityTypes: KeyQuantityTypeRow[] = [];
 
@@ -131,14 +132,14 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       if (this.keyQuantityTypesLoadError) {
           this.emptyStateData.title = this.translate("emptyStateLoadErrorTitle");
           const errorText = error ? (error.error ? error.error : (error.status ? error.status.toString() : "")) : "";
-          this.emptyStateData.innerHtml = this.translate("emptyStateLoadErrorText", { errorText: errorText });
+          this.emptyStateData.innerText = this.translate("emptyStateLoadErrorText", { errorText: errorText });
           this.emptyStateData.icon = "sad-faces.svg";
       } else if (this.keyQuantityTypesLoaded) {
           this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
-          this.emptyStateData.innerHtml = this.translate("emptyStateNoRowsText");
+          this.emptyStateData.innerText = this.translate("emptyStateNoRowsText");
       } else {
           this.emptyStateData.title = this.translate("emptyStateLoadingTitle");
-          this.emptyStateData.innerHtml = this.translate("emptyStateLoadingText");
+          this.emptyStateData.innerText = this.translate("emptyStateLoadingText");
           this.emptyStateData.icon = EmptyStateData.noIcon;
       }
   }
@@ -276,7 +277,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       if ( ! row.isNewItem)
         error.errorCode = "fieldIsRequired";
     } else {
-        const dupValue = rows.firstOrDefault(kqt => kqt != row && kqt.keyQuantityType[fieldName] === value);
+        const dupValue = rows.find(kqt => kqt != row && kqt.keyQuantityType[fieldName] === value);
       
         if (dupValue) {
         error.errorCode = "nameAlreadyExists2";
@@ -335,11 +336,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   }
 
   disableTableCreateButton(isErrorExists: boolean) {
-    if (isErrorExists) {
-      this.disableCreateButton = true;
-    } else if (!isErrorExists) {
-      this.disableCreateButton = false;
-    }
+    this.disableCreateButton.set(isErrorExists);
   }
 
   showSnackbar(

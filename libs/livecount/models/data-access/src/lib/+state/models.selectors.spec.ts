@@ -89,9 +89,9 @@ describe('models selectors', () => {
     const results = ModelsQuery.getModel3DTakeoffItemsAdded(storeState);
     expect(results).toBe(true);
   });
-  it('getModel3DTakeoffItemsAdding() should return the model3DTakeoffItemsAdding', () => {
-    modelsState.model3DTakeoffItemsAdding = true;
-    const results = ModelsQuery.getModel3DTakeoffItemsAdding(storeState);
+  it('getIsModelsOperationInProgress() should return the isModelsOperationInProgress', () => {
+    modelsState.isModelsOperationInProgress = true;
+    const results = ModelsQuery.getIsModelsOperationInProgress(storeState);
     expect(results).toBe(true);
   });
   it('getModel3DProperties() should return the model3DProperties', () => {
@@ -161,9 +161,14 @@ describe('models selectors', () => {
   it('getModelOrchestratorState() should return the modelsOrchestratorState', () => {
     modelsState.modelsOrchestratorState = {
       hubConnected: false,
-      modelConversionInProgress: true,
     };
     const results = ModelsQuery.getModelOrchestratorState(storeState);
     expect(results).toEqual(modelsState.modelsOrchestratorState);
+  });
+
+  it('getModelConversionInProgress() should return the model conversion progress percentage', () => {
+    modelsState.modelConversionInProgress = 80;
+    const results = ModelsQuery.getModelConversionInProgress(storeState);
+    expect(results).toBe(80);
   });
 });

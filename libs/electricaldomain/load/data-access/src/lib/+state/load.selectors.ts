@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { LOAD_FEATURE_KEY, LoadState, loadAdapter } from './load.reducer';
+import { LOAD_FEATURE_KEY, LoadState } from './load.reducer';
 import { Dictionary, MAX_DECIMAL_PLACES_FOR_DISPLAY, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 // Lookup the 'Load' feature state managed by NgRx

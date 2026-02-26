@@ -2,9 +2,9 @@ import { Component, Input } from "@angular/core"
 
 @Component({
   selector: "twineworkspace-empty-state",
-    templateUrl: "./empty-state.component.html",
-    styleUrls: [ "./empty-state.component.css" ],
-  standalone: false
+  templateUrl: "./empty-state.component.html",
+  styleUrls: ["./empty-state.component.css"],
+  imports: []
 })
 export class EmptyStateComponent {
     noIcon = EmptyStateData.noIcon;
@@ -18,7 +18,6 @@ export class EmptyStateComponent {
     @Input() maxTextWidth: string;
     @Input() innerText: string;
     // Can have style but not class
-    @Input() innerHtml: string;
     @Input() backgroundColor: string = "#EEF3F6";
     @Input() titleWidth:string;
 }
@@ -30,6 +29,5 @@ export class EmptyStateData {
   iconWidth: string = "120px"
   icon: string = "common-empty-state-item.svg";
   innerText: string;
-  innerHtml: string;
   isHorizontal: boolean = true;
 }

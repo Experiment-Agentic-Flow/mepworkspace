@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 
 import { TablePopupComponent } from './table-popup.component';
@@ -10,7 +11,10 @@ describe('TablePopupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ TablePopupComponent ]
+      imports: [TablePopupComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });
@@ -27,13 +31,13 @@ describe('TablePopupComponent', () => {
 
   
   it("should emit onCancel", () => {
-    const closeEmit = spyOn(component.close, "emit");
+    const closeEmit = jest.spyOn(component.close, "emit");
     component.onCancel();
     expect(closeEmit).toHaveBeenCalled();
   });
 
   it("should emit onConfirm", () => {
-    const closeEmit = spyOn(component.close, "emit");
+    const closeEmit = jest.spyOn(component.close, "emit");
     component.onConfirm();
     expect(closeEmit).toHaveBeenCalled();
   });

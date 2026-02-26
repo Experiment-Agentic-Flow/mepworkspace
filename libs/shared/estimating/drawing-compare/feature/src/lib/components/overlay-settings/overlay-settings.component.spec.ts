@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -31,7 +32,9 @@ describe('OverlaySettingsComponent', () => {
         MockComponent(ToggleButtonComponent),
         MockDirective(ColorPickerDirective),
       ],
-      providers: [{ provide: OverlaySettingsService, useFactory: () => overlaySettingsService }],
+      providers: [{ provide: OverlaySettingsService, useFactory: () => overlaySettingsService },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

@@ -117,7 +117,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] deSelectCoords = { new(300, 300) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _canvasMeasurementSummaryHelper.RightClickRowAndFindInDrawing(0);
-      _waitHelper.PowerNap();
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal("Area", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
     }
 
@@ -148,11 +148,14 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] selectCountCoords = { new(300, 100) };
       PointCoords[] deSelectCoords = { new(300, 300) };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+
       // draw linked length with item description
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyLengthCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _debugToolsSidePanelHelper.UpdateTakeoffItemDescription("ItemDescription");
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
+
       // draw unlinked count with Annotation Description
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(xyCountCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCountCoords);
@@ -160,12 +163,12 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("LCN_QA");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
+
       // draw unlinked area
       _areaHelper.DrawUnlinkedArea();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
-      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryPage.WaitForLayerField(0);
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryDownloadButton();
     }
 
@@ -177,7 +180,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheQuantitiesIncreasedByAddToRun()
     {
       var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true, IncludeUOM = true };
-      _waitHelper.PowerNap("large");
 
       string expectedLength;
       string expectedUOM;
@@ -221,7 +223,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true, IncludeUOM = true };
       PointCoords[] deSelectCoords = { new(200, 200) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
-      _waitHelper.PowerNap("large");
 
       string expectedLength;
       string expectedUOM;
@@ -265,7 +266,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] deSelectCoords = { new(600, 600) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
-      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryPage.WaitForLayerField(0);
 
       var options = new MeasurementSummaryOptions
       {
@@ -297,7 +298,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -325,7 +326,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithAdders()
     {
       var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true, IncludeUOM = true };
-      _waitHelper.PowerNap("large");
 
       string expectedLength;
       string expectedUOM;
@@ -376,7 +376,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithElevation()
     {
       var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true, IncludeUOM = true };
-      _waitHelper.PowerNap("large");
 
       string expectedLength;
       string expectedUOM;
@@ -419,7 +418,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithAddedPoint()
     {
       var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true, IncludeUOM = true };
-      _waitHelper.PowerNap("large");
 
       string expectedLength;
       string expectedUOM;
@@ -450,7 +448,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     {
       PointCoords[] deselectLengthCoords = { new(200, 200) };
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 85, "addPoint");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(deselectLengthCoords);
     }
 
@@ -462,7 +459,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithDeletedPoint()
     {
       var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true, IncludeUOM = true };
-      _waitHelper.PowerNap("xlarge");
 
       string expectedLength;
       string expectedUOM;
@@ -502,7 +498,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheUpdatedAnnotationDescriptionForTheUnlinkedLength()
     {
       var options = new MeasurementSummaryOptions { IncludeAnnotationDescription = true };
-      _waitHelper.PowerNap("xlarge");
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
           rowIndex: 1,
           options: options,
@@ -528,7 +523,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesLinkedLengthInTheMeasuremementSummary()
     {
       var options = new MeasurementSummaryOptions { GetAll = true };
-      _waitHelper.PowerNap("xlarge");
 
       string expectedLength;
       string expectedUOM;
@@ -547,7 +541,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -589,7 +583,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesLinkedLengthLayerInTheMeasuremementSummary()
     {
       var options = new MeasurementSummaryOptions { IncludeLayer = true };
-      _waitHelper.PowerNap("xlarge");
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 3,
@@ -604,10 +597,10 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] selectCoords = { new(425, 250) };
       PointCoords[] deSelectAnnotation = { new(425, 300) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAnnotation);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
     }
 
     #endregion Length : Update Layer Linked Length - InApp Measurement Summary
@@ -618,7 +611,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesDrawingNameInTheMeasuremementSummary()
     {
       var options = new MeasurementSummaryOptions { IncludeDrawingName = true };
-      _waitHelper.PowerNap("xlarge");
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 0,
@@ -641,7 +633,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheLinkedAndUnlinkedRuns()
     {
       var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeCount = true, IncludeIsLinked = true, IncludeUOM = true };
-      _waitHelper.PowerNap("xlarge");
 
       string expectedLength1;
       string expectedLength2;
@@ -689,7 +680,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(250, 250, "split");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAnnotation);
     }
 
@@ -701,7 +691,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheQuantitiesOfTheMergedRun()
     {
       var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeCount = true, IncludeIsLinked = true, IncludeUOM = true };
-      _waitHelper.PowerNap("large");
 
       string expectedLength;
       string expectedUOM;
@@ -736,9 +725,10 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] deSelectAnnotation = { new(425, 300) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoordsSource);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(425, 250, "merge");
-      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      _waitHelper.PowerNap("medium");
+      _canvasMeasurementSummaryPage.ClickSortAscendingCountColumn();
+      _canvasMeasurementSummaryPage.ClickSortAscendingLengthColumn();
+      _canvasMeasurementSummaryPage.ClickSortAscendingLinkedAnnotationColumn();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAnnotation);
     }
 
@@ -750,7 +740,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheLinkStatusOfTheLengthRun()
     {
       var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeCount = true, IncludeIsLinked = true, IncludeUOM = true };
-      _waitHelper.PowerNap("large");
 
       string expectedLength;
       string expectedUOM;
@@ -768,7 +757,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
-          rowIndex: 0,
+          rowIndex: 2,
           options: options,
           expectedLength: expectedLength,
           expectedCount: "6",
@@ -792,7 +781,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheUpdatedQuantitiesInTheMeasurementSummary()
     {
       var options = new MeasurementSummaryOptions { IncludeLength = true };
-      _waitHelper.PowerNap("large");
 
       string expectedLength1;
       string expectedLength2;
@@ -840,10 +828,9 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheWorkspaceNameInTheMesaurementSummaryForTheUnlinkedLength()
     {
       var options = new MeasurementSummaryOptions { IncludeWorkspace = true };
-      _waitHelper.PowerNap("xlarge");
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
-          rowIndex: 4,
+          rowIndex: 2,
           options: options,
           expectedWorkspace: "Workspace 1"
         );
@@ -868,7 +855,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] deSelectCoords = { new(600, 600) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
-      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryPage.WaitForLayerField(0);
 
       var options = new MeasurementSummaryOptions
       {
@@ -889,7 +876,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -941,7 +928,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheUpdatedAnnotationDescriptionForTheUnlinkedArea()
     {
       var options = new MeasurementSummaryOptions { IncludeAnnotationDescription = true };
-      _waitHelper.PowerNap("xlarge");
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
           rowIndex: 0,
           options: options,
@@ -954,6 +940,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] selectCoords = { new(100, 100) };
       PointCoords[] deSelectCoords = { new(200, 225) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription(" Annotation Description");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
     }
@@ -967,7 +954,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     {
       PointCoords[] deSelectCoords = { new(500, 500) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
-      _waitHelper.PowerNap("large");
 
       var options = new MeasurementSummaryOptions
       {
@@ -1015,7 +1001,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
 
       var options = new MeasurementSummaryOptions { GetAll = true };
-      _waitHelper.PowerNap("xlarge");
 
       string expectedLength; ;
       string expectedArea;
@@ -1037,7 +1022,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1080,7 +1065,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesLinkedAreaLayerInTheMeasuremementSummary()
     {
       var options = new MeasurementSummaryOptions { IncludeLayer = true };
-      _waitHelper.PowerNap("xlarge");
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 1,
@@ -1095,9 +1079,9 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] selectCoords = { new(400, 150) };
       PointCoords[] deSelectAnnotation = { new(75, 75) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAnnotation);
     }
 
@@ -1109,7 +1093,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheLinkStatusOfTheAreaRun()
     {
       var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeArea = true, IncludeIsLinked = true };
-      _waitHelper.PowerNap("large");
 
       string expectedArea;
       string expectedLength;
@@ -1150,7 +1133,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheUpdatedAreaQuantitiesInTheMeasurementSummary()
     {
       var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeArea = true };
-      _waitHelper.PowerNap("large");
 
       string expectedLength1;
       string expectedLength2;
@@ -1184,7 +1166,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheWorkspaceNameInTheMesaurementSummaryForTheUnlinkedArea()
     {
       var options = new MeasurementSummaryOptions { IncludeWorkspace = true };
-      _waitHelper.PowerNap("xlarge");
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 2,
@@ -1215,7 +1196,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] deSelectCoords = { new(600, 600) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
-      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryPage.WaitForLayerField(0);
 
       var options = new MeasurementSummaryOptions
       {
@@ -1230,7 +1211,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1280,7 +1261,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1313,7 +1294,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [Then(@"the estimator validates the quantities of the group with deleted point")]
     public void ThenTheEstimatorValidatesTheQuantitiesOfTheGroupWithDeletedPoint()
     {
-      _waitHelper.PowerNap("large");
       var options = new MeasurementSummaryOptions
       {
         IncludeLayer = true,
@@ -1327,7 +1307,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1358,7 +1338,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheUpdatedAnnotationDescriptionForTheUnlinkedPointGroup()
     {
       var options = new MeasurementSummaryOptions { IncludeAnnotationDescription = true };
-      _waitHelper.PowerNap("xlarge");
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
           rowIndex: 0,
           options: options,
@@ -1384,12 +1363,11 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesLinkedPointGroupInTheMeasuremementSummary()
     {
       var options = new MeasurementSummaryOptions { GetAll = true };
-      _waitHelper.PowerNap("xlarge");
 
       string[] expectedEmails = new string[]
       {
         "lcselenium@trimbleautomation.com trimbleautomation.com",
-        "lcperformance@trimbleautomation.com trimbleautomation.com",
+        "lcperformance trimbleautomation.com",
         "danielboariu_selenium@trimbleautomation.com trimbleautomation.com" ,
         "ryankamp_selenium@trimbleautomation.com trimbleautomation.com"
       };
@@ -1431,7 +1409,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesLinkedPointGroupLayerInTheMeasuremementSummary()
     {
       var options = new MeasurementSummaryOptions { IncludeLayer = true };
-      _waitHelper.PowerNap("xlarge");
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 1,
@@ -1446,10 +1423,11 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] selectCoords = { new(85, 250) };
       PointCoords[] deSelectAnnotation = { new(75, 75) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAnnotation);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsClosed();
     }
 
     #endregion Count : Update Layer Linked Count - InApp Measurement Summary
@@ -1489,7 +1467,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void WhenTheEstimatorSplitsThePointGroup()
     {
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 250, "split");
-      _waitHelper.PowerNap("large");
     }
 
     #endregion Count : Split point group
@@ -1519,7 +1496,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] mergeCoords = { new(425, 250) };
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 250, "merge");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(mergeCoords);
-      _waitHelper.PowerNap("large");
     }
 
     #endregion Count : Merge point group
@@ -1529,7 +1505,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [Then(@"the estimator validates the link status of the point group")]
     public void ThenTheEstimatorValidatesTheLinkStatusOfThePointGroup()
     {
-      _waitHelper.PowerNap("large");
       var options = new MeasurementSummaryOptions
       {
         IncludeCount = true,
@@ -1559,7 +1534,6 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void ThenTheEstimatorValidatesTheWorkspaceNameInTheMesaurementSummaryForTheUnlinkedCount()
     {
       var options = new MeasurementSummaryOptions { IncludeWorkspace = true };
-      _waitHelper.PowerNap("xlarge");
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 2,

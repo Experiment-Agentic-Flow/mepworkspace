@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { PhaseComponent } from './phase.component';
 
 describe('PhaseComponent', () => {
@@ -8,6 +9,9 @@ describe('PhaseComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PhaseComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(PhaseComponent);

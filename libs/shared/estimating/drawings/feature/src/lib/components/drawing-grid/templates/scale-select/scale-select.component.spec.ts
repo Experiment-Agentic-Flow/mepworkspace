@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -47,6 +47,7 @@ describe('ScaleSelectComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: AnnotationsApi, useFactory: () => annotationsApi },
         { provide: ScalesService, useFactory: () => scalesService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

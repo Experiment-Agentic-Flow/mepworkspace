@@ -15,8 +15,6 @@ import {
 } from './components/attribute-list-panel/attribute-list-panel.component';
 import { AutoCompleteComponent } from './components/autoComplete/auto-complete.component';
 import { BreadcrumbComponent } from './components/breadcrumb/breadcrumb.component';
-import { TwineCommonSimpleControlsModule } from './components/simple-controls/twine-common-simple-controls.module';
-import { ChipLiteModule } from './components/chips/chip-lite.module';
 import { BsComboBoxComponent } from './components/bs-combobox/bs-combobox.component';
 import { BsHierarchicalComboBoxComponent } from './components/bs-combobox/bs-hierarchical-combobox/bs-hierarchical-combobox.component';
 import { BsCheckBoxComboBoxComponent } from './components/bs-combobox/bs-checkbox-combobox/bs-checkbox-combobox.component';
@@ -76,12 +74,19 @@ import { ComboBoxComponent } from './components/combobox/combobox.component';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { StatusBarComponent } from './components/statusbar/statusbar.component';
 import { ChangeHistoryComponent } from './components/change-history/change-history.component';
-import { ChangeHistoryRowComponent } from './components/change-history/change-history-row/change-history-row.component';
 import { ChangeFilterComponent } from './components/change-history/change-filter/change-filter.component';
 import { BannerComponent } from './components/banner/banner.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
+import { SimpleComboBoxComponent } from './components/simple-controls/simple-combo-box/simple-combo-box.component';
+import { SimpleTextInputWithAutoSuggestOptionsComponent } from './components/simple-controls/simple-text-input-with-auto-suggest-options/simple-text-input-with-auto-suggest-options.component';
+import { SimpleTextInputComponent } from './components/simple-controls/simple-text-input/simple-text-input.component';
+import { GetSuggestionsDataSourceComponent } from './components/get-suggestions-data-source/get-suggestions-data-source';
+import { SelectedItemDataSourceComponent } from './components/selected-item-data-source/selected-item-data-source.component';
+import { ChipLiteDeleteComponent } from './components/chips/chip-lite-delete.component/chip-lite-delete.component';
+import { ChipLiteSelectComponent } from './components/chips/chip-lite-select.component/chip-lite-select.component';
+import { ChipLiteComponent } from './components/chips/chip-lite.component/chip-lite.component';
 
 @NgModule({
   imports: [
@@ -90,16 +95,12 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     FormsModule,
     ReactiveFormsModule,
     AngularSvgIconModule.forRoot(),
-    ChipLiteModule,
     UtilsCommonModule,
     DragDropModule,
-    TwineCommonSimpleControlsModule,
     ScrollingModule,
     TranslocoModule,
     TranslocoLocaleModule,
     WjInputModule,
-  ],
-  declarations: [
     TrimbleButtonComponent,
     TrimbleInputFieldComponent,
     TrimbleInfoBoxComponent,
@@ -164,12 +165,19 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     ViewManagerComponent,
     StatusBarComponent,
     ChangeHistoryComponent,
-    ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
+    GetSuggestionsDataSourceComponent,
+    SelectedItemDataSourceComponent,
+    SimpleComboBoxComponent,
+    SimpleTextInputComponent,
+    SimpleTextInputWithAutoSuggestOptionsComponent,
+    ChipLiteComponent,
+    ChipLiteDeleteComponent,
+    ChipLiteSelectComponent
   ],
   exports: [
     TrimbleButtonComponent,
@@ -193,7 +201,6 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     IconButtonComponent,
     CustomCheckBoxComponent,
     CheckBoxComboBoxComponent,
-    ChipLiteModule,
     ComboTitleComponent,
     CreationWizardComponent,
     ExpandoRowComponent,
@@ -227,7 +234,6 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     WaitingTextComponent,
     ChipPanelComponent,
     ChipWbsBoxComponent,
-    TwineCommonSimpleControlsModule,
     FilterPanelComponent,
     FilterRowComponent,
     GroupSortRowComponent,
@@ -237,12 +243,17 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     ViewManagerComponent,
     StatusBarComponent,
     ChangeHistoryComponent,
-    ChangeHistoryRowComponent,
     ChangeFilterComponent,
     BannerComponent,
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
+    SimpleComboBoxComponent,
+    SimpleTextInputComponent,
+    SimpleTextInputWithAutoSuggestOptionsComponent,
+    ChipLiteComponent,
+    ChipLiteDeleteComponent,
+    ChipLiteSelectComponent
   ],
 })
 export class UiCommonModule {}

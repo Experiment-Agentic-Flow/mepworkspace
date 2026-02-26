@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
@@ -52,6 +52,7 @@ describe('ImportItemsComponent', () => {
           provide: IMPORT_ITEMS_EXPORT_TOOL_LINK,
           useValue: 'importItemsExportToolLink',
         },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

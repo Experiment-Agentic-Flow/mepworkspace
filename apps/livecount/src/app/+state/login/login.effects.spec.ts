@@ -24,7 +24,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TermsOfServiceCommands, TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -197,18 +197,18 @@ describe('LoginEffects', () => {
     });
   });
 
-  it('should dispatch GetSession on TermsActions.userHasAcceptedTerms action', () => {
+  it('should dispatch GetSession on userHasAcceptedTerms event', () => {
     const subject: LoginEffects = TestBed.inject(LoginEffects);
 
-    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+    actions$ = hot('a', { a: TermsOfServiceEvents.userHasAcceptedTerms() });
 
     expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
-  it('should dispatch GetSession on TermsActions.acceptedTermsSuccess action', () => {
+  it('should dispatch GetSession on acceptedTermsSuccess event', () => {
     const subject: LoginEffects = TestBed.inject(LoginEffects);
 
-    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+    actions$ = hot('a', { a: TermsOfServiceEvents.acceptedTermsSuccess() });
 
     expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
   });
@@ -382,7 +382,7 @@ describe('LoginEffects', () => {
     });
   });
 
-  it('should dispatch TermsActions.getAcceptanceTermsStatus on LicenseActions.loadLicenseSuccess action with getByTag payload set to true', () => {
+  it('should dispatch getAcceptanceTermsStatus command on LicenseActions.loadLicenseSuccess action with getByTag=true', () => {
     customerFacade.customer$ = of({ accountId: 'test', licenseType: 1, sku: 'sku22' } as Customer);
     const trimbleLicense: TrimbleLicense = {
       id: 'id-license',
@@ -399,7 +399,7 @@ describe('LoginEffects', () => {
     const effects = TestBed.inject(LoginEffects);
 
     expect(effects.getAcceptanceTermsStatus$).toBeObservable(
-      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
+      hot('a', { a: TermsOfServiceCommands.getAcceptanceTermsStatus('sku22', true) })
     );
   });
 

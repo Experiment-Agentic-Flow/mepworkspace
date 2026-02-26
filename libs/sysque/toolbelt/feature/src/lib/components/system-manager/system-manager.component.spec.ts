@@ -15,7 +15,7 @@ import { SystemManagerInfo } from '../../models/system-manager-model';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
-import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
+import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, QueryList, provideZoneChangeDetection } from '@angular/core';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
@@ -79,7 +79,8 @@ describe('SystemManagerComponent', () => {
       providers: [
         { provide: SYSTEM_MANAGER_FACADE_TOKEN, useValue: systemManagerFacade },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
-        { provide: ChangeDetectorRef, useValue: cd }
+        { provide: ChangeDetectorRef, useValue: cd },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

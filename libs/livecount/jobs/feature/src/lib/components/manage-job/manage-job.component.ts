@@ -160,9 +160,9 @@ export class ManageJobComponent implements OnInit {
 
   private populateFormForEdit() {
     this.jobForm.controls.name.setValue(this.selectedEstimate.name);
-    const localisedIndustry = this.translocoService.translate(
-      `mepEstimates.industry.${this.selectedEstimate.industry.toLowerCase()}`
-    );
+  
+    const localisedIndustry = this.industriesApi.getIndustries().find(i => i.type === this.selectedEstimate.industry)?.name
+     
     this.currentIndustry = { type: this.selectedEstimate.industry, name: localisedIndustry };
     this.availableIndustries = [{ type: this.selectedEstimate.industry, name: localisedIndustry }];
     this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);

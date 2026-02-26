@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
 import { NgSelectModule } from "@ng-select/ng-select";
@@ -42,6 +42,7 @@ describe('ContractorStatusDateCellTemplateComponent', () => {
       declarations: [ContractorStatusDateCellTemplateComponent, WrapperComponent],
       providers: [
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   }));

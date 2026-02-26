@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from "@jsverse/transloco";
@@ -15,8 +16,9 @@ describe('CreationWizardComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [CreationWizardComponent],
-      imports: [FormsModule, 
+      imports: [
+        CreationWizardComponent,
+        FormsModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -26,7 +28,9 @@ describe('CreationWizardComponent', () => {
         }),
         TranslocoLocaleModule
       ],
-      providers: [provideRouter([])]
+      providers: [provideRouter([]),
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

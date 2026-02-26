@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ReportDownloadOptionsPopupComponent } from './report-download-options-popup.component';
 import { By } from '@angular/platform-browser';
 
@@ -9,6 +10,9 @@ describe('ReportDownloadOptionsPopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ReportDownloadOptionsPopupComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ReportDownloadOptionsPopupComponent);

@@ -3,7 +3,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TestHelper } from '../../../test-helper';
 import { KeyboardEventKey } from '../../common/keyboard';
 
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { InputLabelComponent } from '../../input-label/input-label.component';
@@ -19,7 +19,12 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, 
+      imports: [
+        BsHierarchicalComboBoxComponent,
+        InputLabelComponent,
+        TextInputErrorComponent,
+        TextInputComponent,
+        RouterTestingModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -29,11 +34,8 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         }),
         FormsModule
       ],
-      declarations: [
-        BsHierarchicalComboBoxComponent,
-        InputLabelComponent,
-        TextInputErrorComponent,
-        TextInputComponent,
+      providers: [
+        provideZoneChangeDetection()
       ]
     })
       .compileComponents();

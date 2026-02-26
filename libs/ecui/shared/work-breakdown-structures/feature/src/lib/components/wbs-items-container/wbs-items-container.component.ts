@@ -3,12 +3,14 @@ import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { EditingWbsRow } from '../../wbs-model';
 import { WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Observable } from 'rxjs';
+import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
+
 
 @Component({
   selector: 'wbs-items-container',
   templateUrl: './wbs-items-container.component.html',
   styleUrls: ['./wbs-items-container.component.scss'],
-  standalone: false
+  imports: [WbsItemRowComponent]
 })
 export class WbsItemsContainerComponent {
   // wbs type table data

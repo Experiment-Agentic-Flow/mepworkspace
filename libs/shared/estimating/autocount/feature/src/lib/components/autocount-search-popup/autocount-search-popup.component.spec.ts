@@ -1,4 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
@@ -84,6 +85,7 @@ describe('AutocountSearchPopupComponent', () => {
           provide: AutocountImageService,
           useValue: autocountImageService,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

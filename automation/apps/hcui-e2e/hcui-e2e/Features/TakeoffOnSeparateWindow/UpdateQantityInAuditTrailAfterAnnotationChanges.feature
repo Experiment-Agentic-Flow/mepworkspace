@@ -2,6 +2,7 @@ Feature: Update quantity in Audit Trail after annotation changes
 
 Change annotation and update quantity in Audit Trail
 
+@p1
 Scenario: Estimator moves a point of a  Length based Trade Service in Primary Drawing Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
@@ -13,6 +14,7 @@ Scenario: Estimator moves a point of a  Length based Trade Service in Primary Dr
 		  | regionIndustry |
 		  | USElec         |
 
+@p1
 Scenario: Estimator deletes a point of a Count based Trade Service in Primary Drawing Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
@@ -24,6 +26,7 @@ Scenario: Estimator deletes a point of a Count based Trade Service in Primary Dr
       | regionIndustry |
       | USElec         |
 
+@p1
 Scenario: Estimator uses Add To Run to add a point of a Length based Trade Service in Primary Drawing Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
@@ -35,6 +38,7 @@ Scenario: Estimator uses Add To Run to add a point of a Length based Trade Servi
       | regionIndustry |
       | USElec         |
    
+@p1
 Scenario: Estimator uses Add Point to insert a point in a Length based Trade Service in Primary Drawing Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
@@ -46,6 +50,7 @@ Scenario: Estimator uses Add Point to insert a point in a Length based Trade Ser
       | regionIndustry |
       | USElec         |
 
+@p1
 Scenario: Estimator excludes a point of a Count based Trade Service in Primary Drawing Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
@@ -57,6 +62,7 @@ Scenario: Estimator excludes a point of a Count based Trade Service in Primary D
       | regionIndustry |
       | USElec         |
 
+@p1
 Scenario: Estimator includes a point of a Count based Trade Service in Primary Drawing Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
@@ -69,6 +75,7 @@ Scenario: Estimator includes a point of a Count based Trade Service in Primary D
       | regionIndustry |
       | USElec         |
 
+@p1
 Scenario: Estimator excludes a segment of a Length based Trade Service in Primary Drawing Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
@@ -80,6 +87,7 @@ Scenario: Estimator excludes a segment of a Length based Trade Service in Primar
       | regionIndustry |
       | USElec         |
 
+@p1
 Scenario: Estimator includes a segment of a Length based Trade Service in Primary Drawing Window
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing

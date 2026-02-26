@@ -2,20 +2,19 @@ import { inject, Injectable } from '@angular/core';
 import {
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationGroupWith,
   AnnotationPropertiesToUpdate,
   AnnotationType,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from './annotation-quantity.processor';
-import { AnnotationSerializer } from './annotation.serializer';
 
 @Injectable({ providedIn: 'root' })
 export class AnnotationUpdateHelper {
-  private annotationSerializer = inject(AnnotationSerializer);
   private annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
 
   updateGroup_setProperties(group: AnnotationGroup, props: AnnotationPropertiesToUpdate) {
     if ('customDescription' in props) {
-      group.customDescription = props.customDescription;
+      (group as AnnotationGroupWith<'customDescription'>).customDescription = props.customDescription;
     }
 
     const annotationToUpdateIds = props.selectedAnnotationIds && [...props.selectedAnnotationIds];
@@ -133,6 +132,7 @@ export class AnnotationUpdateHelper {
         case AnnotationType.triangle:
         case AnnotationType.polygon:
         case AnnotationType.polygonWorkspace:
+        case AnnotationType.avoidanceArea:
         case AnnotationType.rectangle:
         case AnnotationType.rectangularWorkspace: {
           if ('baseVertexStroke' in props) {
@@ -196,12 +196,11 @@ export class AnnotationUpdateHelper {
   }
 
   afterUpdateGroup_updateMultiDrawingLink(group: AnnotationGroup) {
-    if (!group.multiPageId) {
+    if (!('multiPageId' in group && group.multiPageId)) {
       return;
     }
 
-    const annotations = this.annotationSerializer.ungroup(group);
-    const qty = this.annotationQuantityProcessor.getQuantities(annotations);
+    const qty = this.annotationQuantityProcessor.getIndividualGroupQuantities(group);
 
     group.annotations.forEach((annotation) => {
       if ('multiDrawingLink' in annotation && annotation.multiDrawingLink) {

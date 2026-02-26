@@ -1,9 +1,10 @@
 <div class="report-fitting-issue-form">
   <form [formGroup]="reportFittingIssueForm" (ngSubmit)="onSubmit()">
     <div class="input-container">
-      <label>Issue Type</label>
+      <label for="issueTypes">Issue Type</label>
       <dx-tag-box
         ngDefaultControl
+        [inputAttr]="{ id: 'issueTypes' }"
         [dataSource]="issueTypesList"
         valueExpr="enumValue"
         showDropDownButton="true"
@@ -17,9 +18,10 @@
     </div>
 
     <div class="input-container description">
-      <label>Description</label>
+      <label for="description">Description</label>
       <dx-text-area
         ngDefaultControl
+        [inputAttr]="{ id: 'description' }"
         valueChangeEvent="input"
         formControlName="description"
         height="90"
@@ -31,16 +33,17 @@
     <div class="fileuploader-container">
       <span class="fileuploader-text">Upload PDF (Optional)</span>
       <span>Must be less than 2 MB</span>
-      <dx-button
-        *ngIf="!selectedFile"
-        icon="/assets/images/icons/upload-icon.svg"
-        class="btn"
-        text="Upload File"
-        class="btn outlined upload-button"
-        stylingMode="outlined"
-        type="button"  
-        (onClick)="onUploadClick()"
-      ></dx-button>
+      @if (!selectedFile) {
+        <dx-button
+          icon="/assets/images/icons/upload-icon.svg"
+          class="btn"
+          text="Upload File"
+          class="btn outlined upload-button"
+          stylingMode="outlined"
+          type="button"
+          (onClick)="onUploadClick()"
+        ></dx-button>
+      }
       <input
         #fileInput
         id="input"
@@ -50,17 +53,19 @@
         (change)="onFileSelected($event)"
       />
 
-      <div class="selected-file" *ngIf="selectedFile">
-        <img [src]="'/assets/images/icons/pdf-icon.svg'" alt="Title Icon" />
-        <span>{{ selectedFile.name }}</span>
-        <dx-button
-          icon="/assets/images/icons/close-bold-outline.svg"
-          class="remove-file-button"
-          text=""
-          type="outline"
-          (click)="removeFile()"
-        ></dx-button>
-      </div>
+      @if (selectedFile) {
+        <div class="selected-file">
+          <img [src]="'/assets/images/icons/pdf-icon.svg'" alt="Title Icon" />
+          <span>{{ selectedFile.name }}</span>
+          <dx-button
+            icon="/assets/images/icons/close-bold-outline.svg"
+            class="remove-file-button"
+            text=""
+            type="outline"
+            (click)="removeFile()"
+          ></dx-button>
+        </div>
+      }
     </div>
 
     <altcha-widget
@@ -70,7 +75,7 @@
       floating
       hidelogo
       hidefooter
-      style="--altcha-max-width:100%"
+      style="--altcha-max-width: 100%"
       (statechange)="onAltchaComplete($event)"
     ></altcha-widget>
 

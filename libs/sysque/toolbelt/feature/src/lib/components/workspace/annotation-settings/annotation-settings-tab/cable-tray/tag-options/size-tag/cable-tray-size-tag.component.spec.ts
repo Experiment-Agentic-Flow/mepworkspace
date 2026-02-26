@@ -9,7 +9,7 @@ import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SysqueDropdownOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
 import { SysqueNumberBoxOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
 import { SysqueRadioButtonOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-radio-button-options-line';
@@ -56,7 +56,9 @@ describe('SizeTagComponent', () => {
       imports: [
         CommonModule
       ],
-      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
+      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
+        provideZoneChangeDetection()
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

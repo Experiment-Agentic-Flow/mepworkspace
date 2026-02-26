@@ -1,10 +1,5 @@
-import {
-  AnnotationGroupType,
-  AnnotationType,
-  PolygonWorkspaceAnnotation,
-  UngroupedAnnotation,
-  WorkspaceDetailScale,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { PolygonWorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { FabricAnnotationProperties } from '../common/fabric.common-group-props';
 
-export type FabricPolygonWorkspaceAnnotation = UngroupedAnnotation<PolygonWorkspaceAnnotation> &
+export type FabricPolygonWorkspaceAnnotation = FabricAnnotationProperties<PolygonWorkspaceAnnotation> &
   fabric.PolygonWorkspace;

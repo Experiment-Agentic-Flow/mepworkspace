@@ -1,4 +1,4 @@
-import { Injector, signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
@@ -25,7 +25,6 @@ describe('AutoCountMissedSymbolTool', () => {
   let tool: AutocountMissedSymbolsToolHandler;
   let autocountApi: AutocountApi;
   let objectFactory: ObjectFactory;
-  let injector: Injector;
   let canvas: fabric.Canvas;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let calculate: Calculate;
@@ -73,9 +72,7 @@ describe('AutoCountMissedSymbolTool', () => {
       ],
     });
 
-    injector = TestBed.inject(Injector);
-
-    tool = new AutocountMissedSymbolsToolHandler(injector);
+    tool = TestBed.inject(AutocountMissedSymbolsToolHandler);
     tool.initialize(canvas);
 
     ActiveMode.isPanning = false;
@@ -97,9 +94,9 @@ describe('AutoCountMissedSymbolTool', () => {
     });
 
     it('should return true if tool name is missedSymbol and mode is not pan', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
-        signal({ name: MiscFabricGroupType.autocountMissedSymbol })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: MiscFabricGroupType.autocountMissedSymbol }));
 
       const result = tool.isActive();
 
@@ -176,9 +173,9 @@ describe('AutoCountMissedSymbolTool', () => {
       const radius = 100;
       const mouseEvent = { e: { button: 0 } as MouseEvent };
       canvas.getPointer = jest.fn().mockReturnValue({ x: 100, y: 100 });
-      jest.spyOn(autocountApi, 'activeContext').mockReturnValue(
-        { type: AutocountContextType.AddingMissedSymbols, radius: radius }
-      );
+      jest
+        .spyOn(autocountApi, 'activeContext')
+        .mockReturnValue({ type: AutocountContextType.AddingMissedSymbols, radius: radius });
       const missedSymbol = { id: 1, left: 100, top: 100 } as FabricReviewCircle;
       missedSymbol.containsPoint = jest.fn().mockReturnValue(true);
 

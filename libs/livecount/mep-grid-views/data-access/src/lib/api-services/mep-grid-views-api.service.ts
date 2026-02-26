@@ -9,9 +9,13 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 export class MepGridViewsApiService implements MepGridViewsApi {
   viewSettingsGroupKey: string;
   isApplicationSettingsGroupExists$: Observable<boolean>;
+  isGridViewUpdated$: Observable<boolean>;
+  selectedView$: Observable<View>;
 
   public constructor(private readonly mepGridViewsFacade: MepGridViewsFacade) {
     this.isApplicationSettingsGroupExists$ = this.mepGridViewsFacade.isApplicationSettingsGroupExists$;
+    this.isGridViewUpdated$ = this.mepGridViewsFacade.isGridViewUpdated$;
+    this.selectedView$ = this.mepGridViewsFacade.selectedView$;
   }
 
   public setDefaultView(defaultView: View) {
@@ -37,4 +41,10 @@ export class MepGridViewsApiService implements MepGridViewsApi {
   checkApplicationSettingsGroupExists() {
     this.mepGridViewsFacade.checkApplicationSettingsGroupExists();
   }
+
+  setIsGridUpdated(isUpdated: boolean): void {
+    this.mepGridViewsFacade.setIsGridUpdated(isUpdated);
+  }
+
+  loadSelectedViewGridConfig = (): Promise<any> => this.mepGridViewsFacade.loadSelectedViewGridConfig();
 }

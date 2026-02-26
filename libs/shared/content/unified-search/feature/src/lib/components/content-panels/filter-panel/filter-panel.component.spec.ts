@@ -5,7 +5,7 @@ import { SearchProviderFacade, SearchFilterFacade } from '@hcworkspace/shared/co
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { FilterPanelComponent } from './filter-panel.component';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { MockDirective, MockService } from 'ng-mocks';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { By } from '@angular/platform-browser';
@@ -46,6 +46,7 @@ describe('FilterPanelComponent', () => {
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

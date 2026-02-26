@@ -39,11 +39,11 @@ export class PanelToolbarHelper {
     }
 
     selectItem(name: string) {
-        const old = this.items.firstOrDefault((x) => x.selected);
+        const old = this.items.find((x) => x.selected);
         if (old && old.name !== name) {
           old.selected = false;
         }
-        const item = this.items.firstOrDefault((x) => x.name === name);
+        const item = this.items.find((x) => x.name === name);
         if (item) {
           item.selected = true;
           return true;
@@ -64,7 +64,7 @@ export class PanelToolbarHelper {
 
     //To deselect the selected toolbar item
     deselectSelected() {
-        const item = this.items.firstOrDefault(it => it.selected);
+        const item = this.items.find(it => it.selected);
         if (item) item.selected = false;
     }
 }

@@ -2,16 +2,18 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig, ValidEditOperations } from './takeoff-item-grid-config';
-import { OriginTypeTranslated, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginTypeTranslated,
+  PsetDefinition,
+  QuantityTakeoffItem,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { of, Subject } from 'rxjs';
-import { MockService } from 'ng-mocks';
+import { Mock, MockService } from 'ng-mocks';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import {
   QuantityTakeoffService,
   QuantityTakeoffOPFSService,
-  ConnectFileItem,
-  loadTakeoffManager,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
@@ -21,17 +23,18 @@ import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/esti
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('TakeoffItemGridConfig', () => {
-  let mockModelsApi: Partial<jest.Mocked<ModelsApi>>;
-  let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
+  let mockModelsApi: ModelsApi;
+  let estimatesApi: EstimatesApi;
 
   let stateServiceStub = MockService(StateService, {
     userId$: of('1'),
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
-    getItemTypes: () => <any>{},
     updateTakeoffItem: jest.fn(() => of(true)),
   });
 
@@ -45,10 +48,9 @@ describe('TakeoffItemGridConfig', () => {
   const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
     getPropertyCellDataToReset$: of(undefined),
     show3DView$: new Subject<boolean>(),
-    deleteQuantityTakeoffItem: jest.fn(),
     getFieldsToProject$: of([]),
-    isPropertyChangesetRemoved$: new Subject<{ fieldname: string; data: ConnectFileItem } | null>(),
-    selectedRowItem$: new Subject<ConnectFileItem>(),
+    isPropertyChangesetRemoved$: new Subject<boolean>(),
+    selectedRowItem$: new Subject<QuantityTakeoffItem>()
   });
 
   const storeMock = {
@@ -81,12 +83,12 @@ describe('TakeoffItemGridConfig', () => {
       propertyType: PropertyType.VolumeMeasure,
     },
   ];
-  estimatesApi = {
+  estimatesApi = MockService(EstimatesApi, {
     selectedEstimateMeasurementSystem$: new Subject<MeasurementSystem>(),
     selectedEstimate$: new Subject<Estimate>(),
-  };
+  });
 
-  mockModelsApi = {
+  mockModelsApi = MockService(ModelsApi, {
     models$: of([
       {
         name: 'Model1',
@@ -101,7 +103,11 @@ describe('TakeoffItemGridConfig', () => {
         activeProperties: [...mockActiveProperties],
       } as Model3D,
     ]),
-  } as Partial<jest.Mocked<ModelsApi>>;
+  });
+
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(true),
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -126,6 +132,7 @@ describe('TakeoffItemGridConfig', () => {
         { provide: Store, useValue: storeMock },
         { provide: ModelsApi, useValue: mockModelsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     });
   });
@@ -156,6 +163,9 @@ describe('TakeoffItemGridConfig', () => {
 
   it('should provide the columns to the grid', () => {
     const dataFields = ['itemDescription', 'itemType', 'origin', 'documentName', 'count'];
+    ['12345', '67890'].forEach((model) => {
+      dataFields.push(...mockActiveProperties.map((prop) => `${prop.propertyName},${prop.pSetName}_${model}`));
+    });
     const config = TestBed.inject(TakeoffItemGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -193,6 +203,7 @@ describe('TakeoffItemGridConfig', () => {
     const result = gridConfigFactory.getOriginValues();
     expect(result).toEqual(origin);
   });
+
   it('should show the origin value null', () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = (text) => {
@@ -689,14 +700,14 @@ describe('TakeoffItemGridConfig', () => {
       // Mock the grid column definition methods
       const columnSpy = jest
         .spyOn(config as any, 'getPropertiesColumnConfiguration')
-        .mockReturnValue({ name: 'Width,Dimensions' });
+        .mockReturnValue({ name: 'Width,Dimensions_model1' });
 
       const result = config.getAllApplicableColumns();
 
       // Should include the 5 default columns plus the 3D property column
       expect(result.length).toBe(6);
-      expect(columnSpy).toHaveBeenCalledWith('Width,Dimensions');
-      expect(result).toContainEqual({ name: 'Width,Dimensions' });
+      expect(columnSpy).toHaveBeenCalledWith('Width,Dimensions_model1');
+      expect(result).toContainEqual({ name: 'Width,Dimensions_model1' });
     });
 
     it('should return only the default columns if 3D properties are not available', () => {
@@ -736,9 +747,20 @@ describe('TakeoffItemGridConfig', () => {
     });
 
     it('should dispatch loadTakeoffManager action when called', () => {
+      jest.spyOn(quantityTakeoffManagerFacadeStub, 'loadTakeoffManager');
       const spy = jest.spyOn(TakeoffItemDataSourceConfig.prototype, 'getDataSourceConfiguration');
       config.getDataSourceConfiguration();
-      expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
+      expect(quantityTakeoffManagerFacadeStub.loadTakeoffManager).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
+      expect(console.warn).toHaveBeenCalledWith('getDataSourceConfiguration called without a valid estimate ID');
+    });
+
+     it('should dispatch loadTakeoffManager with parentId', () => {
+      jest.spyOn(quantityTakeoffManagerFacadeStub, 'loadTakeoffManager');
+      const parentId = 'parent-id-1';
+      const spy = jest.spyOn(TakeoffItemDataSourceConfig.prototype, 'getDataSourceConfiguration');
+      config.getDataSourceConfiguration(parentId);
+      expect(quantityTakeoffManagerFacadeStub.loadTakeoffManager).toHaveBeenCalledWith(parentId);
       expect(spy).toHaveBeenCalled();
       expect(console.warn).toHaveBeenCalledWith('getDataSourceConfiguration called without a valid estimate ID');
     });
@@ -857,26 +879,28 @@ describe('TakeoffItemGridConfig', () => {
 
   describe('updateActivePropertiesInModelsList', () => {
     let config: TakeoffItemGridConfig;
+    let activatedDate: Date;
 
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemGridConfig);
+      activatedDate = new Date();
       config[`modelsList`] = [
         {
           id: 'model1',
           activeProperties: [
-            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
           ],
         },
         {
           id: 'model2',
           activeProperties: [
-            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
         {
           id: 'model3',
           activeProperties: [
-            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue },
+            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
       ] as any[];
@@ -891,6 +915,7 @@ describe('TakeoffItemGridConfig', () => {
               propertyName: 'Length',
               pSetName: 'Dimensions',
               propertyType: PropertyType.LengthMeasure,
+              activatedDate,
             } as PsetDefinition,
           ],
         },
@@ -901,6 +926,7 @@ describe('TakeoffItemGridConfig', () => {
               propertyName: 'Material',
               pSetName: 'Properties',
               propertyType: PropertyType.StringValue,
+              activatedDate,
             } as PsetDefinition,
           ],
         },
@@ -912,19 +938,19 @@ describe('TakeoffItemGridConfig', () => {
         {
           id: 'model1',
           activeProperties: [
-            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
           ],
         },
         {
           id: 'model2',
           activeProperties: [
-            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
         {
           id: 'model3',
           activeProperties: [
-            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
+            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
       ]);
@@ -935,7 +961,7 @@ describe('TakeoffItemGridConfig', () => {
         {
           jobModelId: 'model1',
           activeProperties: [
-            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
           ],
         },
       ];
@@ -946,19 +972,19 @@ describe('TakeoffItemGridConfig', () => {
         {
           id: 'model1',
           activeProperties: [
-            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
           ],
         },
         {
           id: 'model2',
           activeProperties: [
-            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
         {
           id: 'model3',
           activeProperties: [
-            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue },
+            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue, activatedDate },
           ],
         },
       ]);
@@ -977,7 +1003,7 @@ describe('TakeoffItemGridConfig', () => {
         {
           jobModelId: 'nonexistent',
           activeProperties: [
-            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure, activatedDate },
           ],
         },
       ]);

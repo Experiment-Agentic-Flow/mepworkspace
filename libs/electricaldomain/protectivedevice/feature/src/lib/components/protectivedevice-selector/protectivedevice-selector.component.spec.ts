@@ -1,17 +1,18 @@
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { languageEnglish } from '../../../../../../common/data-access/src/lib/common.constants';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { languageEnglish } from '../../../../../../common/data-access/src/lib/common.constants';
 import { DeviceDataId, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
+import { LocaleService } from '../../../../../../common/data-access/src/lib/i18n/locale.service';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { PdSelectorAction, SelectionDevice } from '../../../../../data-access/src/lib/+state/protectivedevice.models';
 import { ProtectivedeviceSelectorComponent } from './protectivedevice-selector.component';
-import { LocaleService } from '../../../../../../common/data-access/src/lib/i18n/locale.service';
-
 
 // Create a mock for the LocaleService
 const mockLocaleService = {
@@ -19,11 +20,16 @@ const mockLocaleService = {
   registerAllLocales: () => {}
 };
 
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
+    AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
+
 describe('ProtectivedeviceSelectorComponent', () => {
   let component: ProtectivedeviceSelectorComponent;
   let fixture: ComponentFixture<ProtectivedeviceSelectorComponent>;
   let protectivedeviceFacadeStub: ProtectivedeviceFacade;
   let navigationService: ProtectivedeviceSelectorNavigationService;
+  let aptrinsicService: jest.Mocked<AptrinsicService>;
 
   function createComponent() {
     fixture = TestBed.createComponent(ProtectivedeviceSelectorComponent);
@@ -33,6 +39,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = MockService(ProtectivedeviceFacade);
+    aptrinsicService = {
+        aptrinsicTrack: jest.fn(),
+    } as unknown as jest.Mocked<AptrinsicService>;
     await TestBed.configureTestingModule({
       imports: [ProtectivedeviceSelectorComponent, BrowserAnimationsModule, RouterModule.forRoot([]),
         TranslocoTestingModule.forRoot({
@@ -41,7 +50,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
       providers: [{ provide: ProtectivedeviceFacade, protectivedeviceFacadeStub },
       provideMockStore(),
         ProtectivedeviceSelectorNavigationService,
-        { provide: LocaleService, useValue: mockLocaleService }
+        { provide: LocaleService, useValue: mockLocaleService },
+        { provide: AptrinsicService, useValue: aptrinsicService },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

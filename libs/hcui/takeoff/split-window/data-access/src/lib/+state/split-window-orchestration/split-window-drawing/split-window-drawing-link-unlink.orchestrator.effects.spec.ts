@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
@@ -21,22 +21,6 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
 
   it('should be created', () => {
     expect(effects).toBeTruthy();
-  });
-
-  describe('annotationGroupLinked$', () => {
-    it('should return linkLineItemAnnotationCompleted', () => {
-      actions$ = hot('a', {
-        a: AnnotationEvents.annotationGroupLinked(),
-      });
-
-      const expected = hot('a', {
-        a: SplitWindowActions.linkLineItemAnnotationCompleted(),
-      });
-
-      expect(effects.annotationGroupLinked$).toSatisfyOnFlush(() => {
-        expect(effects.annotationGroupLinked$).toBeObservable(expected);
-      });
-    });
   });
 
   describe('unlinkLineItemAnnotationSuccess$', () => {
@@ -68,7 +52,7 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
       });
 
       const expected = hot('a', {
-        a: AnnotationCommands.syncLinkedAnnotationGroup('takeoffId', 'measurementId', 'itemDescription'),
+        a: SplitWindowActions.linkLineItemAnnotationCompleted(),
       });
 
       expect(effects.broadcastLinkLineItemAnnotationSuccess$).toSatisfyOnFlush(() => {
@@ -90,6 +74,26 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
 
       expect(effects.broadcastSyncSavedAnnotationGroups$).toSatisfyOnFlush(() => {
         expect(effects.broadcastSyncSavedAnnotationGroups$).toBeObservable(expected);
+      });
+    });
+  });
+
+  describe('broadcastSyncLinkedAnnotationGroup$', () => {
+    it('should return AnnotationCommands.syncLinkedAnnotationGroup', () => {
+      actions$ = hot('a', {
+        a: SplitWindowBroadcastActions.broadcastSyncLinkedAnnotationGroup({
+          estimateLineItemId: 'takeoffId',
+          measurementId: 'measurementId',
+          itemDescription: 'itemDescription',
+        }),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationCommands.syncLinkedAnnotationGroup('takeoffId', 'measurementId', 'itemDescription'),
+      });
+
+      expect(effects.broadcastSyncLinkedAnnotationGroup$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastSyncLinkedAnnotationGroup$).toBeObservable(expected);
       });
     });
   });

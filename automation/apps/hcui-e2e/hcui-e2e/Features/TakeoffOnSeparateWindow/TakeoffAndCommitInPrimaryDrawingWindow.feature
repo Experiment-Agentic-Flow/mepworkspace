@@ -46,6 +46,7 @@ Scenario: Estimator takeoff and commit a length only Assembly Item from context 
    | regionIndustry |
    | USElec         |
 
+@p1
 Scenario: Estimator takeoff and commit a length and count Assembly Item from takeoff panel in Primary Application Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a project, estimate and uploads a drawing
@@ -125,6 +126,7 @@ Scenario: Estimator takeoff and commit a Length based Item Library from takeoff 
 		  | regionIndustry |
 		  | USElec         |
 
+@p1
 Scenario: Estimator takeoff item from context menu in Primary Drawing Window and check updated quantity and annotation after changing drawing scale
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing

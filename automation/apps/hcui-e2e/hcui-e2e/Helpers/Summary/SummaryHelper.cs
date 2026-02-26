@@ -118,7 +118,7 @@ namespace hcui_e2e.Helpers.Summary
           break;
 
         case "length based Custom Item":
-          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList);
+          VerifyMultipleRowsInTheSummaryGrid(summaryGridDataList, true);
           break;
 
         case "count based Trade Service Item":
@@ -244,6 +244,7 @@ namespace hcui_e2e.Helpers.Summary
     {
       _waitHelper.PowerNap("large");
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       _summaryPage.WaitForSummaryFooterDataToBeVisible();
       for (int index = 0; index < summaryGridDataList.Count; index++)
       {
@@ -255,6 +256,7 @@ namespace hcui_e2e.Helpers.Summary
     {
       _waitHelper.PowerNap("large");
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       _summaryPage.WaitForSummaryFooterDataToBeVisible();
       for (int index = 0; index < summaryGridDataList.Count; index++)
       {
@@ -308,6 +310,7 @@ namespace hcui_e2e.Helpers.Summary
     {
       _waitHelper.PowerNap("large");
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       _summaryPage.WaitForSummaryFooterDataToBeVisible();
       for (int index = 0; index < summaryGridDataList.Count; index++)
       {

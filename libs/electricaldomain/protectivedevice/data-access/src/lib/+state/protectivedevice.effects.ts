@@ -1,21 +1,24 @@
-
 import { Injectable, inject } from '@angular/core';
-import { Router, NavigationStart } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 
-import { Store } from '@ngrx/store';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 
 import { of } from 'rxjs';
-import { map, switchMap, filter, withLatestFrom, catchError } from 'rxjs/operators';
+import { catchError, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 
-import { selectRouterStateUrl } from '../../../../../common/data-access/src/lib/+state/common.selectors';
-import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
-import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { selectRouterStateUrl } from 'libs/electricaldomain/common/data-access/src/lib/+state/common.selectors';
+import { getClientApplicationName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { ProtectivedeviceFacade } from './protectivedevice.facade';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { EVENT_ED_APPLY_BUTTON_PRESSED } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Injectable()
 export class ProtectivedeviceEffects {
@@ -26,6 +29,8 @@ export class ProtectivedeviceEffects {
   private webViewService = inject(WebViewService);
   private router = inject(Router);
   private navigationService = inject(ProtectivedeviceSelectorNavigationService);
+  private uiConfigReaderService = inject(UiConfigReaderService);
+  private aptrinsicService = inject(AptrinsicService);
 
   getFiltered$ = createEffect(() =>
     this.actions$.pipe(
@@ -91,8 +96,16 @@ export class ProtectivedeviceEffects {
         return this.protectivedeviceService$.applyCombinationChanges(
           action.projectId, action.ownerId, action.locationId, deviceCombination).pipe(
             map(
-              (response: ApplyResponse) => ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response })
-            ),
+              (response: ApplyResponse) => {
+                const aptrinsicParams = {
+                  AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
+                  ProjectId: action.projectId,
+                  ComponentId: action.ownerId,
+                  ComponentType: "Protective Device Combination"
+                };
+                this.aptrinsicService.aptrinsicTrack(EVENT_ED_APPLY_BUTTON_PRESSED, aptrinsicParams);
+                return ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response }) 
+              }),
             catchError((error) => {
               console.log(error);
               alert(error.message);
@@ -136,77 +149,65 @@ export class ProtectivedeviceEffects {
       ofType(ProtectivedeviceActions.changeDevice),
       withLatestFrom(this.facade$.deviceCombination$),
       switchMap(([action, deviceCombination]) => {
+
         if (deviceCombination === undefined) {
           return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
         }
 
-        let pdkey = {
+        // Remark: we can safely update the protective device only with the pdkey, isAutoRating and rating,
+        // because it will be checked and coerced to the correct values when calling updateCombinationOptions.
+        const pdkey = {
           manufacturer: action.deviceDataId.manufacturer,
           family: action.deviceDataId.family,
           type: action.deviceDataId.type,
           protection: action.deviceDataId.protection,
         };
 
-        // Remark: we can safely update the protective device only with the pdkey, isAutoRating and rating,
-        // because it will be checked and coerced to the correct values when calling updateCombinationOptions.
-        switch (action.deviceType) {
-          case CircuitProtectionDeviceType.Ocpd:
-            let updatedOcpd = {
-              ...deviceCombination.ocpd,
-              protectiveDeviceType: {
-                ...deviceCombination.ocpd?.protectiveDeviceType,
-                pdKey: pdkey,
-              },
-              isAutoRating: action.isAutoRating,
-              rating: action.rating,
-              manufacturer: null,
-              family: null,
-              type: null,
-              protection: null
-            } as ProtectiveDevice;
+        // Get the current device based on type
+        const currentDevice = action.deviceType === CircuitProtectionDeviceType.Ocpd ? deviceCombination.ocpd
+          : action.deviceType === CircuitProtectionDeviceType.AddOnRcd ? deviceCombination.rcd
+            : deviceCombination.afdd;
 
-            deviceCombination.ocpd = updatedOcpd;
-            break;
-          case CircuitProtectionDeviceType.AddOnRcd:
-            let updatedRcd = {
-              ...deviceCombination.rcd,
-              protectiveDeviceType: {
-                ...deviceCombination.rcd?.protectiveDeviceType,
-                pdKey: pdkey,
-              },
-              isAutoRating: action.isAutoRating,
-              rating: action.rating,
-              manufacturer: null,
-              family: null,
-              type: null,
-              protection: null
-            } as ProtectiveDevice;
+        const updatedDevice: ProtectiveDevice = {
+          ...currentDevice,
+          protectiveDeviceType: {
+            ...currentDevice?.protectiveDeviceType,
+            pdKey: pdkey,
+          },
+          isAutoRating: action.isAutoRating,
+          rating: action.rating,
+          manufacturer: null,
+          family: null,
+          type: null,
+          protection: null
+        } as ProtectiveDevice;
 
-            deviceCombination.rcd = updatedRcd;
-            break;
-          case CircuitProtectionDeviceType.AddOnAfdd:
-            let updatedAfdd = {
-              ...deviceCombination.afdd,
-              protectiveDeviceType: {
-                ...deviceCombination.afdd?.protectiveDeviceType,
-                pdKey: pdkey,
-              },
-              isAutoRating: action.isAutoRating,
-              rating: action.rating,
-              manufacturer: null,
-              family: null,
-              type: null,
-              protection: null
-            } as ProtectiveDevice;
+        const updatedCombination = this.updateDeviceCombination(deviceCombination, action.deviceType, updatedDevice);
 
-            deviceCombination.afdd = updatedAfdd;
-            break;
+        if (!updatedCombination) {
+          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({
+            error: `Unknown device type: ${action.deviceType}`
+          }));
         }
 
-        return of(ProtectivedeviceActions.updateCombinationOptions({
-          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: deviceCombination
+        return of(ProtectivedeviceActions.changeDeviceUpdateCombinationOptions({
+          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: updatedCombination
         }));
       })
+    )
+  );
+
+  changeDeviceUpdateCombinationOptions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.changeDeviceUpdateCombinationOptions),
+      switchMap((action) =>
+        of(ProtectivedeviceActions.updateCombinationOptions({
+          projectId: action.projectId,
+          ownerId: action.ownerId,
+          locationId: action.locationId,
+          currentState: action.currentState
+        }))
+      )
     )
   );
 
@@ -221,20 +222,46 @@ export class ProtectivedeviceEffects {
 
         // Remark: we can safely set the protective device as a new ProtectiveDevice with default values,
         // because it will be checked and coerced to the correct values when calling updateCombinationOptions.
-        switch (action.deviceType) {
-          case CircuitProtectionDeviceType.Ocpd:
-            deviceCombination.ocpd = {} as ProtectiveDevice;
-            break;
-          case CircuitProtectionDeviceType.AddOnRcd:
-            deviceCombination.rcd = {} as ProtectiveDevice;
-            break;
-          case CircuitProtectionDeviceType.AddOnAfdd:
-            deviceCombination.afdd = {} as ProtectiveDevice;
-            break;
+        const updatedCombination = this.updateDeviceCombination(
+          deviceCombination,
+          action.deviceType,
+          this.createEmptyDevice()
+        );
+
+        if (!updatedCombination) {
+          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ 
+            error: `Unknown device type: ${action.deviceType}` 
+          }));
         }
 
         return of(ProtectivedeviceActions.updateCombinationOptions({
-          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: deviceCombination
+          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: updatedCombination
+        }));
+      })
+    )
+  );
+
+
+  removeDevice$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.removeDevice),
+      withLatestFrom(this.facade$.deviceCombination$),
+      switchMap(([action, deviceCombination]) => {
+        if (deviceCombination === undefined) {
+          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
+        }
+
+        // Set to null for remove
+        const updatedCombination = this.updateDeviceCombination(deviceCombination, action.deviceType, null);
+
+        if (!updatedCombination) {
+          return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ 
+            error: `Unknown device type: ${action.deviceType}` 
+          }));
+        }
+
+        return of(ProtectivedeviceActions.updateCombinationOptions({
+          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: updatedCombination
         }));
       })
     )
@@ -337,4 +364,44 @@ export class ProtectivedeviceEffects {
     ),
     { dispatch: false }
   );
+
+  /**
+   * Creates an empty protective device with null/default values.
+   * The backend will populate correct values via updateCombinationOptions.
+   * @returns Partial protective device with default values
+   */
+  private createEmptyDevice(): Partial<ProtectiveDevice> {
+    return {
+      protectiveDeviceType: null,
+      isAutoRating: true,
+      manufacturer: null,
+      family: null,
+      type: null,
+      protection: null
+    };
+  }
+
+  /**
+   * Updates the device combination immutably based on the device type.
+   * @param deviceCombination The current device combination
+   * @param deviceType The type of device to update
+   * @param deviceValue The new device value (can be ProtectiveDevice, Partial<ProtectiveDevice>, or null)
+   * @returns Updated device combination or null if device type is unknown
+   */
+  private updateDeviceCombination(
+    deviceCombination: DeviceCombination,
+    deviceType: CircuitProtectionDeviceType,
+    deviceValue: ProtectiveDevice | Partial<ProtectiveDevice> | null
+  ): DeviceCombination | null {
+    switch (deviceType) {
+      case CircuitProtectionDeviceType.Ocpd:
+        return { ...deviceCombination, ocpd: deviceValue as ProtectiveDevice | null };
+      case CircuitProtectionDeviceType.AddOnRcd:
+        return { ...deviceCombination, rcd: deviceValue as ProtectiveDevice | null };
+      case CircuitProtectionDeviceType.AddOnAfdd:
+        return { ...deviceCombination, afdd: deviceValue as ProtectiveDevice | null };
+      default:
+        return null;
+    }
+  }
 }

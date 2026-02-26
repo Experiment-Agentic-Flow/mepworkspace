@@ -1,20 +1,17 @@
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
-import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import {
-  SharedGraphicalTakeoffApi,
-  SharedGraphicalTakeoffFeatures,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
@@ -27,16 +24,19 @@ import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackb
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { ItemClickEvent } from 'devextreme/ui/context_menu';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, firstValueFrom, of } from 'rxjs';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { AutomateSearchCategoryComponent } from '../automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
+import { ConnectDrawingsSyncMenuComponent } from '../connect-drawings-sync-menu/connect-drawings-sync-menu.component';
 import { DrawingConversionSummaryComponent } from '../drawings-conversion-summary/drawing-conversion-summary.component';
 import { DrawingsConvertedProgressComponent } from '../drawings-converted-progress/drawings-converted-progress.component';
+import { ExportDrawingsComponent } from '../export-drawings/export-drawings.component';
 import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
 import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { VersionDrawingsProgressDialogComponent } from '../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
@@ -48,7 +48,6 @@ import {
   DrawingGridComponent,
   GridRowDrawing,
 } from './drawing-grid.component';
-import { ItemClickEvent } from 'devextreme/ui/context_menu';
 
 @Component({
   selector: 'dx-file-uploader',
@@ -79,7 +78,6 @@ describe('DrawingGridComponent', () => {
   let projectsApi: ProjectsApi;
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
-  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let toastService: ToastService;
 
@@ -181,16 +179,9 @@ describe('DrawingGridComponent', () => {
     });
     spyOnAllFunctions(projectsApi);
 
-    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      exportDrawings() {
-        return Promise.resolve();
-      },
-    });
-    spyOnAllFunctions(sharedGraphicalTakeoffApi);
-    (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
-
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       aiTakeoffReceptacles: signal(false),
+      aiTakeoffSchedules: signal(false),
     });
 
     toastService = MockService(ToastService);
@@ -210,31 +201,31 @@ describe('DrawingGridComponent', () => {
         RouterTestingModule,
       ],
       declarations: [
-        DrawingGridComponent,
-        MockComponent(MEPGridComponent),
-        MockComponent(AddDrawingsComponent),
-        MockComponent(ConnectDrawingsDropdownFoldersComponent),
-        MockComponent(AddDrawingsWithoutConnectComponent),
         DevExtremeFileUploaderStubComponent,
         DevextremeTestDoublesModule,
-        MockDirective(SpinnerDirective),
-        MockDirective(MEPTemplateDirective),
-        MockComponent(NewVersionDrawingsGridComponent),
+        DrawingGridComponent,
+        MockComponent(AddDrawingsComponent),
+        MockComponent(AddDrawingsWithoutConnectComponent),
         MockComponent(AutomateSearchCategoryComponent),
-        MockComponent(VersionDrawingsProgressDialogComponent),
-        MockComponent(VersionDrawingsFailuresDialogComponent),
-        MockComponent(SnackbarComponent),
-        MockComponent(DrawingsConvertedProgressComponent),
+        MockComponent(ConnectDrawingsDropdownFoldersComponent),
+        MockComponent(ConnectDrawingsSyncMenuComponent),
+        MockComponent(ExportDrawingsComponent),
         MockComponent(DrawingConversionSummaryComponent),
+        MockComponent(DrawingsConvertedProgressComponent),
+        MockComponent(MEPGridComponent),
+        MockComponent(NewVersionDrawingsGridComponent),
+        MockComponent(SnackbarComponent),
+        MockComponent(VersionDrawingsFailuresDialogComponent),
+        MockComponent(VersionDrawingsProgressDialogComponent),
+        MockDirective(MEPTemplateDirective),
+        MockDirective(SpinnerDirective),
       ],
-
       providers: [
         { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: ProjectsApi, useFactory: () => projectsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
-        { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi },
         { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: DrawingGridConfig, useFactory: () => drawingGridConfigMock },
         { provide: TranslocoService },
@@ -248,6 +239,7 @@ describe('DrawingGridComponent', () => {
           useFactory: () => configFactory(),
         },
         provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -262,6 +254,9 @@ describe('DrawingGridComponent', () => {
           selectAll() {},
           option() {},
           columnOption() {},
+          getSelectedRowKeys() {
+            return [];
+          },
         },
       },
     };
@@ -372,7 +367,6 @@ describe('DrawingGridComponent', () => {
       const projectResponse = { id: 'test' } as ProjectResponse;
       const estimate = { projectId: '123' } as Estimate;
       TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = of(true);
-      projectsApi.selectedProject$ = of(undefined);
       projectsApi.selectedProject$ = of(projectResponse);
       estimatesApi.selectedEstimate$ = of(estimate);
 
@@ -381,28 +375,48 @@ describe('DrawingGridComponent', () => {
       expect(component.addDrawingsMode).toEqual(AddDrawingsMode.AddDrawings);
     });
 
-    it('should add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() is true', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
+    it('download toolbar item should set selected drawings as drawings to download on click', () => {
       createComponent();
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid.gridOptions.toolbarOptions.items).toEqual(
-        expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })]) &&
-          expect.arrayContaining([expect.objectContaining({ text: 'drawingsFeature.runAIOnDrawings.runAI' })])
+      const downloadToolbarItem = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'downloadDrawingsMenuButton'
       );
+      expect(downloadToolbarItem).toBeDefined();
+
+      expect(component.drawingsToDownload()).toBeFalsy();
+
+      downloadToolbarItem.itemClicked(undefined);
+
+      expect(component.drawingsToDownload()).toEqual(component.selectedDrawings);
     });
 
-    it('should not add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() is false', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(false));
-      createComponent();
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid.gridOptions.toolbarOptions.items).not.toEqual(
-        expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })])
-      );
-    });
+    it.each([
+      { aiTakeoffReceptacles: true, aiTakeoffSchedules: true, shouldShow: true },
+      { aiTakeoffReceptacles: true, aiTakeoffSchedules: false, shouldShow: true },
+      { aiTakeoffReceptacles: false, aiTakeoffSchedules: true, shouldShow: true },
+      { aiTakeoffReceptacles: false, aiTakeoffSchedules: false, shouldShow: false },
+    ])(
+      'should handle Run AI button visibility for aiTakeoffReceptacles=$aiTakeoffReceptacles, aiTakeoffSchedules=$aiTakeoffSchedules',
+      ({ aiTakeoffReceptacles, aiTakeoffSchedules, shouldShow }) => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles')
+          .mockImplementation(signal(aiTakeoffReceptacles));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(signal(aiTakeoffSchedules));
+        createComponent();
+        fixture.detectChanges();
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        if (shouldShow) {
+          expect(mepGrid.gridOptions.toolbarOptions.items).toEqual(
+            expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })]) &&
+              expect.arrayContaining([expect.objectContaining({ text: 'drawingsFeature.runAIOnDrawings.runAI' })])
+          );
+        } else {
+          expect(mepGrid.gridOptions.toolbarOptions.items).not.toEqual(
+            expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })])
+          );
+        }
+      }
+    );
 
     it('gridOptions.selection.menuItemClick() method should call its handler', () => {
       createComponent();
@@ -597,6 +611,60 @@ describe('DrawingGridComponent', () => {
         }
       );
       expect(component.cancellingInProgress).toBeFalse();
+    });
+
+    it('should use the feature flag for useServiceEndpoint when feature flag is enabled', () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+
+      createComponent();
+      component.drawingVersioningResults = <any>{
+        failures: [
+          {
+            originalDrawingId: 'orig_123',
+            originalDrawingName: 'orig_name',
+            revisedDrawingId: 'rev_123',
+            estimateId: 'est_123',
+          },
+        ],
+      };
+
+      component.onRetryFailedVersions();
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith([
+        expect.objectContaining({
+          useServiceEndpoint: true,
+        }),
+      ]);
+    });
+
+    it('should use the feature flag for useServiceEndpoint when feature flag is disabled', () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+
+      createComponent();
+      component.drawingVersioningResults = <any>{
+        failures: [
+          {
+            originalDrawingId: 'orig_123',
+            originalDrawingName: 'orig_name',
+            revisedDrawingId: 'rev_123',
+            estimateId: 'est_123',
+          },
+        ],
+      };
+
+      component.onRetryFailedVersions();
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith([
+        expect.objectContaining({
+          useServiceEndpoint: false,
+        }),
+      ]);
     });
   });
 
@@ -1716,6 +1784,25 @@ describe('DrawingGridComponent', () => {
       });
     });
 
+    describe('Connect sync button', () => {
+      it('should disable the button when the user cannot add drawings to Trimble Connect', async () => {
+        const enableTrimbleConnectProjects$ = new BehaviorSubject(false);
+        TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG).enableTrimbleConnectProjects$ = enableTrimbleConnectProjects$;
+        projectsApi.selectedProject$ = of({ id: 'test' } as ProjectResponse);
+        estimatesApi.selectedEstimate$ = of({ projectId: '123' } as Estimate);
+
+        createComponent();
+
+        const button = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'connectDrawingsSyncMenuButton');
+
+        // Connect is not enabled => button is disabled
+        expect(await firstValueFrom(button.disableItem$)).toBe(true);
+
+        enableTrimbleConnectProjects$.next(true);
+        expect(await firstValueFrom(button.disableItem$)).toBe(false);
+      });
+    });
+
     describe('Version Drawings button', () => {
       it('should display the button', () => {
         createComponent();
@@ -1846,119 +1933,6 @@ describe('DrawingGridComponent', () => {
         component.noDigitalDrawingsSelected$.next(false);
 
         expect(expected).toBeFalsy();
-      });
-    });
-  });
-
-  describe('download', () => {
-    it('should export selected drawings', () => {
-      createComponent();
-      component.drawings = signal([
-        { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-      ] as GridRowDrawing[]);
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
-            getSelectedRowKeys: () => ['drawing-1'],
-          },
-        },
-      };
-      component.mepGrid.dxGrid.selectedRowKeys = ['drawing-1'];
-      fixture.detectChanges();
-
-      component.download();
-      fixture.detectChanges();
-      expect(sharedGraphicalTakeoffApi.exportDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
-    });
-
-    it('should only export digital drawings', () => {
-      createComponent();
-      component.drawings = signal([
-        { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-        { id: 'drawing-2', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-        { id: 'drawing-3', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-        { id: 'drawing-4', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-      ] as GridRowDrawing[]);
-      component.mepGrid = <any>{
-        dxGrid: <any>{
-          instance: <any>{
-            getSelectedRowKeys: () => ['drawing-1', 'drawing-2'],
-          },
-        },
-      };
-      component.mepGrid.dxGrid.selectedRowKeys = ['drawing-1', 'drawing-2'];
-      fixture.detectChanges();
-
-      component.download();
-      fixture.detectChanges();
-
-      expect(sharedGraphicalTakeoffApi.exportDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
-    });
-
-    it('should keep track of export in progress', fakeAsync(() => {
-      let resolvePromise;
-      const promise = new Promise<void>((resolve) => {
-        resolvePromise = resolve;
-      });
-      (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockImplementation(() => promise);
-      drawingsFacade.busy$ = of(false);
-
-      createComponent();
-      component.drawings = signal([
-        { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-      ] as GridRowDrawing[]);
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            getSelectedRowKeys: () => ['drawing-1'],
-          },
-        },
-      } as MEPGridComponent;
-      component.mepGrid.dxGrid.selectedRowKeys = ['drawing-1'];
-      fixture.detectChanges();
-
-      component.ngOnInit();
-
-      tick();
-      expect(component.isBusy()).toBe(false);
-
-      component.download();
-      expect(component.isBusy()).toBe(true);
-
-      tick();
-      expect(component.isBusy()).toBe(true);
-
-      resolvePromise();
-      tick();
-      expect(component.isBusy()).toBe(false);
-    }));
-
-    it('should log error and reset progress', (done) => {
-      (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockImplementation(() => Promise.reject());
-      createComponent();
-      component.drawings = signal([
-        { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-        { id: 'drawing-2', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-        { id: 'drawing-3', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-        { id: 'drawing-4', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-      ] as GridRowDrawing[]);
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            getSelectedRowKeys: () => ['drawing-1'],
-          },
-        },
-      } as MEPGridComponent;
-      component.mepGrid.dxGrid.selectedRowKeys = ['drawing-1'];
-      fixture.detectChanges();
-
-      component.download();
-
-      // asserting after timeout to let the promise reject
-      setTimeout(() => {
-        expect(toastService.error).toHaveBeenCalledWith('drawings.drawingExportError');
-        expect(component.isBusy()).toBe(false);
-        done();
       });
     });
   });
@@ -2797,13 +2771,6 @@ describe('DrawingGridComponent', () => {
       drawingsFacade.busy$ = of(true);
 
       createComponent();
-
-      expect(component.isBusy()).toBe(true);
-    });
-
-    it('should be true when isExportInProgress is true ', () => {
-      createComponent();
-      component['isExportInProgress'].set(true);
 
       expect(component.isBusy()).toBe(true);
     });

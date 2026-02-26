@@ -1,10 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import {
-  FabricSelectionRectangle,
-  MiscFabricGroupType,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { FabricSelectionRectangle, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
@@ -17,22 +13,19 @@ import { SelectionRectangleService } from '../../services/selection-rectangle.se
   providedIn: 'root',
 })
 export class SelectionRectangleToolHandler extends CanvasToolHandler {
+  private readonly calculate = inject(Calculate);
+  private readonly objectFactory = inject(ObjectFactory);
+  private readonly selectionRectangleService = inject(SelectionRectangleService);
+  private readonly utilities = inject(Utilities);
+
   private selectionRectangle: FabricSelectionRectangle;
   private mouseStartCoord: { x: number; y: number };
 
-  constructor(
-    private calculate: Calculate,
-    private objectFactory: ObjectFactory,
-    private utilities: Utilities,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private selectionRectangleService: SelectionRectangleService,
-
-  ) {
-    super(sharedGraphicalTakeoffFacade);
-  }
-
   isActive(): boolean {
-    return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === MiscFabricGroupType.selectionRectangle;
+    return (
+      super.isActive() &&
+      this.sharedGraphicalTakeoffFacade.canvasTool()?.name === MiscFabricGroupType.selectionRectangle
+    );
   }
 
   protected getDefaultOptions() {
@@ -48,11 +41,11 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
     if (event.button === FABRIC_MOUSE_EVENT_BUTTONS.middle) {
       return;
     }
-    if (!this.selectionRectangle){
+    if (!this.selectionRectangle) {
       this.options.groupId = ObjectUtils.generateGuid();
-      
+
       this.mouseStartCoord = this.canvas.getPointer(event.e);
-      
+
       this.selectionRectangle = this.objectFactory.buildRectangle(
         this.options,
         this.mouseStartCoord.y,
@@ -67,7 +60,7 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
     }
   }
 
-   onMouseUp(): void {
+  onMouseUp(): void {
     if (this.selectionRectangle) {
       if (!this.selectionRectangle.isValidSize()) {
         this.canvas.remove(this.selectionRectangle);
@@ -114,10 +107,9 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
     }
   }
 
-   private resetRun() {
+  private resetRun() {
     this.selectionRectangle = null;
   }
-  
 
   cancelRun(args: { isExternal?: boolean }): CancelRunData {
     const data = {

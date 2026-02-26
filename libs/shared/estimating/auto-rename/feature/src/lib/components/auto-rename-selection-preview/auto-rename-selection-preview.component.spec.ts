@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AutoRenameSelectionPreviewComponent } from './auto-rename-selection-preview.component';
@@ -17,6 +18,9 @@ describe('AutoRenameSelectionPreviewComponent', () => {
         }),
       ],
       declarations: [AutoRenameSelectionPreviewComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

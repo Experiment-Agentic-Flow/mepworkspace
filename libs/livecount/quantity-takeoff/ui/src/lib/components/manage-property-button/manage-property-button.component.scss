@@ -2,27 +2,18 @@
 
 ::ng-deep .manage-property-dialog {
   .dx-overlay-content {
-    padding: 16px 0px 20px 0px;
+    padding: 16px;
   }
   .dx-popup-content {
-    padding: 16px 0px 20px 20px;
+    padding: 0px;
+    height: calc(100% - 36px) !important;
 
     &.dx-popup-content-scrollable {
       overflow: hidden;
     }
   }
   .dx-popup-title.dx-toolbar {
-    padding: 6px 20px;
-    overflow: hidden;
-    color: var(--primary-palette-trimble-gray, #252a2e);
-    text-overflow: ellipsis;
-    font-family: $primary-font;
-    font-size: 18px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 27px;
-    letter-spacing: 0.027px;
-    margin-bottom: -15px;
+    padding: 0;
   }
 
   .dx-popup-title.dx-toolbar .dx-closebutton {

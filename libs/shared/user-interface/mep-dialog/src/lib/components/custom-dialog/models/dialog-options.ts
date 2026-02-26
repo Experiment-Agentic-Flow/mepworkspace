@@ -12,6 +12,9 @@ export interface MEPDialogOptions {
   dialogWidth: string;
   useInnerHTML?: boolean;
   wrapperClass?: string;
+  doNotShowAgainOptions?: {
+    key: string;
+  };
 }
 
 export const defaultDialogOptions: MEPDialogOptions = {

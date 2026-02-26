@@ -1,4 +1,4 @@
-import { signal, TemplateRef } from '@angular/core';
+import { signal, TemplateRef, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
@@ -77,6 +77,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

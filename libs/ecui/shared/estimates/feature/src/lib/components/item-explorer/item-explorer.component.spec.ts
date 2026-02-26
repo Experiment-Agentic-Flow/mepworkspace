@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ItemExplorerComponent } from './item-explorer.component';
 import {
   ItemRow, ItemRowCollections
@@ -24,11 +25,12 @@ import { Estimate } from '../../data/Estimate';
 import { EstimateDataSource } from '../../data/EstimateDataSource';
 import { EstimateItem } from '../../data/EstimateItem';
 import { Item, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostType, WbsHierarchy } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CostItem } from '../../data/CostItem'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ItemExplorerComponent', () => {
   let estimate: Estimate;
@@ -73,8 +75,15 @@ describe('ItemExplorerComponent', () => {
         return of(item);
       }
     };
-    const estimateTotalsServiceStub = <any>{
+    const estimateTotalsServiceStub = <any>{};
 
+    const featureFlagsApiStub = {
+      get featureFlagData$() {
+        return of({ Twine_LaborRateTables: true });
+      },
+      get flagsLoaded$() {
+        return of(true);
+      },
     };
 
     const unitRepositoryStub = <any>{
@@ -115,8 +124,10 @@ describe('ItemExplorerComponent', () => {
           provide: EstimateTotalsService,
           useFactory: () => estimateTotalsServiceStub
         },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
         { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });
@@ -224,7 +235,7 @@ describe('ItemExplorerComponent', () => {
 
   it('itemFieldChanged', () => {
     const recs = estimate.estimateItems.getAll();
-    const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
+    const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
     component.estimateItem = item;
     component.itemFieldChanged({});
     expect(component.estimateItem).toBeTruthy();
@@ -234,7 +245,7 @@ describe('ItemExplorerComponent', () => {
     component.onFocusOut(undefined);
 
     const recs = estimate.estimateItems.getAll();
-    const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
+    const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
     component.estimateItem = item;
     component.onFocusOut({ relatedTarget: document.createElement('itemRow') as EventTarget } as FocusEvent);
     expect(component.estimateItem).toBeDefined();
@@ -315,7 +326,7 @@ describe('ItemExplorerComponent', () => {
 
   it('should update estimate', () => {
     const recs = estimate.estimateItems.getAll();
-    const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
+    const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
     item.note = '';
     item.memo = '';
     component.estimateItem = item;
@@ -338,7 +349,7 @@ describe('ItemExplorerComponent', () => {
   //   const wbsTypes = estimate.wbsTypes.getAll();
 
   //   const recs = estimate.estimateItems.getAll();
-  //   const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
+  //   const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
   //   const wbsItems: WbsItem[] = [];
   //   const repwbsitems = item.getWbsItemsAsArray();//.getAll();
 
@@ -384,7 +395,7 @@ describe('ItemExplorerComponent', () => {
   //   const wbsTypes = estimate.wbsTypes.getAll();
 
   //   const recs = estimate.estimateItems.getAll();
-  //   const item = recs.firstOrDefault(i => i.getWbsItemsAsArray().length > 0);
+  //   const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
   //   const wbsItems: WbsItem[] = [];
   //   const repwbsitems = item.getWbsItemsAsArray();//.getAll();
 

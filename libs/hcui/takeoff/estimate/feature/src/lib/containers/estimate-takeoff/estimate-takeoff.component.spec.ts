@@ -1,4 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationSkipped, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -61,6 +62,7 @@ describe('EstimateTakeoffComponent', () => {
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacadeMock },
         { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
         { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(EstimateTakeoffComponent, {

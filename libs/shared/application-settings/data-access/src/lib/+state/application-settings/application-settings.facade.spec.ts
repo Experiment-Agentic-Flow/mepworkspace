@@ -17,6 +17,7 @@ describe('ApplicationSettingsFacade', () => {
     isApplicationSettingsPending: false,
     error: null,
     companyDetails: <CompanyDetails>{},
+    isCompanyDetailsLoaded: false,
   };
 
   const settings: ApplicationSettings = <any>{
@@ -294,5 +295,42 @@ describe('ApplicationSettingsFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(
       ApplicationSettingsActions.loadCompanyDetails({ customerId: 'customerId123' })
     );
+  });
+
+  it('companyDetailsError should return company details error from the store', () => {
+    const mockError = { message: 'Failed to save company details', code: 400 };
+
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
+      Store
+    ) as MockStore<ApplicationSettingsPartialState>;
+
+    jest.spyOn(store, 'selectSignal').mockImplementation((selector) => {
+      if (selector === applicationSettingsQuery.getCompanyDetailsError) {
+        return signal(mockError);
+      }
+      return signal(null);
+    });
+
+    const facade = TestBed.inject(ApplicationSettingsFacade);
+
+    expect(facade.companyDetailsError()).toEqual(mockError);
+  });
+
+  describe('isCompanyDetailsLoaded', () => {
+    [true, false].forEach((loaded) => {
+      it(`should return isCompanyDetailsLoaded as ${loaded} from the store`, () => {
+        const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
+          Store
+        ) as MockStore<ApplicationSettingsPartialState>;
+        jest.spyOn(store, 'selectSignal').mockImplementation((selector) => {
+          if (selector === applicationSettingsQuery.getIsCompanyDetailsLoaded) {
+            return signal(loaded);
+          }
+        });
+        const facade = TestBed.inject(ApplicationSettingsFacade);
+
+        expect(facade.isCompanyDetailsLoaded()).toBe(loaded);
+      });
+    });
   });
 });

@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Inject, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import {
   featureScopeFactory,
@@ -18,21 +18,22 @@ import DataSource from 'devextreme/data/data_source';
 import { combineLatest, Observable, of, switchMap } from 'rxjs';
 import { FeatureFlags } from '../../../../../wbs-flags';
 import { CompanyCategoryGridConfig } from './configuration/company-category-grid-config';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @Component({
-    selector: 'mep-company-wbs',
-    templateUrl: './company-wbs.component.html',
-    styleUrls: ['./company-wbs.component.scss'],
-    imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule, WbsCategoryGridComponent],
-    providers: [
-        CompanyCategoryGridConfig,
-        WbsGridColumnDefinition,
-        {
-            provide: TRANSLOCO_SCOPE,
-            useFactory: featureScopeFactory,
-            multi: true,
-        },
-    ]
+  selector: 'mep-company-wbs',
+  templateUrl: './company-wbs.component.html',
+  styleUrls: ['./company-wbs.component.scss'],
+  imports: [CommonModule, TranslocoModule, SharedUserInterfaceMepGridModule, WbsCategoryGridComponent],
+  providers: [
+    CompanyCategoryGridConfig,
+    WbsGridColumnDefinition,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class CompanyWbsComponent {
   gridOptions: MEPGridOptions;
@@ -45,7 +46,7 @@ export class CompanyWbsComponent {
   constructor(
     private companyCategoryGridConfig: CompanyCategoryGridConfig,
     private wbsFacade: WbsFacade,
-    private wbsStateService: WbsStateService,
+    private applicationSettingsApi: ApplicationSettingsApi,
     private translocoService: TranslocoService,
     private router: Router,
     private featureFlagsApi: FeatureFlagsApi,
@@ -54,7 +55,7 @@ export class CompanyWbsComponent {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
 
     combineLatest([
-      this.wbsStateService.companySettings$,
+      this.applicationSettingsApi.applicationSettings$,
       this.translocoService.selectTranslate('grid.name', {}, this.translationScope),
     ])
       .pipe(

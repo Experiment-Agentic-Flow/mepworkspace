@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -144,6 +144,7 @@ describe('HcuiEstimateGridComponent', () => {
           },
         },
         { provide: Router, useValue: router },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -3,10 +3,10 @@ import jestConfigBuilder from '../../../../jest.config-builder';
 export default jestConfigBuilder('shared/user-interface/mep-grid', {
   coverageThreshold: {
     global: {
-      statements: 99,
-      branches: 98,
-      functions: 98,
-      lines: 99,
+      statements: 100,
+      branches: 100,
+      functions: 100,
+      lines: 100,
     },
   },
 });

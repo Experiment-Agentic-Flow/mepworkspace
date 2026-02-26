@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
 import { ContractorStatusCellTemplateComponent } from './contractor-status-cell-template.component';
@@ -54,7 +54,8 @@ describe('ContractorStatusCellTemplateComponent', () => {
         TranslocoLocaleModule],
       declarations: [ContractorStatusCellTemplateComponent, WrapperComponent],
       providers: [
-        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub }
+        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   }));

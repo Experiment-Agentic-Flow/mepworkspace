@@ -5,12 +5,17 @@ import { SpreadsheetColumnCommandExecuter } from './spreadsheetcolumn-commandexe
 describe('SpreadsheetColumnCommandExecuter', () => {
     let subject: SpreadsheetColumnCommandExecuter;
     let viewState: ViewState;
+    let selectedColumnIndexes: number[];
+    let commandState: CommandState;
 
     beforeEach(() => {
+        selectedColumnIndexes = [0];
+        commandState = new CommandState(true,true,true);
+
         viewState = new ViewState();
         viewState.columns[0] = new ViewColumnInfo('','', DataType.Boolean);
-        viewState.columns[0].hidden = true;
         viewState.columns[1] = new ViewColumnInfo('','', DataType.Boolean);
+        jest.spyOn(viewState, 'getSelectedColumnIndexes').mockReturnValue(selectedColumnIndexes);
         subject = new SpreadsheetColumnCommandExecuter(viewState, undefined);
     });
 
@@ -38,40 +43,57 @@ describe('SpreadsheetColumnCommandExecuter', () => {
     })
 
     it('HideColumn', () => {
-        expect(subject.queryHideColumn(undefined)).toBeFalsy();
+        expect(subject.queryHideColumn(commandState)).toBeTruthy();
+        expect(commandState.isDisabled).toBeFalsy();
         expect(subject.executeHideColumn()).toBeTruthy();
-        expect(subject.queryHideColumn(new CommandState(false,true,false))).toBeFalsy();
     })
 
     it('RemoveColumn', () => {
-        expect(subject.queryRemoveColumn(undefined)).toBeFalsy();
+        expect(subject.queryRemoveColumn(undefined)).toBeTruthy();
         expect(subject.executeRemoveColumn()).toBeTruthy();
-        expect(subject.queryRemoveColumn(new CommandState(false,true,false))).toBeFalsy();
     })
 
     it('UnhideColumnRight', () => {
-        expect(subject.queryUnhideColumnRight(undefined)).toBeFalsy();
         expect(subject.executeUnhideColumnRight()).toBeTruthy();
-        expect(subject.queryUnhideColumnRight(undefined, -2)).toBeFalsy();
-        expect(subject.queryUnhideColumnRight(undefined, -1)).toBeTruthy();
+        
+        expect(subject.queryUnhideColumnRight(commandState)).toBeFalsy();
+        expect(commandState.isDisabled).toBeTruthy();
+
+        viewState.columns[1].hidden = true;
+        expect(subject.queryUnhideColumnRight(undefined)).toBeTruthy();
+
+        selectedColumnIndexes.clear();
+        selectedColumnIndexes.push(1);  
+        expect(subject.queryUnhideColumnRight(undefined)).toBeFalsy();
+
     })
 
     it('UnhideColumnLeft', () => {
-        expect(subject.queryUnhideColumnLeft(undefined)).toBeFalsy();
         expect(subject.executeUnhideColumnLeft()).toBeTruthy();
-        expect(subject.queryUnhideColumnLeft(undefined, 0)).toBeFalsy();
-        expect(subject.queryUnhideColumnLeft(undefined, 1)).toBeTruthy();
+        selectedColumnIndexes.clear();
+        selectedColumnIndexes.push(1);
+        expect(subject.queryUnhideColumnLeft(commandState)).toBeFalsy();
+        expect(commandState.isDisabled).toBeTruthy();
+
+        viewState.columns[0].hidden = true;
+        expect(subject.queryUnhideColumnLeft(undefined)).toBeTruthy();
+
+        selectedColumnIndexes.clear();
+        selectedColumnIndexes.push(0);  
+        expect(subject.queryUnhideColumnLeft(undefined)).toBeFalsy();
     })
 
     it('should cover else part', () => {
-        expect(subject.executeEditColumnLabel(1)).toBeTruthy();
-        expect(subject.executeEditColumnFormat(1)).toBeTruthy();
-        expect(subject.executeInsertColumnLeft(1)).toBeTruthy();
-        expect(subject.executeInsertColumnRight(1)).toBeTruthy();
-        expect(subject.executeRemoveColumn(1)).toBeTruthy();
-        expect(subject.executeUnhideColumnLeft(1)).toBeTruthy();
-        expect(subject.executeUnhideColumnRight(1)).toBeTruthy();
-        subject.executeSetFrozenColumn(1);
-        expect(subject.executeClearFrozenColumn(1)).toBeDefined();
+        selectedColumnIndexes.clear();
+        selectedColumnIndexes.push(1);  
+        expect(subject.executeEditColumnLabel()).toBeTruthy();
+        expect(subject.executeEditColumnFormat()).toBeTruthy();
+        expect(subject.executeInsertColumnLeft()).toBeTruthy();
+        expect(subject.executeInsertColumnRight()).toBeTruthy();
+        expect(subject.executeRemoveColumn()).toBeTruthy();
+        expect(subject.executeUnhideColumnLeft()).toBeTruthy();
+        expect(subject.executeUnhideColumnRight()).toBeTruthy();
+        subject.executeSetFrozenColumn();
+        expect(subject.executeClearFrozenColumn()).toBeDefined();
     })
 });

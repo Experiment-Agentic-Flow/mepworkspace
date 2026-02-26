@@ -3,6 +3,7 @@ import { FabricExtensionsLengthDecoration } from './fabric.extension.length-deco
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
 import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotation-outline';
+import { FabricExtensionsAvoidanceArea } from './fabric.extensions.avoidance-area';
 import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
 import { FabricExtensionsConnectImage } from './fabric.extensions.connect-image';
 import { FabricExtensionsLinkedView } from './fabric.extensions.linked-view';
@@ -26,7 +27,8 @@ export class FabricExtensionsService {
     private fabricExtensionsLengthDecoration: FabricExtensionsLengthDecoration,
     private fabricExtensionsLinkedView: FabricExtensionsLinkedView,
     private fabricExtensionsMepCanvas: FabricExtensionsMepCanvas,
-    private fabricExtensionsRect: FabricExtensionsRect
+    private fabricExtensionsRect: FabricExtensionsRect,
+    private fabricExtensionsAvoidanceArea: FabricExtensionsAvoidanceArea
   ) {}
 
   initialize() {
@@ -45,5 +47,6 @@ export class FabricExtensionsService {
     this.fabricExtensionsLinkedView.initialize();
     this.fabricExtensionsMepCanvas.initialize();
     this.fabricExtensionsRect.initializeExtension();
+    this.fabricExtensionsAvoidanceArea.initialize();
   }
 }

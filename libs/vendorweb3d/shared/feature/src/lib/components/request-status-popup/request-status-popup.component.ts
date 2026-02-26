@@ -62,9 +62,9 @@ export class RequestStatusPopupComponent implements OnInit, OnDestroy {
   ];
 
   constructor(
-    private popupControlService: PopupControlService,
-    private fittingIssuesFacade: Vendorweb3dFittingIssuesFacade,
-    private store: Store
+    private readonly popupControlService: PopupControlService,
+    private readonly fittingIssuesFacade: Vendorweb3dFittingIssuesFacade,
+    private readonly store: Store
   ) {}
 
   ngOnInit(): void {

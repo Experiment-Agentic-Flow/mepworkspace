@@ -1,5 +1,6 @@
 import { AutocountAICategory } from './autocount-ai-category';
 import { Match } from './match.model';
+import { ScheduleCategory} from '@hcworkspace/shared/estimating/schedules/model';
 
 export interface SearchResult {
   confidence: number;
@@ -24,5 +25,5 @@ export interface SearchResult {
   userId: string;
   width: number;
   workspaceName: string;
-  autoDetectionCategory?: AutocountAICategory;
+  autoDetectionCategory?: AutocountAICategory | ScheduleCategory;
 }

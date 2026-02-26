@@ -1,4 +1,5 @@
 import { DialogRef } from '@ngneat/dialog';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MepProgressDialogComponent } from './mep-progress-dialog.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
@@ -14,7 +15,9 @@ describe('MepProgressDialogComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [MepProgressDialogComponent],
-      providers: [{ provide: DialogRef, useFactory: () => dialogRefStub }],
+      providers: [{ provide: DialogRef, useFactory: () => dialogRefStub },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MepProgressDialogComponent);

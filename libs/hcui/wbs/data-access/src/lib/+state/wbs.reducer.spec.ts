@@ -4,6 +4,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
 import { initialState, wbsReducer, WbsState } from './wbs.reducer';
+import { HcuiWbsEvents } from '@hcworkspace/hcui/wbs/api';
 
 describe('Wbs Reducer', () => {
   it('should set customerForest with forestId and the additionalTreesToCreate on createCustomerForestWbsSuccess', () => {
@@ -315,7 +316,7 @@ describe('Wbs Reducer', () => {
 
   it('createAdditionalTreesForForestSuccess action should set customerTrees', () => {
     const expectedCustomerTrees = [<any>{ forestId: 'id', treeId: 'tree123' }];
-    const action = WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: expectedCustomerTrees });
+    const action = HcuiWbsEvents.createAdditionalTreesForForestSuccess({ customerTrees: expectedCustomerTrees });
 
     const newState = wbsReducer(initialState, action);
 
@@ -324,7 +325,7 @@ describe('Wbs Reducer', () => {
 
   it('setCustomerTrees action should set customerTrees', () => {
     const expectedCustomerTrees = [<any>{ forestId: 'id', treeId: 'tree123' }];
-    const action = WbsActions.setCustomerTrees({ customerTrees: expectedCustomerTrees });
+    const action = HcuiWbsEvents.setCustomerTrees({ customerTrees: expectedCustomerTrees });
 
     const newState = wbsReducer(initialState, action);
 
@@ -372,22 +373,8 @@ describe('Wbs Reducer', () => {
     expect(newState.additionalTreesToCreate).toEqual(expectedAdditionalTreesToCreate);
   });
 
-  it('bulkUpdateNodes action should set isWbsUpdateInProgress to true in state ', () => {
-    const nodes: WbsNode[] = [
-      <any>{
-        forestId: 'testForestId',
-        treeId: 'testTreeId',
-        nodeName: 'Level 1',
-      },
-    ];
-    const action = WbsActions.bulkUpdateNodes({ nodes: nodes, forestId: 'testForestId', treeId: 'testTreeId' });
-    const newState = wbsReducer(initialState, action);
-
-    expect(newState.isWbsUpdateInProgress).toEqual(true);
-  });
-
   describe('bulkUpdateNodesSuccess', () => {
-    it('bulkUpdateNodesSuccess action should update activeNodes, deletedNodes, suggestedTags and set isWbsUpdateInProgress to false in state ', () => {
+    it('bulkUpdateNodesSuccess action should update activeNodes, deletedNodes and suggestedTags in state ', () => {
       const forestId = 'testForestId';
       const treeId = 'testTreeId';
       const nodesToUpdate: WbsNode[] = [
@@ -494,11 +481,10 @@ describe('Wbs Reducer', () => {
 
       expect(newState.activeNodes).toEqual(expectedActivatedNodes);
       expect(newState.deletedNodes).toEqual(expectedDeletedNodes);
-      expect(newState.isWbsUpdateInProgress).toEqual(false);
       expect(newState.suggestedTags).toEqual(expectedSuggestedTags);
     });
 
-    it('bulkUpdateNodesSuccess action should set defaultNodeCopies and isWbsUpdateInProgress to false in state ', () => {
+    it('bulkUpdateNodesSuccess action should set defaultNodeCopies in state ', () => {
       const forestId = 'testForestId';
       const treeId = 'testTreeId';
       const nodesToUpdate: WbsNode[] = [
@@ -550,12 +536,11 @@ describe('Wbs Reducer', () => {
       const newState = wbsReducer(initialState, action);
 
       expect(newState.defaultNodeCopies).toEqual(expectedDefaultNodeCopies);
-      expect(newState.isWbsUpdateInProgress).toEqual(false);
     });
   });
 
   describe('bulkUpdateDefaultNodesSuccess', () => {
-    it('bulkUpdateDefaultNodesSuccess action should update activeNodes, deletedNodes, suggestedTags and set isWbsUpdateInProgress to false in state ', () => {
+    it('bulkUpdateDefaultNodesSuccess action should update activeNodes, deletedNodes and suggestedTags in state ', () => {
       const forestId = 'testForestId';
       const treeId = 'testTreeId';
       const nodesToUpdate: WbsNode[] = [
@@ -644,11 +629,10 @@ describe('Wbs Reducer', () => {
 
       expect(newState.activeNodes).toEqual(expectedActivatedNodes);
       expect(newState.deletedNodes).toEqual(expectedDeletedNodes);
-      expect(newState.isWbsUpdateInProgress).toEqual(false);
       expect(newState.suggestedTags).toEqual(expectedSuggestedTags);
     });
 
-    it('bulkUpdateDefaultNodesSuccess action should set defaultNodeCopies and isWbsUpdateInProgress to false in state ', () => {
+    it('bulkUpdateDefaultNodesSuccess action should set defaultNodeCopies in state ', () => {
       const forestId = 'testForestId';
       const treeId = 'testTreeId';
       const nodesToUpdate: WbsNode[] = [
@@ -696,7 +680,6 @@ describe('Wbs Reducer', () => {
       const newState = wbsReducer(initialState, action);
 
       expect(newState.defaultNodeCopies).toEqual(expectedDefaultNodeCopies);
-      expect(newState.isWbsUpdateInProgress).toEqual(false);
     });
   });
 

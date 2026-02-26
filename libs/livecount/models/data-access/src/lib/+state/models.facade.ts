@@ -3,7 +3,12 @@ import { Store, select } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import * as ModelsOrchestratorActions from './models-orchestrator/models-orchestrator.actions';
 import { ModelsQuery } from './models.selectors';
-import { AddModelDetails, Model3D, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import {
+  AddModelDetails,
+  Model3D,
+  Template,
+  Update3DModelRequest,
+} from '@hcworkspace/livecount/models/model';
 import { map, merge } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
 
@@ -16,10 +21,11 @@ export class ModelsFacade {
   modelsLoadError$ = this.store.pipe(select(ModelsQuery.getModelsLoadError));
   selectedConnectFileId$ = this.store.select(ModelsQuery.getSelectedConnectFileId);
   model3DTakeoffItemsAdded$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdded);
-  model3DTakeoffItemsAdding$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdding);
+  isModelsOperationInProgress = this.store.selectSignal(ModelsQuery.getIsModelsOperationInProgress);
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
   templates$ = this.store.select(ModelsQuery.getTemplates);
   templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
+  modelConversionInProgress = this.store.selectSignal(ModelsQuery.getModelConversionInProgress);
   templateSaveResponse$ = merge(
     this.actions$.pipe(
       ofType(ModelsActions.saveTemplateSuccess),
@@ -50,13 +56,15 @@ export class ModelsFacade {
       map((action) => ({ isSuccess: false, template: action.template }))
     )
   );
+  deleteModelsSuccess$ = this.actions$.pipe(ofType(ModelsActions.deleteModelsSuccess));
+  deleteModelsFailure$ = this.actions$.pipe(ofType(ModelsActions.deleteModelsFailure));
   constructor(
     private store: Store<any>,
     private actions$: Actions
   ) {}
 
-  loadModels(estimateId: string) {
-    this.store.dispatch(ModelsActions.loadModels({ estimateId }));
+  loadModels(estimateId: string, includeFileDownloadURL: boolean) {
+    this.store.dispatch(ModelsActions.loadModels({ estimateId, includeFileDownloadURL: includeFileDownloadURL}));
   }
 
   addModelsButtonClicked() {
@@ -83,8 +91,8 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.resetModel3DTakeoffItemsAdded());
   }
 
-  deleteModel(model: Model3D) {
-    this.store.dispatch(ModelsActions.deleteModel({ model }));
+  deleteModels(modelIds: string[]) {
+    this.store.dispatch(ModelsActions.deleteModels({ modelIds }));
   }
 
   saveTemplate(template: Template) {
@@ -106,8 +114,17 @@ export class ModelsFacade {
   updateJobModelFileDownloadUrl(jobModelId: string, downloadUrl: string) {
     this.store.dispatch(ModelsActions.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
   }
-  
+
   handleModelConversionFailure(jobModelId: string) {
     this.store.dispatch(ModelsActions.handleModelConversionFailure({ jobModelId }));
   }
+
+  createDeleteModelsSignalRConnection() {
+    this.store.dispatch(ModelsActions.createDeleteModelsSignalRConnection());
+  }
+
+  disconnectDeleteModelsSignalR() {
+    this.store.dispatch(ModelsActions.disconnectDeleteModelsSignalR());
+  }
+
 }

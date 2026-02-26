@@ -8,7 +8,7 @@ import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { NoteAnnotationToolHandler } from './note-annotation.tool-handler';
@@ -158,9 +158,6 @@ describe('NoteAnnotationToolHandler', () => {
       expect(saveCall[0][0]).toBe(stickyNote);
       expect(saveCall[1]).toEqual(
         expect.objectContaining({
-          isNew: true,
-          notify: true,
-          context: null,
           actionType: ActionType.createGroup,
         })
       );
@@ -185,9 +182,6 @@ describe('NoteAnnotationToolHandler', () => {
       expect(saveCall[0][0]).toBe(stickyNote);
       expect(saveCall[1]).toEqual(
         expect.objectContaining({
-          isNew: true,
-          notify: true,
-          context: null,
           actionType: expect.any(String),
         })
       );

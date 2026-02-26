@@ -1,25 +1,26 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnDestroy, OnInit, Signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, RouterModule } from '@angular/router';
-import { Observable, Subscription } from 'rxjs';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { Observable, switchMap, tap } from 'rxjs';
 
 import {
   DistributionBoardFacade,
   ViewDistributionBoard,
 } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { loader, providerUiConfig } from '../../transloco.scope';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
-import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
+import { GainsightHelperService } from 'libs/electricaldomain/common/data-access/src/lib/services/gainsight-helper-service';
+import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { loader, providerUiConfig } from '../../transloco.scope';
 
 defineCustomElements();
 
@@ -35,7 +36,7 @@ defineCustomElements();
     UiconfigDirective,
   ],
   templateUrl: './distributionboard.component.html',
-  styleUrls: ['./distributionboard.component.scss'],
+  styleUrls: ['../../../../../../common/styles/common.styles.scss','./distributionboard.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     provideTranslocoScope({
@@ -50,18 +51,15 @@ defineCustomElements();
   ],
 })
 export class DistributionBoardComponent {
-  projectId: string;
-  dbId: string;
-  distributionBoard: ViewDistributionBoard;
-  isLoaded$: Observable<boolean>;
+  projectId!: string;
+  dbId!: string;
+  distributionBoard$: Observable<ViewDistributionBoard | null | undefined>;
   isApplying$: Observable<boolean>;
 
   hasDetailsValidationErrorsSignal: Signal<boolean>;
   hasBoardLoadingMethodValidationErrorsSignal: Signal<boolean>;
 
   isApplyEnabledSignal: Signal<boolean>;
-
-  subscriptions: Subscription[] = [];
 
   /**
    *
@@ -72,12 +70,10 @@ export class DistributionBoardComponent {
     private saveService: ProtectivedeviceSaveService,
     translocoService: TranslocoService,
     private uiConfigReaderService: UiConfigReaderService,
-    private applyService: ApplyStateService
+    private applyService: ApplyStateService,
+    private gainsightHelperService : GainsightHelperService
   ) {
-    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
-    this.dbId = route.snapshot.paramMap.get('dbId') ?? '';
-    this.distributionBoard = {} as ViewDistributionBoard;
-    this.isLoaded$ = distributionBoardFacade.isLoaded$;
+    this.distributionBoard$ = distributionBoardFacade.distributionBoard$;
     this.isApplying$ = distributionBoardFacade.applying$;
 
     this.hasDetailsValidationErrorsSignal = distributionBoardFacade.hasDetailsValidationErrorsSignal;
@@ -101,34 +97,33 @@ export class DistributionBoardComponent {
     if (configKey.length > 0) {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
-    route.params.pipe(takeUntilDestroyed()).subscribe((params) => this.routeChangesHandler(params));
+    route.params
+      .pipe(
+        takeUntilDestroyed(),
+        switchMap((params: Params) => {
+          this.projectId = params['projectId'] ?? '';
+          this.dbId = params['dbId'] ?? '';
+          console.log('Route params changed:', params);
+          console.log('ProjectId:', this.projectId, 'DbId:', this.dbId);
+          return this.distributionBoardFacade.distributionBoard$;
+        }
+      ))
+      .subscribe((db) => {
+        if (!db) {
+          this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
+          this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
+        }
+      });
   }
 
-  private routeChangesHandler(params: Params): void {
-    this.projectId = params['projectId'] ?? '';
-    this.dbId = params['dbId'] ?? '';
-    console.log('Route params changed:', params);
-    console.log('ProjectId:', this.projectId, 'DbId:', this.dbId);
-    this.initializeDb(this.projectId, this.dbId);
-  }
-
-  private initializeDb(prjId: string, dbId: string): void {
-    this.distributionBoardFacade.getDbOptions(prjId, dbId);
-    this.subscriptions.push(this.distributionBoardFacade.distributionBoard$.pipe(takeUntilDestroyed()).subscribe((db) => {
-      if (db) {
-        this.distributionBoard = db;
-      }
-    }));
-  }
-
-  saveDb(): void {
+  saveDb(db: ViewDistributionBoard): void {
     console.log('Saving distribution board...');
-    console.log(this.distributionBoard);
-    this.distributionBoardFacade.applyDbChanges(this.projectId, this.dbId, this.distributionBoard);
+    console.log(this.distributionBoard$);
+    this.distributionBoardFacade.applyDbChanges(this.projectId, this.dbId, db);
 
     this.saveService.emitSaveProtectionEvent();
   }
-  
+
   onMouseOverApply() {
     this.applyService.mouseOverApplyState = true;
   }

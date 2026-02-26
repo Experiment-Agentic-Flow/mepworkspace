@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AddNewBomComponent } from './add-new-bom.component';
 import { MockDirective, MockService } from 'ng-mocks';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
@@ -57,6 +58,7 @@ describe('AddNewBomComponent', () => {
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: OrdersFacade, useFactory: () => orderFacadeStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

@@ -2,6 +2,9 @@ export * from './lib/utils-common.module';
 export * from './lib/directives/busy.directive';
 export * from './lib/services/modal-url/modal-url-service';
 export * from './lib/services/multi-window/multi-window-manager';
+export * from './lib/services/multi-window/communication-status-changed-payload';
+export * from './lib/services/multi-window/connection-status';
+export * from './lib/services/multi-window/multi-window-message';
 export * from './lib/components/common/nameof';
 
 export * from './lib/components/common/twineexception';
@@ -19,7 +22,7 @@ export * from './lib/components/directives/text-input/text-input-validator-base'
 export * from './lib/components/directives/blur-branch.directive';
 export * from './lib/components/directives/jquery-event-to-dom-event.directive';
 export * from './lib/components/directives/size-to-parent.directive';
-export * from './lib/components/directives/twine-common-directives.module';
+
 export * from './lib/components/errormessages/error-message-utils';
 export * from './lib/components/extensions/extensions.module';
 export * from './lib/components/change/change-history';
@@ -47,7 +50,7 @@ export * from './lib/components/localization/datetimeformats';
 export * from './lib/components/localization/formatparse';
 export * from './lib/components/localization/formatvalue';
 export * from './lib/components/localization/localeid';
-export * from './lib/components/pipes/pipe';
+export * from './lib/components/pipes/non-deleted-pipe';
 export * from './lib/components/pipes/search.pipe';
 export * from './lib/components/pipes/format-date.pipe';
 export * from './lib/components/row-helper/row-helper';
@@ -58,3 +61,5 @@ export * from './lib/services/userappdata-resolve/userappdata-resolve.service';
 export * from './lib/application-services/state.service';
 export * from './lib/services/crud-service/CrudService';
 export * from './lib/services/crud-service/mock.crud.service';
+export * from './lib/services/paginated-request/paginated-request-handler';
+export * from './lib/services/paginated-request/paginated-request-options';

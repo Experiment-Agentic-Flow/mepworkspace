@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 
@@ -8,7 +9,7 @@ import { ChangeHistoryRowComponent } from './change-history-row/change-history-r
 import { ChangeHistoryGroup, ChangeType, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TabsComponent, TabComponent } from '../tabs/tabs.component';
 import { ChangeHelper, ChangeModel, HistoryFieldChange } from '@hcworkspace/ecui/utils-common';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { WaitingTextComponent } from '../waiting-text/waiting-text.component';
 
 export class MyChangeHelper extends ChangeHelper {
@@ -49,10 +50,20 @@ describe(ChangeHistoryComponent.name, () => {
     beforeEach(async() => {
       await TestBed.configureTestingModule({
             imports: [
+              ChangeHistoryComponent, ChangeFilterComponent, ChangeHistoryRowComponent, TabsComponent, TabComponent, WaitingTextComponent,
               FormsModule,
               RouterTestingModule,
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                  defaultLang: 'en',
+                }
+              }),
             ],
-            declarations: [ChangeHistoryComponent, ChangeFilterComponent, ChangeHistoryRowComponent, TabsComponent, TabComponent, WaitingTextComponent]
+            providers: [
+              provideZoneChangeDetection()
+            ]
           }).compileComponents();
     });
     beforeEach(() => {

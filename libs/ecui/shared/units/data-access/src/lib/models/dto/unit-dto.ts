@@ -41,46 +41,5 @@ export class UnitDto {
   dimensionLength: number;
   dimensionTime: number;
   dimensionWeight: number;
-  dimensionMoney: number;
-
-
-  static transitionRepair(
-    unitDto: UnitDto,
-    allUnits: { code: string; id: string }[],
-    allUnitTypes: {
-      typeName: string;
-      id: string;
-      dimensionLength: number;
-      dimensionTime: number;
-      dimensionWeight: number;
-      dimensionMoney: number;
-    }[]
-  ) {
-    if (unitDto.code == undefined)
-      unitDto.code = unitDto["unit"] ?? "";
-
-    if (unitDto.aliasCodes == undefined && unitDto["abbreviations"])
-      unitDto.aliasCodes = unitDto["abbreviations"] ?? "";
-
-    if ( ! unitDto.aliasCodes && unitDto["abbreviations"])
-      unitDto.aliasCodes = unitDto["abbreviations"] ?? "";
-
-    if (allUnitTypes) {
-      const unitType = allUnitTypes.find(ut => ut.id == unitDto.unitTypeId);
-
-      if (unitType) {
-        unitDto.dimensionLength = unitType.dimensionLength;
-        unitDto.dimensionTime = unitType.dimensionTime;
-        unitDto.dimensionWeight = unitType.dimensionWeight;
-        unitDto.dimensionMoney = unitType.dimensionMoney;
-      }
-    }
-
-    if ( ! unitDto.defaultConversionUnitCode && unitDto["defaultConversionUnitID"] && allUnits) {
-      let finddef = allUnits.find(elem2 => elem2.id == unitDto["defaultConversionUnitID"]);
-      if (finddef)
-        unitDto.defaultConversionUnitCode = finddef.code ?? finddef["unit"];
-    }
-  }
-  
+  dimensionMoney: number;  
 }

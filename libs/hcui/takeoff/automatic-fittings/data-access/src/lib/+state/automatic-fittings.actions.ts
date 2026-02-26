@@ -13,7 +13,10 @@ export const addConnector = createAction(
     groupInformation: { id: string; description: string };
   }>()
 );
-export const removeLastConnector = createAction('[Automatic Fittings] Remove Last Connector');
+export const removeLastConnector = createAction(
+  '[Automatic Fittings] Remove Last Connector',
+  props<{ hasBend: boolean; connectorId?: string; lineId?: string }>()
+);
 
 export const setNextConnector = createAction(
   '[Automatic Fittings] Set Next Connector',

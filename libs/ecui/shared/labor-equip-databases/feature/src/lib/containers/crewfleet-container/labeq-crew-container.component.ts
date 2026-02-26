@@ -8,11 +8,13 @@ import { takeUntil } from "rxjs/operators";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
+import { LabEqCrewFleetComponent } from "../../components/labeq-crewfleet/labeq-crewfleet.component";
+
 @Component({
   selector: "twineworkspace-labeqdb-crew-container",
   templateUrl: "./labeq-crew-container.component.html",
   styleUrls: ["./labeq-crew-container.component.scss"],
-  standalone: false
+  imports: [LabEqCrewFleetComponent]
 })
 export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();
@@ -105,7 +107,7 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   }
   
   crewsLoaded(crewId: string, crews: LabEqCrewDto[]) {
-    let crew = crews.firstOrDefault(crew => crew.id == crewId);
+    let crew = crews.find(crew => crew.id == crewId);
     if (crew) {
       this.crew = crew as LabEqCrewDto;
       this.filterTrades();

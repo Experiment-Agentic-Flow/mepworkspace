@@ -9,9 +9,8 @@ import {
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
-import { EMPTY, from, of, take, throwError } from 'rxjs';
+import { from, of, take, throwError } from 'rxjs';
 import * as TC from 'trimble-connect-sdk';
-import { LayersStateService } from '../application-services/layers-state.service';
 import { LayersConfig } from '../config/layersConfig';
 import { LayersOrganizerService } from './layers-organizer.service';
 import { OrganizerClient } from './organizer.client';
@@ -20,7 +19,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 describe('LayersOrganizerService', () => {
   let mepToastService: MepToastService;
   let organizerClient: OrganizerClient;
-  let stateService: LayersStateService;
   let layersConfig: LayersConfig;
 
   beforeEach(() => {
@@ -42,12 +40,6 @@ describe('LayersOrganizerService', () => {
       } as TC.Configuration,
     });
 
-    stateService = MockService(LayersStateService, {
-      accessToken$: EMPTY,
-      customerId$: EMPTY,
-      estimateId$: EMPTY,
-    });
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -55,7 +47,6 @@ describe('LayersOrganizerService', () => {
         { provide: LayersConfig, useFactory: () => layersConfig },
         { provide: OrganizerClient, useValue: organizerClient },
         { provide: MepToastService, useFactory: () => mepToastService },
-        { provide: LayersStateService, useValue: stateService },
       ],
     });
   });

@@ -14,7 +14,7 @@ import { ActivatedRoute } from '@angular/router';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
@@ -47,7 +47,8 @@ describe('ApplyIdComponent', () => {
       providers: [
         { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

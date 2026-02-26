@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { CostCategory, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitDto, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { CommandState, ModalAdapter, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { RepositoryById, TrackableChangeAddRecord, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { RepositoryById, RepositoryByKey, TrackableChangeAddRecord, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -21,6 +21,8 @@ import { WbsItemFlags } from '../../../data/WbsItemFlags';
 import { EstimateItemsSpreadsheetRowCellCommandExecuter } from './estimateitems-spreadsheetrowcell-commandexecuter';
 import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
 import { ModalAdapterIds } from '../modal-adapter-ids';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
+import { UnitServiceStub } from '@hcworkspace/ecui/shared/units/data-access-testing';
 
 describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
@@ -32,9 +34,10 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     let snackbarService: SnackbarService;
     let spreadsheetClipboard: SpreadsheetClipboard;
     let userAppSettingManager: UserAppSettingManager
+    let unitRepository: UnitRepository;
+    let unitRepositoryByKey =  new RepositoryByKey<UnitWithCode>("code");    
 
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
-
 
     const esSvc = <any> {
         update: (value) => of(value)
@@ -63,6 +66,24 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     };
     const ecNotifier = new EstimateChangeNotifier();
 
+
+    const unitRepositoryStub = <any>{
+        doUnitConversion: () => {
+          return 0;
+        },
+        getRepositoryByKey: () => {
+          return unitRepositoryByKey;
+        },
+        getUnits: () => {
+          return of([]);
+        },
+        getBaseLengthUnit: () => {
+          return 'ft';
+        },
+        getBaseAreaUnit: () => {
+          return 'sqft';
+        },
+      };
 
     function createUnitDto(code: string, name: string, unitTypeId?: string) {
         const dto = new UnitDto();
@@ -94,6 +115,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
             ],
             providers: [
                 { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+                UnitServiceStub.provide(),                
             ]             
         }).compileComponents();
     });
@@ -106,12 +128,14 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
         modalAdapters = [];
 
+        unitRepository = unitRepositoryStub as UnitRepository;
+
         undoRedoStack = new UndoRedoStack();
         snackbarService = TestBed.inject(SnackbarService);
         translation = TestBed.inject(TranslocoService);
         spreadsheetClipboard = new SpreadsheetClipboard();
         userAppSettingManager = TestBed.inject(UserAppSettingManager);
-        subject = new EstimateItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, modalAdapters, userAppSettingManager);
+        subject = new EstimateItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, unitRepository, snackbarService, translation, modalAdapters, userAppSettingManager);
     });
 
     it("should query and execute Filldown", () => {
@@ -791,7 +815,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(subject.queryModifyCells(state)).toBe(true);
     });
 
-    it("should execute  ModifyCells", () => {
+    it("should execute ModifyCells", () => {
         let estimate = new Estimate("1", "1");
         const ei = new EstimateItem('eid', '1');
         let modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };

@@ -17,7 +17,7 @@ import { CategoryOptionsReturnCodes } from '../models/category-options-return-co
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SysqueFrameModule } from '../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../models/sysque-systems-operations';
 import { SystemOptionsReturnCodes } from '../sysque-system-category-options/sysque-system-category-options.component';
@@ -55,6 +55,7 @@ describe('DeleteSystemCategoryComponent', () => {
         },
         { provide: DELETE_SYSTEM_CATEGORY_FACADE_TOKEN, useValue: facade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ToggleButtonComponent } from './toggle-button.component';
 
 describe('ToggleButtonComponent', () => {
@@ -16,6 +17,9 @@ describe('ToggleButtonComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ToggleButtonComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ToggleButtonComponent);

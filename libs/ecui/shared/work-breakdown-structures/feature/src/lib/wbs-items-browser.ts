@@ -116,7 +116,7 @@ export class WbsItemsBrowser {
     }
 
     this.emptyStateData.title = key ? this.translation.translate(key) : "";
-    this.emptyStateData.innerHtml = keyGuide ? this.translation.translate(keyGuide) : "";
+    this.emptyStateData.innerText = keyGuide ? this.translation.translate(keyGuide) : "";
     this.emptyStateData.icon = icon;
 
     return this.emptyStateData;

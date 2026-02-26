@@ -8,16 +8,6 @@ import { Signal } from '@angular/core';
  */
 export abstract class CustomAssembliesApi {
   /**
-   * Currently selected thumbnail drawing for AI Designations as an Observable.
-   */
-  aiDesignationsSelectedDrawing$: Observable<Drawing | undefined>;
-
-  /**
-   * Currently selected thumbnail drawing for AI Designations as a signal.
-   */
-  aiDesignationsSelectedDrawing: Signal<Drawing | undefined>;
-
-  /**
    * Return the list of DiscoveryItemResponse objects for the given item ids
    */
   abstract getTopazItemsDetails(itemIds: string[]): Observable<DiscoveryItemResponse[]>;
@@ -26,10 +16,5 @@ export abstract class CustomAssembliesApi {
    * Return the list of ContentListItem objects for the given item ids
    */
   abstract getContentListItemsDetails(itemIds: string[]): Observable<ContentListItem[]>;
-
-  /**
-   *
-   * @param show - Show or hide the AI Schedules preview panel
-   */
-  abstract onShowHideAISChedulesPreviewPanelClicked(): void;
+  
 }

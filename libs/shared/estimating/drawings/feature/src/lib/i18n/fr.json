@@ -171,6 +171,17 @@
       "cannotDeleteDrawing": "Vous ne pouvez pas supprimer le(s) dessin(s) sélectionné(s) car des annotations sont déjà associées à un ou plusieurs des dessins sélectionnés. Veuillez supprimer toutes les annotations du dessin afin de pouvoir supprimer le dessin"
     },
     "setScale": "Définir l'échelle",
+    "connectSync": {
+      "uploadIndividualDrawingsToConnect": "Téléchargez les dessins individuels sur Trimble Connect",
+      "importingMultiPagePdfsResultsInSeparateDrawings": "L'importation de fichiers PDF multipages génère des dessins séparés. En ajoutant chaque dessin individuellement dans Trimble Connect, vous pouvez les organiser dans différents dossiers.",
+      "totalCountDrawingWillBeUploaded": "{{ totalCount }} dessins seront téléchargés.",
+      "allDrawingsAreAlreadyIndividuallyInConnect": "Tous les dessins sont déjà téléchargés individuellement sur le projet Trimble Connect.",
+      "doneCountOutOfTotalCountUploaded": "{{ doneCount }} sur {{ totalCount }} ont été téléchargés.",
+      "totalCountUploaded": "{{ totalCount }} ont été téléchargés.",
+      "failCountFailedToUpload": "{{ failCount }} ont échoué lors du téléchargement.",
+      "publishWithAnnotationsToTrimbleConnect": "Publier avec annotations sur Trimble Connect",
+      "syncDrawingsNameToTrimbleConnect": "Synchroniser les noms des dessins avec Trimble Connect"
+    },
     "versionDrawings": "Pour versionner des dessins",
     "cannotSetScaleMultipleDrawings": {
       "message": "Vous ne pouvez pas définir l'échelle pour le(s) dessin(s) sélectionné(s) car des annotations sont déjà associées à un ou plusieurs des dessins sélectionnés. Veuillez désélectionner les dessins qui contiennent des annotations afin de définir l'échelle pour plusieurs dessins",
@@ -215,8 +226,14 @@
   "runAIOnDrawings": {
     "runAI": "Exécuter l'IA (Bêta)",
     "selectFirstDrawing": "Sélectionnez d'abord les dessins sur lesquels vous souhaitez exécuter les processus d'IA",
-    "runAIProcesses": "Exécuter des processus d'IA",
-    "chooseWhichAIProcesses": "Choisissez les processus d'IA à exécuter sur le(s) dessin(s) sélectionné(s).",
+    "aiTakeoff": "Décollage automatique",
+    "runaiTakeoff": "Décollage automatique",
+    "chooseWhichAIProcesses": "Choisissez les processus de métrage automatique à exécuter sur le ou les dessins sélectionnés.",
+    "schedulesForAutoCount": "Utilisez les calendriers pour le comptage automatique",
+    "schedulesForAutoCountTooltip": "Exécutez des recherches de comptage automatique basées sur les clés des plannings. Les plannings doivent être scannés au préalable.",
+    "noSchedules": "Aucun horaire n'a été numérisé.",
+    "scanSchedules": "Pour scanner les horaires",
+    "symbolRecognition": "Reconnaissance de symboles génériques",
     "automateTakeoffInProgress": "Décollage automatisé en cours",
     "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé",
     "beta": "Bêta",
@@ -237,5 +254,57 @@
     "scaleClose": "Annuler",
     "scaleDoNotShowAgain": "Ne plus afficher",
     "editDrawingAIScaleDetectionFailed": "Échec de la mise à jour de l'état de détection de la balance"
+  },
+  "downloadDrawings": {
+    "title": "Télécharger les dessins",
+    "selectDetailsToInclude": "Sélectionnez les détails que vous souhaitez inclure dans les dessins téléchargés.",
+    "horizontalLengths": "Longueurs horizontales",
+    "verticalLengths": "Longueurs verticales",
+    "drawingLegend": "Légende du dessin",
+    "cancel": "Annuler",
+    "submitButtonText": "Télécharger"
+  },
+  "publishDrawings": {
+    "title": "Publier avec annotations sur Trimble Connect",
+    "selectDetailsToInclude": "Sélectionnez les détails que vous souhaitez inclure dans les dessins publiés.",
+    "horizontalLengths": "Longueurs horizontales",
+    "verticalLengths": "Longueurs verticales",
+    "drawingLegend": "Légende du dessin",
+    "cancel": "Annuler",
+    "submitButtonText": "Publier",
+    "drawingsWithAnnotationsFolderName": "Dessins avec annotations"
+  },
+  "schedules": {
+    "title": "Pour scanner les horaires",
+    "description": "Sélectionnez un dessin téléchargé et mettez en surbrillance les tableaux pour compter automatiquement les éléments. Les tableaux numérisés peuvent être utilisés pour créer des éléments de comptage automatique via la fonction de métré automatique.",
+    "processSchedulesButtonText": "Fait",
+    "saveSchedulesFailed": "Impossible d'enregistrer le planning, veuillez réessayer"
+  },
+  "scheduleCategories": {
+    "Communications": "Communications",
+    "ConduitsAndRaceways": "Conduits et chemins de roulement",
+    "ControlsAndSensors": "Commandes et capteurs",
+    "Dampers": "Registres",
+    "DuctFittings": "Raccords de gaine",
+    "Ducts": "Gaines",
+    "FireAlarm": "Alarme incendie",
+    "FireProtectionSystems": "Systèmes de protection incendie",
+    "Insulation": "Isolation",
+    "ScheduleLightingFixtures": "Luminaires",
+    "MechanicalEquipment": "Équipement mécanique",
+    "MotorizedAndHVACEquipment": "Équipements motorisés et CVC",
+    "MotorsAndControls": "Moteurs et commandes",
+    "OutletsAndReceptacles": "Prises et prises",
+    "PipeFittings": "Raccords de tuyauterie",
+    "Pipes": "Tuyauterie",
+    "PlumbingFixtures": "Appareils de plomberie",
+    "PowerDistributionEquipment": "Équipement de distribution d'énergie",
+    "Security": "Sécurité",
+    "SwitchesAndSensors": "Commutateurs et capteurs",
+    "TanksAndStorage": "Réservoirs et stockage",
+    "TerminalUnits": "Unités terminales",
+    "TrapsAndDrains": "Siphons et drains",
+    "Valves": "Vannes",
+    "Uncategorized": "Non classé"
   }
 }

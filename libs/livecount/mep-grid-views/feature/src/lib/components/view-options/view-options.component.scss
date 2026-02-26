@@ -1,4 +1,9 @@
 @use 'trimbleThemes/theme.scss' as *;
+
+#viewOptions.view-options-disabled {
+  opacity: 0.4;
+}
+
 .modus-icon {
   position: inherit;
   @include trimble-toolbar-icon-wrapper;

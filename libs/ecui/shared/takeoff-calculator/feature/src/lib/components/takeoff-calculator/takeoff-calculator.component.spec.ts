@@ -1,20 +1,19 @@
 import { HttpClientModule } from '@angular/common/http';
-import { ElementRef, QueryList, SimpleChange } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ElementRef, QueryList, SimpleChange, provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
+import { Formula, FormulaResult, FormulaTools, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { SnackbarService, SuggestionSelection, TextInputComponent, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType, AreaTakeoffAnnotationGroup, LengthTakeoffAnnotationGroup, ManualCountTakeoffAnnotationGroup, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
-import { EstimateItem, EstimateItemGroupRow } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
-import { Pass, PassType, PassValue, PassTable } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
-import { AssemblyFormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
+import { EstimateItem, EstimateItemGroupRow } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Pass, PassType, PassValue, PassTable } from '@hcworkspace/ecui/shared/estimates/feature';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -32,6 +31,7 @@ import { TakeoffVariable } from './takeoffVariable';
 import { FormulaSearchType } from '@hcworkspace/ecui/shared/components';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 describe('TakeoffCalculatorComponent', () => {
   let component: TakeoffCalculatorComponent;
@@ -119,6 +119,13 @@ describe('TakeoffCalculatorComponent', () => {
       },
     };
 
+    const assemblyFormulaRepositoryStub = <any>{
+      getFormulas() { return of([]) },
+      getAssemblyFormulaById() { return of(undefined) },
+      getAssemblyMemberFormulaById() { return of(undefined) },
+      reset() {},
+    };
+
     const formulaEngineServiceStub = <any>{
       evaluateFormula() {
         return of([]);
@@ -160,6 +167,10 @@ describe('TakeoffCalculatorComponent', () => {
     stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
 
+    stateService.getDrawingAreaUnit = () => { return "sqft"; };
+    stateService.getDrawingLengthUnit = () => { return "ft"; };
+    stateService.getDrawingCountUnit = () => { return "each"; };
+
     takeoffCalculatorService = MockService(TakeoffCalculatorService);
     takeoffCalculatorService.changes$ = EMPTY;
 
@@ -189,7 +200,8 @@ describe('TakeoffCalculatorComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useFactory: () => graphicalTakeoffApi },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        AssemblyFormulaRepositoryStub.provide(),
+        { provide: AssemblyFormulaRepository, useFactory: () => assemblyFormulaRepositoryStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -257,6 +269,26 @@ describe('TakeoffCalculatorComponent', () => {
     const emit = spyOn(component.moveToNextPrevItem, 'emit');
     component.onPreviousItemClicked(new MouseEvent('click', {shiftKey: true}));
     expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: true});
+  });
+
+  it('should clear the new pass when is called onAddOrSubtractOrUpdateClicked', () => {
+    const onUpdateSpy = spyOn(component.updateQuantity, 'emit');
+
+    component.passTable = new PassTable();
+    component.passTable.createNewPass(PassType.New, 'remark', [new PassValue('test', 'ft', 5)], new PassValue('', 'ft', 10));
+    
+    let existingPass = component.passTable.passes.last();
+    component.passTable.currentPassIndex = component.passTable.passes.indexOf(existingPass);
+
+    component.onUpdateClicked();
+
+    expect(existingPass.values[0].value).toBe(0);
+    expect(existingPass.values[0].unit).toBe('ft');
+    expect(existingPass.result.value).toBe(0);
+    expect(existingPass.result.unit).toBe('ft');
+    expect(existingPass.remark).toBe('');
+
+    expect(onUpdateSpy).toHaveBeenCalled();    
   });
 
   it('should emit onAddResult and onSubtractResult', () => {
@@ -375,12 +407,6 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.disabledAddSubtract).toBeTruthy();
   });
 
-  it('should createAutoFormulaFromFormulaId', () => {
-    const formulaId = Formula.autoformulaIdPrefix + "sqft";
-    const formula = component.createAutoFormulaFromFormulaId(formulaId);
-    expect(formula.unit).toEqual("sqft");
-  });
-
   it('should getFormulaForPass', () => {
     let formula1 = new Formula();
     let formula2 = new Formula();
@@ -390,12 +416,404 @@ describe('TakeoffCalculatorComponent', () => {
 
     spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula1) as any);
 
-    component.getFormulaForPass(formula1.id).subscribe(formula => {
+    component.getFormulaById(formula1.id).subscribe(formula => {
       expect(formula.id).toEqual("1");
     });
 
-    component.getFormulaForPass(formula2.id).subscribe(formula => {
+    component.getFormulaById(formula2.id).subscribe(formula => {
       expect(Formula.isAutoFormulaId(formula.id)).toBe(true);
+    });
+  });
+
+  it('should get formulas for existing pass via getFormulaById', () => {
+    const formulaId = Formula.composeAutoFormulaId('ft');
+
+    const existingPass = new Pass(PassType.Add, 1);
+    existingPass.formulaId = formulaId;
+    existingPass.result.unit = 'ft';
+    const newPass = new Pass(PassType.New, 2);
+
+    const passTable = new PassTable();
+    passTable.passes = [existingPass, newPass];
+    passTable.currentPassIndex = 0;
+    component.passTable = passTable;
+
+    const estimateItem = new EstimateItem('estimate-id', 'item-id');
+    estimateItem.takeoffUnit = 'ft';
+
+    let result: Formula[];
+    component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+      result = formulas;
+    });
+
+    expect(result.length).toBe(1);
+    expect(result[0]).toBeDefined();
+    expect(result[0].id).toBe(formulaId);
+    expect(result[0].unit).toBe('ft');
+  });
+
+  describe('getFormulasFromRepository', () => {
+    it('should get formula for non-assembly estimate item with formulaId', () => {
+      const formula = new Formula();
+      formula.id = 'formula-123';
+      formula.name = 'Test Formula';
+      formula.unit = 'ft';
+
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
+
+      const estimateItem = new EstimateItem('estimate-id', 'item-id');
+      estimateItem.formulaId = 'formula-123';
+      estimateItem.takeoffUnit = 'ft';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(formula);
+    });
+
+    it('should get formula for non-assembly estimate item without formulaId (auto formula)', () => {
+      const estimateItem = new EstimateItem('estimate-id', 'item-id');
+      estimateItem.takeoffUnit = 'ft';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBeDefined();
+      expect(Formula.isAutoFormulaId(result[0].id)).toBe(true);
+    });
+
+    it('should get formulas for assembly header with child items', () => {
+      const headerFormula = new Formula();
+      headerFormula.id = 'header-formula-id';
+      headerFormula.name = 'Header Formula';
+
+      const memberFormula = new Formula();
+      memberFormula.id = 'member-formula-id';
+      memberFormula.name = 'Member Formula';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').and.returnValue(of(headerFormula));
+      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValue(of(memberFormula));
+
+      const estimateItem = new EstimateItem('estimate-id', 'header-id');
+      estimateItem.isAssemblyHeader = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+
+      const childItem = new EstimateItem('estimate-id', 'member-id');
+      childItem.isAssemblyMember = true;
+      childItem.assemblyHeaderId = 'header-id';
+      childItem.assemblyMemberId = 'member-id';
+
+      estimateItem.childItems = [childItem];
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(2);
+      expect(result[0]).toBe(headerFormula);
+      expect(result[1]).toBe(memberFormula);
+    });
+
+    it('should get formula for assembly member', () => {
+      const memberFormula = new Formula();
+      memberFormula.id = 'member-formula-id';
+      memberFormula.name = 'Member Formula';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValue(of(memberFormula));
+
+      const estimateItem = new EstimateItem('estimate-id', 'member-id');
+      estimateItem.isAssemblyMember = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+      estimateItem.assemblyMemberId = 'member-id';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(memberFormula);
+    });
+
+    it('should use selected formula when useSelectedFormula is true', () => {
+      const selectedFormula = new Formula();
+      selectedFormula.id = 'selected-formula-id';
+      selectedFormula.name = 'Selected Formula';
+
+      component.useSelectedFormula = true;
+      component.formula = selectedFormula;
+
+      const estimateItem = new EstimateItem('estimate-id', 'item-id');
+      estimateItem.takeoffUnit = 'ft';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(selectedFormula);
+    });
+
+    it('should get formula by id when editing existing pass with formulaId', () => {
+      const formula = new Formula();
+      formula.id = 'existing-formula-id';
+      formula.name = 'Existing Formula';
+
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula));
+
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = 'existing-formula-id';
+      existingPass.result.unit = 'ft';
+      const newPass = new Pass(PassType.New, 2);
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass, newPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'item-id');
+      estimateItem.takeoffUnit = 'ft';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(formula);
+    });
+
+    it('should create auto formula when editing existing pass without formulaId', () => {
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = '';
+      existingPass.result.unit = 'sqft';
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'item-id');
+      estimateItem.takeoffUnit = 'sqft';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBeDefined();
+      expect(Formula.isAutoFormulaId(result[0].id)).toBe(true);
+      expect(result[0].unit).toBe('sqft');
+    });
+
+    it('should get assembly member formula when editing existing pass for assembly member', () => {
+      const memberFormula = new Formula();
+      memberFormula.id = 'member-formula-id';
+      memberFormula.name = 'Member Formula';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValue(of(memberFormula));
+
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = '';
+      existingPass.result.unit = 'ft';
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'member-id');
+      estimateItem.isAssemblyMember = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+      estimateItem.assemblyMemberId = 'member-id';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(memberFormula);
+      expect(assemblyFormulaRepo.getAssemblyMemberFormulaById).toHaveBeenCalledWith('header-id', 'member-id');
+    });
+
+    it('should get assembly header formula when editing existing pass for assembly header', () => {
+      const headerFormula = new Formula();
+      headerFormula.id = 'header-formula-id';
+      headerFormula.name = 'Header Formula';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').and.returnValue(of(headerFormula));
+
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = '';
+      existingPass.result.unit = 'ft';
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'header-id');
+      estimateItem.isAssemblyHeader = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+      estimateItem.childItems = [];
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(headerFormula);
+      expect(assemblyFormulaRepo.getAssemblyFormulaById).toHaveBeenCalledWith('header-id');
+    });
+
+    it('should get multiple formulas for assembly header with multiple child items', () => {
+      const headerFormula = new Formula();
+      headerFormula.id = 'header-formula-id';
+
+      const member1Formula = new Formula();
+      member1Formula.id = 'member1-formula-id';
+
+      const member2Formula = new Formula();
+      member2Formula.id = 'member2-formula-id';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').and.returnValue(of(headerFormula));
+      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValues(
+        of(member1Formula),
+        of(member2Formula)
+      );
+
+      const estimateItem = new EstimateItem('estimate-id', 'header-id');
+      estimateItem.isAssemblyHeader = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+
+      const childItem1 = new EstimateItem('estimate-id', 'member1-id');
+      childItem1.isAssemblyMember = true;
+      childItem1.assemblyHeaderId = 'header-id';
+      childItem1.assemblyMemberId = 'member1-id';
+
+      const childItem2 = new EstimateItem('estimate-id', 'member2-id');
+      childItem2.isAssemblyMember = true;
+      childItem2.assemblyHeaderId = 'header-id';
+      childItem2.assemblyMemberId = 'member2-id';
+
+      estimateItem.childItems = [childItem1, childItem2];
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(3);
+      expect(result[0]).toBe(headerFormula);
+      expect(result[1]).toBe(member1Formula);
+      expect(result[2]).toBe(member2Formula);
+    });
+
+    it('should get assembly member formula when editing existing pass without formulaId for assembly member', () => {
+      const memberFormula = new Formula();
+      memberFormula.id = 'member-formula-id';
+      memberFormula.name = 'Member Formula';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyMemberFormulaById').and.returnValue(of(memberFormula));
+
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = ''; // No formula ID
+      existingPass.result.unit = 'ft';
+      const newPass = new Pass(PassType.New, 2);
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass, newPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'member-id');
+      estimateItem.isAssemblyMember = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+      estimateItem.assemblyMemberId = 'member-id';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(memberFormula);
+      expect(assemblyFormulaRepo.getAssemblyMemberFormulaById).toHaveBeenCalledWith('header-id', 'member-id');
+    });
+
+    it('should get assembly header formula when editing existing pass without formulaId for assembly header', () => {
+      const headerFormula = new Formula();
+      headerFormula.id = 'header-formula-id';
+      headerFormula.name = 'Header Formula';
+
+      const assemblyFormulaRepo = TestBed.inject(AssemblyFormulaRepository);
+      spyOn(assemblyFormulaRepo, 'getAssemblyFormulaById').and.returnValue(of(headerFormula));
+
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = ''; // No formula ID
+      existingPass.result.unit = 'ft';
+      const newPass = new Pass(PassType.New, 2);
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass, newPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'header-id');
+      estimateItem.isAssemblyHeader = true;
+      estimateItem.assemblyHeaderId = 'header-id';
+      estimateItem.childItems = [];
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBe(headerFormula);
+      expect(assemblyFormulaRepo.getAssemblyFormulaById).toHaveBeenCalledWith('header-id');
+    });
+
+    it('should create auto formula from pass result unit when editing existing pass without formulaId for non-assembly item', () => {
+      const existingPass = new Pass(PassType.Add, 1);
+      existingPass.formulaId = ''; // No formula ID
+      existingPass.result.unit = 'sqft';
+      const newPass = new Pass(PassType.New, 2);
+
+      const passTable = new PassTable();
+      passTable.passes = [existingPass, newPass];
+      passTable.currentPassIndex = 0;
+      component.passTable = passTable;
+
+      const estimateItem = new EstimateItem('estimate-id', 'item-id');
+      estimateItem.takeoffUnit = 'sqft';
+
+      let result: Formula[];
+      component.getFormulasFromRepository(estimateItem).subscribe((formulas) => {
+        result = formulas;
+      });
+
+      expect(result.length).toBe(1);
+      expect(result[0]).toBeDefined();
+      expect(Formula.isAutoFormulaId(result[0].id)).toBe(true);
+      expect(result[0].unit).toBe('sqft');
     });
   });
 
@@ -582,15 +1000,6 @@ describe('TakeoffCalculatorComponent', () => {
     component.calculateQuantityResult([]);
   });
 
-  it('catch error from getAssemblyFormulaById', () => {
-    const estItem = new EstimateItem('1', '0');
-    estItem.formulaId = '1';
-    spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
-    spyOn(component, 'createAutoFormulaFromEstItem').and.throwError('error');
-    component.setupTakeoffCalculatorOnEstimateItem(estItem);
-    expect(component.takeoffCalculatorEstimateItem).toBeDefined();
-  });
-
   it('should set_estimateItem', () => {
     const formula = new Formula();
     formula.id = '1';
@@ -664,7 +1073,7 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.takeoffCalculatorState.errorMessage).toEqual('error');
 
     component.takeoffCalculatorState.setErrorMessage('');
-    component.ngOnChanges({ variablesList: new SimpleChange('', [], true) });
+    component.ngOnChanges({ variablesList: new SimpleChange(undefined, [], true) });
     expect(component.takeoffCalculatorState.errorMessage).toEqual('');
   });
 
@@ -688,8 +1097,11 @@ describe('TakeoffCalculatorComponent', () => {
     //takeoffVariable.linked = false;
     component.canLinkVariables = true;
 
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ takeoffId: 'takeoff-id' } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ takeoffId: 'takeoff-id' }],
+    } as TakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
     component.allUnits = [unitWithCode, unitWithCodeNumber];
@@ -719,8 +1131,11 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.variable = variable;
     //takeoffVariable.linked = false;
     component.canLinkVariables = true;
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ takeoffId: null }],
+    } as TakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
@@ -752,14 +1167,17 @@ describe('TakeoffCalculatorComponent', () => {
     component.canLinkVariables = true;
 
     const annotationLength = 10.34;
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [
       {
         length: annotationLength,
         area: undefined,
         groupType: AnnotationGroupType.areaTakeoff,
-      } as Annotation,
-    ] as Annotation[];
+        },
+      ],
+    } as AreaTakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
@@ -790,10 +1208,11 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.variable = variable;
     //takeoffVariable.linked = false;
     component.canLinkVariables = true;
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [
-      { takeoffId: null, groupType: AnnotationGroupType.manualCountTakeoff } as Annotation,
-    ] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ takeoffId: null, groupType: AnnotationGroupType.manualCountTakeoff }],
+    } as ManualCountTakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
@@ -827,10 +1246,11 @@ describe('TakeoffCalculatorComponent', () => {
     component.canLinkVariables = true;
 
     const annotationArea = 10.34;
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [
-      { area: annotationArea, groupType: AnnotationGroupType.areaTakeoff } as Annotation,
-    ] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ area: annotationArea, groupType: AnnotationGroupType.areaTakeoff }],
+    } as AreaTakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { takeoffId: 'next-takeoffId' } as EstimateItem;
 
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
@@ -866,8 +1286,11 @@ describe('TakeoffCalculatorComponent', () => {
     component.allUnits = [unitWithCode, unitWithCodeNumber];
 
     const annotationCount = 10;
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{takeoffId: null }],
+    } as LengthTakeoffAnnotationGroup;
     //component.annotationCount = { counted: annotationCount, totalCount: annotationCount + 1 };
     //component.annotationLength = undefined;
 
@@ -894,8 +1317,11 @@ describe('TakeoffCalculatorComponent', () => {
     const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
     component.allUnits = [unitWithCode, unitWithCodeNumber];
 
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{takeoffId: null }],
+    } as LengthTakeoffAnnotationGroup;
     //component.annotationLength = undefined;
     //component.annotationCount = undefined;
 
@@ -920,8 +1346,11 @@ describe('TakeoffCalculatorComponent', () => {
     //takeoffVariable.linked = false;
     component.canLinkVariables = true;
     const annotationLength = 10.34;
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ length: annotationLength } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{length: annotationLength }],
+    } as LengthTakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
 
     //component.annotationLength = undefined;
@@ -952,8 +1381,11 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.drawingId = 'd1';
     component.canLinkVariables = true;
 
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ takeoffId: 'takeoff-id' } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ takeoffId: 'linked-takeoff-id' }],
+    } as TakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem.id = 'est-id';
     component.takeoffCalculatorEstimateItem.takeoffId = 'takeoff-id';
 
@@ -1015,6 +1447,8 @@ describe('TakeoffCalculatorComponent', () => {
     const mockAnnotationsSaved = {
       annotationGroupIds: ['test-1-group-id', 'test-2-group-id'],
       correlationId: '1',
+      replacedAnnotationGroups: [],
+      drawingId: '2'      
     };
 
     const stateService = TestBed.inject(StateService);
@@ -1024,6 +1458,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.selectedAnnotationGroup = undefined;
 
     createComponent();
+    component.canLinkVariables = true;
 
     fixture.detectChanges();
 
@@ -1045,8 +1480,11 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.annotationId = 'a1';
     component.variablesList = [takeoffVariable];
 
-    component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
-    component.selectedAnnotationGroup.annotations = [{ takeoffId: 'linked-takeoff-id' } as Annotation] as Annotation[];
+    component.selectedAnnotationGroup = {
+      id: 'group-id',
+      drawingId: 'drawing-id',
+      annotations: [{ takeoffId: 'linked-takeoff-id' }],
+    } as TakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem.id = 'est-id';
     component.takeoffCalculatorEstimateItem.takeoffId = 'takeoff-id';
 
@@ -1233,12 +1671,16 @@ describe('TakeoffCalculatorComponent', () => {
       new Pass(PassType.Add, 1),
     ];
     
+    component.passTable = new PassTable();
+    component.passTable.createNewPass(PassType.New, "", [new PassValue("", "sqft", 5)], new PassValue("", "sqft", 5));
+
     spyOn(PassTable.prototype, 'getTotal').and.returnValue(mockTotal);
     
     // Act
     component.passesLoaded(passesArray);
     
     // Assert
+    expect(component.passTable.passes.last().values[0].value).toEqual(5);
     expect(component.takeoffQuantityLogic.value).toEqual(mockTotal.toString());
     expect(PassTable.prototype.getTotal).toHaveBeenCalledWith('sqft', jasmine.any(Function));
   });
@@ -1394,8 +1836,11 @@ describe('TakeoffCalculatorComponent', () => {
   it('should clear autolink settings on variables stuff when initializeTakeoffVariables called when autoLinkEnabled is true', () => {
     takeoffVariableLength.autoLinkInProgressAnnotationId = "id";
     takeoffVariableLength.isCurrentAutoLink = true;
+    
+    component.variablesList = [takeoffVariableLength];
+    component.initializeTakeoffVariables(component.variablesList);
+    component.clearAutoLinkFromAllVariables();    
 
-    component.initializeTakeoffVariables([takeoffVariableLength]);
     expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeUndefined(); 
     expect(takeoffVariableLength.isCurrentAutoLink).toBeFalse(); 
   });
@@ -1406,6 +1851,11 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.autoLinkEnabled).toEqual(true);
   });
 
+  it('should process ngOnChanges for autoUpdateEnabled', () => {
+    component.autoUpdateEnabled = false;
+    component.ngOnChanges({ autoUpdateEnabled: new SimpleChange(undefined, true, true) });
+    expect(component.autoUpdateEnabled).toEqual(true);
+  });  
 
   it('should manage changes to variable state when onEnteringVariableValue when autoLinkEnabled is true', () => {
     const variable = new Variable();
@@ -1486,26 +1936,26 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.takeoffVariableIsAutoLinkable(takeoffVariableArea)).toBe(false);
   });
 
-  it('should update current variable when annotationWasCommitted', () => {
+  it('should update current variable when annotationWasCommitted or annotationWasUpdated', () => {
     const annotationValue = { value: 1, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length  };
     spyOn(component, "getAnnotationValueByUnit").and.returnValue(annotationValue);
 
     component.variablesList = [takeoffVariableLength];
+    component.initializeTakeoffVariables(component.variablesList);
 
     let annotationGroup = { id: 'group-id-123' } as AnnotationGroup;
-    let annotation = { annotationGroupIds: ["group-id-123"], correlationId: "1" };
 
     component.canLinkVariables  = true;
     component.autoLinkEnabled = true;
     takeoffVariableLength.isCurrentAutoLink = true;
 
-    component.annotationGroups = [];
-    component.annotationWasCommitted(annotation);
-    expect(takeoffVariableLength.annotationId).toBeFalsy();
-
-    component.annotationGroups = [annotationGroup];
-    component.annotationWasCommitted(annotation);
+    component.annotationWasCommitted(annotationGroup);
     expect(takeoffVariableLength.annotationId).toBe('group-id-123');
+
+    annotationValue.value = 2;
+    component.annotationWasUpdated(annotationGroup);
+    let variableValue = component.takeoffCalculatorValues.find((v) => v.name == takeoffVariableLength.variable.name);
+    expect(variableValue.value).toBe(2);
   });
 
   it('should generate autoLinkPlaceholderKey from canvasTool', () => {
@@ -1598,7 +2048,15 @@ describe('TakeoffCalculatorComponent', () => {
     expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeFalsy();
   });
 
+  it('should set boolean and emit when onAutoUpdateClicked', () => {
+    const spy = spyOn(component.autoUpdateEnabledChanged, "emit");
 
+    component.autoUpdateEnabled = false;
+    component.onAutoUpdateClicked();
+    expect(component.autoUpdateEnabled).toBeTrue();
+    expect(spy).toHaveBeenCalled();
+  });
+  
   it('should make the first autolinkable variable the current one when onAutoLinkClicked to turn on autolink', () => {
     const spy = spyOn(component.autoLinkEnabledChanged, "emit");
 
@@ -1678,9 +2136,9 @@ describe('TakeoffCalculatorComponent', () => {
     const ac = new AnnotationsChange('1', [], []);
     expect(ac.takeoffId).toBe('1');
 
-    expect(component.getDrawingAreaUnit()).toBe("sqft");
-    expect(component.getDrawingLengthUnit()).toBe("ft");
-    expect(component.getDrawingCountUnit()).toBe("each");
+    expect(component.stateService.getDrawingAreaUnit()).toBe("sqft");
+    expect(component.stateService.getDrawingLengthUnit()).toBe("ft");
+    expect(component.stateService.getDrawingCountUnit()).toBe("each");
     expect(component.trimAnnotationValue(1.12345)).toBe(1.123);
 
     component.getAnnotationValueByUnit(undefined, 'ft');
@@ -1932,6 +2390,118 @@ describe('TakeoffCalculatorComponent', () => {
       // Assert
       expect(focusFirstVariableFieldIfNeededSpy).toHaveBeenCalled();
       expect(component['focusFirstVariable']).toBe(false); // Should remain false
+    });
+  });
+
+  describe('setupTakeoffCalculatorOnEstimateItem', () => {
+    let estimateItem: EstimateItem;
+
+    beforeEach(() => {
+      estimateItem = new EstimateItem('12', '1');
+      estimateItem.takeoffUnit = 'ft';
+      
+      component.passTable = new PassTable();
+      const pass = new Pass(PassType.New, 1);
+      pass.result = new PassValue('', 'ft', 0);
+      component.passTable.passes.push(pass);
+      component.passTable.currentPassIndex = 0;
+    });
+
+    it('catch error from getAssemblyFormulaById', () => {
+      const estItem = new EstimateItem('1', '0');
+      estItem.formulaId = '1';
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
+      spyOn(component, 'createAutoFormulaFromEstItem').and.throwError('error');
+      component.setupTakeoffCalculatorOnEstimateItem(estItem);
+      expect(component.takeoffCalculatorEstimateItem).toBeDefined();
+    });
+
+    it('should set empty formulaId for assembly header in last pass', () => {
+      // Arrange
+      estimateItem.isAssemblyHeader = true;
+      estimateItem.assemblyHeaderId = 'header123';
+      
+      const mockFormula = new Formula();
+      mockFormula.id = 'headerFormulaId';
+      mockFormula.name = 'Header Formula';
+      mockFormula.unit = 'ft';
+      mockFormula.variables = [];
+      
+      spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById').and.returnValue(of(mockFormula));
+      
+      // Act
+      component.setupTakeoffCalculatorOnEstimateItem(estimateItem);
+      
+      // Assert
+      const lastPass = component.passTable.passes.last();
+      expect(lastPass.formulaId).toBe(''); // Should be empty for assembly header
+    });
+
+    it('should set empty formulaId for assembly member in last pass', () => {
+      // Arrange
+      estimateItem.isAssemblyMember = true;
+      estimateItem.assemblyHeaderId = 'header123';
+      estimateItem.assemblyMemberId = 'member456';
+      
+      const mockFormula = new Formula();
+      mockFormula.id = 'memberFormulaId';
+      mockFormula.name = 'Member Formula';
+      mockFormula.unit = 'ft';
+      mockFormula.variables = [];
+      
+      spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyMemberFormulaById').and.returnValue(of(mockFormula));
+      
+      // Act
+      component.setupTakeoffCalculatorOnEstimateItem(estimateItem);
+      
+      // Assert
+      const lastPass = component.passTable.passes.last();
+      expect(lastPass.formulaId).toBe(''); // Should be empty for assembly member
+    });
+
+    it('should set formulaId for regular item in last pass', () => {
+      // Arrange
+      estimateItem.isAssemblyHeader = false;
+      estimateItem.isAssemblyMember = false;
+      estimateItem.formulaId = 'regularFormulaId';
+      
+      const mockFormula = new Formula();
+      mockFormula.id = 'regularFormulaId';
+      mockFormula.name = 'Regular Formula';
+      mockFormula.unit = 'ft';
+      mockFormula.variables = [];
+      
+      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(mockFormula));
+      
+      // Act
+      component.setupTakeoffCalculatorOnEstimateItem(estimateItem);
+      
+      // Assert
+      const lastPass = component.passTable.passes.last();
+      expect(lastPass.formulaId).toBe('regularFormulaId'); // Should be set for regular items
+    });
+
+    it('should set auto formulaId for regular item without formulaId in last pass', () => {
+      // Arrange
+      estimateItem.isAssemblyHeader = false;
+      estimateItem.isAssemblyMember = false;
+      estimateItem.formulaId = '';
+      
+      const autoFormulaId = Formula.composeAutoFormulaId('ft');
+      const mockFormula = new Formula();
+      mockFormula.id = autoFormulaId;
+      mockFormula.name = 'ft';
+      mockFormula.unit = 'ft';
+      mockFormula.variables = [];
+      
+      spyOn<any>(component, 'createAutoFormulaFromEstItem').and.returnValue(mockFormula);
+      
+      // Act
+      component.setupTakeoffCalculatorOnEstimateItem(estimateItem);
+      
+      // Assert
+      const lastPass = component.passTable.passes.last();
+      expect(lastPass.formulaId).toBe(autoFormulaId); // Should be set for regular items with auto formula
     });
   });
 });

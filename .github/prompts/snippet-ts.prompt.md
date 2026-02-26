@@ -1,7 +1,8 @@
 ---
-mode: 'agent'
-tools: ['codebase', 'copilot']
+agent: 'agent'
+tools: ['search/codebase', 'nx-mcp-server/*']
 description: 'Generate code snippets and templates for the MEP Workspace monorepo'
+argument-hint: 'component | service | test'
 ---
 
 # GitHub Copilot Prompt Templates
@@ -12,8 +13,7 @@ This file contains prompt templates to help GitHub Copilot generate better code 
 
 ```ts
 // Use for creating new Angular standalone components
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 // Additional imports...
 
 @Component({
@@ -21,7 +21,7 @@ import { CommonModule } from '@angular/common';
   templateUrl: './{component-name}.component.html',
   styleUrls: ['./{component-name}.component.scss'],
   standalone: true,
-  imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class {ComponentName}Component {
   // Component logic here
@@ -56,7 +56,7 @@ export class {Name}Facade {
 
 ```ts
 // Use for managing RxJS subscriptions in components
-import { Component, OnDestroy } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 
@@ -64,21 +64,12 @@ import { Observable } from 'rxjs';
   // Component metadata
 })
 export class MyComponent {
-  // Note: takeUntilDestroyed must be used in constructor or initialization methods
-  // to have access to the DestroyRef injection context
-  constructor() {
-    // Subscribe in constructor or initialization methods
-    this.someObservable$.pipe(
-      takeUntilDestroyed()
-    ).subscribe(data => {
-      // Handle data
-    });
-  }
-  
-  // Alternative initialization with ngOnInit
+  private readonly destroyRef = inject(DestroyRef);
+
+  // Can be used in constructor or lifecycle hooks with explicit DestroyRef
   ngOnInit(): void {
     this.someObservable$.pipe(
-      takeUntilDestroyed()
+      takeUntilDestroyed(this.destroyRef)
     ).subscribe(data => {
       // Handle data
     });

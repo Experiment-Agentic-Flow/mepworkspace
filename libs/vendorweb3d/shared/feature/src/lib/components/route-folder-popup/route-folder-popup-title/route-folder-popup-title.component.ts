@@ -21,7 +21,7 @@ export class RouteFolderPopupTitleComponent implements OnInit {
 
   protected readonly folderPopupDescription = folderPopupDescription;
 
-  constructor(private downloadFilesService: DownloadFilesService
+  constructor(private readonly downloadFilesService: DownloadFilesService
   ) {}
 
   ngOnInit(): void {

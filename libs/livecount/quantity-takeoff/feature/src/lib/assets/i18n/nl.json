@@ -10,18 +10,47 @@
     "importItemTypesHeader": "Itemtypen importeren",
     "selectAllCheckbox": "Alles selecteren",
     "other": "Overig",
-    "beam": "Ligger",
+    "beam": "Balk",
     "column": "Kolom",
+    "communicationEquipment": "Communicatieapparatuur",
+    "conduitsAndRaceways": "Buizen en goten",
+    "controlsAndSensors": "Bedieningselementen en sensoren",
+    "damper": "Demper",
     "door": "Deur",
+    "duct": "Luchtkanaal",
+    "ductFitting": "Luchtkanaal hulpstukken",
+    "electricalEquipment": "Elektrische apparatuur",
+    "fireProtectionSystem": "Brandbeveiligingssysteem",
+    "insulation": "Isolatie",
+    "lightingFixture": "Verlichtingsarmatuur",
+    "mechanicalEquipment": "Werktuigbouwkundige apparatuur",
+    "motorizedAndHVACEquipment": "Gemotoriseerd en HVAC-apparatuur",
+    "motorsAndControls": "Motoren en bedieningselementen",
     "objectType": "Object",
+    "outletsAndReceptacles": "Stopcontacten",
+    "pipe": "Leiding",
+    "pipeFitting": "Leidinghulpstuk",
+    "plumbingFixture": "Loodgieterswerk",
+    "powerDistributionEquipment": "Apparatuur voor stroomdistributie",
     "railing": "Reling",
     "roof": "Dak",
     "room": "Kamer",
+    "securityAndFireAlarm": "Beveiliging en Brandalarm",
     "slab": "Plaat",
     "stair": "Trap",
     "surface": "Oppervlak",
+    "switchesAndSensors": "Schakelaars en sensoren",
+    "tanksAndStorage": "Vaten en opslag",
+    "terminalUnit": "Eindeeenheid",
+    "trapsAndDrains": "Sifonnen en afvoeren",
+    "valve": "Klep",
     "wall": "Muur",
     "window": "Raam"
+  },
+  "categories": {
+    "architectural": "Architectonisch",
+    "electrical": "Elektrotechniek",
+    "mechanical": "Werktuigbouwkunde"
   },
   "validations": {
     "itemDescription": {
@@ -66,7 +95,7 @@
     "deleteTakeoffMessage": "Met deze actie wordt het item samen met de bijbehorende element(en) en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
     "delete": "Ja, verwijderen",
     "deleteTakeoffElementMessage": "Met deze actie wordt het element en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
-    "deleteOnlyRemainingElementMessage ": "Als u het enige element binnen een item verwijdert, worden ook het item en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?"
+    "deleteOnlyRemainingElementMessage": "Als u het enige element binnen een item verwijdert, worden ook het item en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?"
   },
   "takeoffManager": {
     "noDataClearFiltersText": "Er zijn geen items om weer te geven. Wis de filters."
@@ -77,7 +106,7 @@
   "manualOverwrittenValue": "Waarde is handmatig overschreven",
   "linkToAnnotation": "Aan annotatie linken",
   "views": {
-    "defaultView": "Standaard",
+    "allActiveProperties": "Alle actieve eigenschappen",
     "viewUpdatedSuccessfully": "Wijzigingen zijn opgeslagen in \"{{viewName}}\" weergave."
   },
   "origin": {

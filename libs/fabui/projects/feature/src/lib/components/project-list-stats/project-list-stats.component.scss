@@ -1,0 +1,176 @@
+// Stats Cards Section
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); // Always 3 columns
+  gap: 1rem;
+  margin-bottom: 1rem; // Reduced from 2rem for fixed header
+  width: 100%; // Ensure stats grid fills container
+  box-sizing: border-box; // Include any borders in width
+}
+
+.stat-card-wrapper {
+  background: white;
+  border: 1px solid var(--modus-wc-color-gray-2, #b7b9c3);
+  border-radius: 0.5rem; // 8px
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  padding: 0.75rem;
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.375rem; // 6px
+  flex-shrink: 0;
+
+  i {
+    font-size: 1.5rem;
+  }
+
+  &.active {
+    background-color: var(--modus-wc-color-blue-pale, #dcedf9);
+    color: var(--modus-wc-color-trimble-blue, #0063a3);
+  }
+
+  &.assemblies {
+    background-color: var(--modus-wc-color-yellow-pale, #fff5e4);
+    color: var(--modus-wc-color-yellow, #fbad26);
+  }
+
+  &.completion {
+    background-color: var(--modus-wc-color-green-pale, #e0eccf);
+    color: var(--modus-wc-color-success, #1e8a44);
+  }
+}
+
+.stat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--modus-wc-color-blue-dark, #0e416c);
+  line-height: 1;
+  margin: 0;
+}
+
+.stat-label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--modus-wc-color-gray-6, #6a6e79);
+  line-height: 1;
+  margin: 0;
+}
+
+.stat-subtext {
+  font-size: 0.625rem;
+  color: var(--modus-wc-color-gray-6, #6a6e79);
+  margin: 0;
+  line-height: 1;
+}
+
+// Skeleton Stat Cards
+.skeleton-stat-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  animation: pulse 1.5s ease-in-out infinite;
+
+  .skeleton-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+
+  .skeleton-stat-value {
+    height: 32px;
+    width: 60px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+  }
+
+  .skeleton-stat-label {
+    height: 14px;
+    width: 100px;
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+    border-radius: 4px;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 1200px) {
+  // Keep stats in 3 columns for medium screens
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr); // Keep 3 columns on mobile
+    gap: 0.5rem; // Reduce gap for tighter spacing
+  }
+
+  .stat-card-wrapper {
+    padding: 0.5rem; // Reduce padding
+  }
+
+  .stat-card {
+    flex-direction: column; // Stack icon and content vertically
+    text-align: center; // Center align text
+    gap: 0.5rem;
+  }
+
+  .stat-icon {
+    width: 2rem; // Smaller icon
+    height: 2rem;
+
+    svg {
+      width: 18px; // Smaller SVG
+      height: 18px;
+    }
+  }
+
+  .stat-value {
+    font-size: 1rem; // Smaller value text
+  }
+
+  .stat-label {
+    font-size: 0.625rem; // Smaller label text
+  }
+}

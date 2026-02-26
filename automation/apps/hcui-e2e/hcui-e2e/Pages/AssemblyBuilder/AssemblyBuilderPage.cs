@@ -45,6 +45,9 @@ namespace hcui_e2e.Pages.AssemblyBuilder
     private By _byStayButton = By.Id("modalCancel");
     private By _byTooltipDeleteAssemblyItemButton = By.CssSelector(".dx-popup-content-scrollable .dx-template-wrapper");
     private By _byXButton = By.CssSelector("[class='ticons ticons-content_close']");
+    private By _bySidePanelDropdownArrow = By.CssSelector("#sidePanel #content-sources");
+    private By _bySidePanelContentSearchInput = By.CssSelector("#sidePanel #contentSearchInput");
+    private By _bySidePanelSearchItemButton = By.CssSelector("#sidePanel #btnSearch");
 
     #endregion By Locators
 
@@ -158,6 +161,19 @@ namespace hcui_e2e.Pages.AssemblyBuilder
     public void SelectItemByCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCatalogNumber, catalogNumber);
     public void SelectItemByItemType(string itemType) => ActionsHelper.ClickOnEqualText(_byitemType, itemType);
     public void SelectItemByCustomLibraryCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCustomLibraryCatalogNumber, catalogNumber);
+
+    public void ClickSidePanelDropdownArrow() => ActionsHelper.Click(_bySidePanelDropdownArrow);
+    public void SearchItemSidePanel(string itemName)
+    {
+      ClickSidePanelContentSearchInput();
+      WaitHelper.PowerNap("small");
+      ActionsHelper.SendKeys(_bySidePanelContentSearchInput, itemName);
+      ClickSidePanelSearchItem();
+    }
+
+    public void ClickSidePanelContentSearchInput() => ActionsHelper.Click(_bySidePanelContentSearchInput);
+
+    public void ClickSidePanelSearchItem() => ActionsHelper.Click(_bySidePanelSearchItemButton);
 
     #endregion Methods
   }

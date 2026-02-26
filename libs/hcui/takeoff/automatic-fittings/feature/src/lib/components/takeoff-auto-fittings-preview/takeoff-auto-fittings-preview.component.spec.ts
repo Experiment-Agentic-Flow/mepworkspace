@@ -6,6 +6,7 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -14,6 +15,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TakeoffAutoFittingsGridColumnDefinition } from './configuration/takeoff-auto-fittings-preview-grid-column-definition';
 import { TakeoffAutoFittingsPreviewComponent } from './takeoff-auto-fittings-preview.component';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('TakeoffAutoFittingsPreviewComponent', () => {
   let component: TakeoffAutoFittingsPreviewComponent;
@@ -39,6 +41,10 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
 
   const customItemsTakeofFacadeStub = MockService(CustomItemsTakeoffFacade, {
     contentSize$: EMPTY,
+  });
+
+  const sharedGraphicalTakeoffApiStub = MockService(SharedGraphicalTakeoffApi, {
+    multiPageRunInfo: signal(undefined),
   });
 
   beforeEach(async () => {
@@ -68,9 +74,14 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
           useFactory: () => libraryTakeoffFacadeStub,
         },
         {
+          provide: SharedGraphicalTakeoffApi,
+          useFactory: () => sharedGraphicalTakeoffApiStub,
+        },
+        {
           provide: CustomItemsTakeoffFacade,
           useFactory: () => customItemsTakeofFacadeStub,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 
@@ -261,13 +272,108 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
       expect(component.gridOptions.dataSource).toBeTruthy();
       expect(component.gridOptions.dataSource).toEqual([...expectedFittingSolutionsInDataSource, expectedLengthItem]);
     });
-  });
 
-  describe('ngOnDestroy', () => {
-    it('should unsubscribe', () => {
-      const unsubscribeSpy = jest.spyOn(component.unsubscribe$, 'next');
-      component.ngOnDestroy();
-      expect(unsubscribeSpy).toHaveBeenCalled();
+    describe('empty solutions condition', () => {
+        it('should clear dataSource when solutions is null and multiPageRunInfo is undefined', () => {
+          const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+
+          const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+          libraryTakeoffFacade.selectedSize$ = of('1/2');
+
+          const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
+          customItemsTakeoffFacade.contentSize$ = of('2');
+
+          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+          automaticFittingsFacade.fittingsSolutions$ = of(null);
+
+          const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
+          jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo').mockImplementation(signal(undefined));
+
+          fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          expect(component.gridOptions.dataSource).toEqual([]);
+        });
+
+        it('should clear dataSource when solutions is an empty array and multiPageRunInfo is undefined', () => {
+          const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+
+          const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+          libraryTakeoffFacade.selectedSize$ = of('1/2');
+
+          const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
+          customItemsTakeoffFacade.contentSize$ = of('2');
+
+          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+          automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[]);
+
+          const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
+          jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo').mockImplementation(signal(undefined));
+
+          fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          expect(component.gridOptions.dataSource).toEqual([]);
+        });
+
+        it('should NOT clear dataSource when solutions is empty but multiPageRunInfo is defined', () => {
+          const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+
+          const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+          libraryTakeoffFacade.selectedSize$ = of('1/2');
+
+          const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
+          customItemsTakeoffFacade.contentSize$ = of('2');
+
+          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+          automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[]);
+
+          const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
+          jest
+            .spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo')
+            .mockImplementation(signal({ multiPageId: 'multi-page-id' } as any));
+
+          fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+          component = fixture.componentInstance;
+          // Set initial dataSource to verify it's not cleared
+          component.gridOptions.dataSource = [{ itemDescription: 'existing data' }];
+          fixture.detectChanges();
+
+          expect(component.gridOptions.dataSource).not.toEqual([]);
+        });
+
+        it('should NOT clear dataSource when solutions has items regardless of multiPageRunInfo', () => {
+          const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+          coreTakeoffFacade.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+
+          const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+          libraryTakeoffFacade.selectedSize$ = of('1/2');
+
+          const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
+          customItemsTakeoffFacade.contentSize$ = of('2');
+
+          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+          automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[
+            { annotationId: '1', itemDescription: 'pipe description 1' },
+          ]);
+
+          const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
+          jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo').mockImplementation(signal(undefined));
+
+          fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+          component = fixture.componentInstance;
+          // Set initial dataSource to verify it's not cleared
+          component.gridOptions.dataSource = [{ itemDescription: 'existing data' }];
+          fixture.detectChanges();
+
+          expect(component.gridOptions.dataSource).not.toEqual([]);
+        });
+      });
     });
   });
 });

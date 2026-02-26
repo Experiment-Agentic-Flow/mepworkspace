@@ -92,7 +92,7 @@ describe('ChallengeService', () => {
       const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
       handler(event);
 
-      await expect(promise).rejects.toBe('Altcha unverified');
+      await expect(promise).rejects.toThrow('Altcha unverified');
       expect(widget.removeEventListener).toHaveBeenCalled();
       expect(widget.remove).toHaveBeenCalled();
     });
@@ -106,7 +106,7 @@ describe('ChallengeService', () => {
       const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
       handler(event);
 
-      await expect(promise).rejects.toBe('Something went wrong');
+      await expect(promise).rejects.toThrow('Something went wrong');
       expect(widget.removeEventListener).toHaveBeenCalled();
       expect(widget.remove).toHaveBeenCalled();
     });
@@ -120,7 +120,7 @@ describe('ChallengeService', () => {
       const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
       handler(event);
 
-      await expect(promise).rejects.toBe('Altcha unexpected event: unknown');
+      await expect(promise).rejects.toThrow('Altcha unexpected event: unknown');
       expect(widget.removeEventListener).toHaveBeenCalled();
       expect(widget.remove).toHaveBeenCalled();
     });

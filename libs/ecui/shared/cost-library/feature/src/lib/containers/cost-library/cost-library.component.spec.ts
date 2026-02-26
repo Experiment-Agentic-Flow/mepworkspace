@@ -32,7 +32,8 @@ import {
   CostCenterDto,
   Cost as CostVM,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostType, CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/model';
+import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
@@ -42,14 +43,13 @@ import {
   WbsHierarchy, 
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { of, throwError } from 'rxjs';
-import { FieldPath, FieldUtils, JsonPatch, DisplayCategory } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow, ItemsOrAssembliesRadio } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { EditAssembliesContainerComponent } from '../../components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
-import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
-//TODO: Import should start with @hcworkspace/ecui/
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   NoneCondition,
@@ -76,7 +76,7 @@ import {
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { ElementRef } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 import { catchError } from 'rxjs/operators';
 import { cold } from 'jasmine-marbles';
 import { KeyQuantityTypeServiceStub } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access-testing';
@@ -343,10 +343,10 @@ describe(CostLibraryComponent.name, () => {
         TranslocoLocaleModule,
         UiCommonModule,
         UtilsCommonModule,
+        FormatDatePipe,
       ],
       // Don't declare UiCommonModule's components here
-      declarations: [
-        FormatDatePipe,
+      declarations: [        
         CostLibraryComponent,
         ItemsContainerComponent,
         ItemRowContainerComponent,
@@ -388,7 +388,8 @@ describe(CostLibraryComponent.name, () => {
         LabEqTradeServiceStub.provide(),
         CrewServiceStub.provide(),
         RateTableServiceStub.provide(),
-       ],
+        provideZoneChangeDetection()
+      ],
        teardown: {destroyAfterEach: false} 
     }).compileComponents();
   });
@@ -475,18 +476,20 @@ describe(CostLibraryComponent.name, () => {
     //component.ngOnInit();
   });
 
-  it('else part of userAppData$', () => {
+  it('should not load from userAppSettingManager', () => {
     const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-    const spy = spyOn(service, 'getSettings');
+    const spy = spyOn(service, 'getSettingByKeys');
     const userDataModelValue = undefined;
     spy.and.returnValue(of(userDataModelValue));
+    component.itemSelected = undefined;
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
+    expect(component.itemSelected).toBeUndefined();
   });
 
-  it('should check userAppData$ call', () => {
+  it('should load from userAppSettingManager', () => {
     const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-    const serviceSpyOn = spyOn(service, 'getSettings');
+    const serviceSpyOn = spyOn(service, 'getSettingByKeys');
     const userDataModelValue = {} as UserDataModelValue;
     userDataModelValue.itemsOrAssembliesSelections = [{ selectedCostLibraryId: '1', itemsSelected: true, 
       selectedItemsWbsItemId: "", selectedAssembliesWbsItemId: "", browseItemsByWbsHierarchyId: "", browseAssembliesByWbsHierarchyId: "", 
@@ -495,6 +498,7 @@ describe(CostLibraryComponent.name, () => {
 
     component.ngOnInit();
     expect(serviceSpyOn).toHaveBeenCalled();
+    expect(component.itemSelected).toBeTrue();
   });
 
   it('should have required UI items', () => {

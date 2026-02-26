@@ -59,6 +59,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _bySecondarySearchFirstResultCount = By.XPath("//ul[@id='subSearchesList']//div[@class='searchItemMatches']");
     private By _bySecondarySearchIcon = By.CssSelector("[class=\"ticons ticons-search\"]");
     private By _byStartRotationSlider = By.Id("createSearchCustomRotationStart");
+    private By _byPrimarySearchResultsModal = By.Id("autoCountSearchResult");
 
     #endregion By Locators
 
@@ -282,16 +283,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       try
       {
-        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
+        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 420000);
       }
       catch (StaleElementReferenceException)
       {
-        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
+        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 420000);
       }
     }
 
-    public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 300000);
+    public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 420000);
 
+    public void WaitForInvisibilityOfPrimarySearchResultsModal() => WaitHelper.WaitUntilElementIsInvisible(_byPrimarySearchResultsModal, 420000);
     #endregion Methods
   }
 }

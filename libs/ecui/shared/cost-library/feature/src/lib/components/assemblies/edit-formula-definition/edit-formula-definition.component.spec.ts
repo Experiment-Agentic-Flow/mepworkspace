@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/model';
@@ -7,7 +8,7 @@ import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service
 import { UnitOfMeasureAndMetadata, UnitRepository, UnitType } from '@hcworkspace/ecui/shared/units/data-access';
 import { AutoCompleteComponent, InputLabelComponent, KeyboardEventKey, SuggestionSelection, TextInputComponent, TextInputErrorComponent, TextInputLogic, UnitSearchType } from '@hcworkspace/ecui/ui-common';
 import { UnitBase, UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { of } from 'rxjs';
 
@@ -69,8 +70,12 @@ describe('EditFormulaDefinitionComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [EditFormulaDefinitionComponent, AutoCompleteComponent, InputLabelComponent, TextInputComponent, TextInputErrorComponent],
+      declarations: [EditFormulaDefinitionComponent],
       imports: [
+        AutoCompleteComponent,
+        TextInputErrorComponent,
+        InputLabelComponent,
+        TextInputComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -84,7 +89,8 @@ describe('EditFormulaDefinitionComponent', () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: FormulaEngineManager, useFactory: () => formulaEngineManagerStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } }
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });
@@ -239,7 +245,7 @@ describe('EditFormulaDefinitionComponent', () => {
     component.setUnit = 'sqft';
     expect(component.unitLogic.value).toEqual('sqft');
 
-    const formulaMetadata = new FormulaMetaData('');
+    const formulaMetadata = new FormulaMetaData();
     component.setMetaData = formulaMetadata;
     expect(component.errorMessage).toEqual('');
 

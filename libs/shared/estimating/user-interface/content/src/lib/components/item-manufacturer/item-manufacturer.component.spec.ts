@@ -1,4 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ItemManufacturerComponent } from './item-manufacturer.component';
@@ -17,6 +18,9 @@ describe('ItemManufacturerComponent', () => {
         }),
       ],
       declarations: [ItemManufacturerComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

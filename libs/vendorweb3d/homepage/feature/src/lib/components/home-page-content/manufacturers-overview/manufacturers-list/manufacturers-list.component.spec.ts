@@ -7,7 +7,7 @@ import {
   manufacturersLinkText,
   manufacturersLinkIcon
 } from '@hcworkspace/vendorweb3d/homepage/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('ManufacturersListComponent', () => {
   let component: ManufacturersListComponent;
@@ -19,6 +19,9 @@ describe('ManufacturersListComponent', () => {
         ManufacturersListComponent
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManufacturersListComponent);

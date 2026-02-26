@@ -8,7 +8,6 @@ import {
   AnnotationGroupType,
   DetachedMessage,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -91,7 +90,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   constructor(
     private activatedRoute: ActivatedRoute,
-    private annotationSerializer: AnnotationSerializer,
     private annotationsFacade: AnnotationsFacade,
     private authenticateApi: AuthenticateApi,
     private drawingsApi: DrawingsApi,

@@ -1,0 +1,5 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host ::ng-deep .assembly-to-replace-grid-container {
+  height: 100%;
+}

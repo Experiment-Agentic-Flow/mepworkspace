@@ -1,7 +1,12 @@
 @for (buttonItem of buttonsItems(); track buttonItem.id) {
   <mep-selection-rectangle-buttons
     (onSubmit)="onSelectionRectangleSubmit($event)"
-    (onCancel)="onSelectionRectangleCancel()"
-    [buttonItem]="buttonItem"
+    (onCancel)="onSelectionRectangleCancel($event)"
+    [selectionRectangle]="buttonItem.selectionRectangle"
+    [aiScheduleSuccess]="buttonItem.aiScheduleSuccess"
+    [noResultsFoundCounter]="buttonItem.noResultsFoundCounter"
+    [aiScheduleTitle]="buttonItem.aiScheduleTitle"
+    [drawingPngPath]="buttonItem.drawingPngPath"
+    [rectangleId]="buttonItem.id"
   ></mep-selection-rectangle-buttons>
 }

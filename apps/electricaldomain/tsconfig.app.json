@@ -7,6 +7,6 @@
     "target": "ES2022",
     "useDefineForClassFields": false
   },
-  "exclude": ["src/**/*.spec.ts", "jest.config.ts", "src/test.ts"],
+  "exclude": ["src/**/*.spec.ts", "jest.config.ts", "src/test-setup.ts"],
   "include": ["src/**/*.ts"]
 }

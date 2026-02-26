@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MepTileComponent } from './mep-tile.component';
 import { DxButtonModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -16,6 +17,9 @@ describe('MepTileComponent', () => {
         AngularSvgIconModule.forRoot(),
         HttpClientTestingModule,
       ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(MepTileComponent);

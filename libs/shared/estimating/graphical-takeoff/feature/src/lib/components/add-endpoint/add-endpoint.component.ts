@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, computed } from '@angular/core';
 import {
   AbstractControl,
@@ -13,14 +12,17 @@ import {
   AutoCountTakeoffAnnotation,
   ManualCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  AutoBranchingManager,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-add-endpoint',
-  imports: [CommonModule, DxPopupModule, ReactiveFormsModule, TranslocoDirective],
+  imports: [DxPopupModule, ReactiveFormsModule, TranslocoDirective],
   templateUrl: './add-endpoint.component.html',
   styleUrls: ['./add-endpoint.component.scss'],
 })
@@ -42,6 +44,7 @@ export class AddEndpointComponent {
 
   constructor(
     private annotationsApi: AnnotationsApi,
+    private autoBranchingManager: AutoBranchingManager,
     private logger: Logger,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
@@ -83,7 +86,12 @@ export class AddEndpointComponent {
     this.annotationsApi.scheduleAnnotationGroupUpdate(annotationGroup.id, (group) => {
       group.annotations.forEach((a) => {
         if (a.id === annotationId) {
-          (a as ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation).endPoint = { name };
+          const annotation = a as ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation;
+          annotation.endPoint = { name };
+
+          if (!annotation.pointText) {
+            annotation.pointText = name;
+          }
         }
       });
     });
@@ -91,11 +99,20 @@ export class AddEndpointComponent {
     this.endPointForm.reset();
     this.endPointForm.markAsUntouched();
     this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(false);
+
+    const startPointIds = this.sharedGraphicalTakeoffFacade.startPointsForConnection();
+
+    if (startPointIds.length > 0) {
+      this.sharedGraphicalTakeoffFacade.resetStartPointsForConnection();
+      this.autoBranchingManager.connectPointsToEndpoint(startPointIds, annotationId);
+    }
   }
 
   onCancel() {
     this.endPointForm.reset();
     this.endPointForm.markAsUntouched();
     this.sharedGraphicalTakeoffFacade.setShowAddEndpointPopup(false);
+    // reset start points on cancel
+    this.sharedGraphicalTakeoffFacade.resetStartPointsForConnection();
   }
 }

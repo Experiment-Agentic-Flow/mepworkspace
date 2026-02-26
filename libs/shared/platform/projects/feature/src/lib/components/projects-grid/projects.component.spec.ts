@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -181,6 +181,7 @@ describe('ProjectsComponent', () => {
           provide: MepDialogService,
           useFactory: () => MockService(MepDialogService, { deleteConfirmation() {} } as any),
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

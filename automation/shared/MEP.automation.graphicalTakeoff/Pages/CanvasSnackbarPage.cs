@@ -18,6 +18,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _bySnackbarCancelButton = By.Id("snackbarCancelButton");
     private By _bySnackBarNextButton = By.Id("snackbarOkButton");
     private By _bySnackBarTextContent = By.ClassName("snackbar-content");
+    private By _bySnackbarMerge = By.Id("annotationMergeSnackbar");
 
     #endregion By Locators
 
@@ -44,6 +45,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void IsSnackbarCancelButtonVisible() => ActionsHelper.IsElementVisible(_bySnackbarCancelButton);
 
     public string ReturnTextSnackBarTextContent() => ActionsHelper.ReturnText(_bySnackBarTextContent);
+
+    public void IsSnackbarMergeVisible() => ActionsHelper.IsElementVisible(_bySnackbarMerge);
 
     #endregion Methods
   }

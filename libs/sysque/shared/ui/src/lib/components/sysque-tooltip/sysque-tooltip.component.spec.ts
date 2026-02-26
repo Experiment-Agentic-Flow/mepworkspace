@@ -8,7 +8,7 @@ import { TooltipItem } from '../../../../../../toolbelt/data-access/src/lib/doma
 import { CommonModule } from '@angular/common';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueTooltipComponent', () => {
   let component: SysqueTooltipComponent;
@@ -18,7 +18,10 @@ describe('SysqueTooltipComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueTooltipComponent, MockComponent(DxTooltipComponent), MockDirective(DxTemplateDirective)],
       imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

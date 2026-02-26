@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { Routes } from '@angular/router';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { ReplaySubject } from 'rxjs';
 
@@ -43,6 +43,7 @@ describe('AccessDeniedComponent', () => {
           provide: ActivatedRoute,
           useValue: activatedRoute,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

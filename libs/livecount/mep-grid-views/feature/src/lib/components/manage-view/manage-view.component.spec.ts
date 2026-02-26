@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ManageViewComponent } from './manage-view.component';
 import { DxPopupModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -32,6 +33,7 @@ describe('ManageViewComponent', () => {
       declarations: [ManageViewComponent, MockComponent(CreateViewComponent)],
       providers: [
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

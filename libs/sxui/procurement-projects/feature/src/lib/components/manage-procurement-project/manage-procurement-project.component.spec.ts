@@ -8,7 +8,7 @@ import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ErpProjectResponse, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { EMPTY, of } from 'rxjs';
-import { Directive, EventEmitter, Input } from '@angular/core';
+import { Directive, EventEmitter, Input, provideZoneChangeDetection } from '@angular/core';
 import { DxSelectBoxComponent } from 'devextreme-angular';
 import { DxoDropDownOptionsComponent } from 'devextreme-angular/ui/nested';
 import { StateService } from '../../application-services/state.service';
@@ -89,6 +89,7 @@ describe('ManageProcurementProjectComponent', () => {
         },
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

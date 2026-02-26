@@ -11,10 +11,4 @@ const config = jestConfigBuilder('livecount', {
   },
 });
 
-config.moduleNameMapper = {
-  ...config.moduleNameMapper,
-  // Mock the *worker.util module
-  '(.+)\\worker.util$': '$1worker.util.mock.ts',
-};
-
 export default config;

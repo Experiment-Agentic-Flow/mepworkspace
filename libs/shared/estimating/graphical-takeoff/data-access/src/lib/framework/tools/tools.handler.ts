@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Canvas } from 'fabric/fabric-impl';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -9,7 +9,7 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class CanvasToolsHandler {
-  constructor(private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
+  private readonly sharedGraphicalTakeoffFacade = inject(SharedGraphicalTakeoffFacade);
 
   bindTools(canvas: Canvas, tools: CanvasToolHandler[]) {
     tools.forEach((tool) => this.bindSimpleHandlers(canvas, tool));
@@ -20,7 +20,7 @@ export class CanvasToolsHandler {
     canvas.on(Constants.EVENTS.cancelRun, (args: any) => {
       const allData: CancelRunData[] = [];
       tools.forEach((tool) => {
-        if (tool.cancelRun && tool.isActive()) {
+        if (tool.cancelRun && tool.isActive('cancelRun')) {
           const data = tool.cancelRun(args);
           allData.push(data);
         }
@@ -87,7 +87,7 @@ export class CanvasToolsHandler {
    */
   private createSimpleHandler(tool: CanvasToolHandler, methodName: keyof CanvasToolHandler): (arg) => void {
     const simpleHandler = (eventArg) => {
-      if (tool.isActive()) {
+      if (tool.isActive(methodName)) {
         (tool[methodName] as (...args: any) => any)(eventArg);
       }
     };

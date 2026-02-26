@@ -11,7 +11,7 @@ import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TermsOfServiceEvents } from '@hcworkspace/shared/platform/terms-of-service/api';
 import { getBrowserCultureLang } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -92,7 +92,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch a checkFlagAvailabilitySuccess action after the checkFlagAvailability action', () => {
-    actions$ = hot('a', { a: LicenseActions.checkFlagAvailability });
+    actions$ = hot('a', { a: LicenseActions.checkFlagAvailability() });
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const mepFeatureService = TestBed.inject(MepFeatureService);
     jest.spyOn(mepFeatureService, 'isAvailableFeatureFlag').mockReturnValue(of(true));
@@ -105,7 +105,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch a NavigateToCustomer action after the flag availability was checked successfully', () => {
-    actions$ = hot('a', { a: LicenseActions.checkFlagAvailabilitySuccess });
+    actions$ = hot('a', { a: LicenseActions.checkFlagAvailabilitySuccess({ isAvailable: true }) });
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     expect(subject.checkFlagAvailabilitySuccess$).toBeObservable(
       hot('a', { a: LoginOrchestrationActions.navigateToCustomers() })
@@ -125,12 +125,12 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should redirect to eula page on TermsActions.userNeedToAcceptTerms action', () => {
+  it('should redirect to eula page on userNeedsToAcceptTerms event', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: TermsActions.userNeedsToAcceptTerms });
+    actions$ = hot('a', { a: TermsOfServiceEvents.userNeedsToAcceptTerms() });
 
     expect(subject.navigateEulaPage$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['eula']);
@@ -140,7 +140,7 @@ describe('LoginOrchestrationEffects', () => {
     it(`should setup the Gainsight  with customer details and set the first name and last name with values from the token
     nd set isElectricalUser and isMechanicalUser to true`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
+      mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name', jwt: 'jwtToken' } as any);
 
       const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as any;
       const stateService: StateService = TestBed.inject(StateService);
@@ -184,7 +184,7 @@ describe('LoginOrchestrationEffects', () => {
     it(`should setup the Gainsight  with customer details and set the first name and last name with null if token claims
       family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to true`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
+      mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name', jwt: 'jwtToken' } as any);
 
       const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as any;
       const stateService: StateService = TestBed.inject(StateService);

@@ -1,12 +1,13 @@
-<input-label
-  *ngIf="includeMagicLabel"
-  [inputId]="id"
-  [hasValue]="textInput.hasValue"
-  [label]="label"
-  [isCssMedium]="isCssMedium"
-  [alwaysShowLabel]="alwaysShowLabel"
-  [asterisk]="asterisk"
-></input-label>
+@if (includeMagicLabel) {
+  <input-label
+    [inputId]="id"
+    [hasValue]="textInput.hasValue"
+    [label]="label"
+    [isCssMedium]="isCssMedium"
+    [alwaysShowLabel]="alwaysShowLabel"
+    [asterisk]="asterisk"
+  ></input-label>
+}
 <div class="row">
   <div
     class="col"
@@ -17,53 +18,56 @@
     [style.background-color]="liveBackgroundColor"
     [style.color]="liveColor"
     [style.width]="divWidth"
-  >
-    <div *ngIf="icon" [ngClass]="[(isSvgIcon)?'svgsize-small':'svg-size', (isSvgAlign)?'svg-align': '']">
+    >
+  @if (icon) {
+    <div [ngClass]="[(isSvgIcon)?'svgsize-small':'svg-size', (isSvgAlign)?'svg-align': '']">
       <img [src]="iconIsMaterial ? null : icon" attr.aria-label="Icon"/>
-        {{iconIsMaterial ? icon : ''}}
+      {{iconIsMaterial ? icon : ''}}
     </div>
-    <ng-container *ngIf="!icon">
+  }
+  @if (!icon) {
+    @if (leftIcon) {
       <div
-        *ngIf="leftIcon"
         class="d-flex align-items-center pl-3"
         [ngStyle]="{'font-size': leftIconFontSize + 'px', 'height': '100%', 'color': leftIconColor}"
-      >
+        >
         <i class="ticons ticons-{{leftIcon}}"></i>
       </div>
-      <div style="width: 6px; height: 100%;">&nbsp;</div>
-    </ng-container>
-    <!-- focusout is better than blur since it can bubble up -->
-    <input
-      #input
-      [ngClass]="[(isCssMedium)?'text-input-medium':'text-input', (isCssTextInput)?'text-input-value':'', 'placeholder-text']"
-      [id]="id"
-      [(ngModel)]="textInput.ngModelValue"
-      [maxlength]="maxLength"
-      [placeholder]="placeHolder"
-      [attr.data-test-field]="dataTestField"
-      [disabled]="disabled || staticText"
-      [title]="title"
-      [readonly]="isReadOnly"
-      (contextmenu)="onContextMenu($event)"
-      (keydown)="onKeyDown($event)"
-      (keyup)="onKeyUp($event)"
-      (click)="onClick()"
-      (focus)="onFocus()"
-      (focusout)="onFocusOut()"
-      (input)="onInput()"
-      autocomplete="off"
-      [style.text-align]="textInput.textAlign"
-      [style.background-color]="liveBackgroundColor"
-      [style.color]="liveColor"
-      [style.cursor]="cursor? cursor : ''"
-      [tabindex] = "isReadOnly? '-1': '0'"
+    }
+    <div style="width: 6px; height: 100%;">&nbsp;</div>
+  }
+  <!-- focusout is better than blur since it can bubble up -->
+  <input
+    #input
+    [ngClass]="[(isCssMedium)?'text-input-medium':'text-input', (isCssTextInput)?'text-input-value':'', 'placeholder-text']"
+    [id]="id"
+    [(ngModel)]="textInput.ngModelValue"
+    [maxlength]="maxLength"
+    [placeholder]="placeHolder"
+    [attr.data-test-field]="dataTestField"
+    [disabled]="disabled || staticText"
+    [title]="title"
+    [readonly]="isReadOnly"
+    (contextmenu)="onContextMenu($event)"
+    (keydown)="onKeyDown($event)"
+    (keyup)="onKeyUp($event)"
+    (click)="onClick()"
+    (focus)="onFocus()"
+    (focusout)="onFocusOut()"
+    (input)="onInput()"
+    autocomplete="off"
+    [style.text-align]="textInput.textAlign"
+    [style.background-color]="liveBackgroundColor"
+    [style.color]="liveColor"
+    [style.cursor]="cursor? cursor : ''"
+    [tabindex] = "isReadOnly? '-1': '0'"
     />
+  @if (textInput.hasError && isBubbleErrorToolTip) {
     <div
       id="input-bubble-error"
-      *ngIf="textInput.hasError && isBubbleErrorToolTip"
       class="bubble-error"
       [style.padding-right]="(rightIcon)? '8px' : '16px'"
-    >
+      >
       <i
         id="text-input-hover-error-icon"
         class="ticons ticons-info"
@@ -72,45 +76,52 @@
         (mouseout)="textInput.hoverErrorIcon = false;"
       ></i>
     </div>
+  }
+  @if (rightIcon) {
     <div
-      *ngIf="rightIcon"
       id="{{id}}RightIcon"
       (click)="clickRightIcon()"
       [style.cursor]="!disabled && !staticText ? 'pointer' : ''"
       click-on-enter-or-space
       [tabindex]="rightIconTabIndex"
-    >
-      <img
-        *ngIf="!rightIconIsMaterial"
-        inline="true"
-        [src]="rightIcon"
-        [ngClass]="(isCssMedium)?'svg-size-medium':'svg-size'"
-        attr.aria-label="Icon"
-      />
-      <div *ngIf="rightIconIsMaterial" [style.font-size]="iconSize" class="centerVertical" style="padding-right: 3px; color: #6A6976">
-        <i [ngClass]="'ticons ticons-' + rightIcon"></i>
-      </div>
+      >
+      @if (!rightIconIsMaterial) {
+        <img
+          inline="true"
+          [src]="rightIcon"
+          [ngClass]="(isCssMedium)?'svg-size-medium':'svg-size'"
+          attr.aria-label="Icon"
+          />
+      }
+      @if (rightIconIsMaterial) {
+        <div [style.font-size]="iconSize" class="centerVertical" style="padding-right: 3px; color: #6A6976">
+          <i [ngClass]="'ticons ticons-' + rightIcon"></i>
+        </div>
+      }
     </div>
-  </div>
+  }
+</div>
+@if (rightPlaceholder) {
   <div
-    *ngIf="rightPlaceholder"
     class="col-auto right-text"
     [style.height]="divHeight"
     [title]="rightTextTitle"
     [style.font-size]="rightTextSize"
     placeholder="rightPlaceholder"
     [style.background-color]="liveBackgroundColor"
-  >
+    >
     {{rightPlaceholder}}
   </div>
+}
 </div>
 <div class="row">
   <div class="col">
-    <text-input-error
-      *ngIf="textInput.errorCode && textInput.showError == true"
-      id="{{id}}Error"
-      [textInput]="textInput"
-      [isBubbleErrorToolTip]="isBubbleErrorToolTip"
-    ></text-input-error>
+    @if (textInput.errorCode && textInput.showError == true) {
+      <text-input-error
+        id="{{id}}Error"
+        [textInput]="textInput"
+        [isBubbleErrorToolTip]="isBubbleErrorToolTip"
+      ></text-input-error>
+    }
   </div>
 </div>

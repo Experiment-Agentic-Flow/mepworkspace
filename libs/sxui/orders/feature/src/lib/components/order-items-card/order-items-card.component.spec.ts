@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing";
+import { provideZoneChangeDetection } from '@angular/core';
 import { MockComponent, MockService } from "ng-mocks";
 import { EMPTY, of, Subject } from "rxjs";
 import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
@@ -274,7 +275,8 @@ describe('OrderItemsCardComponent', () => {
                 {provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub},
                 {provide: StateService, useFactory: () => stateServiceStub},
                 {provide: OrderItemsCardGridColumnDefinitions, useFactory: () => gridColumnDefinitionsStub},
-            ],
+        provideZoneChangeDetection()
+      ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(OrderItemsCardComponent);

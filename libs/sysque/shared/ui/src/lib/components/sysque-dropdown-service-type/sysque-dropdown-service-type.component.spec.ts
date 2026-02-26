@@ -7,7 +7,7 @@ import { SysqueDropdownServiceTypeComponent } from './sysque-dropdown-service-ty
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 import { SysqueSelectBoxComponent } from '../sysque-select-box';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueDropdownServiceTypeComponent', () => {
   let component: SysqueDropdownServiceTypeComponent;
@@ -17,7 +17,10 @@ describe('SysqueDropdownServiceTypeComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueDropdownServiceTypeComponent, MockComponent(SysqueSelectBoxComponent)],
       imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

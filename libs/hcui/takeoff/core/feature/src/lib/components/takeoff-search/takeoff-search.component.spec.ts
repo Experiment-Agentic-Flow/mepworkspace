@@ -6,7 +6,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffSearchComponent } from './takeoff-search.component';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('TakeoffSearchComponent', () => {
   let authenticateApi: AuthenticateApi;
@@ -31,6 +31,7 @@ describe('TakeoffSearchComponent', () => {
       declarations: [TakeoffSearchComponent, MockComponent(ContentSearchComponent)],
       providers: [
         { provide: AuthenticateApi, useValue: authenticateApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

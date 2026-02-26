@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { EMPTY, Subject } from 'rxjs';
 import { MockDirective, MockService } from 'ng-mocks';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -47,6 +48,7 @@ describe('RequestConnectionDialogComponent', () => {
         { provide: DialogRef, useFactory: () => dialogRefStub },
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

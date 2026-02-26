@@ -7,7 +7,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { CompareDrawingsToolbarComponent } from './compare-drawings-toolbar.component';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
@@ -58,6 +58,7 @@ describe('CompareDrawingsToolbarComponent', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

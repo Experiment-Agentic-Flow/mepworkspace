@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { EMPTY, of, Subject } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('RelationshipDetailsComponent', () => {
@@ -94,7 +94,8 @@ describe('RelationshipDetailsComponent', () => {
       ],
       providers: [
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-        provideTranslocoLocale()
+        provideTranslocoLocale(),
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA]
     }).compileComponents();

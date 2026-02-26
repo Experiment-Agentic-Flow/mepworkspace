@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SelectModelComponent } from './select-model.component';
 import { ModelsFacade, ModelsService } from '@hcworkspace/livecount/models/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -73,7 +74,8 @@ describe('SelectModelComponent', () => {
         { provide: ModelsFacade, useValue: modelsFacade },
         { provide: ModelsService, useValue: modelsService },
         { provide: StateService, useValue: stateService },
-        { provide: ProjectsApi, useValue: projectsApiMock }
+        { provide: ProjectsApi, useValue: projectsApiMock },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

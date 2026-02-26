@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -54,6 +54,7 @@ describe('ContractorActionsWrapperComponent', () => {
           useFactory: () => translocoLocaleServiceStub,
         },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

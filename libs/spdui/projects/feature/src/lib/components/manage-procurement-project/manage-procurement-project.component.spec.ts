@@ -1,4 +1,5 @@
 import { MockService } from 'ng-mocks';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { ManageProcurementProjectComponent } from './manage-procurement-project.component';
@@ -39,6 +40,7 @@ describe('ManageProcurementProjectComponent', () => {
               },
             }),
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

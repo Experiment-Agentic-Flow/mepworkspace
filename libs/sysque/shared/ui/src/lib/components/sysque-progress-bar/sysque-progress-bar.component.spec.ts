@@ -7,7 +7,7 @@ import { SysqueProgressBarComponent } from './sysque-progress-bar.component';
 import { CommonModule } from '@angular/common';
 import { MockComponent } from 'ng-mocks';
 import { DxProgressBarComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('SysqueProgressBarComponent', () => {
   let component: SysqueProgressBarComponent;
@@ -17,7 +17,10 @@ describe('SysqueProgressBarComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueProgressBarComponent, MockComponent(DxProgressBarComponent)],
       imports: [ CommonModule ],
-      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueProgressBarComponent);

@@ -7,6 +7,13 @@
     "filterEstimates": "Filter estimates",
     "duplicate": "Duplicate",
     "duplicateEstimate": "Duplicate Estimate",
+    "duplicateEstimateOptions": {
+      "duplicateAll": "All",
+      "duplicateDrawings": "Drawings",
+      "duplicateEstimateWorkBreakdowns": "Estimate Work Breakdowns",
+      "duplicateTakeoffs": "Takeoffs",
+      "duplicateCloseout": "Tender"
+    },
     "delete": "Delete",
     "edit": "Edit",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
@@ -91,7 +98,9 @@
       "search": "Search",
       "lastUpdatedDate": "Last Updated",
       "lastOpenedDate": "Last Opened By Me",
-      "projectName": "Project"
+      "projectName": "Project",
+      "deleteConfirmation": "Delete Estimate",
+      "deleteConfirmationMessage": "When deleting this estimate you will no longer be able to access the associated drawings and takeoffs.<br><br>This action cannot be undone. Are you sure you want to continue?"
     },
     "saveEstimateError": "Failed to save estimate",
     "deleteEstimateError": "Failed to delete estimate",
@@ -102,13 +111,16 @@
     "createFromEstimate": "Create From Estimate",
     "invalidCharactersInEstimateName": "The name is invalid. Special characters /:*?\"<>| are not allowed when a project is created with the same name.",
     "copyEstimateSuccess": "Estimate successfully duplicated",
-    "newEstimateNameLabel":"New Estimate Name"
+    "newEstimateNameLabel": "New Estimate Name"
   },
-  "status": {
+ "status": {
+    "budget": "Budget",
+    "cancelled": "Cancelled",
     "draft": "Draft",
     "lost": "Lost",
-    "pending": "Submitted",
-    "won": "Won"
+    "onhold": "On Hold",
+    "pending": "Submitted",   
+    "won": "Won"    
   },
   "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",

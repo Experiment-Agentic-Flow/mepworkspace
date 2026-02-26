@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SearchBarComponent } from './search-bar.component';
 import { FormsModule } from '@angular/forms';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
@@ -21,7 +22,8 @@ describe('HomePageComponent', () => {
         SearchBarComponent,
       ],
       providers: [
-          { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub }
+          { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

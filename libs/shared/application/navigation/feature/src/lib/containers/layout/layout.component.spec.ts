@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -6,7 +7,6 @@ import { UserSettingsMenuComponent } from '@hcworkspace/shared/application/navig
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { Store } from '@ngrx/store';
 import { HotkeysCheatsheetComponent } from 'angular2-hotkeys';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -107,6 +107,7 @@ describe('LayoutComponent', () => {
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: Router, useValue: router },
         { provide: ActivatedRoute, useValue: activatedRoute },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

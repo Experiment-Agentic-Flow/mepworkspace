@@ -4,7 +4,8 @@ import { Action, Store } from '@ngrx/store';
 import * as GuestTermsActions from './guest-terms.actions';
 import { map, withLatestFrom } from 'rxjs';
 import { StateRestoreService } from '../../services/state-restore/state-restore.service';
-import { GUEST_TERMS_FEATURE_KEY, GuestTermsState, initialGuestTermsState } from './guest-terms.reducer';
+import { GuestTermsState, initialGuestTermsState } from './guest-terms.reducer';
+import { selectGuestTermsState } from './guest-terms.selectors';
 
 @Injectable()
 export class Vendorweb3dGuestTermsEffects {
@@ -21,7 +22,7 @@ export class Vendorweb3dGuestTermsEffects {
   initEffect$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GuestTermsActions.guestTermsEffectsInit),
-      withLatestFrom(this.store.select(GUEST_TERMS_FEATURE_KEY)),
+      withLatestFrom(this.store.select(selectGuestTermsState)),
       map(([_, currentState]) => {
         const restoredState = this.stateRestoreService.restoreState(currentState, initialGuestTermsState);
 

@@ -1,4 +1,4 @@
-import { signal, SimpleChange, SimpleChanges } from '@angular/core';
+import { signal, SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -91,6 +91,7 @@ describe('SavedOverlaysComponent', () => {
         { provide: DrawingCompareFacade, useFactory: () => drawingCompareFacade },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

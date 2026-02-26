@@ -1,6 +1,6 @@
 {
     "home": "Home",
-    "distributorBranches": "Distributor Branches",
+    "branchSearch": "Branch Search",
     "signOut": "Sign out",
     "copyright": "©[{{currentYear}}], Trimble Inc.",
     "manageMyTrimble": "Manage my Trimble ID"

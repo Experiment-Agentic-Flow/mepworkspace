@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
@@ -55,6 +56,7 @@ describe('EditRelationshipDialog', () => {
       providers: [
         { provide: DistributorManagementFacade, useFactory: () => distributorFacade },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

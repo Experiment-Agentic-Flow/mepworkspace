@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ImportDialogComponent } from './import-dialog.component';
 import { DxDropDownBoxModule, DxTreeViewModule } from 'devextreme-angular';
 import { of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('ImportDialogComponent', () => {
@@ -20,7 +20,10 @@ describe('ImportDialogComponent', () => {
           }
         })
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
     
     fixture = TestBed.createComponent(ImportDialogComponent);

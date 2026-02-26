@@ -1,2 +1,23 @@
 /* You can add global styles to this file, and also import other style files */
+@import './styles/devextreme-overrides';
 @import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
+
+:root {
+  --modus-wc-font-family: "Segoe UI","Noto Sans","San Francisco","Helvetica","Arial",;
+}
+
+label, span {
+  font-family: "Segoe UI","Noto Sans","San Francisco","Helvetica","Arial";
+}
+
+.modus-wc-checkbox {
+  --chkbg: #0063A3;
+}
+
+.modus-wc-checkbox:disabled {
+  --chkbg: #252A2E;
+}
+
+modus-wc-card .modus-wc-card:not(.modus-wc-card-bordered) {
+  background-color: white !important;
+}

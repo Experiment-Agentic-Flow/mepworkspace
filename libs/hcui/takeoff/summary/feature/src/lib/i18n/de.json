@@ -24,6 +24,12 @@
         "message": "You have included some items in your pricing request that cannot currently be priced (i.e. estimate items, item library items, older takeoffs, or model based estimating takeoffs). These will be omitted from the pricing requests.",
         "continue": "Continue",
         "cancel": "Cancel"
+      },
+      "unsupportedItemsWithoutPriceCodeWarning": {
+        "title": "Confirmation",
+        "message": "You have included some items in your pricing request that cannot currently be priced (i.e. estimate items, custom items without price code, older takeoffs, or model based estimating takeoffs). These will be omitted from the pricing requests.",
+        "continue": "Continue",
+        "cancel": "Cancel"
       }
     },
     "installationType": "Installation Type",

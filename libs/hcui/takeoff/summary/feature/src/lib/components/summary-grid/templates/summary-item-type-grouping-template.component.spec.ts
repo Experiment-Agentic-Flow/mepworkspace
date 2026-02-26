@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SummaryItemTypeGroupingTemplateComponent } from './summary-item-type-grouping-template.component';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
@@ -21,6 +22,9 @@ describe('SummaryItemTypeGroupingTemplateComponent', () => {
         }),
       ],
       declarations: [SummaryItemTypeGroupingTemplateComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SummaryItemTypeGroupingTemplateComponent);

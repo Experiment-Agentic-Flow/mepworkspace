@@ -4,19 +4,27 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/content/item-library/api';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, firstValueFrom } from 'rxjs';
 import { AssembliesContentProvider } from './assemblies-content-provider';
 import { TrimbleLibraryAssembliesContentProvider } from './trimble-library-assemblies-content-provider';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('TrimbleLibraryAssembliesContentProvider', () => {
   let subject: TrimbleLibraryAssembliesContentProvider;
   let assembliesContentProvider: AssembliesContentProvider;
   let estimateApi: EstimatesApi;
   let trimbleContentExplorerApi: TrimbleContentExplorerApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.getFlagStatus = () => signal(false);
     assembliesContentProvider = MockService(AssembliesContentProvider, {
       getContentDetails() {
+        return EMPTY;
+      },
+      getAssemblySeededDetails() {
         return EMPTY;
       },
     });
@@ -25,7 +33,6 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
     estimateApi.selectedEstimate$ = of({
       id: '1111',
     } as Estimate);
-    spyOnAllFunctions(estimateApi);
     estimateApi.laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
 
     trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, {
@@ -44,6 +51,7 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
         { provide: AssembliesContentProvider, useValue: assembliesContentProvider },
         { provide: EstimatesApi, useValue: estimateApi },
         { provide: TrimbleContentExplorerApi, useValue: trimbleContentExplorerApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
 
@@ -54,56 +62,69 @@ describe('TrimbleLibraryAssembliesContentProvider', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should call get content details', (done) => {
+  it('should call get content details', async () => {
     const assemblyId = 'test-assembly-id';
     const children = [{ itemId: 'child-1' } as ContentItem];
     const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
 
     spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
 
-    subject.getContentDetails(assemblyId).subscribe((result) => {
-      expect(assembliesContentProvider.getContentDetails).toHaveBeenCalledWith(assemblyId);
-      done();
-    });
+    await firstValueFrom(subject.getContentDetails(assemblyId));
+
+    expect(assembliesContentProvider.getContentDetails).toHaveBeenCalledWith(assemblyId);
   });
 
-  it('should call updateContentItemsWithCustomProperties from trimble content explorer api', (done) => {
-    (estimateApi.laborUnits$ as BehaviorSubject<LaborUnits>).next(LaborUnits.NECADifficult);
+  it('should call get assembly seeded details when feature flag is enabled', async () => {
     const assemblyId = 'test-assembly-id';
     const children = [{ itemId: 'child-1' } as ContentItem];
     const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
-
-    spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
-
-    spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(Promise.resolve([]));
-
-    subject.getContentDetails('id-1').subscribe(() => {
-      expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).toHaveBeenCalledOnceWith(
-        children,
-        LaborUnits.NECADifficult
-      );
-      done();
-    });
-  });
-
-  it('should catch error and reject Promise from updateContentItemsWithCustomProperties', (done) => {
-    (estimateApi.laborUnits$ as BehaviorSubject<LaborUnits>).next(LaborUnits.NECADifficult);
-
-    const assemblyId = 'test-assembly-id';
-    const children = [{ itemId: 'child-1' } as ContentItem];
-    const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
-
-    spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
-
-    spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.rejectWith(new Error());
+    featureFlagsApi.getFlagStatus = () => signal(true);
     
-    const promiseSpy = spyOn(Promise, 'reject').and.callThrough();
+    spyOn(assembliesContentProvider, 'getAssemblySeededDetails').and.returnValue(of(contentItem));
 
-    subject.getContentDetails('id-1').subscribe({
-      error: (error) => {
-        expect(promiseSpy).toHaveBeenCalled();
-        done();
-      },
-    });
+    await firstValueFrom(subject.getContentDetails(assemblyId));
+
+    expect(assembliesContentProvider.getAssemblySeededDetails).toHaveBeenCalledWith(assemblyId);
+  });
+
+  it('should call updateContentItemsWithCustomProperties from trimble content explorer api', async () => {
+    (estimateApi.laborUnits$ as BehaviorSubject<LaborUnits>).next(LaborUnits.NECADifficult);
+    const assemblyId = 'test-assembly-id';
+    const children = [{ itemId: 'child-1' } as ContentItem];
+    const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
+
+    spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
+
+    const updateSpy = spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(
+      Promise.resolve(children)
+    );
+
+    await firstValueFrom(subject.getContentDetails('id-1'));
+
+    expect(updateSpy).toHaveBeenCalledWith(children, LaborUnits.NECADifficult);
+    expect(updateSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should surface error when updateContentItemsWithCustomProperties rejects', async () => {
+    (estimateApi.laborUnits$ as BehaviorSubject<LaborUnits>).next(LaborUnits.NECADifficult);
+
+    const assemblyId = 'test-assembly-id';
+    const children = [{ itemId: 'child-1' } as ContentItem];
+    const contentItem: ContentItem = { itemId: assemblyId, children: children } as ContentItem;
+
+    spyOn(assembliesContentProvider, 'getContentDetails').and.returnValue(of(contentItem));
+
+    spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(
+      Promise.reject(new Error('update failed'))
+    );
+
+    let threw = false;
+    try {
+      await firstValueFrom(subject.getContentDetails('id-1'));
+    } catch {
+      threw = true;
+    }
+
+    expect(threw).toBeTrue();
   });
 });

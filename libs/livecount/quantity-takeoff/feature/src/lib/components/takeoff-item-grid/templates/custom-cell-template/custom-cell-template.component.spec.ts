@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CustomCellTemplateComponent } from './custom-cell-template.component';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { DxDataGridModule } from 'devextreme-angular';
 
 @Component({
@@ -24,6 +24,9 @@ describe('CustomCellTemplateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule],
       declarations: [CustomCellTemplateComponent, WrapperComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

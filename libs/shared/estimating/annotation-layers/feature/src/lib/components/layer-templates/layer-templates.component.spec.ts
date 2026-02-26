@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -79,6 +80,7 @@ describe('LayerTemplatesComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: LayersFacade, useValue: layersFacade },
         { provide: MepDialogService, useValue: dialogService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

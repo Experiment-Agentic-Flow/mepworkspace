@@ -8,7 +8,10 @@ import { firstValueFrom, map } from 'rxjs';
   providedIn: 'root',
 })
 export class ProjectFilesService {
-  constructor(@Inject(TRIMBLE_CONNECT_API_URI) private connectURI, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(TRIMBLE_CONNECT_API_URI) private connectURI,
+    private httpClient: HttpClient
+  ) {}
 
   async downloadConnectFile(fileId: string): Promise<Blob> {
     const file = await this.getConnectFileDownloadUrl(fileId);
@@ -69,6 +72,14 @@ export class ProjectFilesService {
     }
 
     return this.createFolder(folderName, parentId);
+  }
+
+  renameFileInConnect(fileId: string, newFileName: string): Promise<{ id: string; name: string }> {
+    return firstValueFrom(
+      this.httpClient.patch<{ id: string; name: string }>(`${this.connectURI}/files/${fileId}`, {
+        name: newFileName,
+      })
+    );
   }
 
   /**

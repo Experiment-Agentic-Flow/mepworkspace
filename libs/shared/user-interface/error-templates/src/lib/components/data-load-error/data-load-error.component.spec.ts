@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DataLoadErrorComponent } from './data-load-error.component';
@@ -20,7 +21,9 @@ describe('DataLoadErrorComponentComponent', () => {
         }),
         DataLoadErrorComponent,
       ],
-      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'errorTemplates' }],
+      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'errorTemplates' },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

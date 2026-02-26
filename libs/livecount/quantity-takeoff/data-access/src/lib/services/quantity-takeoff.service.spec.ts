@@ -9,16 +9,14 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 import {
   QuantityTakeoffItem,
-  QuantityTakeoffItemType,
-  RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { ChangeSetUpdateRequest } from '../models/change-set-details';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('QuantityTakeoffService', () => {
   let service: QuantityTakeoffService;
@@ -29,7 +27,6 @@ describe('QuantityTakeoffService', () => {
   };
 
   beforeEach(() => {
-    const configStub = {};
     const stateServiceStub = MockService(StateService, {
       accessToken$: of(accessTokenValue),
     });
@@ -61,19 +58,11 @@ describe('QuantityTakeoffService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should return item types', () => {
-    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    let result = service.getItemTypes();
-
-    expect(result.length).toBe(13);
-  });
-
   it('should make a service call to add takeoff item', () => {
     const newTakeoffItem = {
       id: Guid.create().toString(),
       estimateId: '1',
       itemDescription: 'item desc',
-      itemType: QuantityTakeoffItemType.other,
     } as QuantityTakeoffItem;
 
     const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
@@ -120,10 +109,7 @@ describe('QuantityTakeoffService', () => {
 
   describe('publishTakeoffData', () => {
     it('should make a POST request to publishTakeoffData with correct body and params', () => {
-      const connectFileItems = [
-        { id: 'item1' } as ConnectFileItem,
-        { id: 'item2' } as ConnectFileItem
-      ];
+      const connectFileItems = [{ id: 'item1' } as ConnectFileItem, { id: 'item2' } as ConnectFileItem];
       // The EstimatesApi mock returns 'undefined' for selectedEstimateId by default, so override it for this test
       const estimatesApi = TestBed.inject(EstimatesApi) as any;
       estimatesApi.selectedEstimateId = jest.fn().mockReturnValue('est123');
@@ -134,10 +120,29 @@ describe('QuantityTakeoffService', () => {
       service.publishTakeoffData(connectFileItems).subscribe();
 
       const req = httpTestingController.expectOne(
-        r => r.url === `${quantityTakeoffURI}/takeoffItems/publishTakeoffData` && r.method === 'POST'
+        (r) => r.url === `${quantityTakeoffURI}/takeoffItems/publishTakeoffData` && r.method === 'POST'
       );
       expect(req.request.body).toEqual(connectFileItems);
       expect(req.request.params.get('jobId')).toBe('est123');
+      expect(req.request.method).toBe('POST');
+      req.flush(true);
+    });
+
+    it('should use provided estimateId parameter instead of current estimate', () => {
+      const connectFileItems = [{ id: 'item1' } as ConnectFileItem, { id: 'item2' } as ConnectFileItem];
+      const customEstimateId = 'custom-estimate-456';
+
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.publishTakeoffData(connectFileItems, customEstimateId).subscribe();
+
+      const req = httpTestingController.expectOne(
+        (r) => r.url === `${quantityTakeoffURI}/takeoffItems/publishTakeoffData` && r.method === 'POST'
+      );
+      expect(req.request.body).toEqual(connectFileItems);
+      // Should use the provided estimateId, not the one from EstimatesApi
+      expect(req.request.params.get('jobId')).toBe(customEstimateId);
       expect(req.request.method).toBe('POST');
       req.flush(true);
     });
@@ -175,9 +180,7 @@ describe('QuantityTakeoffService', () => {
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     service.getChangeSetsForEstimate(estimateId).subscribe();
 
-    const request = httpTestingController.expectOne(
-      `${quantityTakeoffURI}/Changeset/${estimateId}`
-    );
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Changeset/${estimateId}`);
     expect(request.request.method).toEqual('GET');
   });
 
@@ -264,125 +267,65 @@ describe('QuantityTakeoffService', () => {
     });
   });
 
-  describe('addManualTakeoffEntries', () => {
+  describe('getManualTakeoffData', () => {
     let httpTestingController: HttpTestingController;
     let quantityTakeoffURI: string;
-    let mockTakeoffData: ConnectFileItem[];
+    const estimateId = 'test-estimate-id';
+    const emptyEstimateId = 'empty-estimate-id';
+    let mockResponse: ConnectFileItem[];
 
     beforeEach(() => {
       // Common test setup
       httpTestingController = TestBed.inject(HttpTestingController);
       quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
 
-      // Common test data
-      mockTakeoffData = [
+      // Common mock response data
+      mockResponse = [
         {
           id: 'item-1',
-          itemDescription: 'Test Item 1',
+          itemDescription: "Red Maple - 30'",
           itemType: 'Object',
           origin: 'Manual',
           count: { value: 2 },
-          estimateId: 'mock-estimate-id',
+          estimateId: 'test-estimate-id',
         },
         {
           id: 'item-2',
           parentId: 'item-1',
-          itemDescription: 'Test Item 1 (1)',
+          itemDescription: "Red Maple - 30' (1)",
           itemType: 'Object',
           origin: 'Manual',
           count: { value: 2 },
-          estimateId: 'mock-estimate-id',
+          estimateId: 'test-estimate-id',
         },
       ];
     });
 
-    it('should post manual takeoff data and return boolean response', () => {
-      // Arrange
-      const expectedResponse = true;
-
+    it('should retrieve manual takeoff data for the specified estimate', () => {
       // Act
-      let actualResponse: boolean | undefined;
-      service.addManualTakeoffEntries(mockTakeoffData).subscribe((response) => {
-        actualResponse = response;
+      let result: ConnectFileItem[] | undefined;
+      service.getManualTakeoffEntries(estimateId).subscribe((data) => {
+        result = data;
       });
 
       // Assert
-      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff`);
-      expect(req.request.method).toBe('POST');
-      expect(req.request.body).toEqual(mockTakeoffData);
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${estimateId}`);
+      expect(req.request.method).toBe('GET');
 
       // Complete the request with mock response
-      req.flush(expectedResponse);
+      req.flush(mockResponse);
 
-      // Verify the response
-      expect(actualResponse).toBe(expectedResponse);
+      // Verify the response matches what was returned
+      expect(result).toEqual(mockResponse);
     });
 
-    it('should handle API errors properly', () => {
+    it('should handle API errors when retrieving manual takeoff data', () => {
       // Arrange
-      const mockError = { status: 500, statusText: 'Internal Server Error' };
-
-      // Act
-      let actualError: any;
-      service.addManualTakeoffEntries(mockTakeoffData).subscribe({
-        next: () => fail('Expected error but got success response'),
-        error: (error) => {
-          actualError = error;
-        },
-      });
-
-      // Assert
-      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff`);
-      expect(req.request.method).toBe('POST');
-
-      // Simulate error response
-      req.flush('Server error', mockError);
-
-      // Verify error was handled
-      expect(actualError).toBeDefined();
-      expect(actualError.status).toBe(500);
-    });
-  });
-
-  describe('deleteManualTakeoffEntry', () => {
-    let httpTestingController: HttpTestingController;
-    let quantityTakeoffURI: string;
-
-    beforeEach(() => {
-      httpTestingController = TestBed.inject(HttpTestingController);
-      quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-    });
-
-    it('should delete manual takeoff entry and return boolean response', () => {
-      // Arrange
-      const manualTakeoffId = 'manual-takeoff-123';
-      const expectedResponse = true;
-
-      // Act
-      let actualResponse: boolean | undefined;
-      service.deleteManualTakeoffEntry(manualTakeoffId).subscribe((response) => {
-        actualResponse = response;
-      });
-
-      // Assert
-      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${manualTakeoffId}`);
-      expect(req.request.method).toBe('DELETE');
-
-      // Complete the request with mock response
-      req.flush(expectedResponse);
-
-      // Verify the response
-      expect(actualResponse).toBe(expectedResponse);
-    });
-
-    it('should handle API errors properly', () => {
-      // Arrange
-      const manualTakeoffId = 'manual-takeoff-123';
       const mockError = { status: 404, statusText: 'Not Found' };
 
       // Act
       let actualError: any;
-      service.deleteManualTakeoffEntry(manualTakeoffId).subscribe({
+      service.getManualTakeoffEntries(estimateId).subscribe({
         next: () => fail('Expected error but got success response'),
         error: (error) => {
           actualError = error;
@@ -390,8 +333,8 @@ describe('QuantityTakeoffService', () => {
       });
 
       // Assert
-      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${manualTakeoffId}`);
-      expect(req.request.method).toBe('DELETE');
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${estimateId}`);
+      expect(req.request.method).toBe('GET');
 
       // Simulate error response
       req.flush('Not found', mockError);
@@ -401,82 +344,4 @@ describe('QuantityTakeoffService', () => {
       expect(actualError.status).toBe(404);
     });
   });
-
-  describe('getManualTakeoffData', () => {
-  let httpTestingController: HttpTestingController;
-  let quantityTakeoffURI: string;
-  const estimateId = 'test-estimate-id';
-  const emptyEstimateId = 'empty-estimate-id';
-  let mockResponse: ConnectFileItem[];
-
-  beforeEach(() => {
-    // Common test setup
-    httpTestingController = TestBed.inject(HttpTestingController);
-    quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-
-    // Common mock response data
-    mockResponse = [
-      {
-        id: 'item-1',
-        itemDescription: 'Red Maple - 30\'',
-        itemType: 'Object',
-        origin: 'Manual',
-        count: { value: 2 },
-        estimateId: 'test-estimate-id'
-      },
-      {
-        id: 'item-2',
-        parentId: 'item-1',
-        itemDescription: 'Red Maple - 30\' (1)',
-        itemType: 'Object',
-        origin: 'Manual',
-        count: { value: 2 },
-        estimateId: 'test-estimate-id'
-      }
-    ];
-  });
-
-  it('should retrieve manual takeoff data for the specified estimate', () => {
-    // Act
-    let result: ConnectFileItem[] | undefined;
-    service.getManualTakeoffEntries(estimateId).subscribe(data => {
-      result = data;
-    });
-
-    // Assert
-    const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${estimateId}`);
-    expect(req.request.method).toBe('GET');
-    
-    // Complete the request with mock response
-    req.flush(mockResponse);
-    
-    // Verify the response matches what was returned
-    expect(result).toEqual(mockResponse);
-  });
-
-  it('should handle API errors when retrieving manual takeoff data', () => {
-    // Arrange
-    const mockError = { status: 404, statusText: 'Not Found' };
-
-    // Act
-    let actualError: any;
-    service.getManualTakeoffEntries(estimateId).subscribe({
-      next: () => fail('Expected error but got success response'),
-      error: error => {
-        actualError = error;
-      }
-    });
-
-    // Assert
-    const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${estimateId}`);
-    expect(req.request.method).toBe('GET');
-    
-    // Simulate error response
-    req.flush('Not found', mockError);
-    
-    // Verify error was handled
-    expect(actualError).toBeDefined();
-    expect(actualError.status).toBe(404);
-  });
-});
 });

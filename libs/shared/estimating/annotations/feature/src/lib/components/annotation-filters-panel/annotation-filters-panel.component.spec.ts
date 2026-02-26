@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
@@ -53,6 +53,7 @@ describe('AnnotationFiltersPanelComponent', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });
@@ -83,6 +84,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           } as Record<string, { checked: boolean; isVisible: boolean }>,
           workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
           pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+          avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
           isNonTakeoffChecked: true,
           isLinkedChecked: true,
           isUnlinkedChecked: true,
@@ -122,6 +124,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           } as Record<string, { checked: boolean; isVisible: boolean }>,
           workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
           pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+          avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
           isNonTakeoffChecked: true,
           isLinkedChecked: true,
           isUnlinkedChecked: true,
@@ -166,6 +169,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           } as Record<string, { checked: boolean; isVisible: boolean }>,
           workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
           pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+          avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
           isNonTakeoffChecked: true,
           isLinkedChecked: true,
           isUnlinkedChecked: true,
@@ -202,6 +206,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           workspace2: { checked: false, isVisible: false },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: true,
@@ -222,6 +227,7 @@ describe('AnnotationFiltersPanelComponent', () => {
         layers: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: true,
@@ -247,6 +253,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           pathway1: { checked: true, isVisible: true },
           pathway2: { checked: false, isVisible: false },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
+        avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: true,
@@ -267,6 +274,7 @@ describe('AnnotationFiltersPanelComponent', () => {
         layers: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: true,
@@ -279,6 +287,53 @@ describe('AnnotationFiltersPanelComponent', () => {
       createComponent();
 
       expect(component.hasVisiblePathways()).toBe(false);
+    });
+  });
+
+  describe('hasVisibleAvoidanceAreas', () => {
+    it('should return true when pathways exist', () => {
+      const baseFilters = {
+        users: {} as AnnotationFilterState['users'],
+        layers: {} as AnnotationFilterState['layers'],
+        workspaces: {} as AnnotationFilterState['workspaces'],
+        pathways: {} as AnnotationFilterState['pathways'],
+        avoidanceAreas: {
+          area1: { checked: true, isVisible: true },
+          area2: { checked: false, isVisible: false },
+        } as AnnotationFilterState['avoidanceAreas'],
+        isNonTakeoffChecked: true,
+        isLinkedChecked: true,
+        isUnlinkedChecked: true,
+      } as AnnotationFilterState;
+      annotationsFacade.baseFilters$ = of(baseFilters);
+      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters) as any);
+      annotationsFacade.annotationGroups$ = of([]);
+      annotationLayersApi.layers$ = of([]);
+
+      createComponent();
+
+      expect(component.hasVisibleAvoidanceAreas()).toBe(true);
+    });
+
+    it('should return false when pathways object is empty', () => {
+      const baseFilters = {
+        users: {} as AnnotationFilterState['users'],
+        layers: {} as AnnotationFilterState['layers'],
+        workspaces: {} as AnnotationFilterState['workspaces'],
+        pathways: {} as AnnotationFilterState['pathways'],
+        avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
+        isNonTakeoffChecked: true,
+        isLinkedChecked: true,
+        isUnlinkedChecked: true,
+      } as AnnotationFilterState;
+      annotationsFacade.baseFilters$ = of(baseFilters);
+      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters) as any);
+      annotationsFacade.annotationGroups$ = of([]);
+      annotationLayersApi.layers$ = of([]);
+
+      createComponent();
+
+      expect(component.hasVisibleAvoidanceAreas()).toBe(false);
     });
   });
 
@@ -295,6 +350,7 @@ describe('AnnotationFiltersPanelComponent', () => {
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: true,
@@ -336,6 +392,7 @@ describe('AnnotationFiltersPanelComponent', () => {
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: true,
@@ -381,6 +438,7 @@ describe('AnnotationFiltersPanelComponent', () => {
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: false,
@@ -418,6 +476,7 @@ describe('AnnotationFiltersPanelComponent', () => {
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: true,
@@ -456,6 +515,7 @@ describe('AnnotationFiltersPanelComponent', () => {
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
         pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+        avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
         isNonTakeoffChecked: true,
         isLinkedChecked: true,
         isUnlinkedChecked: true,
@@ -496,6 +556,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           } as Record<string, { checked: boolean; isVisible: boolean }>,
           workspaces: {} as Record<string, { checked: boolean; isVisible: boolean }>,
           pathways: {} as Record<string, { checked: boolean; isVisible: boolean }>,
+          avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
           isNonTakeoffChecked: true,
           isLinkedChecked: true,
           isUnlinkedChecked: true,

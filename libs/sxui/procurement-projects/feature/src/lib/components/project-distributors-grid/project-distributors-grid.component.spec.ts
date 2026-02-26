@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -43,7 +44,8 @@ describe('ProjectDistributorsGridComponent', () => {
       declarations: [ProjectDistributorsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: ProjectDistributorsGridConfig, useFactory: () => gridConfigStub },
-        { provide: ProjectFeatureStateServiceInterface, useFactory: () => stateService }
+        { provide: ProjectFeatureStateServiceInterface, useFactory: () => stateService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

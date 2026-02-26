@@ -21,17 +21,34 @@ describe('ProjectsService', () => {
     expect(projectsService).toBeTruthy();
   });
 
-  it('should get all of the projects', () => {
-    const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-    config.connectURI = 'http://projects.service';
+  describe('getAllProjects', () => {
+    it('should get all of the projects (not fully loaded)', () => {
+      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+      config.connectURI = 'http://projects.service';
 
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: ProjectsService = TestBed.inject(ProjectsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProjectsService = TestBed.inject(ProjectsService);
 
-    subject.getAllProjects().subscribe();
+      subject.getAllProjects().subscribe();
 
-    const request = httpTestingController.expectOne('http://projects.service/projects');
-    expect(request.request.method).toEqual('GET');
+      const request = httpTestingController.expectOne('http://projects.service/projects?fullyLoaded=false');
+      expect(request.request.method).toEqual('GET');
+    });
+  });
+
+  describe('getFullyLoadedProjects', () => {
+    it('should get all of the projects (not fully loaded)', () => {
+      const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
+      config.connectURI = 'http://projects.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ProjectsService = TestBed.inject(ProjectsService);
+
+      subject.getFullyLoadedProjects().subscribe();
+
+      const request = httpTestingController.expectOne('http://projects.service/projects?fullyLoaded=true');
+      expect(request.request.method).toEqual('GET');
+    });
   });
 
   describe('createProject', () => {

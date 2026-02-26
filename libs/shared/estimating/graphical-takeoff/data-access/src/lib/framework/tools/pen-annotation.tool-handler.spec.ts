@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, FabricPenAnnotation, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -13,26 +13,27 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
-import AnnotationSaveProcessor from '../core/annotation-save-processor';
+import { AnnotationSaveProcessor } from '../core/annotation-save-processor';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
+import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
 import { PenToolHandler } from './pen-annotation.tool-handler';
 
 describe('PenToolHandler', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
-  let annotationStylesApi: AnnotationStylesApi;
   let annotationSaveProcessor: AnnotationSaveProcessor;
+  let annotationStylesApi: AnnotationStylesApi;
+  let fabricAnnotationUtils: FabricAnnotationUtils;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let utilities: Utilities;
   let tool: PenToolHandler;
+  let utilities: Utilities;
 
   beforeEach(() => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
-    annotationObjectStyler.convertHexToRGBA = jest.fn().mockImplementation((hex, opacity) => `rgba(${hex},${opacity})`);
 
     annotationStylesApi = MockService(AnnotationStylesApi, {
       get activeStyle() {
@@ -42,7 +43,10 @@ describe('PenToolHandler', () => {
 
     annotationSaveProcessor = MockService(AnnotationSaveProcessor);
     spyOnAllFunctions(annotationSaveProcessor);
-    jest.spyOn(annotationSaveProcessor, 'serializeAllObjects').mockImplementation((objects) => objects);
+
+    fabricAnnotationUtils = MockService(FabricAnnotationUtils, {
+      setCurrentAnnotationGroup: jest.fn(),
+    });
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -67,8 +71,9 @@ describe('PenToolHandler', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
-        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
         { provide: AnnotationSaveProcessor, useValue: annotationSaveProcessor },
+        { provide: AnnotationStylesApi, useValue: annotationStylesApi },
+        { provide: FabricAnnotationUtils, useValue: fabricAnnotationUtils },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -115,12 +120,18 @@ describe('PenToolHandler', () => {
     });
 
     it('should cancel run if key is Escape', () => {
+      tool.onPathCreated({ path: {} as fabric.Path }); // to have something to save
+
       tool.onKeyDown({ which: Constants.KEY_CODES.Escape });
+
       expect(tool.cancelRun).toHaveBeenCalledWith({ isExternal: false });
     });
 
     it('should end run if key is Enter', () => {
+      tool.onPathCreated({ path: {} as fabric.Path }); // to have something to save
+
       tool.onKeyDown({ which: Constants.KEY_CODES.Enter });
+
       expect(tool.endRun).toHaveBeenCalledWith();
       expect(tool.cancelRun).not.toHaveBeenCalled();
     });
@@ -141,14 +152,11 @@ describe('PenToolHandler', () => {
       };
       tool.onPathCreated({ path });
 
-      const objectsToRemove = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(
-        objectsToRemove
-      );
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([path]);
 
       const result = tool.cancelRun({ isExternal: true });
 
-      expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledWith(...objectsToRemove);
+      expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledWith(path);
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
       expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledBefore(
         ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock
@@ -159,15 +167,14 @@ describe('PenToolHandler', () => {
   });
 
   describe('endRun()', () => {
-    it('should save the path', () => {
+    it('should save if at least 1 path was created', () => {
       const path: fabric.Path = <any>{
         type: 'path',
         groupType: AnnotationGroupType.pen,
       };
       tool.onPathCreated({ path });
 
-      const preEndObjects = [...(annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0]];
-      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(preEndObjects);
+      expect(fabricAnnotationUtils.setCurrentAnnotationGroup).toHaveBeenCalledExactlyOnceWith([path]);
 
       tool.endRun();
 
@@ -186,9 +193,6 @@ describe('PenToolHandler', () => {
       );
       expect(saveOptions).toEqual(
         expect.objectContaining({
-          isNew: true,
-          notify: false,
-          context: null,
           actionType: ActionType.createGroup,
         })
       );
@@ -198,6 +202,15 @@ describe('PenToolHandler', () => {
       );
 
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should cancel run if no paths were created', () => {
+      jest.spyOn(tool, 'cancelRun');
+
+      tool.endRun();
+
+      expect(tool.cancelRun).toHaveBeenCalledWith({ isExternal: false });
+      expect(annotationSaveProcessor.saveAnnotationObjects).not.toHaveBeenCalled();
     });
   });
 
@@ -231,17 +244,19 @@ describe('PenToolHandler', () => {
       });
 
       it('should set the color as style.highlighterColor on canvas.freeDrawingBrush', () => {
-        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ lineColor: 'abc' } as Style));
+        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ lineColor: '#abc123' } as Style));
 
         tool.onMouseMove();
 
         expect(ActiveCanvas.foregroundCanvas.freeDrawingBrush.color).toEqual(
-          `rgba(abc,${StyleConstants.STYLE_OPTIONS.penOpacity})`
+          `rgba(171, 193, 35, ${StyleConstants.STYLE_OPTIONS.penOpacity})`
         );
       });
 
       it('should set the width as style.strokeWidth on canvas.freeDrawingBrush', () => {
-        jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(signal({ strokeWidth: 15 } as Style));
+        jest
+          .spyOn(annotationStylesApi, 'activeStyle')
+          .mockImplementation(signal({ strokeWidth: 15, lineColor: '#FF5733' } as Style));
 
         tool.onMouseMove();
 
@@ -262,19 +277,19 @@ describe('PenToolHandler', () => {
 
   describe('onPathCreated()', () => {
     it('should build the path', () => {
-      const pathObject: fabric.Path = <any>{
+      const path = {
         type: 'path',
         groupType: AnnotationGroupType.pen,
-      };
-      tool.onPathCreated({ path: pathObject });
+      } as FabricPenAnnotation;
+      tool.onPathCreated({ path });
 
-      const path = (annotationSaveProcessor.serializeAllObjects as jest.Mock).mock.lastCall[0][0];
-      expect(path).toEqual(Object.assign(pathObject, { dirty: true, groupId: 'newTestGuid' }));
-
-      expect(objectFactory.buildPenPath).toHaveBeenCalledWith(pathObject, {
+      expect(objectFactory.buildPenPath).toHaveBeenCalledWith(path, {
         groupId: 'newTestGuid',
         groupType: AnnotationGroupType.pen,
       });
+
+      expect(path.dirty).toBe(true);
+      expect(path.groupId).toBe('newTestGuid');
     });
   });
 });

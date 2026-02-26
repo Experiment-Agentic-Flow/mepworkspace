@@ -18,6 +18,7 @@ import {
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as SchedulesActions from '@hcworkspace/shared/estimating/schedules/data-access';
 import {
   refreshDrawings,
   updateCustomerForDrawingsOfEstimateSuccess,
@@ -30,6 +31,7 @@ import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-acce
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from './orchestration.actions';
+import { EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -39,7 +41,8 @@ export class OrchestrationEffects {
     private featureFlagsApi: FeatureFlagsApi,
     private licenseFacade: LicenseFacade,
     private livecountJobsFacade: LivecountJobsFacade,
-    private router: Router
+    private router: Router,
+    private estimateLastOpenedService: EstimateLastOpenedService
   ) {}
 
   loadSettings$ = createEffect(() =>
@@ -76,6 +79,7 @@ export class OrchestrationEffects {
       mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        SchedulesActions.deleteAllSchedules(),
       ])
     )
   );
@@ -94,7 +98,7 @@ export class OrchestrationEffects {
       mergeMap(([action, license]) => [
         LoginOrchestrationActions.sendGainsightInfo(),
         FeatureFlagsActions.loadFeatureFlagsByGroups({
-          groups: [action.applicationSettings.region, license?.accountId],
+          groups: [action.applicationSettings.region, license?.accountId, license?.productSku],
           applicationSpecificFeatureFlags: null,
         }),
         updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
@@ -173,10 +177,16 @@ export class OrchestrationEffects {
           }))
         )
       ),
-      mergeMap(([_, { model3DAccess }]) => {
+      mergeMap(([estimateAction, { model3DAccess }]) => {
+        // Update the last opened timestamp for newly created estimates
+        this.estimateLastOpenedService.updateEstimateLastOpened(estimateAction.estimate.id);
         const routePath = model3DAccess ? ROUTE_PATHS.MODELS : ROUTE_PATHS.DRAWINGS;
         this.router.navigate([routePath], { state: { waitForResolver: false } });
-        return [LayersActions.initializeEstimateTree(), AnnotationsActions.updateCurrentAdderOrElevationValue(null)];
+        return [
+          LayersActions.initializeEstimateTree(), 
+          AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          SchedulesActions.deleteAllSchedules(),
+        ];
       })
     )
   );

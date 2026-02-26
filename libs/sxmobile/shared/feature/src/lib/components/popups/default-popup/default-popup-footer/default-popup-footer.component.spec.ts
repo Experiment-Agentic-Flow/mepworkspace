@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DefaultPopupFooterComponent } from './default-popup-footer.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 
 describe('DefaultPopupFooterComponent', () => {
   let component: DefaultPopupFooterComponent;
@@ -10,6 +10,9 @@ describe('DefaultPopupFooterComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [DefaultPopupFooterComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DefaultPopupFooterComponent);

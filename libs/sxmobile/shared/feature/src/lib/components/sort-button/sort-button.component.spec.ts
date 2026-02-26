@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SortButtonComponent } from './sort-button.component';
 import { SwitcherComponent } from '../switcher/switcher.component';
 
@@ -9,6 +10,9 @@ describe('SortButtonComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SortButtonComponent, SwitcherComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

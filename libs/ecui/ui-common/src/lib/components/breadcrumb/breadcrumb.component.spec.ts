@@ -3,7 +3,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TestHelper } from '../../test-helper';
 import { BreadcrumbComponent, BreadcrumbItem } from './breadcrumb.component';
 import { Router } from '@angular/router';
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
 describe(BreadcrumbComponent.name, () => {
@@ -12,8 +12,10 @@ describe(BreadcrumbComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, UtilsCommonModule],
-      declarations: [BreadcrumbComponent]
+      imports: [BreadcrumbComponent, RouterTestingModule, UtilsCommonModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

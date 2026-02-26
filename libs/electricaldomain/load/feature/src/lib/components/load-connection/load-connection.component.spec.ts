@@ -5,7 +5,7 @@ import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facad
 import { ElectricalConnectionType, SelectionOptions } from '../../../../../../common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('LoadConnectionComponent', () => {
   let component: LoadConnectionComponent;
@@ -35,7 +35,8 @@ describe('LoadConnectionComponent', () => {
         }),],
       providers: [
         { provide: LoadFacade, useValue: loadFacade },
-        provideMockStore()
+        provideMockStore(),
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

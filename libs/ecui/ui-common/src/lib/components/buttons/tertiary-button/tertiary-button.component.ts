@@ -1,5 +1,6 @@
 import { Component } from "@angular/core"
 import { TextButton } from "../text-button/text-button";
+import { NgClass } from "@angular/common";
 
 // Secondary button based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons
 @Component({
@@ -9,7 +10,7 @@ import { TextButton } from "../text-button/text-button";
         "./../text-button/text-button.css",
         "./tertiary-button.component.css"
     ],
-  standalone: false
+    imports: [NgClass]
 })
 export class TertiaryButtonComponent extends TextButton {
 }

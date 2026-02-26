@@ -7,28 +7,33 @@
     (dragEnd)="onDragEnd($event)"
   >
     <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
-      <mep-main-graphical-takeoff *ngIf="!show3DView" [hasBottomPanel]="true" [takeoffIdToSelect]="selectedTakeoffId$">
-      </mep-main-graphical-takeoff>
-      <div id="connectViewer" *ngIf="show3DView">
-        <connect-viewer></connect-viewer>
-        <div [hidden]="!showIframeHider" class="iframe-hider"></div>
-      </div>
-    </as-split-area>
-    <as-split-area
-      *ngIf="showBottomPanel$ | async"
-      id="takeoffBottomPanelSplit"
-      [size]="bottomPanelSplitSize"
-      [minSize]="defaultBottomPanelSplit"
-      [maxSize]="defaultCanvasSplit"
-    >
-      <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
-        <div class="bottom-panel-container">
-          <mep-quantity-takeoff-manager-overview
-            (takeoffIdToSelect)="selectedTakeoffIdFromGrid($event)"
-            [resizedGridHeight]="newGridHeight"
-          ></mep-quantity-takeoff-manager-overview>
+      @if (!show3DView) {
+        <mep-main-graphical-takeoff [hasBottomPanel]="true" [takeoffIdToSelect]="selectedTakeoffId$">
+        </mep-main-graphical-takeoff>
+      }
+      @if (show3DView) {
+        <div id="connectViewer">
+          <connect-viewer></connect-viewer>
+          <div [hidden]="!showIframeHider" class="iframe-hider"></div>
         </div>
-      </div>
+      }
     </as-split-area>
+    @if (showBottomPanel$ | async) {
+      <as-split-area
+        id="takeoffBottomPanelSplit"
+        [size]="bottomPanelSplitSize"
+        [minSize]="defaultBottomPanelSplit"
+        [maxSize]="defaultCanvasSplit"
+      >
+        <div id="takeoffBottom" class="bottom-open">
+          <div class="bottom-panel-container">
+            <mep-quantity-takeoff-manager-overview
+              (takeoffIdToSelect)="selectedTakeoffIdFromGrid($event)"
+              [resizedGridHeight]="newGridHeight"
+            ></mep-quantity-takeoff-manager-overview>
+          </div>
+        </div>
+      </as-split-area>
+    }
   </as-split>
 </div>

@@ -2,19 +2,19 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
       "outDir": "../../../../dist/out-tsc",
-      "types": [
-          "jasmine",
-          "node"
-      ],
+      "types": ["jest", "node"],
+      "module": "commonjs",
+      "strict": false,
       "target": "ES2022",
       "useDefineForClassFields": false
   },
   "include": [
       "src/**/*.spec.ts",
       "src/**/*.test.ts",
-      "src/**/*.d.ts"
+      "src/**/*.d.ts",
+      "jest.config.ts"
   ],
   "files": [
-      "src/test.ts"
+      "src/test-setup.ts"
   ]
 }

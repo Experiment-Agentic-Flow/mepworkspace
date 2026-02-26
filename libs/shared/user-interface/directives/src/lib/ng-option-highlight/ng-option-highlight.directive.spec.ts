@@ -1,18 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgOptionHighlightDirective } from './ng-option-highlight.directive';
 import { By } from '@angular/platform-browser';
 
 @Component({
   template: `
-        <span id="test1" [mepNgOptionHighlight]="term">My text is highlighted</span>
-        <span id="test2" [mepNgOptionHighlight]="term">My text is not highlighted</span>
-        <span id="test3" [mepNgOptionHighlight]="term">My text is highlighted</span>
-        <span id="test4" [mepNgOptionHighlight]="term">My ťëxť is highlighted text</span>
-        <span id="test5" *ngIf="showNew" [mepNgOptionHighlight]="term">New label</span>
-        <span id="test6" [mepNgOptionHighlight]="term">+My text is) high\\lighted</span>
-    `,
-  standalone: false
+    <span id="test1" [mepNgOptionHighlight]="term">My text is highlighted</span>
+    <span id="test2" [mepNgOptionHighlight]="term">My text is not highlighted</span>
+    <span id="test3" [mepNgOptionHighlight]="term">My text is highlighted</span>
+    <span id="test4" [mepNgOptionHighlight]="term">My ťëxť is highlighted text</span>
+    @if (showNew) {
+      <span id="test5" [mepNgOptionHighlight]="term">New label</span>
+    }
+    <span id="test6" [mepNgOptionHighlight]="term">+My text is) high\\lighted</span>
+  `,
+  standalone: false,
 })
 class TestComponent {
   term: string;
@@ -20,12 +22,12 @@ class TestComponent {
 }
 
 describe('NgOptionHighlightDirective', () => {
-
   let fixture: ComponentFixture<TestComponent>;
 
   beforeEach(() => {
     fixture = TestBed.configureTestingModule({
-      declarations: [NgOptionHighlightDirective, TestComponent]
+      declarations: [NgOptionHighlightDirective, TestComponent],
+      providers: [provideZoneChangeDetection()],
     }).createComponent(TestComponent);
 
     fixture.detectChanges();
@@ -114,5 +116,5 @@ describe('NgOptionHighlightDirective', () => {
     fixture.detectChanges();
     expect(span.nativeElement.querySelector('.highlighted')).toBeNull();
     expect(span.nativeElement.textContent).toBe('+My text is) high\\lighted');
-  })
+  });
 });

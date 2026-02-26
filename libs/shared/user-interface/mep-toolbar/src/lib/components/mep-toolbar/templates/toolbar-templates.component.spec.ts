@@ -1,4 +1,4 @@
-import { Component, EventEmitter, signal, ViewChild } from '@angular/core';
+import { Component, EventEmitter, signal, ViewChild, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -47,7 +47,9 @@ describe('ToolbarTemplatesComponent', () => {
         }),
       ],
       declarations: [ToolbarTemplatesComponent, WrapperComponent],
-      providers: [provideNgReflectAttributes()],
+      providers: [provideNgReflectAttributes(),
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 
@@ -314,6 +316,47 @@ describe('ToolbarTemplatesComponent', () => {
       component = fixture.componentInstance;
     });
 
+    it('should add .hidden class to container when hideItem$ emits true', () => {
+      const hiddenButton = {
+        id: 'hiddenButtonId',
+        template: 'customAction',
+        hideItem$: of(true),
+      };
+      component.toolbarItems = [hiddenButton];
+      fixture.detectChanges();
+
+      const containerElement = fixture.debugElement.nativeElement.querySelector(
+        '#hiddenButtonIdContainer'
+      ) as HTMLElement;
+      expect(containerElement).toBeTruthy();
+      expect(containerElement.className).toContain('hidden');
+      const hiddenButtonElement = fixture.debugElement.nativeElement.querySelector(
+        '#hiddenButtonId'
+      ) as HTMLButtonElement;
+      expect(hiddenButtonElement).toBeNull();
+    });
+
+    it('should add .hidden class to container when isVisible is false', () => {
+      const hiddenButton = {
+        id: 'hiddenButtonId',
+        template: 'customAction',
+        useSignals: true,
+        isVisible: signal(false),
+      };
+      component.toolbarItems = [hiddenButton];
+      fixture.detectChanges();
+
+      const containerElement = fixture.debugElement.nativeElement.querySelector(
+        '#hiddenButtonIdContainer'
+      ) as HTMLElement;
+      expect(containerElement).toBeTruthy();
+      expect(containerElement.className).toContain('hidden');
+      const hiddenButtonElement = fixture.debugElement.nativeElement.querySelector(
+        '#hiddenButtonId'
+      ) as HTMLButtonElement;
+      expect(hiddenButtonElement).toBeNull();
+    });
+
     describe('Button with custom css', () => {
       const customCssButton = {
         id: 'cssButtonId',
@@ -555,13 +598,14 @@ describe('ToolbarTemplatesComponent', () => {
   });
 
   describe('toolbarSeparator', () => {
-    it('should render a toolbar separator with a separator line within', () => {
+    it('should render a toolbar separator with a separator line within when isVisible is true', () => {
       fixture = TestBed.createComponent(WrapperComponent);
       component = fixture.componentInstance;
       component.toolbarItems = [
         {
           template: 'toolbarSeparator',
           location: 'before',
+          isVisible: signal(true),
         },
       ];
 
@@ -571,6 +615,25 @@ describe('ToolbarTemplatesComponent', () => {
       expect(separator).toBeTruthy();
       const separatorLine = separator.querySelector('.separator-line') as HTMLElement;
       expect(separatorLine).toBeTruthy();
+    });
+
+    it('should not render a toolbar separator when isVisible is false', () => {
+      fixture = TestBed.createComponent(WrapperComponent);
+      component = fixture.componentInstance;
+      component.toolbarItems = [
+        {
+          template: 'toolbarSeparator',
+          location: 'before',
+          isVisible: signal(false),
+        },
+      ];
+
+      fixture.detectChanges();
+
+      const separator = fixture.debugElement.nativeElement.querySelector('.toolbar-separator') as HTMLElement;
+      expect(separator).toBeTruthy();
+      const separatorLine = separator.querySelector('.separator-line') as HTMLElement;
+      expect(separatorLine).toBeNull();
     });
   });
 });

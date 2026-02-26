@@ -12,7 +12,7 @@ export const environment: IEnvironment = {
   production: false,
   productId: '77a8fe40-dd4b-4c02-b800-2deae40086f5',
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg%20iam&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4300/login',
   clientIdQ: '&client_id=',
   consumerKey: '09c63cf8-8f33-412c-96db-b0846bec5989',
@@ -32,14 +32,10 @@ export const environment: IEnvironment = {
     return 'https://lmp-stg.mepdevelopment.com';
   },
   features: {
-    settings: true,
     subJobs: true,
-    craftTableAssemblyTakeoff: false,
-    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
-    isProjectAddressVisible: false,
-    supportAssistant: true,
+    isProjectAddressVisible: false,    
   },
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
@@ -51,4 +47,6 @@ export const environment: IEnvironment = {
   trimbleConnectEnvironment: 'stage',
   psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
+  cmsAuthUrl: '',
+  agentName: '',
 };

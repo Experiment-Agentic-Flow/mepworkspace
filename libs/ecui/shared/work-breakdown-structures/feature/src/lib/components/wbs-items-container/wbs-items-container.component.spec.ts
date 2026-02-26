@@ -1,4 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -45,22 +46,21 @@ describe('WbsItemsContainerComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        StoreModule.forRoot({})
-      ],
-      declarations: [
+        StoreModule.forRoot({}),
         WbsComponent,
         WbsItemsContainerComponent,
         WbsItemRowComponent,
         WbsSettingsComponent,
-        WbsSettingsLevelComponent, 
+        WbsSettingsLevelComponent,
         MockComponent(MoreMenuComponent),
-        TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent,
+        TextInputComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent
       ],
       providers: [
         { provide: Store },
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:60888/wbs' } },
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });
@@ -80,7 +80,7 @@ describe('WbsItemsContainerComponent', () => {
   });
 
   it('should emit loader status for checking wbs in use', () => {
-    spyOn(component.wbsDelete, 'emit');
+    jest.spyOn(component.wbsDelete, 'emit');
     component.deleteAlert({ showLoader: true });
     expect(component.wbsDelete.emit).toHaveBeenCalled();
   });

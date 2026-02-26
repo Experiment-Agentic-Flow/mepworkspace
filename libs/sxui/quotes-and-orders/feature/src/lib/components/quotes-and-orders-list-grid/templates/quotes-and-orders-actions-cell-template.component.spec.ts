@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { QuotesAndOrdersActionsCellTemplateComponent } from './quotes-and-orders-actions-cell-template.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, provideZoneChangeDetection } from '@angular/core';
 
 describe('QuotesAndOrdersActionsCellTemplateComponent', () => {
   let component: QuotesAndOrdersActionsCellTemplateComponent;
@@ -44,6 +44,7 @@ describe('QuotesAndOrdersActionsCellTemplateComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

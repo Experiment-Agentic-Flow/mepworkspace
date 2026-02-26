@@ -1,312 +1,310 @@
-<div
-  *ngIf="item && ! hidden"
-  [id]="id"
-  class="item-row-container"
->
-  <span id="database_object_id" [style.display]="'none'">{{item.id}}</span>
-  <div class="item-row centerVertical">
-    <item-form-item-row
-      style="width: 100%"
-      [itemRow]="itemRow"
-      [testItemUniqueItemCode]="testItemUniqueItemCode"
-      [updated$]="itemRow.itemUpdated$"
-      [isExpanded]="isExpanded"
-      (fieldChanged)="itemFieldChanged($event)"
-      (window:resize)="onResize()"
-    >
-    </item-form-item-row>
-
-  </div>
+@if (item && ! hidden) {
   <div
-    style="padding-right: 4px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;"
-    [style.padding-top]="'15px'"    
-    [style.display]="isExpanded ? 'block' : 'none'"
-  >
-    <div
-      style="box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);"
-
-      [style.border-left]="isExpanded ? '5px solid #009AD9' : '5px solid transparent'"
+    [id]="id"
+    class="item-row-container"
     >
-      <twn-tabs
-        #tabsComponent
-        linePadding="16px"
-        [reselectTab]="isExpanded && item && itemRow?.isNewRow"
-        [backgroundColor]="backgroundColor"
-      >        
-        <twn-tab
-          id="{{id}}-tab1"
-          datatestfield="costs-tab"
-          tabTitle="{{translate('tabTitleCosts')}}"
-          icon="common-cost-types.svg"
-          style="background-color:white"
-          [disabled]="itemRow?.isNewRow"
+    <span id="database_object_id" [style.display]="'none'">{{item.id}}</span>
+    <div class="item-row centerVertical">
+      <item-form-item-row
+        style="width: 100%"
+        [itemRow]="itemRow"
+        [testItemUniqueItemCode]="testItemUniqueItemCode"
+        [updated$]="itemRow.itemUpdated$"
+        [isExpanded]="isExpanded"
+        (fieldChanged)="itemFieldChanged($event)"
+        (window:resize)="onResize()"
         >
-          <div *ngIf="isExpanded && itemRow.costItems.length; else noCost">
-            <!-- Don't set height here for below or ExpressionChangedAfterItHasBeenCheckedError will be thrown for dev -->
-            <!-- [style.height]="tabContentHeight(id + '-tab1content')"-->
-            <div id="{{id}}-tab1content" class="tab-div">
-              <div class="pl-3 pb-3">
-                <ng-container *ngFor="let costItem of itemRow.costItems; let row=index">
-                  <item-form-cost-row
-                    id="crow-{{row}}"
-                    [item]="itemRow.item"
-                    [costItem]="costItem"
-                    [labEqData]="labEqData"
-                    [itemRow]="itemRow"
-                    [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems"
-                    [updated$]="itemRow.costItemUpdated$"
-                    [crewUpdated$]="chooseCrewResult$"
-                    [isEstimateItem]="false"
-                    (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)"
-                    (showChooseDialog)="showCrewSelectionModal($event)"
-                  >
-                  </item-form-cost-row>
-                </ng-container>
-                <twineworkspace-bs-component-modal [id]="'choose-crew-dialog'" [backgroundColor]="'#F3F3F7'"
-                [style]="chooseCrewDialogStyle" #chooseCrewDialog>
-                  <twineworkspace-choose-crew #chooseCrewComponent [id]="'choose-crew-component'" (confirmClicked)="assignChosenCrew($event)"
-                  (cancelClicked)="hideChooseCrew()"></twineworkspace-choose-crew>
-              </twineworkspace-bs-component-modal>
-              </div>
-              <div style="width: 100%; background-color: #F3F3F7;">
-                <div class="pl-3 pb-3 centerVertical">
-                  <ng-container *ngFor="let grandCostItem of itemRow.grandCostItems">
-                    <item-form-grand-row
-                      id="grow-{{row}}"
-                      [itemRow]="itemRow"
-                      [grandCostItem]="grandCostItem"
-                      [updated$]="itemRow.grandCostItemUpdated$"
-                      (fieldChanged)="grandCostItemFieldChanged(itemRow, grandCostItem, $event)"
-                      [isEstimateItem]="false"
-                    >
-                    </item-form-grand-row>
-                  </ng-container>
-                </div>
-              </div>
-            </div>
-          </div>
-          <ng-template #noCost>
-            <twineworkspace-empty-state
-              [id]="id + '-nocost'"
-              [title]="translate(!allCostsCentersAreUnselected? 'noCost1' : 'noCost1FilteredOut')"
-              [innerText]="translate(!allCostsCentersAreUnselected? 'noCost2' : 'noCost2FilteredOut')">
-            </twineworkspace-empty-state>
-          </ng-template>
-        </twn-tab>        
-        <twn-tab
-          id="{{id}}-tab2"
-          datatestfield="wbs-tab"
-          tabTitle="{{translate('tabTitleWbs')}}"
-          icon="common-wbs-tab.svg"
-          [disabled]="itemRow?.isNewRow"
+      </item-form-item-row>
+    </div>
+    <div
+      style="padding-right: 4px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;"
+      [style.padding-top]="'15px'"
+      [style.display]="isExpanded ? 'block' : 'none'"
+      >
+      <div
+        style="box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);"
+        [style.border-left]="isExpanded ? '5px solid #009AD9' : '5px solid transparent'"
         >
-          <!-- Ditto -->
-          <!-- [style.height]="tabContentHeight(id + '-tab2content')"-->
-          <div
-            *ngIf="(selectedWbsHierarchies && selectedWbsHierarchies.length) || (selectedFlatWbsTypes && selectedFlatWbsTypes.length); else noWbs"
-            id="{{id}}-tab2content"
-            class="tab-div"
-            (click)="collapseWbsLists()"
+        <twn-tabs
+          #tabsComponent
+          linePadding="16px"
+          [reselectTab]="isExpanded && item && itemRow?.isNewRow"
+          [backgroundColor]="backgroundColor"
           >
-            <div style="padding-bottom: 8px; margin-left: 16px">
-              <ng-container *ngFor="let wbsHierarchy of selectedWbsHierarchies">
-                <wbs-row
-                  [wbsHierarchy]="wbsHierarchy"
-                  [item]="item"
-                  (collapseLists)="collapseWbsLists($event)"
-                  [collapseChildWbsLists]="collapseChildWbsLists"
-                ></wbs-row>
-              </ng-container>
-            </div>
-            <div style="padding-bottom: 8px; margin-left: 16px">
-              <ng-container *ngFor="let wbsHierarchy of selectedFlatWbsTypes">
-                <wbs-row
-                  [wbsHierarchy]="wbsHierarchy"
-                  [item]="item"
-                  (collapseLists)="collapseWbsLists($event)"
-                  [collapseChildWbsLists]="collapseChildWbsLists"
-                ></wbs-row>
-              </ng-container>
-            </div>
-          </div>
-          <ng-template #noWbs>
-            <twineworkspace-empty-state *ngIf="wbsTypes && wbsTypes.length; else noWbsTypes" class="nocost-table"
-              [id]="id + '-nowbs'"
-              [title]="translate('noWbs1')"
-              [innerText]="translate('noWbs2')">
-            </twineworkspace-empty-state>
-
-            <ng-template #noWbsTypes>
-              <twineworkspace-empty-state
-                [id]="id + '-nowbstypes'"
-                [title]="translate('noWbsTypes1')"
-                [innerText]="translate('noWbsTypes2')">
-              </twineworkspace-empty-state>
-            </ng-template>
-          </ng-template>
-        </twn-tab>        
-        <twn-tab
-          id="{{id}}-tab3"
-          datatestfield="memo-tab"
-          tabTitle="{{translate('tabTitleMemo')}}"
-          icon="common-cost-types.svg"
-          style="background-color:white"
-          [disabled]="itemRow?.isNewRow"
-          [isTrimbleIcon]="true"
-          [icon]="'image_outline'"
-          iconSize="20px"
-          (tabSelected)="imageTabSelected()"
-        >
-          <div class="tab-div" id="{{id}}-tab3content" *transloco="let tl">
-            <div class="row" style="padding: 20px 10px 50px 10px;">
-              <div class="col-4 ml-3 mr-3">
-                <div class="row form-group mb-0 h-100">
-                  <div class="col h-100">
-                    <div class="row pb-1">
-                      <label
-                        class="text-area-label col"
-                        for="exampleFormControlTextarea1"
-                        style="margin-bottom: 10px; color: #6A6976;"
-                        >{{ tl('costLibrary.memo') }}</label
-                      >
-                      <label
-                        class="text-area-label col"
-                        for="exampleFormControlTextarea1"
-                        style="text-align-last: right"
-                        >{{ itemRow?.memo?.length > 0 ? itemRow.memo.length : 0 }}/{{memoMax}}</label
-                      >
-                    </div>
-                    <div class="row">
-                      <textarea
-                        class="form-control text-area memo memo-field"
-                        id="exampleFormControlTextarea1"
-                        rows="6"
-                        [maxlength]="memoMax"
-                        [(ngModel)]="itemRow.memo"
-                        (focusout)="memoFieldChange()"
-                        name="itemRow?.memo"
-                        placeholder=""
-                      ></textarea>
+          <twn-tab
+            id="{{id}}-tab1"
+            datatestfield="costs-tab"
+            tabTitle="{{translate('tabTitleCosts')}}"
+            icon="common-cost-types.svg"
+            style="background-color:white"
+            [disabled]="itemRow?.isNewRow"
+            >
+            @if (isExpanded && itemRow.costItems.length) {
+              <div>
+                <!-- Don't set height here for below or ExpressionChangedAfterItHasBeenCheckedError will be thrown for dev -->
+                <!-- [style.height]="tabContentHeight(id + '-tab1content')"-->
+                <div id="{{id}}-tab1content" class="tab-div">
+                  <div class="pl-3 pb-3">
+                    @for (costItem of itemRow.costItems; track costItem; let row = $index) {
+                      <item-form-cost-row
+                        id="crow-{{row}}"
+                        [item]="itemRow.item"
+                        [costItem]="costItem"
+                        [labEqData]="labEqData"
+                        [itemRow]="itemRow"
+                        [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems"
+                        [updated$]="itemRow.costItemUpdated$"
+                        [crewUpdated$]="chooseCrewResult$"
+                        [isEstimateItem]="false"
+                        (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)"
+                        (showChooseDialog)="showCrewSelectionModal($event)"
+                        >
+                      </item-form-cost-row>
+                    }
+                    <twineworkspace-bs-component-modal [id]="'choose-crew-dialog'" [backgroundColor]="'#F3F3F7'"
+                      [style]="chooseCrewDialogStyle" #chooseCrewDialog>
+                      <twineworkspace-choose-crew #chooseCrewComponent [id]="'choose-crew-component'" (confirmClicked)="assignChosenCrew($event)"
+                      (cancelClicked)="hideChooseCrew()"></twineworkspace-choose-crew>
+                    </twineworkspace-bs-component-modal>
+                  </div>
+                  <div style="width: 100%; background-color: #F3F3F7;">
+                    <div class="pl-3 pb-3 centerVertical">
+                      @for (grandCostItem of itemRow.grandCostItems; track grandCostItem) {
+                        <item-form-grand-row
+                          id="grow-{{row}}"
+                          [itemRow]="itemRow"
+                          [grandCostItem]="grandCostItem"
+                          [updated$]="itemRow.grandCostItemUpdated$"
+                          (fieldChanged)="grandCostItemFieldChanged(itemRow, grandCostItem, $event)"
+                          [isEstimateItem]="false"
+                          >
+                        </item-form-grand-row>
+                      }
                     </div>
                   </div>
                 </div>
               </div>
-              <div class="col-5" style="align-items: flex-end; overflow: hidden;">
-                <div class="row justify-content-center image-div border h-100 align-items-center">
-                  @if (imageBusy)
-                  {
-                    <div class="col">
-                      <span class="d-flex justify-content-center image-busy-spinner">
-                        <img src="assets/shared/images/blueSpinner.gif" />
-                      </span>
-                    </div>
+            } @else {
+              <twineworkspace-empty-state
+                [id]="id + '-nocost'"
+                [title]="translate(!allCostsCentersAreUnselected? 'noCost1' : 'noCost1FilteredOut')"
+                [innerText]="translate(!allCostsCentersAreUnselected? 'noCost2' : 'noCost2FilteredOut')">
+              </twineworkspace-empty-state>
+            }
+          </twn-tab>
+          <twn-tab
+            id="{{id}}-tab2"
+            datatestfield="wbs-tab"
+            tabTitle="{{translate('tabTitleWbs')}}"
+            icon="common-wbs-tab.svg"
+            [disabled]="itemRow?.isNewRow"
+            >
+            <!-- Ditto -->
+            <!-- [style.height]="tabContentHeight(id + '-tab2content')"-->
+            @if ((selectedWbsHierarchies && selectedWbsHierarchies.length) || (selectedFlatWbsTypes && selectedFlatWbsTypes.length)) {
+              <div
+                id="{{id}}-tab2content"
+                class="tab-div"
+                (click)="collapseWbsLists()"
+                >
+                <div style="padding-bottom: 8px; margin-left: 16px">
+                  @for (wbsHierarchy of selectedWbsHierarchies; track wbsHierarchy) {
+                    <wbs-row
+                      [wbsHierarchy]="wbsHierarchy"
+                      [item]="item"
+                      (collapseLists)="collapseWbsLists($event)"
+                      [collapseChildWbsLists]="collapseChildWbsLists"
+                    ></wbs-row>
                   }
-                  @else 
-                  {
-                    <div class="col" (click)="onAddImageDivClick($event)" [ngStyle]="{'cursor': (!file && !imgSrc) ? 'pointer' : 'default'}">
-                      <!-- File upload -->
-                      <div class="row">
-                        @if (!file && !imgSrc) 
-                        {
-                          <i
-                            (click)="fileBrowse($event)"
-                            class="mx-auto"
-                            style="font-size: 80px; color: #9D9DA6;"
-                            click-on-enter-or-space
-                            tabindex="0"
-                            class="ticons ticons-image_outline image-icon mx-auto"
-                          >
-                          </i>
-                        }
-                      </div>
-
-                      <div class="row">
-                        @if (!file && !imgSrc)
-                        {
-                          <span
-                            tabindex="0"
-                            class="d-flex justify-content-center click-to-add-image w-100"
-                            style="line-height: 17px; color: #7B7A86;"
-                            (click)="fileBrowse($event)"
-                            click-on-enter-or-space
-                            >{{ tl('costLibrary.createAssembly.addImage') }}
-                          </span>
-                        }
-
-                        @if (!file && !imgSrc)
-                        {
-                          <span
-                            class="d-flex justify-content-center pb-2 click-to-add-image w-100"
-                            style="line-height: 17px; color: #7B7A86;"
-                            >{{ tl('projects.createProject.supportedImageFormat') }}
-                          </span>
-                        }
-                    </div>
-                    <!-- Remove file-->
-                    <div style="display: flex;">
-                      <div style="margin: 15px auto 0 auto;">
-                          <div class="centerVertical">
-                            @if (file || imgSrc)
-                            {
-                              <img
-                                id="img"
-                                src="{{ imgSrc }}"
-                                alt="{{ nomenclatureAssetTypeProject + ' image' }}"
-                                style="height: 80%; max-width: 100%;"
-                              />
-                            }
-                            @if (file)
-                            {
-                              <div
-                                class="filename useEllipses"
-                                style="width: 160px; max-width: 160px;"
-                                [title]="file?.name"
-                              >
-                                {{ file?.name }}
-                              </div>
-                            }
-                            @if (!file && imgSrc)
-                            {
-                              <div
-                                class="filename useEllipses"
-                                style="width: 160px; max-width: 160px;"
-                                [title]="item?.imageName "
-                                >
-                                {{ item?.imageName }}
-                              </div>
-                            }
-                          </div>
-                          <div class="d-flex justify-content-center pb-2 browse">
-                            @if (file || imgSrc)
-                            {
-                              <a
-                                (click)="fileRemove($event)"
-                                click-on-enter-or-space
-                                tabindex="0"
-                                class="cursor-pointer"
-                                >
-                                Remove
-                              </a>
-                            }
-                          </div>
-                        </div>
-                      </div>
-                      <input #myFileInput
-                        type="file"
-                        (change)="setFile($event)"
-                        style="border: 1px solid gray; cursor: pointer; margin: 5px; width: 300px;"
-                        id="file"
-                        [accept]="accept"
-                        hidden="hidden"
-                      />
-                    </div>
+                </div>
+                <div style="padding-bottom: 8px; margin-left: 16px">
+                  @for (wbsHierarchy of selectedFlatWbsTypes; track wbsHierarchy) {
+                    <wbs-row
+                      [wbsHierarchy]="wbsHierarchy"
+                      [item]="item"
+                      (collapseLists)="collapseWbsLists($event)"
+                      [collapseChildWbsLists]="collapseChildWbsLists"
+                    ></wbs-row>
                   }
                 </div>
               </div>
-            </div>
-          </div>
-        </twn-tab>
-      </twn-tabs>
+            } @else {
+              @if (wbsTypes && wbsTypes.length) {
+                <twineworkspace-empty-state class="nocost-table"
+                  [id]="id + '-nowbs'"
+                  [title]="translate('noWbs1')"
+                  [innerText]="translate('noWbs2')">
+                </twineworkspace-empty-state>
+              } @else {
+                <twineworkspace-empty-state
+                  [id]="id + '-nowbstypes'"
+                  [title]="translate('noWbsTypes1')"
+                  [innerText]="translate('noWbsTypes2')">
+                </twineworkspace-empty-state>
+              }
+            }
+          </twn-tab>
+          <twn-tab
+            id="{{id}}-tab3"
+            datatestfield="memo-tab"
+            tabTitle="{{translate('tabTitleMemo')}}"
+            icon="common-cost-types.svg"
+            style="background-color:white"
+            [disabled]="itemRow?.isNewRow"
+            [isTrimbleIcon]="true"
+            [icon]="'image_outline'"
+            iconSize="20px"
+            (tabSelected)="imageTabSelected()"
+            >
+            <div class="tab-div" id="{{id}}-tab3content" *transloco="let tl">
+              <div class="row" style="padding: 20px 10px 50px 10px;">
+                <div class="col-4 ml-3 mr-3">
+                  <div class="row form-group mb-0 h-100">
+                    <div class="col h-100">
+                      <div class="row pb-1">
+                        <label
+                          class="text-area-label col"
+                          for="exampleFormControlTextarea1"
+                          style="margin-bottom: 10px; color: #6A6976;"
+                          >{{ tl('costLibrary.memo') }}</label
+                          >
+                          <label
+                            class="text-area-label col"
+                            for="exampleFormControlTextarea1"
+                            style="text-align-last: right"
+                            >{{ itemRow?.memo?.length > 0 ? itemRow.memo.length : 0 }}/{{memoMax}}</label
+                            >
+                          </div>
+                          <div class="row">
+                            <textarea
+                              class="form-control text-area memo memo-field"
+                              id="exampleFormControlTextarea1"
+                              rows="6"
+                              [maxlength]="memoMax"
+                              [(ngModel)]="itemRow.memo"
+                              (focusout)="memoFieldChange()"
+                              name="itemRow?.memo"
+                              placeholder=""
+                            ></textarea>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-5" style="align-items: flex-end; overflow: hidden;">
+                      <div class="row justify-content-center image-div border h-100 align-items-center">
+                        @if (imageBusy)
+                          {
+                          <div class="col">
+                            <span class="d-flex justify-content-center image-busy-spinner">
+                              <img src="assets/shared/images/blueSpinner.gif" />
+                            </span>
+                          </div>
+                        }
+                        @else
+                        {
+                        <div class="col" (click)="onAddImageDivClick($event)" [ngStyle]="{'cursor': (!file && !imgSrc) ? 'pointer' : 'default'}">
+                          <!-- File upload -->
+                          <div class="row">
+                            @if (!file && !imgSrc)
+                              {
+                              <i
+                                (click)="fileBrowse($event)"
+                                class="mx-auto"
+                                style="font-size: 80px; color: #9D9DA6;"
+                                click-on-enter-or-space
+                                tabindex="0"
+                                class="ticons ticons-image_outline image-icon mx-auto"
+                                >
+                              </i>
+                            }
+                          </div>
+                          <div class="row">
+                            @if (!file && !imgSrc)
+                              {
+                              <span
+                                tabindex="0"
+                                class="d-flex justify-content-center click-to-add-image w-100"
+                                style="line-height: 17px; color: #7B7A86;"
+                                (click)="fileBrowse($event)"
+                                click-on-enter-or-space
+                                >{{ tl('costLibrary.createAssembly.addImage') }}
+                              </span>
+                            }
+                            @if (!file && !imgSrc)
+                              {
+                              <span
+                                class="d-flex justify-content-center pb-2 click-to-add-image w-100"
+                                style="line-height: 17px; color: #7B7A86;"
+                                >{{ tl('projects.createProject.supportedImageFormat') }}
+                              </span>
+                            }
+                          </div>
+                          <!-- Remove file-->
+                          <div style="display: flex;">
+                            <div style="margin: 15px auto 0 auto;">
+                              <div class="centerVertical">
+                                @if (file || imgSrc)
+                                  {
+                                  <img
+                                    id="img"
+                                    src="{{ imgSrc }}"
+                                    alt="{{ nomenclatureAssetTypeProject + ' image' }}"
+                                    style="height: 80%; max-width: 100%;"
+                                    />
+                                }
+                                @if (file)
+                                  {
+                                  <div
+                                    class="filename useEllipses"
+                                    style="width: 160px; max-width: 160px;"
+                                    [title]="file?.name"
+                                    >
+                                    {{ file?.name }}
+                                  </div>
+                                }
+                                @if (!file && imgSrc)
+                                  {
+                                  <div
+                                    class="filename useEllipses"
+                                    style="width: 160px; max-width: 160px;"
+                                    [title]="item?.imageName "
+                                    >
+                                    {{ item?.imageName }}
+                                  </div>
+                                }
+                              </div>
+                              <div class="d-flex justify-content-center pb-2 browse">
+                                @if (file || imgSrc)
+                                  {
+                                  <a
+                                    (click)="fileRemove($event)"
+                                    click-on-enter-or-space
+                                    tabindex="0"
+                                    class="cursor-pointer"
+                                    >
+                                    Remove
+                                  </a>
+                                }
+                              </div>
+                            </div>
+                          </div>
+                          <input #myFileInput
+                            type="file"
+                            (change)="setFile($event)"
+                            style="border: 1px solid gray; cursor: pointer; margin: 5px; width: 300px;"
+                            id="file"
+                            [accept]="accept"
+                            hidden="hidden"
+                            />
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </twn-tab>
+          </twn-tabs>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
+  }

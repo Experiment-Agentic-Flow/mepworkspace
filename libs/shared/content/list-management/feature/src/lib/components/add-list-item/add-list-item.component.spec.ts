@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { By } from '@angular/platform-browser';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('AddListItemComponent', () => {
@@ -47,6 +47,7 @@ describe('AddListItemComponent', () => {
         { provide: ContentListItemFacade, useFactory: () => contentListItemFacade },
         { provide: OperationToastService, useFactory: () => MockService(OperationToastService) },
         { provide: AuthenticateApi, useValue: authenticateApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

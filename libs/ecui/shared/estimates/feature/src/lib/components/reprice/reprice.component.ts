@@ -74,7 +74,7 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, On
 
   ngOnChanges() {
     const originalCl = { id: this.originalCLId, name: this.originalCLName, isOnline: true };
-    if (!this.costLibraries.firstOrDefault((x) => x.id === this.originalCLId)) {
+    if (!this.costLibraries.find((x) => x.id === this.originalCLId)) {
       this.costLibraries.unshift(originalCl);
     }
   }
@@ -85,7 +85,7 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, On
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => {
       this.originalCLName = this.translation.translate("repriceItems.originalCostlibrary");
 
-      const entry = this.costLibraries.firstOrDefault((x) => x.id === this.originalCLId);
+      const entry = this.costLibraries.find((x) => x.id === this.originalCLId);
       if (entry) {
         entry.name = this.originalCLName;
       }

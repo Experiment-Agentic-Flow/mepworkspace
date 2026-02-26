@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ElementRef, OnDestroy } from '@angular/core';
 import { UnitsFacade, EditingUnitRow, UnitOfMeasureToFrom, UnitService, UnitTypeTypeName, UnitSystemName } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { UnitType as UnitTypeVM } from '@hcworkspace/ecui/shared/units/data-access';
@@ -15,10 +15,14 @@ import {
   MoreKeys,
   SnackbarEntryActionType,
   KeyboardEventKey,
-  SnackbarEntryMessageType
+  SnackbarEntryMessageType,
+  BsComboBoxComponent,
+  MoreMenuComponent
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { NgClass } from '@angular/common';
+import { UnitRowExpandedComponent } from '../unit-row-expanded/unit-row-expanded.component';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -37,7 +41,7 @@ export const UnitComponentConsts = {
   selector: 'twineworkspace-unit-row-container',
   templateUrl: './unit-row-container.component.html',
   styleUrls: ['./unit-row-container.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, NgClass, TextInputComponent, BsComboBoxComponent, MoreMenuComponent, UnitRowExpandedComponent]
 })
 export class UnitRowContainerComponent implements OnInit, OnDestroy {
   @Input('unitRow') set setUnit(value: EditingUnitRow) {
@@ -381,7 +385,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
     }
 
     if (
-      this.allUnitRows.any(i => !i.unit.isDeleted && i.unit.id !== this.unitRow.unit.id && i.unitCode === this.unitRow.unitCode)
+      this.allUnitRows.some(i => !i.unit.isDeleted && i.unit.id !== this.unitRow.unit.id && i.unitCode === this.unitRow.unitCode)
     ) {
       this.unitRow.codeLogic.errorCode = 'unitAlreadyExists';
       return false;
@@ -474,7 +478,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
         }
 
         if (
-          this.allUnitRows.any(
+          this.allUnitRows.some(
             unit =>
               !unit.unit.isDeleted &&
               unit.unit.id !== this.unitRow.unit.id &&
@@ -535,7 +539,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
       return this.unitRow.isCreateSave;
     }
 
-    return this.allUnitRows.any(
+    return this.allUnitRows.some(
       unit =>
         !unit.unit.isDeleted &&
         unit.unit.id !== this.unitRow.unit.id &&
@@ -596,7 +600,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
         this.newRowDelete.emit(this.unitRow);
       } else {
         if (
-          this.allUnitRows.any(
+          this.allUnitRows.some(
             u =>
               (u.targetUnitID === this.unitRow.unit.id || u.unit.defaultConversionUnitCode === this.unitRow.unit.code) &&
               !u.unit.isDeleted &&
@@ -786,7 +790,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
 
   checkIsAssoicatedUnit() {
     if (this.unitRow && !this.unitRow.isNewUnit && this.allUnitRows && this.allUnitRows.length > 0) {
-      this.unitRow.isAssociatedWithOtherUnit = this.allUnitRows.any(unitRow => {
+      this.unitRow.isAssociatedWithOtherUnit = this.allUnitRows.some(unitRow => {
         const utf = new UnitOfMeasureToFrom();
         utf.fromDefinition(unitRow.unit.definition, undefined);
         return (

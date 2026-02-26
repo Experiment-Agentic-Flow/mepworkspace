@@ -1,5 +1,3 @@
-@Ignore
-# This feature is under ignore tag due to a Bug (Jira ticket ID TBA) in the application
 
 Feature: LaborManualTakeoff
 
@@ -15,6 +13,7 @@ Then the labor one is displayed in takeoff popup and audit trail and summary and
 		| regionIndustry |
 		| USPro          |
 
+@p1
 Scenario: Non Graphical Labor 2 Electrical
 Given the estimator for <regionIndustry> has logged in
 When the estimator creates estimate with labor two and electrical and does non graphical takeoff from Custom Item
@@ -55,6 +54,7 @@ Then the neca difficult is displayed in takeoff popup and audit trail and summar
 		| regionIndustry |
 		| USPro          |
 
+@p1
 Scenario: Non Graphical NECAVeryDifficult Electrical
 Given the estimator for <regionIndustry> has logged in
 When the estimator creates estimate with neca very difficult and electrical and does non graphical takeoff from Custom Item
@@ -85,6 +85,7 @@ Then the labor two is displayed in takeoff popup and audit trail and summary and
 		| regionIndustry |
 		| USPro          |
 
+@p1
 Scenario: Non Graphical Labor 3 Mechanical
 Given the estimator for <regionIndustry> has logged in
 When the estimator creates estimate with labor three and mechanical and does non graphical takeoff from Custom Item

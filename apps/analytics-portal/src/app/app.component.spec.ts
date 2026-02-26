@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import * as moment from 'moment';
@@ -28,7 +29,8 @@ describe('AppComponent', () => {
       providers: [
         { provide: StateService, asClass: MockStateService },
         { provide: IdentityService, asClass: MockIdentityService},
-        { provide: ModalService, asClass: MockModalService }
+        { provide: ModalService, asClass: MockModalService },
+        provideZoneChangeDetection()
       ],
       imports: [AppModule, RouterTestingModule.withRoutes([])]
     });

@@ -14,6 +14,7 @@ import {
   DxPopupModule,
   DxDataGridModule,
   DxTabsModule,
+  DxContextMenuModule,
 } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UploadsComponent } from './containers/uploads/uploads.component';
@@ -36,6 +37,7 @@ import { ReportsGridComponent } from './components/reports-grid/reports-grid.com
 import { ResultFileNamesPipe } from './pipes/result-file-names.pipe';
 import { ResultFileNamesTooltipPipe } from './pipes/result-file-names-tooltip.pipe';
 import { ReportDownloadOptionsPopupComponent } from './components/report-download-popup/report-download-options-popup.component';
+import { ModelDataSetPopupComponent } from './components/model-data-set-popup/model-data-set-popup.component';
 
 export const uploadsRoutes: Route[] = [
   {
@@ -69,7 +71,8 @@ export const uploadsRoutes: Route[] = [
     UploadStatusTooltipPipe,
     DxTabsModule,
     ResultFileNamesPipe,
-    ResultFileNamesTooltipPipe
+    ResultFileNamesTooltipPipe,
+    DxContextMenuModule
   ],
   declarations: [
     UploadsComponent,
@@ -83,7 +86,8 @@ export const uploadsRoutes: Route[] = [
     ConfirmationPopupComponent,
     GenerateAnalyticsComponent,
     ReportsGridComponent,
-    ReportDownloadOptionsPopupComponent
+    ReportDownloadOptionsPopupComponent,
+    ModelDataSetPopupComponent
   ],
   exports: [
     UploadsComponent,

@@ -22,10 +22,18 @@ import {
       <i>Login in progress | Creating session...</i>
     }
   `,
+  styles: `
+    :host {
+      display: block;
+      margin: 8px;
+    }
+  `,
 })
 export class LoginComponent {
   readonly redirecting: boolean;
   readonly failed = signal(false);
+
+  private readonly redirectUri = `${window.location.origin}/login`;
 
   constructor() {
     const { code } = inject(ActivatedRoute).snapshot.queryParams;
@@ -43,10 +51,12 @@ export class LoginComponent {
   }
 
   private async setAccessTokenFromCode_redirectToHomepage(code: string) {
-    const response = await fetch(`${mepAuthenticationUrl()}/v3/authentication/${code}/${studioMepAuthProductId()}`, {
-      method: 'POST',
-    });
+    const url = new URL(`${mepAuthenticationUrl()}/v3/authentication/${code}/${studioMepAuthProductId()}`);
+    url.searchParams.set('redirect_uri', this.redirectUri);
+
+    const response = await fetch(url, { method: 'POST' });
     const { accessToken } = await response.json();
+
     setTidAccessToken(accessToken);
     window.location.href = '/';
   }
@@ -55,7 +65,7 @@ export class LoginComponent {
     const url = new URL(`${tidUrl()}/oauth/authorize`);
     url.searchParams.set('scope', `openid ${studioTidClientName()} ${livecountInternalScopeName()}`);
     url.searchParams.set('response_type', 'code');
-    url.searchParams.set('redirect_uri', `${window.location.origin}/login`);
+    url.searchParams.set('redirect_uri', this.redirectUri);
     url.searchParams.set('client_id', studioTidClientId());
 
     window.location.href = url.toString();

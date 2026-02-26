@@ -5,7 +5,7 @@
   "signInBtn": "Sign in",
   "loginErrorModal": {
     "title": "Login Error",
-    "message": "It appears that you have reached the incorrect login page. If you are a Distributor or Contractor, please log in to {{link}}.",
+    "message": "It appears that you have reached the incorrect login page. If you are a Distributor or Contractor, please log in to ",
     "closeBtn": "Ok"
   }
 }

@@ -15,7 +15,7 @@ import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enu
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { DxButtonComponent, DxCircularGaugeComponent, DxNumberBoxComponent } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 
@@ -104,6 +104,7 @@ describe('SysqueGaugeComponent', () => {
       providers: [
         { provide: SYSQUE_GAUGE_FACADE_TOKEN, useValue: mockFacade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

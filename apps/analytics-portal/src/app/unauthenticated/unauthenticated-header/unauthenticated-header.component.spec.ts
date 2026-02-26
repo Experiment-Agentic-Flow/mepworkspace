@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { provideZoneChangeDetection } from '@angular/core';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { LogoutReasons } from '../../../../src/app/home/models/logout-reasons';
@@ -28,6 +29,7 @@ describe('UnauthenticatedHeaderComponent', () => {
         { provide: IdentityService, useValue: mockIdentityService },
         { provide: PublicService, useValue: mockPublicService },
         { provide: ToastService, useClass: MockToastService },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(UnauthenticatedHeaderComponent, {})

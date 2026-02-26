@@ -26,8 +26,8 @@ export class CreateWorkspacePopupComponent implements OnInit {
 
     const scales =
       detailScale?.scaleType === ScaleType.NoScale
-        ? this.scales()
-        : this.scales().filter((x) => x?.scaleType !== ScaleType.NoScale);
+        ? this.scales().filter((scale) => Boolean(scale))
+        : this.scales().filter((x) => x && x.scaleType !== ScaleType.NoScale);
 
     if (this.calibratedScale()) {
       scales.push(this.calibratedScale());

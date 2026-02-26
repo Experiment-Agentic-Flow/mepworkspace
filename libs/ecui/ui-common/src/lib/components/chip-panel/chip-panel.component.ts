@@ -1,9 +1,11 @@
 // TODO: Move to common if shared w/ others
 import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild, OnChanges } from "@angular/core";
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../chip/chip.component";
+import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection, ChipComponent } from "../chip/chip.component";
 import { ChipPanelService } from "./chip-panel-service";
 import { ExpandoRowComponent } from "../expando-row/expando-row.component";
+
+import { SecondaryButtonComponent } from "../buttons/secondary-button/secondary-button.component";
 
 // NOTE: ChipPanelComponent wasnt made generic (TName) for searchProvider because TestBed.createComponent can't create generic component!
 // Seems like we should find some way to do this or an alternate solution.
@@ -20,7 +22,7 @@ import { ExpandoRowComponent } from "../expando-row/expando-row.component";
     styleUrls: [
         "./chip-panel.component.css"
     ],
-  standalone: false
+    imports: [ExpandoRowComponent, SecondaryButtonComponent, ChipComponent]
 })
 export class ChipPanelComponent implements OnChanges{
 
@@ -53,7 +55,7 @@ export class ChipPanelComponent implements OnChanges{
     constructor(private panelService: ChipPanelService) {
         this.panelService.chipAdded.subscribe(
             (data: {panelId: string, vm: any}) => {
-                if (data.panelId === this.id && !this.items.any(i => i.text === data.vm.name)) {
+                if (data.panelId === this.id && !this.items.some(i => i.text === data.vm.name)) {
                     this.addChipNoNameCheck(data.vm);
                 }
             }
@@ -71,7 +73,7 @@ export class ChipPanelComponent implements OnChanges{
             (data: {panelId: string, dataId: string}) => {
                 if (data.panelId === this.id) {
                     const itemId = `${this.id}-${data.dataId}`;
-                    const item = this.items.firstOrDefault(i => i.id === itemId);
+                    const item = this.items.find(i => i.id === itemId);
                     if (item) {
                         this.items.remove(item);
                     }
@@ -83,7 +85,7 @@ export class ChipPanelComponent implements OnChanges{
             (data: {panelId: string, dataId: string, newName: string}) => {
                 if (data.panelId === this.id) {
                     const itemId = `${this.id}-${data.dataId}`;
-                    const item = this.items.firstOrDefault(i => i.id === itemId);
+                    const item = this.items.find(i => i.id === itemId);
                     if (item) {
                         item.text = data.newName;
                     }
@@ -125,10 +127,10 @@ export class ChipPanelComponent implements OnChanges{
                 const after: ChipItem[] = changes.itemsSource.currentValue || [];
 
                 after.forEach(a => {
-                    if ( ! before.firstOrDefault(b => b.id === a.id)) {
+                    if ( ! before.find(b => b.id === a.id)) {
                         // ok, this is an added chip
                         const itemId = this.makeItemId(a.id);
-                        const item = this.items.firstOrDefault(i => i.id === itemId);
+                        const item = this.items.find(i => i.id === itemId);
                         if (item)
                             item.select();
                     }
@@ -158,14 +160,14 @@ export class ChipPanelComponent implements OnChanges{
     }
 
     saveChip(chipId: string) {
-        const item = this.items.firstOrDefault(i => i.id === chipId);
+        const item = this.items.find(i => i.id === chipId);
         if (item) {
             console.log(`TODO: Save chip: ${chipId}, ${item.text}`);
         }
     }
 
     removeChip(chipId: string) {
-        const item = this.items.firstOrDefault(i => i.id === chipId);
+        const item = this.items.find(i => i.id === chipId);
         if (item) {
             console.log(`TODO: Handle removed chip ${chipId}, incl. removing it from search provider`);
             this.items.remove(item);
@@ -180,7 +182,7 @@ export class ChipPanelComponent implements OnChanges{
     selectChips(selections: any[]) {
         selections.forEach(sel => {
             const selId = this.makeItemId(sel.id);
-            const item = this.items.firstOrDefault(i => i.id === selId);
+            const item = this.items.find(i => i.id === selId);
             if (item)
                 item.select();
         });
@@ -199,7 +201,7 @@ export class ChipPanelComponent implements OnChanges{
             return;
 
         // No duplicate
-        if (!this.items.any(i => i.text === name))
+        if (!this.items.some(i => i.text === name))
             this.addChipNoNameCheck(value, update);
     }
 

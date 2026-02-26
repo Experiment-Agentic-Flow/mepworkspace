@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
@@ -148,7 +148,7 @@ describe('TakeoffReplaceItemComponent', () => {
         { provide: ContentProviderFactory, useFactory: () => contentProviderFactory },
         { provide: LibraryTakeoffSearchConfigFactory, useFactory: () => libraryTakeoffSearchConfigFactory },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => favoriteListsSearchConfigFactory },
-
+        provideZoneChangeDetection()
       ],
     });
   });

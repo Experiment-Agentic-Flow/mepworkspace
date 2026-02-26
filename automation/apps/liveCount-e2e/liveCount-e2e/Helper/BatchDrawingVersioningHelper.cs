@@ -18,7 +18,6 @@ namespace liveCount_e2e.Helper
     private LC_AssertHelper _lc_AssertHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private Spinners _spinner;
-    private WaitHelper _waitHelper;
 
     #endregion Global / Private Variables
 
@@ -34,7 +33,6 @@ namespace liveCount_e2e.Helper
       _lc_AssertHelper = lC_AssertHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _spinner = spinner;
-      _waitHelper = waitHelper;
     }
 
     #endregion Constructor
@@ -58,30 +56,20 @@ namespace liveCount_e2e.Helper
       // Open Version Drawings Menu
       _drawingsPage.ClickVersionDrawingsMenuButton();
       _drawingsPage.IsVersionDrawingsContainerDisplayed();
-      _drawingsPage.IsDrawingAlreadySelected();
-
-      _waitHelper.PowerNap("large");
+      _batchDrawingVersioningPage.WaitUntilContinueButtonIsClickable();
 
       // Continue with Versioning Process
       _batchDrawingVersioningPage.ClickVersionDrawingsContinueButton();
-      _waitHelper.PowerNap("large");
-
+      _batchDrawingVersioningPage.IsCurrentVersionVisible();
       _batchDrawingVersioningPage.SelectCurrentVersions();
-      _waitHelper.PowerNap("large");
-
       _batchDrawingVersioningPage.SelectNewestVersions();
-      _waitHelper.PowerNap("large");
-
       _batchDrawingVersioningPage.ClickLinkButton();
-      _waitHelper.PowerNap("large");
-
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
 
       // Finalize Versioning
       _batchDrawingVersioningPage.ClickLinkedDrawings();
       _batchDrawingVersioningPage.IsUnlinkDrawingButtonDisplayed();
       _batchDrawingVersioningPage.ClickCopyAnnotationsToNewVersionsButton();
-
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -94,7 +82,6 @@ namespace liveCount_e2e.Helper
       void UpdateDrawingName(string drawingName)
       {
         _drawingsPage.ClickDrawingName();
-        _waitHelper.PowerNap("xlarge");
         _drawingsPage.UpdateVersionedDrawingName(drawingName);
         _drawingsPage.IsValidationErrorMessageVisible();
       }
@@ -102,7 +89,6 @@ namespace liveCount_e2e.Helper
       void UpdatePreviousDrawingName(string drawingName)
       {
         _drawingsPage.ClickPreviousVersionedDrawingName();
-        _waitHelper.PowerNap("xlarge");
         _drawingsPage.UpdatePreviousVersionedDrawingName(drawingName);
         _drawingsPage.IsValidationErrorMessageVisible();
       }
@@ -113,26 +99,10 @@ namespace liveCount_e2e.Helper
           _drawingsPage.ClickDrawingName();
           _drawingsPage.ClearDrawingName();
           _drawingsPage.IsValidationErrorMessageVisible();
-
-          // Commented out due to HON-34985 > restore once fixed
-          //UpdateDrawingName(testDrawingName);
-          //_waitHelper.PowerNap("large");
-          //_drawingsPage.ClickShowPreviousVersionsButton();
-          //_waitHelper.PowerNap("large");
-
-          //_drawingsPage.ClickPreviousVersionedDrawingName();
-          //_drawingsPage.ClearPreviousVersionedDrawingName();
           break;
 
         case "Update":
           UpdateDrawingName(multiPageDrawingName);
-          // Commented out due to HON-34985 > restore once fixed
-          //UpdateDrawingName(testDrawingName);
-          //_waitHelper.PowerNap("large");
-          //_drawingsPage.ClickShowPreviousVersionsButton();
-          //_waitHelper.PowerNap("large");
-
-          //UpdatePreviousDrawingName(testDrawingName);
           break;
 
         default:
@@ -149,15 +119,12 @@ namespace liveCount_e2e.Helper
       {
         _drawingsPage.ClickDrawingVersionNumber(currentVersionNumber);
         _drawingsPage.EnterDrawingVersionNumber(versionNumber);
-        _waitHelper.PowerNap("xlarge");
       }
 
       void EditPreviousDrawingVersion(string versionNumber)
       {
         _drawingsPage.ClickSubDrawingVersionNumber(0);
-        
         _drawingsPage.SendKeysSubDrawingVersionNumber(versionNumber);
-        _waitHelper.PowerNap("xlarge");
       }
 
       switch (actionType)
@@ -166,20 +133,14 @@ namespace liveCount_e2e.Helper
 
           EditCurrentDrawingVersion("v1");
           EditCurrentDrawingVersion("v2");
-
           _drawingsPage.ClickShowPreviousVersionsButton();
-          _waitHelper.PowerNap("xlarge");
-
           EditPreviousDrawingVersion("v2");
           break;
 
         case VersioningActionType.edit:
 
           EditCurrentDrawingVersion("This is a New Version");
-
           _drawingsPage.ClickShowPreviousVersionsButton();
-          _waitHelper.PowerNap("xlarge");
-
           EditPreviousDrawingVersion("This is a Previous Version");
           break;
 
@@ -202,9 +163,7 @@ namespace liveCount_e2e.Helper
 
         if (index == 0)
         {
-          _waitHelper.PowerNap("large");
           _drawingsPage.ClickShowPreviousVersionsButton();
-          _waitHelper.PowerNap("large");
         }
       }
     }

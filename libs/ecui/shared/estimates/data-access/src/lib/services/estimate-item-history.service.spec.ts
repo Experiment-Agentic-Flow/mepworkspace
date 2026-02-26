@@ -1,10 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientModule } from "@angular/common/http"
-import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClient } from "@angular/common/http"
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { EstimatesConfig } from '../config/estimate.config';
 import { EstimateItemHistoryService } from './estimate-item-history.service';
-import { TrackableChangeDto } from '../models/dto/trackable-change-dto';
 
 describe(EstimateItemHistoryService.name, () => {
     const config: EstimatesConfig = <any>{
@@ -12,8 +11,11 @@ describe(EstimateItemHistoryService.name, () => {
     };
 
     beforeEach(() => TestBed.configureTestingModule({
-        imports: [HttpClientModule, HttpClientTestingModule],
-        providers: [{ provide: EstimatesConfig, useFactory: () => config }]
+        providers: [
+            provideHttpClient(),
+            provideHttpClientTesting(),
+            { provide: EstimatesConfig, useFactory: () => config }
+        ]
     }));
 
     it('should be created', () => {
@@ -21,38 +23,53 @@ describe(EstimateItemHistoryService.name, () => {
         expect(service).toBeTruthy();
     });
 
-    it('should get for estimate', () => {
-        const service = TestBed.inject(EstimateItemHistoryService);
-        const httpTestingController = TestBed.inject(HttpTestingController);
-
-        const results = [];
-        service.getForEstimate('1').subscribe(result => {
-            results.push(result);
-        });
-
-        const testRequest = httpTestingController.expectOne(`${config.estimateItemURI}/history/estimate/1`);
-        testRequest.flush([]);
-
-        expect(results).toBeDefined();
-        expect(testRequest.request.method).toEqual('GET');
-        expect(testRequest.request.url).toEqual(`${config.estimateItemURI}/history/estimate/1`);
-    });
-
-    it('should get for item', () => {
+    it('should get items history', () => {
         const service = TestBed.inject(EstimateItemHistoryService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
+        const itemIds = ['1', '2', '3'];
         const results = [];
-        service.getForItem('1').subscribe(result => {
+        service.getItemsHistory(itemIds).subscribe(result => {
             results.push(result);
         });
 
-        const testRequest = httpTestingController.expectOne(`${config.estimateItemURI}/history/estimateitem/1`);
-        testRequest.flush([new TrackableChangeDto()]);
+        const testRequest = httpTestingController.expectOne(req => 
+            req.url === `${config.estimateItemURI}/history` &&
+            req.params.getAll('itemIds').length === 3 &&
+            req.params.getAll('itemIds').includes('1') &&
+            req.params.getAll('itemIds').includes('2') &&
+            req.params.getAll('itemIds').includes('3')
+        );
+        testRequest.flush([[]]);
 
         expect(results).toBeDefined();
         expect(testRequest.request.method).toEqual('GET');
-        expect(testRequest.request.url).toEqual(`${config.estimateItemURI}/history/estimateitem/1`);
+        expect(testRequest.request.url).toEqual(`${config.estimateItemURI}/history`);
+        expect(testRequest.request.params.getAll('itemIds')).toEqual(itemIds);
+    });
+
+    it('should use custom languageId from localStorage in Accept-Language header', () => {
+        const service = TestBed.inject(EstimateItemHistoryService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        // Set languageId in localStorage
+        const customLanguageId = 'es-ES';
+        spyOn(localStorage, 'getItem').and.returnValue(customLanguageId);
+
+        const itemIds = ['1', '2'];
+        service.getItemsHistory(itemIds).subscribe();
+
+        const testRequest = httpTestingController.expectOne(req => 
+            req.url === `${config.estimateItemURI}/history` &&
+            req.params.getAll('itemIds').length === 2
+        );
+
+        // Verify the Accept-Language header matches the custom languageId
+        expect(testRequest.request.headers.get('Accept-Language')).toEqual(customLanguageId);
+        expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
+        expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
+
+        testRequest.flush([[]]);
     });
 });
 
@@ -60,5 +77,5 @@ describe(EstimateItemHistoryService.name, () => {
 export class EstimateItemHistoryServiceStub {
     static provide() { return { provide: EstimateItemHistoryService, useFactory: () => new EstimateItemHistoryServiceStub() } }
     getForEstimate(estimateId: string) { return of([]) }
-    getForItem(estimateItemId: string) { return of([]) }
+    getItemsHistory(itemIds: string[]) { return of([[]]) }
 }

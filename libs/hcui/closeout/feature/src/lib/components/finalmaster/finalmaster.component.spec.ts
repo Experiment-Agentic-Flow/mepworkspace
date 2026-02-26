@@ -24,7 +24,7 @@ import { FinalsubcontractorComponent } from '../finalsubcontractor/finalsubcontr
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FinalquotesComponent } from '../finalquotes/finalquotes.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 
 describe('FinalmasterComponent', () => {
   const dummyPayload: FinalPricingPayloadModel = {
@@ -69,6 +69,7 @@ describe('FinalmasterComponent', () => {
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        provideZoneChangeDetection()
       ],
       declarations: [
         FinalmasterComponent,

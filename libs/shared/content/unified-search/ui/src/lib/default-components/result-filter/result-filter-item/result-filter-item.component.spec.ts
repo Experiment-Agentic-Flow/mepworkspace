@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ResultFilterItemComponent } from './result-filter-item.component';
 import { ResultFilterCategory } from '../../../models/result-filter-category';
@@ -24,6 +25,9 @@ describe('ResultFilterItemComponent', () => {
         }),
       ],
       declarations: [ResultFilterItemComponent, MockComponent(DxTooltipComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   }));
 

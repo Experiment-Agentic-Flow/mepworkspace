@@ -7,6 +7,7 @@ import { UploadsPartialState } from './uploads.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as UploadsActions from './uploads.actions';
 import { DocumentType } from '@hcworkspace/materials-gpt/shared/model';
+import { DocumentTypeHeaderFilter } from '@hcworkspace/materials-gpt/feedme/model';
 
 describe('MaterialsGptUploadsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -39,8 +40,10 @@ describe('MaterialsGptUploadsFacade', () => {
   });
 
   it('should dispatch loadFileUploads action', () => {
-    facade.loadFileUploads(10, 2);
-    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 2 }));
+    facade.loadFileUploads(10, 2, 'dateUploaded', 'asc');
+    expect(store.dispatch).toHaveBeenCalledWith(
+      UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 2, sortBy: 'dateUploaded', sortDirection: 'asc' })
+    );
   });
 
   it('should dispatch clearFileUploaded action', () => {
@@ -68,5 +71,82 @@ describe('MaterialsGptUploadsFacade', () => {
     const fileName = 'test.txt';
     facade.deleteFile(fileId, fileName);
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.deleteFile({ fileId, fileName }));
+  });
+
+  it('should dispatch loadCatalogSuppliers action', () => {
+    facade.loadCatalogSuppliers(15, 1);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.loadCatalogSuppliers({ pageSize: 15, pageNumber: 1 }));
+  });
+
+  it('should dispatch clearCatalogSuppliers action', () => {
+    facade.clearCatalogSuppliers();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearCatalogSuppliers());
+  });
+
+  it('should call totalResultCountChange callback and dispatch loadFileUploads in getGridDataSource', async () => {
+    const mockState = {
+      pageSize: 10,
+      pageNumber: 1,
+      totalItems: 99,
+      items: [{ id: 1 }],
+    };
+
+    facade.fileUploads$ = new ReplaySubject(1);
+    (facade.fileUploads$ as ReplaySubject<any>).next(mockState);
+    const callback = jest.fn();
+    const dataSource = facade.getGridDataSource(callback);
+
+    const result = await dataSource.load({ skip: 0, take: 10, sort: [{ selector: 'fileName', desc: false }] });
+    expect(callback).toHaveBeenCalledWith(99);
+    expect(result).toEqual({ data: [{ id: 1 }], totalCount: 99 });
+    expect(store.dispatch).toHaveBeenCalledWith(
+      UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1, sortBy: 'fileName', sortDirection: 'asc' })
+    );
+  });
+
+  it('should handle null sortBy and sortDirection when no sortDescriptor', async () => {
+    const mockState = {
+      pageSize: 10,
+      pageNumber: 1,
+      totalItems: 5,
+      items: [{ id: 2 }],
+    };
+    facade.fileUploads$ = new ReplaySubject(1);
+    (facade.fileUploads$ as ReplaySubject<any>).next(mockState);
+    const callback = jest.fn();
+    const dataSource = facade.getGridDataSource(callback);
+    const result = await dataSource.load({ skip: 0, take: 10 });
+    expect(callback).toHaveBeenCalledWith(5);
+    expect(result).toEqual({ data: [{ id: 2 }], totalCount: 5 });
+    expect(store.dispatch).toHaveBeenCalledWith(
+      UploadsActions.loadFileUploads({ pageSize: 10, pageNumber: 1, sortBy: null, sortDirection: null })
+    );
+  });
+  it('should dispatch toggleUploadsGridSearch action', () => {
+    facade.toggleUploadsGridSearch();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.toggleUploadsGridSearch());
+  });
+
+  it('should dispatch resetUploadsGridSearch action', () => {
+    facade.resetUploadsGridSearch();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.resetUploadsGridSearch());
+  });
+
+  it('should dispatch downloadFile action', () => {
+    const fileId = 1;
+    const fileName = 'test.txt';
+    facade.downloadFile(fileId, fileName);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.downloadFile({ fileId, fileName }));
+  });
+
+  it('should dispatch previewFile action', () => {
+    const fileId = 1;
+    facade.previewFile(fileId);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.previewFile({ fileId }));
+  });
+
+  it('should dispatch clearPreviewFile action', () => {
+    facade.clearPreviewFile();
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearPreviewFile());
   });
 });

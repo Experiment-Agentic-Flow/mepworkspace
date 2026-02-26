@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -30,6 +31,7 @@ describe('AppMenuComponent', () => {
       providers: [
         { provide: Router, useValue: router },
         { provide: NavigationFacade, useValue: navigationFacade },
+        provideZoneChangeDetection()
       ],
       declarations: [AppMenuComponent, MockComponent(DxTooltipComponent), MockDirective(DxTemplateDirective)],
     }).compileComponents();
@@ -189,54 +191,45 @@ describe('AppMenuComponent', () => {
     expect(component.clickedInside).toBeTruthy();
   });
 
-  it('should set clickedInside to false when clickout() is called', () => {
-    const fixture = TestBed.createComponent(AppMenuComponent);
-    const component = fixture.componentInstance;
-    component.clickedInside = true;
+  describe('clickout', () => {
+    it('should set clickedInside to false when clickout() is called', () => {
+      const fixture = TestBed.createComponent(AppMenuComponent);
+      const component = fixture.componentInstance;
+      component.clickedInside = true;
 
-    component.clickout();
+      component.clickout();
 
-    expect(component.clickedInside).toBeFalsy();
+      expect(component.clickedInside).toBeFalsy();
+    });
+
+    it('should call setDefaultActiveElement when clickout is called', (done) => {
+      const fixture = TestBed.createComponent(AppMenuComponent);
+      const component = fixture.componentInstance;
+      component.activeMenu = ['menuEstimateTakeoff'];
+      component.clickedInside = false;
+      component.expandedMenu = 'menu';
+      const setDefaultActiveElementSpy = jest.spyOn(component, 'setDefaultActiveElement');
+
+      component.clickout();
+      fixture.detectChanges();
+
+      setTimeout(() => {
+        expect(setDefaultActiveElementSpy).toHaveBeenCalled();
+        expect(component.expandedMenu).toBeFalsy();
+        done();
+      }, 300);
+    });
   });
 
-  it('should set clickedInside to false and isSidebarExpanded to false when clickout() is called and isSidebarExpanded is false and expandedMenu is true ', () => {
-    const fixture = TestBed.createComponent(AppMenuComponent);
-    const component = fixture.componentInstance;
-    component.clickedInside = false;
-    component.isSidebarExpanded = false;
-    component.expandedMenu = 'menu';
-    component.clickout();
-    expect(component.isSidebarExpanded).toBeFalsy();
-    expect(component.clickedInside).toBeFalsy();
-  });
 
-  it('subMenuNavigateTo should call router navigate and set expandedMenu to false when isSidebarExpanded is false', () => {
+  it('subMenuNavigateTo should call router navigate and set expandedMenu to false', () => {
     const url = '/estimates';
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;
-    component.isSidebarExpanded = false;
+
     component.subMenuNavigateTo(url);
 
     expect(router.navigate).toHaveBeenCalledWith([url]);
     expect(component.expandedMenu).toBeFalsy();
-  });
-
-  it('should call setDefaultActiveElement when clickout is called', (done) => {
-    const fixture = TestBed.createComponent(AppMenuComponent);
-    const component = fixture.componentInstance;
-    component.activeMenu = ['menuEstimateTakeoff'];
-    component.clickedInside = false;
-    component.isSidebarExpanded = false;
-    component.expandedMenu = 'menu';
-    const setDefaultActiveElementSpy = jest.spyOn(component, 'setDefaultActiveElement');
-
-    component.clickout();
-    fixture.detectChanges();
-
-    setTimeout(() => {
-      expect(setDefaultActiveElementSpy).toHaveBeenCalled();
-      expect(component.expandedMenu).toBeFalsy();
-      done();
-    }, 300);
   });
 });

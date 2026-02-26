@@ -7,6 +7,7 @@ using hcui_e2e.Helpers.SearchReplace;
 using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff.Library.TradeService;
+using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
@@ -37,6 +38,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private SummaryHelper _summaryHelper;
     private SummaryPage _summaryPage;
     private Spinners _spinner;
+    private FavoritesListsPage _newFavoritesListsPage;
     private TradeServiceHelper _tradeServiceHelper;
     private NavigationMenuPage _navigationMenuPage;
     private EstimateLineItemData _AssemblyCompanyNetPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[56];
@@ -67,8 +69,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private int index = 0;
 
     public TakeoffCompanyValuesInFullscreenSteps(AssembliesHelper assemblyLibraryHelper, AssembliesHelper assembliesHelper, AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, CommonHelper commonHelper, EstimateHelper estimateHelper, ItemLibraryHelper itemLibraryHelper,
-      NavigationMenuPage navigationMenuPage,
-      ProjectHelper projectHelper, SummaryHelper summaryHelper, SummaryPage summaryPage, Spinners spinner, TradeServiceHelper tradeServiceHelper, SearchReplaceHelper searchReplaceHelper, ScenarioContext scenarioContext)
+      NavigationMenuPage navigationMenuPage, FavoritesListsPage newFavoritesListsPage,
+    ProjectHelper projectHelper, SummaryHelper summaryHelper, SummaryPage summaryPage, Spinners spinner, TradeServiceHelper tradeServiceHelper, SearchReplaceHelper searchReplaceHelper, ScenarioContext scenarioContext)
     {
       _assembliesHelper = assembliesHelper;
       _assemblyLibraryHelper = assemblyLibraryHelper;
@@ -78,6 +80,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _estimateHelper = estimateHelper;
       _itemLibraryHelper = itemLibraryHelper;
       _navigationMenuPage = navigationMenuPage;
+      _newFavoritesListsPage = newFavoritesListsPage;
       _projectHelper = projectHelper;
       _searchReplaceHelper = searchReplaceHelper;
       _scenarioContext = scenarioContext;
@@ -107,6 +110,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Given(@"the estimator creates an Assembly Library with a Trade Service item with company net price")]
     public void GivenTheEstimatorCreatesAnAssemblyLibraryWithATradeServiceItemWithCompanyNetPrice()
     {
+      _newFavoritesListsPage.ClickMyContentMenu();
       _navigationMenuPage.ClickAssemblyLibraryLink();
       _assemblyLibraryHelper.CreateAssemblyInEstimationWithCompanyValueItem(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _netPriceCompanyValueForTradeServiceItem.CatalogNumber, _netPriceCompanyValueForTradeServiceItem.CatalogNumber);
     }
@@ -114,6 +118,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Given(@"the estimator creates an Assembly Library with a Trade Service item with company labor")]
     public void GivenTheEstimatorCreatesAnAssemblyLibraryWithATradeServiceItemWithCompanyLabor()
     {
+      _newFavoritesListsPage.ClickMyContentMenu();
       _navigationMenuPage.ClickAssemblyLibraryLink();
       _assemblyLibraryHelper.CreateAssemblyInEstimationWithCompanyValueItem(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _laborCompanyValueForTradeServiceItem.CatalogNumber, _laborCompanyValueForTradeServiceItem.CatalogNumber);
     }

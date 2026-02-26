@@ -27,6 +27,7 @@ export class ItemLibraryComponentPropertyMapper {
       },
       size: itemLibraryItem.itemProps.size,
       upc: itemLibraryItem.itemProps?.upc,
+      tsi: itemLibraryItem.itemProps?.tsi,
 
       // Unsupported attributes
       color: undefined,

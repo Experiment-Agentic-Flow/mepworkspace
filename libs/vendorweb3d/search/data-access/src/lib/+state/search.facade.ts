@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
-import { FilterParam, Filters, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
+import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
 import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable()

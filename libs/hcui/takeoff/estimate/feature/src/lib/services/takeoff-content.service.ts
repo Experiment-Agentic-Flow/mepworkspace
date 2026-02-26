@@ -13,10 +13,10 @@ import { ContentProviderFactory } from './content-provider.factory';
 })
 export class TakeoffContentService {
   constructor(
-    private estimateTakeoffFacade: EstimateTakeoffFacade, 
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
     private estimatesApi: EstimatesApi,
     private drawingsApi: DrawingsApi,
-    private contentProviderFactory: ContentProviderFactory,
+    private contentProviderFactory: ContentProviderFactory
   ) {}
 
   prepareContentForTakeoff(contentItemId: string, catalog: Catalog) {
@@ -36,14 +36,15 @@ export class TakeoffContentService {
         switchMap(([selectedEstimateId, selectedDrawing, contentProvider]) => {
           return contentProvider.getContentDetails(contentItemId).pipe(
             map((contentItem) => {
-              const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
+              const drawingId = selectedDrawing === undefined ? null : selectedDrawing.id;
               const estimateLineItem = this.mapToEstimateLine(contentItem, selectedEstimateId, drawingId);
 
               estimateLineItem.children = contentItem.children?.map((component) =>
                 this.mapToEstimateLine(component, selectedEstimateId, drawingId)
               );
               estimateLineItem.assemblyType =
-                estimateLineItem.children != null ? this.getAssemblyType(estimateLineItem) : null;
+                estimateLineItem.assemblyType ??
+                (estimateLineItem.children != null ? this.getAssemblyType(estimateLineItem) : null);
               return { estimateLineItem, availableSizes: contentItem.availableSizes || [] };
             })
           );
@@ -71,7 +72,8 @@ export class TakeoffContentService {
         material: contentItem.material,
         color: contentItem.color,
         finish: contentItem.finish,
-        upc: contentItem.itemProps?.upc
+        upc: contentItem.itemProps?.upc,
+        tsi: contentItem.itemProps?.tsi,
       },
       labor: contentItem.laborHours,
       manufacturer: contentItem.manufacturerName,
@@ -94,6 +96,9 @@ export class TakeoffContentService {
       assemblyProperties: {
         itemFrequency: contentItem.assemblyItemFrequency,
         itemQuantity: contentItem.quantity,
+        ...(contentItem.assemblyItemCalculationBase != null && {
+          calculationBase: contentItem.assemblyItemCalculationBase,
+        }),
       },
 
       netPrice: contentItem.netPrice,

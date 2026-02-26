@@ -4,8 +4,8 @@ import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SelectDialogComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateItemCommandExecuter } from './estimateitem-commandexecuter';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_TRANSPILER } from '@jsverse/transloco';
-import { CostCategory, CostLibraryItemService, Item, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { CostLibraryItemService, Item, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { StateService } from "../../../application-services/state.service";
@@ -28,6 +28,8 @@ import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateCommandSpinnerController } from '../estimate-command-spinner-controller';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
+import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 describe('EstimateItemCommandExecuter', () => {
   let commandRouter = new CommandRouter();
@@ -149,6 +151,7 @@ describe('EstimateItemCommandExecuter', () => {
     ];
     undoRedoStack = new UndoRedoStack();
     const snackbarService = TestBed.inject(SnackbarService);
+    const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
 
     itemService = TestBed.inject(CostLibraryItemService);
     ctSvc = TestBed.inject(CosttypeService);
@@ -161,6 +164,7 @@ describe('EstimateItemCommandExecuter', () => {
         viewState,
         undoRedoStack,
         snackbarService,
+        takeoffCalculatorService,
         translation,
         adapters,
         itemService,
@@ -223,6 +227,7 @@ describe('EstimateItemCommandExecuter', () => {
     row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
     spy.and.returnValue(row);
     const snackbarService = TestBed.inject(SnackbarService);
+    const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
     adapters = [new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
     let newSubject: EstimateItemCommandExecuter;
     TestBed.runInInjectionContext(() => {
@@ -231,6 +236,7 @@ describe('EstimateItemCommandExecuter', () => {
         viewState,
         undoRedoStack,
         snackbarService,
+        takeoffCalculatorService,
         translation,
         adapters,
         itemService,

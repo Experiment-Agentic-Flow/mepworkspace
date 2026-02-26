@@ -125,7 +125,7 @@ export class WizardHelper {
         }
     
         if (names && logic.dirty) {
-            const nameInUse = names.any(name => FieldUtils.sameLocaleLowerCase(name, logic.value));
+            const nameInUse = names.some(name => FieldUtils.sameLocaleLowerCase(name, logic.value));
             logic.errorCode = nameInUse ? 'projectNameAlreadyExists' : '';
         }
         return true;

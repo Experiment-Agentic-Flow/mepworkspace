@@ -1,0 +1,90 @@
+<form [formGroup]="form" class="wizard-step-form" novalidate *transloco="let t; read: 'projects.wizard.steps.basics'">
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">{{ t('projectIdentification') }}</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('projectName') }}</span>
+        <input type="text" formControlName="name" [placeholder]="t('projectNamePlaceholder')" />
+      </label>
+      <div class="wizard-step-form__field-group">
+        <label class="wizard-step-form__field">
+          <span class="wizard-step-form__label">{{ t('prefix') }}</span>
+          <input type="text" formControlName="prefix" [placeholder]="t('prefixPlaceholder')" />
+        </label>
+        <label class="wizard-step-form__field">
+          <span class="wizard-step-form__label">{{ t('sequence') }}</span>
+          <input type="text" formControlName="sequence" [placeholder]="t('sequencePlaceholder')" />
+        </label>
+        <label class="wizard-step-form__field">
+          <span class="wizard-step-form__label">{{ t('suffix') }}</span>
+          <input type="text" formControlName="suffix" [placeholder]="t('suffixPlaceholder')" />
+        </label>
+      </div>
+      <div class="wizard-step-form__readout">
+        <span class="wizard-step-form__label">{{ t('generatedNumber') }}</span>
+        @if (projectNumber(); as generatedNumber) {
+          <span class="wizard-step-form__value">{{ generatedNumber }}</span>
+        }
+        @if (!projectNumber()) {
+          <span class="wizard-step-form__placeholder">{{ t('generatedNumberPlaceholder') }}</span>
+        }
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">{{ t('timelineStatus') }}</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('status') }}</span>
+        <select formControlName="status">
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ statusLabel(status) }}</option>
+          }
+        </select>
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('priority') }}</span>
+        <select formControlName="priority">
+          @for (priority of priorities; track priority) {
+            <option [value]="priority">{{ priorityLabel(priority) }}</option>
+          }
+        </select>
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('startDate') }}</span>
+        <input type="date" formControlName="startDate" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('endDate') }}</span>
+        <input type="date" formControlName="endDate" />
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">{{ t('classification') }}</legend>
+    <div class="wizard-step-form__grid">
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('projectType') }}</span>
+        <input type="text" formControlName="projectType" [placeholder]="t('projectTypePlaceholder')" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('primaryMaterial') }}</span>
+        <input type="text" formControlName="materialType" [placeholder]="t('primaryMaterialPlaceholder')" />
+      </label>
+      <label class="wizard-step-form__field">
+        <span class="wizard-step-form__label">{{ t('budget') }}</span>
+        <input type="number" formControlName="budget" min="0" step="1000" [placeholder]="t('budgetPlaceholder')" />
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="wizard-step-form__fieldset">
+    <legend class="wizard-step-form__legend">{{ t('description') }}</legend>
+    <label class="wizard-step-form__field">
+      <span class="wizard-step-form__label">{{ t('overview') }}</span>
+      <textarea formControlName="description" rows="4" [placeholder]="t('overviewPlaceholder')"></textarea>
+    </label>
+  </fieldset>
+</form>

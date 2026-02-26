@@ -1,161 +1,267 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { SelectModelItemTypesComponent } from './select-model-item-types.component';
-import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  ItemType,
+  ItemTypeGroup,
+  ItemTypeCategory,
+  getItemTypesByIndustry,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { MockService } from 'ng-mocks';
 
 describe('SelectModelItemTypesComponent', () => {
   let component: SelectModelItemTypesComponent;
   let fixture: ComponentFixture<SelectModelItemTypesComponent>;
-  let quantityTakeoffService: jest.Mocked<QuantityTakeoffService>;
+  let featureFlagsApi: FeatureFlagsApi;
+  let estimatesApi: EstimatesApi;
 
-  const mockItemTypes = [
-    { id: 'objectType', name: 'Object' },
-    { id: 'slab', name: 'Slab' },
-    { id: 'stair', name: 'Stair' },
-    { id: 'surface', name: 'Surface' },
-  ];
+  const createMockEvent = (checked: boolean): Event => {
+    return { target: { checked } } as unknown as Event;
+  };
 
-  beforeEach(async () => {
-    const quantityTakeoffServiceMock = {
-      getItemTypes: jest.fn().mockReturnValue(mockItemTypes),
-    };
-    await TestBed.configureTestingModule({
+  const createItemType = (id: string, name?: string): ItemType => ({
+    id,
+    name: name ?? id,
+  });
+
+  const createItemTypeGroup = (category: ItemTypeCategory, items: ItemType[], expanded = false): ItemTypeGroup => ({
+    id: category,
+    category,
+    items,
+    expanded,
+  });
+
+  beforeEach(waitForAsync(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateIndustry: signal<Industry | undefined>(undefined),
+    });
+
+    TestBed.configureTestingModule({
       declarations: [SelectModelItemTypesComponent],
-      providers: [{ provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock }],
+      providers: [
+        provideZoneChangeDetection({ eventCoalescing: true }),
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
+      ],
     }).compileComponents();
 
-    quantityTakeoffService = TestBed.inject(QuantityTakeoffService) as jest.Mocked<QuantityTakeoffService>;
     fixture = TestBed.createComponent(SelectModelItemTypesComponent);
     component = fixture.componentInstance;
-    jest.spyOn(component.itemTypeSelectionChanged, 'emit');
     fixture.detectChanges();
-  });
+  }));
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  describe('Component Initialization', () => {
+    it('should create the component', () => {
+      expect(component).toBeTruthy();
+    });
 
-  it('should initialize with item types from service', () => {
-    expect(component.itemTypes).toEqual(mockItemTypes);
-  });
-  describe('ngOnInit', () => {
-    it('should initialize with all item types selected', () => {
-      expect(component.selectedItemTypes).toEqual(mockItemTypes);
-      expect(component.allItemTypesSelected).toBe(true);
-      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith(mockItemTypes);
+    it('should initialize with all applicable item types selected when feature flag is disabled', () => {
+      const allApplicableTypes = getItemTypesByIndustry(undefined, true);
+      expect(component.allApplicableItemTypes).toEqual(allApplicableTypes);
+      expect(component.selectedItemTypes().length).toEqual(allApplicableTypes.length);
+      expect(component.allItemTypesSelected).toBeTruthy();
+    });
+
+    it('should use industry-specific item types when feature flag is enabled', () => {
+      (featureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
+      estimatesApi.selectedEstimateIndustry = signal<Industry | undefined>(Industry.Mechanical);
+
+      fixture = TestBed.createComponent(SelectModelItemTypesComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mechanicalTypes = getItemTypesByIndustry(Industry.Mechanical, true);
+      expect(component.allApplicableItemTypes).toEqual(mechanicalTypes);
     });
   });
 
   describe('isItemTypeSelected', () => {
-    it('should return true if item type is selected', () => {
-      const itemType = mockItemTypes[0];
-      component.selectedItemTypes = [itemType];
-      expect(component.isItemTypeSelected(itemType)).toBe(true);
+    it('should return true when item type is in selected list', () => {
+      const selectedTypes = component.selectedItemTypes();
+      if (selectedTypes.length > 0) {
+        const itemType = selectedTypes[0];
+        expect(component.isItemTypeSelected(itemType)).toBeTruthy();
+      }
     });
 
-    it('should return false if item type is not selected', () => {
-      const itemType = mockItemTypes[0];
-      component.selectedItemTypes = [];
-      expect(component.isItemTypeSelected(itemType)).toBe(false);
+    it('should return false when item type is not in selected list', () => {
+      const nonExistentType = createItemType('non-existent-type');
+      expect(component.isItemTypeSelected(nonExistentType)).toBeFalsy();
+    });
+
+    it('should match item types by id', () => {
+      const selectedTypes = component.selectedItemTypes();
+      if (selectedTypes.length > 0) {
+        const matchingType = createItemType(selectedTypes[0].id, 'Different Name');
+        expect(component.isItemTypeSelected(matchingType)).toBeTruthy();
+      }
+    });
+  });
+
+  describe('isItemTypeGroupSelected', () => {
+    it('should return true when all items in the group are selected', () => {
+      const selectedTypes = component.selectedItemTypes();
+      const group = createItemTypeGroup(ItemTypeCategory.Architectural, [selectedTypes[0], selectedTypes[1]]);
+      expect(component.isItemTypeGroupSelected(group)).toBeTruthy();
+    });
+
+    it('should return false when some items in the group are not selected', () => {
+      const selectedTypes = component.selectedItemTypes();
+      const group = createItemTypeGroup(ItemTypeCategory.Electrical, [
+        selectedTypes[0],
+        createItemType('non-existent-type'),
+      ]);
+      expect(component.isItemTypeGroupSelected(group)).toBeFalsy();
+    });
+
+    it('should return false when no items in the group are selected', () => {
+      const group = createItemTypeGroup(ItemTypeCategory.Mechanical, [
+        createItemType('non-existent-1'),
+        createItemType('non-existent-2'),
+      ]);
+      expect(component.isItemTypeGroupSelected(group)).toBeFalsy();
     });
   });
 
   describe('toggleItemTypeSelection', () => {
-    it('should add item type when checked', () => {
-      const itemType = mockItemTypes[0];
-      component.selectedItemTypes = [];
-      const event = new Event('change');
-      Object.defineProperty(event, 'target', { value: { checked: true } });
+    it('should add item type to selection when checked', () => {
+      // First deselect all
+      component.toggleSelectAll(createMockEvent(false));
+      const initialCount = component.selectedItemTypes().length;
 
-      component.toggleItemTypeSelection(itemType, event);
+      const newItemType = createItemType('new-item-type');
+      component.toggleItemTypeSelection(newItemType, createMockEvent(true));
 
-      expect(component.selectedItemTypes).toContain(itemType);
-      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith([itemType]);
+      expect(component.selectedItemTypes().length).toEqual(initialCount + 1);
+      expect(component.isItemTypeSelected(newItemType)).toBeTruthy();
     });
 
-    it('should remove item type when unchecked', () => {
-      const itemType = mockItemTypes[0];
-      component.selectedItemTypes = [itemType];
-      const event = new Event('change');
-      Object.defineProperty(event, 'target', { value: { checked: false } });
+    it('should remove item type from selection when unchecked', () => {
+      const selectedTypes = component.selectedItemTypes();
+      const typeToRemove = selectedTypes[0];
+      const initialCount = selectedTypes.length;
 
-      component.toggleItemTypeSelection(itemType, event);
+      component.toggleItemTypeSelection(typeToRemove, createMockEvent(false));
 
-      expect(component.selectedItemTypes).not.toContain(itemType);
-      expect(component.allItemTypesSelected).toBe(false);
-      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith([]);
+      expect(component.selectedItemTypes().length).toEqual(initialCount - 1);
+      expect(component.isItemTypeSelected(typeToRemove)).toBeFalsy();
     });
 
-    it('should not add duplicate item type', () => {
-      const itemType = mockItemTypes[0];
-      component.selectedItemTypes = [itemType];
-      const event = new Event('change');
-      Object.defineProperty(event, 'target', { value: { checked: true } });
+    it('should emit itemTypeSelectionChanged after toggling', () => {
+      const emitSpy = jest.spyOn(component.itemTypeSelectionChanged, 'emit');
+      const newItemType = createItemType('toggle-test-type');
+      component.toggleItemTypeSelection(newItemType, createMockEvent(true));
+      fixture.detectChanges();
 
-      component.toggleItemTypeSelection(itemType, event);
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
 
-      expect(component.selectedItemTypes).toEqual([itemType]);
-      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith([itemType]);
+  describe('toggleItemTypeGroupSelection', () => {
+    beforeEach(() => {
+      fixture.detectChanges();
     });
 
-    it('should set allItemTypesSelected to true when all items are selected', () => {
-      // Start with all but one item selected
-      const lastItem = mockItemTypes[mockItemTypes.length - 1];
-      component.selectedItemTypes = mockItemTypes.slice(0, -1); // All items except the last one
-      component.allItemTypesSelected = false;
-      
-      const event = new Event('change');
-      Object.defineProperty(event, 'target', { value: { checked: true } });
+    it('should add all group items to selection when checked', () => {
+      // First deselect all
+      component.toggleSelectAll(createMockEvent(false));
 
-      // Select the last item
-      component.toggleItemTypeSelection(lastItem, event);
+      const groupItems = [createItemType('group-item-1'), createItemType('group-item-2')];
+      const group = createItemTypeGroup(ItemTypeCategory.Architectural, groupItems);
 
-      // Verify allItemTypesSelected is true and all items are in selectedItemTypes
-      expect(component.allItemTypesSelected).toBe(true);
-      expect(component.selectedItemTypes).toEqual(expect.arrayContaining(mockItemTypes));
-      expect(component.selectedItemTypes.length).toBe(mockItemTypes.length);
+      component.toggleItemTypeGroupSelection(group, createMockEvent(true));
+
+      expect(component.isItemTypeSelected(groupItems[0])).toBeTruthy();
+      expect(component.isItemTypeSelected(groupItems[1])).toBeTruthy();
     });
 
-    it('should keep allItemTypesSelected as false when not all items are selected', () => {
-      // Start with no items selected
-      component.selectedItemTypes = [];
-      component.allItemTypesSelected = false;
-      
-      const event = new Event('change');
-      Object.defineProperty(event, 'target', { value: { checked: true } });
+    it('should remove all group items from selection when unchecked', () => {
+      // Ensure items are selected first
+      const groupItems = [createItemType('group-remove-1'), createItemType('group-remove-2')];
+      const group = createItemTypeGroup(ItemTypeCategory.Electrical, groupItems);
 
-      // Select just one item
-      component.toggleItemTypeSelection(mockItemTypes[0], event);
+      component.toggleItemTypeGroupSelection(group, createMockEvent(true));
+      expect(component.isItemTypeSelected(groupItems[0])).toBeTruthy();
 
-      // Verify allItemTypesSelected remains false
-      expect(component.allItemTypesSelected).toBe(false);
-      expect(component.selectedItemTypes).toEqual([mockItemTypes[0]]);
+      component.toggleItemTypeGroupSelection(group, createMockEvent(false));
+      expect(component.isItemTypeSelected(groupItems[0])).toBeFalsy();
+      expect(component.isItemTypeSelected(groupItems[1])).toBeFalsy();
+    });
+
+    it('should emit itemTypeSelectionChanged after toggling group', () => {
+      fixture.detectChanges();
+      const emitSpy = jest.spyOn(component.itemTypeSelectionChanged, 'emit');
+      emitSpy.mockClear();
+
+      const group = createItemTypeGroup(ItemTypeCategory.Architectural, [createItemType('emit-test-item')]);
+      component.toggleItemTypeGroupSelection(group, createMockEvent(true));
+      fixture.detectChanges();
+
+      expect(emitSpy).toHaveBeenCalled();
     });
   });
 
   describe('toggleSelectAll', () => {
-    it('should select all item types when checked', () => {
-      component.selectedItemTypes = [];
-      const event = new Event('change');
-      Object.defineProperty(event, 'target', { value: { checked: true } });
-
-      component.toggleSelectAll(event);
-
-      expect(component.allItemTypesSelected).toBe(true);
-      expect(component.selectedItemTypes).toEqual(mockItemTypes);
-      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith(mockItemTypes);
+    beforeEach(() => {
+      fixture.detectChanges();
     });
 
-    it('should deselect all item types when unchecked', () => {
-      component.selectedItemTypes = [...mockItemTypes];
-      const event = new Event('change');
-      Object.defineProperty(event, 'target', { value: { checked: false } });
+    it('should select all applicable item types when checked', () => {
+      // First deselect all
+      component.toggleSelectAll(createMockEvent(false));
+      expect(component.selectedItemTypes().length).toEqual(0);
 
-      component.toggleSelectAll(event);
+      // Then select all
+      component.toggleSelectAll(createMockEvent(true));
 
-      expect(component.allItemTypesSelected).toBe(false);
-      expect(component.selectedItemTypes).toEqual([]);
-      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith([]);
+      expect(component.selectedItemTypes().length).toEqual(component.allApplicableItemTypes.length);
+      expect(component.allItemTypesSelected).toBeTruthy();
+    });
+
+    it('should deselect all item types when unchecked', fakeAsync(() => {
+      expect(component.selectedItemTypes().length).toBeGreaterThan(0);
+
+      component.toggleSelectAll(createMockEvent(false));
+      fixture.detectChanges();
+      tick();
+
+      expect(component.selectedItemTypes().length).toEqual(0);
+      expect(component.allItemTypesSelected).toBeFalsy();
+    }));
+
+    it('should emit itemTypeSelectionChanged after toggling select all', () => {
+      const emitSpy = jest.spyOn(component.itemTypeSelectionChanged, 'emit');
+      emitSpy.mockClear();
+
+      component.toggleSelectAll(createMockEvent(false));
+      fixture.detectChanges();
+
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleGroupExpansion', () => {
+    it('should toggle expanded state from false to true', () => {
+      const group = createItemTypeGroup(ItemTypeCategory.Architectural, [], false);
+
+      component.toggleGroupExpansion(group);
+
+      expect(group.expanded).toBeTruthy();
+    });
+
+    it('should toggle expanded state from true to false', () => {
+      const group = createItemTypeGroup(ItemTypeCategory.Electrical, [], true);
+
+      component.toggleGroupExpansion(group);
+
+      expect(group.expanded).toBeFalsy();
     });
   });
 });

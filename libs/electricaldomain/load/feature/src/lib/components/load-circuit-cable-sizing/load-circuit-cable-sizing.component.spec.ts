@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { LoadCircuitCableSizingComponent } from './load-circuit-cable-sizing.component';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
 import { MockService } from 'ng-mocks';
@@ -69,7 +70,9 @@ describe('LoadCircuitCableSizingComponent', () => {
           }
         })
       ],
-      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore()],
+      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore(),
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 
@@ -87,25 +90,25 @@ describe('LoadCircuitCableSizingComponent', () => {
   it('should show load circuit cable sizing', () => {
     createComponent();
     component.cableSizingOptions = undefined;
-    expect(component.showLoadCircuitCableSizing()).toBeFalse();
+    expect(component.showLoadCircuitCableSizing()).toBe(false);
   });
 
   it('should show load circuit cable sizing', () => {
     createComponent();
     component.cableSizingOptions = cableSizingOptions;
-    expect(component.showMaxCableSize()).toBeTrue();
+    expect(component.showMaxCableSize()).toBe(true);
   });
 
   it('should connected to cable', () => {
     createComponent();
     component.cableSizingOptions = cableSizingOptions;
-    expect(component.isConnectedToCable()).toBeTrue();
+    expect(component.isConnectedToCable()).toBe(true);
   });
 
   it('should cable size be auto', () => {
     createComponent();
     component.cableSizingOptions = cableSizingOptions;
-    expect(component.isAutoCableSize()).toBeTrue();
+    expect(component.isAutoCableSize()).toBe(true);
   });
 
   // it('should return load circuit cable sizing string', () => {

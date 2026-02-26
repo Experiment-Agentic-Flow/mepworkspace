@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -103,6 +103,7 @@ describe('HoverPanelComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: AnnotationsApi, useValue: annotationsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -1,4 +1,5 @@
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { provideZoneChangeDetection } from '@angular/core';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -45,6 +46,7 @@ describe('QuoteAndOrderListComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

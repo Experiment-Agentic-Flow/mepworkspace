@@ -44,11 +44,12 @@ describe('TrimbleContentExplorerService', () => {
       service.getExtendedData(listId, topazIds).subscribe((items: TrimbleContentListItem[]) => emits.push(items));
 
       const req = httpTestingController.expectOne(
-        `${listManagementURI}/contentlist/items/${listId}/${Catalog.TopazComponent}?SourceIdentifiers=id1&SourceIdentifiers=id2&SourceIdentifiers=id3`
+        `${listManagementURI}/contentlist/items/${listId}/${Catalog.TopazComponent}`
       );
       req.flush(mockResponse);
 
-      expect(req.request.method).toBe('GET');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(topazIds);
       expect(emits[0].length).toBe(3);
       expect(emits[0]).toEqual(mockResponse.items);
     });
@@ -64,11 +65,12 @@ describe('TrimbleContentExplorerService', () => {
       service.getExtendedData(listId, topazIds).subscribe((items: TrimbleContentListItem[]) => emits.push(items));
 
       const req = httpTestingController.expectOne(
-        `${listManagementURI}/contentlist/items/${listId}/${Catalog.TopazComponent}?SourceIdentifiers=id1`
+        `${listManagementURI}/contentlist/items/${listId}/${Catalog.TopazComponent}`
       );
       req.flush(mockResponse);
 
-      expect(req.request.method).toBe('GET');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(topazIds);
       expect(emits.length).toBe(1);
       expect(emits[0]).toEqual([]);
     });
@@ -80,7 +82,7 @@ describe('TrimbleContentExplorerService', () => {
       service.getExtendedData(listId, []).subscribe((items: TrimbleContentListItem[]) => emits.push(items));
 
       httpTestingController.expectNone(
-        `${listManagementURI}/contentlist/items/${listId}/${Catalog.TopazComponent}?SourceIdentifiers=`
+        `${listManagementURI}/contentlist/items/${listId}/${Catalog.TopazComponent}`
       );
 
       expect(emits[0].length).toBe(0);

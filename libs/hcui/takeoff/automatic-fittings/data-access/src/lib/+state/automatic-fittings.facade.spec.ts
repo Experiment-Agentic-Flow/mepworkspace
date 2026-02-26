@@ -121,14 +121,105 @@ describe('AutomaticFittingsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(AutomaticFittingsActions.addConnector(payload));
   });
 
-  it('removeLastConnector() should dispatch a removeLastConnector() action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(AutomaticFittingsFacade);
+  describe('removeLastConnector', () => {
+    [
+      {
+        description: 'hasBend true and no ids',
+        hasBend: true,
+        connectorId: undefined,
+        lineId: undefined,
+        expected: { hasBend: true, connectorId: undefined, lineId: undefined },
+      },
+      {
+        description: 'hasBend false and no ids',
+        hasBend: false,
+        connectorId: undefined,
+        lineId: undefined,
+        expected: { hasBend: false, connectorId: undefined, lineId: undefined },
+      },
+      {
+        description: 'hasBend true and connectorId',
+        hasBend: true,
+        connectorId: 'connector-123',
+        lineId: undefined,
+        expected: { hasBend: true, connectorId: 'connector-123', lineId: undefined },
+      },
+      {
+        description: 'hasBend true and lineId',
+        hasBend: true,
+        connectorId: undefined,
+        lineId: 'line-456',
+        expected: { hasBend: true, connectorId: undefined, lineId: 'line-456' },
+      },
+      {
+        description: 'hasBend true and both ids',
+        hasBend: true,
+        connectorId: 'connector-123',
+        lineId: 'line-456',
+        expected: { hasBend: true, connectorId: 'connector-123', lineId: 'line-456' },
+      },
+      {
+        description: 'hasBend false and connectorId',
+        hasBend: false,
+        connectorId: 'connector-789',
+        lineId: undefined,
+        expected: { hasBend: false, connectorId: 'connector-789', lineId: undefined },
+      },
+      {
+        description: 'hasBend false and lineId',
+        hasBend: false,
+        connectorId: undefined,
+        lineId: 'line-999',
+        expected: { hasBend: false, connectorId: undefined, lineId: 'line-999' },
+      },
+      {
+        description: 'hasBend false and both ids',
+        hasBend: false,
+        connectorId: 'connector-abc',
+        lineId: 'line-xyz',
+        expected: { hasBend: false, connectorId: 'connector-abc', lineId: 'line-xyz' },
+      },
+      {
+        description: 'null connectorId',
+        hasBend: true,
+        connectorId: null,
+        lineId: 'line-123',
+        expected: { hasBend: true, connectorId: null, lineId: 'line-123' },
+      },
+      {
+        description: 'null lineId',
+        hasBend: false,
+        connectorId: 'connector-123',
+        lineId: null,
+        expected: { hasBend: false, connectorId: 'connector-123', lineId: null },
+      },
+      {
+        description: 'empty string connectorId',
+        hasBend: true,
+        connectorId: '',
+        lineId: 'line-123',
+        expected: { hasBend: true, connectorId: '', lineId: 'line-123' },
+      },
+      {
+        description: 'empty string lineId',
+        hasBend: false,
+        connectorId: 'connector-123',
+        lineId: '',
+        expected: { hasBend: false, connectorId: 'connector-123', lineId: '' },
+      },
+    ].forEach((testCase) => {
+      it(`should dispatch removeLastConnector action with ${testCase.description}`, () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jest.fn();
+        const subject = TestBed.inject(AutomaticFittingsFacade);
 
-    subject.removeLastConnector();
+        subject.removeLastConnector(testCase.hasBend, testCase.connectorId, testCase.lineId);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AutomaticFittingsActions.removeLastConnector());
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          AutomaticFittingsActions.removeLastConnector(testCase.expected)
+        );
+      });
+    });
   });
 
   it('clearSolutionsFromState() should dispatch a clearSolutions() action', () => {
@@ -139,5 +230,15 @@ describe('AutomaticFittingsFacade', () => {
     subject.clearSolutionsFromState();
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(AutomaticFittingsActions.clearSolutions());
+  });
+  
+  it('setNextConnector() should dispatch a setNextConnector() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jest.fn();
+    const subject = TestBed.inject(AutomaticFittingsFacade);
+
+    subject.setNextConnector(<any>{ id: 'next-connector' });
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AutomaticFittingsActions.setNextConnector({ nextConnector: <any>{ id: 'next-connector' }}));
   });
 });

@@ -11,7 +11,7 @@ export const environment: IEnvironment = {
   production: true,
   region: 'NA',
   type: 'prod',
-  tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod&response_type=code&redirect_uri=',
+  tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod%20iam&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',
   consumerKey: 'c7cd95a1-05e7-4b16-9019-6c47cc6f87f6',
@@ -20,9 +20,6 @@ export const environment: IEnvironment = {
   trimbleConnectEnvironment: 'prod',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   features: {
-    settings: true,
-    craftTableAssemblyTakeoff: false,
-    showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,
     isProjectAddressVisible: false,

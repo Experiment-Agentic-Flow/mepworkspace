@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { MepCardComponent } from './mep-card.component';
 
@@ -9,7 +10,9 @@ describe('FeatureCardsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [MepCardComponent],
-      providers: [{ provide: Router, useValue: { navigateByUrl: jest.fn() } }],
+      providers: [{ provide: Router, useValue: { navigateByUrl: jest.fn() } },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

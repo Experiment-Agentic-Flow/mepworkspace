@@ -1,17 +1,17 @@
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ActivatedRoute, Router } from '@angular/router';
 import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EmbedToken, ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, CompanyDetails } from '@hcworkspace/shared/application-settings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Currency } from '@hcworkspace/shared/utilities/region';
-import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import * as pbi from 'powerbi-client';
@@ -27,6 +27,7 @@ describe('ReportsComponent', () => {
   let authenticateApi: AuthenticateApi;
   let applicationSettingsApi: ApplicationSettingsApi;
   let tokenRefreshSubject: Subject<void>;
+  let companyDetails: CompanyDetails;
 
   beforeEach(() => {
     reportsFacade = MockService(ReportsFacade);
@@ -48,16 +49,33 @@ describe('ReportsComponent', () => {
     });
     authenticateApi.tokenRefreshSuccess$ = tokenRefreshSubject.asObservable();
 
+    companyDetails = {
+      id: '',
+      tenant: '',
+      companyName: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+    };
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
       applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
+      loadCompanyDetails: jest.fn(),
+      companyDetails: signal(companyDetails),
     });
 
     activatedRoute = {
       queryParams: new BehaviorSubject({}),
     } as any;
 
+    const router: Router = {
+      navigate: () => {},
+    } as any;
+
     TestBed.configureTestingModule({
       imports: [
+        TranslocoModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -73,6 +91,7 @@ describe('ReportsComponent', () => {
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
+        { provide: Router, useFactory: () => router },
       ],
     }).compileComponents();
     component = TestBed.inject(ReportsComponent);
@@ -157,6 +176,18 @@ describe('ReportsComponent', () => {
 
           applicationSettingsApi = MockService(ApplicationSettingsApi, {
             applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
+
+            loadCompanyDetails: jest.fn(),
+            companyDetails: signal({
+              id: '1',
+              tenant: 'tenant-1',
+              companyName: 'Test Company',
+              addressLine1: '123 Test St',
+              addressLine2: '',
+              city: 'Test City',
+              stateProvince: 'Test State',
+              postalCode: '12345',
+            }),
           });
 
           TestBed.configureTestingModule({
@@ -525,5 +556,205 @@ describe('ReportsComponent', () => {
       expect(mockReset).toHaveBeenCalledTimes(0);
       expect(mockEmbed).toHaveBeenCalledTimes(0);
     });
+  });
+
+  describe('closeSnackbar', () => {
+    it('should set isShowWarningCompanyDetails to false', () => {
+      component.isShowWarningCompanyDetails = true;
+
+      component.closeSnackbar();
+
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    });
+  });
+
+  describe('openSettings', () => {
+    it('should navigate to settings with companyDetails section query parameter', () => {
+      const router = TestBed.inject(Router);
+      const navigateSpy = jest.spyOn(router, 'navigate');
+
+      component.openSettings();
+
+      expect(navigateSpy).toHaveBeenCalledWith(['/settings'], {
+        queryParams: { section: 'companyDetails' },
+      });
+    });
+  });
+
+  describe('company details snackbar warning', () => {
+    function setupCompanyDetails(incompleteCompanyDetails: CompanyDetails) {
+      TestBed.resetTestingModule();
+
+      applicationSettingsApi = MockService(ApplicationSettingsApi, {
+        applicationSettings: signal({ tenant: 'test-customer-id' } as ApplicationSettings),
+        loadCompanyDetails: jest.fn(),
+        companyDetails: signal(incompleteCompanyDetails),
+      });
+      TestBed.configureTestingModule({
+        imports: [
+          TranslocoModule,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en-US', 'en-GB'],
+              defaultLang: 'en-US',
+            },
+          }),
+        ],
+        providers: [
+          ReportsComponent,
+          { provide: ReportsFacade, useValue: reportsFacade },
+          { provide: EstimatesApi, useValue: estimatesApi },
+          { provide: AuthenticateApi, useValue: authenticateApi },
+          { provide: ActivatedRoute, useValue: activatedRoute },
+          { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
+          { provide: Router, useFactory: () => ({ navigate: () => {} }) },
+        ],
+      }).compileComponents();
+
+      component = TestBed.inject(ReportsComponent);
+    }
+
+    it('should show company details warning when all company details fields are empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        companyLogoDetails: { fileId: '' },
+      };
+
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(true);
+    }));
+
+    it('should show company details warning when company details object is undefined', fakeAsync(() => {
+      setupCompanyDetails(undefined);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(true);
+    }));
+
+    it('should not show company details warning when companyName is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: 'company',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+      };
+
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
+
+    it('should not show company details warning when addressLine1 is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: '',
+        addressLine1: 'addressLine1',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+      };
+
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
+
+    it('should not show company details warning when addressLine2 is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: '',
+        addressLine1: '',
+        addressLine2: 'addressLine2',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+      };
+
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
+
+    it('should not show company details warning when city is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: 'city',
+        stateProvince: '',
+        postalCode: '',
+      };
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
+
+    it('should not show company details warning when stateProvince is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+
+        tenant: '',
+        companyName: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: 'stateProvince',
+        postalCode: '',
+      };
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
+
+    it('should not show company details warning when postalCode is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: 'postalCode',
+      };
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
+
+    it('should not show company details warning when companyLogoDetails.fileId is not empty', fakeAsync(() => {
+      const incompleteCompanyDetails = {
+        id: '',
+        tenant: '',
+        companyName: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        companyLogoDetails: { fileId: 'fileId' },
+      };
+
+      setupCompanyDetails(incompleteCompanyDetails);
+      tick();
+      expect(component.isShowWarningCompanyDetails).toBe(false);
+    }));
   });
 });

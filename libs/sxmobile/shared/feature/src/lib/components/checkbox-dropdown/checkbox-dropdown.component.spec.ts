@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CheckboxDropdownComponent } from './checkbox-dropdown.component';
 import { DxButtonModule, DxCheckBoxModule } from 'devextreme-angular';
-import { ElementRef, Renderer2 } from '@angular/core';
+import { ElementRef, Renderer2, provideZoneChangeDetection } from '@angular/core';
 import { FilterType } from '@hcworkspace/sxmobile/projects/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
@@ -17,7 +17,9 @@ describe('CheckboxDropdownComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CheckboxDropdownComponent],
       imports: [DxButtonModule, DxCheckBoxModule, SharedUserInterfaceMepSpinnerModule],
-      providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef }],
+      providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

@@ -4,6 +4,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import {
   EcuiGraphicalTakeoffFeatureModule,
   StateService as GraphicalTakeoffStateServiceInterface,
+  provideEcuiSharedGraphicalTakeoffConfig,
 } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -21,7 +22,7 @@ import {
   SharedEstimatesFeatureModule,
 } from '@hcworkspace/ecui/shared/estimates/feature';
 import { SharedFormulaEngineDataAccessModule } from '@hcworkspace/ecui/shared/formula-engine/data-access';
-import { SharedFormulaEngineFeatureModule } from '@hcworkspace/ecui/shared/formula-engine/feature';
+
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -62,7 +63,6 @@ import {
 } from '@hcworkspace/shared/application/navigation/feature';
 import {
   SharedLayersDataAccessModule,
-  LayersStateService as layersStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
@@ -89,8 +89,7 @@ import {
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SharedGraphicalTakeoffSettingsDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
-import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedUserCompanySettingsDataAccessModule } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
@@ -103,10 +102,7 @@ import {
   ProjectsConfig,
   SharedPlatformProjectsDataAccessModule,
 } from '@hcworkspace/shared/platform/projects/data-access';
-import {
-  SharedTermsOfServiceDataAccessModule,
-  StateService as TermsStateServiceInterface,
-} from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
@@ -120,8 +116,8 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { BnNgIdleService } from 'bn-ng-idle';
-import { SharedKeyQuantityTypesFeatureModule } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module';
-import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
+import { SharedKeyQuantityTypesFeatureModule } from '@hcworkspace/ecui/shared/keyquantitytypes/feature';
+import { SharedWorkBreakdownStructuresFeatureModule } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import LogRocket from 'logrocket';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
@@ -160,7 +156,6 @@ import { EcuiSharedEstimatesStateService } from './module-services/ecui-shared-e
 import { EcuiSharedTakeoffCalculatorStateService } from './module-services/ecui-shared-takeoff-calculator-state.service';
 import { EcuiUiCommonStateService } from './module-services/ecui-shared-ui-common-state.service';
 import { EcuiUtilsCommonStateService } from './module-services/ecui-shared-utils-common-state.service';
-import { LayersStateApiService } from './module-services/layers-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
@@ -171,11 +166,10 @@ import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-se
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
-import { TermsStateService } from './module-services/terms-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
-import { provideGraphicalTakeoffSettingsConfig } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -227,10 +221,7 @@ const env = browserWindow['__environment'] || {};
       useClass: HttpInterceptService,
       multi: true,
     },
-    provideSharedGraphicalTakeoffConfig(() => ({
-      feature_areaTool: signal(true),
-      feature_multiPage: signal(true),
-    })),
+    provideEcuiSharedGraphicalTakeoffConfig(),
     { provide: WindowToken, useFactory: windowProvider },
     provideTransloco({
       config: getTranslocoConfig(),
@@ -248,10 +239,8 @@ const env = browserWindow['__environment'] || {};
     { provide: EcuiUtilsCommonStateServiceInterface, useExisting: EcuiUtilsCommonStateService },
 
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
-    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: EcuiGraphicalTakeoffStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
-    { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
@@ -287,7 +276,7 @@ const env = browserWindow['__environment'] || {};
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
     },
-    provideGraphicalTakeoffSettingsConfig(() => {
+    provideUserCompanySettingsConfig(() => {
       return {
         feature_companyDetails: signal(environment.featureCompanyDetails)
       };
@@ -306,18 +295,18 @@ const env = browserWindow['__environment'] || {};
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule,
     SharedDrawingsDataAccessModule,
-    SharedGraphicalTakeoffSettingsDataAccessModule,
+    SharedUserCompanySettingsDataAccessModule,
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     MultiWindowModule.forRoot({
-      keyPrefix: 'ngxmw_',
-      heartbeat: 1000,
-      newWindowScan: 5000,
-      messageTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the messages from being discarded
-      windowTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the window from being discarded
-      windowSaveStrategy: WindowSaveStrategy.NONE,
+        keyPrefix: 'ngxmw_',
+        heartbeat: 1000,
+        newWindowScan: 5000,
+        messageTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the messages from being discarded
+        windowTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the window from being discarded
+        windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
     UtilsCommonModule,
     SharedEstimatesFeatureModule,
@@ -328,13 +317,13 @@ const env = browserWindow['__environment'] || {};
     SharedUnitsDataAccessModule.forRoot(unitConfig),
     FormulasModule,
     StoreModule.forRoot(reducers, {
-      metaReducers,
-      runtimeChecks: {
-        strictStateImmutability: true,
-        strictActionImmutability: true,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
-      },
+        metaReducers,
+        runtimeChecks: {
+            strictStateImmutability: true,
+            strictActionImmutability: true,
+            strictStateSerializability: false,
+            strictActionSerializability: false,
+        },
     }),
     StoreModule.forFeature(COMPANY_SETUP_FEATURE_KEY, companySetupReducer, { initialState: initialCompanySetupState }),
     StoreRouterConnectingModule.forRoot(),
@@ -350,7 +339,6 @@ const env = browserWindow['__environment'] || {};
     TwineSharedComponentsModule,
     SharedCostTypesFeatureModule,
     SharedCostLibraryFeatureModule,
-    SharedFormulaEngineFeatureModule,
     SharedCostLibraryDataAccessModule,
     SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,
@@ -376,7 +364,7 @@ const env = browserWindow['__environment'] || {};
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedPlatformProjectsDataAccessModule,
-  ],
+],
   bootstrap: [AppComponent],
 })
 

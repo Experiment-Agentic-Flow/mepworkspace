@@ -40,12 +40,12 @@ export class FormulaSearchProvider extends SearchProvider {
     }
 
     findItem(name: string): FormulaSearchType {
-        return this.items.firstOrDefault(i => i.toString().includes(name));
+        return this.items.find(i => i.toString().includes(name));
     }
 
     matchItem(name: string): FormulaSearchType {
         // It returns the matched item
-        return this.items.firstOrDefault(i => i.toString()===name);
+        return this.items.find(i => i.toString()===name);
     }
 
     // Reload suggestions for showing them all

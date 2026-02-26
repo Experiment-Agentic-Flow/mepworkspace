@@ -1,0 +1,26 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: $font-size-12;
+  font-weight: $font-weight-bold;
+  line-height: 18px;
+  letter-spacing: 0.15px;
+  color: $col_trimble_brand_neutral_gray;
+
+  &.dx-popup-title {
+    padding: 8px 16px;
+  }
+
+  .dx-button .dx-icon {
+    height: 10px;
+    width: 10px;
+  }
+
+  .btn {
+    padding: 0;
+    height: fit-content;
+  }
+}

@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -16,12 +16,15 @@ import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/proj
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_ACCESS, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
+import { AddDrawingsAutoRenameCheckboxComponent } from '../add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
+import { DrawingFileUploaderComponent } from '../drawing-file-uploader/drawing-file-uploader.component';
 import { AddDrawingsComponent } from './add-drawings.component';
 
 describe('AddDrawingsComponent', () => {
@@ -81,6 +84,9 @@ describe('AddDrawingsComponent', () => {
         MockComponent(ProjectFilesSelectorComponent),
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
+        MockComponent(ToggleButtonComponent),
+        MockComponent(AddDrawingsAutoRenameCheckboxComponent),
+        MockComponent(DrawingFileUploaderComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -100,6 +106,7 @@ describe('AddDrawingsComponent', () => {
           useFactory: () => configFactory(),
         },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });

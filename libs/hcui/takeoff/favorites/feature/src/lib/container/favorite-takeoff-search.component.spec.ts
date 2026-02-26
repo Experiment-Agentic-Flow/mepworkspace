@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -58,6 +59,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
         { provide: LibraryTakeoffFacade, useValue: libraryTakeoffFacade },
         { provide: AssemblyTakeoffFacade, useValue: assemblyTakeoffFacade },
         { provide: TakeoffFavoritesFeatureStateServiceInterface, useValue: stateService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

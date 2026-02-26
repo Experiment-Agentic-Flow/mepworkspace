@@ -48,7 +48,8 @@ describe('Basic test suite', () => {
   });
   
   it('should correctly format dates', () => {
-    const testDate = new Date(2023, 0, 15); // Jan 15, 2023
+    // Use UTC date to avoid timezone issues
+    const testDate = new Date(Date.UTC(2023, 0, 15)); // Jan 15, 2023 UTC
     expect(helperFunctions.formatDate(testDate)).toBe('2023-01-15');
   });
   

@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ViewPopupComponent } from './view-popup.component';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
 import { StateService } from "../../application-services/state.service";
 import { HttpClientModule } from '@angular/common/http';
@@ -28,7 +28,7 @@ describe(ViewPopupComponent.name, () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [FormsModule, RouterTestingModule, UiCommonModule, 
+      imports: [ViewPopupComponent, FormsModule, RouterTestingModule, UiCommonModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -38,9 +38,10 @@ describe(ViewPopupComponent.name, () => {
         }),
         HttpClientModule
       ],
-      declarations:[ViewPopupComponent],
+      declarations:[],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

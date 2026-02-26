@@ -361,4 +361,30 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       });
     });
   });
+
+  describe('syncLinkedAnnotationGroup$', () => {
+    it('should publish broadcast syncLinkedAnnotationGroup via broadcastService when isWindowDrawingDetached', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+      const estimateLineItemId = 'estimateLineItemId1';
+      const measurementId = 'measurementId1';
+      const itemDescription = 'itemDescription1';
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.syncLinkedAnnotationGroup({
+          estimateLineItemId,
+          measurementId,
+          itemDescription,
+        }),
+      });
+
+      expect(effects.syncLinkedAnnotationGroup$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastSyncLinkedAnnotationGroup({
+            estimateLineItemId,
+            measurementId,
+            itemDescription,
+          })
+        );
+      });
+    });
+  });
 });

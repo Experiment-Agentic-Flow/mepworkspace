@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { ConfirmDownloadPopupActionsComponent } from './confirm-download-popup-actions.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 
@@ -11,6 +12,9 @@ describe('ConfirmDownloadPopupActionsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ConfirmDownloadPopupActionsComponent],
       imports: [DxButtonModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConfirmDownloadPopupActionsComponent);

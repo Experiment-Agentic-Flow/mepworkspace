@@ -1,27 +1,27 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .details-wrapper {
-    margin-bottom: 12px;
+  margin-bottom: 12px;
 }
 
 .username-wrapper {
-    background: $col_gray_neutral_light;
-    box-shadow: 0 0 2px rgb(54 53 69 / 30%);
-    border-radius: 2px;
-    padding: 5px 13px;
-    margin-bottom: 8px;
+  background: $col_neutral_gray_0;
+  box-shadow: 0 0 2px rgb(54 53 69 / 30%);
+  border-radius: 2px;
+  padding: 5px 13px;
+  margin-bottom: 8px;
 }
 
 .margin-right-10 {
-    margin-right: 10px;
+  margin-right: 10px;
 }
 
 .margin-right-5 {
-    margin-right: 5px;
+  margin-right: 5px;
 }
 
 .attachment-disable {
-    pointer-events: none;
+  pointer-events: none;
 }
 
 .details-actions-container {

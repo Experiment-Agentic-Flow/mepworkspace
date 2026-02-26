@@ -3,7 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { AddFittingModeComponent } from './add-fitting-mode.component';
 import { GlobalConstants } from '../../constants/global-constants';
 import { initialState } from '../../+state/tool-belt.reducer';
@@ -145,6 +145,7 @@ describe('AddFittingPopupComponent', () => {
         { provide: AddFittingPanelFrameComponent, useValue: { removeItem: jest.fn() } },
         { provide: FittingTreeViewComponent, useValue: mockTreeView },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -16,7 +16,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { featureScopeName } from '../transloco.scope';
 import { RegionSelectionComponent } from './region-selection.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('RegionSelectionComponent', () => {
@@ -103,6 +103,7 @@ describe('RegionSelectionComponent', () => {
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: Location, useValue: location },
         { provide: ApplicationSettingsConfigService, useFactory: () => config },
+        provideZoneChangeDetection()
       ],
     });
   });

@@ -5,7 +5,10 @@ import {
   MEP_AUTHENTICATE_FEATURE_KEY,
   MepAuthenticateActionTypes,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
+import {
+  APPLICATION_SETTINGS_FEATURE_KEY,
+  APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS,
+} from '@hcworkspace/shared/application-settings/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
@@ -23,7 +26,7 @@ import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-set
 import { ESTIMATETAKEOFF_FEATURE_KEY } from '@hcworkspace/takeoff/estimate/data-access';
 import * as fromRouter from '@ngrx/router-store';
 import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ngrx/store';
-import * as LogRocket from 'logrocket';
+import LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
@@ -54,7 +57,6 @@ export class Storage implements Action {
 const commonKeys = [
   MEP_AUTHENTICATE_FEATURE_KEY,
   MCAA_FEATURE_KEY,
-  APPLICATION_SETTINGS_FEATURE_KEY,
   CUSTOMER_FEATURE_KEY,
   LICENSE_FEATURE_KEY,
   TERMS_FEATURE_KEY,
@@ -70,8 +72,13 @@ const commonKeys = [
   FEATURE_FLAGS_FEATURE_KEY,
 ];
 
-const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY, DRAWINGS_FEATURE_KEY];
-const localStorageSyncKeys = [...commonKeys, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS];
+const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY, DRAWINGS_FEATURE_KEY, APPLICATION_SETTINGS_FEATURE_KEY];
+const localStorageSyncKeys = [
+  ...commonKeys,
+  ESTIMATES_LOCAL_STORAGE_SYNC_KEYS,
+  DRAWINGS_LOCAL_STORAGE_SYNC_KEYS,
+  APPLICATION_SETTINGS_LOCAL_STORAGE_SYNC_KEYS,
+];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
@@ -108,13 +115,10 @@ export function clearState(reducer) {
   return function (state, action) {
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
       featureKeys.forEach((key) => (state[key] = undefined));
+    }
+    return reducer(state, action);
   };
-  return reducer(state, action);
 }
-
-}
-
-
 
 //devnote: this allows logging of our ngrx to LogRocket: https://docs.logrocket.com/docs/ngrx-middleware
 const logrocketMiddleware = createNgrxMiddleware(LogRocket);

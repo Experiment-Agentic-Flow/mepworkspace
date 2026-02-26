@@ -1,6 +1,7 @@
 Feature: SummaryNotifications
 Verify the Empty Price and Empty Labor Notification in Summary
 
+@p1
 Scenario: Empty price notification is filtered out
 	Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Count only Assembly item in Fullscreen Takeoff
@@ -27,6 +28,7 @@ Scenario: Empty price notification is cleared out by clicking Clear
 		| regionIndustry |
 		| USElec         |
 
+@p1
 Scenario: Empty labor notification is filtered out
 	Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Count only Assembly item in Fullscreen Takeoff
@@ -77,6 +79,7 @@ Scenario: Empty labor notification is verified
     | regionIndustry |
     | USElec         |
 
+@p1
 Scenario: Empty price notification is cleared out by clicking Show All Rows
 	Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Count only Assembly item in Fullscreen Takeoff
@@ -90,6 +93,7 @@ Scenario: Empty price notification is cleared out by clicking Show All Rows
 		| regionIndustry |
 		| USElec         |
 
+@p1
 Scenario: Empty labor notification is cleared out by clicking Show All Rows
 	Given the estimator for <regionIndustry> has logged in
   And the estimator takeoff a Count only Assembly item in Fullscreen Takeoff

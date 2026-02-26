@@ -45,12 +45,12 @@
 .snack-info {
   color: $col_blue_dark;
   background-color: $col_blue_pale;
-  border-color: $col_trimble_blue_mid;
+  border-color: $col_blue;
   box-shadow: 0px 0px 8px rgba(0, 95, 158, 0.4);
 
   & .snackbar-content {
     & i {
-      color: $col_trimble_blue_mid;
+      color: $col_blue;
     }
   }
 
@@ -64,7 +64,7 @@
 }
 
 .snack-success {
-  color: $col_trimble_gray;
+  color: $col_trimble_brand_neutral_gray;
   background-color: $col_green_pale;
   border-color: $col_green;
   box-shadow: 0px 0px 8px rgba(0, 95, 158, 0.4);
@@ -77,20 +77,20 @@
 }
 
 .snack-warning {
-  color: $col_white;
-  background-color: $col_red_1;
+  color: $col_neutral_white;
+  background-color: $col_red_dark;
 
   & .snackbar-content {
     & i {
       font-size: $font-size-24;
-      color: $col_white;
+      color: $col_neutral_white;
     }
   }
 
   & .snackbar-buttons button {
     background-color: transparent;
     color: inherit;
-    border-color: $col_white;
+    border-color: $col_neutral_white;
     border-width: $tb_button_border_width;
     border-radius: 4px;
     border-style: $tb_button_border_style;

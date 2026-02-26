@@ -4,6 +4,7 @@ import {
   Paginated,
   RelationshipStatus,
 } from '@hcworkspace/shared/content/distributor/management/model';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
@@ -155,6 +156,7 @@ describe('DistributorsGridComponent', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 
@@ -599,7 +601,7 @@ describe('DistributorsGridComponent', () => {
       jest.spyOn(router, 'navigate');
       component.gridOptions.toolbarOptions.items[1].itemClicked(null);
 
-      expect(router.navigate).toHaveBeenCalledWith(['mydistributors/add']);
+      expect(router.navigate).toHaveBeenCalledWith(['/mydistributors', 'add']);
     });
   });
 

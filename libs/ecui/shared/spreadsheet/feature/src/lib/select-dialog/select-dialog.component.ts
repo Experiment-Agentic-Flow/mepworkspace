@@ -1,13 +1,15 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { selectionInfo, SourceInfo } from './selection-model';
-import { ModalAdapterComponent } from '@hcworkspace/ecui/ui-common';
+import { BsComboBoxComponent, CustomCheckBoxComponent, IconButtonComponent, ModalAdapterComponent, PrimaryButtonComponent } from '@hcworkspace/ecui/ui-common';
+
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   selector: 'twineworkspace-select-dialogue',
   templateUrl: './select-dialog.component.html',
   styleUrls: ['./select-dialog.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, IconButtonComponent, ClickOnEnterOrSpaceDirective, BsComboBoxComponent, CustomCheckBoxComponent, PrimaryButtonComponent]
 })
 export class SelectDialogComponent implements OnInit, ModalAdapterComponent {
   applyDisabled: boolean;

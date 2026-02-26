@@ -17,8 +17,6 @@ export abstract class StateService {
   }>;
 
   abstract views$: Observable<View[]>;
-  abstract selectedView$: Observable<View>;
-  abstract isGridViewUpdated$: Observable<boolean>;
   abstract activeDrawing$: Observable<Drawing>;
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]);
@@ -26,6 +24,5 @@ export abstract class StateService {
 
   abstract loadSelectedViewGridConfig;
   abstract showCreateViewDialog(show: boolean);
-  abstract setIsGridUpdated(isUpdated: boolean);
   abstract getAllDocumentNames();
 }

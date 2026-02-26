@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { FmsComponent, workspaceAPI } from './fms-shell.component';
 import { FmsEnvironmentsConfig } from '../config/fms-environments.config';
 import { MockService } from 'ng-mocks';
@@ -65,6 +66,7 @@ describe('FmsComponent', () => {
           provide: StateService,
           useValue: stateService,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

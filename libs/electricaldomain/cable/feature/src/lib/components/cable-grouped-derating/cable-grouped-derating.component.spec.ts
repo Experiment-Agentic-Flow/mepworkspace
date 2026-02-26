@@ -4,7 +4,7 @@ import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { BooleanOptions, ElectableNumberWithOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { defNumberOptions } from '../../../test-setup';
 
 describe('CableGroupedDeratingComponent', () => {
@@ -43,7 +43,9 @@ describe('CableGroupedDeratingComponent', () => {
       imports: [CableGroupedDeratingComponent,TranslocoTestingModule.forRoot({
         langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
       })],
-      providers: [{provide: CableFacade, useValue: cableFacade}]
+      providers: [{provide: CableFacade, useValue: cableFacade},
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableGroupedDeratingComponent);

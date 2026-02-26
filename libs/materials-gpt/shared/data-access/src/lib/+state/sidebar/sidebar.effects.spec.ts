@@ -1,38 +1,66 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { of, ReplaySubject } from 'rxjs';
+import { ReplaySubject, of } from 'rxjs';
 import { SidebarEffects } from './sidebar.effects';
 import * as SidebarActions from './sidebar.actions';
-import { Store } from '@ngrx/store';
-import { initialState, SIDEBAR_FEATURE_KEY } from './sidebar.reducer';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { SidebarFacade } from './sidebar.facade';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { SIDEBAR_FEATURE_KEY, initialState } from './sidebar.reducer';
+import { StateRestoreService } from '../../services/state-restore/state-restore.service';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AgenticPlatformSdk } from '@trimble-agentic-external-npm-local/agentic-platform-sdk-ts';
+import { environment } from '../../../../../../../../apps/materials-gpt/src/environments/environment';
 
-describe('Sidebar Effects', () => {
-  let actions$: ReplaySubject<{}>;
+// Mock Agentic SDK
+const mockList = jest.fn();
+const mockDelete = jest.fn();
+let lastAuthCallback: () => Promise<string>;
+
+jest.mock('@trimble-agentic-external-npm-local/agentic-platform-sdk-ts', () => ({
+  AgenticPlatformSdk: jest.fn().mockImplementation((env, authFn) => {
+    lastAuthCallback = authFn;
+    return {
+      agents: {
+        threads: {
+          list: mockList,
+          delete: mockDelete,
+        },
+      },
+    };
+  }),
+}));
+
+describe('SidebarEffects', () => {
+  let actions$: ReplaySubject<any>;
   let effects: SidebarEffects;
   let store: MockStore;
 
+  const mockRestoreService = {
+    restoreState: jest.fn(),
+  };
+
+  const mockMepAuthFacade = {
+    sessionToken$: of({ accessToken: 'test-token' }),
+  };
+
   beforeEach(() => {
-    const sidebarFacadeStub = {};
     actions$ = new ReplaySubject(1);
 
-    const storeStub = {
-      select() {},
-    };
-
     TestBed.configureTestingModule({
-      imports: [],
       providers: [
         SidebarEffects,
-        { provide: SidebarFacade, useFactory: () => sidebarFacadeStub },
-        { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
+
+        { provide: StateRestoreService, useValue: mockRestoreService },
+        { provide: MepAuthenticateFacade, useValue: mockMepAuthFacade },
+
         provideMockStore({
+          initialState: {
+            sidebar: initialState,
+          },
           selectors: [
             {
               selector: SIDEBAR_FEATURE_KEY,
-              value: {},
+              value: initialState,
             },
           ],
         }),
@@ -43,40 +71,110 @@ describe('Sidebar Effects', () => {
     store = TestBed.inject(MockStore);
   });
 
-  it('should be created', () => {
-    const effects = TestBed.inject(SidebarEffects);
-    expect(effects).toBeTruthy();
-  });
-
-  describe('ngrxOnInitEffects', () => {
-    it('should dispatch sidebarEffectsInit action', () => {
-      const action = effects.ngrxOnInitEffects();
-      expect(action).toEqual({ type: SidebarActions.sidebarEffectsInit.type });
-    });
+  it('should dispatch sidebarEffectsInit', () => {
+    const result = effects.ngrxOnInitEffects();
+    expect(result).toEqual({ type: SidebarActions.sidebarEffectsInit.type });
   });
 
   describe('initEffect$', () => {
-    it('should dispatch updateSidebarState with the restored state', () => {
-      const currentState = {
-        ...initialState,
-        presetListsIndustries: ['testIndustry'],
-      };
+    it('should dispatch updateSidebarState with restored state', (done) => {
+      const restored = { ...initialState, someChange: true };
 
-      const restoredState = {
-        ...initialState,
-        presetListsIndustries: ['testIndustry'],
-      };
-
-      jest.spyOn(effects['stateRestoreService'], 'restoreState').mockReturnValue(restoredState);
-
-      jest.spyOn(store, 'select').mockReturnValue(of(currentState));
-
-      let result: any;
-      effects.initEffect$.subscribe((action) => (result = action));
+      mockRestoreService.restoreState.mockReturnValue(restored);
 
       actions$.next(SidebarActions.sidebarEffectsInit());
 
-      expect(result).toEqual(SidebarActions.updateSidebarState({ restoredState }));
+      effects.initEffect$.subscribe((action) => {
+        expect(action).toEqual(SidebarActions.updateSidebarState({ restoredState: restored }));
+        done();
+      });
+    });
+  });
+
+  describe('loadThreads$', () => {
+    beforeEach(() => {
+      mockList.mockReset();
+    });
+
+    it('should dispatch loadThreadsSuccess when API returns threads', (done) => {
+      const mockResponse = {
+        data: {
+          items: [
+            { id: '1', title: 'Thread 1' },
+            { id: '2', title: 'Thread 2' },
+          ],
+        },
+      };
+
+      mockList.mockResolvedValue(mockResponse);
+
+      actions$.next(SidebarActions.loadThreads());
+
+      effects.loadThreads$.subscribe(async (action) => {
+        const token = await lastAuthCallback();
+        expect(token).toBe('test-token');
+
+        expect(AgenticPlatformSdk).toHaveBeenCalledWith(environment.agentChatFeatures.chatEnv, expect.any(Function));
+
+        expect(mockList).toHaveBeenCalledTimes(1);
+
+        expect(action).toEqual(
+          SidebarActions.loadThreadsSuccess({
+            threads: [
+              { id: '1', name: 'Thread 1' },
+              { id: '2', name: 'Thread 2' },
+            ],
+          })
+        );
+
+        done();
+      });
+    });
+
+    it('should dispatch loadThreadsFailure when API throws error', (done) => {
+      const error = new Error('Failed');
+      mockList.mockRejectedValue(error);
+
+      actions$.next(SidebarActions.loadThreads());
+
+      effects.loadThreads$.subscribe((action) => {
+        expect(action).toEqual(SidebarActions.loadThreadsFailure({ errorMessage: error }));
+        done();
+      });
+    });
+  });
+
+  describe('deleteThread$', () => {
+    beforeEach(() => {
+      mockDelete.mockReset();
+    });
+
+    it('should delete thread and dispatch loadThreads()', (done) => {
+      mockDelete.mockResolvedValue(undefined);
+
+      actions$.next(SidebarActions.deleteThread({ id: '123' }));
+
+      effects.deleteThread$.subscribe(async (action) => {
+        const token = await lastAuthCallback();
+        expect(token).toBe('test-token');
+        expect(AgenticPlatformSdk).toHaveBeenCalledWith(environment.agentChatFeatures.chatEnv, expect.any(Function));
+
+        expect(mockDelete).toHaveBeenCalledWith('123');
+        expect(action).toEqual(SidebarActions.loadThreads());
+        done();
+      });
+    });
+
+    it('should dispatch loadThreadsFailure on delete error', (done) => {
+      const error = new Error('Delete failed');
+      mockDelete.mockRejectedValue(error);
+
+      actions$.next(SidebarActions.deleteThread({ id: '123' }));
+
+      effects.deleteThread$.subscribe((action) => {
+        expect(action).toEqual(SidebarActions.loadThreadsFailure({ errorMessage: error }));
+        done();
+      });
     });
   });
 });

@@ -5,6 +5,8 @@ export enum BreakdownType {
     WorkBreakdown2 = 'WorkBreakdown2',
     WorkBreakdown3 = 'WorkBreakdown3',
     WorkBreakdown4 = 'WorkBreakdown4',
+    WorkBreakdown5 = 'WorkBreakdown5',
+    WorkBreakdown6 = 'WorkBreakdown6'
 }
 
 export interface BreakdownPayloadModel

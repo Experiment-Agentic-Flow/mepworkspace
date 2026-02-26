@@ -1,7 +1,7 @@
 CODEOWNERS.destination_branch_pattern develop
 
-@@@OwnersGroup            adela_duna@trimble.com mariamagdalena_marin@trimble.com matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stuart_darby@trimble.com william_peck@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com
-@@@EstimationMepGroup     matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com william_peck@trimble.com marian_stefan@trimble.com raluca_lapusneanu@trimble.com
+@@@OwnersGroup            radu_andrei@trimble.com satbir_bains@trimble.com stuart_darby@trimble.com william_peck@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com
+@@@EstimationMepGroup     radu_andrei@trimble.com satbir_bains@trimble.com william_peck@trimble.com marian_stefan@trimble.com raluca_lapusneanu@trimble.com
 @@@EstimationQAGroup      ajitkartik_mohanraja@trimble.com dave_johnson@trimble.com rich_olson@trimble.com shwetha_devarajan@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com loredana_iosub@trimble.com nanina_marinescu@trimble.com ryan_kamp@trimble.com daniel_boariu@trimble.com denisamadalina_iagar@trimble.com nithisha_sb@trimble.com poornashree_t@trimble.com suganya_devi@trimble.com
 @@@Pulsar                 radumihai_marculescu@trimble.com ferenc_sipos@trimble.com
 @@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com monika_tutunea@trimble.com raluca_lapusneanu@trimble.com luminita_bobu@trimble.com dragosmihai_stancioi@trimble.com
@@ -10,30 +10,34 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Willow                 alex_neacsu@trimble.com anca_handaric@trimble.com danut_iarca@trimble.com satbir_bains@trimble.com vijayabaskar_e@trimble.com
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com nicoleta_hermeneanu@trimble.com nicolae_tipeiu@trimble.com george_trasca@trimble.com
 @@@Analytics              ron_niave@trimble.com menita_subramanian@trimble.com sonaz_jazny@trimble.com
-@@@Twine                  gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com vasistan_shakkaravarthi@trimble.com
-@@@Atom                   sergiu_solomon@trimble.com rich_olson@trimble.com george_folea@trimble.com mariamagdalena_marin@trimble.com
+@@@Twine                  dan_roberts@trimble.com richard_klopfer@trimble.com
+@@@Atom                   sergiu_solomon@trimble.com rich_olson@trimble.com george_folea@trimble.com
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 @@@Blaze                  alexandra_runceanu@trimble.com andrew_rutter@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
 @@@BlackPanthers          gayathri_manivannan@trimble.com vijayabaskar_e@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
 @@@SysQue                 mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com emanuela_suciu@trimble.com teodora_anton@trimble.com nitin_jambhale@trimble.com dhiraj_patil@trimble.com divya_g@trimble.com
 @@@Fireflies              anastasiia_derkach@trimble.com marius_golea@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com andrei_tabacaru@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com austin_greer@trimble.com
-@@@SoftServe              anastasiia_derkach@trimble.com
-@@@CoreDependenciesGroup  matthew_dexter@trimble.com satbir_bains@trimble.com stuart_darby@trimble.com cosmin_rotariu@trimble.com radu_andrei@trimble.com marian_stefan@trimble.com alexandru_basangeac@trimble.com william_peck@trimble.com raluca_lapusneanu@trimble.com sergiu_solomon@trimble.com ioana_chiriacescu@trimble.com
+@@@SoftServe              anastasiia_derkach@trimble.com vitalii_politylo@trimble.com
+@@@CoreDependenciesGroup  marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com
 @@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ILia_ILiev@Tradeservice.com iordan_iordanov@trimble.com steve_harding@trimble.com
 @@@Corsa                  adrian.matlack@trimble.com mike_warden@trimble.com andrew_kowalski@trimble.com  mihai.tesu@trimble.com olga_cherpec@trimble.com heath_hodgert@trimble.com
 
 CODEOWNERS               @@OwnersGroup
 *                        @@OwnersGroup
 
+Check(@@CoreDependenciesGroup >= 1)
+
 apps/ai-support-assistant/                          @@A-Team
 apps/analytics-portal/                              @@Analytics
+apps/building-materials/                            @@SoftServe  
 apps/csui/                                          @@Atom
 apps/ctui/                                          @@Beethoven
 apps/ecui/                                          @@Atom
 apps/electricaldomain-e2e/                          @@Rocket
 apps/electricaldomain/                              @@Rocket
 apps/fabui/                                         @@Corsa
+apps/fabui-design/                                  @@Corsa
 apps/fmsconnect/                                    @@A-Team
 apps/hangers-e2e/                                   @@Pulsar
 apps/hangers/                                       @@Pulsar
@@ -49,7 +53,7 @@ apps/quick-adds-assistant/                          @@SoftServe
 apps/materials-gpt/                                 @@SoftServe marius_golea@trimble.com
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
-apps/admin-assist-portal/                                  @@ConArtist
+apps/admin-assist-portal/                           @@ConArtist
 
 automation/                                         @@EstimationQAGroup
 automation/apps/liveCount-e2e/                      @@EstimationQAGroup @@PinkPanther
@@ -58,9 +62,11 @@ automation/shared/MEP.automation.graphicalTakeoff/  @@EstimationQAGroup @@PinkPa
 
 assets/estimation/                                  @@EstimationMepGroup
 
+libs/admin-assist-portal/                           @@ConArtist
 libs/analytics-portal/data-sharing/                 @@Analytics
 libs/ctui/                                          @@Beethoven
 libs/fabui/                                         @@Corsa
+libs/fabui-design/                                  @@Corsa
 libs/hangers/                                       @@Pulsar
 libs/data-models/                                   @@EstimationMepGroup
 libs/ecui/                                          @@Atom
@@ -74,6 +80,7 @@ libs/fmsconnect/                                    @@A-Team
 
 libs/hcui/                                          @@EstimationMepGroup
 libs/hcui/application-settings/                     @@Willow
+libs/hcui/bid-breakdowns/                           @@Beethoven
 libs/hcui/closeout/                                 @@EstimationMepGroup
 libs/hcui/content-provider/                         @@Willow
 libs/hcui/content-providers/                        @@Willow
@@ -99,7 +106,7 @@ libs/hcui/takeoff/orchestrator/                     @@Quantum
 libs/hcui/takeoff/split-window/                     @@Beethoven
 libs/hcui/shared/reports                            @@Beethoven
 libs/hcui/shared/                                   @@Quantum @@Willow @@Beethoven @@Phoenix
-libs/hcui/typicals/                                 @@Quantum
+libs/hcui/takeoff/typicals/                                 @@Quantum
 libs/hcui/wbs/                                      @@Quantum
 
 libs/livecount/                                     @@PinkPanther @@BlackPanthers @@Phoenix
@@ -132,7 +139,7 @@ libs/shared/estimating/drawing-compare/             @@Phoenix
 libs/shared/estimating/drawings/                    @@PinkPanther
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther
 libs/shared/estimating/graphical-takeoff-main/      @@PinkPanther
-libs/shared/estimating/graphical-takeoff-settings/  @@PinkPanther
+libs/shared/estimating/user-company-settings/  @@PinkPanther
 libs/shared/estimating/graphical-takeoff/           @@PinkPanther @@Phoenix
 libs/shared/estimating/item-library/                @@Beethoven @@Willow
 libs/shared/estimating/measurements/                @@PinkPanther
@@ -151,6 +158,8 @@ libs/shared/platform/mep-license/                   @@EstimationMepGroup @@Quant
 libs/shared/platform/projects/                      @@Beethoven @@Blaze @@Phoenix @@PinkPanther
 libs/shared/platform/project-files/                 @@PinkPanther @@BlackPanthers
 libs/shared/platform/terms-of-service/              @@Quantum
+
+libs/shared/user-profile/                          @@Beethoven
 
 libs/shared/user-interface/                         @@EstimationMepGroup
 libs/shared/user-interface/icons/                   @@PinkPanther

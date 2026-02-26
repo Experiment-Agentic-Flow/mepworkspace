@@ -159,9 +159,7 @@ export class HierarchicalItem extends BsBaseItem {
   }
 }
 
-@Directive({
-  standalone: false
-})
+@Directive()
 export class BaseDropdown {
   // Required
   // Callers must set it

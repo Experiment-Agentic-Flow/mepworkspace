@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { AddAlternateItemComponent } from './add-alternate-item.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -27,6 +28,9 @@ describe('AddAlternateItemComponent', () => {
         TranslocoLocaleModule, RouterTestingModule
       ],
       declarations: [AddAlternateItemComponent, MockComponent(ContentSearchComponent), MockComponent(MepBreadcrumbComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(AddAlternateItemComponent);

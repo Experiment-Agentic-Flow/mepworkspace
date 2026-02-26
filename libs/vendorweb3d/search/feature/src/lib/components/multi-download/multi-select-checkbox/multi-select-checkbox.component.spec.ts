@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MultiSelectCheckboxComponent } from './multi-select-checkbox.component';
 import { DxCheckBoxModule } from 'devextreme-angular';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
-import { SimpleChange } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 
 describe('MultiSelectCheckboxComponent', () => {
   let component: MultiSelectCheckboxComponent;
@@ -13,6 +13,9 @@ describe('MultiSelectCheckboxComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [MultiSelectCheckboxComponent],
       imports: [DxCheckBoxModule],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(MultiSelectCheckboxComponent);

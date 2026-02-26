@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
 export class HomeBreadcrumbComponent {
   @Input() isHideCategoriesBtnAvailable?: boolean = true;
 
-  constructor(private router: Router) {}
+  constructor(private readonly router: Router) {}
 
   navigateToHomePage() {
     this.router.navigate(['/homepage']);

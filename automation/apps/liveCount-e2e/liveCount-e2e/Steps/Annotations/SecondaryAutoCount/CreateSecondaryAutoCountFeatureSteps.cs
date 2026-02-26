@@ -144,10 +144,7 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
     public void ThenTheEstimatorDeletesAPointAndValidatesSecondaryCountOnAutoCountSidePanel()
     {
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(535, 648, "delete");
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       _assertHelper.AutoCountSecondaryResultsAssertHelper(_expectedCountDeleted);
     }
@@ -168,11 +165,10 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
     [Then(@"the estimator validates the count of drawn secondary results")]
     public void ThenTheEstimatorValidatesTheCountOfDrawnSecondaryResults()
     {
-      PointCoords[] xyPointCoords = { new(930, 400) };
+      PointCoords[] xyPointCoords = { new(534, 501) };
 
       DrawSecondaryAutoCountResults(0);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
-      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(_expectedSecondaryDrawnCount.secondaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
@@ -185,7 +181,6 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
 
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
-      _waitHelper.PowerNap("medium");
       _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_expectedStyleData);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(_expectedSecondaryDrawnCount.secondaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
@@ -238,7 +233,7 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
     private void CreateSecondaryAutoCount(string rotationOption)
     {
       RectangleCoords xyRecCoords = new(510, 459, 558, 543);
-      int[] secondarySearchxyCoords = { -155, -330, 35, -150 };
+      RectangleCoords secondarySearchxyCoords = new (520, 468, 540, 485);
 
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _primarySearchName.primaryAutoCountSearchName, _sliderConfidence.seventyPercent, _rotation.originalRotation);
@@ -249,31 +244,21 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
     private void DrawSecondaryAutoCountResults(int index)
     {
       _graphicalTakeoffAutoCountPage.ClickOnReturnedSecondarySearchResult(index);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
-      _waitHelper.PowerNap("medium");
     }
 
     private void DrawSelectedSecondaryResultsReviewOnDrawing()
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResultCount();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickOnReturnedSecondarySearchResult(0);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountHelper.DeselectResultsReviewOnDrawing();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickAutoCountLayerDropdown();
       _graphicalTakeoffAutoCountPage.ClickSpecificRecordAutoCountLayerComboBox("LCN Auto Layer");
       _graphicalTakeoffAutoCountPage.ClickDrawAndContinueButton();
-      // due to the amount of annotations being drawn, the wait time is increased
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
+
     }
   }
 }

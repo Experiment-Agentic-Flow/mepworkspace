@@ -7,7 +7,6 @@ describe('HcuiTakeoffEstimateFeatureModule', () => {
       imports: [HcuiTakeoffEstimateFeatureModule],
     }).compileComponents();
   });
-
   it('should create', () => {
     expect(HcuiTakeoffEstimateFeatureModule).toBeDefined();
   });

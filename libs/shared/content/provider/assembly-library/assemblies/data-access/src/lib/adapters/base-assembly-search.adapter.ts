@@ -90,7 +90,7 @@ export abstract class BaseAssemblySearchAdapter implements ContentSearchAdapter 
   protected mapToPagedSearchResults(response: AssemblyLibrarySearchResponse): PagedSearchResults {
     return {
       totalCount: response.totalItems,
-      data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId })),
+      data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId, hasDetails: true })),
     };
   }
 
@@ -109,5 +109,14 @@ export abstract class BaseAssemblySearchAdapter implements ContentSearchAdapter 
     ]);
 
     return throwError(error);
+  }
+
+  loadResultDetails(itemId: string): Observable<{ id: any }[]> {
+    return this.assemblyLibrarySearchService.getAssemblyDetails(itemId).pipe(
+      map((assembly) => {
+         // add unique identifier to each item to avoid issues with grids requiring unique keys
+        return assembly.items.map(item => ({ ...item, id: Guid.create().toString() }));
+      })
+    );
   }
 }

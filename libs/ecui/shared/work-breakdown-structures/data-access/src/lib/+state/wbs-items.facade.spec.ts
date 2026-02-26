@@ -135,21 +135,21 @@ describe('WbsItemsFacade', () => {
     });
     it('ClearCreatedWbsItem should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.clearCreatedWbsItem();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedWbsItem());
     });
     it('clearUpdatedWbsItem should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.clearUpdatedWbsItem();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedWbsItem());
     });
     it('CreateWbsItem should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const wbsItem = createWbsItems('Product-AAA');
       facade.createWbsItem(wbsItem);
@@ -157,7 +157,7 @@ describe('WbsItemsFacade', () => {
     });
     it('editWbsItem should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const wbsItem = createWbsItems('Product-AAA');
       const patch = new JsonPatch();
@@ -166,21 +166,21 @@ describe('WbsItemsFacade', () => {
     });
     it('deleteWbsItem should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.deleteWbsItem('2');
       expect(dispatchSpy).toHaveBeenCalledWith(new WbsItemDelete('2'));
     });
     it('loadAll should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.loadAll();
       expect(dispatchSpy).toHaveBeenCalledWith(new LoadWbsItems());
     });    
     it('clearWbsItemsState should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       facade.clearWbsItemsState();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearWbsItemsState());

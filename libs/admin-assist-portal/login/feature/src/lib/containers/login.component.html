@@ -6,24 +6,28 @@
     <div class="container-right">
         <div class="flex-column">
             <modus-wc-card layout="vertical" padding="normal">
-              <span slot="title" class="title">{{ t('welcome') }} <span class="medium-bold">{{ t('applicationName') }}</span></span>
-              <span slot="subtitle">{{ t('subtitle') }}</span>
-              
+              <span id="welcomeMessage" slot="title" class="title">{{ t('welcome') }} <span class="medium-bold">{{ t('applicationName') }}</span></span>
+              <span id="signInMessage" slot="subtitle">{{ t('subtitle') }}</span>
+
               <div slot="actions" class="modus-wc-justify-end">
-                <modus-wc-button aria-label="Sign In" (click)="signInClick()">{{ t('signInBtn') }}</modus-wc-button>
+                <modus-wc-button id="signInButton" aria-label="Sign In" (click)="signInClick()">{{ t('signInBtn') }}</modus-wc-button>
               </div>
             </modus-wc-card>
-    
-            <a class="copyright" href="https://www.trimble.com/en/about" target="blank">
+
+            <a id="copyrightLink" class="copyright" href="https://www.trimble.com/en/about" target="blank">
                 <span>© Copyright {{copyrightStartYear}} - {{copyrightCurrentYear}}, Trimble Inc.</span>
             </a>
         </div>
     </div>
 
     <modus-wc-modal modal-id="error-modal" fullscreen="false" backdrop="false" position="center" show-close="true" show-fullscreen-toggle="false">
-        <span slot="header">{{ t('loginErrorModal.title') }}</span>
-        <span slot="content" [innerHTML]="t('loginErrorModal.message', { link: tradeServiceLink })"></span>
+        <span id="loginErrorTitle" slot="header">{{ t('loginErrorModal.title') }}</span>
+        <span id="loginErrorMessage" slot="content">
+          {{ t('loginErrorModal.message') }}
+          <a id="tradeServiceLiveLink" href="{{ tradeServiceLink }}" target="_blank">Trade Service</a>
+          .
+        </span>
 
-        <modus-wc-button slot="footer" (click)="closeModal()">{{ t('loginErrorModal.closeBtn') }}</modus-wc-button>
+        <modus-wc-button id="loginErrorButton" slot="footer" (click)="closeModal()">{{ t('loginErrorModal.closeBtn') }}</modus-wc-button>
     </modus-wc-modal>
 </div>

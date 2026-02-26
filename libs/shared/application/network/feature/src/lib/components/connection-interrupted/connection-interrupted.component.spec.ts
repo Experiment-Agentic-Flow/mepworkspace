@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
@@ -25,7 +25,9 @@ describe('ConnectionInterruptedComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: NetworkService, useValue: networkService }],
+      providers: [{ provide: NetworkService, useValue: networkService },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
   });
 

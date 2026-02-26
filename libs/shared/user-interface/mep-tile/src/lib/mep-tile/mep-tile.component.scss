@@ -5,20 +5,12 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  width: 100%;
-  height: 100%;
-  padding: 16px 10px 10px;
+  padding: 16px;
   background-color: colors.$col_neutral_white;
   border: 1px solid colors.$col_neutral_gray_1;
   border-radius: 8px;
-  box-sizing: border-box;
-  font-family: font.$sans-serif;
   color: colors.$col_neutral_gray_10;
   transition: box-shadow 0.2s ease-in-out;
-
-  &:hover {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-  }
 
   .tile-header {
     display: flex;
@@ -27,23 +19,19 @@
   }
 
   .tile-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
     width: 24px;
     height: 24px;
 
     svg-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: inherit;
-      height: inherit;
+      display: block;
+      width: 100%;
+      height: 100%;
 
       ::ng-deep svg {
-        width: inherit;
-        height: inherit;
+        display: block;
+        width: 100%;
+        height: 100%;
 
         path {
           fill: colors.$col_trimble_brand_neutral_gray;
@@ -69,7 +57,6 @@
   .tile-description,
   .tile-sub-descriptions li {
     margin: 0;
-    font-weight: font.$font-weight-regular;
     font-size: 14px;
     line-height: 21px;
   }
@@ -93,24 +80,14 @@
       }
     }
   }
-
-  .tile-footer {
-    display: flex;
-    align-items: center;
-  }
 }
 
 :host ::ng-deep .tile-button.dx-button.dx-button-mode-outlined.dx-button-default {
-  width: auto;
-  min-width: auto;
-  max-width: none;
   height: 32px;
   padding: 8px 0;
-  border: 1px solid colors.$col_trimble_brand_blue;
+  border: 1px solid colors.$col_blue;
   border-radius: 8px;
-  background-color: transparent;
-  color: colors.$col_trimble_brand_blue;
-  font-family: font.$sans-serif;
+  color: colors.$col_blue;
   font-weight: font.$font-weight-semi-bold;
   font-size: 14px;
   line-height: 16px;
@@ -118,9 +95,8 @@
 
   &:hover:not(.dx-state-disabled),
   &.dx-state-hover:not(.dx-state-disabled) {
-    background-color: colors.$col_neutral_gray_0;
-    border-color: colors.$col_neutral_gray_9;
-    color: colors.$col_neutral_gray_9;
+    background-color: rgba(colors.$col_blue, 0.17);
+    color: colors.$col_light_blue_structural_4;
   }
 
   &:focus,
@@ -132,17 +108,19 @@
 
   &:focus:not(.dx-state-disabled),
   &:focus-visible:not(.dx-state-disabled),
-  &:active:not(.dx-state-disabled),
-  &.dx-state-focused:not(.dx-state-disabled),
-  &.dx-state-active:not(.dx-state-disabled) {
-    background-color: colors.$col_neutral_gray_1;
-    border-color: colors.$col_trimble_brand_blue;
-    color: colors.$col_trimble_brand_blue;
+  &.dx-state-focused:not(.dx-state-disabled) {
+    background-color: rgba(colors.$col_blue, 0.2);
+    color: colors.$col_light_blue_structural_3;
   }
 
-  .dx-button-content {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  &:active:not(.dx-state-disabled),
+  &.dx-state-active:not(.dx-state-disabled) {
+    background-color: rgba(colors.$col_blue, 0.2);
+    color: colors.$col_light_blue_structural_3;
+  }
+
+  &.dx-state-disabled {
+    border-color: rgba(colors.$col_blue, 0.3);
+    color: rgba(colors.$col_blue, 0.3);
   }
 }

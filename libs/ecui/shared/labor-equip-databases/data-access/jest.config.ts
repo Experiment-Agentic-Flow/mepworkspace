@@ -1,0 +1,12 @@
+import jestConfigBuilder from '../../../../../jest.config-builder';
+
+export default jestConfigBuilder('ecui/shared/labor-equip-databases/data-access', {
+    coverageThreshold: {
+      global: {
+        statements: 95,
+        branches: 88,
+        functions: 91,
+        lines: 96,
+      },
+    },
+  });

@@ -1,15 +1,16 @@
 import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
-import { TranslocoService } from "@jsverse/transloco";
-import { NameSearchProvider, TextInputLogic, TextInputLogicMode, TextInputValidator, TitleBarService } from "@hcworkspace/ecui/ui-common";
+import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
+import { AutoCompleteComponent, NameSearchProvider, TextInputComponent, TextInputLogic, TextInputLogicMode, TextInputValidator, TitleBarService } from "@hcworkspace/ecui/ui-common";
 import { FocusHelper } from "@hcworkspace/ecui/utils-common";
 import { LabEqRateTableDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqRateTable } from "../labeqratetable-viewrec-manager";
+import { FormsModule } from "@angular/forms";
 
 @Component({
-    selector: "twineworkspace-labeq-rate-table-info",
-    templateUrl: "./labeq-rate-table-info-component.html",
-    styleUrls: ["./labeq-rate-table-info-component.scss"],
-  standalone: false
+  selector: "twineworkspace-labeq-rate-table-info",
+  templateUrl: "./labeq-rate-table-info-component.html",
+  styleUrls: ["./labeq-rate-table-info-component.scss"],
+  imports: [TranslocoDirective, TextInputComponent, AutoCompleteComponent, FormsModule]
 })
 
 export class LabEqRateTableInfoComponent implements OnInit {
@@ -57,7 +58,7 @@ export class LabEqRateTableInfoComponent implements OnInit {
         const existsErrorCode = "nameAlreadyExists2";
         const newName = this.rateTableNameLogic.value.trim();
 
-        const duplicateName = this.allLabEqRateTableData.any((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
+        const duplicateName = this.allLabEqRateTableData.some((rt) => rt.name == newName && rt.id != this.labEqRateTable.id);
         if (duplicateName) {
             this.rateTableNameLogic.errorCode = existsErrorCode;
         } else if (this.rateTableNameLogic.errorCode == existsErrorCode) {

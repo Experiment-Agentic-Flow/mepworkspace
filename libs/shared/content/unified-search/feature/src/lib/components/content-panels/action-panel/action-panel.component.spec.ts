@@ -11,7 +11,7 @@ import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ActionPanelComponent } from './action-panel.component';
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { fi } from 'date-fns/locale';
 import { ActionsOptions } from './action-panel.options';
 
@@ -51,6 +51,7 @@ describe('ActionPanelComponent', () => {
         { provide: SearchFacade, useValue: searchFacadeStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   }));

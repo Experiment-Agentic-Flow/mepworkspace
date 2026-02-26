@@ -3,8 +3,8 @@ import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
-import { AiDesignationsFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
-import { ContentList, SplitterConfig } from '@hcworkspace/shared/estimating/content/assembly-library/model';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/content/assembly-library/data-access';
+import { SplitterConfig } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
@@ -14,12 +14,15 @@ import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../custom-assemblies-flags';
-import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AiScheduleReaderComponent } from '@hcworkspace/shared/estimating/schedules/feature';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
 
 @Component({
   selector: 'mep-assemblies',
@@ -29,7 +32,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     SharedContentListManagementFeatureModule,
     AssembliesGridComponent,
     AngularSplitModule,
-    DesignationsAutoCreateComponent,
+    AiScheduleReaderComponent,
     DxPopupModule,
     TranslocoDirective,
   ],
@@ -54,6 +57,11 @@ export class AssembliesComponent {
   customAddActions: DropDownButtonItem[] = [];
   showDesignationsAutoCreate: boolean = false;
   translationScope: ProviderScope | undefined;
+  showInProgressSpinner: boolean = false;
+  scheduleReaderTile: string = '';
+  scheduleReaderDescription: string = '';
+  processButtonText: string = '';
+
 
   @Input() assemblyCategory: string;
 
@@ -67,8 +75,8 @@ export class AssembliesComponent {
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
-    private aiDesignationsFacade: AiDesignationsFacade,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private toastService: MepToastService,
+    private schedulesApi: SchedulesApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.contentListManagementApi.showOrderedContent();
@@ -90,8 +98,12 @@ export class AssembliesComponent {
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
 
-    aiDesignationsFacade.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.closePopUp();
+    schedulesApi.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.scheduleProcessing();
+    });
+
+    schedulesApi.createAiDesignationsFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.scheduleProcessing();
     });
   }
 
@@ -109,6 +121,30 @@ export class AssembliesComponent {
             },
           ];
         });
+
+      this.translocoService
+        .selectTranslate('designationsAutoCreate.createDesignationsFromListTitle', {}, this.translationScope)
+        .pipe(take(1))
+        .subscribe((translatedText) => {
+         this.scheduleReaderTile = translatedText;
+        });
+      
+       this.translocoService
+        .selectTranslate('designationsAutoCreate.createDesignationsFromListDescription', {}, this.translationScope)
+        .pipe(take(1))
+        .subscribe((translatedText) => {
+         this.scheduleReaderDescription = translatedText;
+        }); 
+
+      this.translocoService
+        .selectTranslate('designationsAutoCreate.processSchedulesButton', {}, this.translationScope)
+        .pipe(take(1))
+        .subscribe((translatedText) => {
+          this.processButtonText = translatedText;
+      }); 
+
+
+      
     }
     this.estimateId =
       this.assemblyCategory === AssemblyCategory.Designation ? this.estimatesApi.selectedEstimateId() : null;
@@ -138,9 +174,46 @@ export class AssembliesComponent {
   }
 
   closePopUp() {
-    this.aiDesignationsFacade.aiDrawingSelected(null);
     this.showDesignationsAutoCreate = false;
-    this.sharedGraphicalTakeoffApi.cancelAllSelectionRectangles();
-    this.aiDesignationsFacade.deleteAllSchedules();
+  }
+
+  onProcessDesignations(schedules: AISchedule[]) {
+    this.showInProgressSpinner = true;
+    const listCategories = 'Estimating:Designations';
+    const estimateId = this.estimatesApi.selectedEstimateId();
+
+    const batchSchedules = schedules.map(schedule => ({
+      designations: schedule.designations,
+      contentList: {
+        description: schedule.name,
+        parentId: null,
+        entityId: estimateId,
+      } as ContentList,
+      drawingId: schedule.drawingId,
+    }));
+
+    this.schedulesApi.createAiDesignationsAndContentList(
+      estimateId,
+      listCategories,
+      batchSchedules
+    );
+  }
+
+  onCancelButtonClicked() {
+    this.closePopUp();
+  }
+
+  scheduleProcessing() {
+    if (this.schedulesApi.aiSchedulesPending().length === this.schedulesApi.aiSchedulesCreated().length) {
+      this.showInProgressSpinner = false;
+      this.closePopUp();
+      this.schedulesApi.createSchedulesComplete();
+      if (this.schedulesApi.aiSchedulesCreated().some(schedule => schedule.status === AIScheduleStatus.failure)) {
+        this.toastService.error(
+          this.translocoService.translate('assemblies.designationsAutoCreate.createDesignationsFailed')
+        )
+      }
+      this.schedulesApi.deleteAllSchedules();
+    }
   }
 }

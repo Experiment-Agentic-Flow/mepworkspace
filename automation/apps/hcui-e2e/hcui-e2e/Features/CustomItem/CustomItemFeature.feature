@@ -36,6 +36,7 @@ Scenario: Estimator cancels create and commit custom item
 		| regionIndustry |
 		| USElec         |
 
+@p1
 Scenario: Estimator edits custom item values
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator has created an estimate in a project
@@ -49,6 +50,7 @@ Scenario: Estimator edits custom item values
 		| regionIndustry |
 		| USElec         |
 
+@p1
 Scenario: Estimator deletes custom item 
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator has created an estimate in a project
@@ -63,6 +65,7 @@ Scenario: Estimator deletes custom item
 		| regionIndustry |
 		| USElec         |
 
+@p1
 Scenario: Estimator retakeoff custom item
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator has created an estimate in a project

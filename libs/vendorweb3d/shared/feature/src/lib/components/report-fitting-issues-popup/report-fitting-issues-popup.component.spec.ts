@@ -3,7 +3,7 @@ import { ReportFittingIssuesPopupComponent } from './report-fitting-issues-popup
 import { BehaviorSubject } from 'rxjs';
 import { Vendorweb3dFittingIssuesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { PopupResponse, PopupType, ReportFittingIssueProductInfo } from '@hcworkspace/vendorweb3d/shared/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 
 describe('ReportFittingIssuesPopupComponent', () => {
@@ -34,6 +34,7 @@ describe('ReportFittingIssuesPopupComponent', () => {
       providers: [
         { provide: Vendorweb3dFittingIssuesFacade, useValue: fittingIssuesFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
+        provideZoneChangeDetection()
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

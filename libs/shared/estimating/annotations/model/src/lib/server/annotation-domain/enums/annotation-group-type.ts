@@ -22,4 +22,5 @@ export enum AnnotationGroupType {
   linkedView = 'linkedView',
   image = 'image',
   pathway = 'pathway',
+  avoidanceArea = 'avoidanceArea',
 }

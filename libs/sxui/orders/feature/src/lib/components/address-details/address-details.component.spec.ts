@@ -16,7 +16,7 @@ import { CivicAddress } from "@hcworkspace/shared/user-interface/mep-civic-addre
 import { ProcurementProjectResponse } from "@hcworkspace/sxui/procurement-projects/model";
 import { ContactResponse, Paginated } from "@hcworkspace/shared/content/distributor/management/model";
 import { FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from "@angular/forms";
-import { forwardRef } from "@angular/core";
+import { forwardRef, provideZoneChangeDetection } from '@angular/core';
 import { MatMenu, MatMenuItem, MatMenuModule } from "@angular/material/menu";
 import { DxCheckBoxModule, DxDateBoxModule, DxRadioGroupModule } from "devextreme-angular";
 import { SharedContactsUiModule } from "@hcworkspace/shared-platform-mep-contacts-ui";
@@ -157,6 +157,7 @@ describe('AddressDetailsComponent', () => {
           useExisting: forwardRef(() => component),
           multi: true,
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

@@ -1,4 +1,4 @@
-import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { FormulaMetaData, FormulaMetaDataDto, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { AssemblyMember } from '../viewmodel/assembly-member'
 import { AssemblyDto } from '../assembly';
@@ -16,7 +16,7 @@ export class Assembly {
   members: AssemblyMember[];
   variables: Variable[];
   formulaDefinition: string;
-  formulaMetaData: string;    
+  formulaMetaData: FormulaMetaData;    
   wbsItemsByCode: { [wbsTypeCode: string]: WbsItem };
 
   constructor() {
@@ -25,20 +25,20 @@ export class Assembly {
     this.wbsItemsByCode = {};
   }
 
-  static loadAssemblyFormulaIntoDto(assembly: AssemblyDto | Assembly, dto: { id: string, name: string, formulaDefinition: string, formulaMetaData: string, unit: string, variables: { name: string, unit: string }[] }) {
+  static loadAssemblyFormulaIntoDto(assembly: AssemblyDto | Assembly, dto: { id: string, name: string, formulaDefinition: string, formulaMetaData: FormulaMetaDataDto, unit: string, variables: { name: string, unit: string }[] }) {
     dto.id = assembly.id;
     dto.name = assembly.description ?? "";
     dto.formulaDefinition = assembly.formulaDefinition ? assembly.formulaDefinition.trim() : "";
-    dto.formulaMetaData = assembly.formulaMetaData;
+    dto.formulaMetaData = FormulaMetaData.toDto(assembly.formulaMetaData);
     dto.unit = assembly.unit ?? ""
     dto.variables = assembly.variables;
   }
 
-  static loadAssemblyMemberFormulaIntoDto(assemblyMember: AssemblyMemberDto | AssemblyMember, assembly: AssemblyDto | Assembly, dto: { id: string, name: string, formulaDefinition: string, formulaMetaData: string, unit: string, variables: { name: string, unit: string }[] }) {
+  static loadAssemblyMemberFormulaIntoDto(assemblyMember: AssemblyMemberDto | AssemblyMember, assembly: AssemblyDto | Assembly, dto: { id: string, name: string, formulaDefinition: string, formulaMetaData: FormulaMetaDataDto, unit: string, variables: { name: string, unit: string }[] }) {
     dto.id = assemblyMember.id;
     dto.name = assemblyMember.description ?? "";
     dto.formulaDefinition = assemblyMember.formulaDefinition ? assemblyMember.formulaDefinition.trim() : "";
-    dto.formulaMetaData = assemblyMember.formulaMetaData;
+    dto.formulaMetaData = FormulaMetaData.toDto(assemblyMember.formulaMetaData);
     dto.unit = assemblyMember.unit ?? "";
     dto.variables = assembly.variables;
   }
@@ -55,7 +55,7 @@ export class Assembly {
     this.members = dto.members ? dto.members.map((member) => { return new AssemblyMember(member, costLibraryItems)}) : [];
     this.variables = dto.variables;
     this.formulaDefinition = dto.formulaDefinition;
-    this.formulaMetaData = dto.formulaMetaData;
+    this.formulaMetaData = FormulaMetaData.fromDto(dto.formulaMetaData);
 
     this.wbsItemsByCode = {};
     let workBreakDownIds = dto.workBreakDownIds;
@@ -83,7 +83,7 @@ export class Assembly {
     dto.members = this.members ? this.members.map((member) => { return member.toDto()}) : [];
     dto.variables = this.variables;
     dto.formulaDefinition = this.formulaDefinition;
-    dto.formulaMetaData = this.formulaMetaData;
+    dto.formulaMetaData = FormulaMetaData.toDto(this.formulaMetaData);
       
     dto.workBreakDownIds = {};
     if (this.wbsItemsByCode) {

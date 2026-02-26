@@ -194,6 +194,10 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
 
     component.enableColumnFilter = this.options.enableColumnFilter;
     component.enableMultiSelect = this.options.enableMultiSelect;
+
+    this.searchFacade.resultDetails$.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((resultDetails) => {
+      component.setDetails(resultDetails);
+    });
   };
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
@@ -222,6 +226,10 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
 
     component.rowDblClicked.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((_) => {
       this.itemRowDblClicked.emit();
+    });
+
+    component.detailsExpanded.pipe(takeUntil(this.componentSubscriptionActive)).subscribe((resultId) => {
+      this.searchFacade.loadResultDetails(resultId);
     });
   }
 

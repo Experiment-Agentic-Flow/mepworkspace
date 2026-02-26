@@ -17,7 +17,6 @@ import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-takeoff-panel',
@@ -32,7 +31,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Input() panelWidth: string = '382';
   @Input() title: string = '';
 
-  @Output() committed = new EventEmitter<AnnotationGroup[]>();
+  @Output() committed = new EventEmitter<void>();
 
   private unsubscribe$ = new Subject<void>();
 
@@ -70,11 +69,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
     this.toggleVisibilityOnOpenChange();
 
-    this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroups) => {
+    this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.takeoffPanelForm.valid) {
         this.takeoffPanelFacade.takeoffPanelBusy();
 
-        this.committed.emit(annotationGroups);
+        this.committed.emit();
       } else {
         this.validateAllFormFields(this.takeoffPanelForm);
       }

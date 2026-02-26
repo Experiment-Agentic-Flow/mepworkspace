@@ -11,7 +11,7 @@ import {
   UpdateRelationshipDetailsRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
@@ -169,7 +169,8 @@ describe('EditRelationshipComponent', () => {
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
-        { provide: MepToastService, useFactory: () => toastServiceStub }
+        { provide: MepToastService, useFactory: () => toastServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

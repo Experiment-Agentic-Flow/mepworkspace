@@ -3,7 +3,7 @@ import { CableParallelCablesUi } from './cable-parallel-cables.ui';
 import { CableFacade, ParallelCablesSettings, ParallelCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable, of } from 'rxjs';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { defNumberOptions } from '../../../test-setup';
 import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
@@ -38,7 +38,8 @@ noInParallel: {additionalInfo: "", available: true, decimalPlaces: 2, maxValue: 
 
       providers: [
         {provide: CableFacade, useValue: cableFacade},
-        {provide: ApplyStateService, useValue: applyService}
+        {provide: ApplyStateService, useValue: applyService},
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
 

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { CloseoutFacade, ContractPayloadModel, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { NEVER, of } from 'rxjs';
 import { EstimateCloseoutSubContractorsComponent } from './estimate-closeout-sub-contractors.component';
@@ -24,6 +25,7 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: EstimatesApi, useValue: estimatesApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

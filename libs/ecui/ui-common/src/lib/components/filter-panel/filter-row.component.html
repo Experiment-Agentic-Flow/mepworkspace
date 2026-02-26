@@ -1,50 +1,55 @@
 <div class="row align-items-center sort-row" [ngStyle]="{'padding-bottom': (includeMagicLabel && editingInfo.isNewRow)? '15px': ''}">
-    <div class="col" *transloco="let tl; read:'filteringPanel'">
-        <div *ngIf="row > 0 && !editingInfo.isNewRow" class="row align-items-center row-and-or">
-            <!-- 
-                Tab to first and then arrows to others
-                See https://stackoverflow.com/questions/14322564/can-you-tab-through-all-radio-buttons
-            -->
-            <input type="radio" style="vertical-align: middle;" [checked]="!editingInfo.condition.booleanOr" (click)="toggleAnd()">
-            <label class="and-or">{{tl('and')}}</label>
-            <input type="radio" style="vertical-align: middle; margin-left: 10px;" [checked]="editingInfo.condition.booleanOr" (click)="toggleAnd()">
-            <label class="and-or">{{tl('or')}}</label>
-        </div>
-        <div id="wbsListDropdown-{{editingInfo.id}}" class="row align-items-center row-div">
-            <div class="col mr-2">
-                <field-list-dropdown #fieldListDropdownPanel *ngIf="isEditable; else nonSelectableRowLabel"
-                    [id]="'fieldList'" [displayCategories]="fieldInfoDisplayCategories" [disabledMembers]="disabledMembers"
-                    placeholder="{{tl('placeholderToSelectField')}}" title="{{tl('placeholderToSelectField')}}" width="100%" height="40px"
-                    (itemSelected)="onFieldSelection($event)">
-                </field-list-dropdown>
+  <div class="col" *transloco="let tl; read:'filteringPanel'">
+    @if (row > 0 && !editingInfo.isNewRow) {
+      <div class="row align-items-center row-and-or">
+        <!--
+        Tab to first and then arrows to others
+        See https://stackoverflow.com/questions/14322564/can-you-tab-through-all-radio-buttons
+        -->
+        <input type="radio" style="vertical-align: middle;" [checked]="!editingInfo.condition.booleanOr" (click)="toggleAnd()">
+        <label class="and-or">{{tl('and')}}</label>
+        <input type="radio" style="vertical-align: middle; margin-left: 10px;" [checked]="editingInfo.condition.booleanOr" (click)="toggleAnd()">
+        <label class="and-or">{{tl('or')}}</label>
+      </div>
+    }
+    <div id="wbsListDropdown-{{editingInfo.id}}" class="row align-items-center row-div">
+      <div class="col mr-2">
+        @if (isEditable) {
+          <field-list-dropdown #fieldListDropdownPanel
+            [id]="'fieldList'" [displayCategories]="fieldInfoDisplayCategories" [disabledMembers]="disabledMembers"
+            placeholder="{{tl('placeholderToSelectField')}}" title="{{tl('placeholderToSelectField')}}" width="100%" height="40px"
+            (itemSelected)="onFieldSelection($event)">
+          </field-list-dropdown>
+        } @else {
+          <div #selectedFieldlabel id="selectedFieldlabel-{{editingInfo.id}}" class="row">
+            <div class="col mr-2 text-truncate">
+              <span class="row-label text-truncate"> {{editingInfo.condition.fieldDisplayName}} </span>
             </div>
-            <ng-template #nonSelectableRowLabel>
-                <div #selectedFieldlabel id="selectedFieldlabel-{{editingInfo.id}}" class="row">
-                    <div class="col mr-2 text-truncate">
-                    <span class="row-label text-truncate"> {{editingInfo.condition.fieldDisplayName}} </span>
-                    </div>
-                </div>
-            </ng-template>
-            <div class="col-auto" [hidden]="editingInfo.isNewRow" style="margin-left: 10px">
-                <i *ngIf="showTrashIcon" id="trash" class="cursor-pointer ticons ticons-solid_trash mr-4" tabindex="0" style="font-size: 16px; color: #7b7a86"
-                click-on-enter-or-space (click)="filterRemoved.emit(editingInfo)" (keypress)="onExpandorCollapseRowInfoKeypress($event)"></i>
-            </div>
-            <div class="col-auto" [hidden]="editingInfo.isNewRow">
-                <i #expandCollapseIcon id="expandCollapseIcon-{{editingInfo.name}}" class="cursor-pointer" style="font-size: 24px;"
-                    [ngClass]="editingInfo?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
-                    click-on-enter-or-space (click)="expandOrCollapseRowInfo()" (keypress)="onExpandorCollapseRowInfoKeypress($event)"
-                    tabindex="0"></i>
-            </div>
-        </div>
-        <div id="expandedRow-{{editingInfo.id}}" [hidden]="editingInfo.isNewRow || !editingInfo.isExpanded"
-            class="row align-items-center justify-content-between">
-            <div class="col">
-                <div>
-                    <inner-filter [id]="'fcb'+ editingInfo.id" [notifyFilterChanged]="true" (filterChanged)="onFilterChanged($event)" [isActiveState]= "isActiveState"
-                        [filterSource]="editingInfo.filterSource" [selectedOptionsToFilter] ="editingInfo.selectedOptionsToFilter" [backupItems]="backupItems">
-                    </inner-filter>
-                </div>
-            </div>
-        </div>
+          </div>
+        }
+      </div>
+      <div class="col-auto" [hidden]="editingInfo.isNewRow" style="margin-left: 10px">
+        @if (showTrashIcon) {
+          <i id="trash" class="cursor-pointer ticons ticons-solid_trash mr-4" tabindex="0" style="font-size: 16px; color: #7b7a86"
+          click-on-enter-or-space (click)="filterRemoved.emit(editingInfo)" (keypress)="onExpandorCollapseRowInfoKeypress($event)"></i>
+        }
+      </div>
+      <div class="col-auto" [hidden]="editingInfo.isNewRow">
+        <i #expandCollapseIcon id="expandCollapseIcon-{{editingInfo.name}}" class="cursor-pointer" style="font-size: 24px;"
+          [ngClass]="editingInfo?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+          click-on-enter-or-space (click)="expandOrCollapseRowInfo()" (keypress)="onExpandorCollapseRowInfoKeypress($event)"
+        tabindex="0"></i>
+      </div>
     </div>
+    <div id="expandedRow-{{editingInfo.id}}" [hidden]="editingInfo.isNewRow || !editingInfo.isExpanded"
+      class="row align-items-center justify-content-between">
+      <div class="col">
+        <div>
+          <inner-filter [id]="'fcb'+ editingInfo.id" [notifyFilterChanged]="true" (filterChanged)="onFilterChanged($event)" [isActiveState]= "isActiveState"
+            [filterSource]="editingInfo.filterSource" [selectedOptionsToFilter] ="editingInfo.selectedOptionsToFilter" [backupItems]="backupItems">
+          </inner-filter>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

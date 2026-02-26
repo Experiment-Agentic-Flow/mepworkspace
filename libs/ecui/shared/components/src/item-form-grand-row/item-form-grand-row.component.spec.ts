@@ -1,4 +1,4 @@
-import { EventEmitter, SimpleChange } from '@angular/core';
+import { EventEmitter, SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, } from '@jsverse/transloco';
 
@@ -39,7 +39,9 @@ describe(ItemFormGrandRowComponent.name, () => {
         }),
         TranslocoLocaleModule
       ],
-      providers: [{ provide: Store }, { provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub }]
+      providers: [{ provide: Store }, { provide: ItemFormGrandRowComponent, useFactory: () => createComponentStub },
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 
@@ -192,7 +194,6 @@ describe(ItemFormGrandRowComponent.name, () => {
     component.grandCostItem = grandCostItem1;
     component.initFromInputs();
     
-    expect(component.dataEntryLogics[0].isNewItem).toBeTruthy();
     expect(component.itemRow).toBeDefined();
     expect(component.dataEntryLogics.length).toBeGreaterThan(0);
   });

@@ -1,6 +1,6 @@
 import { TestBed, ComponentFixture, fakeAsync, tick } from '@angular/core/testing';
 import { AppComponent } from './app.component';
-import { Component, Input } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { Store, StoreModule } from '@ngrx/store';
 import { EMPTY, of, BehaviorSubject, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -34,14 +34,13 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { Message, MultiWindowService } from 'ngx-multi-window';
 import { UtilityService } from './services/Utility.Service';
 import { ROUTE_PATHS } from './app.constants';
 import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { environment } from '../environments/environment';
 import LocalStore from 'devextreme/data/local_store';
 import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
-import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
+import { CommunicationStatusChangedPayload, ConnectionStatus, MultiWindowMessage, MultiWindowManager } from '@hcworkspace/ecui/utils-common';
 
 const featureMenuItems: any = [
   {
@@ -139,12 +138,12 @@ const sharedEstimateServiceStub = {
 };
 
 const multiWindowManagerStub = {
-  multiWindowMessage$: new Subject<Message>(),
-  multiWindowRelationStatusChanged$: new Subject<any>(),
-  registerAsChild: jasmine.createSpy('registerAsChild').and.returnValue(true),
+  multiWindowMessage$: new Subject<MultiWindowMessage>(),
+  multiWindowRelationStatusChanged$: new Subject<CommunicationStatusChangedPayload>(),
+  scheduleRegisterAsChild: jasmine.createSpy('scheduleRegisterAsChild'),
   sendMessageToChild: jasmine.createSpy('sendMessageToChild'),
   sendMessageToParent: jasmine.createSpy('sendMessageToParent'),
-  hasRegisteredChild: jasmine.createSpy('hasRegisteredChild'),
+  isAnyChildRegistered: jasmine.createSpy('isAnyChildRegistered'),
   promoteToParent: jasmine.createSpy('promoteToParent').and.returnValue(true),
   registerAsListener: jasmine.createSpy('registerAsListener').and.returnValue(true),
   unregister: jasmine.createSpy('unregister'),
@@ -199,8 +198,6 @@ describe('AppComponent', () => {
       logout() {},
     };
 
-    const multiWindowService = MockService(MultiWindowService);
-
     routes = [
       { path: 'libraries', component: AppComponent },
       { path: 'estimates', component: AppComponent },
@@ -212,6 +209,12 @@ describe('AppComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        UserAvatarComponent,
+        PrimaryButtonComponent,
+        ComboTitleComponent,
+        SnackbarComponent,
+        IconButtonComponent,
+        SpinnerComponent,
         RouterModule.forRoot(routes), 
         UiCommonModule,
         FeatureToggleModule,
@@ -231,12 +234,6 @@ describe('AppComponent', () => {
         AppComponent,
         MepActiveUserStubComponent,
         MepParentNavStubComponent,
-        SnackbarComponent,
-        IconButtonComponent,
-        UserAvatarComponent,
-        PrimaryButtonComponent,
-        SpinnerComponent,
-        ComboTitleComponent,
       ],
       providers: [
         Store,
@@ -247,7 +244,6 @@ describe('AppComponent', () => {
         { provide: LocalStore, useFactory: () => mockLocalStorage },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
-        { provide: MultiWindowService, useValue: multiWindowService },
         { provide: MultiWindowManager, useValue: multiWindowManagerStub },
         { provide: UtilityService, useFactory: () => MockService(UtilityService, utilityServiceStub) },
         { provide: CompanySetupFacade, useFactory: () => companySetupFacadeStub },
@@ -266,6 +262,7 @@ describe('AppComponent', () => {
               initLogRocket(): void {},
             }),
         },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
     store = TestBed.inject(Store);
@@ -298,23 +295,23 @@ describe('AppComponent', () => {
 
   describe('clickMenuExpandCollapse', () => {
     it('should expand menu', () => {
-      component.isMenuExpanded = true;
+      component.isMenuExpanded.set(true);
       component.clickMenuExpandCollapse();
 
-      expect(component.isMenuExpanded).toBe(true);
+      expect(component.isMenuExpanded()).toBe(true);
     });
   });
 
   describe('navMenuWidth', () => {
     it('navigation menu expand width', () => {
-      component.isMenuExpanded = true;
+      component.isMenuExpanded.set(true);
       component.navMenuWidth();
 
       expect(component.menuWidth).toBe('256px');
     });
 
     it('navigation menu collapsed width', () => {
-      component.isMenuExpanded = false;
+      component.isMenuExpanded.set(false);
       component.navMenuWidth();
 
       expect(component.menuWidth).toBe('52px');
@@ -343,17 +340,17 @@ describe('AppComponent', () => {
   });
 
   it('menu onKeyExpandCollapse press using enter key', () => {
-    component.isMenuExpanded = true;
+    component.isMenuExpanded.set(true);
     component.onKeyExpandCollapse({ key: KeyboardEventKey.Enter } as KeyboardEvent);
 
-    expect(component.isMenuExpanded).toBe(true);
+    expect(component.isMenuExpanded()).toBe(true);
   });
 
   it('menu onKeyExpandCollapse press using space key', () => {
-    component.isMenuExpanded = true;
+    component.isMenuExpanded.set(true);
     component.onKeyExpandCollapse({ key: KeyboardEventKey.Space } as KeyboardEvent);
 
-    expect(component.isMenuExpanded).toBe(true);
+    expect(component.isMenuExpanded()).toBe(true);
   });
 
   it('set active language', () => {
@@ -488,13 +485,13 @@ describe('AppComponent', () => {
   });
 
   it('should switchTitleBarItem', () => {
-    component.titleBarItem = new Estimate('abc');
+    component.titleBarItem.set(new Estimate('abc'));
     component.switchTitleBarItem('');
     component.setTitleBarMode(TitleBarMode.Estimate);
     component.switchTitleBarItem('123');
     component.returnToParent();
 
-    component.titleBarItem = new LabEqRateTableDto();
+    component.titleBarItem.set(new LabEqRateTableDto());
     component.setTitleBarMode(TitleBarMode.LabEqRateTable);
     component.switchTitleBarItem('123');
     component.returnToParent();
@@ -520,7 +517,7 @@ describe('AppComponent', () => {
     component.titleBarItemChanged(titleBarItem);
     component.setTitleBarMode(TitleBarMode.LabEqRateTable);
     component.titleBarItemChanged(titleBarItem);
-    expect(component.titleBarItem).toBe(undefined);
+    expect(component.titleBarItem()).toBe(undefined);
   });
 
   describe('ngOnInit', () => {
@@ -611,9 +608,10 @@ describe('AppComponent', () => {
 
       let titleBarService = TestBed.inject(TitleBarService);
       spyOnProperty(titleBarService, 'titleBarItemName$').and.returnValue(of({ id: '1', name: 'name' }));
+      spyOnProperty(titleBarService, 'titleBarItem$').and.returnValue(of({ id: '1', name: 'name' }));
       component.ngOnInit();
       tick(0);
-      expect(component.titleBarItem.name).toEqual('name');
+      expect(component.titleBarItem().name).toEqual('name');
     }));
 
     it('should call initLogRocket', () => {
@@ -669,17 +667,6 @@ describe('AppComponent', () => {
     });
   });
 
-  it('should call beforeUnloadHandler and unloadHandler', () => {
-    let multiWindowService = TestBed.inject(MultiWindowService);
-    let clearSpy = spyOn(multiWindowService, 'clear');
-
-    component.beforeUnloadHandler(undefined);
-    expect(clearSpy).toHaveBeenCalled();
-
-    component.unloadHandler(undefined);
-    expect(clearSpy).toHaveBeenCalled();
-  });
-
   describe('ngOnInit', () => {
     describe('multiWindowRelationStatusChanged$', () => {
       it('should handle multiWindowRelationStatusChanged when connection status changes', () => {
@@ -704,7 +691,7 @@ describe('AppComponent', () => {
         // Simulate a connection established message
         multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
           estimateId: '123',
-          isConnected: true,
+          connectionStatus: ConnectionStatus.Connected,
           selfWasParent: true,
           selfWasChild: false
         });
@@ -717,7 +704,7 @@ describe('AppComponent', () => {
         // Simulate a connection lost message
         multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
           estimateId: '123',
-          isConnected: false,
+          connectionStatus: ConnectionStatus.Disconnected,
           selfWasParent: true,
           selfWasChild: false
         });
@@ -726,6 +713,20 @@ describe('AppComponent', () => {
         // The drawings menu should be deselected and openingCanvasTab should be called again
         expect(component.featureMenuItems[0].selected).toBe(false);
         expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
+
+        // Simulate a connection pending message
+        multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
+          estimateId: '123',
+          connectionStatus: ConnectionStatus.Pending,
+          selfWasParent: true,
+          selfWasChild: false
+        });
+        fixture.detectChanges();
+
+        // The drawings menu should be selected and openingCanvasTab should be called with false
+        // (Pending status is treated similarly to Connected - menu is selected but openingCanvasTab(false) is called)
+        expect(component.featureMenuItems[0].selected).toBe(true);
+        expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
       });
     });
 
@@ -733,7 +734,7 @@ describe('AppComponent', () => {
       // Simulate a disconnection where this window was a child
       multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
         estimateId: '123',
-        isConnected: false,
+        connectionStatus: ConnectionStatus.Disconnected,
         selfWasChild: true
       });
       
@@ -763,12 +764,15 @@ describe('AppComponent', () => {
 
       // Verify the effects of the message
       expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
-      expect(component.titleBarItem).toEqual({ id: mockEstimate.id, name: mockEstimate.name });
+      expect(component.titleBarItem()).toEqual({ id: mockEstimate.id, name: mockEstimate.name });
     });
   });
 
   describe('navigateTo', () => {
-    it('should navigate', () => {
+    it('should navigate to drawings url', () => {
+      // Mock that there's no registered child window
+      multiWindowManagerStub.isAnyChildRegistered.and.returnValue(false);
+
       component.drawingsURL = '/drawings';
       component.estimateOpenedURL = '/estimates/';
       const location = TestBed.inject(Location);
@@ -787,13 +791,13 @@ describe('AppComponent', () => {
       component.estimateId = '1213';
       
       // Mock that there's no registered child window
-      multiWindowManagerStub.hasRegisteredChild.and.returnValue(false);
+      multiWindowManagerStub.isAnyChildRegistered.and.returnValue(false);
 
       // Call navigateTo to trigger the private navigateToDrawingsPage method
       component.navigateTo(component.drawingsURL);
 
       // Verify the MultiWindowManager methods were called
-      expect(multiWindowManagerStub.hasRegisteredChild).toHaveBeenCalled();
+      expect(multiWindowManagerStub.isAnyChildRegistered).toHaveBeenCalled();
       expect(multiWindowManagerStub.promoteToParent).toHaveBeenCalled();
       
       // Verify URL creation and window opening

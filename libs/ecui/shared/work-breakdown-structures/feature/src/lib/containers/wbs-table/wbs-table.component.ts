@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked, ViewChild } from "@angular/core";
-import { TranslocoService } from "@jsverse/transloco";
+import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
 import { FieldPath, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { DataType, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
 import {
@@ -17,7 +17,10 @@ import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
   BaseModalData,
-  ConfirmModalData
+  ConfirmModalData,
+  ComboTitleComponent,
+  TableComponent,
+  SpinnerComponent
 } from "@hcworkspace/ecui/ui-common";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
@@ -27,6 +30,7 @@ import { Router } from "@angular/router";
 import { takeUntil,  } from "rxjs/operators";
 import { Subject } from "rxjs";
 import { HttpErrorResponse } from "@angular/common/http";
+
 
 export enum WbsMoreKeys {
   statusOnline = 'Enable WBS Table Sharing',
@@ -38,7 +42,7 @@ export enum WbsMoreKeys {
   selector: "twineworkspace-wbshierarchiestable",
   templateUrl: "./wbs-table.component.html",
   styleUrls: ["./wbs-table.component.scss"],
-  standalone: false
+  imports: [TranslocoDirective, ComboTitleComponent, TableComponent, SpinnerComponent, BsConfirmModalComponent, BsSimpleModalComponent]
 })
 export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewChecked {
   static readonly constRouter = 'WBS Type';
@@ -116,7 +120,7 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
       if (update) {
         const fieldName = FieldPath.nameof<WbsHierarchy>("isOnline");
         const patchItemOnline = update.patch.getReplacePatchItemByFieldName(fieldName);
-        const wbsHierarchy = this.allWbsHierarchies.firstOrDefault(wh => wh.id == update.wbsHierarchy.id);
+        const wbsHierarchy = this.allWbsHierarchies.find(wh => wh.id == update.wbsHierarchy.id);
         // be sure this firing is the data and change we want
         if (patchItemOnline && wbsHierarchy) {
           update.wbsHierarchy.isOnline = patchItemOnline.value;
@@ -202,15 +206,15 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
             else 
               errorText = error.statusText;
           } 
-          this.emptyStateData.innerHtml = this.translate("emptyStateLoadErrorText", { errorText: errorText });
+          this.emptyStateData.innerText = this.translate("emptyStateLoadErrorText", { errorText: errorText });
           this.emptyStateData.icon = "sad-faces.svg";
       } else if  (this.wbsHierarchiesLoaded) {
           this.emptyStateData.icon = "empty-cl-item-asm.svg";
           this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
-          this.emptyStateData.innerHtml = this.translate("emptyStateNoRowsText");
+          this.emptyStateData.innerText = this.translate("emptyStateNoRowsText");
       } else {
           this.emptyStateData.title = this.translate("emptyStateLoadingTitle");
-          this.emptyStateData.innerHtml = this.translate("emptyStateLoadingText");
+          this.emptyStateData.innerText = this.translate("emptyStateLoadingText");
           this.emptyStateData.icon = EmptyStateData.noIcon;          
       }
   }

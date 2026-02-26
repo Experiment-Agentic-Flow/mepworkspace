@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { QuotesAndOrdersDetailsComponent } from './quotes-and-orders-details.component';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { Router } from '@angular/router';
@@ -116,6 +117,7 @@ describe('QuotesAndOrdersDetailComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

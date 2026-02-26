@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SuccessMessageComponent } from './success-message.component';
 
 describe('SuccessMessageComponent', () => {
@@ -7,7 +8,10 @@ describe('SuccessMessageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SuccessMessageComponent ]
+      declarations: [ SuccessMessageComponent ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });

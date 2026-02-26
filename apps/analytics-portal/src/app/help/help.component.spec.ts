@@ -24,7 +24,7 @@ import { ContactInformationComponent } from './components/contact-information/co
 import { ReleaseNotesComponent } from './components/release-notes/release-notes.component';
 import { HelpComponent } from './help.component';
 import { HttpClientModule } from '@angular/common/http';
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { MockComponent } from 'ng-mocks';
 import { MockModalService } from '../../testing/mocks/mock-modal.service';
 import { MockReportsService } from '../../testing/mocks/mock-reports.service';
@@ -52,7 +52,8 @@ describe('HelpComponent', () => {
         { provide: IdentityService, useClass: MockIdentityService },
         { provide: ModalService, useClass: MockModalService},
         { provide: ReportsService, useClass: MockReportsService},
-        { provide: CustomerService, useClass: MockCustomerService }
+        { provide: CustomerService, useClass: MockCustomerService },
+        provideZoneChangeDetection()
       ],
       imports: [OAuthModule.forRoot(), RouterModule.forRoot([]), HttpClientModule]
 

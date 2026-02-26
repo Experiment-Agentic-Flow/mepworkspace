@@ -13,7 +13,9 @@ export enum ToastMessage {
   Paused = 'was paused.',
   Cancelled = 'was cancelled.',
   GenerateAnalyticsReportSuccess = 'Analytics has been generated successfully.',
-  GeneratingAnalyticsReportInProgress = 'Generating analytics. Do not close the window.'
+  GeneratingAnalyticsReportInProgress = 'Generating analytics. Do not close the window.',
+  DeleteTrainingData = 'removed from the data set.',
+  DeleteTrainingDataFailed = 'failed to be removed from the data set.',
 }
 
 export enum ActionType {
@@ -26,4 +28,6 @@ export enum ActionType {
   Paused = 'Paused',
   GenerateAnalyticsReportSuccess = 'GenerateAnalyticsReportSuccess',
   GeneratingAnalyticsReportInProgress = 'GeneratingAnalyticsReportInProgress',
+  DeleteTrainingData = 'DeleteTrainingData',
+  DeleteTrainingDataFailed = 'DeleteTrainingDataFailed',
 }

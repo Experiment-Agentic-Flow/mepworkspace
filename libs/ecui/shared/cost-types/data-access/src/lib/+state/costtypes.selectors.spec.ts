@@ -1,4 +1,4 @@
-import { CostTypeDto } from '../models/dto/costtype';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CosttypesState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
 

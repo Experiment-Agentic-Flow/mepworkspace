@@ -1,4 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Guid } from 'guid-typescript';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterPanelComponent } from './filter-panel.component';
@@ -19,6 +20,7 @@ describe('FilterPanelComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        FilterPanelComponent, FilterRowComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -28,8 +30,8 @@ describe('FilterPanelComponent', () => {
         }),
         UiCommonModule
       ],
-      declarations: [FilterPanelComponent, FilterRowComponent],
       providers: [
+        provideZoneChangeDetection()
       ]
     })
       .compileComponents();

@@ -15,12 +15,17 @@ import { KeyboardEventKey } from '../common/keyboard';
 import { SpreadsheetClipboard } from '../../spreadsheet-clipboard/spreadsheet-clipboard';
 
 import { TextInputLogic } from './logic/text-input-logic';
+import { NgClass, NgStyle } from '@angular/common';
+import { InputLabelComponent } from '../input-label/input-label.component';
+import { FormsModule } from '@angular/forms';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { TextInputErrorComponent } from './text-input-error/textinput-error.component';
 
 @Component({
   selector: 'text-input',
   templateUrl: './textinput.component.html',
   styleUrls: ['./textinput.component.css'],
-  standalone: false
+  imports: [InputLabelComponent, NgClass, NgStyle, FormsModule, ClickOnEnterOrSpaceDirective, TextInputErrorComponent]
 })
 export class TextInputComponent implements OnInit, AfterViewInit, AfterViewChecked{
   @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static: true }) input: ElementRef;

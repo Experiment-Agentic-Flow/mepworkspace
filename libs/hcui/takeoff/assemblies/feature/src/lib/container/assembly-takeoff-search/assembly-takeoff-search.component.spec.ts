@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -45,6 +46,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
         },
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        provideZoneChangeDetection()
       ],
     })
       .overrideComponent(AssemblyTakeoffSearchComponent, {

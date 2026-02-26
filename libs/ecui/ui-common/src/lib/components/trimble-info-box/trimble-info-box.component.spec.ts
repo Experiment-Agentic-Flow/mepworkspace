@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BehaviorSubject } from 'rxjs';
 import { TrimbleInfoBoxComponent } from './trimble-info-box.component';
@@ -11,6 +12,7 @@ describe('TrimbleInfoBoxComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        TrimbleInfoBoxComponent, TrimbleInfoBoxComponent,
         RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -20,8 +22,9 @@ describe('TrimbleInfoBoxComponent', () => {
           }
         }),
         TranslocoLocaleModule],
-      declarations: [ TrimbleInfoBoxComponent, TrimbleInfoBoxComponent],
-      providers: []
+      providers: [
+        provideZoneChangeDetection()
+      ]
     })
     .compileComponents();
   });

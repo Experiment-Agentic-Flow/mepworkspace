@@ -20,13 +20,14 @@ import {
 import { EditingWbsRow } from '../../wbs-model';
 import { takeUntil } from 'rxjs/operators';
 import { Observable, Subject } from 'rxjs';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import {
   AutoCompleteComponent,
   NameSearchProvider,
   SuggestionSelection,
   UnitSearchProvider,
-  KeyboardEventKey
+  KeyboardEventKey,
+  MoreMenuComponent
 } from '@hcworkspace/ecui/ui-common';
 import {
   BaseModalData,
@@ -46,13 +47,13 @@ import {
   TranslationLanguageChanged,
 } from '@hcworkspace/ecui/utils-common';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
-
+import { NgStyle, NgClass } from '@angular/common';
 
 @Component({
   selector: "wbs-item-row",
   templateUrl: './wbs-item-row.component.html',
   styleUrls: ['./wbs-item-row.component.scss'],
-  standalone: false
+  imports: [TranslocoDirective, NgStyle, NgClass, TextInputComponent, AutoCompleteComponent, MoreMenuComponent, BsConfirmModalComponent, BsSimpleModalComponent]
 })
 export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked {
   // Also used as snackbar id
@@ -522,7 +523,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   hasDuplication(): boolean {
     const siblingWbses: EditingWbsRow[] = this.getSiblingWbses();
     if (siblingWbses)
-      return siblingWbses.filter((wbs) => wbs.wbs.id !== this.wbsRow.wbs.id).any((wbs) => this.checkDuplication(wbs));
+      return siblingWbses.filter((wbs) => wbs.wbs.id !== this.wbsRow.wbs.id).some((wbs) => this.checkDuplication(wbs));
 
     return false;
   }
@@ -581,7 +582,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       wbs.isExpanded = false;
     });
 
-    const wbsTypeLevel = this.wbsTypes[this.wbsRow.levelNumber];
+    const currentLevel = this.wbsRow?.levelNumber ?? 0;
+    const wbsTypeLevel = this.wbsTypes[currentLevel];
     const wbsItem = new WbsItem();
     wbsItem.id = FieldUtils.createGuidString();
     wbsItem.wbsType = wbsTypeLevel;
@@ -591,7 +593,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     wbsRow.editingWbsRowParent = this.wbsRow;
     wbsRow.isRowSelected = true;
     wbsRow.isNewWbsRow = true;
-    wbsRow.levelNumber = this.wbsRow.levelNumber + 1;
+    wbsRow.levelNumber = currentLevel + 1;
     this.wbsRow.children.push(wbsRow);
     this.allWbsRows.push(wbsRow);
     EditingWbsRow.errorId = 'new';
@@ -613,7 +615,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   getRowPadding(wbsRow: EditingWbsRow): number {
-    const rowLevel = wbsRow ? wbsRow.levelNumber : 1;
+    const rowLevel = typeof wbsRow?.levelNumber === 'number' ? wbsRow.levelNumber : 0;
     const indent = rowLevel + 1; // why + 1 and not -1? The level number is one-based, would expect - 1
     return indent * 6;
   }
@@ -735,7 +737,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   get isCodeOrDescriptionHasError(): boolean {
-    const errorRow = this.allWbsRows.firstOrDefault((row) => row.wbsHasError);
+    const errorRow = this.allWbsRows.find((row) => row.wbsHasError);
     if (errorRow) { 
       return true;
     }

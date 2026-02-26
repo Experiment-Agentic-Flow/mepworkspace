@@ -6,6 +6,7 @@ import { ChangeHistoryRow, ChangeHistoryRowEntry, ChangeHistoryRowSection } from
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldInfoBase, ValueToText, ChangeHistoryGroup } from '@hcworkspace/ecui/utils-common-model';
 import { ChangeType, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
+import { Guid } from 'guid-typescript';
 
 export class WaitingTextLogic {
   public waiting: boolean;
@@ -86,9 +87,13 @@ export class ChangeModel {
 
 // Helper to handle change history for containers like Estimate or CostLibrary (but somewhat neutral to them)
 export class ChangeHelper {
-  waitingTextLogic: WaitingTextLogic;
-  viewChanged = new EventEmitter<boolean[]>();
-  groups: ChangeHistoryGroup[] = [];
+  public waitingTextLogic: WaitingTextLogic;
+  public viewChanged = new EventEmitter<boolean[]>();
+  public groups: ChangeHistoryGroup[] = [];
+
+  public selectedItems: {id: string, label: string}[];
+  private selectedTypeId: string;
+  protected changes: ChangeModel[] = [];
   
   constructor(public translation: TranslocoService) {
     this.waitingTextLogic = new WaitingTextLogic(translation ? translation.translate("loadingProgressText") : "Loading");
@@ -97,19 +102,19 @@ export class ChangeHelper {
   }
 
   languageChanged() {
-      if (this.translation)
-        this.waitingTextLogic.setBaseMessage(this.translation.translate("loadingProgressText"));
+    if (this.translation)
+      this.waitingTextLogic.setBaseMessage(this.translation.translate("loadingProgressText"));
   }
 
   set isLoading(value: boolean) {
     if (value)
-        this.waitingTextLogic.start();
+      this.waitingTextLogic.start();
     else
-        this.waitingTextLogic.stop();
+      this.waitingTextLogic.stop();
   }
 
   get isLoading():  boolean {
-      return this.waitingTextLogic.waiting;
+    return this.waitingTextLogic.waiting;
   }
 
   selectItems(items: {id: string, label: string}[], typeId: string) {
@@ -119,9 +124,9 @@ export class ChangeHelper {
   }
 
   refreshChanges(groupId: string) {
-    const group = this.groups.firstOrDefault(g => g.id === groupId);
+    const group = this.groups.find(g => g.id === groupId);
     if (group) {
-        this.updateChangesForGroup(group);
+      this.updateChangesForGroup(group);
     }
   }
 
@@ -135,49 +140,54 @@ export class ChangeHelper {
     let changes: ChangeModel[] = [];
     let multiSelection = false;
     
-    if (this.selectedItems && this.selectedItems.length) {
-        changes = this.changes.filter(cm => cm.objectTypeId === group.objectTypeId);
-        // Filter by item if applicable
-        if (this.selectedTypeId === group.objectTypeId && group.canFilterByItem) {
-          if (this.selectedItems.length === 1)  
-            changes = changes.filter(cm => cm.objectId === this.selectedItems[0].id);
-          else {
-            multiSelection = true;
-            changes = changes.filter(cm => this.selectedItems.any(item => cm.objectId === item.id));
-          }
+    if (!group.canFilterByItem) {
+      changes = this.changes.filter(cm => cm.objectTypeId === group.objectTypeId);
+    } else if (this.selectedItems && this.selectedItems.length) {
+      changes = this.changes.filter(cm => cm.objectTypeId === group.objectTypeId);
+      // Filter by item if applicable
+      if (this.selectedTypeId === group.objectTypeId && group.canFilterByItem) {
+        if (this.selectedItems.length === 1)  
+          changes = changes.filter(cm => cm.objectId === this.selectedItems[0].id);
+        else {
+          multiSelection = true;
+          changes = changes.filter(cm => this.selectedItems.some(item => cm.objectId === item.id));
         }
-        // Then filter by field
-        if (group.selectedFilter) {
-            changes = changes.filter(filter => filter.values && filter.values.any(v => v.fieldName === group.selectedFilter));
-        }
-        changes = changes.sort((a, b) => {
-            const t1 = a.dateOfChange.getTime();
-            const t2 = b.dateOfChange.getTime();
-            return group.ascending? (t1 - t2) : (t2 - t1);
-        });
+      }
     }
+    
+    // Then filter by field
+    if (group.selectedFilter) {
+      changes = changes.filter(filter => filter.values && filter.values.some(v => v.fieldName === group.selectedFilter));
+    }
+    
+    changes = changes.sort((a, b) => {
+      const t1 = a.dateOfChange.getTime();
+      const t2 = b.dateOfChange.getTime();
+      return group.ascending? (t1 - t2) : (t2 - t1);
+    });
 
     const changeHistoryRows = [];
     changes.forEach(cm => {
       cm.changeHistoryRow = new ChangeHistoryRow();
-      if ( ! multiSelection) {
-        this.load(cm.changeHistoryRow, cm);
-      } else {
-        const selectedItem = this.selectedItems.firstOrDefault(item => cm.objectId === item.id);
-        this.load(cm.changeHistoryRow, cm, selectedItem?.label);
+      let label = "";
+      if (multiSelection) {
+        const selectedItem = this.selectedItems.find(item => cm.objectId === item.id);
+        label = selectedItem?.label;
       }
+      this.load(cm.changeHistoryRow, cm, label);
       changeHistoryRows.push(cm.changeHistoryRow);
     });
 
     group.changeHistoryRows = changeHistoryRows;
   }
 
-  translate(key: string) {
+  protected translate(key: string) {
     return this.translation ? this.translation.translate("changeHistory." + key) : key;
   }
 
   // this is the basic version of this, note that EstimateChangeHelper overrides this
-  load(changeHistoryRow: ChangeHistoryRow, cm: ChangeModel, label = "") {
+  protected load(changeHistoryRow: ChangeHistoryRow, cm: ChangeModel, label = "") {
+    changeHistoryRow.id = cm.id ?? Guid.create().toString();
     changeHistoryRow.dateOfChange = cm.dateOfChange;
     changeHistoryRow.userName = cm.userName;
     changeHistoryRow.userId = cm.userId;
@@ -191,10 +201,11 @@ export class ChangeHelper {
     if (cm.changeType !== ChangeType.Update) {
       changeHistoryRow.changeTypeText = cm.changeTypeText;
     }
+    
     changeHistoryRow.changeMethodText = cm.changeMethodText;
     //changeHistoryRow.changedEntityDescripOrName = cm.changedEntityDescripOrName;
 
-    let fieldChange = cm.values.firstOrDefault(v => v.fieldName === cm.baseFieldName);
+    let fieldChange = cm.values.find(v => v.fieldName === cm.baseFieldName);
 
     if (fieldChange) {
       changeHistoryRow.baseEntry = new ChangeHistoryRowEntry(fieldChange.fieldDisplayName, fieldChange.formatFromValue(), fieldChange.formatToValue());
@@ -238,16 +249,17 @@ export class ChangeHelper {
     }
   }
 
-  private selectedItems: {id: string, label: string}[];
-  private selectedTypeId: string;
-  
-  // For CM UI RAD only
-  // TODO: Delete these two when change notification is ready
-  receiveChange(cm: ChangeModel) {
-    this.changes.push(cm);
+  public receiveChanges(changes: ChangeModel[]) {
+    this.changes.push(...changes);
     this.updateChangesForGroups();
   }
-  changes: ChangeModel[] = [];
+
+  // For CM UI RAD only
+  // TODO: Delete these two when change notification is ready
+  public receiveChange(cm: ChangeModel) {
+    this.changes.push(cm);
+    this.updateChangesForGroups();
+  }  
 }
 
 export class HistoryFieldChange implements FieldInfoBase {

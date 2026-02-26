@@ -2,6 +2,7 @@ Feature: DuplicateMultipleItemsFullscreen
 
 Duplicate multiple items in fullscreen
 
+@p1
 Scenario: Multi Duplicate a set of Item Library and Trimble Assembly (count and length) with existing values (WBS)
 	Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a count based Item Library item in Fullscreen Takeoff
@@ -24,6 +25,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+@p1
 Scenario:Multi Duplicate a set of Item Library and Trimble Assembly (length and count & length) with new values (WBS)
   Given the estimator for <regionIndustry> has logged in
    And the estimator takeoff a length based Item Library item in Fullscreen Takeoff

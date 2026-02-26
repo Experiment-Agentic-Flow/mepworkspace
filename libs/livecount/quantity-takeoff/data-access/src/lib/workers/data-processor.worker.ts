@@ -66,7 +66,36 @@ function handleError(error: unknown, operation: DataProcessorMessageType, reques
 
 // Process messages from main thread
 self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage>) => {
+  // Security: Verify the origin of the received message
+  // Note: In Web Workers, event.origin is typically an empty string ('') for messages
+  // from the parent thread. Only verify origin if it's explicitly set (cross-origin scenarios).
+  // For same-origin worker-parent communication, validate message structure instead.
+  if (event.origin !== '' && event.origin !== self.location.origin) {
+    console.error('Message received from untrusted origin:', event.origin);
+    return;
+  }
+
+  // Verify the message has the expected structure
+  if (!event.data || typeof event.data !== 'object' || !event.data.type) {
+    console.error('Invalid message received: missing required properties');
+    return;
+  }
+
   const { type, payload, requestId } = event.data;
+
+  // Validate that message type is from our expected enum
+  if (!Object.values(DataProcessorMessageType).includes(type)) {
+    console.error('Invalid message type received:', type);
+    sendResponse<ErrorResponse>(
+      DataProcessorMessageType.Error,
+      {
+        message: `Unknown message type: ${type}`,
+        operation: type,
+      },
+      requestId
+    );
+    return;
+  }
 
   try {
     // Initialize if not done yet (except for Init messages)
@@ -181,10 +210,10 @@ function applyFieldProjection(items: ConnectFileItem[], projectFields: (keyof Co
  * @returns Segregated connect file items (parent items and child items by parent ID)
  */
 function processConnectFileDataForModels(request: ConnectFileDataProcessingRequest): SegregatedConnectFileItems {
-  // Create a model processing configuration map
+  // Create model processing configuration map
   const modelProcessingConfigMap = createModelProcessingConfigMap(request.modelsList);
 
-  // Process and aggregate items from all models
+  // Process and aggregate items from all models (or just manual items if no models)
   const allItems = processAllModels(request, modelProcessingConfigMap);
 
   // Segregate items by parentId
@@ -221,6 +250,9 @@ function processAllModels(
   modelProcessingConfigMap: ModelProcessingConfigMap
 ): ConnectFileItem[] {
   let allItems: ConnectFileItem[] = [];
+  
+  // Separate manual-only hierarchy from 3D-linked manual elements
+  const { manualOnlyItems, threeDLinkedManualElements } = separateManualTakeoffData(request.manualTakeoffData);
 
   // Process each model by ID
   Object.keys(modelProcessingConfigMap).forEach((modelId) => {
@@ -232,10 +264,16 @@ function processAllModels(
 
     if (!items?.length) return;
 
-    const filteredItems = connectFileProcessor.filterItemsByType(items, selectedItemTypes);
+    const filteredItems = connectFileProcessor.filterAndClassifyItemsByIfcClass(items, request.estimateIndustry, selectedItemTypes);
 
     // Process each item to replace keys containing commas with new keys that include modelId
-    const processedItems = processItemKeys(filteredItems, modelId);
+    let processedItems = processItemKeys(filteredItems, modelId);
+    
+    // Merge manual elements that belong to this 3D model (before conversion & aggregation)
+    const manualElementsForModel = threeDLinkedManualElements.get(modelId) || [];
+    if (manualElementsForModel.length > 0) {
+      processedItems = [...processedItems, ...manualElementsForModel];
+    }
 
     // Determine grouping fields
     const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : [DEFAULT_PRODUCT_NAME_FIELD];
@@ -244,23 +282,61 @@ function processAllModels(
       Items: processedItems, // Use the processed items with model ID appended to property keys
       groupBy: groupByFields,
       modelId,
+      estimateId: request.estimateId,
       isMetricJob: request.isMetricJob,
       changeSetDetails: request.changeSetDetails || [],
       psetDefinitions,
     };
     // Converts item property values based on the unit of measurement
-    // and aggregates items based on the grouping definition
+    // and aggregates items based on the grouping definition (includes manual elements now)
     const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(processingRequest);
 
     allItems = allItems.concat(groupedItems);
   });
   
-  // Include manual takeoff data if available
-  if (request.manualTakeoffData && request.manualTakeoffData.length > 0) {
-    allItems = [...request.manualTakeoffData, ...allItems];
+  // Add manual-only hierarchy (manual items + their elements) at the end
+  if (manualOnlyItems.length > 0) {
+    allItems = [...manualOnlyItems, ...allItems];
   }
 
   return allItems;
+}
+
+/**
+ * Separates manual takeoff data into pure manual hierarchy and 3D-linked manual elements
+ * Manual elements with jobModelId belong to 3D items and need to participate in aggregation
+ * Manual items and manual elements without jobModelId form the manual-only hierarchy
+ * 
+ * @param manualTakeoffData - Combined manual items and elements
+ * @returns Object containing separated manual-only hierarchy and 3D-linked manual elements grouped by jobModelId
+ */
+function separateManualTakeoffData(manualTakeoffData?: ConnectFileItem[]): {
+  manualOnlyItems: ConnectFileItem[];
+  threeDLinkedManualElements: Map<string, ConnectFileItem[]>;
+} {
+  if (!manualTakeoffData || manualTakeoffData.length === 0) {
+    return {
+      manualOnlyItems: [],
+      threeDLinkedManualElements: new Map(),
+    };
+  }
+
+  const manualOnlyItems: ConnectFileItem[] = [];
+  const threeDLinkedManualElements = new Map<string, ConnectFileItem[]>();
+
+  for (const item of manualTakeoffData) {
+    // If item has jobModelId, it's a manual element under a 3D item
+    if (item.jobModelId) {
+      const modelElements = threeDLinkedManualElements.get(item.jobModelId) || [];
+      modelElements.push(item);
+      threeDLinkedManualElements.set(item.jobModelId, modelElements);
+    } else {
+      // Otherwise, it's part of the manual-only hierarchy (manual items + their child elements)
+      manualOnlyItems.push(item);
+    }
+  }
+
+  return { manualOnlyItems, threeDLinkedManualElements };
 }
 
 /**
@@ -309,7 +385,7 @@ async function loadAndProcessConnectFiles(
   opfsService: OPFSService
 ): Promise<boolean> {
   try {
-    const { connectFileIds, modelsList, isMetricJob, estimateId } = request;
+    const { connectFileIds, modelsList, isMetricJob, estimateId, estimateIndustry } = request;
     
     // Step 1: Load all required data from OPFS in parallel
     const fileData = await loadRequiredFileData(connectFileIds, estimateId, opfsService);
@@ -318,6 +394,8 @@ async function loadAndProcessConnectFiles(
     const dataProcessingRequest: ConnectFileDataProcessingRequest = {
       modelsList,
       isMetricJob,
+      estimateId,
+      estimateIndustry,
       connectFilesData: fileData.connectFilesData,
       psetDefinitionsForConnectFileIds: fileData.psetDefinitionsForConnectFileIds,
       changeSetDetails: fileData.changeSetDetails,
@@ -352,7 +430,6 @@ async function loadRequiredFileData(
   changeSetDetails: ChangeSetDetails[];
   manualTakeoffData: ConnectFileItem[];
 }> {
-
   // Load all data in parallel for maximum efficiency
   const [
     connectFilesEntries,
@@ -443,8 +520,9 @@ async function saveProcessedData(
       }
     }
     
-    // Consider operation successful if all element saves were successful
-    const allElementsSaved = elementSaveResults.length > 0 && elementSaveResults.every(result => result === true);
+    // If there are no child items to save, consider it successful (nothing to fail)
+    // Otherwise, all saves must have succeeded
+    const allElementsSaved = elementSaveResults.length === 0 || elementSaveResults.every(result => result === true);
     
     if (!allElementsSaved) {
       console.error('Failed to save all element groups to OPFS');

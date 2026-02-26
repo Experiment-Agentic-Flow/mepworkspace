@@ -2,11 +2,11 @@
 
 :host ::ng-deep .takeoff-search-container {
   height: 100%;
-  
+
   // Resolve search overrides: https://jira.trimble.tools/browse/HON-22634
   #header-container {
-    border-left: 1px solid $col_gray_2;
-    border-right: 1px solid $col_gray_2;
+    border-left: 1px solid $col_neutral_gray_2;
+    border-right: 1px solid $col_neutral_gray_2;
     max-height: 48px;
   }
   #searchPanelView,

@@ -12,3 +12,4 @@ export * from './lib/components/version-drawings/version-drawings.component';
 export * from './lib/resolvers/drawings.resolver';
 export * from './lib/services/scales.service';
 export * from './lib/shared-drawings-feature.module';
+export * from './lib/providers/schedules-list-deletion-handler.provider';

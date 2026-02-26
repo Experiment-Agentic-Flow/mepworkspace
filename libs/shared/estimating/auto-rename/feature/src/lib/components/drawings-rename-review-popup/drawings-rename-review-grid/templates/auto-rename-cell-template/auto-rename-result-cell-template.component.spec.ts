@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -54,6 +54,9 @@ describe('AutoRenameResultWrapperComponent', () => {
         }),
       ],
       declarations: [WrapperComponent, AutoRenameResultCellTemplateComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

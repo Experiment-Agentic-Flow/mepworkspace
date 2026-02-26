@@ -1,26 +1,28 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { AssembliesTakeoffSearchConfigApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { HcuiTakeoffAssembliesDataAccessModule } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
+import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { HcuiWbsFeatureModule, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
+import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { AssembliesTakeoffSearchConfigApiService } from './api-services/assemblies-takeoff-search-config-api.service';
+import { AssemblyItemSearchComponent } from './components/assembly-item-search/assembly-item-search.component';
+import { AssemblyItemsGridComponent } from './components/assembly-items-grid/assembly-items-grid.component';
 import { AssemblyTakeoffDetailComponent } from './components/assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './components/assembly-takeoff-panel/assembly-takeoff-panel.component';
-import { AssemblyTakeoffSearchComponent } from './container/assembly-takeoff-search/assembly-takeoff-search.component';
-import { featureScopeFactory } from './transloco.scope';
-import { AssemblyItemsGridComponent } from './components/assembly-items-grid/assembly-items-grid.component';
-import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
-import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
-import { AssemblyItemSearchComponent } from './components/assembly-item-search/assembly-item-search.component';
-import { HcuiWbsFeatureModule, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { EditAssemblyPanelComponent } from './components/edit-assembly-panel/edit-assembly-panel.component';
-import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
+import { AssemblyTakeoffSearchComponent } from './container/assembly-takeoff-search/assembly-takeoff-search.component';
 import { DesignationTakeoffSearchComponent } from './container/designation-takeoff-search/designation-takeoff-search.component';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -39,7 +41,7 @@ import { DesignationTakeoffSearchComponent } from './container/designation-takeo
     HcuiTakeoffCustomItemsFeatureModule,
     HcuiWbsFeatureModule,
     DataLoadErrorComponent,
-    WbsSelectComponent
+    WbsSelectComponent,
   ],
   declarations: [
     AssemblyTakeoffSearchComponent,
@@ -48,7 +50,7 @@ import { DesignationTakeoffSearchComponent } from './container/designation-takeo
     AssemblyItemsGridComponent,
     AssemblyItemSearchComponent,
     EditAssemblyPanelComponent,
-    DesignationTakeoffSearchComponent
+    DesignationTakeoffSearchComponent,
   ],
   providers: [
     {
@@ -56,7 +58,14 @@ import { DesignationTakeoffSearchComponent } from './container/designation-takeo
       useFactory: featureScopeFactory,
       multi: true,
     },
+    { provide: AssembliesTakeoffSearchConfigApi, useExisting: AssembliesTakeoffSearchConfigApiService },
   ],
-  exports: [AssemblyTakeoffSearchComponent, AssemblyTakeoffDetailComponent, AssemblyTakeoffPanelComponent, EditAssemblyPanelComponent, DesignationTakeoffSearchComponent],
+  exports: [
+    AssemblyTakeoffSearchComponent,
+    AssemblyTakeoffDetailComponent,
+    AssemblyTakeoffPanelComponent,
+    EditAssemblyPanelComponent,
+    DesignationTakeoffSearchComponent,
+  ],
 })
 export class HcuiTakeoffAssembliesFeatureModule {}

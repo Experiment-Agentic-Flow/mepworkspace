@@ -9,6 +9,7 @@ using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff.Library.TradeService;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
+using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
@@ -42,6 +43,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private ItemLibraryHelper _itemLibraryHelper;
+    private FavoritesListsPage _newFavoritesListsPage;
     private NavigationMenuPage _navigationMenuPage;
     private ProjectHelper _projectHelper;
     private readonly ScenarioContext _scenarioContext;
@@ -79,8 +81,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private int index = 0;
 
     public GraphicalTakeoffCompanyValuesSteps(Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper, Helpers.Assemblies.AssembliesHelper assembliesHelper, AuditTrailPage auditTrailPage, AssertHelper assertHelper, CommonHelper commonHelper, EstimateHelper estimateHelper,
-      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
-      GraphicalTakeOffHelper graphicalTakeOffHelper, DrawingHelper hcuiDrawingHelper,
+      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, FavoritesListsPage newFavoritesListsPage,
+    GraphicalTakeOffHelper graphicalTakeOffHelper, DrawingHelper hcuiDrawingHelper,
       DrawingsHelper lcuiDrawingsHelper, ItemLibraryHelper itemLibraryHelper, NavigationMenuPage navigationMenuPage,
       ProjectHelper projectHelper, ScenarioContext scenarioContext, SearchReplaceHelper searchReplaceHelper, SummaryHelper summaryHelper, SummaryPage summaryPage, Spinners spinner, TradeServiceHelper tradeServiceHelper)
     {
@@ -93,6 +95,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
       _hcuiDrawingHelper = hcuiDrawingHelper;
+      _newFavoritesListsPage = newFavoritesListsPage;
       _itemLibraryHelper = itemLibraryHelper;
       _lcuiDrawingHelper = lcuiDrawingsHelper;
       _navigationMenuPage = navigationMenuPage;
@@ -141,6 +144,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [Given(@"the estimator creates an Assembly Library with a Trade Service item with company discount multiplier")]
     public void GivenTheEstimatorCreatesAnAssemblyLibraryWithATradeServiceItemWithCompanyDiscountMultiplier()
     {
+      _newFavoritesListsPage.ClickMyContentMenu();
       _navigationMenuPage.ClickAssemblyLibraryLink();
       _assembliesHelper.CreateAssemblyInEstimationWithCompanyValueItem(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _discountMultiplierCompanyValueForTradeServiceItem.CatalogNumber, _discountMultiplierCompanyValueForTradeServiceItem.CatalogNumber);
     }
@@ -333,24 +337,24 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [Then(@"the Summary and Audit Trail values are calculated using user discount multiplier values")]
     public void ThenTheSummaryAndAuditTrailValuesAreCalculatedUsingUserDiscountMultiplierValues()
     {
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyDiscountMultiplierToUserDiscountMultiplierForTradeServiceItem);
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyDiscountMultiplierToUserDiscountMultiplierForTradeServiceItem, true, false);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyDiscountMultiplierToUserDiscountMultiplierForTradeServiceItem, true);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyDiscountMultiplierToUserDiscountMultiplierForTradeServiceItem, true, false, scrollRequired:true);
     }
 
     [Then(@"the original discount multiplier values are used in Audit Trail and Summary")]
     public void ThenTheOriginalDiscountMultiplierValuesAreUsedInAuditTrailAndSummary()
     {
       _navigationMenuPage.ClickSummaryLink();
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItemInSummary);
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItemInAuditTrail, true, true);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItemInSummary, true);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItemInAuditTrail, true, true, scrollRequired: true);
     }
 
     [Then(@"the original NECA labor values are used in Audit Trail and Summary")]
     public void ThenTheOriginalNECALaborValuesAreUsedInAuditTrailAndSummary()
     {
       _navigationMenuPage.ClickSummaryLink();
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemInSummaryForNECAEstimate);
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemInAuditTrailForNECAEstimate, true, true);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemInSummaryForNECAEstimate, true);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemInAuditTrailForNECAEstimate, true, true, scrollRequired: true);
     }
 
     [Then(@"the edited discount multiplier value is used in Audit Trail for the retakeoff item")]

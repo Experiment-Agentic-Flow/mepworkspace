@@ -22,7 +22,7 @@ import { EstimateDataAccess } from "../../../services/EstimateDataAccess";
 import { EstimateItem, EstimateItemGroupRow } from "../../../data/EstimateItem";
 import { TypeId } from "../../../data/TypeId";
 import { CostItem } from "../../../data/CostItem";
-import { CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
+import { CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/model";
 import { EstimateFieldInfoTemplates } from "../../../data/EstimateFieldInfoTemplates";
 import { EstimateFieldsLoader } from "../../../data/EstimateFieldsLoader";
 import { DefaultTwineViews } from "../../../views/DefaultTwineViews";
@@ -546,7 +546,8 @@ export class Transition {
 
             this.allTotalsPageRowItemFields = EstimateFieldsLoader.getTotalsPageRowItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageRowItems(), costTypes);
             this.allTotalsPageItemFields = EstimateFieldsLoader.getTotalsPageItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageItems());
-            this.allEstimateItemFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypes);
+            const estimateItemTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(estimate ? estimate.enableRateTables : false, estimate ? estimate.enableAlternates : false);
+            this.allEstimateItemFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, estimateItemTemplates, costTypes, wbsTypes);
             this.allWbsItemFields = EstimateFieldsLoader.getWbsItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsWbsItems());
             this.allEstimateFields = EstimateFieldsLoader.getEstimateFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimate());
             
@@ -561,7 +562,7 @@ export class Transition {
             TranslationUtils.suppressConsoleWarnings(this.translation, prevSuppress);
         }
 
-        const keyWbsType = wbsTypes.firstOrDefault(wt => wt.isKeyType);
+        const keyWbsType = wbsTypes.find(wt => wt.isKeyType);
         // We got all needed so update TWINE views
 
         this.defaultTwineViews = new DefaultTwineViews(this.translation, this.allEstimateItemFields, this.allTotalsPageRowItemFields, this.allWbsItemFields, costTypes, keyWbsType);
@@ -665,7 +666,7 @@ export class Transition {
       const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");      
       const fieldInfos = this.allEstimateItemFields;
       
-      wbsTypes = wbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! wbsTypes.firstOrDefault(wtp => wtp.parentWbsTypeId === wt.id) && wt.isOnline);
+      wbsTypes = wbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! wbsTypes.find(wtp => wtp.parentWbsTypeId === wt.id) && wt.isOnline);
 
       cats = CategorizeFields.estimateItemFieldsForReprice(fieldInfos, costTypes, wbsTypes, wbsLabel);
 

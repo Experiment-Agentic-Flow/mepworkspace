@@ -1,10 +1,11 @@
 import { Component, Input, OnInit, ViewChild, AfterViewInit, ElementRef } from "@angular/core";
+import { ClickOnEnterOrSpaceDirective } from "@hcworkspace/ecui/utils-common";
 
 @Component({
     selector: "expando-row",
     templateUrl: "./expando-row.component.html",
     styleUrls: ["./expando-row.component.css"],
-  standalone: false
+    imports: [ClickOnEnterOrSpaceDirective]
 })
 export class ExpandoRowComponent implements OnInit, AfterViewInit {
 

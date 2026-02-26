@@ -1,6 +1,6 @@
 // This is a secondary spec file for demo; see primary one for comments
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { async } from "rxjs";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AlternateComponent } from './alternate.component';
 import { alterCompBeforeEachAsync } from './alternate.component.spec';
 

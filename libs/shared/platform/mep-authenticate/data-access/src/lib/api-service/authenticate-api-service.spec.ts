@@ -147,6 +147,18 @@ describe('AuthenticateApiService', () => {
     });
   });
 
+  describe('sessionToken', () => {
+    it('should provide the sessionToken as signal', () => {
+      let expectedSessionToken = { uuid: '123' } as SessionToken;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(mepAuthenticateQuery.getSessionToken, expectedSessionToken);
+
+      const subject = TestBed.inject(AuthenticateApiService);
+
+      expect(subject.sessionToken()).toEqual(expectedSessionToken);
+    });
+  });
+
   describe('deleteSession', () => {
     it('should call delete session on the facade', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);

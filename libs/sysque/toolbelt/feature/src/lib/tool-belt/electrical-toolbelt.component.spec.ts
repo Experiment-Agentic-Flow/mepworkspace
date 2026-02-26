@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElectricalToolbeltComponent } from './electrical-toolbelt.component';
 import { provideMockStore } from '@ngrx/store/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { RotateElementDirection } from '../models/rotate-element-direction';
 import {
   IToolbeltFacade,
@@ -69,7 +69,8 @@ describe('ElectricalToolbeltComponent', () => {
           initialState,
         }),
         { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

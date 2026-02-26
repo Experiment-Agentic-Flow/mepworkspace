@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -94,6 +94,7 @@ describe('TakeoffChangeWorkBreakdownsComponent', () => {
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
         { provide: TakeoffWbsBuilderService, useValue: takeoffWbsService },
         { provide: HcuiWbsApi, useValue: hcuiWbsApi },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

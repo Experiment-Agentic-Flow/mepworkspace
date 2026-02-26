@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { LoadDiversityComponent } from './load-diversity.component';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
 import { MockService } from 'ng-mocks';
@@ -25,7 +26,9 @@ describe('LoadDiversityComponent', () => {
           }
         })
       ],
-      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore()]
+      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore(),
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

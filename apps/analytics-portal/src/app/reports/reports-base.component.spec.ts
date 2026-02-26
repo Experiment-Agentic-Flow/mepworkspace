@@ -20,7 +20,7 @@ import { StorageService } from '../services/storage.service';
 import { ErrorComponent } from '../shared/error/error.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TabsModule } from 'ngx-bootstrap/tabs';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { MockInternalNotificationService } from '../../testing/mocks/mock-internal-notification.service';
 import { ReportsBaseComponent } from './reports-base.component';
@@ -46,7 +46,8 @@ describe('ReportsBaseComponent', () => {
         { provide: StateService, useClass: MockStateService },
         { provide: StorageService, useClass: MockStorageService },
         { provide: ModalService, useClass: MockModalService},
-        { provide: InternalNotificationService, useClass: MockInternalNotificationService}
+        { provide: InternalNotificationService, useClass: MockInternalNotificationService},
+        provideZoneChangeDetection()
       ],
       imports: [HttpClientModule,
         TabsModule.forRoot(),

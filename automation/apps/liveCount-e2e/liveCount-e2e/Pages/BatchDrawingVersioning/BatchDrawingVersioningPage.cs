@@ -20,7 +20,8 @@ namespace liveCount_e2e.Pages.BatchDrawingVersioning
     private By _byLinkedDrawings = By.Id("linkedDrawings");
     private By _byNewVersions = By.CssSelector("#versionDrawingsContainer .dx-datagrid-rowsview tr.dx-data-row td.read-only-cell[aria-colindex='2']");
     private By _byUnlinkDrawingButton = By.Id("unlinkDrawingButton");
-    private By _byVersionDrawingsContinueButton = By.Id("version-drawings-continue");
+    private By _byVersionDrawingsContinueButton = By.CssSelector("#versionDrawingsContainer #version-drawings-continue");
+    private By _byBatchVresionDialogLoadingOverlay = By.CssSelector(".dx-overlay-content.dx-resizable .dx-loadpanel");
 
     #endregion By Locators
 
@@ -40,10 +41,15 @@ namespace liveCount_e2e.Pages.BatchDrawingVersioning
 
     public void SelectCurrentVersions() => ActionsHelper.Click(_byCurrentVersions);
 
+    public void IsCurrentVersionVisible() => ActionsHelper.IsElementDisplayed(_byCurrentVersions);
+
     public void SelectNewestVersions() => ActionsHelper.Click(_byNewVersions);
 
     public void VerifyDrawingVersioningSucessSnackBarMessage(string SucessSnackBarMessage) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byDrawingVersioningSucessSnackBarMessage, SucessSnackBarMessage);
 
+    public void WaitUntilContinueButtonIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byVersionDrawingsContinueButton);
+
+    public void WaitUntilBatchVersionDialogLoadingOverlayIsNotDisplayed() => WaitHelper.WaitUntilElementIsInvisible(_byBatchVresionDialogLoadingOverlay);
     #endregion Methods
   }
 }

@@ -14,7 +14,7 @@ export class AssemblyMemberItem {
     }
 
     loadFromDto(dto: AssemblyMemberItemDto, costLibraryItems: { id: string, description: string, code: string }[]) {
-      let item = costLibraryItems ? costLibraryItems.firstOrDefault(item => item.id === dto.itemId) : undefined;
+      let item = costLibraryItems ? costLibraryItems.find(item => item.id === dto.itemId) : undefined;
       
       this.itemId = dto.itemId;
       this.costLibraryItemCode = item ? item.code : "";

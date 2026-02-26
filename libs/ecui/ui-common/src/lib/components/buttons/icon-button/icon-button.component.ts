@@ -3,6 +3,7 @@ import { Component, Input, OnInit, OnChanges, SimpleChanges } from "@angular/cor
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from "../../common/keyboard";
 import { BaseButton } from "../base-button";
+import { NgClass, NgStyle } from "@angular/common";
 
 // theere are the properties that control how the button is rendered
 class RenderState {
@@ -26,7 +27,7 @@ class RenderState {
   selector: "icon-button",
   templateUrl: "./icon-button.component.html",
   styleUrls: ["./icon-button.component.css"],
-  standalone: false
+  imports: [NgClass, NgStyle]
 })
 export class IconButtonComponent extends BaseButton implements OnChanges { //}, OnInit{
   // Required inputs

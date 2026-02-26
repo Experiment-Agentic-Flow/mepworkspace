@@ -276,10 +276,14 @@ describe('MepGridRowEditingService', () => {
   });
 
   describe('Enforce editor min value when value is deleted from a cell', () => {
-    it('should set the value to be the specified minValue by default when a minValue exists', () => {
+    it.each([
+      { minValue: 1, description: 'positive min' },
+      { minValue: 0, description: 'zero min' },
+      { minValue: -5, description: 'negative min' },
+    ])('should set null value to minValue ($description: $minValue)', ({ minValue }) => {
       const subject = TestBed.inject(MepGridRowEditingService);
       const args = {
-        editorOptions: { min: 1, onValueChanged: () => {} },
+        editorOptions: { min: minValue, onValueChanged: () => {} },
         parentType: 'dataRow',
         dataField: 'anyField',
       } as any;
@@ -289,7 +293,7 @@ describe('MepGridRowEditingService', () => {
       const valueChangedArgs = { value: null };
       args.editorOptions.onValueChanged(valueChangedArgs); // Value change to null
 
-      expect(valueChangedArgs.value).toEqual(1);
+      expect(valueChangedArgs.value).toEqual(minValue);
     });
 
     it('should NOT set the value when specified minValue is not set', () => {

@@ -1,0 +1,334 @@
+{
+  "name": "Estimate Data Service",
+  "app": "hcui",
+  "propertyName": "estimateDataURI",
+  "devUrl": "https://dev-services.trimbleplatform.ninja/estimatedata",
+  "discoveredFrom": "tokens.ts",
+  "filePath": "libs/shared/estimating/estimates/tokens.ts",
+  "swagger": {
+    "success": true,
+    "baseUrl": "https://dev-services.trimbleplatform.ninja/estimatedata",
+    "swaggerUrl": "https://dev-services.trimbleplatform.ninja/estimatedata/swagger/v1/swagger.json",
+    "swaggerPath": "/swagger/v1/swagger.json",
+    "version": "1.0",
+    "info": {
+      "title": "Estimate Data Service",
+      "version": "1.0",
+      "description": "Estimate Data Service Migration - Manage estimates and estimate data for MEP takeoff and estimating"
+    },
+    "endpoints": [
+      {
+        "path": "/Estimate",
+        "method": "POST",
+        "operationId": "CreateEstimate",
+        "summary": "Create new estimate",
+        "description": "Creates a new estimate in the database. Duplicates are allowed",
+        "tags": ["Estimate"],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Estimate creation request",
+          "contentType": "application/json",
+          "schema": {
+            "$ref": "#/components/schemas/EstimateView"
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "contentType": "application/json",
+            "schema": {
+              "$ref": "#/components/schemas/EstimateView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "contentType": "application/json",
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          },
+          "401": {
+            "description": "Unauthorized - authentication required",
+            "contentType": null,
+            "schema": null
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "deprecated": false
+      },
+      {
+        "path": "/Estimate/list",
+        "method": "GET",
+        "operationId": "ListEstimates",
+        "summary": "List all estimates",
+        "description": "Retrieves a list of all estimates",
+        "tags": ["Estimate"],
+        "parameters": [],
+        "requestBody": null,
+        "responses": {
+          "200": {
+            "description": "OK",
+            "contentType": "application/json",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/EstimateView"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "contentType": null,
+            "schema": null
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "deprecated": false
+      },
+      {
+        "path": "/Estimate/{id}",
+        "method": "GET",
+        "operationId": "GetEstimate",
+        "summary": "Get estimate by ID",
+        "description": "Retrieves a specific estimate by its ID",
+        "tags": ["Estimate"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Estimate ID"
+          }
+        ],
+        "requestBody": null,
+        "responses": {
+          "200": {
+            "description": "OK",
+            "contentType": "application/json",
+            "schema": {
+              "$ref": "#/components/schemas/EstimateView"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "contentType": null,
+            "schema": null
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "deprecated": false
+      },
+      {
+        "path": "/Estimate/{id}",
+        "method": "PUT",
+        "operationId": "UpdateEstimate",
+        "summary": "Update estimate",
+        "description": "Updates an existing estimate",
+        "tags": ["Estimate"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "contentType": "application/json",
+          "schema": {
+            "$ref": "#/components/schemas/EstimateView"
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "contentType": "application/json",
+            "schema": {
+              "$ref": "#/components/schemas/EstimateView"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "contentType": null,
+            "schema": null
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "deprecated": false
+      },
+      {
+        "path": "/Estimate/{id}",
+        "method": "DELETE",
+        "operationId": "DeleteEstimate",
+        "summary": "Delete estimate",
+        "description": "Deletes an estimate by its ID",
+        "tags": ["Estimate"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": null,
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "contentType": null,
+            "schema": null
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "deprecated": false
+      },
+      {
+        "path": "/Estimate/copy",
+        "method": "POST",
+        "operationId": "CopyEstimate",
+        "summary": "Copy an estimate",
+        "description": "Creates a copy of an existing estimate",
+        "tags": ["Estimate"],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "contentType": "application/json",
+          "schema": {
+            "$ref": "#/components/schemas/CopyEstimateRequest"
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "contentType": "application/json",
+            "schema": {
+              "$ref": "#/components/schemas/EstimateView"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "contentType": null,
+            "schema": null
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "deprecated": false
+      }
+    ],
+    "schemas": {
+      "EstimateView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique estimate identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Estimate name"
+          },
+          "projectId": {
+            "type": "string",
+            "description": "Parent project ID"
+          },
+          "projectName": {
+            "type": "string",
+            "description": "Project name"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current estimate status"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp"
+          },
+          "estimatorName": {
+            "type": "string",
+            "description": "Name of estimator"
+          },
+          "region": {
+            "type": "string",
+            "description": "Geographic region"
+          },
+          "industry": {
+            "type": "string",
+            "description": "Industry type"
+          }
+        }
+      },
+      "CopyEstimateRequest": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID of estimate to copy"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name for the new estimate (optional)"
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

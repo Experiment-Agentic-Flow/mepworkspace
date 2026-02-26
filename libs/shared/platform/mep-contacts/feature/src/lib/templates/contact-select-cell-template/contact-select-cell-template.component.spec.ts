@@ -5,7 +5,7 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { BehaviorSubject } from 'rxjs';
 import { MockModule } from 'ng-mocks';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { signal } from '@angular/core';
+import { signal, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -75,7 +75,8 @@ describe('ContactSelectCellTemplateComponent', () => {
         MockModule(SharedUserInterfaceDirectivesModule)
       ],
       providers: [
-        { provide: ContactsFacade, useValue: contactsFacade }
+        { provide: ContactsFacade, useValue: contactsFacade },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
     

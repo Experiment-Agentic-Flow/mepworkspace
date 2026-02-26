@@ -67,14 +67,14 @@ export class EstimateDataService {
   updateEstimate(estimate: Estimate): Observable<Estimate> {
     return this.httpClient.put<Estimate>(this.estimateDataURI + '/estimate', estimate, this.requestOptions);
   }
-  
+
   createEstimateByOrchestrator(
     estimate: Estimate,
     isNewProject: boolean,
     projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
     templateEstimateId?: string,
     customerForestId?: string,
-    transactionId?: string
+    transactionId?: string,
   ): Observable<any> {
     const request = {
       transactionId: transactionId,

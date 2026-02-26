@@ -1,12 +1,12 @@
 <div class="centerVertical row align-items-center" style="height: 40px; border-bottom: 1px solid #eaeaef;" *transloco="let tl">
     <div class="col-auto mr-3 cursor-pointer" tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(true)">
         <i class="ticons ticons-sort_ascending sort-icon" [ngClass]="group.ascending === true ? 'sort-selected' :''" 
-            title="{{tl('sortingPanel.ascendingIcon')}}">
+            title="{{tl('sortingPanel.ascendingIconTooltip')}}">
         </i>
     </div>
     <div class="col-auto mr-3 cursor-pointer" tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(false)">
         <i class="ticons ticons-sort_decending sort-icon" [ngClass]="group.ascending === false ? 'sort-selected' :''"
-            title="{{tl('sortingPanel.descendingIcon')}}">
+            title="{{tl('sortingPanel.descendingIconTooltip')}}">
         </i>
     </div>
     <div class="col">

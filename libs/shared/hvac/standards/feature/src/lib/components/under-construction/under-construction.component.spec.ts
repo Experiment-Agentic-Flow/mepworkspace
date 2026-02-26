@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { UnderConstructionComponent } from './under-construction.component';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -18,6 +19,9 @@ describe('UnderConstructionComponent', () => {
           }
         }), 
         TranslocoLocaleModule, UnderConstructionComponent
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   }));

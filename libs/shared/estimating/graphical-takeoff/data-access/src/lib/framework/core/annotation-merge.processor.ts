@@ -11,7 +11,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { filter } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { AttachPoint } from '../models/attach-point';
-import AnnotationSaveProcessor from './annotation-save-processor';
+import { AnnotationSaveProcessor } from './annotation-save-processor';
 import { ObjectFactory } from './object-factory';
 import { PendingSelectionManager } from './pending-selection.manager';
 import Selector from './selector';
@@ -203,9 +203,6 @@ export class AnnotationMergeProcessor {
     });
 
     this.annotationSaveProcessor.persistAnnotationObjects(mergedObjectGroup, [groupToDeleteId], {
-      isNew: false,
-      notify: true,
-      context: null,
       actionType: ActionType.merge,
     });
   }

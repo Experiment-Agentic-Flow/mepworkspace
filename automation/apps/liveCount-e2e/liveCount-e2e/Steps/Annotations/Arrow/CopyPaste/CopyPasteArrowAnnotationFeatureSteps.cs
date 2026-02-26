@@ -56,7 +56,6 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
-      _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator copy and pastes the arrow annotation on same drawing")]
@@ -64,7 +63,6 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
     {
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
-      _waitHelper.PowerNap("large");
     }
   }
 }

@@ -2,8 +2,8 @@ import { Component, computed, effect, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
-import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
@@ -24,7 +24,7 @@ export class AnnotationAdderElevationComponent {
   private readonly formStatus = toSignal(this.formControl.statusChanges);
 
   private readonly verticalLengthSetting = computed(
-    () => this.graphicalTakeoffSettingsApi.canvasSettings().verticalLength
+    () => this.userCompanySettingsApi.canvasSettings().verticalLength
   );
 
   readonly mode = computed(() => {
@@ -44,7 +44,7 @@ export class AnnotationAdderElevationComponent {
   constructor(
     private translocoService: TranslocoService,
     private annotationsFacade: AnnotationsFacade,
-    private graphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi
+    private userCompanySettingsApi: SharedUserCompanySettingsApi
   ) {
     effect(() => {
       this.formControl.setValidators([Validators.required, Validators.min(this.minValue()), Validators.max(9999)]);

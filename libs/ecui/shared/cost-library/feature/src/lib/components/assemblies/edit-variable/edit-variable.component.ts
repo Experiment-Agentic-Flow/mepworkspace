@@ -1,8 +1,8 @@
 import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges, OnDestroy, AfterViewChecked, OnChanges } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
+import { VariableUtilities } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { VariableUtilities } from '../../variables/variable-utilities';
 import { FieldPath, FieldUtils, FocusHelper, FormatParse } from '@hcworkspace/ecui/utils-common'
 import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, SuggestionSelection, TextInputValidator, TableGetRowInfo, MoreKeys, DropdownItem, TableValidateInputField, TableComponent } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
@@ -158,10 +158,8 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     this.unitRepository.getUnits().subscribe(units => this.unitSearchProvider.setItems(units) );
   }
 
-  onChange(fieldName: string, newValue: string | number) {
+  private onChange(fieldName: string, newValue: string | number) {
     const oldValue = this.variable[fieldName];
-    this.variable[fieldName] = newValue;
-
     if (oldValue !== newValue)
       this.fieldChanged.emit({ fieldName: fieldName, oldValue: oldValue, newValue: newValue });
   }
@@ -247,9 +245,6 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
     const changed = oldValue !== newValue;
     if (changed) {
-        if (this.variable)
-          this.variable.unit = newValue;
-
         this.fieldChanged.emit({ fieldName: FieldPath.nameof<Variable>("unit"), newValue: newValue, oldValue: oldValue });
     }
   }
@@ -293,7 +288,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
         if (this.allVariables && this.variableToEdit.name && FieldUtils.sameLocaleLowerCase(this.variableToEdit.name.trim(), lower)) {
           newName = false;
         }
-        if (this.allVariables.any(v => FieldUtils.sameLocaleLowerCase(v.name.trim(), lower) && newName)) {
+        if (this.allVariables.some(v => FieldUtils.sameLocaleLowerCase(v.name.trim(), lower) && newName)) {
           this.variableNameLogic.errorCode = "variableNameAlreadyExists";
           return false;
         }
@@ -447,7 +442,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
       const newCode = choiceRow.codeLogic.floatingPointValue;
 
       if (oldCode != newCode) {
-        const duplicate = this.variableChoiceRows.any(vcr => vcr.code === newCode);
+        const duplicate = this.variableChoiceRows.some(vcr => vcr.code === newCode);
         if (duplicate)
           choiceRow.codeLogic.errorCode = "codeAlreadyExists2";
         else {
@@ -538,7 +533,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
   validateInitialValue() {
     if (this.variableToEdit.initialValue) {
-      const match = this.variableToEdit.choices.firstOrDefault(c => c.code === this.variableToEdit.initialValue);
+      const match = this.variableToEdit.choices.find(c => c.code === this.variableToEdit.initialValue);
       if ( ! match) {
         this.variableToEdit.initialValue = 0;
         this.initialValueLogic.setValueDirect(this.variableToEdit.initialValue);
@@ -556,7 +551,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
         error.errorCode = "fieldIsRequired";
       else {
         const newCode = FormatParse.parseFloat(value);
-        const match = this.variableChoiceRows.firstOrDefault(vcr => vcr.code === newCode);
+        const match = this.variableChoiceRows.find(vcr => vcr.code === newCode);
         if (match && match !== row) {
           error.errorCode = "codeAlreadyExists2";        
         } 

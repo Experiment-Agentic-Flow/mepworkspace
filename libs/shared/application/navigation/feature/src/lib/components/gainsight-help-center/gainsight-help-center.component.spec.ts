@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -26,6 +27,7 @@ describe('GainsightHelpCenterComponent', () => {
       providers: [
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: AptrinsicService, useValue: aptrinsicService },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

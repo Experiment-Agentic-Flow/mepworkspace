@@ -48,7 +48,7 @@
         "wallsOrPartitions": "wanden of afscheidingen",
         "compliant": "Conform",
         "nonCompliant": "Niet-Conform",
-        "distance": "Afstand",
+        "distance": "Afstand door isolatie",
         "conduit": "Buis",
         "trunking": "Kabelgoot",
         "30mARCD": "30 mA aardlekschakelaar is vereist",
@@ -61,7 +61,7 @@
             "overriddenDeratingFactor": "Overschreven {{deratingFactor}} moet tussen {{min}} en {{max}} zijn.",
             "temperature": "Temperatuur moet een geheel getal tussen {{min}} °C en {{max}} °C zijn.",
             "depthOfLay": "Diepte van ligging moet tussen {{min}} m en {{max}} m zijn.",
-            "distance": "Afstand moet tussen {{min}} m en {{max}} m zijn."
+            "distance": "Afstand moet tussen {{min}} mm en {{max}} mm zijn."
         }
     },
     "connection": {

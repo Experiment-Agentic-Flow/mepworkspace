@@ -22,14 +22,14 @@ i.thumbnail-expand {
   position: absolute;
   font-size: 32px;
   opacity: 0;
-  color: $col_white;
+  color: $col_neutral_white;
 }
 
 .container:hover i.thumbnail-expand {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: $col_black;
+  background-color: #000000;
   margin: -15px 0;
   width: 148px;
   opacity: 0.5;

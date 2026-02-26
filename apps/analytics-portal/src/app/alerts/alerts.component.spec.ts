@@ -1,4 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { AlertsService } from '../services/alerts.service';
 import { StateService } from '../services/state.service';
 import { MockStateService } from '../../testing/mocks/mock-state.service';
@@ -54,7 +55,8 @@ describe('AlertsComponent', () => {
         { provide: ToastService, useClass: MockToastService},
         { provide: CustomerService, useClass: MockCustomerService},
         { provide: ErrorService, useClass: MockErrorService},
-        { provide: InternalNotificationService, useClass: MockInternalNotificationService}
+        { provide: InternalNotificationService, useClass: MockInternalNotificationService},
+        provideZoneChangeDetection()
       ],
       imports: [RouterTestingModule.withRoutes([{path: 'home', component: HomeManufacturerComponent}])]
     })

@@ -10,7 +10,7 @@ export abstract class FeatureFlagsApi {
   isUkLicense: Signal<boolean>;
   isEmsV4$: Observable<boolean>;
   flagsLoaded$: Observable<boolean>;
-
+  flagsByGroupLoaded$: Observable<boolean>;
   isNALicenseFlag$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
 

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
@@ -28,6 +29,7 @@ describe('LoginComponent', () => {
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: MepCredentialService, useValue: {} },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

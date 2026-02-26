@@ -1,11 +1,13 @@
 <div class="grid-container" [class.hidden]="!totalResultCount">
-  <p *ngIf="totalResultCount" class="files-count">
-    {{ totalResultCount }}
-    <ng-container [ngPlural]="totalResultCount.toString()">
-      <ng-template ngPluralCase="=1">file</ng-template>
-      <ng-template ngPluralCase="other">files</ng-template>
-    </ng-container>
-  </p>
+  @if (totalResultCount) {
+    <p class="files-count">
+      {{ totalResultCount }}
+      <ng-container [ngPlural]="totalResultCount.toString()">
+        <ng-template ngPluralCase="=1">file</ng-template>
+        <ng-template ngPluralCase="other">files</ng-template>
+      </ng-container>
+    </p>
+  }
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
@@ -88,34 +90,33 @@
         alignment="center"
         [width]="100"
       >
-        <div *dxTemplate="let mkc of 'action'">
-          <ng-container *ngIf="mkc.data.status === uploadStatus.Completed">
-            <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
-          </ng-container>
-          <ng-container *ngIf="mkc.data.status === uploadStatus.Paused || mkc.data.status === uploadStatus.Processing">
-            <div class="action-pair">
-              <ng-container [ngSwitch]="mkc.data.status">
-                <ng-container
-                  *ngSwitchCase="uploadStatus.Paused"
-                  [ngTemplateOutlet]="resumeTpl"
-                  [ngTemplateOutletContext]="{ mkc }"
-                >
-                </ng-container>
+        <div *dxTemplate="let mkc of 'action'" class="action-data-row">
+          @if (mkc.data.status === uploadStatus.Completed) {
+            <div class="action-container">
+              <ng-container [ngTemplateOutlet]="downloadTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            </div>
+          }
+          @if (mkc.data.status === uploadStatus.Paused || mkc.data.status === uploadStatus.Processing) {
+            <div class="action-container">
+              @switch (mkc.data.status) {
+                @case (uploadStatus.Paused) {
+                  <ng-container [ngTemplateOutlet]="resumeTpl" [ngTemplateOutletContext]="{ mkc }"> </ng-container>
+                }
 
-                <ng-container
-                  *ngSwitchCase="uploadStatus.Processing"
-                  [ngTemplateOutlet]="pauseTpl"
-                  [ngTemplateOutletContext]="{ mkc }"
-                >
-                </ng-container>
-              </ng-container>
+                @case (uploadStatus.Processing) {
+                  <ng-container [ngTemplateOutlet]="pauseTpl" [ngTemplateOutletContext]="{ mkc }"> </ng-container>
+                }
+              }
+
               <ng-container [ngTemplateOutlet]="cancelTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
             </div>
-          </ng-container>
+          }
 
-          <ng-container *ngIf="mkc.data.status === uploadStatus.Pending">
-            <ng-container [ngTemplateOutlet]="cancelTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
-          </ng-container>
+          @if (mkc.data.status === uploadStatus.Pending) {
+            <div class="action-container">
+              <ng-container [ngTemplateOutlet]="cancelTpl" [ngTemplateOutletContext]="{ mkc }"></ng-container>
+            </div>
+          }
         </div>
 
         <!-- Reusable templates -->
@@ -197,5 +198,9 @@
       </dxi-column>
     </dx-data-grid>
   </div>
-  <mep-confirmation-popup [visible]="showConfirmationPopup" (closePopup)="closeConfirmationPopup()" (proceed)="cancelFileProcessing()"></mep-confirmation-popup>
+  <mep-confirmation-popup
+    [visible]="showConfirmationPopup"
+    (closePopup)="closeConfirmationPopup()"
+    (proceed)="cancelFileProcessing()"
+  ></mep-confirmation-popup>
 </div>

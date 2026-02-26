@@ -1,28 +1,28 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
-    selector: 'mep-wbs-category-grid',
-    templateUrl: './wbs-category-grid.component.html',
-    styleUrls: ['./wbs-category-grid.component.scss'],
-    imports: [CommonModule, SharedUserInterfaceMepGridModule]
+  selector: 'mep-wbs-category-grid',
+  templateUrl: './wbs-category-grid.component.html',
+  styleUrls: ['./wbs-category-grid.component.scss'],
+  imports: [SharedUserInterfaceMepGridModule],
 })
 export class WbsCategoryGridComponent implements OnInit {
   @Input() gridOptions: MEPGridOptions;
-  @Output() rowDblClickEvent = new EventEmitter<string>;
+  @Output() rowClickEvent = new EventEmitter<string>();
 
   constructor() {}
 
   ngOnInit() {
-    this.gridOptions.onRowDblClick = this.onRowDblClick;
+    this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
   }
 
-  onRowDblClick = (event) => {
+  onRowClick = (event) => {
     if (event == null || event.data == null) {
       return;
     }
-    this.rowDblClickEvent.emit(event.data);
-  }
+    this.rowClickEvent.emit(event.data);
+  };
 }

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
   AssemblyType,
+  CalculationBaseType,
   Catalog,
   ContentItem,
   ContentItemSize,
@@ -17,7 +18,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ContentProviderFactory } from './content-provider.factory';
 
 describe('TakeoffContentService', () => {
-
   let estimateTakeoffFacade: EstimateTakeoffFacade;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
@@ -35,7 +35,7 @@ describe('TakeoffContentService', () => {
     });
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
       setSelectedLineItem: jest.fn(),
-      setAvailableLineItemSizes: jest.fn()
+      setAvailableLineItemSizes: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -129,8 +129,8 @@ describe('TakeoffContentService', () => {
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
           expect.objectContaining({
-            drawingId: 'selected-estimate-id',
-            children: [expect.objectContaining({ drawingId: 'selected-estimate-id' })],
+            drawingId: null,
+            children: [expect.objectContaining({ drawingId: null })],
           })
         );
       });
@@ -214,7 +214,8 @@ describe('TakeoffContentService', () => {
           laborType: LaborUnits.TrimbleLabor,
           itemProps: {
             upc: 'item-upc',
-          }
+            tsi: 'item-tsi',
+          },
         } as ContentItem;
       };
 
@@ -242,6 +243,7 @@ describe('TakeoffContentService', () => {
                 color: 'color',
                 finish: 'finish',
                 upc: 'item-upc',
+                tsi: 'item-tsi',
               },
               itemDescription: 'item-description',
               itemId: 'item-id',
@@ -282,7 +284,7 @@ describe('TakeoffContentService', () => {
                   ...getMockContentItem(),
                   quantity: 0,
                   catalog: Catalog.Assemblies,
-                  children: [{ ...getMockContentItem() }],
+                  children: [{ ...getMockContentItem(), assemblyItemCalculationBase: CalculationBaseType.Length }],
                 });
               },
             },
@@ -319,6 +321,7 @@ describe('TakeoffContentService', () => {
                   assemblyProperties: {
                     itemFrequency: getMockContentItem().assemblyItemFrequency,
                     itemQuantity: 1,
+                    calculationBase: CalculationBaseType.Length,
                   },
                   priceOrigin: PriceOrigin.CompanyDiscounted,
                   discountMultiplier: 0.5,
@@ -522,6 +525,31 @@ describe('TakeoffContentService', () => {
         expect.objectContaining({
           drawingId: 'active-drawing-id',
           assemblyType: null,
+        })
+      );
+    });
+
+    it('should set the assemblyType to estimateLineItem.assemblyType when it exists', () => {
+      contentProviderFactory.contentProviders$ = of(<any>[
+        {
+          providerKey: Catalog.Custom,
+          getContentDetails() {
+            return of({
+              assemblyType: AssemblyType.Count,
+              children: [{ id: 'child-1' }, { id: 'child-2' }],
+            });
+          },
+        },
+      ]);
+      drawingsApi.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
+
+      const subject = TestBed.inject(TakeoffContentService);
+      subject.prepareContentForTakeoff('item-id', Catalog.Custom);
+
+      expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
+        expect.objectContaining({
+          drawingId: 'active-drawing-id',
+          assemblyType: AssemblyType.Count,
         })
       );
     });

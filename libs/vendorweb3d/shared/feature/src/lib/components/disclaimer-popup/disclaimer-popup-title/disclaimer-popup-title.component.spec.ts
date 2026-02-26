@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { DisclaimerPopupTitleComponent } from './disclaimer-popup-title.component';
 
 describe('DisclaimerPopupTitleComponent', () => {
@@ -9,6 +10,9 @@ describe('DisclaimerPopupTitleComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DisclaimerPopupTitleComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DisclaimerPopupTitleComponent);

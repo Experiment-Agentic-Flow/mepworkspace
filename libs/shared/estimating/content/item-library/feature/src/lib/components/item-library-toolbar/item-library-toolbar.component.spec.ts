@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
@@ -40,7 +41,9 @@ describe('ItemLibraryToolbarComponent', () => {
         HttpClientTestingModule,
         ItemLibraryToolbarComponent,
       ],
-      providers: [{ provide: StateService, useValue: stateService }],
+      providers: [{ provide: StateService, useValue: stateService },
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     TestBed.overrideComponent(ItemLibraryToolbarComponent, {

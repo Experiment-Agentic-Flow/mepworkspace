@@ -95,7 +95,6 @@ namespace liveCount_e2e.Steps.DrawingDownload
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedManualCount", xyCoordsCount);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickDrawingDownloadButton();
     }
 
@@ -128,6 +127,7 @@ namespace liveCount_e2e.Steps.DrawingDownload
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickDownloadDrawingsButton();
+      _drawingsPage.ClickDownloadDrawingWithOptionsButton();
     }
 
     #endregion Scenario: Download Multiple Drawings from the Drawings Page

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TableComponent, ButtonTypes, TableGetRowInfo } from './table.component';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -50,6 +51,7 @@ describe('TableComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        TableComponent, SectionHeaderComponent, PrimaryButtonComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -59,10 +61,10 @@ describe('TableComponent', () => {
         }),
         TranslocoLocaleModule, RouterTestingModule
       ],
-      declarations: [TableComponent, SectionHeaderComponent, PrimaryButtonComponent],
       providers: [
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: Event, useFactory: () => eventStub }
+        { provide: Event, useFactory: () => eventStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

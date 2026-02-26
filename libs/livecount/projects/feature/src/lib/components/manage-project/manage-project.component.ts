@@ -6,7 +6,7 @@ import { AUX_OUTLET_NAME } from '@hcworkspace/shared/application/navigation/mode
   selector: 'mep-estimation-manage-project',
   templateUrl: './manage-project.component.html',
   styleUrls: ['./manage-project.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ManageProjectComponent {
   constructor(private router: Router) {}
@@ -16,6 +16,6 @@ export class ManageProjectComponent {
     const outlets = {};
     outlets[AUX_OUTLET_NAME] = null;
 
-    this.router.navigate([{ outlets: outlets }]);
+    this.router.navigate([{ outlets: outlets }], { replaceUrl: true });
   }
 }

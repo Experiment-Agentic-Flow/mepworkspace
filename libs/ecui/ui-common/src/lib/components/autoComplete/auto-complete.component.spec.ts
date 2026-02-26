@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from '@angular/forms';
 
-import { EventEmitter } from "@angular/core";
+import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { TranslocoTestingModule } from "@jsverse/transloco";
 import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import { KeyboardEventKey } from "../common/keyboard";
@@ -26,8 +26,9 @@ describe(AutoCompleteComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent],
-      imports: [FormsModule, 
+      imports: [
+        AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent,
+        FormsModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -36,6 +37,9 @@ describe(AutoCompleteComponent.name, () => {
           }
         }),
         TranslocoLocaleModule
+      ],
+      providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

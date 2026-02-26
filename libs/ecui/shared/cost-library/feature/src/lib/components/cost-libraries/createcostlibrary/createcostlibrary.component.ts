@@ -104,7 +104,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
 
     this.wizardCostCenterChipConfig.itemExists = (chipItem: ChipItem) => {
       const ln = FieldUtils.toLocaleLowerCase(chipItem.text);
-      return this.costCenters.any(item => item.id !== chipItem.id && FieldUtils.toLocaleLowerCase(item.name) === ln);
+      return this.costCenters.some(item => item.id !== chipItem.id && FieldUtils.toLocaleLowerCase(item.name) === ln);
     };
   }
 
@@ -287,7 +287,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
       const lower = FieldUtils.toLocaleLowerCase(value);
       if (
         // sampleCostLibraryString.trim().toLowerCase() === lower ||
-        this.costLibraries.any(p => FieldUtils.toLocaleLowerCase(p.name.trim()) === lower)
+        this.costLibraries.some(p => FieldUtils.toLocaleLowerCase(p.name.trim()) === lower)
       ) {
         this.name.errorCode = 'costLibraryAlreadyExists';
         return false;

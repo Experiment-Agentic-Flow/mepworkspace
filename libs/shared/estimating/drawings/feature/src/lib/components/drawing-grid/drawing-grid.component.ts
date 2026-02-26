@@ -6,6 +6,7 @@ import {
   Inject,
   OnDestroy,
   OnInit,
+  Signal,
   signal,
   ViewChild,
 } from '@angular/core';
@@ -26,10 +27,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import {
-  SharedGraphicalTakeoffApi,
-  SharedGraphicalTakeoffFeatures,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
@@ -43,7 +41,6 @@ import {
   defaultDeleteToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@jsverse/transloco';
 import { ItemClickEvent } from 'devextreme/ui/context_menu';
 import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
@@ -56,6 +53,8 @@ import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../drawings-flags';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -76,6 +75,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   AddDrawingMode = AddDrawingsMode;
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
+
+  readonly featureDrawingCompareServiceChange: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DrawingCompareServiceChange
+  );
 
   private readonly allDrawings = computed(() => {
     return [
@@ -108,7 +111,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   scalesMenuData: { id: string; text: string; scale: Scale }[] = [];
   selectAll = false;
   selectedEstimateId: string;
-  private selectedEstimateName: string;
   expandedRows = [];
   selectedDrawingsForLinking: Drawing[] = [];
   isProgressDialogVisible = false;
@@ -152,13 +154,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly noDigitalDrawingsSelected$ = new BehaviorSubject(true);
 
-  private readonly isExportInProgress = signal(false);
-
   private readonly drawingsBusy = toSignal(this.drawingsFacade.busy$);
   readonly isBusy = computed(() => {
     return (
       this.drawingsBusy() ||
-      this.isExportInProgress() ||
       (this.drawingsFacade.isScaleChangeInProgress() && this.drawingsFacade.showSpinnerDuringScaleChange)
     );
   });
@@ -169,6 +168,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isVersionDrawingsModalVisible = false;
   isVersionDrawingsLinkModalVisible = false;
   isConversionPopoverVisible = false;
+  readonly drawingsToDownload = signal<Drawing[]>(undefined);
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   private readonly totalDrawingsItemId = 'total-drawings';
@@ -185,16 +185,15 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private dialogService: MepDialogService,
     private drawingsFacade: DrawingsFacade,
     private estimatesApi: EstimatesApi,
-    private logger: Logger,
     private newDrawingsListGridConfig: DrawingGridConfig,
     private readonly projectsApi: ProjectsApi,
     private router: Router,
     private scalesService: ScalesService,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private versionDrawingsFacade: VersionDrawingsFacade
+    private versionDrawingsFacade: VersionDrawingsFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
@@ -263,7 +262,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateId = selectedEstimate.id;
-      this.selectedEstimateName = selectedEstimate.name;
     });
 
     this.versionDrawingsFacade.requestsInProgress$
@@ -349,7 +347,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get selectedDrawingIds(): string[] {
-    return this.mepGrid.dxGrid.instance.getSelectedRowKeys();
+    return this.mepGrid.dxGrid?.instance?.getSelectedRowKeys() ?? [];
   }
 
   get selectedDrawings(): Drawing[] {
@@ -448,12 +446,39 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'drawing-conversion-summary',
+        htmlTemplateRef: this.drawingConversionSummary,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'drawings-being-converted-status',
+        htmlTemplateRef: this.drawingsConvertedProgress,
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'versionDrawingsMenuButton',
+        dataProductId: 'versionDrawingsGridToolbarButton',
+        tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.versionDrawings`),
+        imageSrc: 'assets/estimation/images/version-drawings.svg',
+        itemClicked: () => {
+          this.isVersionDrawingsModalVisible = true;
+        },
+      },
+      {
         ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
         dataProductId: 'setScaleOnDrawingsGridToolbarButton',
         disableItem$: this.noDigitalDrawingsSelected$,
         tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.setScale`),
-        templateCssClass: 'ticons-scale',
+        imageSrc: 'assets/estimation/images/icon-scale.svg',
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'connectDrawingsSyncMenuButton',
+        dataProductId: 'connectDrawingsSyncMenuButton',
+        disableItem$: this.addDrawingsMode$.pipe(map((mode) => mode !== AddDrawingsMode.AddDrawings)),
+        imageSrc: 'assets/estimation/images/connect-square-icon.svg',
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -463,7 +488,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.download`),
         templateCssClass: 'ticons ticons-file_download',
         iconOnly: true,
-        itemClicked: () => this.download(),
+        itemClicked: () => this.drawingsToDownload.set(this.selectedDrawings),
       },
       {
         ...defaultDeleteToolbarItem,
@@ -473,46 +498,24 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         itemClicked: (_) => this.deleteDrawings(),
       },
       this.getDrawingUploadToolbarItem(),
+      {
+        ...defaultCustomHtmlToolbarItem,
+        location: 'before',
+        id: this.connectDropdownToolbarItemId,
+        htmlTemplateRef: this.connectFoldersDropdown,
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        location: 'before',
+        id: this.totalDrawingsItemId,
+        htmlTemplateRef: this.totalDrawings,
+      },
     ];
 
-    this.gridOptions.toolbarOptions.items.push({
-      ...defaultCustomHtmlToolbarItem,
-      location: 'before',
-      id: this.connectDropdownToolbarItemId,
-      htmlTemplateRef: this.connectFoldersDropdown,
-    });
-
-    this.gridOptions.toolbarOptions.items.push({
-      ...defaultCustomHtmlToolbarItem,
-      location: 'before',
-      id: this.totalDrawingsItemId,
-      htmlTemplateRef: this.totalDrawings,
-    });
-
-    this.gridOptions.toolbarOptions.items.unshift({
-      ...defaultCustomButtonToolbarItem,
-      id: 'versionDrawingsMenuButton',
-      dataProductId: 'versionDrawingsGridToolbarButton',
-      tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.versionDrawings`),
-      imageSrc: 'assets/estimation/images/version-drawings.svg',
-      itemClicked: () => {
-        this.isVersionDrawingsModalVisible = true;
-      },
-    });
-
-    this.gridOptions.toolbarOptions.items.unshift({
-      ...defaultCustomHtmlToolbarItem,
-      id: 'drawings-being-converted-status',
-      htmlTemplateRef: this.drawingsConvertedProgress,
-    });
-
-    this.gridOptions.toolbarOptions.items.unshift({
-      ...defaultCustomHtmlToolbarItem,
-      id: 'drawing-conversion-summary',
-      htmlTemplateRef: this.drawingConversionSummary,
-    });
-
-    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles()) {
+    if (
+      this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() ||
+      this.sharedGraphicalTakeoffFeatures.aiTakeoffSchedules()
+    ) {
       this.gridOptions.toolbarOptions.items.splice(
         this.gridOptions.toolbarOptions.items.filter((x) => x.location !== 'before').length - 1,
         0,
@@ -810,7 +813,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isDialogVisible = visible;
   }
 
-  onItemRendered(e) {
+  onScalesMenuItemRendered(e) {
     //Ref: https://supportcenter.devexpress.com/ticket/details/t964992/contextmenu-unable-to-add-scrollbar-for-a-long-context-menu
     const el = e.itemElement.closest('.dx-submenu');
 
@@ -851,25 +854,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  download() {
-    const selectedDigitalDrawings = this.drawings().filter(
-      (drawing) => drawing.isDigitalDrawing && this.selectedDrawingIds.includes(drawing.id)
-    );
-    const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);
-
-    this.isExportInProgress.set(true);
-
-    this.sharedGraphicalTakeoffApi
-      .exportDrawings(selectedDigitalDrawingIds, this.selectedEstimateName)
-      .catch((err) => {
-        this.logger.error(err);
-        this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
-      })
-      .then(() => {
-        this.isExportInProgress.set(false);
-      });
-  }
-
   private getDrawingUploadToolbarItem(): MEPToolbarItem {
     return this.addDrawingsMode !== AddDrawingsMode.UploadDrawings
       ? {
@@ -901,6 +885,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         transformMatrix: null,
         estimateId: result.estimateId,
         status: null,
+        useServiceEndpoint: this.featureDrawingCompareServiceChange(),
       };
     });
 

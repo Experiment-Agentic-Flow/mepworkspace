@@ -3,6 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { hangersReducer, HangersState } from '../../+state/hangers.reducer';
@@ -57,7 +58,9 @@ describe('OptionsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [Store, provideMockStore({ initialState: mockedState })],
+      providers: [Store, provideMockStore({ initialState: mockedState }),
+        provideZoneChangeDetection()
+      ],
       declarations: [OptionsComponent],
       imports: [
         DevextremeTestDoublesModule,

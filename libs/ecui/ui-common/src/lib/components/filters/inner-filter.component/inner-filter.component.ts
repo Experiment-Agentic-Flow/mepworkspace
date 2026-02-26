@@ -1,17 +1,23 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { FilterSource, FilterItem } from '../filter-conditions/filter-source';
 import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 import { DataTypeUtils, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterConditionTypes, FilterConditionTypeUtils, NoneCondition } from '../filter-conditions/filter-conditions';
 import { KeyboardEventKey } from '../../common/keyboard';
+import { NgClass } from '@angular/common';
+import { ClickOnEnterOrSpaceDirective } from '@hcworkspace/ecui/utils-common';
+import { ComboBoxComponent } from '../../combobox/combobox.component';
+import { FilterConditionComponent } from '../filter-conditions/filter-condition-component';
+import { FormsModule } from '@angular/forms';
+import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
 
 @Component({
   selector: 'inner-filter',
   templateUrl: './inner-filter.component.html',
   styleUrls: ['../filter-combobox-component/filter-combobox-component.css'],
-  standalone: false
+  imports: [TranslocoDirective, ClickOnEnterOrSpaceDirective, ComboBoxComponent, FilterConditionComponent, FormsModule, NgClass, CustomCheckBoxComponent]
 })
 export class InnerFilterComponent implements OnInit, OnDestroy{
   @Input() id: string;

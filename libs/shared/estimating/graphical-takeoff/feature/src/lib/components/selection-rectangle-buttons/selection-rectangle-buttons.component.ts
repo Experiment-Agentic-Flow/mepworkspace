@@ -2,7 +2,6 @@ import { Component, effect, EventEmitter, input, Output } from '@angular/core';
 import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StyleConstants } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { SelectionRectangleButtonItem } from '../../models/selection-rectangle-button-item';
 @Component({
   selector: 'mep-selection-rectangle-buttons',
   templateUrl: './selection-rectangle-buttons.component.html',
@@ -21,41 +20,50 @@ export class SelectionRectangleButtonsComponent {
   buttonsList: { id: string; label: string; action: string }[] = [];
   isLoading: boolean = false;
   isDesignationCreated: boolean = false;
-  buttonItem = input<SelectionRectangleButtonItem>();
+  
+  selectionRectangle = input<SelectionRectangle>();
+  aiScheduleSuccess = input<boolean>(false);
+  noResultsFoundCounter = input<number>(0);
+  aiScheduleTitle = input<string>('');
+  drawingPngPath = input<string>('');
+  rectangleId = input<string>('');
 
   @Output() onSubmit = new EventEmitter<{ drawingSnapshotUrl: string }>();
   @Output() onCancel = new EventEmitter();
 
   constructor(private selectionRectangleService: SelectionRectangleService) {
     effect(() => {
-      const selectionRectangleButtonsItem = this.buttonItem();
-      this.isDesignationCreated = selectionRectangleButtonsItem?.aiScheduleSuccess || false;
+      const rectangle = this.selectionRectangle();
+      const success = this.aiScheduleSuccess();
+      this.isDesignationCreated = success || false;
 
-      if (!!selectionRectangleButtonsItem.selectionRectangle) {
-        this.showButtonPanel(selectionRectangleButtonsItem.selectionRectangle);
+      if (!!rectangle) {
+        this.showButtonPanel(rectangle);
       } else {
         this.hideButtonPanel();
       }
     });
 
     effect(() => {
-      const aiScheduleSuccess = this.buttonItem().aiScheduleSuccess;
+      const success = this.aiScheduleSuccess();
 
-      if (aiScheduleSuccess === true && this.isLoading) {
+      if (success === true && this.isLoading) {
         this.isLoading = false;
         this.selectionRectangleService.updateSelectionRectangleStyle(
           StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE,
-          this.buttonItem().selectionRectangle.id
+          this.rectangleId()
         );
          
         this.isDesignationCreated = true;
+        // Lock all rectangles when a designation is created successfully
+        this.selectionRectangleService.lockAllSelectionRectangles();
       }
     });
 
     effect(() => {
-      const noResultsFound = this.buttonItem().noResultsFound;
+      const counter = this.noResultsFoundCounter();
 
-      if (noResultsFound === true && this.isLoading) {
+      if (counter > 0 && this.isLoading) {
         this.isLoading = false;
         this.resetSelectionRectangleColor();
         this.isDesignationCreated = false;
@@ -67,12 +75,12 @@ export class SelectionRectangleButtonsComponent {
     this.isLoading = true;
     this.selectionRectangleService.updateSelectionRectangleStyle(
       StyleConstants.SELECTION_RECTANGLE_PROCESSING_STYLE,
-      this.buttonItem().selectionRectangle.id
+      this.rectangleId()
     );
 
     const selectionUrl = await this.selectionRectangleService.getSelectionAsImageUrl(
-      this.buttonItem().drawingPngPath,
-      this.buttonItem().selectionRectangle.id
+      this.drawingPngPath(),
+      this.rectangleId()
     );
 
     if (!selectionUrl) {
@@ -93,10 +101,11 @@ export class SelectionRectangleButtonsComponent {
       this.isDesignationCreated = false;
     } else {
       this.isDesignationCreated = false;
-      this.selectionRectangleService.cancelSelectionRectangle(this.buttonItem().selectionRectangle.id);
+      this.selectionRectangleService.cancelSelectionRectangle(this.rectangleId());
     }
 
-    this.onCancel.emit();
+    const rectangle = this.selectionRectangle();
+    this.onCancel.emit(rectangle?.itemId);
   }
 
   showButtonPanel(selectionRectangle: SelectionRectangle): void {
@@ -107,7 +116,7 @@ export class SelectionRectangleButtonsComponent {
     if (this.isDesignationCreated) {
       leftPosition = selectionRectangle.rectCoords.bl.x;
     } else {
-      leftPosition = (selectionRectangle.rectCoords.bl.x + halfWidth) - 28;
+      leftPosition = selectionRectangle.rectCoords.bl.x + halfWidth;
     }
 
     const topPosition = selectionRectangle.rectCoords.bl.y;
@@ -125,7 +134,7 @@ export class SelectionRectangleButtonsComponent {
   resetSelectionRectangleColor(): void {
     this.selectionRectangleService.updateSelectionRectangleStyle(
       StyleConstants.SELECTION_RECTANGLE_STYLE,
-      this.buttonItem().selectionRectangle.id
+      this.rectangleId()
     );
   }
 }

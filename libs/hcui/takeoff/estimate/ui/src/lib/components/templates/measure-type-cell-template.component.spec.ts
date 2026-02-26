@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MeasureTypeCellTemplateComponent } from './measure-type-cell-template.component';
@@ -7,6 +8,9 @@ describe('MeasureTypeCellTemplateComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [MeasureTypeCellTemplateComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

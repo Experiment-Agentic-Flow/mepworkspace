@@ -289,3 +289,6 @@
   pointer-events: none;
 }
 
+.footer-cell {
+  border-top: 1px solid lightgray;
+}

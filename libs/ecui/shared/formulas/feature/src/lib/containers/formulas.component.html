@@ -1,9 +1,11 @@
 <div class="container-fluid w-100s m-0 p-0" *transloco="let tl; read:'formulas'">
   <!--Title-->
-  <div *ngIf="!showTitleInTitleBar" id="libraries-title" class="row w-100 m-0">
-    <combo-title title="{{tl('title')}}" isVisibleSearchIcon="true" style="width: 100%">
-    </combo-title>
-  </div>
+  @if (!showTitleInTitleBar) {
+    <div id="libraries-title" class="row w-100 m-0">
+      <combo-title title="{{tl('title')}}" isVisibleSearchIcon="true" style="width: 100%">
+      </combo-title>
+    </div>
+  }
 
   <div id="div-formulas-table" class="box-system" style="background-color:white;">
     <div class="row p-3" style="background-color: white">
@@ -31,7 +33,7 @@
                   [columnHeadersLogic]="columnHeadersLogic"
                 ></sorting-column-header>
               </div>
-    
+
               <div id="header2" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
                 <sorting-column-header
                   fieldName="unit"
@@ -39,20 +41,24 @@
                   (onSortBy)="resortedRows($event)"
                   [columnHeadersLogic]="columnHeadersLogic"
                 ></sorting-column-header>
-              </div>             
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <div class="contanier pl-5" style="height: calc(100vh - 270px); overflow-y:auto;" *ngIf="formulasLoaded">
-      <div class="row align-items-center w-100 formula-rows m-0" *ngFor="let formula of allFormulas">
-        <div class="col">
-          <twineworkspace-formula-row [formula]="formula" [allFormulas]="allFormulas" (formulaDeleted)="deleteFormula($event)" (duplicatedFormula)="duplicatedFormula($event)">
-          </twineworkspace-formula-row>
-        </div>
+    @if (formulasLoaded) {
+      <div class="contanier pl-5" style="height: calc(100vh - 270px); overflow-y:auto;">
+        @for (formula of allFormulas; track formula) {
+          <div class="row align-items-center w-100 formula-rows m-0">
+            <div class="col">
+              <twineworkspace-formula-row [formula]="formula" [allFormulas]="allFormulas" (formulaDeleted)="deleteFormula($event)" (duplicatedFormula)="duplicatedFormula($event)">
+              </twineworkspace-formula-row>
+            </div>
+          </div>
+        }
       </div>
-    </div>
+    }
     <twineworkspace-spinner [loading]="!formulasLoaded"></twineworkspace-spinner>
   </div>
 </div>

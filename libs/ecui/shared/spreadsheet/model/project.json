@@ -11,15 +11,6 @@
       "options": {
         "lintFilePatterns": ["libs/ecui/shared/spreadsheet/model/**/*.ts", "libs/ecui/shared/spreadsheet/model/**/*.html"]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/ecui/shared/spreadsheet/model/src/test.ts",
-        "tsConfig": "libs/ecui/shared/spreadsheet/model/tsconfig.spec.json",
-        "karmaConfig": "libs/ecui/shared/spreadsheet/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/ecui-shared-spreadsheet-model"]
     }
   },
   "generators": {

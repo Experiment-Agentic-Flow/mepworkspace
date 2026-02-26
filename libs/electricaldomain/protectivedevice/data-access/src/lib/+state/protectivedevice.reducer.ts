@@ -1,7 +1,6 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId } from '../../../../../common/data-access/src/lib/common.models';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
-import { updateCurrentStateProtectiveDevice } from './protectivedevice.helper';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
 
 export const PROTECTIVEDEVICE_FEATURE_KEY = 'protectivedevice';
@@ -42,8 +41,7 @@ const reducer = createReducer(
     getFilteredResponse: getFilteredResponse
   })),
   on(ProtectivedeviceActions.getFilteredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
-
-  on(ProtectivedeviceActions.getCombinationOptions, () => initialProtectivedeviceState),
+  on(ProtectivedeviceActions.getCombinationOptions, (state) => ({ ...state, loaded: false, error: null, deviceCombinationEntity: undefined })),
   on(ProtectivedeviceActions.getCombinationOptionsSuccess, (state, { deviceCombinationEntity }) => ({
     ...state,
     loaded: true,
@@ -58,6 +56,16 @@ const reducer = createReducer(
     deviceCombinationEntity: deviceCombinationEntity
   })),
   on(ProtectivedeviceActions.updateCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+   on(ProtectivedeviceActions.changeDeviceUpdateCombinationOptions, (state, { currentState }) => ({ 
+    ...state, 
+    loaded: false, 
+    error: null,
+    deviceCombinationEntity: state.deviceCombinationEntity ? {
+      ...state.deviceCombinationEntity,
+      currentState: currentState
+    } : undefined
+  })),
 
   on(ProtectivedeviceActions.applyCombinationChanges, (state) => ({
      ...state, 
@@ -78,22 +86,6 @@ const reducer = createReducer(
     error: error, 
     isApplying: false,
   })),
-
-  on(ProtectivedeviceActions.removeDevice, (state, { deviceType }) => {
-    switch (deviceType) {
-      case CircuitProtectionDeviceType.Ocpd:
-        return updateCurrentStateProtectiveDevice(state, 'ocpd', null);
-      case CircuitProtectionDeviceType.AddOnRcd:
-        return updateCurrentStateProtectiveDevice(state, 'rcd', null);
-      case CircuitProtectionDeviceType.AddOnAfdd:
-        return updateCurrentStateProtectiveDevice(state, 'afdd', null);
-      default:
-        return {
-          ...state,
-          loaded: true
-        };
-    }
-  }),
 
   on(ProtectivedeviceActions.getCurrentlySelectedDevice, (state) => ({ ...state, loaded: false, error: null })),
   on(ProtectivedeviceActions.getCurrentlySelectedDeviceSuccess, (state, { getDeviceResponse }) => ({
@@ -118,6 +110,35 @@ const reducer = createReducer(
     getBulkCombinationOptionsResponse: getBulkCombinationOptionsResponse
   })),
   on(ProtectivedeviceActions.getBulkCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(ProtectivedeviceActions.setIsExemptFromEarthFaultSelectivityChecks, (state, { isExemptFromEarthFaultSelectivityChecks, deviceType }) => {
+    const currentState = state.deviceCombinationEntity?.currentState;
+    if (!currentState) return state;
+
+    // Map deviceType to property name
+    const deviceMap: Record<CircuitProtectionDeviceType, keyof typeof currentState> = {
+      [CircuitProtectionDeviceType.Ocpd]: 'ocpd',
+      [CircuitProtectionDeviceType.AddOnRcd]: 'rcd',
+      [CircuitProtectionDeviceType.AddOnAfdd]: 'afdd',
+    };
+
+    const deviceKey = deviceMap[deviceType];
+    if (!deviceKey || !currentState[deviceKey]) return state;
+
+    return {
+      ...state,
+      deviceCombinationEntity: {
+        ...state.deviceCombinationEntity,
+        currentState: {
+          ...currentState,
+          [deviceKey]: {
+            ...currentState[deviceKey],
+            isExemptFromEarthFaultSelectivityChecks,
+          },
+        },
+      },
+    };
+  }),
 );
 
 export function protectivedeviceReducer(state: ProtectivedeviceState | undefined, action: Action) {

@@ -1,15 +1,17 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { BaseRateColumn, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { ModalAdapterComponent, SearchProvider, SuggestionSelection, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { AutoCompleteComponent, ModalAdapterComponent, PrimaryButtonComponent, SearchProvider, SecondaryButtonComponent, SuggestionSelection, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { ChooseCrewState } from './choose-crew-state';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+
+import { TertiaryButtonComponent } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-choose-crew',
   templateUrl: './choose-crew.component.html',
   styleUrls: ['./choose-crew.component.scss'],
-  standalone: false
+  imports: [AutoCompleteComponent, SecondaryButtonComponent, TertiaryButtonComponent, PrimaryButtonComponent]
 })
 export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
 

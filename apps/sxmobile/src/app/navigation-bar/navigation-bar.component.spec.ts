@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { of } from 'rxjs';
@@ -41,6 +42,7 @@ describe('NavigationBarComponent', () => {
         { provide: SxmobileProjectsFacade, useValue: projectsFacade },
         { provide: SxmobileQuickListFacade, useValue: quickListFacade },
         { provide: Router, useValue: router },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
 

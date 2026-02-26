@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { Router } from '@angular/router';
 import { fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -57,7 +57,8 @@ describe('QuoteAndOrderNotificationCellTemplateComponent', () => {
         declarations: [WrapperComponent, QuoteAndOrderNotificationCellTemplateComponent],
         providers: [
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        ]       
+        provideZoneChangeDetection()
+      ]       
       }).compileComponents();
     })
   );

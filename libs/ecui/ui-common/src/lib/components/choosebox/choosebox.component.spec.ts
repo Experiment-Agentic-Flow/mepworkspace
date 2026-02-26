@@ -1,4 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -16,6 +17,7 @@ describe('ChooseBoxComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [
+        ChooseBoxComponent, BsComboBoxComponent,
         RouterTestingModule,
         FormsModule,
         HttpClientModule,
@@ -30,9 +32,9 @@ describe('ChooseBoxComponent', () => {
         StoreModule.forRoot({}),
         TranslocoLocaleModule
       ],
-      declarations: [ChooseBoxComponent, BsComboBoxComponent],
       providers: [
-        { provide: Store }
+        { provide: Store },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });

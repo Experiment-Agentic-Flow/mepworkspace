@@ -1,0 +1,12 @@
+import jestConfigBuilder from '../../../../../jest.config-builder';
+
+export default jestConfigBuilder('ecui/shared/formulas/data-access', {
+    coverageThreshold: {
+      global: {
+        statements: 75,
+        branches: 71,
+        functions: 78,
+        lines: 75,
+      },
+    },
+  });

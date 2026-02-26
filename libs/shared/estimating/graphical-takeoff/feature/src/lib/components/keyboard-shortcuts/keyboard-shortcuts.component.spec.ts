@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ExtendedKeyboardEvent, Hotkey, HotkeysService } from 'angular2-hotkeys';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
@@ -41,6 +42,7 @@ describe('KeyboardShortcutsComponent', () => {
       providers: [
         { provide: HotkeysService, useValue: hotkeysService },
         { provide: ToolHotkeyService, useValue: toolHotkeyService },
+        provideZoneChangeDetection()
       ],
     });
   });

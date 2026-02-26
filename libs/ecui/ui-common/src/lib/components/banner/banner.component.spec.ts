@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { TestHelper } from '../../test-helper';
 import { BannerComponent } from './banner.component';
 describe(BannerComponent.name, () => {
@@ -7,9 +8,10 @@ describe(BannerComponent.name, () => {
 
     beforeEach(async() => {
       await TestBed.configureTestingModule({
-            imports: [],
-            declarations: [BannerComponent],
-            providers: []
+            imports: [BannerComponent],
+            providers: [
+                provideZoneChangeDetection()
+            ]
         }).compileComponents();
     });
 

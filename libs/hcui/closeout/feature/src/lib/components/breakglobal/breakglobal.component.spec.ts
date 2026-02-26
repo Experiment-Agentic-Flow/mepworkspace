@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import {
   DevextremeTestDoublesModule,
   DxiColumnTestDoubleComponent,
@@ -43,7 +44,9 @@ describe('BreakglobalComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }, provideTranslocoLocale()],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }, provideTranslocoLocale(),
+        provideZoneChangeDetection()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BreakglobalComponent);

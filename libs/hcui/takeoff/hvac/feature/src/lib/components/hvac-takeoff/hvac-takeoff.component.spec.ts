@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -43,6 +44,7 @@ describe('HvacTakeoffComponent', () => {
       providers: [
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
+        provideZoneChangeDetection()
       ],
     }).compileComponents();
   });

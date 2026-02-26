@@ -1,4 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -51,7 +52,8 @@ describe('FormulaRowComponent', () => {
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/formulas' } },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
-        { provide: FormulaService, useFactory: () => formulaServiceStub }
+        { provide: FormulaService, useFactory: () => formulaServiceStub },
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });
@@ -60,8 +62,8 @@ describe('FormulaRowComponent', () => {
     fixture = TestBed.createComponent(FormulaRowComponent);
     component = fixture.componentInstance;
 
-    component.allFormulas = [{ id: '1', name: 'Area', isNew: false, isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [] },
-                             { id: '2', name: 'Volume', isNew: false, isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }];
+    component.allFormulas = [{ id: '1', name: 'Area', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [] },
+                             { id: '2', name: 'Volume', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }];
     component.formula = component.allFormulas[0];
 
     fixture.detectChanges();

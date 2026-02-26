@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { CommonHeaderCellTemplatesComponent } from './common-header-cell-templates.component';
@@ -23,6 +23,9 @@ describe('CommonHeaderCellTemplatesComponent', () => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule],
         declarations: [WrapperComponent, CommonHeaderCellTemplatesComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     })
   );

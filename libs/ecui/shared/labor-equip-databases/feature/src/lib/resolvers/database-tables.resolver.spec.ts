@@ -53,9 +53,9 @@ describe('DatabaseTablesResolverService', () => {
   // redesign for bookmarked pages
   xit('should load all trades', fakeAsync(() => {
     const facade = TestBed.inject(LabEqDbsFacade);
-    const loadAllTradesSpy = spyOn(facade, 'loadAllTrades');
+    const loadAllTradesSpy = jest.spyOn(facade, 'loadAllTrades');
     const router = TestBed.inject(Router);
-    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{});
+    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
     const route: ActivatedRouteSnapshot = <any>{};
     flush();
     service.resolve(route, <any>{});
@@ -66,9 +66,9 @@ describe('DatabaseTablesResolverService', () => {
   xit('should reroute to databases all trades', fakeAsync(() => {
     const facade = TestBed.inject(LabEqDbsFacade);
     facade.selectedDbId$ = of(null);
-    const loadAllTradesSpy = spyOn(facade, 'loadAllTrades');
+    const loadAllTradesSpy = jest.spyOn(facade, 'loadAllTrades');
     const router = TestBed.inject(Router);
-    spyOn(router, 'getCurrentNavigation').and.returnValue(<any>{});
+    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
     const route: ActivatedRouteSnapshot = <any>{};
     flush();
     service.resolve(route, <any>{});
@@ -79,8 +79,8 @@ describe('DatabaseTablesResolverService', () => {
     actions$ = hot('a', { a: loadError });
 
     const facadeStub = TestBed.inject(LabEqDbsFacade);
-    spyOn(facadeStub, 'loadAllTrades');
-    const spy = spyOnProperty(facadeStub, 'tradesError$').and.returnValue(hot('a', { a: 'error' }));
+    jest.spyOn(facadeStub, 'loadAllTrades');
+    const spy = jest.spyOn(facadeStub, 'tradesError$', 'get').mockReturnValue(hot('a', { a: 'error' }));
 
     const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('#', null, loadError);

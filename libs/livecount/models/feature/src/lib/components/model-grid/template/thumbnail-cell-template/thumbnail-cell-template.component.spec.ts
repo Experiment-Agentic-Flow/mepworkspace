@@ -1,4 +1,4 @@
-import { Component, Pipe, PipeTransform } from '@angular/core';
+import { Component, Pipe, PipeTransform, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { DxDataGridComponent, DxTemplateDirective } from 'devextreme-angular';
@@ -34,6 +34,9 @@ describe('ThumbnailCellTemplateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [],
       declarations: [ThumbnailCellTemplateComponent, TranslocoStub, DxTemplateTestDoubleDirective, WrapperComponent, MockDirective(DxTemplateDirective), MockComponent(DxDataGridComponent)],
+      providers: [
+        provideZoneChangeDetection()
+      ]
     }).compileComponents();
   });
 

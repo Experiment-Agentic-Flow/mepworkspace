@@ -42,7 +42,7 @@ describe('Supply Reducer', () => {
       const error: any = {errorText};
       const result = projectReducer(initialProjectState, ProjectActions.initializeProjectFailure({ error: errorText }));
       expect(result.error?.toString()).toBe(error.errorText);
-      expect(result.loaded).toBeTrue();
+      expect(result.loaded).toBeTruthy();
     });
   }
   )  

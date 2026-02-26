@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DateTimeInputComponent } from '../datetime-input/datetime-input.component';
 import { DateTimeFormats } from '@hcworkspace/ecui/utils-common';
-import { WjInputDate, WjInputDateTime, WjInputTime } from '@mescius/wijmo.angular2.input';
-import { MockComponent } from 'ng-mocks';
-import { SimpleChange, SimpleChanges } from '@angular/core';
+import { SimpleChange, SimpleChanges, provideZoneChangeDetection } from '@angular/core';
 
 describe(DateTimeInputComponent.name, () => {
     let component: DateTimeInputComponent;
@@ -12,8 +10,10 @@ describe(DateTimeInputComponent.name, () => {
 
     beforeEach(async () => {
       await TestBed.configureTestingModule({
-        imports: [],
-        declarations: [DateTimeInputComponent, MockComponent(WjInputDate), MockComponent(WjInputDateTime), MockComponent(WjInputTime)],
+        imports: [DateTimeInputComponent],
+        providers: [
+          provideZoneChangeDetection()
+        ]
       }).compileComponents();
     });
     beforeEach(() => {

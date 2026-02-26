@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { IndustrySwitcherPopupFooterComponent } from "./industry-switcher-popup-footer.component";
-import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
+import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { of } from "rxjs";
 
@@ -20,8 +20,9 @@ describe('IndustrySwitcherPopupFooterComponent', () => {
             {
               provide: SxmobileProjectsFacade,
               useFactory: () => projectsFacadeSpy,
-            }
-          ],
+            },
+        provideZoneChangeDetection()
+      ],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
         }).compileComponents();
     

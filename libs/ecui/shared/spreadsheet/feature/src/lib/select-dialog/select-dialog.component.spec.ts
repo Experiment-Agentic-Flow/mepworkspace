@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { provideZoneChangeDetection } from '@angular/core';
 import { SelectDialogComponent } from '././select-dialog.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { selectionInfo, SourceInfo } from './selection-model';
@@ -11,7 +12,6 @@ describe('CostcenterDialogueBoxComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SelectDialogComponent],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -20,8 +20,10 @@ describe('CostcenterDialogueBoxComponent', () => {
              defaultLang: 'en',
           }
         }),
+        SelectDialogComponent,
       ],
       providers: [
+        provideZoneChangeDetection()
       ]
     }).compileComponents();
   });
@@ -81,7 +83,7 @@ describe('CostcenterDialogueBoxComponent', () => {
   });
 
   it("should emit onCancel", () => {
-    const closeEmit = spyOn(component.close, "emit");
+    const closeEmit = jest.spyOn(component.close, "emit");
     component.onCancel();
     expect(closeEmit).toHaveBeenCalled();
   });
@@ -94,7 +96,7 @@ describe('CostcenterDialogueBoxComponent', () => {
     };
     component.modalInfo = { sourceId: '1', sourceName: "new", itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary.costCenter }], sourceItemCode: item.code, sourceItemDescription: item.description }
 
-    const spy = spyOn(component.applyClicked, "emit");
+    const spy = jest.spyOn(component.applyClicked, "emit");
     component.onApply();
     expect(spy).toHaveBeenCalled();
   });
