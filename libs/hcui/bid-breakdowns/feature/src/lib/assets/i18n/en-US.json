@@ -43,5 +43,9 @@
       "markupQty": "Markup / Qty",
       "adjustmentsQty": "Adjustments / Qty"
     }
+  },
+  "export": {
+    "downloadTooltip": "Download bid breakdown",
+    "failed": "Failed to download the bid breakdown"
   }
 }
