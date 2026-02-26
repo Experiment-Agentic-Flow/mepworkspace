@@ -179,7 +179,6 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(getDataSourceConfigurationSpy).not.toHaveBeenCalled();
 
       expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledWith(
-        testComponent.auditTrail,
         estimateId
       );
     });
