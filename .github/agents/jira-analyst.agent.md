@@ -140,7 +140,7 @@ Operates over: Jira ticket, comments, attachments, linked issues (via MCP tools)
 - **Google Docs Extraction Failures**:
   - If Google Docs found but extraction fails (OAuth error, network issue, access denied):
     - Check if document is critical (referenced in description/acceptance criteria)
-    - If critical: **HARD STOP** and return blocker message (see Step 3.5)
+    - If critical: **HARD STOP** and return blocker message (see Step 4)
     - If non-critical: Log in Open Questions and proceed with partial brief
   - If OAuth credentials missing but docs detected:
     - **HARD STOP** and request credential configuration

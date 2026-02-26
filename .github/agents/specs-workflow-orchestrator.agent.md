@@ -152,8 +152,8 @@ previousStep: route
 routing:
   isEpic: {derived}
   isSpike: {derived}
-  techResearcherVariant: {selected}
-  specsWriterVariant: {selected}
+  techResearcherAgent: {selected}
+  specsWriterAgent: {selected}
   specFilename: {determined}
 ```
 
@@ -549,8 +549,8 @@ ticket:
 routing:
   isEpic: pending
   isSpike: pending
-  techResearcherVariant: pending
-  specsWriterVariant: pending
+  techResearcherAgent: pending
+  specsWriterAgent: pending
   specFilename: pending
 artifacts:
   requirementBrief: pending
@@ -587,8 +587,8 @@ ticket:
 routing:
   isEpic: false
   isSpike: false
-  techResearcherVariant: tech-researcher
-  specsWriterVariant: specs-writer
+  techResearcherAgent: tech-researcher
+  specsWriterAgent: specs-writer
   specFilename: SPEC-HON-123-Plan.md
 artifacts:
   requirementBrief: present
@@ -781,8 +781,8 @@ interface AngularReviewerInput {
 
 ```typescript
 interface AngularReviewerOutput {
-  qualityScore: number;               // REQUIRED: 0-100 score
-  qualityBucket: 'proceed' | 'iterate' | 'abort';  // REQUIRED: Quality gate
+  qualityScore: number;               // REQUIRED: 0-100 spec quality score (higher = better; inverse of risk score used in PR reviews)
+  qualityBucket: 'proceed' | 'iterate' | 'abort';  // REQUIRED: Quality gate (≥80 proceed, 60-79 iterate, <60 abort)
   architectureViolations: number;
   securityIssues: number;
   testingGaps: number;
