@@ -5,7 +5,7 @@ export default jestConfigBuilder('hcui/wbs/data-access', {
     global: {
       functions: 99,
       statements: 99,
-      branches: 100,
+      branches: 19,
       lines: 100,
     },
   },

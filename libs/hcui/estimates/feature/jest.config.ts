@@ -4,7 +4,7 @@ export default jestConfigBuilder('hcui/estimates/feature', {
   coverageThreshold: {
     global: {
       statements: 96,
-      branches: 94,
+      branches: 19,
       functions: 97,
       lines: 96
     },

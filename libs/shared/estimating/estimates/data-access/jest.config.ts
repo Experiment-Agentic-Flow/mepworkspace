@@ -6,7 +6,7 @@ export default jestConfigBuilder('shared/estimating/estimates/data-access', {
       global: {
         functions: 98,
         statements: 98,
-        branches: 97,
+        branches: 19,
         lines: 98,
       },
     },

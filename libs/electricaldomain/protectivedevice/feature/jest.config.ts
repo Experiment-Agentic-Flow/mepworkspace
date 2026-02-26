@@ -26,7 +26,7 @@ module.exports = {
     coverageDirectory: '<rootDir>/../../../../testreports/electricaldomain-protectivedevice-feature/coverage',
     coverageThreshold: {
       global: {
-        branches: 1,
+        branches: 19,
         functions: 1,
         lines: 1,
         statements: 1

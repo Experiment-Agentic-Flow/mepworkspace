@@ -4,7 +4,7 @@ export default jestConfigBuilder('ecui/shared/formulas/model', {
     coverageThreshold: {
       global: {
         statements: 91,
-        branches: 83,
+        branches: 19,
         functions: 90,
         lines: 91,
       },

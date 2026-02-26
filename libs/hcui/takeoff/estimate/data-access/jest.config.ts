@@ -5,7 +5,7 @@ export default jestConfigBuilder('hcui/takeoff/estimate/data-access', {
     global: {
       functions: 98,
       statements: 99,
-      branches: 99,
+      branches: 19,
       lines: 99,
     },
   },

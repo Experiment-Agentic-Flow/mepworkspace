@@ -4,7 +4,7 @@ export default jestConfigBuilder('shared/user-interface/xng-breadcrumb', {
   coverageThreshold: {
     global: {
       statements: 36,
-      branches: 15,
+      branches: 19,
       functions: 33,
       lines: 37,
     },

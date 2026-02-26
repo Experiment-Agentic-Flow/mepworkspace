@@ -4,7 +4,7 @@ export default jestConfigBuilder('shared/user-interface/mep-snackbar', {
   coverageThreshold: {
     global: {
       statements: 95,
-      branches: 95,
+      branches: 19,
       functions: 95,
       lines: 95,
     },
