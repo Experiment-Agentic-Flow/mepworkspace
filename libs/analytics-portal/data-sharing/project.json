@@ -20,7 +20,8 @@
       "options": {
         "codeCoverage": true,
         "codeCoverageExclude": ["libs/analytics-portal/data-sharing/src/lib/mocks/mock-profiles-service.ts"],
-        "jestConfig": "libs/analytics-portal/data-sharing/jest.config.ts"
+        "jestConfig": "libs/analytics-portal/data-sharing/jest.config.ts",
+        "tsConfig": "libs/analytics-portal/data-sharing/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/analytics-portal-data-sharing"]
     }

@@ -1156,15 +1156,48 @@ describe('CanvasContextMenuComponent', () => {
               expect(item).toBeUndefined();
             });
 
-            it('should show disabled "Connect to Endpoints" item when don\'t exist endpoints', () => {
+            it('should show enabled "Connect to Endpoints" item with submenu when no endpoints exist', () => {
               jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
 
               createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'connectToEndpoint');
               expect(item).toBeDefined();
-              expect(item.disabled).toBeTrue();
+              expect(item.disabled).toBeFalsy();
               expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.connectToEndpoint');
+              expect(item.items.length).toBe(2);
+
+              const submenuItems: ContextMenuItem[] = item.items as ContextMenuItem[];
+              expect(submenuItems[0]).toEqual({
+                id: 'selectOnDrawing',
+                text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.selectOnDrawing',
+                iconClass: 'select-icon',
+                disabled: true,
+                callback: expect.any(Function),
+              });
+              expect(submenuItems[1]).toEqual({
+                id: 'newEndpoint',
+                text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.newEndpoint',
+                iconClass: 'new-endpoint-icon',
+                callback: expect.any(Function),
+              });
+            });
+
+            it('should activate create new endpoint when newEndpoint is clicked and no endpoints exist', () => {
+              jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
+              contextInfo.objects = [
+                { id: 'selectedObjectId1', lastContextMenuPointer: { x: 0, y: 0 } } as FabricObject,
+              ];
+
+              createComponent().onShowing(e);
+              const item = component.items.find((x) => x.id === 'connectToEndpoint');
+              const newEndpointItem = item.items.find((subItem) => subItem.id === 'newEndpoint');
+              expect(newEndpointItem).toBeDefined();
+
+              newEndpointItem.callback();
+              expect(sharedGraphicalTakeoffFacade.activateCreateEndpointOnDrawing).toHaveBeenCalledWith([
+                'selectedObjectId1',
+              ]);
             });
 
             it('should show enabled Connect to Endpoints item and sub-items when exist endpoints', () => {
@@ -1205,6 +1238,7 @@ describe('CanvasContextMenuComponent', () => {
                 id: 'selectOnDrawing',
                 text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.selectOnDrawing',
                 iconClass: 'select-icon',
+                disabled: false,
                 callback: expect.any(Function),
               });
               expect(submenuItems[4]).toEqual({
@@ -1303,7 +1337,7 @@ describe('CanvasContextMenuComponent', () => {
               ).toBe(true);
             });
 
-            it('should show disabled Connect to Endpoints item when all endpoints are selected', () => {
+            it('should show enabled Connect to Endpoints item with submenu when all endpoints are selected', () => {
               jest.spyOn(contextProcessor, 'canConnectToEndpoint').mockReturnValue(true);
               const endPoints: AnnotationEndpoint[] = [
                 { annotationId: 'test-selected-object-id1', name: 'endpoint-name1' },
@@ -1317,8 +1351,24 @@ describe('CanvasContextMenuComponent', () => {
               createComponent().onShowing(e);
               const item = component.items.find((x) => x.id === 'connectToEndpoint');
               expect(item).toBeDefined();
-              expect(item.disabled).toBeTrue();
+              expect(item.disabled).toBeFalsy();
               expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.connectToEndpoint');
+              expect(item.items.length).toBe(2);
+
+              const submenuItems: ContextMenuItem[] = item.items as ContextMenuItem[];
+              expect(submenuItems[0]).toEqual({
+                id: 'selectOnDrawing',
+                text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.selectOnDrawing',
+                iconClass: 'select-icon',
+                disabled: true,
+                callback: expect.any(Function),
+              });
+              expect(submenuItems[1]).toEqual({
+                id: 'newEndpoint',
+                text: 'sharedGraphicalTakeoffFeature.contextMenu.submenu.newEndpoint',
+                iconClass: 'new-endpoint-icon',
+                callback: expect.any(Function),
+              });
             });
 
             it('should connect the selected objects to endpoint', () => {

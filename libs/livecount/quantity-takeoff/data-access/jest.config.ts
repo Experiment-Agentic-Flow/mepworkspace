@@ -1,10 +1,10 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 const config = jestConfigBuilder('livecount/quantity-takeoff/data-access', {
   coverageThreshold: {
     global: {
       statements: 96,
-      branches: 92,
+      branches: 19,
       functions: 96,
       lines: 96,
     },

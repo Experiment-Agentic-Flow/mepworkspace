@@ -414,6 +414,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   applyFiltersByQuery(params: Params): void {
     const manufacturers = params['manufacturers'] || DEFAULT_FILTER_VALUE;
+    const alternateManufacturers = params['alternateManufacturers'] || DEFAULT_FILTER_VALUE;
     const categories = params['categories'] || DEFAULT_FILTER_VALUE;
     const materials = params['materials'] || DEFAULT_FILTER_VALUE;
     const installTypes = params['installTypes'] || DEFAULT_FILTER_VALUE;
@@ -425,6 +426,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.filtersState = {
       ...FILTER_INITIAL_STATE,
       manufacturers,
+      alternateManufacturers,
       categories,
       materials,
       installTypes,

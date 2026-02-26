@@ -41,7 +41,7 @@ var pushMock;
 describe('EstimateCloseoutQuotesComponent', () => {
 
   beforeEach(() => {
-    const translocoServiceStub = 
+    const translocoServiceStub =
     {
       translate() {
         return <any>'caption';
@@ -60,7 +60,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
     const router: Router = {
       navigate: () => {},
     } as any;
-    
+
     const estimateCloseoutQuotesGridConfig = MockService(EstimateCloseoutQuotesGridConfig, {
       options: {
         columns: [],
@@ -457,7 +457,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       const editorPreparingEvent = {
         dataField: 'cost',
         parentType: 'dataRow',
-        row: { 
+        row: {
           isNewRow: true,
           data: { id: 'id' }
         },
@@ -637,25 +637,25 @@ describe('EstimateCloseoutQuotesComponent', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;
       const mockGridApi = { isNewRowActive: jest.fn() };
-      
+
       component.onGridApiReady(mockGridApi);
-      
+
       expect((component as any).mepGridApi).toBe(mockGridApi);
     });
   });
-  
+
   describe('onSelectionChanged', () => {
     it('should update selectedQuoteId when rows are selected', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;
-      
+
       const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
       component.onGridApiReady(mockGridApi);
-      
+
       component.ngOnInit();
-      
+
       const onSelectionChanged = component.gridOptions.onSelectionChanged;
-      
+
       const mockEvent = {
         component: {},
         element: {},
@@ -665,21 +665,21 @@ describe('EstimateCloseoutQuotesComponent', () => {
         currentDeselectedRowKeys: []
       };
       onSelectionChanged(mockEvent as any);
-      
+
       expect((component as any).selectedQuoteId()).toBe('quote123');
     });
-    
+
     it('should set selectedQuoteId to null when no rows are selected', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;
-      
+
       const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
       component.onGridApiReady(mockGridApi);
-      
+
       component.ngOnInit();
-      
+
       const onSelectionChanged = component.gridOptions.onSelectionChanged;
-      
+
       const mockSelectEvent = {
         component: {},
         element: {},
@@ -689,9 +689,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
         currentDeselectedRowKeys: []
       };
       onSelectionChanged(mockSelectEvent as any);
-      
+
       expect((component as any).selectedQuoteId()).toBe('quote123');
-      
+
       const mockDeselectEvent = {
         component: {},
         element: {},
@@ -701,75 +701,75 @@ describe('EstimateCloseoutQuotesComponent', () => {
         currentDeselectedRowKeys: ['quote123']
       };
       onSelectionChanged(mockDeselectEvent as any);
-      
+
       expect((component as any).selectedQuoteId()).toBeNull();
     });
   });
-  
+
   describe('createSelectionOptions', () => {
     it('should configure grid selection options correctly', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;
-      
+
       component.ngOnInit();
-      
+
       expect(component.gridOptions.selection).toBeDefined();
       expect(component.gridOptions.selection.mode).toBeDefined();
       expect(component.gridOptions.selection.showCheckBoxesMode).toBeDefined();
     });
   });
-  
+
   describe('onDeleteQuoteClicked', () => {
     it('should cancel edit data when a new row is active', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;
-      
+
       const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(true) };
       component.onGridApiReady(mockGridApi);
-      
-      component.mepGrid = { 
-        dxGrid: { 
-          instance: { 
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
             cancelEditData: jest.fn(),
             deleteRow: jest.fn(),
             getRowIndexByKey: jest.fn()
-          } 
-        } 
+          }
+        }
       } as any;
-      
+
       component.ngOnInit();
-      
+
       const onDeleteQuoteClicked = (component as any).onDeleteQuoteClicked.bind(component);
       onDeleteQuoteClicked();
-      
+
       expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
       expect(component.mepGrid.dxGrid.instance.deleteRow).not.toHaveBeenCalled();
     });
-    
+
     it('should delete the selected row when no new row is active', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;
-      
+
       const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
       component.onGridApiReady(mockGridApi);
-      
-      component.mepGrid = { 
-        dxGrid: { 
-          instance: { 
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
             cancelEditData: jest.fn(),
             deleteRow: jest.fn(),
             getRowIndexByKey: jest.fn().mockReturnValue(3)
-          } 
-        } 
+          }
+        }
       } as any;
-      
+
       component.ngOnInit();
-      
+
       (component as any).selectedQuoteId.set('quote123');
-      
+
       const onDeleteQuoteClicked = (component as any).onDeleteQuoteClicked.bind(component);
       onDeleteQuoteClicked();
-      
+
       expect(component.mepGrid.dxGrid.instance.cancelEditData).not.toHaveBeenCalled();
       expect(component.mepGrid.dxGrid.instance.getRowIndexByKey).toHaveBeenCalledWith('quote123');
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(3);
@@ -786,7 +786,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       (facade.quoteDeletedSuccess$ as Subject<{quoteId: string}>).next({
         quoteId: 'quoteId'
       });
-      
+
       expect(pushMock).toHaveBeenCalledWith([{
         type: 'remove',
         key: 'quoteId'
@@ -834,60 +834,60 @@ describe('EstimateCloseoutQuotesComponent', () => {
       expect(component.selectedQuoteId()).toBeNull();
     });
   });
-  
+
   describe('getDeleteToolbarItem', () => {
     describe('isDisabled', () => {
       it('should be disabled when no row is selected and no new row is active', () => {
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
-        
+
         const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
         component.onGridApiReady(mockGridApi);
-        
+
         component.ngOnInit();
-        
+
         const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
-        
+
         expect(deleteButton.isDisabled()).toBeTruthy();
       });
-      
+
       it('should be enabled when a row is selected', () => {
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
-        
+
         const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
         component.onGridApiReady(mockGridApi);
-        
+
         component.ngOnInit();
-        
+
         (component as any).selectedQuoteId.set('quote123');
-        
+
         const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
-        
+
         expect(deleteButton.isDisabled()).toBeFalsy();
       });
-      
+
       it('should be enabled when a new row is active', () => {
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
-        
+
         const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(true) };
         component.onGridApiReady(mockGridApi);
-        
+
         component.ngOnInit();
-        
+
         const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
-        
+
         expect(deleteButton.isDisabled()).toBeFalsy();
       });
     });
-    
+
     describe('tooltip', () => {
       it('should show disabled message when no row is selected and no new row is active', () => {
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
         const translocoService = TestBed.inject(TranslocoService);
-        
+
         jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
           if (key === 'closeoutFeature.quotesGrid.deleteQuoteDisabled') {
             return 'Delete quote disabled';
@@ -896,22 +896,22 @@ describe('EstimateCloseoutQuotesComponent', () => {
           }
           return key;
         });
-        
+
         const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
         component.onGridApiReady(mockGridApi);
-        
+
         component.ngOnInit();
-        
+
         const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
-        
+
         expect(deleteButton.tooltip()).toBe('Delete quote disabled');
       });
-      
+
       it('should show enabled message when a row is selected', () => {
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
         const translocoService = TestBed.inject(TranslocoService);
-        
+
         jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
           if (key === 'closeoutFeature.quotesGrid.deleteQuoteDisabled') {
             return 'Delete quote disabled';
@@ -920,24 +920,24 @@ describe('EstimateCloseoutQuotesComponent', () => {
           }
           return key;
         });
-        
+
         const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
         component.onGridApiReady(mockGridApi);
-        
+
         component.ngOnInit();
-        
+
         (component as any).selectedQuoteId.set('quote123');
-        
+
         const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
-        
+
         expect(deleteButton.tooltip()).toBe('Delete quote');
       });
-      
+
       it('should show enabled message when a new row is active', () => {
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
         const translocoService = TestBed.inject(TranslocoService);
-        
+
         jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
           if (key === 'closeoutFeature.quotesGrid.deleteQuoteDisabled') {
             return 'Delete quote disabled';
@@ -946,44 +946,44 @@ describe('EstimateCloseoutQuotesComponent', () => {
           }
           return key;
         });
-        
+
         const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(true) };
         component.onGridApiReady(mockGridApi);
-        
+
         component.ngOnInit();
-        
+
         const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
-        
+
         expect(deleteButton.tooltip()).toBe('Delete quote');
       });
     });
-    
+
     describe('itemClicked', () => {
       it('should call onDeleteQuoteClicked when clicked', () => {
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
-        
+
         const mockGridApi = { isNewRowActive: jest.fn().mockReturnValue(false) };
         component.onGridApiReady(mockGridApi);
-        
-        component.mepGrid = { 
-          dxGrid: { 
-            instance: { 
+
+        component.mepGrid = {
+          dxGrid: {
+            instance: {
               cancelEditData: jest.fn(),
               deleteRow: jest.fn(),
               getRowIndexByKey: jest.fn().mockReturnValue(0)
-            } 
-          } 
+            }
+          }
         } as any;
-        
+
         component.ngOnInit();
-        
+
         const onDeleteQuoteClickedSpy = jest.spyOn(component as any, 'onDeleteQuoteClicked');
-        
+
         const deleteButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'deleteQuote');
-        
+
         deleteButton.itemClicked({});
-        
+
         expect(onDeleteQuoteClickedSpy).toHaveBeenCalled();
       });
     });
@@ -1047,10 +1047,10 @@ describe('EstimateCloseoutQuotesComponent', () => {
         expect(allocateCostButton).toBeDefined();
         expect(allocateCostButton.id).toBe('allocateCost');
         expect(allocateCostButton.text).toBe(
-          translocoService.translate('closeoutFeature.quotesGrid.allocateCost')
+          translocoService.translate('closeoutFeature.allocateCost')
         );
         expect(allocateCostButton.tooltipText).toBe(
-          translocoService.translate('closeoutFeature.quotesGrid.allocateCostTooltip')
+          translocoService.translate('closeoutFeature.allocateCostTooltip')
         );
         expect(allocateCostButton.templateCssClass).toBe('theme-button-primary-outline');
       });

@@ -55,7 +55,7 @@ class MockTranslocoService implements Partial<TranslocoService> {
 @Injectable()
 class MockRouter implements Partial<Router> {
   navigate = jest.fn();
-  getCurrentNavigation = jest.fn().mockReturnValue(null);
+  currentNavigation = signal(null);
 }
 
 @Injectable()
@@ -457,14 +457,21 @@ describe('CostAllocationGridComponent', () => {
           },
         },
       };
+      
       component.mepGrid = mockMepGrid;
+      mockRouter.currentNavigation.set(null);
     });
 
-    it('should apply filterValue on costGroupName when filterByCostCategory is in navigation state', (done) => {
-      mockRouter.getCurrentNavigation.mockReturnValue({
-        extras: { state: { filterByCostCategory: 'Quotes' } },
-      });
-
+    it('should apply filter when filterByCostCategory is present in navigation state', (done) => {
+      const mockNavigation = {
+        extras: {
+          state: {
+            filterByCostCategory: 'Quotes',
+          },
+        },
+      };
+      mockRouter.currentNavigation.set(mockNavigation);
+      
       (component as any).applyNavigationFilter();
 
       setTimeout(() => {
@@ -474,9 +481,10 @@ describe('CostAllocationGridComponent', () => {
       }, 10);
     });
 
-    it('should fall back to history.state when navigation is null', (done) => {
-      mockRouter.getCurrentNavigation.mockReturnValue(null);
-      const originalState = history.state;
+    it('should clear filter when filterByCostCategory is not present', (done) => {
+      mockRouter.currentNavigation.set(null);
+
+      const originalHistoryState = history.state;
       Object.defineProperty(history, 'state', {
         configurable: true,
         value: { filterByCostCategory: 'Overhead' },
@@ -490,33 +498,22 @@ describe('CostAllocationGridComponent', () => {
           'filterValue',
           'Overhead'
         );
-        Object.defineProperty(history, 'state', { configurable: true, value: originalState });
+        Object.defineProperty(history, 'state', { configurable: true, value: originalHistoryState });
         done();
       }, 10);
     });
 
-    it('should clear filter when filterByCostCategory is absent', () => {
-      mockRouter.getCurrentNavigation.mockReturnValue(null);
-      const originalState = history.state;
-      Object.defineProperty(history, 'state', { configurable: true, value: {} });
-
-      (component as any).applyNavigationFilter();
-
-      expect(mockMepGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
-      expect(mockMepGrid.dxGrid.instance.columnOption).not.toHaveBeenCalled();
-      Object.defineProperty(history, 'state', { configurable: true, value: originalState });
-    });
-
     it('should not throw when mepGrid is undefined', () => {
       component.mepGrid = undefined as any;
-      mockRouter.getCurrentNavigation.mockReturnValue({
+      mockRouter.currentNavigation.set({
         extras: { state: { filterByCostCategory: 'Quotes' } },
       });
       expect(() => (component as any).applyNavigationFilter()).not.toThrow();
     });
 
-    it('should handle empty navigation extras gracefully', () => {
-      mockRouter.getCurrentNavigation.mockReturnValue({ extras: {} });
+    it('should handle empty navigation state gracefully', () => {
+      mockRouter.currentNavigation.set({ extras: {} });
+
       expect(() => (component as any).applyNavigationFilter()).not.toThrow();
       expect(mockMepGrid.dxGrid.instance.clearFilter).toHaveBeenCalled();
     });

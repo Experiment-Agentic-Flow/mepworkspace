@@ -17,21 +17,7 @@ import {
 describe('Search Reducer', () => {
   it('should return the initial state', () => {
     const action = {} as Action;
-    const result = searchReducer(
-      {
-        ...initialState,
-        treeData: [],
-        isBasicTreeStructure: false,
-        selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
-        toggleTreeView: false,
-        products: PRODUCTS_EMPTY_STATE,
-        filtersState: FILTER_INITIAL_STATE,
-        filtersData: null,
-        selectedProductsWithFiles: [],
-        productsViewType: null,
-      },
-      action
-    );
+    const result = searchReducer(initialState, action);
 
     expect(result).toStrictEqual(initialState);
   });
@@ -313,7 +299,7 @@ describe('Search Reducer', () => {
       expect(state.productSuggestions).toEqual(suggestions);
     });
   });
-  
+
   describe('Load Product Suggestions Failure', () => {
     it('should set productSuggestions to empty array on loadProductSuggestionsFailure', () => {
       const errorMessage = 'Error loading product suggestions';
@@ -329,7 +315,7 @@ describe('Search Reducer', () => {
       const viewType = 'Grid View';
       const action = SearchActions.setProductViewType({ viewType });
       const result = searchReducer(initialState, action);
-      
+
       expect(result.productsViewType).toBe(viewType);
     });
   });

@@ -27,7 +27,8 @@
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
-        }
+        },
+        "tsConfig": "libs/hcui/takeoff/estimate-assemblies/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-estimate-assemblies-feature"]
     }

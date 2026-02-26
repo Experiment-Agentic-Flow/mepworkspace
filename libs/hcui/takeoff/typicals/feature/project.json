@@ -14,7 +14,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/hcui/takeoff/typicals/feature/**/*.ts", "libs/hcui/takeoff/typicals/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/hcui/takeoff/typicals/feature/**/*.ts",
+          "libs/hcui/takeoff/typicals/feature/**/*.html"
+        ]
       }
     },
     "test": {
@@ -24,7 +27,8 @@
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles"]
-        }
+        },
+        "tsConfig": "libs/hcui/takeoff/typicals/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-typicals-feature"]
     }

@@ -28,7 +28,8 @@
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles"]
-        }
+        },
+        "tsConfig": "libs/hcui/takeoff/graphical/feature/tsconfig.spec.json"
       },
       "configurations": {
         "ci": {

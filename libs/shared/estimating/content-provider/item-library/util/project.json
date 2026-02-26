@@ -9,15 +9,14 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/shared/estimating/content-provider/item-library/util/**/*.ts"
-        ]
+        "lintFilePatterns": ["libs/shared/estimating/content-provider/item-library/util/**/*.ts"]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/content-provider/item-library/util/jest.config.ts"
+        "jestConfig": "libs/shared/estimating/content-provider/item-library/util/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/content-provider/item-library/util/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-item-library-util"]
     }

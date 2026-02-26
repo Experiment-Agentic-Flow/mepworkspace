@@ -3,14 +3,15 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/fabui/shared/data-access/src",
   "prefix": "mep",
-  "tags": ["domain:fabui", "type:data-access", "scope:lib"],
   "projectType": "library",
+  "tags": ["domain:fabui", "type:data-access", "scope:lib"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "libs/fabui/shared/data-access/jest.config.ts"
+        "jestConfig": "libs/fabui/shared/data-access/jest.config.ts",
+        "tsConfig": "libs/fabui/shared/data-access/tsconfig.spec.json"
       }
     },
     "lint": {
