@@ -150,7 +150,7 @@ export class CableLengthUi implements OnInit {
     this.calculateLengths(cableLength);
     this.aptrinsicService.aptrinsicTrack(EVENT_ED_COMPONENT_CHANGE_CABLE, 
       { ComponentId: this.cableFacade.cableIdSignal(), 
-        ShouldOverride: overrideVal 
+        IsDesignAllowanceManual: overrideVal 
       });
   }
 
