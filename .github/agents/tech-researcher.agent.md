@@ -53,7 +53,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - **If Epic**: Assess scope across multiple stories, identify common infrastructure/shared services needed, plan milestones.
    - **If Spike**: Focus on lightweight experiments, minimal prototype validation, timebox constraints.
 
-2.5. **REQUIRED PRE-FLIGHT: Determine Backend Service Requirement**
+3. **REQUIRED PRE-FLIGHT: Determine Backend Service Requirement**
    - **REQUIRED**: Make explicit decision using checklist below
    - **OUTPUT**: Record decision at top of Technical Context: `Backend services required: Yes|No`
    - **BLOCK PROGRESSION**: Cannot proceed to Step 3 without this decision
@@ -83,7 +83,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    **If ALL items are No** → `Backend services required: No` (skip Step 3)
    **If ANY item is Yes** → `Backend services required: Yes` (MUST execute Step 3)
 
-3. **REQUIRED**: Backend Service Discovery (ONLY if Step 2.5 = "Yes"):
+4. **REQUIRED**: Backend Service Discovery (ONLY if Step 3 = "Yes"):
    - Record the decision `Backend services required: Yes|No` near the top of the Technical Context before continuing downstream steps.
    - If **Yes**: invoke `.github/agents/backend-service-discovery.agent.md` via `runSubagent()` with "Backend Service Discovery" description, pull real Swagger/OpenAPI evidence, and capture spec URLs.
    - If **No**: explicitly state "No backend services involved" and skip service discovery.
@@ -95,30 +95,30 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - On unavailability or Swagger access failure: document the limitation as a blocker and flag for manual API review (do **not** fabricate endpoints or schemas)
    - **See**: `.github/agents/backend-service-discovery.agent.md` for full invocation guidance
 
-4. **Impact Analysis (Be Concrete)**:
+5. **Impact Analysis (Be Concrete)**:
    - Enumerate existing files to modify with **exact file paths** (not `{placeholders}`)
    - List new files/components to create with **intended absolute paths**
    - Include **actual class/component/service names** (e.g., `EstimateListComponent`, `EstimateDataService`)
    - List external dependencies and NPM packages to add (if any)
-   - List backend service endpoints required (from step 3, if applicable)
+   - List backend service endpoints required (from step 4, if applicable)
 
-5. Invoke Plan Agent (**REQUIRED**):
+6. Invoke Plan Agent (**REQUIRED**):
    - Use `runSubagent` to call planning with clear prompt including Requirement Brief and impacted projects
    - Follow invocation pattern in `.github/agents/_specs-workflow/subagent-invocation-guide.md`
    - Embed output verbatim in Technical Context under "Plan Agent Output" section
    - On unavailability: Include minimal manual plan (3-10 steps) with error documentation
 
-6. **Technical Design (Be Specific)**:
+7. **Technical Design (Be Specific)**:
    - Propose API changes with **actual interface/type names and property names** (e.g., `interface EstimateDTO { id: string; ... }`)
    - Component hierarchy with **exact component selectors** (e.g., `mep-estimate-list`, `mep-estimate-item`)
    - State management approach (NgRx vs signals) with **actual state property names** (e.g., `estimates: EstimateDTO[]`, `loading: boolean`)
    - Include **exact file paths** where each change/creation should happen
-   - DTOs should match Swagger schemas (from step 3, if backend work exists)
+   - DTOs should match Swagger schemas (from step 4, if backend work exists)
 
-7. Feasibility & Risk:
+8. Feasibility & Risk:
    - Assess complexity (Low/Medium/High), list risks, and provide mitigation suggestions.
 
-8. **Pre-Output Validation Gate (REQUIRED - Swagger Validation Check)**:
+9. **Pre-Output Validation Gate (REQUIRED - Swagger Validation Check)**:
    - See Section 8 below
 
 ## User Interaction Policy
