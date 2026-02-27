@@ -45,7 +45,9 @@ The orchestrator coordinates a team of specialized agents to transform a Jira ti
     Brief              Routing           Context                               Score              Commit
 ```
 
-See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) for detailed workflow implementation.
+**Documentation**:
+- Full workflow implementation: [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md)
+- State machine & validation gates: [state-transition-diagram.md](../agents/_specs-workflow/state-transition-diagram.md)
 
 ## Flags & Options
 
