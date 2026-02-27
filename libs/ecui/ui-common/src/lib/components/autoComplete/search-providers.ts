@@ -411,18 +411,18 @@ export class CodeNumberAndNameSearchProvider<T> extends SearchProvider {
   get hasItems() { return this.items.length > 0; }
 
   setItems(values: Array<{ code: number, order: number, name: string }>) {
-      this.items.clear();
-      this.suggestions.clear();
+    this.items.clear();
+    this.suggestions.clear();
 
-      values.sort((cn1: {order: number}, cn2: {order: number}) => { 
-        return (cn1.order - cn2.order);
-      });
-      
-      values.forEach(v => {
-           const nst = new CodeNumberAndNameSearchType(v, this.formatCodeAndName(v.code, v.name));
-           this.items.push(nst);
-           this.suggestions.push(nst);
-      });
+    const sortedValues = [...values].sort((cn1: {order: number}, cn2: {order: number}) => { 
+      return (cn1.order - cn2.order);
+    });
+    
+    sortedValues.forEach(v => {
+          const nst = new CodeNumberAndNameSearchType(v, this.formatCodeAndName(v.code, v.name));
+          this.items.push(nst);
+          this.suggestions.push(nst);
+    });
   }
 
   findItem(codeOrName: string): CodeNumberAndNameSearchType {
