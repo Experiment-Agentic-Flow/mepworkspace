@@ -19,7 +19,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/platform/mep-license/data-access/jest.config.ts",
-        "passWithNoTests": true
+        "passWithNoTests": true,
+        "tsConfig": "libs/shared/platform/mep-license/data-access/tsconfig.spec.json"
       },
       "configurations": {
         "ci": {
@@ -33,6 +34,9 @@
         "style": "scss"
       }
     },
-    "tags": ["scope:shared", "type:data-access"]
+    "tags": {
+      "0": "scope:shared",
+      "1": "type:data-access"
+    }
   }
 }

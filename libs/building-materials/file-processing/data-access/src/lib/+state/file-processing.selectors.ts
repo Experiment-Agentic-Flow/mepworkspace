@@ -31,3 +31,8 @@ export const selectSelectedId = createSelector(
 export const selectEntity = createSelector(selectFileProcessingEntities, selectSelectedId, (entities, selectedId) =>
   selectedId ? entities[selectedId] : undefined
 );
+
+export const selectUploadFileStatus = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.uploadFileStatus
+);

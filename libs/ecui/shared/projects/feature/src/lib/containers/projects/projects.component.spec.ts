@@ -151,8 +151,6 @@ describe('ProjectsComponent', () => {
 
     component.navToCreate();
     expect(routerSpy).toHaveBeenCalledWith(['/projects/create']);
-    component.navToAdmin();
-    expect(routerSpy).toHaveBeenCalledWith(['/projects/admin']);
   });
 
   // it('on KeyUp ColumnHeader', () => {

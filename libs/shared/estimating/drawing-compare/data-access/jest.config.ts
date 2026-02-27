@@ -1,12 +1,12 @@
-import jestConfigBuilder from '../../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../../jest.config-builder.mts';
 
 export default jestConfigBuilder('shared/estimating/drawing-compare/data-access', {
   coverageThreshold: {
     global: {
+      statements: 100,
       branches: 100,
-      functions: 99,
-      lines: 99,
-      statements: 99,
+      functions: 100,
+      lines: 100,
     },
   },
 });

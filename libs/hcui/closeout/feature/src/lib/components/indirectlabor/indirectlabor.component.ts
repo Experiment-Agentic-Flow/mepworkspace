@@ -12,12 +12,14 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   templateUrl: './indirectlabor.component.html',
   styleUrls: ['./indirectlabor.component.scss'],
   providers: [GridRowManagerService],
-  standalone: false
+  standalone: false,
 })
 export class IndirectlaborComponent implements AfterViewInit {
   @ViewChild('indirectLaborGrid') dataGrid: DxDataGridComponent;
   @Output() save: EventEmitter<LaborPayloadModel> = new EventEmitter();
   @Input() currencySymbol$: Observable<string>;
+
+  readonly costAllocationFilter = { filterByCostCategory: 'IndirectLabor' };
 
   _payloadModel: LaborPayloadModel;
   @Input() set payloadModel(updatedPayload) {
