@@ -56,7 +56,7 @@ If `backendServicesRequired == true`:
 If `backendServicesRequired == false`:
 - Backend validation is skipped
 
-Reference for backend validation procedure: `.github/agents/_specs-workflow/validation-gate.md`.
+Reference for backend validation procedure: `.github/skills/specs-backend-validation-gate/SKILL.md`.
 
 ## Quality Gate Scoring (Decision Logic)
 
