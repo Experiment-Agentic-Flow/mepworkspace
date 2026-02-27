@@ -6,7 +6,7 @@ import {
   inject,
   Output,
   EventEmitter,
-  OnDestroy, 
+  OnDestroy,
   input,
   ElementRef,
 } from '@angular/core';
@@ -21,6 +21,7 @@ import {
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
 import { AllocationStatus, CostAllocation, CostAllocationSource } from '@hcworkspace/hcui/closeout/model';
+import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
 @Component({
   selector: 'mep-cost-allocation-grid',
@@ -42,6 +43,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private readonly elementRef = inject(ElementRef);
   private observer: MutationObserver | null = null;
   private messageElement: Element | null = null;
+  private lastSelectedRowKeys: string[] = [];
 
   gridOptions: MEPGridOptions;
 
@@ -62,18 +64,12 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions = this.gridConfig.getGridOptions(costAllocationsSource);
     this.gridOptions.showSelectedItemsCount = true;
     this.gridOptions.showFiltersCount = true;
-    this.gridOptions.stateStoring.storageKey = `cost-allocation-grid-user-state-${this.authenticateApi.userId()}`;
-    this.gridOptions.onSelectionChanged = (e: DxDataGridTypes.SelectionChangedEvent<CostAllocationItem, string>) => {
+    this.gridOptions.onSelectionChanged = (e: DxDataGridTypes.SelectionChangedEvent<CostAllocationSource, string>) => {
       this.lastSelectedRowKeys = [...(e.selectedRowKeys || [])];
       const selectedCount = e.selectedRowKeys?.length || 0;
       this.selectionChanged.emit(selectedCount);
     };
-    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationItem, string>) => this.handleReadOnlyCellClick(e);
-    this.gridOptions.onContentReady = (e: DxDataGridTypes.ContentReadyEvent<CostAllocationItem, string>) => {
-      setTimeout(() => {
-        this.updateFilterCount();
-      }, 0);
-    };
+    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) => this.handleReadOnlyCellClick(e);
     this.itemCountChanged.emit(costAllocationsSource.length);
   }
 
@@ -81,7 +77,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.applyNavigationFilter();
 
     this.observer = new MutationObserver(() => {
-      const infographic = document.getElementById('noDataInfographic');
+      const infographic = this.elementRef.nativeElement.querySelector('#noDataInfographic');
       if (infographic) {
         this.observer.disconnect();
         setTimeout(() => this.addNoDataText(), 100);
@@ -155,25 +151,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     }
   }
 
-  private updateFilterCount(): void {
-    if (!this.mepGrid?.dxGrid?.instance) return;
-
-    const visibleColumns = this.mepGrid.dxGrid.instance.getVisibleColumns();
-    if (!visibleColumns?.length) {
-      this.filterCountChanged.emit(0);
-      return;
-    }
-
-    const activeFiltersCount = visibleColumns.filter((column) => {
-      const hasFilterValue =
-        column.filterValue !== null && column.filterValue !== undefined && column.filterValue !== '';
-      const hasFilterValues = Array.isArray(column.filterValues) && column.filterValues.length > 0;
-      return hasFilterValue || hasFilterValues;
-    }).length;
-
-    this.filterCountChanged.emit(activeFiltersCount);
-  }
-
   /**
    * Handles cell clicks on read-only cells to select/deselect rows
    * Implements behavior matching the Audit Trail grid:
@@ -181,18 +158,16 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
    * - CTRL+Click: toggle clicked row (add/remove) while keeping other selections
    * - SHIFT+Click: Select range from last selected to current
    */
-  handleReadOnlyCellClick(e: DxDataGridTypes.CellClickEvent<CostAllocationItem, string>): void {
+  handleReadOnlyCellClick(e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>): void {
     if (e.rowIndex === undefined || e.rowType !== 'data') {
       return;
     }
     if (e.column?.type === 'selection') {
-      // DevExtreme already toggled selection before onCellClick fires (via onSelectionChanged).
-      // Stop propagation to prevent a second row-click handler from double-toggling.
       e.event?.stopPropagation?.();
       e.event?.stopImmediatePropagation?.();
       return;
     }
-    // Skip all other command columns (adaptive, buttons, detailExpand, etc.) — they have 'type' set
+
     if (e.column?.type || e.event?.ctrlKey || e.event?.metaKey || e.event?.shiftKey) {
       return;
     }
