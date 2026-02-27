@@ -460,8 +460,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onGridContextMenuPreparing(e: ContextMenuPreparingEvent) {
     if (this.gridOptions.showContextMenu) {
-      this.mepGridColumnFittingService.addMenuItems(e);
+      this.mepGridColumnFittingService.addSortMenuItems(e, this.gridOptions.showSortMenuItems);
     }
+    // if (this.gridOptions.showAutoFitContextMenuItems) {
+    //   this.mepGridColumnFittingService.addAutoFitContextMenuItems(e);
+    // }
     this.onContextMenuPreparing.emit(e);
   }
 
