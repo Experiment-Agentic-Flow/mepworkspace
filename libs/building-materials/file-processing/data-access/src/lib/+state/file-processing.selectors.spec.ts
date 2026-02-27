@@ -1,4 +1,4 @@
-import { FileProcessingEntity } from '@hcworkspace/building-materials/file-processing/model';
+import { FileProcessingEntity, UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
 import {
   fileProcessingAdapter,
   FileProcessingPartialState,
@@ -115,6 +115,58 @@ describe('FileProcessing Selectors', () => {
       const result = FileProcessingSelectors.selectFileProcessingError(stateWithoutError);
 
       expect(result).toBeNull();
+    });
+
+    it('selectUploadFileStatus() should return null when not set', () => {
+      const stateWithNullStatus: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          uploadFileStatus: null,
+        },
+      };
+
+      const result = FileProcessingSelectors.selectUploadFileStatus(stateWithNullStatus);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectUploadFileStatus() should return Uploading status', () => {
+      const stateWithStatus: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          uploadFileStatus: UploadFileStatus.Uploading,
+        },
+      };
+
+      const result = FileProcessingSelectors.selectUploadFileStatus(stateWithStatus);
+
+      expect(result).toBe(UploadFileStatus.Uploading);
+    });
+
+    it('selectUploadFileStatus() should return Done status', () => {
+      const stateWithStatus: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          uploadFileStatus: UploadFileStatus.Done,
+        },
+      };
+
+      const result = FileProcessingSelectors.selectUploadFileStatus(stateWithStatus);
+
+      expect(result).toBe(UploadFileStatus.Done);
+    });
+
+    it('selectUploadFileStatus() should return Failed status', () => {
+      const stateWithStatus: FileProcessingPartialState = {
+        fileProcessing: {
+          ...state.fileProcessing,
+          uploadFileStatus: UploadFileStatus.Failed,
+        },
+      };
+
+      const result = FileProcessingSelectors.selectUploadFileStatus(stateWithStatus);
+
+      expect(result).toBe(UploadFileStatus.Failed);
     });
   });
 });

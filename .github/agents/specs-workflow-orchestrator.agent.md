@@ -1,7 +1,7 @@
 ---
 name: Specs Workflow Orchestrator
 description: Orchestrates the multi-agent Specs generation workflow from Jira ticket to committed Spec file
-tools: ['agent', 'read/readFile', 'edit/createFile', 'mcp-atlassian/jira_get_issue', 'nx-mcp-server/*']
+tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'mcp-atlassian/jira_get_issue', 'nx-mcp-server/*']
 user-invokable: true
 disable-model-invocation: false
 handoffs:
@@ -109,9 +109,11 @@ See "Specs Workflow State Schema" section below for the full state schema.
 
 **Agent**: `jira-analyst`
 
+**Output Folder**: Repository root only. File: `BRIEF-{JIRA_KEY}.md`
+
 **Action**:
 1. Invoke Jira Analyst with ticket key
-2. Receive Requirement Brief with YAML frontmatter
+2. Receive Requirement Brief file from workspace root
 3. Extract `issueType`, `isEpic`, `isSpike` from output
 4. Update workflow state: `currentStep: route`
 
@@ -150,8 +152,8 @@ previousStep: route
 routing:
   isEpic: {derived}
   isSpike: {derived}
-  techResearcherVariant: {selected}
-  specsWriterVariant: {selected}
+  techResearcherAgent: {selected}
+  specsWriterAgent: {selected}
   specFilename: {determined}
 ```
 
@@ -161,9 +163,11 @@ routing:
 
 **Agent**: `tech-researcher` (polymorphic: auto-detects Story/Epic/Spike from Requirement Brief)
 
+**Output Folder**: Repository root only. File: `CONTEXT-{JIRA_KEY}.md`
+
 **Action**:
 1. Pass Requirement Brief and workflow state to selected Tech Researcher
-2. Receive Technical Context with backend validation results
+2. Receive Technical Context file from repository root
 3. Verify `backendServicesRequired` declaration present
 4. Verify `backendValidationPassed` if backend services required
 5. If backend validation fails, pause and prompt the user to continue or stop
@@ -175,6 +179,7 @@ currentStep: generate
 previousStep: research
 artifacts:
   technicalContext: present
+  technicalContextPath: 'CONTEXT-{JIRA_KEY}.md'
 validation:
   backendServicesRequired: {extracted}
   backendValidationPassed: {extracted}
@@ -201,6 +206,7 @@ currentStep: validate
 previousStep: generate
 artifacts:
   specFile: present
+  specFilePath: 'SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md'
 ```
 
 **Validation Gate**: If file creation fails, return with HARD STOP and remediation steps.
@@ -439,12 +445,12 @@ Artifacts are passed between agents via:
 
 ### Artifact Retention
 
-| Artifact | Created By | Consumed By | Persisted |
-|----------|------------|-------------|-----------|
+| Artifact | Created By | Consumed By | Location |
+|----------|------------|-------------|----------|
 | Workflow State | Orchestrator | All agents | In-memory |
-| Requirement Brief | Jira Analyst | Tech Researcher, Specs Writer | In-memory |
-| Technical Context | Tech Researcher | Specs Writer, Reviewer | In-memory |
-| Spec File | Specs Writer | Git Operator, Reviewer | File system |
+| Requirement Brief | Jira Analyst | Tech Researcher, Specs Writer | `BRIEF-{JIRA_KEY}.md` |
+| Technical Context | Tech Researcher | Specs Writer, Reviewer | `CONTEXT-{JIRA_KEY}.md` |
+| Spec File | Specs Writer | Git Operator, Reviewer | `SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md` |
 
 ## Contract Compliance
 
@@ -543,8 +549,8 @@ ticket:
 routing:
   isEpic: pending
   isSpike: pending
-  techResearcherVariant: pending
-  specsWriterVariant: pending
+  techResearcherAgent: pending
+  specsWriterAgent: pending
   specFilename: pending
 artifacts:
   requirementBrief: pending
@@ -581,8 +587,8 @@ ticket:
 routing:
   isEpic: false
   isSpike: false
-  techResearcherVariant: tech-researcher
-  specsWriterVariant: specs-writer
+  techResearcherAgent: tech-researcher
+  specsWriterAgent: specs-writer
   specFilename: SPEC-HON-123-Plan.md
 artifacts:
   requirementBrief: present
@@ -665,7 +671,8 @@ interface JiraAnalystOutput {
   issueType: 'Epic' | 'Story' | 'Task' | 'Spike' | 'Bug';
   isEpic: boolean;
   isSpike: boolean;
-  requirementBrief: string;           // Markdown document
+  requirementBriefPath: string;       // REQUIRED: BRIEF-{JIRA_KEY}.md
+  requirementBrief: string;           // Markdown document content
   hasOpenQuestions: boolean;
   openQuestionsCount: number;
   googleDocsExtracted: boolean;
@@ -691,7 +698,8 @@ interface TechResearcherInput {
 interface TechResearcherOutput {
   backendServicesRequired: boolean;   // REQUIRED: Explicit declaration
   backendValidationPassed: boolean;   // REQUIRED: Swagger validation result
-  technicalContext: string;           // Markdown document
+  technicalContextPath: string;       // REQUIRED: CONTEXT-{JIRA_KEY}.md
+  technicalContext: string;           // Markdown document content
   planAgentOutput: string;            // Embedded plan or manual plan
   affectedProjectsCount: number;
   newFilesCount: number;
@@ -717,12 +725,13 @@ interface SpecsWriterInput {
 
 ```typescript
 interface SpecsWriterOutput {
-  specFilePath: string;               // REQUIRED: Absolute path to created file
+  specFilePath: string;               // REQUIRED: SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md
   specFilename: string;               // REQUIRED: Filename only
   fileCreated: boolean;               // REQUIRED: Confirms file was created
   fileSizeBytes: number;              // REQUIRED: File size for validation
   sectionsComplete: number;           // REQUIRED: Count of populated sections
   sectionsTotal: number;              // REQUIRED: Total expected sections
+  outputFolderCompliant: boolean;     // REQUIRED: Confirms workspace only (no subdirectories)
   error?: AgentError;
 }
 ```
@@ -772,8 +781,8 @@ interface AngularReviewerInput {
 
 ```typescript
 interface AngularReviewerOutput {
-  qualityScore: number;               // REQUIRED: 0-100 score
-  qualityBucket: 'proceed' | 'iterate' | 'abort';  // REQUIRED: Quality gate
+  qualityScore: number;               // REQUIRED: 0-100 spec quality score (higher = better; inverse of risk score used in PR reviews)
+  qualityBucket: 'proceed' | 'iterate' | 'abort';  // REQUIRED: Quality gate (≥80 proceed, 60-79 iterate, <60 abort)
   architectureViolations: number;
   securityIssues: number;
   testingGaps: number;
