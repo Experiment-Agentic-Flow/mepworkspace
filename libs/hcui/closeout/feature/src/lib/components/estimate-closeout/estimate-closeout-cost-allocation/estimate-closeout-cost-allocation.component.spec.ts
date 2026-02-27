@@ -7,6 +7,19 @@ import { MockComponent } from 'ng-mocks';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputData } from 'angular-split';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CostAllocation } from '@hcworkspace/hcui/closeout/model';
+
+const mockCostAllocations: CostAllocation[] = [
+  {
+    id: 'alloc-1',
+    description: 'Indirect Labor',
+    costGroupName: 'IndirectLabor',
+    cost: 1000,
+    wbsCostAllocations: [],
+  } as any,
+  { id: 'alloc-2', description: 'Overhead', costGroupName: 'Overhead', cost: 2000, wbsCostAllocations: [] } as any,
+];
 
 describe('EstimateCloseoutCostAllocationComponent', () => {
   let component: EstimateCloseoutCostAllocationComponent;
@@ -115,7 +128,7 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
 
   describe('localStorage persistence', () => {
     it('should load saved bottom panel size from localStorage', () => {
-      const savedSize = 400;
+      const savedSize = 40;
       (localStorageService.get as jest.Mock).mockReturnValue(savedSize);
 
       const newFixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
@@ -123,7 +136,6 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
 
       expect(newComponent.bottomPanelSize).toBe(savedSize);
     });
-
     it('should use 50% of window height as default size when no saved value exists', () => {
       Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
       const newFixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);

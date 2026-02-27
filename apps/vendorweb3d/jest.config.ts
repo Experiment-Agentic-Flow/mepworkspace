@@ -5,10 +5,10 @@ const config = {
   ...jestConfigBuilder('vendorweb3d'),
   coverageThreshold: {
     global: {
-      branches: 19,
-      functions: 85,
-      lines: 85,
-      statements: 85,
+      statements: 96,
+      branches: 93,
+      functions: 89,
+      lines: 96,
     },
   },
 };
