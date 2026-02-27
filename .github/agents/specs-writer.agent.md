@@ -52,11 +52,14 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 1.  **Load Templates**: Read `.github/skills/specs-generation/SKILL.md` to understand all section structures, especially the enhanced **Implementation Plan** with concrete code examples. This skill contains patterns you'll populate with real values from Technical Context.
 
 2.  **Input Synthesis**: Combine the business requirements and technical design. Extract concrete values from Technical Context:
-  - Real file paths from "Impacted Components"
-  - Actual DTO/interface names from "API Changes and DTOs"
-  - Endpoint URLs from "Backend Service Dependencies"
-  - Component/service names from "Proposed Changes"
-  - State property names from state management sections
+  - Real file paths WITH line numbers/ranges from "Impacted Components"
+  - Before/after code snippets from "Proposed Changes"
+  - Actual DTO/interface names and complete definitions from "API Changes and DTOs"
+  - Endpoint URLs and schemas from "Backend Service Dependencies"
+  - Component/service names and complete class structures from "Proposed Changes"
+  - State property names, action signatures, selector implementations from state management sections
+  - Complete Nx generator commands with all flags populated (no placeholders)
+  - Method signatures with parameters, return types, and implementation snippets
 
 3.  **Drafting**:
   - Follow the strict **Spec Structure Template** below (adapts by issue type).
