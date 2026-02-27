@@ -4,7 +4,7 @@ import { fromEvent, debounceTime } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
 import { CostAllocationGridComponent } from '../../cost-allocation-grid/cost-allocation-grid.component';
 import { CostAllocationWbsTabsComponent } from '../../cost-allocation-wbs-tabs/cost-allocation-wbs-tabs.component';
-import { AngularSplitModule } from 'angular-split';
+import { AngularSplitModule, IOutputData } from 'angular-split';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -18,7 +18,7 @@ export const COST_ALLOCATION_CONTAINERS_STORAGE_KEY = 'cost-allocation-container
   standalone: true,
   imports: [TranslocoModule, CostAllocationGridComponent, CostAllocationWbsTabsComponent, AngularSplitModule],
 })
-export class EstimateCloseoutCostAllocationComponent {
+export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
   private readonly localStorageService = inject(LocalStorageService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly closeoutFacade = inject(CloseoutFacade);
@@ -30,6 +30,9 @@ export class EstimateCloseoutCostAllocationComponent {
   defaultBottomPanelSize = input<number>(null);
   private readonly storageKey = `${COST_ALLOCATION_CONTAINERS_STORAGE_KEY}-${inject(AuthenticateApi).userId()}`;
 
+  @ViewChild('splitContainer', { read: ElementRef }) splitContainerRef: ElementRef;
+  @ViewChild(CostAllocationGridComponent) costAllocationGrid: CostAllocationGridComponent;
+
   gridItemCount = signal<number>(0);
   selectedItems = signal<number>(0);
   filterCount = signal<number>(0);
@@ -37,14 +40,61 @@ export class EstimateCloseoutCostAllocationComponent {
   hasSelection = computed(() => this.selectedItems() > 0);
 
   bottomPanelSize: number;
+  gridAreaSize: number;
+
+  get maxBottomPanelSize(): number {
+    return this.containerHeight - this.MIN_GRID_AREA_SIZE;
+  }
+
+  private get containerHeight(): number {
+    return this.splitContainerRef?.nativeElement?.offsetHeight || window.innerHeight;
+  }
+
+  private static readonly RESIZE_DEBOUNCE_MS = 150;
 
   constructor() {
     const savedSize = this.localStorageService.get<number>(this.storageKey);
-    this.bottomPanelSize = savedSize ?? this.defaultBottomPanelSize();
+    this.bottomPanelSize = savedSize ?? this.defaultBottomPanelSize() ?? Math.floor(window.innerHeight * this.DEFAULT_BOTTOM_PANEL_RATIO);
+    this.gridAreaSize = window.innerHeight - this.bottomPanelSize;
+
+    fromEvent(window, 'resize')
+      .pipe(debounceTime(EstimateCloseoutCostAllocationComponent.RESIZE_DEBOUNCE_MS), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.applyLatestSplitSize();
+        this.refreshGrid();
+      });
   }
 
-  onDragEnd(event: { sizes: number[] }): void {
-    this.bottomPanelSize = event.sizes[1];
+  ngAfterViewInit(): void {
+    this.applyLatestSplitSize();
+  }
+
+  onDragEnd(event: IOutputData): void {
+    const newBottomSize = Math.min(event.sizes[1] as number, this.maxBottomPanelSize);
+    this.bottomPanelSize = newBottomSize;
+    this.gridAreaSize = event.sizes[0] as number;
     this.localStorageService.set(this.storageKey, this.bottomPanelSize);
+    this.refreshGrid();
+  }
+
+  private applyLatestSplitSize(): void {
+    const availableHeight = this.containerHeight;
+
+    let bottomPanelSize = this.bottomPanelSize ?? Math.floor(availableHeight * this.DEFAULT_BOTTOM_PANEL_RATIO);
+
+    const maxBottomSize = availableHeight - this.MIN_GRID_AREA_SIZE;
+    if (bottomPanelSize > maxBottomSize) {
+      bottomPanelSize = maxBottomSize;
+      this.localStorageService.set(this.storageKey, bottomPanelSize);
+    }
+
+    this.gridAreaSize = availableHeight - bottomPanelSize;
+    this.bottomPanelSize = bottomPanelSize;
+  }
+
+  private refreshGrid(): void {
+    setTimeout(() => {
+      this.costAllocationGrid?.refreshGridDimensions();
+    });
   }
 }
