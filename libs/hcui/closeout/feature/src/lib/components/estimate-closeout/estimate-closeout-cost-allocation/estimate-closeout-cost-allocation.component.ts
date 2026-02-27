@@ -1,11 +1,11 @@
 import { Component, inject, signal, computed, input } from '@angular/core';
-
 import { TranslocoModule } from '@jsverse/transloco';
 import { CostAllocationGridComponent } from '../../cost-allocation-grid/cost-allocation-grid.component';
 import { CostAllocationWbsTabsComponent } from '../../cost-allocation-wbs-tabs/cost-allocation-wbs-tabs.component';
 import { AngularSplitModule } from 'angular-split';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 
 export const COST_ALLOCATION_CONTAINERS_STORAGE_KEY = 'cost-allocation-containers-user-state';
 
@@ -18,13 +18,14 @@ export const COST_ALLOCATION_CONTAINERS_STORAGE_KEY = 'cost-allocation-container
 })
 export class EstimateCloseoutCostAllocationComponent {
   private readonly localStorageService = inject(LocalStorageService);
+  private readonly closeoutFacade = inject(CloseoutFacade);
+  costAllocations = this.closeoutFacade.costAllocations;
 
   defaultBottomPanelSize = input<number>(30);
   private readonly storageKey = `${COST_ALLOCATION_CONTAINERS_STORAGE_KEY}-${inject(AuthenticateApi).userId()}`;
 
   gridItemCount = signal<number>(0);
   selectedItems = signal<number>(0);
-  filterCount = signal<number>(0);
   showBottomPanel = computed(() => this.gridItemCount() > 0);
   hasSelection = computed(() => this.selectedItems() > 0);
 

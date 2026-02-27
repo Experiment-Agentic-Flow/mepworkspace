@@ -1,11 +1,11 @@
 ---
-name: specs-generation-templates
-description: Consolidated specification template sections for Story, Epic, and Spike Specs generation. Includes structure and guidance for all Specs section types (Overview, Background, Requirements, Architecture, Security, Implementation, Testing, Risk, Rollout, Epic-specific, and Spike-specific sections).
+name: specs-generation
+description: Consolidated sections for Story, Epic, and Spike Specs generation. Includes structure and guidance for all Specs section types (Overview, Background, Requirements, Architecture, Security, Implementation, Testing, Risk, Rollout, Epic-specific, and Spike-specific sections).
 ---
 
-# Specification Generation Templates
+# Specs File Generation
 
-This skill consolidates all template sections for Specs generation. Use these templates as reference for the structure and content expected in each Specs section.
+This skill consolidates all sections for Specs generation. Use these sections as reference for the structure and content expected in each Specs section. The Specs Writer agent will populate these sections with real values extracted from the Technical Context of the Jira ticket.
 
 ---
 
@@ -147,7 +147,6 @@ Specify file structure:
 
 #### 4.4 API Integration
 
-> **Reference**: Service patterns in `.github/prompts/snippet-ts.prompt.md`
 > **Backend Services**: Auto-discovered via backend-service-discovery skill (see Technical Context)
 
 **Backend Services Used**:
@@ -171,6 +170,8 @@ Specify file structure:
 - Implement proper error handling
 - Return typed Observables
 - Reference environment configuration for base URLs
+
+**REQUIRED**: All backend service data (endpoints, schemas, authentication) must be extracted from Swagger/OpenAPI specifications.
 
 **Example Service Implementation**:
 
@@ -414,6 +415,7 @@ Apply the following items from `.github/instructions/security.instructions.md`:
 - **Code snippets** showing key changes (imports, state additions, template bindings)
 - **Step numbers** with clear dependencies
 - **Reference to Technical Context** for complete implementation details
+- **Always use the existing codebase and patterns** as the source of truth (do not suggest new patterns or structures not already present in the codebase if not explicitly supported by the Technical Context)
 
 **Structure**: Organize by phase with specific files and code examples per step.
 

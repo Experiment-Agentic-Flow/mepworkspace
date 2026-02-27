@@ -4,7 +4,7 @@ export default jestConfigBuilder('admin-assist-portal', {
   coverageThreshold: {
     global: {
       statements: 100,
-      branches: 19,
+      branches: 98,
       functions: 100,
       lines: 100,
     },

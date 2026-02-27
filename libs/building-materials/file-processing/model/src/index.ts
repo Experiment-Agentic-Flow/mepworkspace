@@ -1,1 +1,2 @@
-export * from './models/file-processing.model';
+export * from './models';
+export * from './enums';
