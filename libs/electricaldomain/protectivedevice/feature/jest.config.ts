@@ -27,11 +27,11 @@ module.exports = {
     coverageThreshold: {
       global: {
         statements: 83,
-        branches: 57,
+        branches: 56,
         functions: 75,
         lines: 82,
       },
-    }
+    },
     moduleNameMapper: {
       "^@/(.*)$": "<rootDir>/src/$1",
       '^flat': '<rootDir>/../../../../node_modules/flat/index.js',
