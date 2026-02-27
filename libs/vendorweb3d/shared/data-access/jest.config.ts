@@ -4,10 +4,10 @@ const config = {
   ...jestConfigBuilder('vendorweb3d/shared/data-access'),
   coverageThreshold: {
     global: {
-      branches: 19,
-      functions: 95,
-      lines: 95,
-      statements: 95,
+      statements: 98,
+      branches: 100,
+      functions: 96,
+      lines: 98,
     },
   },
 };
