@@ -3,6 +3,42 @@
 
 const { constants } = require('karma');
 const puppeteer = require('puppeteer');
+const fs = require('fs');
+const nodePath = require('path');
+
+/**
+ * Karma middleware: handles POST /write-fixture to write JSON data to disk.
+ * Endpoint body: { filename: string, content: string }
+ * Output directory: <workspace>/testreports/estimate-output/
+ */
+function fileWriterMiddleware(logger) {
+  const log = logger.create('middleware:file-writer');
+  return function (request, response, next) {
+    if (request.method !== 'POST' || request.url !== '/write-fixture') {
+      return next();
+    }
+    let body = '';
+    request.on('data', (chunk) => { body += chunk; });
+    request.on('end', () => {
+      try {
+        const { filename, content } = JSON.parse(body);
+        const safe = String(filename).replace(/[^a-zA-Z0-9\-_.]/g, '_');
+        const outputDir = nodePath.join(__dirname, 'testreports', 'estimate-output');
+        fs.mkdirSync(outputDir, { recursive: true });
+        const outFile = nodePath.join(outputDir, safe + '.json');
+        fs.writeFileSync(outFile, content, 'utf8');
+        log.info('Written: ' + outFile);
+        response.writeHead(200, { 'Content-Type': 'application/json' });
+        response.end(JSON.stringify({ ok: true, file: outFile }));
+      } catch (e) {
+        log.error('file-writer error: ' + e.message);
+        response.writeHead(500, { 'Content-Type': 'application/json' });
+        response.end(JSON.stringify({ ok: false, error: e.message }));
+      }
+    });
+  };
+}
+fileWriterMiddleware.$inject = ['logger'];
 
 process.env.CHROME_BIN = puppeteer.executablePath();
 
@@ -36,7 +72,9 @@ module.exports = (libPath) => {
       require('karma-junit-reporter'),
       require('karma-jasmine-order-reporter'),
       require('@angular-devkit/build-angular/plugins/karma'),
+      { 'middleware:file-writer': ['factory', fileWriterMiddleware] },
     ],
+    middleware: ['file-writer'],
     client: {
       jasmine: {
         timeoutInterval: 10 /* seconds */ * 1000,

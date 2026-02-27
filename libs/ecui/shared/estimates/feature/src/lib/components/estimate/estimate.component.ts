@@ -486,7 +486,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public readonly unitRepository: UnitRepository,
     public readonly unitService: UnitService,
     public projectViewService: ProjectViewService,
-    private formulaEngineService: FormulaEngineService,
     public commandRouter: CommandRouter,
     private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
@@ -500,6 +499,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private userAppSettingManager: UserAppSettingManager,
     private featureFlagsApi: FeatureFlagsApi
   ) {
+    const formulaEngineService = inject(FormulaEngineService);
+
     this.chipHelper = new ChipHelper(this.viewState);
     this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
@@ -578,10 +579,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.wbsLoadSave.wbsHierarchyCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(wbsHierarchy => {
       if (wbsHierarchy) {
-        // let parts = new EstimateDataSourceParts();
-        // parts.wbsHierarchies = [wbsHierarchy];
-        // EstimateDataSource.connectWbsParts(this.estimate, parts);
-
         this.wbsHierarchiesChanged();
         this.setupWbsTypesForWbsItemGrid();
       }
@@ -1276,7 +1273,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
 
-  private addSingleItemToEstimate(
+  public addSingleItemToEstimate(
     whoAdded: string,
     costLibraryId: string,
     costLibraryItemId: string,
@@ -1406,9 +1403,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
       this.labEqDataLoader.loadAll()
     ])
-      .subscribe(([ct, kqt, wh, wei, ei, projectViews, et, le]) => {
-        CostType.cleanupCostTypes(ct);
-        this.gotEstimateData(ct, kqt, wh, wei, ei, projectViews, et, le);
+      .subscribe(([costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData]) => {
+        // Uncomment the lines below to download the loaded estimate data to a file for testing and development purposes.
+        // Note that you should remove the file from the list of ignore .ts files from tsconfig.lib.json
+        // exportEstimateLoadDataToFile({
+        //    costTypes, keyQuantityTypes, 
+        //    wbsHierarchies, wbsItemDtos: [], wbsTypeDtos: [],
+        //    wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData });
+        CostType.cleanupCostTypes(costTypes);
+        this.gotEstimateData(costTypes, keyQuantityTypes, wbsHierarchies, wbsEstimateIntersects, estimateItems, projectViews, estimateTotals, labEqAllData);      
 
         setTimeout(() => {
           this.estimateIsLoading.set(false);
@@ -1504,7 +1507,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
     wbsHierarchies: WbsHierarchyVM[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
-    takeoffServiceResults: any,
+    estimateItemDtos: any,
     projectViews: ProjectViewDto[],
     totalsPageItemDtos: TotalsPageItemDto[],
     labEqAllData: LabEqAllData
@@ -1545,6 +1548,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.transition.setEstimate(this.estimate, this.estimateDataAccess);
 
     if (this.estimate.projectId) {
+      // MEPTW-6343 it seems inefficient to load all estimates for the project just to get the names for the title bar, 
+      // but we need the estimate names to show in the title bar dropdown. We can optimize this later by having an API 
+      // that just returns the estimate names and ids for a project.
       this.estimatesFacade.loadAll();
     }
 
@@ -1572,11 +1578,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.transition.setTotalsPageItems(totalsPageItemDtos);
 
     // Check against UT w/ null
-    if (takeoffServiceResults) {
-      this.estimateItemsLoaded(takeoffServiceResults);
+    if (estimateItemDtos) {
+      this.estimateItemsLoaded(estimateItemDtos);
     }
 
-    this.loadCombineLikeItemsInfo();
+    this.loadCombineLikeItemsInfo(); // TODOSS - duplicated in wbsHierarchiesChanged
 
     this.repriceItemDisplayCategories = this.transition.getRepriceFieldDisplayCategories(
       this.estimate.costTypes.getAll(),
@@ -1918,6 +1924,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.undoRedoActiveEntryChangedSubject) {
       this.undoRedoActiveEntryChangedSubject.unsubscribe();
       this.undoRedoActiveEntryChangedSubject = undefined;
+    }
+
+    if (this.estimateViewRecManager) {
+      this.estimateViewRecManager.destroy();
     }
 
     this.multiWindowManager.unregister();
