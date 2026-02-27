@@ -4,7 +4,7 @@ export default jestConfigBuilder('shared/estimating/content-provider/trimble-lib
   coverageThreshold: {
     global: {
       statements: 100,
-      branches: 19,
+      branches: 100,
       functions: 100,
       lines: 100,
     },

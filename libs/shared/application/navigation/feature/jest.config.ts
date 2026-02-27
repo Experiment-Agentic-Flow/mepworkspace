@@ -4,9 +4,9 @@ export default jestConfigBuilder('shared/application/navigation/feature', {
   coverageThreshold: {
     global: {
       statements: 99,
-      branches: 19,
+      branches: 96,
       functions: 96,
-      lines: 98,
+      lines: 99,
     },
   },
 });

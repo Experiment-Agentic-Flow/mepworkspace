@@ -40,7 +40,7 @@ This directory contains:
 │   ├── google-docs-extraction/                       # Extract content from Google Docs
 │   ├── nx-patterns/                                  # Nx monorepo architecture & layering rules
 │   ├── security-practices/                           # Security patterns & threat mitigation
-│   └── specs-generation-templates/                   # Spec section templates (consolidated)
+│   └── specs-generation/                   # Spec section (consolidated)
 ```
 
 ## Key Features
@@ -126,7 +126,7 @@ Returns structured review with:
 
 - **[instructions/workspace-context.instructions.md](instructions/workspace-context.instructions.md)** — Workspace structure, naming conventions
 - **[prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md)** — Code templates for components, services, tests
-- **[skills/specs-generation-templates/SKILL.md](skills/specs-generation-templates/SKILL.md)** — Spec section building blocks
+- **[skills/specs-generation/SKILL.md](skills/specs-generation/SKILL.md)** — Spec section building blocks
 
 ### For Automation
 
@@ -201,7 +201,7 @@ npx nx lint <project>            # Validate code quality
 | Specs Workflow | [prompts/create-specs.prompt.md](prompts/create-specs.prompt.md) |
 | Code Templates | [prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md) |
 | Branch Review Prompt | [prompts/review-branch-changes.prompt.md](prompts/review-branch-changes.prompt.md) |
-| Spec Section Templates | [skills/specs-generation-templates/SKILL.md](skills/specs-generation-templates/SKILL.md) |
+| Spec Section | [skills/specs-generation/SKILL.md](skills/specs-generation/SKILL.md) |
 | Agent Personas | [agents/](agents) |
 
 ## Version Information
