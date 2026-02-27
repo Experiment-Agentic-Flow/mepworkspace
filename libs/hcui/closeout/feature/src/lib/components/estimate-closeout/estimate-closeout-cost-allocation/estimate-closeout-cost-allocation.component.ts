@@ -7,6 +7,7 @@ import { CostAllocationWbsTabsComponent } from '../../cost-allocation-wbs-tabs/c
 import { AngularSplitModule } from 'angular-split';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 
 export const COST_ALLOCATION_CONTAINERS_STORAGE_KEY = 'cost-allocation-containers-user-state';
 
