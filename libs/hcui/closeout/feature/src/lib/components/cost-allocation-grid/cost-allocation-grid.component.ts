@@ -34,6 +34,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @Output() itemCountChanged = new EventEmitter<number>();
   @Output() selectionChanged = new EventEmitter<number>();
+  @Output() selectedItemsChanged = new EventEmitter<CostAllocation[]>();
   costAllocations = input<CostAllocation[]>([]);
 
   private readonly gridConfig = inject(CostAllocationGridConfig);
@@ -65,6 +66,13 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.onSelectionChanged = (e: any) => {
       const selectedCount = e.selectedRowKeys?.length || 0;
       this.selectionChanged.emit(selectedCount);
+      
+      // Emit the full selected CostAllocation objects
+      const selectedIds = e.selectedRowKeys || [];
+      const selectedAllocations = this.costAllocations().filter(allocation => 
+        selectedIds.includes(allocation.id)
+      );
+      this.selectedItemsChanged.emit(selectedAllocations);
     };
     this.itemCountChanged.emit(costAllocationsSource.length);
   }

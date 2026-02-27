@@ -6,6 +6,7 @@ import { AngularSplitModule } from 'angular-split';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 export const COST_ALLOCATION_CONTAINERS_STORAGE_KEY = 'cost-allocation-containers-user-state';
 
@@ -26,6 +27,7 @@ export class EstimateCloseoutCostAllocationComponent {
 
   gridItemCount = signal<number>(0);
   selectedItems = signal<number>(0);
+  selectedCostAllocations = signal<CostAllocation[]>([]);
   showBottomPanel = computed(() => this.gridItemCount() > 0);
   hasSelection = computed(() => this.selectedItems() > 0);
 
