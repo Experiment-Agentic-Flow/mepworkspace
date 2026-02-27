@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, ElementRef, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -19,14 +19,15 @@ import {
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { format } from 'date-fns';
 import { DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
-import dxDataGrid, { Column, ContextMenuPreparingEvent, FilterRow, InitializedEvent } from 'devextreme/ui/data_grid';
 import { exportDataGrid } from 'devextreme/excel_exporter';
+import dxDataGrid, { Column, ContextMenuPreparingEvent, FilterRow, InitializedEvent } from 'devextreme/ui/data_grid';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
-import { format } from 'date-fns';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 type fileSaverType = { saveAs: Function };
@@ -89,6 +90,7 @@ export class MeasurementSummaryComponent {
     private elementRef: ElementRef<HTMLElement>,
     private estimatesApi: EstimatesApi,
     private measurementsFacade: MeasurementsFacade,
+    private mepToastService: MepToastService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private translocoService: TranslocoService,
     private userSettingsApi: UserSettingsApi
@@ -423,35 +425,45 @@ export class MeasurementSummaryComponent {
         selectedRowsOnly: false,
       })
       .then(() => {
-        // headers and freeze/pin logic handling with an extra row if we have a band column ie (quantity)
-        const hasBandColumns = grid.getVisibleColumns(0).some((col) => col.isBand);
-        const headerRowCount = hasBandColumns ? 2 : 1;
-        worksheet.views = [{ state: 'frozen', ySplit: headerRowCount }];
-        worksheet.getRow(headerRowCount).alignment = { vertical: 'bottom' };
+        try {
+          // headers and freeze/pin logic handling with an extra row if we have a band column ie (quantity)
+          const hasBandColumns = grid.getVisibleColumns(0).some((col) => col.isBand);
+          const headerRowCount = hasBandColumns ? 2 : 1;
+          worksheet.views = [{ state: 'frozen', ySplit: headerRowCount }];
+          worksheet.getRow(headerRowCount).alignment = { vertical: 'bottom' };
 
-        // fit column widths to data
-        worksheet.columns.forEach((column) => {
-          let maxLength = 0;
-          column.eachCell({ includeEmpty: false }, (cell) => {
-            const text = String(cell.value);
-            maxLength = Math.max(maxLength, text.length);
-            // ensure numeric strings are stored as numbers in Excel for proper sorting and filtering
-            const asNumber = parseFloat(cell.value);
-            if (!isNaN(asNumber)) {
-              cell.value = asNumber;
-            }
+          // fit column widths to data
+          worksheet.columns.forEach((column) => {
+            let maxLength = 0;
+            column.eachCell({ includeEmpty: false }, (cell) => {
+              const text = String(cell.value);
+              maxLength = Math.max(maxLength, text.length);
+              // ensure numeric strings are stored as numbers in Excel for proper sorting and filtering
+              const asNumber = parseFloat(cell.value);
+              if (!isNaN(asNumber)) {
+                cell.value = asNumber;
+              }
+            });
+            column.width = Math.max(maxLength + 2, 8);
           });
-          column.width = Math.max(maxLength + 2, 8);
-        });
 
-        // file title logic
-        const estimateName = this.selectedEstimate().name;
-        const currentDate = format(new Date(), 'yyyyMMdd');
-        const fileName = `${estimateName}_${currentDate}.xlsx`;
+          // file title logic
+          const estimateName = this.selectedEstimate().name;
+          const currentDate = format(new Date(), 'yyyyMMdd');
+          const fileName = `${estimateName}_${currentDate}.xlsx`;
 
-        workbook.xlsx.writeBuffer().then((buffer) => {
-          this.fileSaver.saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
-        });
+          workbook.xlsx.writeBuffer().then((buffer) => {
+            this.fileSaver.saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
+          });
+
+          this.mepToastService.success(
+            this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg')
+          );
+        } catch (error) {
+          this.mepToastService.error(
+            this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
+          );
+        }
       });
   }
 
