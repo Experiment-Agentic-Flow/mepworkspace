@@ -205,13 +205,9 @@ stateDiagram-v2
     
     note right of RESEARCH
         BLOCKING CHECKPOINT 1
-        Quality gates must pass:
-        - File exists & size > 2KB
-        - Backend declaration present
-        - 3+ concrete file paths with line numbers
-        - 2+ before/after code snippets
-        - Complete Nx generator commands
-        
+        Apply Technical Context validation gates
+        per specs-validation skill.
+
         USER INTERACTION POINT
         If backend validation fails,
         workflow PAUSES for user decision
@@ -289,16 +285,7 @@ stateDiagram-v2
 
 #### 1. **RESEARCH Step - Quality Validation**
 
-**Current Complexity:** 8 validation gates that must ALL pass
-
-- File existence
-- File size check
-- Backend declaration
-- Code snippets count
-- Line numbers present
-- Nx generator completeness
-- File path count
-- Project name mention
+**Current Complexity:** Gate criteria are centralized in the specs-validation skill
 
 **Reduction Strategy:**
 
@@ -314,25 +301,21 @@ stateDiagram-v2
         state CriticalGates {
             note left
                 MUST PASS (blocking)
-                - File exists
-                - Backend declaration
-                - File size > 1KB (reduced)
+                - See specs-validation skill
             end note
         }
         
         state ImportantGates {
             note left
                 SHOULD PASS (warning)
-                - Code snippets ≥1 (reduced)
-                - File paths ≥2 (reduced)
+                - See specs-validation skill
             end note
         }
         
         state OptionalGates {
             note left
                 NICE TO HAVE (metrics only)
-                - Line numbers
-                - Nx generator completeness
+                - See specs-validation skill
             end note
         }
     }

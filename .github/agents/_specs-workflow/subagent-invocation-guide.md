@@ -217,4 +217,5 @@ Include in output when tracking subagent calls:
 
 - Create Specs Prompt: `.github/prompts/create-specs.prompt.md`
 - Backend Service Discovery: See `.github/agents/backend-service-discovery.agent.md` Integration section for variant-specific customizations
-- Validation Gate Template: `.github/agents/_specs-workflow/validation-gate.md`
+- Validation Gate Template (backend-specific): `.github/agents/_specs-workflow/validation-gate.md`
+- Validation Gates (centralized): `.github/skills/specs-validation/SKILL.md`
