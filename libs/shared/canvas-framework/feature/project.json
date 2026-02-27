@@ -21,7 +21,8 @@
         "jestConfig": "libs/shared/canvas-framework/feature/jest.config.ts",
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
-        }
+        },
+        "tsConfig": "libs/shared/canvas-framework/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-canvas-framework-feature"]
     }

@@ -1,8 +1,8 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 import { pathsToModuleNameMapper } from 'ts-jest';
-const { compilerOptions } = require('../../../../tsconfig.base.json');
+import tsConfigBase from '../../../../tsconfig.base.json' with { type: 'json' };
 
-const baseModuleNameMapper = pathsToModuleNameMapper(compilerOptions.paths, {
+const baseModuleNameMapper = pathsToModuleNameMapper(tsConfigBase.compilerOptions.paths, {
   prefix: '<rootDir>/../../../../',
 });
 
@@ -16,7 +16,7 @@ export default jestConfigBuilder('fabui-design/shared/data-access', {
   coverageThreshold: {
     global: {
       statements: 29,
-      branches: 18,
+      branches: 19,
       functions: 29,
       lines: 30,
     },

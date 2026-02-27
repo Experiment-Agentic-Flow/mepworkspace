@@ -17,14 +17,16 @@
         "lintFilePatterns": [
           "libs/shared/user-interface/mep-toolbar/**/*.ts",
           "libs/shared/user-interface/mep-toolbar/**/*.html"
-        ]
+        ],
+        "tsConfig": "libs/shared/user-interface/mep-toolbar/tsconfig.spec.json"
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/user-interface/mep-toolbar/src/test.ts",
-        "jestConfig": "libs/shared/user-interface/mep-toolbar/jest.config.ts"
+        "jestConfig": "libs/shared/user-interface/mep-toolbar/jest.config.ts",
+        "tsConfig": "libs/shared/user-interface/mep-toolbar/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-toolbar"]
     }

@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/platform/logrocket/data-access/jest.config.ts"
+        "jestConfig": "libs/shared/platform/logrocket/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/platform/logrocket/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-logrocket-data-access"],
       "configurations": {

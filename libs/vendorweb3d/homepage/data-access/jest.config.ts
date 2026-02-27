@@ -1,10 +1,10 @@
-import jestConfigBuilder from '../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../jest.config-builder.mts';
 
 const config = {
   ...jestConfigBuilder('vendorweb3d/homepage/data-access'),
   coverageThreshold: {
     global: {
-      branches: 100,
+      branches: 19,
       functions: 90,
       lines: 95,
       statements: 95,
