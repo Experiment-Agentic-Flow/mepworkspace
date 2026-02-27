@@ -9,7 +9,7 @@ export default {
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
   coverageThreshold: {
     global: {
-      branches: 19,
+      branches: 100,
       functions: 100,
       lines: 100,
       statements: 100,

@@ -1,4 +1,5 @@
 ---
+name: Subagent Invocation Guide
 description: Guide for invoking subagents with standardized patterns
 ---
 

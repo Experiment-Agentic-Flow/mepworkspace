@@ -5,10 +5,10 @@ const config = {
   ...jestConfigBuilder('materials-gpt'),
   coverageThreshold: {
     global: {
-      branches: 19,
+      statements: 100,
+      branches: 92,
       functions: 100,
       lines: 100,
-      statements: 100,
     },
   },
 };
