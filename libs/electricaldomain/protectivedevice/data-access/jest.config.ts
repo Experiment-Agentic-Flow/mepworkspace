@@ -29,7 +29,7 @@ module.exports = {
         functions: 79,
         lines: 88,
       },
-    }
+    },
     moduleNameMapper: {
       "^@/(.*)$": "<rootDir>/src/$1",
       '^apps/(.*)$': '<rootDir>/../../../../apps/$1',
