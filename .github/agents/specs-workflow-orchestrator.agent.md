@@ -177,13 +177,8 @@ routing:
 1. Pass Requirement Brief and workflow state to selected Tech Researcher
 2. Receive Technical Context file from repository root
 3. **Quality Validation Checkpoint** (REQUIRED before proceeding):
-   - [ ] File `CONTEXT-{JIRA_KEY}.md` exists in repository root
-   - [ ] Contains "Backend services required: Yes|No" declaration
-   - [ ] If backend required: "Backend Service Dependencies" section present
-   - [ ] Contains "Plan Agent Output" or manual plan section
-   - [ ] Contains at least 3 concrete file paths (no `{placeholder}` syntax)
-   - [ ] Mentions at least 1 Nx project name
-   - [ ] File size > 2KB (indicates substantial content)
+  - Apply Technical Context gates defined in `.github/skills/specs-validation/SKILL.md`
+  - Record gate results in `validation.*` state fields
 4. Verify `backendServicesRequired` declaration present
 5. Verify `backendValidationPassed` if backend services required
 6. **User Interaction Gate**: If backend validation fails, PAUSE workflow and prompt user:
@@ -513,6 +508,7 @@ After each agent returns:
 - See `.github/prompts/create-specs.prompt.md` for user-facing command documentation
 - See `.github/skills/nx-patterns/SKILL.md` for Nx layering conventions
 - See `.github/instructions/security.instructions.md` for security requirements
+- See `.github/skills/specs-validation/SKILL.md` for validation gates and scoring
 - See `.github/agents/_specs-workflow/` for specs workflow templates and patterns
 
 ---
@@ -521,42 +517,17 @@ After each agent returns:
 
 These guards MUST be checked before transitioning between workflow steps. If any guard fails, the orchestrator MUST halt and return an error.
 
-### RESEARCH → GENERATE Transition
+### RESEARCH → GENERATE Transition (Tiered Quality Validation)
 
 **Required State**:
 - `artifacts.technicalContext == present`
-- `validation.backendServicesRequired != pending`
+- `validation.backendValidationDecision != pending` (if backend required)
+- Technical Context validation applied per `.github/skills/specs-validation/SKILL.md`
 
-**Quality Validation** (Technical Context must meet ALL criteria):
-- [ ] File `CONTEXT-{JIRA_KEY}.md` exists in repository root
-- [ ] File size > 2KB (substantial content)
-- [ ] Contains "Backend services required: Yes|No" declaration
-- [ ] Contains at least 3 concrete file paths (no `{placeholder}` syntax)
-- [ ] **File paths include line numbers or line ranges** (e.g., "Lines ~45-52")
-- [ ] **Contains at least 2 before/after code snippets** showing actual implementation changes (5-10 lines of context each)
-- [ ] **Code snippets use real TypeScript/HTML syntax** (not pseudo-code or descriptions like "add method")
-- [ ] **State changes show complete interfaces/actions/selectors** (not just property lists)
-- [ ] **Component changes show method signatures with parameters and return types** (not just method names)
-- [ ] Mentions at least 1 Nx project name
-- [ ] Contains "Plan Agent Output" section or manual plan
-- [ ] **Nx generator commands are complete** (all flags populated, e.g., `--project=hcui-estimate-ui`, not `--project={name}`)
-
-**On Quality Validation Failure**:
-- Count failures and return specific list to orchestrator
-- Orchestrator should reject Technical Context with remediation: "Re-run Tech Researcher with requirement: [missing quality item]"
-- Do NOT proceed to GENERATE until all quality gates pass
-
-**Backend Validation Logic**:
-```
-IF backendServicesRequired == true THEN
-  MUST have: backendValidationPassed == true 
-    OR (backendValidationOverride == true AND backendValidationDecision == continue)
-  MUST NOT have: backendValidationDecision == pending
-  MUST NOT have: backendValidationDecision == stop
-END IF
-```
-
-**On Failure**: Return to RESEARCH with specific quality gaps, or terminate if user chose "stop"
+**Enforcement**:
+- If critical gates fail, REJECT and return to RESEARCH with specific gaps
+- If important gates fail, proceed with warnings captured in `validation.*`
+- Use backend validation rules from `.github/skills/specs-validation/SKILL.md`
 
 ### GENERATE → VALIDATE Transition
 
@@ -654,14 +625,26 @@ artifacts:
 
 # Validation State
 validation:
+  # Backend Validation (from RESEARCH step)
   backendServicesRequired: true | false | pending
   backendValidationPassed: true | false | pending
   backendValidationOverride: true | false | pending
   backendValidationDecision: continue | stop | pending
   backendValidationNotes: {string | null}
-  qualityScore: {0-100 | null}
-  gatesPassed: [list-of-passed-gates]
-  gatesFailed: [list-of-failed-gates]
+  
+  # Tiered Quality Gates (from RESEARCH step)
+  qualityGates: PASSED | PASSED_WITH_WARNINGS | REJECTED | null
+  criticalGatesPassed: {0-4 | null}  # Count of critical gates that passed
+  importantGatesPassed: {0-5 | null}  # Count of important gates that passed
+  optionalGatesPassed: {0-6 | null}  # Count of optional gates that passed
+  failedCriticalGates: [list-of-gate-names | null]  # Which critical gates failed
+  failedImportantGates: [list-of-gate-names | null]  # Which important gates failed
+  warnings: [list-of-quality-warnings | null]  # Quality warnings if PASSED_WITH_WARNINGS
+  
+  # Spec Quality (from VALIDATE step)
+  qualityScore: {0-100 | null}  # Overall spec quality
+  gatesPassed: [list-of-passed-gates | null]  # Passed spec validation gates
+  gatesFailed: [list-of-failed-gates | null]  # Failed spec validation gates
 
 # Error State
 errors:
@@ -704,6 +687,13 @@ validation:
   backendValidationOverride: pending
   backendValidationDecision: pending
   backendValidationNotes: null
+  qualityGates: null
+  criticalGatesPassed: null
+  importantGatesPassed: null
+  optionalGatesPassed: null
+  failedCriticalGates: null
+  failedImportantGates: null
+  warnings: null
   qualityScore: null
   gatesPassed: []
   gatesFailed: []
@@ -734,7 +724,7 @@ artifacts:
   requirementBrief: present
 ```
 
-#### After Technical Research (RESEARCH → GENERATE)
+#### After Technical Research - Passing Quality Gates (RESEARCH → GENERATE)
 
 ```yaml
 currentStep: generate
@@ -743,11 +733,77 @@ artifacts:
   requirementBrief: present
   technicalContext: present
 validation:
+  # Backend validation info
   backendServicesRequired: true
   backendValidationPassed: true
-  backendValidationOverride: false
-  backendValidationDecision: pending
-  backendValidationNotes: null
+  
+  # Tiered quality gates - all passed
+  qualityGates: PASSED
+  criticalGatesPassed: 4  # All 4 critical gates passed
+  importantGatesPassed: 5  # All 5 important gates passed
+  optionalGatesPassed: 5  # 5 of 6 optional gates passed
+  failedCriticalGates: []
+  failedImportantGates: []
+  warnings: null
+```
+
+#### After Technical Research - Important Gates Failed (RESEARCH → GENERATE)
+
+```yaml
+currentStep: generate
+previousStep: research
+artifacts:
+  requirementBrief: present
+  technicalContext: present
+validation:
+  # Backend validation info
+  backendServicesRequired: true
+  backendValidationPassed: true
+  
+  # Tiered quality gates - important gates failed but critical passed (warning state)
+  qualityGates: PASSED_WITH_WARNINGS
+  criticalGatesPassed: 4  # All critical gates passed
+  importantGatesPassed: 3  # Only 3 of 5 important gates passed
+  optionalGatesPassed: 2
+  failedCriticalGates: []
+  failedImportantGates:
+    - "Backend service dependencies incomplete"
+    - "Missing before/after code snippets for 1 change"
+  warnings:
+    - "⚠️ QUALITY WARNING: Only 3 of 5 important validation gates passed"
+    - "Backend service dependencies section lacks detail"
+    - "Code snippets are incomplete for some file modifications"
+  qualityScore: null
+```
+
+#### After Technical Research - Critical Gates Failed (RESEARCH → GENERATE BLOCKED)
+
+```yaml
+currentStep: research  # Stays at research, blocked from generating
+previousStep: research
+artifacts:
+  requirementBrief: present
+  technicalContext: present  # Present but rejected
+validation:
+  # Tiered quality gates - critical gates failed (hard block)
+  qualityGates: REJECTED
+  criticalGatesPassed: 2  # Only 2 of 4 critical gates passed
+  importantGatesPassed: 3
+  failedCriticalGates:
+    - "File path paths missing concrete examples (uses {placeholder})"
+    - "Backend services required declaration missing or ambiguous"
+  failedImportantGates:
+    - "Code snippets incomplete"
+  warnings: []
+errors:
+  hasErrors: true
+  errorType: validation-failure
+  errorMessage: "❌ CRITICAL VALIDATION FAILURE: 2 critical quality gates failed. Technical Context must be revised before proceeding to Spec generation."
+  remediationSteps:
+    - "1. Add concrete file paths with specific module references (e.g., libs/hcui/estimate/feature/src/lib/estimate-list.component.ts)"
+    - "2. Include explicit Backend services required: Yes or No declaration at top of document"
+    - "3. Re-run Tech Researcher agent to produce revised Technical Context"
+```
 ```
 
 #### Final State (COMPLETE)
@@ -765,8 +821,15 @@ validation:
   backendServicesRequired: true
   backendValidationPassed: true
   backendValidationOverride: false
-  backendValidationDecision: pending
+  backendValidationDecision: continue
   backendValidationNotes: null
+  qualityGates: PASSED
+  criticalGatesPassed: 4
+  importantGatesPassed: 5
+  optionalGatesPassed: 6
+  failedCriticalGates: []
+  failedImportantGates: []
+  warnings: null
   qualityScore: 85
   gatesPassed: [swagger-validation, architecture-check, security-scan]
   gatesFailed: []
@@ -780,8 +843,8 @@ errors:
 |------|----------------------|---------------------|
 | `analyze` | `workflowId`, `ticket.key` | None |
 | `route` | `ticket.issueType`, `routing.*` | `ticket.issueType` must be valid |
-| `research` | `artifacts.requirementBrief`, `validation.backendServicesRequired` | Technical Context quality validation must pass |
-| `generate` | `artifacts.technicalContext`, `validation.backendValidationPassed` OR (`validation.backendValidationOverride == true` AND `validation.backendValidationDecision == continue`) | Backend validation decision must NOT be "pending" |
+| `research` | `artifacts.requirementBrief`, `validation.qualityGates` | Critical quality gates must pass (qualityGates != REJECTED) |
+| `generate` | `artifacts.technicalContext`, `validation.backendValidationDecision != pending` | Backend decision resolved (if backend required) AND critical quality gates passed |
 | `validate` | `artifacts.specFile`, `routing.specFilename` | Spec file must exist at expected path |
 | `commit` | `validation.qualityScore >= 60`, `validation.backendValidationDecision != pending` (if backend involved) | Quality gate passed, all user decisions resolved |
 | `complete` | `artifacts.branchName`, `artifacts.commitHash` | Git operations successful |
@@ -844,6 +907,16 @@ interface TechResearcherOutput {
   affectedProjectsCount: number;
   newFilesCount: number;
   riskLevel: 'Low' | 'Medium' | 'High';
+  
+  // Tiered Quality Gate Results
+  qualityGates: 'PASSED' | 'PASSED_WITH_WARNINGS' | 'REJECTED';
+  criticalGatesPassed: number;        // 0-4 gates passed
+  importantGatesPassed: number;       // 0-5 gates passed
+  optionalGatesPassed: number;        // 0-6 gates passed
+  failedCriticalGates: string[];      // Gate names that failed
+  failedImportantGates: string[];     // Gate names that failed
+  warnings: string[];                 // Quality warnings if PASSED_WITH_WARNINGS
+  
   error?: AgentError;
 }
 ```

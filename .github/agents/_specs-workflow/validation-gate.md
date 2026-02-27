@@ -10,6 +10,7 @@ description: Reusable validation pattern for technical context before Specs gene
 > See [state-transition-diagram.md](./state-transition-diagram.md) for complete workflow visualization.
 
 Use this template in Step 7 of tech-researcher agents to ensure no assumptions about backend services before Specs generation.
+For all other validation gates and scoring, refer to `.github/skills/specs-validation/SKILL.md`.
 
 ## Purpose
 
