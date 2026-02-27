@@ -5,6 +5,10 @@ description: Reusable validation pattern for technical context before Specs gene
 
 # Validation Gate Template
 
+> **📊 Workflow Context**  
+> This validation gate is part of the RESEARCH → GENERATE transition checkpoint.  
+> See [state-transition-diagram.md](./state-transition-diagram.md) for complete workflow visualization.
+
 Use this template in Step 7 of tech-researcher agents to ensure no assumptions about backend services before Specs generation.
 
 ## Purpose

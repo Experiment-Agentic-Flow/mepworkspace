@@ -54,6 +54,14 @@ Operates over: Jira tickets, workspace codebase, Spec artifacts, git operations.
 
 ## Workflow State Machine
 
+> **📊 Detailed Visualization & Complexity Analysis**  
+> See [state-transition-diagram.md](./_specs-workflow/state-transition-diagram.md) for:
+> - Complete state machine with validation gates and error paths
+> - Complexity hotspot analysis and reduction strategies
+> - State transition guard matrix
+> - Iteration loop controls
+> - Implementation roadmap with phased approach
+
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                           WORKFLOW STATES                                   │
