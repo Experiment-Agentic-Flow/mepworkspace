@@ -24,7 +24,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/user-interface/mep-spinner/src/test.ts",
-        "jestConfig": "libs/shared/user-interface/mep-spinner/jest.config.ts"
+        "jestConfig": "libs/shared/user-interface/mep-spinner/jest.config.ts",
+        "tsConfig": "libs/shared/user-interface/mep-spinner/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-spinner"]
     }

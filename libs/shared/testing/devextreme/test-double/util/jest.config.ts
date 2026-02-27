@@ -1,4 +1,4 @@
-import jestConfigBuilder from '../../../../../../jest.config-builder';
+import jestConfigBuilder from '../../../../../../jest.config-builder.mts';
 
 export default jestConfigBuilder('shared/testing/devextreme/test-double/util', {
   //ignore all the classes in the test-double folder

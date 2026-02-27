@@ -25,7 +25,8 @@
       "outputs": ["{workspaceRoot}/testreports/shared-platform-application-settings-group-data-access"],
       "options": {
         "main": "libs/shared/platform/application-settings-group/data-access/src/test.ts",
-        "jestConfig": "libs/shared/platform/application-settings-group/data-access/jest.config.ts"
+        "jestConfig": "libs/shared/platform/application-settings-group/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/platform/application-settings-group/data-access/tsconfig.spec.json"
       }
     }
   }

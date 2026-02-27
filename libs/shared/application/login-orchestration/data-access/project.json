@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/application/login-orchestration/data-access/jest.config.ts"
+        "jestConfig": "libs/shared/application/login-orchestration/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/application/login-orchestration/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-application-login-orchestration-data-access"]
     }
