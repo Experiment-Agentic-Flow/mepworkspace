@@ -126,6 +126,22 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 - **Automated Steps**: No user confirmation required for analysis/generation
 - **External Operations**: Confirmation may be required for external tool usage if policy mandates
 
+## Quality Gates (Self-Check Before Returning to Orchestrator)
+
+Before returning Technical Context to orchestrator, verify:
+
+- [ ] Used `nx_workspace` or `nx_project_details` tools (document tool usage in output)
+- [ ] Listed at least 3 concrete file paths with no `{placeholder}` or `{component}` syntax
+- [ ] Included actual class/component names (not "ComponentName" or "ServiceName" generics)
+- [ ] Backend decision explicit: `Backend services required: Yes|No` stated prominently
+- [ ] If backend Yes: "Backend Service Dependencies" section with real Swagger data OR documented blocker with error details
+- [ ] Plan Agent output embedded OR manual plan (3-10 steps) with availability note
+- [ ] Feasibility section with specific risks (not generic "may require refactoring" statements)
+- [ ] File saved to `CONTEXT-{JIRA_KEY}.md` in repository root using `create_file` tool
+- [ ] File size > 2KB (indicates comprehensive analysis)
+
+**On Quality Gate Failure**: Document which checks failed and include remediation notes. Orchestrator may reject and request revision.
+
 ## Required Deliverables
 
 - `Technical Context` (Markdown) that includes:
