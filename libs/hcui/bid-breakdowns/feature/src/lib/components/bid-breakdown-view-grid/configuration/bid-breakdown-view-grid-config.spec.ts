@@ -1,10 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownViewGridColumnDefinition } from './bid-breakdown-view-grid-column-definition';
 import { BidBreakdownViewGridConfig } from './bid-breakdown-view-grid-config';
@@ -14,6 +16,8 @@ describe('BidBreakdownViewGridConfig', () => {
   let mockColumnDefinition: BidBreakdownViewGridColumnDefinition;
   let mockRegionService: RegionService;
   let mockApplicationSettingsApi: ApplicationSettingsApi;
+  let mockTranslocoService: TranslocoService;
+  let mockRouter: Router;
 
   const mockColumns = [
     { dataField: 'description', caption: 'Description' },
@@ -134,12 +138,29 @@ describe('BidBreakdownViewGridConfig', () => {
     });
     spyOnAllFunctions(mockApplicationSettingsApi);
 
+    mockTranslocoService = MockService(TranslocoService);
+    spyOnAllFunctions(mockTranslocoService);
+
+    mockRouter = MockService(Router);
+    spyOnAllFunctions(mockRouter);
+
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       providers: [
         BidBreakdownViewGridConfig,
         { provide: BidBreakdownViewGridColumnDefinition, useValue: mockColumnDefinition },
         { provide: RegionService, useValue: mockRegionService },
         { provide: ApplicationSettingsApi, useValue: mockApplicationSettingsApi },
+        { provide: TranslocoService, useValue: mockTranslocoService },
+        { provide: Router, useValue: mockRouter },
       ],
     });
 
@@ -198,6 +219,52 @@ describe('BidBreakdownViewGridConfig', () => {
       expect(mockColumnDefinition.getColumns).toHaveBeenCalled();
       expect(gridOptions.columns).toBeDefined();
       expect(gridOptions.columns).toBe(mockColumns);
+    });
+  });
+
+  describe('noDataInfoGraphic', () => {
+    it('should have noDataInfoGraphic configured with translated title', () => {
+      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+      const transaltionSpy = jest.spyOn(mockTranslocoService, 'translate');
+
+      expect(gridOptions.noDataInfoGraphic).toBeDefined();
+      expect(gridOptions.noDataInfoGraphic.imageSrc).toBe('');
+      expect(gridOptions.noDataInfoGraphic.message).toBe(' ');
+      expect(gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBe(false);
+
+      expect(transaltionSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.noDataTitle');
+    });
+  });
+
+  describe('toolbar items', () => {
+    it('should have toolbar items array defined', () => {
+      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+
+      expect(gridOptions.toolbarOptions.items).toBeDefined();
+      expect(gridOptions.toolbarOptions.items.length).toEqual(1);
+      expect(Array.isArray(gridOptions.toolbarOptions.items)).toBe(true);
+    });
+
+    it('should have allocate cost button configured with translations and navigation', () => {
+      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+      const allocateCostButton = gridOptions.toolbarOptions.items?.find((item) => item.id === 'allocateCost');
+
+      expect(allocateCostButton).toBeDefined();
+      expect(allocateCostButton?.id).toBe('allocateCost');
+      expect(allocateCostButton?.visible).toBe(true);
+      expect(allocateCostButton?.templateCssClass).toBe('theme-button-primary-outline');
+
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'bidBreakdownFeature.bidBreakdownViewGrid.allocateCost'
+      );
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(
+        'bidBreakdownFeature.bidBreakdownViewGrid.allocateCostTooltip'
+      );
+
+      const navigateSpy = jest.spyOn(mockRouter, 'navigate');
+      allocateCostButton?.itemClicked!({});
+
+      expect(navigateSpy).toHaveBeenCalledWith(['/estimate-closeout/cost-allocation']);
     });
   });
 });
