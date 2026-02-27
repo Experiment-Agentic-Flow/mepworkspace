@@ -427,6 +427,23 @@ const reducer = createReducer(
       costAllocations: action.payload,
     };
   }),
+  on(CloseoutActions.saveCostAllocationSuccess, (state, action) => {
+    const updated = action.payload;
+    const index = state.costAllocations.findIndex((allocation) => allocation.id === updated.id);
+    if (index === -1) {
+      return {
+        ...state,
+        costAllocations: [...state.costAllocations, updated],
+      };
+    }
+
+    const costAllocations = [...state.costAllocations];
+    costAllocations[index] = updated;
+    return {
+      ...state,
+      costAllocations,
+    };
+  }),
   on(CloseoutActions.costAllocationLoadError, (state) => {
     return {
       ...state,

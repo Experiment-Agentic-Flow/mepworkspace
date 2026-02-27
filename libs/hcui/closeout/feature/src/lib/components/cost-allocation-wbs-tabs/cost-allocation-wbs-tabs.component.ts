@@ -24,9 +24,10 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { DxToolbarModule } from 'devextreme-angular/ui/toolbar';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
-import { WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { CostAllocation, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 
 interface WbsCategoryTab {
   id: string;
@@ -46,10 +47,12 @@ interface WbsCategoryTab {
 export class CostAllocationWbsTabsComponent implements AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   selectedCostsCount = input<number>(0);
+  selectedCostAllocations = input<CostAllocation[]>([]);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
   private readonly estimatesApi = inject(HcuiEstimatesApi);
   private readonly estimatesFacade = inject(EstimatesFacade);
+  private readonly closeoutFacade = inject(CloseoutFacade);
   private readonly wbsApi = inject(HcuiWbsApi);
   private readonly localStorageService = inject(LocalStorageService);
   private readonly gridConfig = inject(CostAllocationWbsGridConfig);
@@ -119,7 +122,36 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     });
 
     this.initializeTabs();
-    this.gridOptions = this.gridConfig.getGridOptions([], () => this.onCreateNewTagClick());
+    this.gridOptions = this.gridConfig.getGridOptions(
+      [], 
+      () => this.onCreateNewTagClick(),
+      (e) => this.onRowUpdating(e)
+    );
+  }
+
+  /**
+   * Handle row updating event when user edits allocatedPercentage or allocatedCost
+   */
+  private onRowUpdating(e: any): void {
+    const estimateId = this.estimatesFacade.selectedEstimateId();
+    const selectedAllocations = this.selectedCostAllocations();
+    
+    if (!estimateId || selectedAllocations.length === 0) {
+      return;
+    }
+
+    const updatedWbsAllocation: WbsCostAllocation = {
+      ...e.oldData,
+      ...e.newData,
+    };
+
+    // Create a list of UpdateWbsCostAllocation with the selected cost allocation IDs
+    const updates: UpdateWbsCostAllocation[] = selectedAllocations.map((costAllocation) => ({
+      costAllocationId: costAllocation.id,
+      wbsCostAllocations: [updatedWbsAllocation],
+    }));
+
+    this.closeoutFacade.saveCostAllocation(estimateId, updates);
   }
 
   ngAfterViewInit(): void {
@@ -202,7 +234,11 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       instance.option('dataSource', items);
       instance.refresh();
     } else {
-      this.gridOptions = this.gridConfig.getGridOptions(items, () => this.onCreateNewTagClick());
+      this.gridOptions = this.gridConfig.getGridOptions(
+        items, 
+        () => this.onCreateNewTagClick(),
+        (e) => this.onRowUpdating(e)
+      );
     }
   }
 

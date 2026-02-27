@@ -1206,6 +1206,25 @@ export class CloseoutEffects {
     )
   );
 
+  saveCostAllocation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.saveCostAllocation),
+      switchMap((action) => {
+        return this.closeoutService.saveCostAllocation(action.estimateId, action.updates).pipe(
+          map((data) => {
+            return CloseoutActions.saveCostAllocationSuccess({ payload: data });
+            //CloseoutActions.loadCostAllocation({ estimateId: action.estimateId }),
+          }),
+          catchError((error) => {
+            console.error('Error saving cost allocation', error);
+            this.apiErrorRaise(error, 'SaveCostAllocation');
+            return of(CloseoutActions.saveCostAllocationError({ error }));
+          })
+        );
+      })
+    )
+  );
+
   errorMessage = { customText: '', error: '' };
 
   private apiErrorRaise(error: any, action: string) {

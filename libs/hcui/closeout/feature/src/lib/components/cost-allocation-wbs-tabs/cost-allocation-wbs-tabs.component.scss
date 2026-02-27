@@ -124,6 +124,15 @@
       height: 32px;
       line-height: 32px;
     }
+
+    .dx-invalid-message,
+    .dx-validation-message {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      white-space: nowrap;
+      z-index: 5;
+    }
   }
 
   .dx-datagrid-headers .dx-header-row td {

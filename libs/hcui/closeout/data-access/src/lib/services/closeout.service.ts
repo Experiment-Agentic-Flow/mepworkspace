@@ -11,7 +11,7 @@ import {
 } from '../models/index';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
-import { CostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { CostAllocation, UpdateWbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable({
   providedIn: 'root'
@@ -199,5 +199,12 @@ export class CloseoutService {
 
   getCostAllocation(estimateId: string): Observable<CostAllocation[]> {
     return this.httpClient.get<CostAllocation[]>(`${this.closeoutBaseUri}/costallocation/${estimateId}`);
+  }
+
+  saveCostAllocation(estimateId: string, update: UpdateWbsCostAllocation[]): Observable<CostAllocation> {
+    return this.httpClient.post<CostAllocation>(
+      `${this.closeoutBaseUri}/costallocation/${estimateId}`,
+      update
+    );
   }
 }
