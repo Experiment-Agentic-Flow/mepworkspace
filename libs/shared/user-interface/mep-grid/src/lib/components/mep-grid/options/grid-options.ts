@@ -41,6 +41,7 @@ export interface MEPGridOptions
   showFiltersCount?: boolean;
   onEditorPreparing?: (event: any) => void;
   showContextMenu?: boolean;
+  showSortMenuItems?: boolean;
 }
 
 export const defaultMEPGridOptions: MEPGridOptions = {
@@ -79,6 +80,7 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   showSelectedItemsCount: false,
   showFiltersCount: false,
   showContextMenu: false,
+  showSortMenuItems: false,
 };
 
 /**
