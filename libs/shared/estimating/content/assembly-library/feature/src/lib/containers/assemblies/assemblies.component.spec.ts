@@ -340,7 +340,7 @@ describe('AssembliesComponent', () => {
       initComponent();
       component.onDropElementToList(e);
 
-      expect(assembliesFacade.moveAssembly).toBeCalledTimes(0);
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledTimes(0);
     });
   });
 

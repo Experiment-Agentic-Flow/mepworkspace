@@ -10,6 +10,5 @@ export interface ManufacturersData {
 export interface Manufacturer {
   id: number;
   name: string;
-  alternativeName: string;
   image: string;
 }

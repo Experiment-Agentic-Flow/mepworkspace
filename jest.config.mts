@@ -16,24 +16,4 @@ export default {
     },
   },
   moduleDirectories: ['node_modules'],
-  reporters: [
-    'default',
-    [
-      'jest-html-reporter',
-      {
-        pageTitle: 'Test Report',
-        includeFailureMsg: true,
-        includeSuiteFailure: true,
-      },
-    ],
-    [
-      'jest-junit',
-      {
-        suiteName: 'jest tests',
-        uniqueOutputName: false,
-        classNameTemplate: '{classname}-{title}',
-        titleTemplate: '{classname}-{title}',
-      },
-    ],
-  ],
 };

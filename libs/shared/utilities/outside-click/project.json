@@ -18,7 +18,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-outside-click"],
       "options": {
-        "jestConfig": "libs/shared/utilities/outside-click/jest.config.ts"
+        "jestConfig": "libs/shared/utilities/outside-click/jest.config.ts",
+        "tsConfig": "libs/shared/utilities/outside-click/tsconfig.spec.json"
       }
     }
   }

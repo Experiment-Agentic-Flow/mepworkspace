@@ -34,7 +34,8 @@
             "ci": true,
             "codeCoverage": true
           }
-        }
+        },
+        "tsConfig": "libs/shared/estimating/graphical-takeoff-main/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-graphical-takeoff-main-feature"]
     }

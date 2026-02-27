@@ -1,0 +1,354 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
+import { of, Subject } from 'rxjs';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
+import { MockService } from 'ng-mocks';
+
+describe('CostAllocationWbsGridColumnDefinition', () => {
+  let service: CostAllocationWbsGridColumnDefinition;
+  let currencySymbol$: Subject<string>;
+  let hcuiEstimatesApi: HcuiEstimatesApi;
+
+  beforeEach(() => {
+    currencySymbol$ = new Subject<string>();
+
+    hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
+      currencySymbol$: currencySymbol$.asObservable(),
+    });
+
+    TestBed.configureTestingModule({
+      providers: [
+        CostAllocationWbsGridColumnDefinition,
+        { provide: TranslocoService, useValue: MockService(TranslocoService) },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
+      ],
+    });
+
+    service = TestBed.inject(CostAllocationWbsGridColumnDefinition);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  describe('getColumns', () => {
+    it('should return exactly 4 columns', () => {
+      const columns = service.getColumns();
+
+      expect(columns).toHaveLength(4);
+    });
+
+    describe('tagName column', () => {
+      it('should have dataField tagName', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'tagName');
+
+        expect(col).toBeDefined();
+      });
+
+      it('should have caption Breakdown', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'tagName')!;
+
+        expect(col.caption).toBe('Breakdown');
+      });
+
+      it('should not allow editing', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'tagName')!;
+
+        expect(col.allowEditing).toBe(false);
+      });
+
+      it('should not allow filtering', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'tagName')!;
+
+        expect(col.allowFiltering).toBe(false);
+      });
+
+      it('should not allow sorting', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'tagName')!;
+
+        expect(col.allowSorting).toBe(false);
+      });
+
+      it('should not allow resizing', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'tagName')!;
+
+        expect(col.allowResizing).toBe(false);
+      });
+
+      it('should not allow reordering', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'tagName')!;
+
+        expect(col.allowReordering).toBe(false);
+      });
+
+      it('should have minWidth 200', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'tagName')!;
+
+        expect(col.minWidth).toBe(200);
+      });
+    });
+
+    describe('allocatedPercentage column', () => {
+      it('should have dataField allocatedPercentage', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage');
+
+        expect(col).toBeDefined();
+      });
+
+      it('should have caption %', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+        expect(col.caption).toBe('%');
+      });
+
+      it('should have dataType number', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+        expect(col.dataType).toBe('number');
+      });
+
+      it('should use fixedPoint format with precision 2', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+        expect(col.format).toEqual({ type: 'fixedPoint', precision: 2 });
+      });
+
+      it('should be right-aligned', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+        expect(col.alignment).toBe('right');
+      });
+
+      it('should allow editing', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+        expect(col.allowEditing).toBe(true);
+      });
+
+      it('should not allow filtering', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+        expect(col.allowFiltering).toBe(false);
+      });
+
+      it('should not allow sorting', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+        expect(col.allowSorting).toBe(false);
+      });
+
+      it('should have width 140', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+        expect(col.width).toBe(140);
+      });
+
+      it('should have editorOptions with min 0, max 100, step 0.01', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+        expect(col.editorOptions).toEqual({ min: 0, max: 100, step: 0.01 });
+      });
+    });
+
+    describe('allocatedCost column', () => {
+      it('should have dataField allocatedCost', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedCost');
+
+        expect(col).toBeDefined();
+      });
+
+      it('should default caption to $ when no currency symbol has been emitted', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+        expect(col.caption).toBe('$');
+      });
+
+      it('should update caption to the emitted currency symbol', () => {
+        currencySymbol$.next('€');
+
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+        expect(col.caption).toBe('€');
+      });
+
+      it('should fall back to $ when an empty string is emitted', () => {
+        currencySymbol$.next('');
+
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+        expect(col.caption).toBe('$');
+      });
+
+      it('should have dataType number', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+        expect(col.dataType).toBe('number');
+      });
+
+      it('should use fixedPoint format with precision 2', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+        expect(col.format).toEqual({ type: 'fixedPoint', precision: 2 });
+      });
+
+      it('should be right-aligned', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+        expect(col.alignment).toBe('right');
+      });
+
+      it('should allow editing', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+        expect(col.allowEditing).toBe(true);
+      });
+
+      it('should be visible', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+        expect(col.visible).toBe(true);
+      });
+
+      it('should have width 140', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+        expect(col.width).toBe(140);
+      });
+
+      it('should not allow filtering', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+        expect(col.allowFiltering).toBe(false);
+      });
+
+      it('should not allow sorting', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+        expect(col.allowSorting).toBe(false);
+      });
+    });
+
+    describe('containsTakeoffs column', () => {
+      it('should have dataField containsTakeoffs', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs');
+
+        expect(col).toBeDefined();
+      });
+
+      it('should have caption Contains Takeoffs', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+        expect(col.caption).toBe('Contains Takeoffs');
+      });
+
+      it('should have dataType string', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+        expect(col.dataType).toBe('string');
+      });
+
+      it('should not allow editing', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+        expect(col.allowEditing).toBe(false);
+      });
+
+      it('should be center-aligned', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+        expect(col.alignment).toBe('center');
+      });
+
+      it('should not allow filtering', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+        expect(col.allowFiltering).toBe(false);
+      });
+
+      it('should not allow sorting', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+        expect(col.allowSorting).toBe(false);
+      });
+
+      it('should not allow resizing', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+        expect(col.allowResizing).toBe(false);
+      });
+
+      it('should not allow reordering', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+        expect(col.allowReordering).toBe(false);
+      });
+
+      it('should have width 140', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+        expect(col.width).toBe(140);
+      });
+
+      it('should have cssClass contains-takeoffs-column', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+        expect(col.cssClass).toBe('contains-takeoffs-column');
+      });
+
+      describe('calculateCellValue', () => {
+        it('should return checkmark when containsTakeoffs is true', () => {
+          const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+          expect(col.calculateCellValue!({ containsTakeoffs: true })).toBe('✓');
+        });
+
+        it('should return empty string when containsTakeoffs is false', () => {
+          const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+          expect(col.calculateCellValue!({ containsTakeoffs: false })).toBe('');
+        });
+
+        it('should return empty string when containsTakeoffs is undefined', () => {
+          const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+          expect(col.calculateCellValue!({ containsTakeoffs: undefined })).toBe('');
+        });
+
+        it('should return empty string when containsTakeoffs is a truthy non-boolean value', () => {
+          const col = service.getColumns().find((c) => c.dataField === 'containsTakeoffs')!;
+
+          expect(col.calculateCellValue!({ containsTakeoffs: 1 })).toBe('');
+        });
+      });
+    });
+
+    describe('column order', () => {
+      it('should return columns in order: tagName, allocatedPercentage, allocatedCost, containsTakeoffs', () => {
+        const columns = service.getColumns();
+        const dataFields = columns.map((c) => c.dataField);
+
+        expect(dataFields).toEqual(['tagName', 'allocatedPercentage', 'allocatedCost', 'containsTakeoffs']);
+      });
+    });
+  });
+
+  describe('currencySymbol$ subscription', () => {
+    it('should subscribe to currencySymbol$ on construction', () => {
+      currencySymbol$.next('£');
+
+      const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+      expect(col.caption).toBe('£');
+    });
+
+    it('should reflect the latest emitted currency symbol', () => {
+      currencySymbol$.next('$');
+      currencySymbol$.next('¥');
+
+      const col = service.getColumns().find((c) => c.dataField === 'allocatedCost')!;
+
+      expect(col.caption).toBe('¥');
+    });
+  });
+});

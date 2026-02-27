@@ -9,8 +9,6 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
 const MOCK_ITEM: ProductDetails = {
   id: 1,
   manufacturer: 'Manufacturer 1',
-  alternativeManufName: 'Alt Manufacturer 1',
-  brand: 'Brand 1',
   description: 'Material 1',
   productLine: 'Line 1',
   image: 'Image 1',
@@ -59,11 +57,6 @@ describe('ProductTileComponent', () => {
 
   it('should set item property', () => {
     expect(component.item).toEqual(MOCK_ITEM);
-  });
-
-  it('should display alternativeManufName in the manufacturers element', () => {
-    const el: HTMLElement = fixture.nativeElement.querySelector('.manufacturers');
-    expect(el.textContent.trim()).toBe(MOCK_ITEM.alternativeManufName);
   });
 
   it('should have native element', () => {
@@ -138,7 +131,7 @@ describe('with basic or extended access', () => {
       { hasBasicAccess: true,  hasExtendedAccess: false, shiftKey: true,  ctrlKey: false },
       { hasBasicAccess: true,  hasExtendedAccess: false, shiftKey: false, ctrlKey: true },
     ])('should emit removeSelectedProduct when product clicked with shift or ctrl key and product is selected', (testCase) => {
-      const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
+      const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');   
       const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
       const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
       const mockData = MOCK_ITEM;
