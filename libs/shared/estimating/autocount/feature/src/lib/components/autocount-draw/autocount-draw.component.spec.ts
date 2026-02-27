@@ -61,8 +61,9 @@ describe('AutocountDrawComponent', () => {
     searchResultService = MockService(SearchResultService);
     spyOnAllFunctions(searchResultService);
 
-    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures);
-    spyOnAllFunctions(sharedGraphicalTakeoffFeatures);
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiSymbolLibrary: signal(false),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
