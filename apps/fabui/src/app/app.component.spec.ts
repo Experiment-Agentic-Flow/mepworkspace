@@ -12,7 +12,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions } from '@ngrx/effects';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, of, skip, Subject, take } from 'rxjs';
 import { Storage } from './+state/app.reducer';
 import { AppComponent } from './app.component';
 
@@ -288,6 +288,20 @@ describe('AppComponent', () => {
     });
   });
 
+  it('should hide layout for detached BOM route', () => {
+    fixture.detectChanges();
+
+    let showLayoutForDetachedRoute: boolean | undefined;
+    component.showLayout$.pipe(skip(1), take(1)).subscribe((showLayout) => {
+      showLayoutForDetachedRoute = showLayout;
+    });
+
+    mockRouter.url = '/detached-bom';
+    mockRouter.events.next(new NavigationEnd(1, '/detached-bom', '/detached-bom'));
+
+    expect(showLayoutForDetachedRoute).toBe(false);
+  });
+
   it('should handle translations loading with proper language settings', fakeAsync(() => {
     // Set up specific translation response
     mockTranslocoService.translate.mockReturnValue('User Settings Translation');
@@ -305,13 +319,14 @@ describe('AppComponent', () => {
     tick();
 
     // Verify the navigation facade was called with the correct user settings
-    expect(mockNavigationFacade.setUserSettings).toHaveBeenCalledWith([
-      expect.objectContaining({
+    const latestCall = mockNavigationFacade.setUserSettings.mock.calls.at(-1);
+    expect(latestCall?.[0]).toEqual([
+      {
         id: 'userSettingsMenuLink',
         link: '/settings',
         description: 'User Settings Translation',
         isVisible: true,
-      }),
+      },
     ]);
   }));
 
