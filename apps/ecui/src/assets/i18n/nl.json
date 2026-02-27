@@ -1736,7 +1736,6 @@
     "location": "nl - Location",
     "locationPlaceholder": "nl - Optional",
     "accessDenied": "nl - Access Denied",
-    "administration": "nl - Administration",
     "gridView": "nl - Grid View",
     "listView": "nl - List View",
     "createProject": {
@@ -1813,16 +1812,6 @@
       "removePara": "nl - Are you sure you want to remove the user from the project?",
       "removeLabel": "Typ \"{{keywordToType}}\" om te bevestigen",
       "keywordToType": "nl - remove"
-    },
-    "admin": {
-      "title": "nl - Project Administration",
-      "numberOfProjects": "nl - Number of Projects",
-      "architects": "nl - Project Architects",
-      "clients": "nl - Project Clients",
-      "name": "nl - Name",
-      "address": "nl - Address",
-      "softDeletedProjects": "nl - Recently Deleted Projects",
-      "hardDelete": "nl - Hard Delete"
     }
   },
   "drawings": {

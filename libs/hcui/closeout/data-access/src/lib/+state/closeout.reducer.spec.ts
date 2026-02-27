@@ -1001,4 +1001,51 @@ describe('Closeout Reducer', () => {
       expect(updatedState.labor).toBeNull();
     });
   });
+
+  describe('Cost Allocation', () => {
+    it('costAllocationLoaded should set costAllocations in state', () => {
+      const costAllocations = [
+        {
+          id: 'ca-1',
+          estimateId: 'est-1',
+          description: 'Labor',
+          costGroupName: 'Labor',
+          costGroupId: 'cg-1',
+          costItemId: 'ci-1',
+          cost: 100,
+          wbsCostAllocations: [],
+        },
+        {
+          id: 'ca-2',
+          estimateId: 'est-1',
+          description: 'Material',
+          costGroupName: 'Material',
+          costGroupId: 'cg-2',
+          costItemId: 'ci-2',
+          cost: 200,
+          wbsCostAllocations: [],
+        },
+      ];
+      const updatedState: CloseoutState = closeoutReducer(
+        initialCloseoutState,
+        CloseoutActions.costAllocationLoaded({ payload: costAllocations as any })
+      );
+
+      expect(updatedState.costAllocations).toEqual(costAllocations);
+      expect(updatedState.costAllocations.length).toEqual(2);
+    });
+
+    it('costAllocationLoadError should reset costAllocations to empty array', () => {
+      const stateWithAllocations = {
+        ...initialCloseoutState,
+        costAllocations: [{ id: 'ca-1' }] as any,
+      };
+      const updatedState: CloseoutState = closeoutReducer(
+        stateWithAllocations,
+        CloseoutActions.costAllocationLoadError({ error: 'load error' })
+      );
+
+      expect(updatedState.costAllocations).toEqual([]);
+    });
+  });
 });

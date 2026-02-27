@@ -2,9 +2,9 @@
   <as-split #splitContainer direction="vertical" unit="pixel" [useTransition]="true" (dragEnd)="onDragEnd($event)">
     <as-split-area id="costAllocationGridSplitArea" [size]="gridAreaSize" [order]="1">
       <mep-cost-allocation-grid
+        [costAllocations]="costAllocations()"
         (itemCountChanged)="gridItemCount.set($event)"
         (selectionChanged)="selectedItems.set($event)"
-        (filterCountChanged)="filterCount.set($event)"
       ></mep-cost-allocation-grid>
     </as-split-area>
     @if (showBottomPanel()) {
