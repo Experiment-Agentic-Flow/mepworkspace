@@ -4,10 +4,10 @@ const config = {
   ...jestConfigBuilder('sxmobile/projects/feature'),
   coverageThreshold: {
     global: {
-      branches: 19,
+      statements: 100,
+      branches: 89,
       functions: 100,
       lines: 100,
-      statements: 100,
     },
   },
 };

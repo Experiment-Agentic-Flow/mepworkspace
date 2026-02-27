@@ -4,7 +4,7 @@ export default jestConfigBuilder('hcui/takeoff/core/feature', {
   coverageThreshold: {
     global: {
       statements: 100,
-      branches: 19,
+      branches: 94,
       functions: 100,
       lines: 100,
     },

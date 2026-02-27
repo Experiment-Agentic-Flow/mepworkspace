@@ -4,9 +4,9 @@ export default jestConfigBuilder('ecui/shared/units/feature', {
   coverageThreshold: {
     global: {
       statements: 90,
-      branches: 19,
-      functions: 88,
-      lines: 90
+      branches: 83,
+      functions: 89,
+      lines: 90,
     },
   },
 });

@@ -4,9 +4,9 @@ export default jestConfigBuilder('shared/estimating/drawing-scales/feature', {
   coverageThreshold: {
     global: {
       statements: 98,
-      branches: 19,
-      functions: 94,
-      lines: 97,
+      branches: 97,
+      functions: 95,
+      lines: 98,
     },
   },
 });
