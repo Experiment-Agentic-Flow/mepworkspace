@@ -6,47 +6,47 @@
       </div>
     </div>
     <div id="variableField" class="variables-container">
-      @for (item of formulasCalculatorVariablesList; track item.id(); let ix = $index) {
+      @for (variable of formulasCalculatorVariablesList; track variable.id(); let ix = $index) {
         <div class="variable-item">
           <div class="row justify-content-between align-items-end mb-1">
             <div class="col-12">
-              @if (item.hasChoices()) {
+              @if (variable.hasChoices()) {
                 <auto-complete
-                  [id]="item.id()"
-                  [searchProvider]="item.choicesSearchProvider"
-                  [textInput]="item.textInputLogic"
+                  [id]="variable.id()"
+                  [searchProvider]="variable.choicesSearchProvider"
+                  [textInput]="variable.textInputLogic"
                   [includeMagicLabel]="true"
-                  [label]="item.variable.name"
+                  [label]="variable.variable.name"
                   [alwaysShowLabel]="true"
                   placeHolder=""
                   width="100%"
                   menuWidth="100%"
-                  [title]="item.toolTip()"
+                  [title]="variable.toolTip()"
                   [isBubbleErrorToolTip]="true"
-                  [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : ' '"
-                  [rightTextTitle]="item.variable.unit"
+                  [rightPlaceholder]="variable?.variable?.unit ? variable.variable.unit : ' '"
+                  [rightTextTitle]="variable.variable.unit"
                   rightTextSize="12px"
                   [overrideCss]="true"
-                  (suggestionSelected)="onVariableChoiceSelected($event, item)"
-                  (suggestionEntered)="onVariableChoiceEntered(item)"
+                  (suggestionSelected)="onVariableChoiceSelected($event, variable)"
+                  (suggestionEntered)="onVariableChoiceEntered(variable)"
                 >
                 </auto-complete>
               } @else {
                 <text-input
                   #variableInput
-                  [id]="item.id()"
-                  [textInput]="item.textInputLogic"
+                  [id]="variable.id()"
+                  [textInput]="variable.textInputLogic"
                   [includeMagicLabel]="true"
-                  [label]="item.variable.name"
+                  [label]="variable.variable.name"
                   [alwaysShowLabel]="true"
-                  [title]="item.toolTip()"
+                  [title]="variable.toolTip()"
                   [isBubbleErrorToolTip]="true"
-                  [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : ' '"
-                  [rightTextTitle]="item.variable.unit"
+                  [rightPlaceholder]="variable?.variable?.unit ? variable.variable.unit : ' '"
+                  [rightTextTitle]="variable.variable.unit"
                   rightTextSize="12px"
                   [isCssMedium]="true"
-                  (inputTextChanged)="onEnteringVariableValue($event, item)"
-                  (editingComplete)="onChangeVariableValue(item)"
+                  (inputTextChanged)="onEnteringVariableValue($event, variable)"
+                  (editingComplete)="onChangeVariableValue(variable)"
                 >
                 </text-input>
               }
@@ -54,12 +54,12 @@
 
             @if (
               formulasCalculatorVariablesList.length < 5 &&
-              formulasCalculatorVariablesList.length - 1 == ix &&
-              ((item.textInputLogic.hasError && item.textInputLogic.focused) || item.textInputLogic.hoverErrorIcon)
+              formulasCalculatorVariablesList.length - 1 === ix &&
+              ((variable.textInputLogic.hasError && variable.textInputLogic.focused) || variable.textInputLogic.hoverErrorIcon)
             ) {
               <div class="variable-error-spacer"></div>
             }
-            @if (formulasCalculatorVariablesList.length >= 5 && formulasCalculatorVariablesList.length - 1 == ix && item.textInputLogic.hasError) {
+            @if (formulasCalculatorVariablesList.length >= 5 && formulasCalculatorVariablesList.length - 1 === ix && variable.textInputLogic.hasError) {
               <div class="variable-error-spacer"></div>
             }
           </div>
