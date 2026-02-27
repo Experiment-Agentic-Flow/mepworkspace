@@ -138,7 +138,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 6. Invoke Plan Agent (**REQUIRED**):
    - Use `runSubagent` to call planning with clear prompt including Requirement Brief and impacted projects
-   - Follow invocation pattern in `.github/agents/_specs-workflow/subagent-invocation-guide.md`
+  - Follow invocation pattern in `.github/skills/specs-subagent-invocation/SKILL.md`
    - Request plan output include:
      - Exact file paths with line number references
      - Nx generator commands with all flags populated (no `{placeholder}` values)
@@ -207,7 +207,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 ## Validation (Use specs-validation Skill)
 
-Before returning Technical Context, apply the validation gates defined in `.github/skills/specs-validation/SKILL.md` and include the validation summary block from that skill. If a backend is required, run the backend validation gate as defined in `.github/agents/_specs-workflow/validation-gate.md`.
+Before returning Technical Context, apply the validation gates defined in `.github/skills/specs-validation/SKILL.md` and include the validation summary block from that skill. If a backend is required, run the backend validation gate as defined in `.github/skills/specs-backend-validation-gate/SKILL.md`.
 
 ## Required Deliverables
 ## Required Deliverables
@@ -334,7 +334,7 @@ Before returning Technical Context, apply the validation gates defined in `.gith
 
 **CRITICAL**: This step MUST be executed. Do NOT proceed to Specs Writer if validation fails without explicit user confirmation.
 
-Follow the full validation criteria, failure conditions, and escalation procedures defined in `.github/agents/_specs-workflow/validation-gate.md`.
+Follow the full validation criteria, failure conditions, and escalation procedures defined in `.github/skills/specs-backend-validation-gate/SKILL.md`.
 
 **Key requirements**:
 - Declare `Backend services required: Yes/No` near the top of Technical Context
