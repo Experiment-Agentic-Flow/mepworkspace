@@ -95,25 +95,104 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - On unavailability or Swagger access failure: document the limitation as a blocker and flag for manual API review (do **not** fabricate endpoints or schemas)
    - **See**: `.github/agents/backend-service-discovery.agent.md` for full invocation guidance
 
-5. **Impact Analysis (Be Concrete)**:
-   - Enumerate existing files to modify with **exact file paths** (not `{placeholders}`)
+5. **Impact Analysis (Be Concrete with Code-Level Detail)**:
+   - Enumerate existing files to modify with **exact file paths** AND **approximate line numbers** for changes
+   - For each file modification:
+     - Identify the specific method/property/section to change
+     - Provide **before/after code snippets** (5-10 lines of context)
+     - Show exact TypeScript/HTML changes with proper syntax
    - List new files/components to create with **intended absolute paths**
    - Include **actual class/component/service names** (e.g., `EstimateListComponent`, `EstimateDataService`)
    - List external dependencies and NPM packages to add (if any)
    - List backend service endpoints required (from step 4, if applicable)
+   
+   **Example format for file changes**:
+   ```markdown
+   ### File: `libs/hcui/estimate/feature/src/lib/estimate-list/estimate-list.component.ts` (Lines ~45-52)
+   
+   **Change**: Add filter property and method
+   
+   **Before**:
+   ```typescript
+   export class EstimateListComponent {
+     estimates$ = this.facade.estimates$;
+     
+     constructor(private facade: EstimateFacade) {}
+   }
+   ```
+   
+   **After**:
+   ```typescript
+   export class EstimateListComponent {
+     estimates$ = this.facade.estimates$;
+     filterControl = new FormControl<EstimateFilter>('all');
+     
+     constructor(private facade: EstimateFacade) {}
+     
+     onFilterChange(filter: EstimateFilter): void {
+       this.facade.setFilter(filter);
+     }
+   }
+   ```
+   ```
 
 6. Invoke Plan Agent (**REQUIRED**):
    - Use `runSubagent` to call planning with clear prompt including Requirement Brief and impacted projects
    - Follow invocation pattern in `.github/agents/_specs-workflow/subagent-invocation-guide.md`
+   - Request plan output include:
+     - Exact file paths with line number references
+     - Nx generator commands with all flags populated (no `{placeholder}` values)
+     - Step-by-step sequence with code snippet references
    - Embed output verbatim in Technical Context under "Plan Agent Output" section
-   - On unavailability: Include minimal manual plan (3-10 steps) with error documentation
+   - On unavailability: Include minimal manual plan (3-10 steps) with error documentation and code-level detail
 
-7. **Technical Design (Be Specific)**:
-   - Propose API changes with **actual interface/type names and property names** (e.g., `interface EstimateDTO { id: string; ... }`)
-   - Component hierarchy with **exact component selectors** (e.g., `mep-estimate-list`, `mep-estimate-item`)
-   - State management approach (NgRx vs signals) with **actual state property names** (e.g., `estimates: EstimateDTO[]`, `loading: boolean`)
-   - Include **exact file paths** where each change/creation should happen
-   - DTOs should match Swagger schemas (from step 4, if backend work exists)
+7. **Technical Design (Implementation-Ready Code)**:
+   - Propose API changes with **complete interface definitions** including all properties and types
+   - Show **before/after code snippets** for all modifications (not just descriptions)
+   - Component hierarchy with **exact component selectors and class names**
+   - State management approach (NgRx vs signals) with:
+     - **Complete state interface** with all properties
+     - **Action creator signatures** with props types
+     - **Selector implementations** with memoization
+     - **Facade method signatures** with return types
+   - For each component/service:
+     - Show constructor with injected dependencies using `inject()`
+     - Show key method signatures with parameters and return types
+     - Include lifecycle hooks that will be used
+   - For templates: show key template snippets with modern syntax (`@if`, `@for`, `@defer`)
+   - Include **exact file paths with line number ranges** for each change
+   - DTOs should match Swagger schemas (from step 4, if backend work exists) with complete field listings
+   
+   **Example format**:
+   ```markdown
+   ### NgRx State Addition
+   
+   **File**: `libs/hcui/estimate/data-access/src/lib/+state/estimate.state.ts` (Lines ~12-20)
+   
+   **Add to state interface**:
+   ```typescript
+   export interface EstimateState {
+     // ... existing properties
+     filter: EstimateFilter;  // Add filter state
+     filteredIds: string[];   // Add filtered result IDs
+   }
+   ```
+   
+   **File**: `libs/hcui/estimate/data-access/src/lib/+state/estimate.actions.ts` (New)
+   
+   **Add actions**:
+   ```typescript
+   export const setFilter = createAction(
+     '[Estimate] Set Filter',
+     props<{ filter: EstimateFilter }>()
+   );
+   
+   export const filterApplied = createAction(
+     '[Estimate] Filter Applied',
+     props<{ filteredIds: string[] }>()
+   );
+   ```
+   ```
 
 8. Feasibility & Risk:
    - Assess complexity (Low/Medium/High), list risks, and provide mitigation suggestions.
@@ -132,10 +211,16 @@ Before returning Technical Context to orchestrator, verify:
 
 - [ ] Used `nx_workspace` or `nx_project_details` tools (document tool usage in output)
 - [ ] Listed at least 3 concrete file paths with no `{placeholder}` or `{component}` syntax
+- [ ] **For each file modification: included line numbers or line ranges** (e.g., "Lines ~45-52")
+- [ ] **Included before/after code snippets** for at least 2 key changes (5-10 lines of context each)
 - [ ] Included actual class/component names (not "ComponentName" or "ServiceName" generics)
+- [ ] **State changes show complete interface/action/selector code** (not just property names)
+- [ ] **Component changes show method signatures with parameters and return types**
+- [ ] **Template changes show actual Angular syntax** (`@if`, `@for`, etc.) not pseudo-code
 - [ ] Backend decision explicit: `Backend services required: Yes|No` stated prominently
 - [ ] If backend Yes: "Backend Service Dependencies" section with real Swagger data OR documented blocker with error details
 - [ ] Plan Agent output embedded OR manual plan (3-10 steps) with availability note
+- [ ] **Nx generator commands have all flags populated** (no `{flag}` placeholders)
 - [ ] Feasibility section with specific risks (not generic "may require refactoring" statements)
 - [ ] File saved to `CONTEXT-{JIRA_KEY}.md` in repository root using `create_file` tool
 - [ ] File size > 2KB (indicates comprehensive analysis)
@@ -147,17 +232,65 @@ Before returning Technical Context to orchestrator, verify:
 - `Technical Context` (Markdown) that includes:
   - **Issue Type**: Story/Epic/Spike (detected from Requirement Brief)
   - Backend services required: Yes/No (must be called out prominently near the top of the document)
-  - **Impacted Components** - exact file paths with **specific changes**:
-    - Example: `libs/hcui/estimate/feature/src/lib/estimate-list/estimate-list.component.ts`
-      - Add `estimateFilter: FormControl<EstimateFilter>` property
-      - Add `onFilterChange()` method
-      - Update template to include filter dropdown
-  - **Proposed Changes** - per component with **concrete names**:
+  - **Impacted Components** - exact file paths with **line numbers and code snippets**:
+    - Example: `libs/hcui/estimate/feature/src/lib/estimate-list/estimate-list.component.ts` (Lines ~45-67)
+      - **Change**: Add filter functionality
+      - **Before** (Lines ~45-52):
+        ```typescript
+        export class EstimateListComponent {
+          estimates$ = this.facade.estimates$;
+          constructor(private facade: EstimateFacade) {}
+        }
+        ```
+      - **After** (Lines ~45-60):
+        ```typescript
+        export class EstimateListComponent {
+          estimates$ = this.facade.estimates$;
+          filterControl = new FormControl<EstimateFilter>('all');
+          
+          constructor(private facade: EstimateFacade) {}
+          
+          onFilterChange(filter: EstimateFilter): void {
+            this.facade.setFilter(filter);
+          }
+        }
+        ```
+  - **Proposed Changes** - per component with **concrete names and code**:
     - Actual class names (e.g., `EstimateListComponent`, `EstimateDataService`)
-    - Method signatures (e.g., `getEstimates(filter: EstimateFilter): Observable<EstimateDTO[]>`)
-    - Property names and types (e.g., `estimates$: Observable<EstimateDTO[]>`)
-  - **New Components** - with **absolute paths** and **class names**:
-    - Example: `libs/hcui/estimate/ui/src/lib/estimate-filter/estimate-filter.component.ts` (`EstimateFilterComponent`)
+    - **Complete method implementations** with before/after snippets
+    - **Property definitions with initialization** (e.g., `estimates$ = this.facade.estimates$;`)
+    - **Constructor with dependencies** using `inject()` or parameter injection
+    - **Key lifecycle hooks** that will be implemented (e.g., `ngOnInit`, `ngOnDestroy`)
+  - **New Components** - with **absolute paths, class names, and complete structure**:
+    - Example: `libs/hcui/estimate/ui/src/lib/estimate-filter/estimate-filter.component.ts`
+      - **Generator command**:
+        ```bash
+        nx g @nx/angular:component estimate-filter \
+          --project=hcui-estimate-ui \
+          --standalone \
+          --changeDetection=OnPush
+        ```
+      - **Component class** (`EstimateFilterComponent`):
+        ```typescript
+        import { Component, output, input } from '@angular/core';
+        import { FormControl, ReactiveFormsModule } from '@angular/forms';
+        
+        @Component({
+          selector: 'mep-estimate-filter',
+          standalone: true,
+          imports: [ReactiveFormsModule],
+          templateUrl: './estimate-filter.component.html',
+          changeDetection: ChangeDetectionStrategy.OnPush
+        })
+        export class EstimateFilterComponent {
+          filter = input.required<EstimateFilter>();
+          filterChange = output<EstimateFilter>();
+          
+          onFilterSelect(value: EstimateFilter): void {
+            this.filterChange.emit(value);
+          }
+        }
+        ```
   - **Backend Service Dependencies** (if applicable):
     - Service name, app, dev/stg/prod URLs
     - Swagger/OpenAPI spec location

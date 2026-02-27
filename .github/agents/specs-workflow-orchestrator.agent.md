@@ -519,13 +519,24 @@ These guards MUST be checked before transitioning between workflow steps. If any
 - `artifacts.technicalContext == present`
 - `validation.backendServicesRequired != pending`
 
-**Quality Validation**:
+**Quality Validation** (Technical Context must meet ALL criteria):
 - [ ] File `CONTEXT-{JIRA_KEY}.md` exists in repository root
 - [ ] File size > 2KB (substantial content)
 - [ ] Contains "Backend services required: Yes|No" declaration
 - [ ] Contains at least 3 concrete file paths (no `{placeholder}` syntax)
+- [ ] **File paths include line numbers or line ranges** (e.g., "Lines ~45-52")
+- [ ] **Contains at least 2 before/after code snippets** showing actual implementation changes (5-10 lines of context each)
+- [ ] **Code snippets use real TypeScript/HTML syntax** (not pseudo-code or descriptions like "add method")
+- [ ] **State changes show complete interfaces/actions/selectors** (not just property lists)
+- [ ] **Component changes show method signatures with parameters and return types** (not just method names)
 - [ ] Mentions at least 1 Nx project name
 - [ ] Contains "Plan Agent Output" section or manual plan
+- [ ] **Nx generator commands are complete** (all flags populated, e.g., `--project=hcui-estimate-ui`, not `--project={name}`)
+
+**On Quality Validation Failure**:
+- Count failures and return specific list to orchestrator
+- Orchestrator should reject Technical Context with remediation: "Re-run Tech Researcher with requirement: [missing quality item]"
+- Do NOT proceed to GENERATE until all quality gates pass
 
 **Backend Validation Logic**:
 ```
