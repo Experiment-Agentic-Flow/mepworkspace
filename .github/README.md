@@ -40,7 +40,7 @@ This directory contains:
 │   ├── google-docs-extraction/                       # Extract content from Google Docs
 │   ├── nx-patterns/                                  # Nx monorepo architecture & layering rules
 │   ├── security-practices/                           # Security patterns & threat mitigation
-│   └── specs-generation-templates/                   # Spec section templates (consolidated)
+│   └── specs-generation/                   # Spec section (consolidated)
 ```
 
 ## Key Features
@@ -60,7 +60,7 @@ This directory contains:
 
 - **Jira Analyst**: Extracts requirements from Jira tickets, handles linked issues, processes Google Docs attachments
 - **Tech Researcher**: Analyzes codebase, identifies impacts, leverages backend service discovery, invokes Plan Agent
-- **Specs Writers** (Standard/Epic/Spike): Generate formal Specs using requirement briefs and technical context
+- **Specs Writer** (polymorphic): Generate formal Specs using requirement briefs and technical context
 - **Backend Service Discovery Agent**: Automates Swagger/OpenAPI extraction for backend dependencies
 - **Git Operator**: Manages feature branch creation, commits, and pushes with safety checks
 - **Angular Reviewer**: Validates Spec quality, audits architecture, checks Angular patterns, computes risk scores
@@ -126,11 +126,18 @@ Returns structured review with:
 
 - **[instructions/workspace-context.instructions.md](instructions/workspace-context.instructions.md)** — Workspace structure, naming conventions
 - **[prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md)** — Code templates for components, services, tests
-- **[skills/specs-generation-templates/SKILL.md](skills/specs-generation-templates/SKILL.md)** — Spec section building blocks
+- **[skills/specs-generation/SKILL.md](skills/specs-generation/SKILL.md)** — Spec section building blocks
 
 ### For Automation
 
-- **[prompts/create-specs.prompt.md](prompts/create-specs.prompt.md)** — Complete Specs workflow, agent interactions, validation gates
+- **[prompts/create-specs.prompt.md](prompts/create-specs.prompt.md)** — User entry point for Specs workflow
+- **[agents/specs-workflow-orchestrator.agent.md](agents/specs-workflow-orchestrator.agent.md)** — Execution flow and transition guards
+- **[skills/specs-workflow-routing/SKILL.md](skills/specs-workflow-routing/SKILL.md)** — Canonical routing and naming
+- **[skills/specs-workflow-state-machine/SKILL.md](skills/specs-workflow-state-machine/SKILL.md)** — Workflow state machine reference
+- **[skills/specs-subagent-invocation/SKILL.md](skills/specs-subagent-invocation/SKILL.md)** — Subagent invocation standards
+- **[skills/specs-error-handling/SKILL.md](skills/specs-error-handling/SKILL.md)** — Error taxonomy and templates
+- **[skills/specs-backend-validation-gate/SKILL.md](skills/specs-backend-validation-gate/SKILL.md)** — Backend validation gate
+- **[skills/specs-validation/SKILL.md](skills/specs-validation/SKILL.md)** — Canonical validation/scoring policy
 - **[agents/jira-analyst.agent.md](agents/jira-analyst.agent.md)** — Requirement analysis, Jira integration
 - **[agents/tech-researcher.agent.md](agents/tech-researcher.agent.md)** — Technical planning, codebase analysis
 - **[prompts/review-branch-changes.prompt.md](prompts/review-branch-changes.prompt.md)** — Branch review workflow
@@ -201,7 +208,7 @@ npx nx lint <project>            # Validate code quality
 | Specs Workflow | [prompts/create-specs.prompt.md](prompts/create-specs.prompt.md) |
 | Code Templates | [prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md) |
 | Branch Review Prompt | [prompts/review-branch-changes.prompt.md](prompts/review-branch-changes.prompt.md) |
-| Spec Section Templates | [skills/specs-generation-templates/SKILL.md](skills/specs-generation-templates/SKILL.md) |
+| Spec Section | [skills/specs-generation/SKILL.md](skills/specs-generation/SKILL.md) |
 | Agent Personas | [agents/](agents) |
 
 ## Version Information

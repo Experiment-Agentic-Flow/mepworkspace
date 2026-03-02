@@ -35,7 +35,7 @@ import { ExportDrawingsComponent } from '../export-drawings/export-drawings.comp
 
           <span>{{ t('uploadIndividualDrawingsToConnect') }}</span>
 
-          <div #helpIcon class="icon help-outlined"></div>
+          <i #helpIcon class="modus-icons">help_outlined</i>
         </div>
         <dx-tooltip [target]="helpIcon" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend">
           <div *dxTemplate="let data of 'content'" style="max-width: 256px; text-wrap: wrap">

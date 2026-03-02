@@ -4,10 +4,10 @@ const config = {
   ...jestConfigBuilder('sxmobile/quick-list/feature'),
   coverageThreshold: {
     global: {
-      branches: 19,
+      statements: 100,
+      branches: 93,
       functions: 100,
       lines: 100,
-      statements: 100,
     },
   },
 };
