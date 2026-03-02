@@ -380,6 +380,7 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
       const authenticateApi = inject(AuthenticateApi);
       return {
         canSignOut: authenticateApi.hasIdToken,
+        networkUrl: signal('https://networkcommunity.trimble.com/livecount-608'),
       };
     }),
     provideSchedulesListDeletionHandler(),

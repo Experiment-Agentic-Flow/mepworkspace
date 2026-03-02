@@ -233,6 +233,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { provideUserProfileFeatureConfig } from '@hcworkspace/shared/user-profile/feature';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -456,6 +457,13 @@ const providers: EnvironmentProviders | Provider = [
       },
     };
   }),
+   provideUserProfileFeatureConfig(() => {
+      return {
+        canSignOut: signal(true),
+        networkUrl: signal('https://networkcommunity.trimble.com/estimation-mep-589'),
+        showMCAATokenLink: signal(true),
+      };
+    }),
   provideAssembliesListDeletionHandler(),
 ];
 if (env.environment.type === 'dev') {
