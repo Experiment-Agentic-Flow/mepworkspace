@@ -2,6 +2,7 @@ import { Component, DestroyRef, HostListener, Inject, inject, Input, OnInit, sig
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { UserProfileFeatureConfigService } from '@hcworkspace/shared/user-profile/feature';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { TranslocoService } from '@jsverse/transloco';
 import { custom } from 'devextreme/ui/dialog';
@@ -18,8 +19,10 @@ import { FeatureFlags } from '../../flags';
 export class UserSettingsMenuComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly userProfileFeatureConfigService = inject(UserProfileFeatureConfigService);
 
   readonly showNewProfilePanel = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_ProfilePanelUpdate);
+  readonly isNewUserProfilePanel = this.userProfileFeatureConfigService.isNewUserProfilePanel;
   readonly isProfilePanelOpen = signal(false);
 
   isGainsightHidden$ = this.navigationFacade.topbarElements$.pipe(map((elements) => elements?.isGainsightHidden));
@@ -81,7 +84,7 @@ export class UserSettingsMenuComponent implements OnInit {
 
   togglePopover() {
     this.navigationFacade.setGainsightPopover(false);
-    if (this.showNewProfilePanel()) {
+    if (this.showNewProfilePanel() && this.isNewUserProfilePanel()) {
       this.toggleProfilePanelVisibility();
     } else {
       this.navigationFacade.toggleUserSettingsPopover();
