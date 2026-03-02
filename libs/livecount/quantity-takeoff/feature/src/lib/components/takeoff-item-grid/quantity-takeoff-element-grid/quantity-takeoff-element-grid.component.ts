@@ -21,6 +21,7 @@ import { QuantityTakeoffGridsCoordinatorService } from '../../../services/quanti
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AddTakeoffWorkflow } from '../../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../../services/quantity-takeoff-grids-new-row-management.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-quantity-takeoff-element-grid',
@@ -56,7 +57,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     private gridConfig: TakeoffItemGridConfig,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private quantityTakeoffGridsCoordinatorService: QuantityTakeoffGridsCoordinatorService,
-    private quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService
+    private quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.setUpAddElementSubscription();
   }
@@ -110,6 +112,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private setUpGridOptions() {
+    const isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect')();
     let clonedColumns = cloneDeep(this.columns);
     clonedColumns = clonedColumns.map((col) => ({
       ...col,
@@ -153,13 +156,15 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.onToolbarPreparing = (e) => {
       e.toolbarOptions.visible = false;
     };
-    this.gridOptions.selection = createSelectionOptions({
-      mode: 'multiple',
-      selectAllMode: 'page',
-      allowSelectAll: true,
-      showCheckBoxesMode: 'onClick',
-      showRowSelector: true,
+    if(isMultiselectEnabled){
+      this.gridOptions.selection = createSelectionOptions({
+        mode: 'multiple',
+        selectAllMode: 'page',
+        allowSelectAll: true,
+        showCheckBoxesMode: 'onClick',
+        showRowSelector: true,
     });
+    }
   }
 
   private onInitNewRow(e): void {
