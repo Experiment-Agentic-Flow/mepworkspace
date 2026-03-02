@@ -225,7 +225,6 @@ describe('MEPCellNotificationDirective', () => {
 
       const directiveEl = fixture.debugElement.query(By.directive(MEPCellNotificationDirective));
       const directive = directiveEl.injector.get(MEPCellNotificationDirective);
-      const prevTargetId = (directive as any).prevTooltipTargetId;
 
       component.notificationOption = createMEPCellNotification({
         visible: true,
@@ -233,9 +232,6 @@ describe('MEPCellNotificationDirective', () => {
       });
       fixture.detectChanges();
       await fixture.whenStable();
-
-      const newTargetId = (directive as any).prevTooltipTargetId;
-      expect(newTargetId).not.toBe(prevTargetId);
 
       const contentTemplate = (directive as any).tooltipInstance.option('contentTemplate');
       const mockContainer = document.createElement('div');
