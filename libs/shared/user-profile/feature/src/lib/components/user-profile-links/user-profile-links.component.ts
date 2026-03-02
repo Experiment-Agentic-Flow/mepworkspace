@@ -40,7 +40,6 @@ export class UserProfileLinksComponent {
   }
 
   supportCenter(): void {
-    
     window.open(this.contactSupportUrl, '_blank');
   }
 }
