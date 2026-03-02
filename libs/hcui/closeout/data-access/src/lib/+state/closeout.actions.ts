@@ -686,18 +686,18 @@ export const costAllocationLoaded = createAction(
 
 export const costAllocationLoadError = createAction('[Closeout] Cost Allocation Load Error', props<{ error: any }>());
 
-export const saveCostAllocation = createAction(
-  '[Closeout] Save Cost Allocation',
+export const updateCostAllocation = createAction(
+  '[Closeout] Update Cost Allocation',
   props<{ estimateId: string; updates: UpdateWbsCostAllocation[] }>()
 );
 
-export const saveCostAllocationSuccess = createAction(
-  '[Closeout] Save Cost Allocation Success',
-  props<{ payload: CostAllocation }>()
+export const updateCostAllocationSuccess = createAction(
+  '[Closeout] Update Cost Allocation Success',
+  props<{ payload: CostAllocation[] }>()
 );
 
-export const saveCostAllocationError = createAction(
-  '[Closeout] Save Cost Allocation Error',
+export const updateCostAllocationError = createAction(
+  '[Closeout] Update Cost Allocation Error',
   props<{ error: any }>()
 );
 

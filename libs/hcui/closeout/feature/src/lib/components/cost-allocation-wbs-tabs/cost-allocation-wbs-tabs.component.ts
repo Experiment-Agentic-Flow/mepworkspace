@@ -151,7 +151,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       wbsCostAllocations: [updatedWbsAllocation],
     }));
 
-    this.closeoutFacade.saveCostAllocation(estimateId, updates);
+    this.closeoutFacade.updateCostAllocation(estimateId, updates);
   }
 
   ngAfterViewInit(): void {
@@ -169,14 +169,31 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
   /**
    * Map WBS node to WbsCostAllocation type
+   * If exactly one cost allocation is selected, use its allocatedPercentage and allocatedCost by tagId if exists.
    */
   private mapNodeToCostAllocation(node: WbsNode): WbsCostAllocation {
+    const selectedAllocations = this.selectedCostAllocations();
+    let allocatedPercentage = 0;
+    let allocatedCost = 0;
+
+    if (selectedAllocations.length === 1) {
+      // Use the store's costAllocations to get the latest data after updates
+      const latestAllocation = this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id) 
+        ?? selectedAllocations[0];
+      
+      const existingWbsAllocation = latestAllocation.wbsCostAllocations?.find(
+        (wbs) => wbs.tagId === node.id
+      );
+      allocatedPercentage = existingWbsAllocation?.allocatedPercentage ?? 0;
+      allocatedCost = existingWbsAllocation?.allocatedCost ?? 0;
+    }
+
     return {
       tagId: node.id,
       tagName: node.nodeName,
       categoryId: node.treeId,
-      allocatedPercentage: 0,
-      allocatedCost: 0,
+      allocatedPercentage,
+      allocatedCost,
       containsTakeoffs: false,
     };
   }
