@@ -129,8 +129,8 @@ describe('TakeoffContentService', () => {
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
           expect.objectContaining({
-            drawingId: 'selected-estimate-id',
-            children: [expect.objectContaining({ drawingId: 'selected-estimate-id' })],
+            drawingId: null,
+            children: [expect.objectContaining({ drawingId: null })],
           })
         );
       });

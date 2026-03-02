@@ -104,8 +104,8 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
       } as ProjectResponse;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
       const filesAndFolders = [
-        { id: 'single-connect-file-id', pid: 'single-connect-folder-id' },
-        { id: 'multiple-connect-file-id', pid: 'multiple-connect-folder-id' },
+        { id: 'single-connect-file-id', tp: FILE_TYPE, pid: 'single-connect-folder-id' },
+        { id: 'multiple-connect-file-id', tp: FILE_TYPE, pid: 'multiple-connect-folder-id' },
       ] as FSObject[];
       jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
       const allActiveDrawings = [
@@ -193,7 +193,7 @@ describe('ConnectDrawingsSyncMenuComponent', () => {
       // ARRANGE
       const selectedProject = {} as ProjectResponse;
       jest.spyOn(projectsApi, 'selectedProject').mockImplementation(signal(selectedProject));
-      const filesAndFolders = [{ id: 'connect-file-id_1' }] as FSObject[];
+      const filesAndFolders = [{ id: 'connect-file-id_1', tp: FILE_TYPE }] as FSObject[];
       jest.spyOn(projectsApi, 'filesAndFolders').mockImplementation(signal(filesAndFolders));
       const allActiveDrawings = [
         {

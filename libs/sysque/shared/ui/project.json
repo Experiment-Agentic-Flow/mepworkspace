@@ -15,7 +15,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/sysque-shared-ui"],
       "options": {
-        "jestConfig": "libs/sysque/shared/ui/jest.config.ts"
+        "jestConfig": "libs/sysque/shared/ui/jest.config.ts",
+        "tsConfig": "libs/sysque/shared/ui/tsconfig.spec.json"
       }
     }
   }

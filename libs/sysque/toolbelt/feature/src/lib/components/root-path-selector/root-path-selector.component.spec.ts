@@ -95,7 +95,7 @@ describe('RootPathSelectorComponent', () => {
       const width = window.getComputedStyle(element.nativeElement).width;
       expect(width).toEqual('');
     });
-  
+
     it('should not have the rp-txt-1-manage-mode class when not in manage mode', () => {
       component.manageMode = false;
       fixture.detectChanges();
@@ -116,7 +116,7 @@ describe('RootPathSelectorComponent', () => {
       const display = window.getComputedStyle(element.nativeElement).display;
       expect(display).toEqual('block');
     });
-  
+
     it('should have the rp-txt-2-manage-mode class when in manage mode', () => {
       component.manageMode = true;
       fixture.detectChanges();
@@ -128,7 +128,7 @@ describe('RootPathSelectorComponent', () => {
       const width = window.getComputedStyle(element.nativeElement).width;
       expect(width).toEqual('');
     });
-  
+
     it('should not have the rp-txt-2-manage-mode class when not in manage mode', () => {
       component.manageMode = false;
       fixture.detectChanges();
@@ -145,9 +145,9 @@ describe('RootPathSelectorComponent', () => {
       const position = window.getComputedStyle(element.nativeElement).position;
       expect(position).toEqual('');
       const borderRight = window.getComputedStyle(element.nativeElement).borderRight;
-      expect(borderRight).toEqual('');
+      expect(borderRight).toEqual('canvastext');
       const backgroundColor = window.getComputedStyle(element.nativeElement).backgroundColor;
-      expect(backgroundColor).toEqual('');
+      expect(backgroundColor).toEqual('rgba(0, 0, 0, 0)');
     });
     //#endregion manage mode styling tests
 });

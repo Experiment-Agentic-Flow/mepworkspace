@@ -25,8 +25,7 @@
   "nameRequired": "Le nom est requis",
   "duplicateName": "Veuillez entrer un nom unique",
   "toast": {
-    "drawCustomSymbolPointToastContent": "Dessinez un rectangle autour de la zone graphique que vous souhaitez utiliser pour créer un symbole personnalisé",
-    "cancelButton": "Annuler"
+    "drawCustomSymbolPointToastContent": "Dessinez un rectangle autour de la zone graphique que vous souhaitez utiliser pour créer un symbole personnalisé"
   },
   "noCompanySymbolsAddedMessage": "Aucun symbole d'entreprise n'a été ajouté",
   "createCustomSymbolsFromTakeoffPageMessage": "Vous pouvez créer des symboles personnalisés à partir de la page Relevé.",

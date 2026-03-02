@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/platform/gainsight/util/jest.config.ts"
+        "jestConfig": "libs/shared/platform/gainsight/util/jest.config.ts",
+        "tsConfig": "libs/shared/platform/gainsight/util/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-gainsight-util"],
       "configurations": {

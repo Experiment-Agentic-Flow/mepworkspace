@@ -235,7 +235,7 @@ describe('CableLengthUi', () => {
       
       // Verify calculateLengths is always called
       expect(spyCalculateLengths).toHaveBeenCalledWith(cableLength);
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { ComponentId: 'test-cable-id', ShouldOverride: overrideVal });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_COMPONENT_CHANGE_CABLE, { ComponentId: 'test-cable-id', IsDesignAllowanceManual: overrideVal });
       
     });
   });

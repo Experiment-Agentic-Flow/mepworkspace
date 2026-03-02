@@ -818,13 +818,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
       subject.canvasTool = signal({
         name: AnnotationGroupType.linkedView,
-        currentStep: LinkedViewStep.firstLinkAdded,
+        currentStep: LinkedViewStep.addingSecondLink,
         paused: false,
       });
       jest.spyOn(subject, 'cancelRun');
 
       subject.setCanvasTool(
-        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true },
+        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.addingSecondLink },
         false
       );
 
@@ -833,8 +833,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         SharedGraphicalTakeoffActions.setCanvasTool({
           canvasTool: {
             name: AnnotationGroupType.linkedView,
-            currentStep: LinkedViewStep.firstLinkAdded,
-            paused: true,
+            currentStep: LinkedViewStep.addingSecondLink,
           },
         })
       );

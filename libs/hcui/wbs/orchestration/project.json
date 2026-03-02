@@ -14,14 +14,16 @@
     "lint": {
       "executor": "@nx/jest:jest",
       "options": {
-        "lintFilePatterns": ["libs/hcui/wbs/orchestration/**/*.ts", "libs/hcui/wbs/orchestration/**/*.html"]
+        "lintFilePatterns": ["libs/hcui/wbs/orchestration/**/*.ts", "libs/hcui/wbs/orchestration/**/*.html"],
+        "tsConfig": "libs/hcui/wbs/orchestration/tsconfig.spec.json"
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/hcui/wbs/orchestration/src/test.ts",
-        "jestConfig": "libs/hcui/wbs/orchestration/jest.config.ts"
+        "jestConfig": "libs/hcui/wbs/orchestration/jest.config.ts",
+        "tsConfig": "libs/hcui/wbs/orchestration/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-wbs-orchestration-data-access"]
     }

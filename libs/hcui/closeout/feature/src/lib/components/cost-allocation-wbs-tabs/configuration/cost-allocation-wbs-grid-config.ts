@@ -1,8 +1,12 @@
-import { Injectable, inject, Signal } from '@angular/core';
-import { createGridOptions, createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Injectable, inject } from '@angular/core';
+import {
+  createGridOptions,
+  createSelectionOptions,
+  MEPGridOptions
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { CostAllocationWbsGridColumnDefinition } from './cost-allocation-wbs-grid-column-definition';
+import { WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 import { TranslocoService } from '@jsverse/transloco';
-import { BreakdownItem } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable()
 export class CostAllocationWbsGridConfig {
@@ -10,14 +14,12 @@ export class CostAllocationWbsGridConfig {
   private readonly translocoService = inject(TranslocoService);
 
   getGridOptions(
-    dataSource: BreakdownItem[],
-    currencySymbol: Signal<string>,
-    getToBeDistributedAmount: () => number,
+    dataSource: WbsCostAllocation[],
     onCreateNewTag: () => void
   ): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,
-      keyExpr: 'id',
+      keyExpr: 'tagId',
       height: '100%',
       columns: this.columnDefinitions.getColumns(),
       columnAutoWidth: false,
@@ -41,39 +43,6 @@ export class CostAllocationWbsGridConfig {
       scrolling: {
         mode: 'standard',
         showScrollbar: 'always',
-      },
-      summary: {
-        totalItems: [
-          {
-            column: 'breakdown',
-            summaryType: 'count',
-            customizeText: () => {
-              const amount = getToBeDistributedAmount();
-              const formatted = amount.toFixed(2);
-              return 'To be distributed: ' + currencySymbol() + formatted;
-            },
-            alignment: 'right',
-            cssClass: 'allocation-summary-text',
-          },
-          {
-            column: 'percentage',
-            summaryType: 'count',
-            customizeText: () => '',
-            cssClass: 'summary-cell-empty',
-          },
-          {
-            column: 'amount',
-            summaryType: 'count',
-            customizeText: () => '',
-            cssClass: 'summary-cell-empty',
-          },
-          {
-            column: 'containsTakeoffs',
-            summaryType: 'count',
-            customizeText: () => '',
-            cssClass: 'summary-cell-empty',
-          },
-        ] as any[],
       },
       noDataInfoGraphic: {
         imageSrc: '',
