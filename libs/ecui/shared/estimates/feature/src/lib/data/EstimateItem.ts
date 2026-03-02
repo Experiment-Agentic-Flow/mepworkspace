@@ -1508,12 +1508,6 @@ export class EstimateItem extends EstimateItemBase {
     );
     trackableChangeUpdate.addFieldChange(fieldNameChanged, oldValue, newValue);
 
-    if (isGroupRow) {
-      let breakpoint = 0;
-    } else {
-      let breakpoint = 0;
-    }
-
     try {
       // lets see if it is a costItem field
       const cifn = estimateItem.getCostItemAndFieldName(fieldNameChanged);

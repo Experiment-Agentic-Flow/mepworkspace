@@ -41,11 +41,12 @@ describe('EstimateWbsItemsChange', () => {
   let subject: EstimateWbsItemsChange;
   let estimate = new Estimate('@test', 'test estimate');
   let estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-  EstimateDataSource.buildMockEstimate(estimate, 10);
   let translation = { translate: (key) => { return key; } } as TranslocoService;
   let changeHelper = new EstimateChangeHelper(translation);
 
   beforeEach(() => {
+    EstimateDataSource.buildMockEstimate(estimate, 10);
+
     subject = new EstimateWbsItemsChange(estimateDataAccess, changeHelper)
   });
 
