@@ -427,21 +427,24 @@ const reducer = createReducer(
       costAllocations: action.payload,
     };
   }),
-  on(CloseoutActions.saveCostAllocationSuccess, (state, action) => {
-    const updated = action.payload;
-    const index = state.costAllocations.findIndex((allocation) => allocation.id === updated.id);
-    if (index === -1) {
-      return {
-        ...state,
-        costAllocations: [...state.costAllocations, updated],
-      };
-    }
+  on(CloseoutActions.updateCostAllocationSuccess, (state, action) => {
+    const updatedAllocations = action.payload;
 
-    const costAllocations = [...state.costAllocations];
-    costAllocations[index] = updated;
+    // Create a map of updated allocations by id for efficient lookup
+    const updatedMap = new Map(updatedAllocations.map((allocation) => [allocation.id, allocation]));
+
+    // Update existing allocations or keep them unchanged
+    const costAllocations = state.costAllocations.map((allocation) =>
+      updatedMap.get(allocation.id) ?? allocation
+    );
+
+    // Add any new allocations that don't exist in the current state
+    const existingIds = new Set(state.costAllocations.map((a) => a.id));
+    const newAllocations = updatedAllocations.filter((a) => !existingIds.has(a.id));
+
     return {
       ...state,
-      costAllocations,
+      costAllocations: [...costAllocations, ...newAllocations],
     };
   }),
   on(CloseoutActions.costAllocationLoadError, (state) => {
