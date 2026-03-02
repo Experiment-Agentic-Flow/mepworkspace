@@ -4,10 +4,10 @@ const config = {
   ...jestConfigBuilder('materials-gpt/feedme/data-access'),
   coverageThreshold: {
     global: {
-      branches: 19,
-      functions: 95,
-      lines: 95,
-      statements: 95,
+      statements: 100,
+      branches: 97,
+      functions: 100,
+      lines: 100,
     },
   },
 };

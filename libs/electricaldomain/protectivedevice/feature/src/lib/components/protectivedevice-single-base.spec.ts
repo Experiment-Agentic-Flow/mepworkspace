@@ -165,8 +165,59 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
       expect(protectivedeviceFacade.updateIsExemptFromEarthFaultSelectivityChecks).toHaveBeenCalledWith(event.isExempt, event.deviceType);
     });
 
-    it('should save cable protection when saveCableProtection is called', () => {
+    describe('saveCableProtection', () => {
+      const cases = [
+        {
+          desc: 'should call applyCombinationChanges with correct parameters when all IDs are present',
+          projectId: 'project1',
+          ownerId: 'owner1',
+          locationId: 'location1',
+          pdType: CircuitProtectionDeviceType.Ocpd,
+          expected: true,
+          expectedArgs: ['project1', 'owner1', 'location1', 'Ocpd UI']
+        },
+        {
+          desc: 'should not call applyCombinationChanges if _projectId is missing',
+          projectId: null,
+          ownerId: 'owner1',
+          locationId: 'location1',
+          pdType: CircuitProtectionDeviceType.Ocpd,
+          expected: false,
+          expectedArgs: null
+        },
+        {
+          desc: 'should not call applyCombinationChanges if _ownerId is missing',
+          projectId: 'project1',
+          ownerId: null,
+          locationId: 'location1',
+          pdType: CircuitProtectionDeviceType.Ocpd,
+          expected: false,
+          expectedArgs: null
+        },
+        {
+          desc: 'should not call applyCombinationChanges if _locationId is missing',
+          projectId: 'project1',
+          ownerId: 'owner1',
+          locationId: null,
+          pdType: CircuitProtectionDeviceType.Ocpd,
+          expected: false,
+          expectedArgs: null
+        }
+      ];
+
+      it.each(cases)('$desc', ({ projectId, ownerId, locationId, pdType, expected, expectedArgs }) => {
+        component['_projectId'] = projectId;
+        component['_ownerId'] = ownerId;
+        component['_locationId'] = locationId;
+        component['pdType'] = pdType;
+
         component.saveCableProtection();
-        expect(protectivedeviceFacade.applyCombinationChanges).toHaveBeenCalledWith(projectId, ownerId, locationId);
+
+        if (expected && expectedArgs !== null) {
+          expect(protectivedeviceFacade.applyCombinationChanges).toHaveBeenCalledWith(...expectedArgs);
+        } else {
+          expect(protectivedeviceFacade.applyCombinationChanges).not.toHaveBeenCalled();
+        }
+      });
     });
 });

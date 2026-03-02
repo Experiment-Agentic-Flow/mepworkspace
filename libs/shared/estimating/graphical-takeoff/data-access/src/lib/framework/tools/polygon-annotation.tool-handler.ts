@@ -19,6 +19,7 @@ import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { FabricAnnotationUtils } from '../utils/fabric-annotation-utils';
+import { PolygonUtils } from '../utils/polygon-utils';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
@@ -31,14 +32,16 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
   private readonly fabricAnnotationUtils = inject(FabricAnnotationUtils);
   private readonly localizationUtilities = inject(LocalizationUtilities);
   private readonly objectFactory = inject(ObjectFactory);
+  private readonly polygonUtils = inject(PolygonUtils);
   private readonly utilities = inject(Utilities);
   private readonly workspaceUtil = inject(WorkspaceUtil);
 
   private line: fabric.Line;
   private runStarted = false;
-  private readonly objectsToSave: (FabricPolygonAnnotation | FabricAreaTakeoffAnnotation)[] = [];
   private readonly objectsToRemove: fabric.Object[] = [];
   private checkedDetailScale = false;
+  private polygon: FabricPolygonAnnotation | FabricAreaTakeoffAnnotation;
+  private readonly points: fabric.Point[] = [];
 
   isActive(): boolean {
     const canvasToolName = this.sharedGraphicalTakeoffFacade.canvasTool()?.name;
@@ -71,10 +74,9 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     this.options.strokeDashArray = [0, 0];
 
     this.line = this.objectFactory.buildLine(this.options, points);
-    const vertex = this.objectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5);
+    const vertex = this.objectFactory.buildPolyVertex(startPoint.x, startPoint.y);
 
     this.utilities.setObjectSpecialStyle(this.line);
-    this.utilities.setObjectSpecialStyle(vertex);
 
     if (!this.checkedDetailScale) {
       const detailScale = this.workspaceUtil.getDetailScale(vertex);
@@ -84,9 +86,13 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     }
     this.canvas.add(vertex);
     this.objectsToRemove.push(vertex);
+    this.points.push(new fabric.Point(startPoint.x, startPoint.y));
 
     this.canvas.add(this.line);
     this.objectsToRemove.push(this.line);
+
+    this.calculate.setAndRenderPolygonPerimeter(this.polygon, false);
+    this.calculate.setAndRenderPolygonArea(this.polygon, false);
 
     this.setCurrentAnnotationGroup();
   }
@@ -112,7 +118,20 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
 
     this.decorateLineWithLengthText();
 
-    this.line.setCoords();
+    if (this.points.length < 2) {
+      this.canvas.remove(this.polygon);
+      this.polygon = undefined;
+    } else {
+      if (this.polygon) {
+        this.polygon.points = this.points.concat([new fabric.Point(this.line.x2, this.line.y2)]);
+        this.polygonUtils.setPolygonPositionBasedOnPoints(this.polygon);
+      } else {
+        this.polygon = this.drawPolygon();
+        this.utilities.setObjectSpecialStyle(this.polygon);
+        this.canvas.add(this.polygon);
+      }
+    }
+
     this.canvas.requestRenderAll();
   }
 
@@ -126,6 +145,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     const pCoords = PolarUtils.getPolarCoords(pointer, lineStartX, lineStartY);
 
     this.line.set({ x2: pCoords.x, y2: pCoords.y, scaleX: 1, scaleY: 1 });
+    this.line.setCoords();
   }
 
   private decorateLineWithLengthText() {
@@ -164,13 +184,12 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
   }
 
   private setCurrentAnnotationGroup() {
-    const objects = this.canEndRun() ? [this.drawPolygon()] : [];
+    const objects = this.canEndRun() ? [this.polygon] : [];
     this.fabricAnnotationUtils.setCurrentAnnotationGroup(objects);
   }
 
   private canEndRun() {
-    // at least 3 vertices (+2 lines) to create a polygon with area > 0
-    return this.objectsToRemove.length >= 5;
+    return Boolean(this.polygon);
   }
 
   endRun() {
@@ -187,35 +206,22 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
 
     this.line.setCoords();
 
-    const polygon = this.drawPolygon();
-
-    if (polygon.groupType === AnnotationGroupType.areaTakeoff) {
+    if (this.polygon.groupType === AnnotationGroupType.areaTakeoff) {
       const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
       const takeoffId =
         takeoffInProgress?.annotationGroupType === AnnotationGroupType.areaTakeoff ? takeoffInProgress.takeoffId : null;
 
       if (takeoffId) {
-        polygon.takeoffId = takeoffId;
+        this.polygon.takeoffId = takeoffId;
       }
     }
-
-    // initially the polygon is build with coords of center as top and left
-    this.canvas.add(polygon);
-    polygon.setCoords();
-    this.utilities.setObjectSpecialStyle(polygon);
 
     //clear placeholder lines
     this.canvas.remove(...this.objectsToRemove);
 
-    this.calculate.setAndRenderPolygonPerimeter(polygon, false);
-    this.calculate.setAndRenderPolygonArea(polygon, false);
-    this.objectsToSave.push(polygon);
+    this.utilities.moveToMainCanvas(this.polygon);
 
-    const notify = polygon.groupType === AnnotationGroupType.areaTakeoff;
-
-    this.utilities.moveObjectsToMainCanvas(this.objectsToSave);
-
-    this.annotationSaveProcessor.saveAnnotationObjects(this.objectsToSave, {
+    this.annotationSaveProcessor.saveAnnotationObjects([this.polygon], {
       actionType: ActionType.createGroup,
     });
 
@@ -244,6 +250,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
 
     const lastLine = this.objectsToRemove.pop();
     const lastVertex = this.objectsToRemove.pop();
+    this.points.pop();
 
     ObjectUtils.destroy(lastLine);
     ObjectUtils.destroy(lastVertex);
@@ -263,12 +270,14 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
   }
 
   private resetRun(): void {
+    this.canvas.remove(this.polygon);
+    this.polygon = undefined;
+
     this.canvas.remove(...this.objectsToRemove);
-    this.canvas.remove(...this.objectsToSave);
     this.canvas.requestRenderAll();
 
-    this.objectsToSave.length = 0;
     this.objectsToRemove.length = 0;
+    this.points.length = 0;
 
     this.checkedDetailScale = false;
     this.canvas.remove(ActiveCanvas.line1Text);
@@ -286,22 +295,8 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     };
   }
 
-  private findPoints() {
-    const polyPoints: { x: number; y: number }[] = [];
-
-    this.objectsToRemove.forEach((obj) => {
-      if (obj.type === 'polyVertex') {
-        polyPoints.push({ x: obj.left, y: obj.top });
-      }
-    });
-
-    return polyPoints;
-  }
-
   private drawPolygon() {
-    const points = this.findPoints();
-
-    const polygon = this.objectFactory.buildPolygon(this.options, points);
+    const polygon = this.objectFactory.buildPolygon(this.options, [...this.points]);
     polygon.strokeDashArray = [0, 0];
     polygon.objectCaching = false;
 
