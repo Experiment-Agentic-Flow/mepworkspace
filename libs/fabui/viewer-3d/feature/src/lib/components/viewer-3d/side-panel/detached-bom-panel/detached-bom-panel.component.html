@@ -26,11 +26,11 @@
 
   <!-- Loading indicator -->
     @if (loading()) {
-  <div class="loading-container">
-    <modus-wc-progress></modus-wc-progress>
-    <p class="loading-text">{{ 'viewer3D.loading' | transloco }}...</p>
-  </div>
-} @else if (error()) {
+      <div class="loading-container">
+        <modus-wc-progress indeterminate></modus-wc-progress>
+        <p class="loading-text">{{ 'viewer3D.loading' | transloco }}</p>
+      </div>
+    } @else if (error()) {
 
   <!-- Error state -->
   <div class="error-container">
