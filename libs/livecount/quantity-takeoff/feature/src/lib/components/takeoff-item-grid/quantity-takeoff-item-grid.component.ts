@@ -14,6 +14,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   createExtensionMethods,
+  createSelectionOptions,
   rowSelectorColumn,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
@@ -1038,7 +1039,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.editing.newRowHasExclusivity = false;
+    this.gridOptions.selection = createSelectionOptions({
+      mode: 'multiple',
+      selectAllMode: 'page',
+      allowSelectAll: true,
+      showCheckBoxesMode: 'onClick',
+    });
     this.gridOptions.selection.showRowSelector = true;
+
     this.gridOptions.stateStoring.customLoad = () => this.mepGridViewsApiService.loadSelectedViewGridConfig();
     this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
 
