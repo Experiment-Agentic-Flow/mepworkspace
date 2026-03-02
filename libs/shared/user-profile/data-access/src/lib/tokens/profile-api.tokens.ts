@@ -73,3 +73,14 @@ export const TRIMBLE_PRIVACY_CHOICES_URL = new InjectionToken<string>('TRIMBLE_P
   factory: () =>
     'https://www.trimble.com/en/our-commitment/responsible-business/data-privacy-and-security/data-privacy-center/your-privacy-choices',
 });
+
+/**
+ * Trimble My Products URL
+ */
+export const MY_TRIMBLE_PRODUCTS_URL = new InjectionToken<string>('MY_TRIMBLE_PRODUCTS_URL', {
+  providedIn: 'root',
+  factory: () => {
+    const env = inject(ENVIRONMENT_TYPE);
+    return env === 'prod' ? 'https://accounts.trimble.com/products' : 'https://stage.accounts.trimble.com/products';
+  },
+});
