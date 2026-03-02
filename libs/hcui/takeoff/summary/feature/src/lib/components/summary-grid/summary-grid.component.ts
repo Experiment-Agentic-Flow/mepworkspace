@@ -564,38 +564,12 @@ export class SummaryGridComponent implements OnInit {
       totalItems: [
         {
           column: this.summaryGridColumnDefinition.priceTotal.dataField,
-          showInColumn: this.summaryGridColumnDefinition.priceTotal.dataField,
           summaryType: 'sum',
           customizeText: (e) => this.localizeNumber(e.value, 'currency', 2, 2),
         },
         {
           column: this.summaryGridColumnDefinition.laborTotal.dataField,
-          showInColumn: this.summaryGridColumnDefinition.laborTotal.dataField,
           summaryType: 'sum',
-          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 3, 3),
-        },
-        {
-          column: this.summaryGridColumnDefinition.priceTotal.dataField,
-          showInColumn: this.summaryGridColumnDefinition.priceTotal.dataField,
-          summaryType: 'avg',
-          customizeText: (e) => this.localizeNumber(e.value, 'currency', 2, 2),
-        },
-        {
-          column: this.summaryGridColumnDefinition.laborTotal.dataField,
-          showInColumn: this.summaryGridColumnDefinition.laborTotal.dataField,
-          summaryType: 'avg',
-          customizeText: (e) => this.localizeNumber(e.value, 'decimal', 3, 3),
-        },
-        {
-          column: this.summaryGridColumnDefinition.priceTotal.dataField,
-          showInColumn: this.summaryGridColumnDefinition.priceTotal.dataField,
-          summaryType: 'max',
-          customizeText: (e) => this.localizeNumber(e.value, 'currency', 2, 2),
-        },
-        {
-          column: this.summaryGridColumnDefinition.laborTotal.dataField,
-          showInColumn: this.summaryGridColumnDefinition.laborTotal.dataField,
-          summaryType: 'max',
           customizeText: (e) => this.localizeNumber(e.value, 'decimal', 3, 3),
         },
       ],
