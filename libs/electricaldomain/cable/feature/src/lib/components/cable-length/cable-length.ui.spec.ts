@@ -183,7 +183,7 @@ describe('CableLengthUi', () => {
 
       expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
         EVENT_ED_COMPONENT_CHANGE_CABLE,
-        { CableId: 'test-cable-id', PreviousValue: 10, CurrentValue: 20 }
+        { ComponentId: 'test-cable-id', PreviousValue: 10, CurrentValue: 20 }
       );
       expect(component.previousDesignAllowanceSignal()).toBe(20);
     });
