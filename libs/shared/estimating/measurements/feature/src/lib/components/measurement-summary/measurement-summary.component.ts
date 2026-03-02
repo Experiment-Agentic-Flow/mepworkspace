@@ -412,59 +412,56 @@ export class MeasurementSummaryComponent {
     false
   );
 
-  download() {
+  async download() {
     const grid = this.dxGridInstance();
 
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet(this.translate('title'));
 
-    this.excelExporter
-      .exportDataGrid({
+    try {
+      await this.excelExporter.exportDataGrid({
         component: grid,
         worksheet,
         selectedRowsOnly: false,
-      })
-      .then(() => {
-        try {
-          // headers and freeze/pin logic handling with an extra row if we have a band column ie (quantity)
-          const hasBandColumns = grid.getVisibleColumns(0).some((col) => col.isBand);
-          const headerRowCount = hasBandColumns ? 2 : 1;
-          worksheet.views = [{ state: 'frozen', ySplit: headerRowCount }];
-          worksheet.getRow(headerRowCount).alignment = { vertical: 'bottom' };
-
-          // fit column widths to data
-          worksheet.columns.forEach((column) => {
-            let maxLength = 0;
-            column.eachCell({ includeEmpty: false }, (cell) => {
-              const text = String(cell.value);
-              maxLength = Math.max(maxLength, text.length);
-              // ensure numeric strings are stored as numbers in Excel for proper sorting and filtering
-              const asNumber = parseFloat(cell.value);
-              if (!isNaN(asNumber)) {
-                cell.value = asNumber;
-              }
-            });
-            column.width = Math.max(maxLength + 2, 8);
-          });
-
-          // file title logic
-          const estimateName = this.selectedEstimate().name;
-          const currentDate = format(new Date(), 'yyyyMMdd');
-          const fileName = `${estimateName}_${currentDate}.xlsx`;
-
-          workbook.xlsx.writeBuffer().then((buffer) => {
-            this.fileSaver.saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
-          });
-
-          this.mepToastService.success(
-            this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg')
-          );
-        } catch (error) {
-          this.mepToastService.error(
-            this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
-          );
-        }
       });
+
+      // headers and freeze/pin logic handling with an extra row if we have a band column ie (quantity)
+      const hasBandColumns = grid.getVisibleColumns(0).some((col) => col.isBand);
+      const headerRowCount = hasBandColumns ? 2 : 1;
+      worksheet.views = [{ state: 'frozen', ySplit: headerRowCount }];
+      worksheet.getRow(headerRowCount).alignment = { vertical: 'bottom' };
+
+      // fit column widths to data
+      worksheet.columns.forEach((column) => {
+        let maxLength = 0;
+        column.eachCell({ includeEmpty: false }, (cell) => {
+          const text = String(cell.value);
+          maxLength = Math.max(maxLength, text.length);
+          // ensure numeric strings are stored as numbers in Excel for proper sorting and filtering
+          const asNumber = parseFloat(cell.value);
+          if (!isNaN(asNumber)) {
+            cell.value = asNumber;
+          }
+        });
+        column.width = Math.max(maxLength + 2, 8);
+      });
+
+      // file title logic
+      const estimateName = this.selectedEstimate().name;
+      const currentDate = format(new Date(), 'yyyyMMdd');
+      const fileName = `${estimateName}_${currentDate}.xlsx`;
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      this.fileSaver.saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
+
+      this.mepToastService.success(
+        this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg')
+      );
+    } catch (error) {
+      this.mepToastService.error(
+        this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
+      );
+    }
   }
 
   close() {

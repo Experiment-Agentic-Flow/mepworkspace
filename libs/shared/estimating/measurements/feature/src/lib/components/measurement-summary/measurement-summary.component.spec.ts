@@ -838,6 +838,17 @@ describe('MeasurementSummaryComponent', () => {
       );
     });
 
+    it('should display a error toast if exportDataGrid throws an error', async () => {
+      const { comp } = setupDownload();
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockRejectedValue(new Error('Export failed'));
+
+      await comp.download();
+
+      expect(mepToastService.error).toHaveBeenCalledExactlyOnceWith(
+        'sharedAnnotations.measurementSummary.toast.errorNotification'
+      );
+    });
+
     it('should save file with estimate name and current date', async () => {
       const { comp, downloaded } = setupDownload();
       comp.download();
