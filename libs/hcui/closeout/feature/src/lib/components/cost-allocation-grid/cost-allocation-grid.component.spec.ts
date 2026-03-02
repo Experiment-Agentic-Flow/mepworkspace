@@ -580,6 +580,140 @@ describe('CostAllocationGridComponent', () => {
     });
   });
 
+  describe('handleReadOnlyCellClick', () => {
+    let mockGridInstance: any;
+    let mockEvent: any;
+
+    beforeEach(() => {
+      mockGridInstance = {
+        getKeyByRowIndex: jest.fn(),
+        getRowIndexByKey: jest.fn(),
+        getSelectedRowKeys: jest.fn(),
+        selectRows: jest.fn(),
+        deselectRows: jest.fn(),
+      };
+
+      mockEvent = {
+        component: mockGridInstance,
+        rowIndex: 2,
+        rowType: 'data',
+        column: { dataField: 'description' },
+        event: {},
+      };
+    });
+
+    it('should not handle non-data row clicks', () => {
+      mockEvent.rowType = 'header';
+      component.handleReadOnlyCellClick(mockEvent);
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+    });
+
+    it('should not handle undefined rowIndex', () => {
+      mockEvent.rowIndex = undefined;
+      component.handleReadOnlyCellClick(mockEvent);
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+    });
+
+    it('should not intercept selection column clicks (handled natively by DevExtreme)', () => {
+      mockEvent.column.type = 'selection';
+      // DevExtreme processes checkbox toggle before onCellClick fires (via onSelectionChanged).
+      // Our handler must return early to avoid double-toggling the last selected row.
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should not handle command column clicks', () => {
+      mockEvent.column.type = 'buttons';
+      component.handleReadOnlyCellClick(mockEvent);
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+    });
+
+    it('should select row and deselect others on normal click when no rows selected', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
+      mockGridInstance.getSelectedRowKeys.mockReturnValue([]);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-2'], false);
+    });
+
+    it('should select row and deselect others on normal click when one row is selected', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
+      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-1']);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-2'], false);
+    });
+
+    it('should deselect a selected row when clicked (single selection)', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
+      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-2']);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.deselectRows).toHaveBeenCalledWith(['row-2']);
+    });
+
+    it('should deselect a selected row when clicked (multiple selections) and keep others', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-2');
+      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-1', 'row-2', 'row-3']);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.deselectRows).toHaveBeenCalledWith(['row-2']);
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+    });
+
+    it('should add row to selection on normal click when multiple rows are selected', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue('row-5');
+      mockGridInstance.getSelectedRowKeys.mockReturnValue(['row-1', 'row-2', 'row-3']);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.selectRows).toHaveBeenCalledWith(['row-5'], true);
+    });
+
+    it('should not handle normal click when row key is null', () => {
+      mockGridInstance.getKeyByRowIndex.mockReturnValue(null);
+
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should not intercept CTRL+click (handled natively by DevExtreme)', () => {
+      mockEvent.event.ctrlKey = true;
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should not intercept metaKey/CMD+click (handled natively by DevExtreme)', () => {
+      mockEvent.event.metaKey = true;
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+
+    it('should not intercept SHIFT+click (handled natively by DevExtreme)', () => {
+      mockEvent.event.shiftKey = true;
+      component.handleReadOnlyCellClick(mockEvent);
+
+      expect(mockGridInstance.getKeyByRowIndex).not.toHaveBeenCalled();
+      expect(mockGridInstance.selectRows).not.toHaveBeenCalled();
+      expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
+    });
+  });
+  
   describe('refreshGridDimensions', () => {
     it('should call updateDimensions on the dxGrid instance', () => {
       const updateDimensionsMock = jest.fn();
