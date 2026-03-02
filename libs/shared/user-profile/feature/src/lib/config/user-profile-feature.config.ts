@@ -2,6 +2,7 @@ import { Inject, Injectable, InjectionToken, Optional, Signal, signal } from '@a
 
 export interface UserProfileFeatureConfig {
   canSignOut?: Signal<boolean>;
+  isNewUserProfilePanel?: Signal<boolean>;
 }
 
 const USER_PROFILE_FEATURE_CONFIG = new InjectionToken<UserProfileFeatureConfig>('USER_PROFILE_FEATURE_CONFIG');
@@ -18,10 +19,15 @@ export function provideUserProfileFeatureConfig(configFactory: () => UserProfile
 })
 export class UserProfileFeatureConfigService {
   private readonly defaultCanSignOut = signal(true);
+  private readonly defaultIsNewUserProfilePanel = signal(true);
 
   constructor(@Optional() @Inject(USER_PROFILE_FEATURE_CONFIG) private config?: UserProfileFeatureConfig) {}
 
   get canSignOut(): Signal<boolean> {
     return this.config?.canSignOut ?? this.defaultCanSignOut;
+  }
+
+  get isNewUserProfilePanel(): Signal<boolean> {
+    return this.config?.isNewUserProfilePanel ?? this.defaultIsNewUserProfilePanel;
   }
 }
