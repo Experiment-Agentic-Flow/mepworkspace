@@ -26,10 +26,9 @@ export class EstimateCloseoutCostAllocationComponent {
   private readonly storageKey = `${COST_ALLOCATION_CONTAINERS_STORAGE_KEY}-${inject(AuthenticateApi).userId()}`;
 
   gridItemCount = signal<number>(0);
-  selectedItems = signal<number>(0);
   selectedCostAllocations = signal<CostAllocation[]>([]);
   showBottomPanel = computed(() => this.gridItemCount() > 0);
-  hasSelection = computed(() => this.selectedItems() > 0);
+  hasSelection = computed(() => this.selectedCostAllocations().length > 0);
 
   bottomPanelSize: number;
 

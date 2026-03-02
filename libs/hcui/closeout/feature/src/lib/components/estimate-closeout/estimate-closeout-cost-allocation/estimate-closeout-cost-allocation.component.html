@@ -4,7 +4,6 @@
       <mep-cost-allocation-grid
         [costAllocations]="costAllocations()"
         (itemCountChanged)="gridItemCount.set($event)"
-        (selectionChanged)="selectedItems.set($event)"
         (selectedItemsChanged)="selectedCostAllocations.set($event)"
       ></mep-cost-allocation-grid>
     </as-split-area>
@@ -13,7 +12,7 @@
         <div id="costAllocationBottom" class="bottom-panel">
           @if (hasSelection()) {
             <mep-cost-allocation-wbs-tabs 
-              [selectedCostsCount]="selectedItems()"
+              [selectedCostsCount]="selectedCostAllocations().length"
               [selectedCostAllocations]="selectedCostAllocations()"
             ></mep-cost-allocation-wbs-tabs>
           } @else {
