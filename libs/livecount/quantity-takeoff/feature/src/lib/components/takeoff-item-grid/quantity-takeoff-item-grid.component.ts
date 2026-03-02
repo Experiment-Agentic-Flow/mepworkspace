@@ -70,6 +70,7 @@ import { QuantityTakeoffGridsCoordinatorService } from '../../services/quantity-
 import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
 
@@ -145,7 +146,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private readonly changeDetectorRef: ChangeDetectorRef,
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffGridsCoordinatorService: QuantityTakeoffGridsCoordinatorService,
-    private quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService
+    private quantityTakeoffGridsNewRowManagementService: QuantityTakeoffGridsNewRowManagementService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.setUpEscapeKeyHandler();
 
@@ -1017,6 +1019,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private setUpGridOptions() {
+    const isMultiselectEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_Multiselect')();
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.masterDetail = {
       enabled: true,
@@ -1039,14 +1042,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.editing.newRowHasExclusivity = false;
-    this.gridOptions.selection = createSelectionOptions({
-      mode: 'multiple',
-      selectAllMode: 'page',
-      allowSelectAll: true,
-      showCheckBoxesMode: 'onClick',
-    });
+    if (isMultiselectEnabled) {
+      this.gridOptions.selection = createSelectionOptions({
+        mode: 'multiple',
+        selectAllMode: 'page',
+        allowSelectAll: true,
+        showCheckBoxesMode: 'onClick',
+      });
+    }
     this.gridOptions.selection.showRowSelector = true;
-
     this.gridOptions.stateStoring.customLoad = () => this.mepGridViewsApiService.loadSelectedViewGridConfig();
     this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
 
