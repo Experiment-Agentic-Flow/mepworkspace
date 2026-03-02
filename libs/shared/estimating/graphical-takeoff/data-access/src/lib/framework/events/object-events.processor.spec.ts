@@ -50,28 +50,30 @@ import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
+import { PolygonUtils } from '../utils/polygon-utils';
 import { ObjectEventsProcessor } from './object-events.processor';
 
 describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationOutlineManager: AnnotationOutlineManager;
+  let annotationsApi: AnnotationsApi;
+  let annotationSaveProcessor: AnnotationSaveProcessor;
   let autoBranchingManager: AutoBranchingManager;
   let autocountApi: AutocountApi;
   let calculate: Calculate;
-  let annotationSaveProcessor: AnnotationSaveProcessor;
+  let fabricAnnotationConverter: FabricAnnotationConverter;
   let legendProcessor: LegendProcessor;
   let mepToastService: MepToastService;
   let objectEventsProcessor: ObjectEventsProcessor;
   let pendingSelectionManager: PendingSelectionManager;
+  let polygonUtils: PolygonUtils;
+  let selectionRectangleService: SelectionRectangleService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let selectionRectangleService: SelectionRectangleService;
-  let annotationObjectInfo: AnnotationObjectInfo;
-  let annotationsApi: AnnotationsApi;
-  let fabricAnnotationConverter: FabricAnnotationConverter;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -174,6 +176,11 @@ describe('ObjectEventsProcessor', () => {
       completeSelection: jest.fn().mockName('completeSelection').mockImplementation(),
     });
 
+    polygonUtils = MockService(PolygonUtils, {
+      recalculateAndSetPolygonPositionBasedOnPoints: jest.fn(),
+      setPolygonPositionBasedOnPoints: jest.fn(),
+    });
+
     annotationOutlineManager = MockService(AnnotationOutlineManager);
     spyOnAllFunctions(annotationOutlineManager);
 
@@ -206,6 +213,7 @@ describe('ObjectEventsProcessor', () => {
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: MepToastService, useValue: mepToastService },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
+        { provide: PolygonUtils, useValue: polygonUtils },
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: TranslocoService, useValue: translocoService },
@@ -459,62 +467,34 @@ describe('ObjectEventsProcessor', () => {
       });
     });
 
-    describe('when polygon is not in group', () => {
-      [
-        { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
-        { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
-        { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
-      ].forEach(({ type, groupType }) => {
-        it(`should update points and position when move an annotation with groupType=${groupType}`, () => {
-          const initialPolygonPoints = [
+    [
+      { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
+      { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
+      { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
+    ].forEach(({ type, groupType }) => {
+      it(`should update points and position when move an annotation with groupType=${groupType}`, () => {
+        const polygon = {
+          id: 'test-id',
+          type: type,
+          points: [
             { x: 100, y: 100 },
             { x: 200, y: 200 },
             { x: 100, y: 300 },
-          ];
-          const newDimensionsPolygon = { left: 10, top: 10, width: 20, height: 30 };
-          const polygon = {
-            id: 'test-id',
-            type: type,
-            points: initialPolygonPoints,
-            pathOffset: { x: 1, y: 1 },
-            left: 2,
-            top: 2,
-            groupType,
-            strokeWidth: 2,
-            _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
-            calcTransformMatrix: () => [],
-            canvas: {},
-            resizeToScale: () => {},
-          };
-          const calcDimensionsSpy = jest.spyOn(polygon, '_calcDimensions').mockReturnValue(newDimensionsPolygon);
-          const calcTransformMatrixSpy = jest.spyOn(polygon, 'calcTransformMatrix').mockReturnValue([1, 2]);
+          ],
+          pathOffset: { x: 1, y: 1 },
+          left: 2,
+          top: 2,
+          groupType,
+          strokeWidth: 2,
+          _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
+          calcTransformMatrix: () => [],
+          canvas: {},
+          resizeToScale: () => {},
+        };
 
-          const transformPointSpy = jest
-            .spyOn(fabric.util, 'transformPoint')
-            .mockImplementation((point, matrix) => point)
-            .mockClear();
+        objectEventsProcessor.onObjectsModified({ target: polygon });
 
-          objectEventsProcessor.onObjectsModified({ target: polygon });
-
-          expect(calcTransformMatrixSpy).toHaveBeenCalled();
-          expect(transformPointSpy).toHaveBeenCalledTimes(polygon.points.length);
-          expect(polygon.points).toEqual([
-            new fabric.Point(99, 99),
-            new fabric.Point(199, 199),
-            new fabric.Point(99, 299),
-          ]);
-          expect(calcDimensionsSpy).toHaveBeenCalled();
-          expect(polygon.pathOffset).toEqual(
-            new fabric.Point(
-              newDimensionsPolygon.left + newDimensionsPolygon.width / 2,
-              newDimensionsPolygon.top + newDimensionsPolygon.height / 2
-            )
-          );
-
-          // left and top are updated because polygon is not in group
-          expect(polygon.left).toEqual(newDimensionsPolygon.left - polygon.strokeWidth / 2);
-          expect(polygon.top).toEqual(newDimensionsPolygon.top - polygon.strokeWidth / 2);
-        });
+        expect(polygonUtils.recalculateAndSetPolygonPositionBasedOnPoints).toHaveBeenCalledWith(polygon);
       });
     });
 
@@ -616,66 +596,6 @@ describe('ObjectEventsProcessor', () => {
         expect(annotationsApi.updateLinkedViewAnnotation).toHaveBeenCalledWith(expectedAnnotationGroups[0], viewport);
         expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledExactlyOnceWith([], {
           actionType: ActionType.modifyAnnotations,
-        });
-      });
-    });
-
-    describe('when polygon is in group', () => {
-      [
-        { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
-        { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
-        { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
-      ].forEach(({ type, groupType }) => {
-        it(`should update points when move an annotation with groupType=${groupType}`, () => {
-          const initialPolygonPoints = [
-            { x: 100, y: 100 },
-            { x: 200, y: 200 },
-            { x: 100, y: 300 },
-          ];
-          const newDimensionsPolygon = { left: 10, top: 10, width: 20, height: 30 };
-          const polygon = {
-            id: 'test-id',
-            type: type,
-            points: initialPolygonPoints,
-            pathOffset: { x: 1, y: 1 },
-            left: 2,
-            top: 2,
-            groupType,
-            group: {},
-            strokeWidth: 2,
-            _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
-            calcTransformMatrix: () => [],
-            canvas: {},
-            resizeToScale: () => {},
-          };
-          const calcDimensionsSpy = jest.spyOn(polygon, '_calcDimensions').mockReturnValue(newDimensionsPolygon);
-          const calcTransformMatrixSpy = jest.spyOn(polygon, 'calcTransformMatrix').mockReturnValue([1, 2]);
-
-          const transformPointSpy = jest
-            .spyOn(fabric.util, 'transformPoint')
-            .mockImplementation((point, matrix) => point)
-            .mockClear();
-
-          objectEventsProcessor.onObjectsModified({ target: polygon });
-
-          expect(calcTransformMatrixSpy).toHaveBeenCalled();
-          expect(transformPointSpy).toHaveBeenCalledTimes(polygon.points.length);
-          expect(polygon.points).toEqual([
-            new fabric.Point(99, 99),
-            new fabric.Point(199, 199),
-            new fabric.Point(99, 299),
-          ]);
-          expect(calcDimensionsSpy).toHaveBeenCalled();
-          expect(polygon.pathOffset).toEqual(
-            new fabric.Point(
-              newDimensionsPolygon.left + newDimensionsPolygon.width / 2,
-              newDimensionsPolygon.top + newDimensionsPolygon.height / 2
-            )
-          );
-
-          // left and top are not updated because polygon is  in group
-          expect(polygon.left).toEqual(2);
-          expect(polygon.top).toEqual(2);
         });
       });
     });
@@ -996,72 +916,57 @@ describe('ObjectEventsProcessor', () => {
       });
     });
 
-    describe('when polygon is not in group', () => {
-      [
-        { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
-        { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
-        { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
-        { type: AnnotationType.avoidanceArea, groupType: AnnotationGroupType.avoidanceArea },
-      ].forEach(({ type, groupType }) => {
-        it(`should update polygon's points and position when a polygon's circle is moved for annotationType=${type} and groupType=${groupType}`, () => {
-          const polygonPoints = [
+    [
+      { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
+      { type: AnnotationType.polygon, groupType: AnnotationGroupType.areaTakeoff },
+      { type: AnnotationType.polygonWorkspace, groupType: AnnotationGroupType.polygonWorkspace },
+      { type: AnnotationType.avoidanceArea, groupType: AnnotationGroupType.avoidanceArea },
+    ].forEach(({ type, groupType }) => {
+      it(`should update polygon's points and position when a polygon's circle is moved for annotationType=${type} and groupType=${groupType}`, () => {
+        const polygon = {
+          type: type,
+          points: [
             { x: 100, y: 100 },
             { x: 200, y: 200 },
             { x: 100, y: 300 },
-          ];
-          const newDimensionsPolygon = { left: 10, top: 10, width: 20, height: 30 };
-          const polygon = {
-            type: type,
-            points: polygonPoints,
-            pathOffset: { x: 1, y: 1 },
-            left: 2,
-            top: 2,
-            groupType,
-            strokeWidth: 2,
-            _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
-          };
-          const calcDimensionsSpy = jest.spyOn(polygon, '_calcDimensions').mockReturnValue(newDimensionsPolygon);
-          const circleType =
-            type === AnnotationType.polygonWorkspace
-              ? MiscFabricGroupType.polygonWorkspaceCircle
-              : type === AnnotationType.avoidanceArea
-                ? MiscFabricGroupType.avoidanceAreaCircle
-                : MiscFabricGroupType.polygonCircle;
-          const circleIndex = 2;
-          const circlePolygon = {
-            id: circleIndex,
-            type: circleType,
-            polygon: polygon,
-            canvas: {},
-            getCenterPoint: () => ({ x: 1, y: 1 }),
-          };
-          const circleCenter = { x: 150, y: 250 };
-          const getCenterPointSpy = jest.spyOn(circlePolygon, 'getCenterPoint').mockReturnValue(circleCenter);
+          ],
+          pathOffset: { x: 1, y: 1 },
+          left: 2,
+          top: 2,
+          groupType,
+          strokeWidth: 2,
+          _calcDimensions: () => ({ left: 1, top: 1, width: 1, height: 1 }),
+        };
+        const circleType =
+          type === AnnotationType.polygonWorkspace
+            ? MiscFabricGroupType.polygonWorkspaceCircle
+            : type === AnnotationType.avoidanceArea
+              ? MiscFabricGroupType.avoidanceAreaCircle
+              : MiscFabricGroupType.polygonCircle;
+        const circleIndex = 2;
+        const circlePolygon = {
+          id: circleIndex,
+          type: circleType,
+          polygon: polygon,
+          canvas: {},
+          getCenterPoint: () => ({ x: 1, y: 1 }),
+        };
+        const circleCenter = { x: 150, y: 250 };
+        const getCenterPointSpy = jest.spyOn(circlePolygon, 'getCenterPoint').mockReturnValue(circleCenter);
 
-          objectEventsProcessor.onObjectsMoving({ target: circlePolygon });
+        objectEventsProcessor.onObjectsMoving({ target: circlePolygon });
 
-          expect(getCenterPointSpy).toHaveBeenCalled();
-          expect(polygon.points[circleIndex]).toEqual(circleCenter);
-          expect(calcDimensionsSpy).toHaveBeenCalled();
-          expect(polygon.pathOffset).toEqual(
-            new fabric.Point(
-              newDimensionsPolygon.left + newDimensionsPolygon.width / 2,
-              newDimensionsPolygon.top + newDimensionsPolygon.height / 2
-            )
-          );
+        expect(getCenterPointSpy).toHaveBeenCalled();
+        expect(polygon.points[circleIndex]).toEqual(circleCenter);
+        expect(polygonUtils.setPolygonPositionBasedOnPoints).toHaveBeenCalledWith(circlePolygon.polygon);
 
-          // left and top are updated because polygon is not in group
-          expect(polygon.left).toEqual(newDimensionsPolygon.left - polygon.strokeWidth / 2);
-          expect(polygon.top).toEqual(newDimensionsPolygon.top - polygon.strokeWidth / 2);
-
-          if (circleType === MiscFabricGroupType.polygonCircle) {
-            expect(calculate.setAndRenderPolygonArea).toHaveBeenCalled();
-            expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalled();
-          } else {
-            expect(calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
-            expect(calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
-          }
-        });
+        if (circleType === MiscFabricGroupType.polygonCircle) {
+          expect(calculate.setAndRenderPolygonArea).toHaveBeenCalled();
+          expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalled();
+        } else {
+          expect(calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
+          expect(calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
+        }
       });
     });
   });
@@ -1362,8 +1267,8 @@ describe('ObjectEventsProcessor', () => {
       } as MepCanvas;
 
       const e = Object.create(MouseEvent.prototype);
-      e.offsetX = 10;
-      e.offsetY = 15;
+      Object.defineProperty(e, 'offsetX', { value: 10 });
+      Object.defineProperty(e, 'offsetY', { value: 15 });
 
       const event = {
         selected: [annotationGroup],
@@ -1597,14 +1502,18 @@ describe('ObjectEventsProcessor', () => {
   });
 
   describe('handleEndpointSelection', () => {
+    let canvas;
     beforeEach(() => {
+      canvas = ActiveCanvas.canvas;
       jest.spyOn(ActiveCanvas.canvas, 'discardActiveObject').mockImplementation();
       jest.spyOn(sharedGraphicalTakeoffFacade, 'isSelectingEndpointOnDrawing').mockReturnValue(true);
     });
     it('should show warning and discard active object if object does not have endPoint property', () => {
-      const objectWithoutEndpoint = { id: 'test-id' } as FabricObject;
+      const objectWithoutEndpoint = { id: 'test-id', canvas } as FabricObject;
 
-      objectEventsProcessor.onMouseDown({ target: objectWithoutEndpoint });
+      jest.spyOn(canvas, 'getActiveObjects').mockReturnValue([objectWithoutEndpoint]);
+
+      objectEventsProcessor.onObjectSelected({ selected: [objectWithoutEndpoint] });
 
       expect(mepToastService.warning).toHaveBeenCalledWith(
         'sharedGraphicalTakeoffFeature.autoBranchingRoutes.toast.validEndPoint'
@@ -1613,11 +1522,13 @@ describe('ObjectEventsProcessor', () => {
       expect(autoBranchingManager.connectPointsToEndpoint).not.toHaveBeenCalled();
     });
     it('should show warning and discard active object when object has endPoint empty', () => {
-      const objectWithFalseEndpoint = { id: 'test-id' } as FabricObject;
+      const objectWithFalseEndpoint = { id: 'test-id', canvas } as FabricObject;
+
+      jest.spyOn(canvas, 'getActiveObjects').mockReturnValue([objectWithFalseEndpoint]);
 
       Object.assign(objectWithFalseEndpoint, { endPoint: '' });
 
-      objectEventsProcessor.onMouseDown({ target: objectWithFalseEndpoint });
+      objectEventsProcessor.onObjectSelected({ selected: [objectWithFalseEndpoint] });
 
       expect(mepToastService.warning).toHaveBeenCalledWith(
         'sharedGraphicalTakeoffFeature.autoBranchingRoutes.toast.validEndPoint'
@@ -1627,12 +1538,14 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should show warning and discard active object when clicked endpoint is in start points list', () => {
-      const clickedEndpoint = { id: 'testId1' } as FabricObject;
+      const clickedEndpoint = { id: 'testId1', canvas } as FabricObject;
       jest.spyOn(sharedGraphicalTakeoffFacade, 'startPointsForConnection').mockReturnValue(['testId1', 'testId1']);
 
       Object.assign(clickedEndpoint, { endPoint: 'testEndpoint1' });
 
-      objectEventsProcessor.onMouseDown({ target: clickedEndpoint });
+      jest.spyOn(canvas, 'getActiveObjects').mockReturnValue([clickedEndpoint]);
+
+      objectEventsProcessor.onObjectSelected({ selected: [clickedEndpoint] });
 
       expect(mepToastService.warning).toHaveBeenCalledWith(
         'sharedGraphicalTakeoffFeature.autoBranchingRoutes.toast.validEndPoint'
@@ -1642,12 +1555,14 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should connect points to endpoint, cancel select mode, and discard active object when valid endpoint is selected', () => {
-      const validEndpoint = { id: 'testId3' } as FabricObject;
+      const validEndpoint = { id: 'testId3', canvas } as FabricObject;
       Object.assign(validEndpoint, { endPoint: 'testEndpoint1' });
       const startPointIds = ['start1', 'start2'];
       jest.spyOn(sharedGraphicalTakeoffFacade, 'startPointsForConnection').mockReturnValue(startPointIds);
 
-      objectEventsProcessor.onMouseDown({ target: validEndpoint });
+      jest.spyOn(canvas, 'getActiveObjects').mockReturnValue([validEndpoint]);
+
+      objectEventsProcessor.onObjectSelected({ selected: [validEndpoint] });
 
       expect(autoBranchingManager.connectPointsToEndpoint).toHaveBeenCalledWith(startPointIds, 'testId3');
       expect(sharedGraphicalTakeoffFacade.cancelSelectEndpointMode).toHaveBeenCalled();

@@ -22,7 +22,8 @@
         "jestConfig": "libs/hcui/bid-breakdowns/data-access/jest.config.ts",
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles", "trimbleThemes"]
-        }
+        },
+        "tsConfig": "libs/hcui/bid-breakdowns/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-bid-breakdowns-data-access"]
     }

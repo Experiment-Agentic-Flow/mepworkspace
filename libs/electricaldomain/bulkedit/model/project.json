@@ -1,0 +1,10 @@
+{
+  "name": "electricaldomain-bulkedit-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/electricaldomain/bulkedit/model/src",
+  "prefix": "lib",
+  "tags": ["scope:electricaldomain", "type:model"],
+  "projectType": "library",
+  "// targets": "to see all targets run: nx show project electricaldomain-bulkedit-model --web",
+  "targets": {}
+}

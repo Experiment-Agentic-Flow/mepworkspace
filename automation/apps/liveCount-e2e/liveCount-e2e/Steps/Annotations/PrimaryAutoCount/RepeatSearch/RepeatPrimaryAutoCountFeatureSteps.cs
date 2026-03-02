@@ -109,7 +109,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
     public void WhenTheEstimatorRepeatsAPrimaryAndSecondarySearchToANewDrawing()
     {
       RectangleCoords xyRecCoords = new(510, 459, 558, 543);
-      int[] secondarySearchxyCoords = { -155, -330, 35, -150 };
+      RectangleCoords secondarySearchxyCoords = new(520, 468, 540, 485);
 
       _canvasSetupHelper.UploadDrawingsForAutoCountRepeatSearch();
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _originalRotation50Confidence.primaryAutoCountSearchName, _sliderConfidence.fiftyPercent, _rotationOption.originalRotation);

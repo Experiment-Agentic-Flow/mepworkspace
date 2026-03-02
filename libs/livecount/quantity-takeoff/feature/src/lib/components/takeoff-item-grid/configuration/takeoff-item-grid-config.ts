@@ -17,13 +17,11 @@ import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import {
-  loadTakeoffManager,
   QuantityTakeoffManagerState,
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { distinctUntilChanged, filter, firstValueFrom, Subject, takeUntil } from 'rxjs';
-import { Store } from '@ngrx/store';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { invisibleUnicodeText } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
@@ -61,7 +59,6 @@ export class TakeoffItemGridConfig {
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private store: Store<QuantityTakeoffManagerState>,
     private takeoffItemDataSourceConfig: TakeoffItemDataSourceConfig,
     private modelsApi: ModelsApi,
     private estimatesApi: EstimatesApi,
@@ -152,7 +149,7 @@ export class TakeoffItemGridConfig {
    * @returns Configured DevExtreme DataSource
    */
   getDataSourceConfiguration(parentId?: string): DataSource {
-    this.store.dispatch(loadTakeoffManager());
+    this.quantityTakeoffManagerFacade.loadTakeoffManager(parentId);
     return this.takeoffItemDataSourceConfig.getDataSourceConfiguration(parentId);
   }
 

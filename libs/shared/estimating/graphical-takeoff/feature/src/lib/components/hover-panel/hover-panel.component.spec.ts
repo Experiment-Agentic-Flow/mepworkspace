@@ -1,4 +1,4 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -103,7 +103,7 @@ describe('HoverPanelComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: AnnotationsApi, useValue: annotationsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -252,14 +252,12 @@ describe('HoverPanelComponent', () => {
       canvasTooltip.set(canvasTooltipInfo);
       fixture.detectChanges();
 
-      expect(component.hoverInfoList).toEqual(
-        expect.objectContaining([
-          {
-            linkData: { drawingId: 'drawingId', viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
-            title: 'drawing name',
-          },
-        ])
-      );
+      expect(component.hoverInfoList).toEqual([
+        {
+          linkData: { drawingId: 'drawingId', viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
+          title: 'drawing name',
+        },
+      ]);
       expect(component.displayHoverPanel).toBeTruthy();
     }));
 

@@ -67,7 +67,8 @@ export class FabUi3DViewerService {
       console.log(`✅ Conversion triggered successfully`);
     } catch (error: any) {
       // Check if it's a retry error (file already being processed)
-      if (error?.response?.status === 400 && error?.errorCode === 'InvalidOperation') {
+      // Angular HttpErrorResponse exposes status on error.status and body on error.error
+      if (error?.status === 400 && error?.error?.errorCode === 'InvalidOperation') {
         console.log(`ℹ️ File is already being processed, continuing...`);
         return; // Not an error, just already in progress
       }

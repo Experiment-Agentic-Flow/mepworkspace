@@ -346,25 +346,33 @@ describe('UserSettingsMenuComponent', () => {
         expect(navigationFacade.toggleUserSettingsPopover).not.toHaveBeenCalled();
       });
 
-      it('should not trigger isProfilePanelOpen when togglePopover is called and panel is already open', () => {
+      it('should close profile panel when togglePopover is called and panel is already open', () => {
         initComponent();
         component.isProfilePanelOpen.set(true);
-        const openProfilePanelSpy = jest.spyOn(component.isProfilePanelOpen, 'set');
 
         component.togglePopover();
 
-        expect(openProfilePanelSpy).not.toHaveBeenCalled();
-        expect(component.isProfilePanelOpen()).toBe(true);
+        expect(component.isProfilePanelOpen()).toBe(false);
         expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
         expect(navigationFacade.toggleUserSettingsPopover).not.toHaveBeenCalled();
       });
 
-      it('should open profile panel when openProfilePanel is called', () => {
+      it('should open profile panel when toggleProfilePanelVisibility is called and panel is closed', () => {
         initComponent();
+        component.isProfilePanelOpen.set(false);
 
-        component.openProfilePanel();
+        component.toggleProfilePanelVisibility();
 
         expect(component.isProfilePanelOpen()).toBe(true);
+      });
+
+      it('should close profile panel when toggleProfilePanelVisibility is called and panel is open', () => {
+        initComponent();
+        component.isProfilePanelOpen.set(true);
+
+        component.toggleProfilePanelVisibility();
+
+        expect(component.isProfilePanelOpen()).toBe(false);
       });
 
       it('should close profile panel when closeProfilePanel is called', () => {

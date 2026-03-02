@@ -1,0 +1,25 @@
+<!-- Preload translation scope -->
+<ng-container *transloco="let t; read: 'userProfile'">
+  @if (isOpen()) {
+    <div class="profile-panel-overlay">
+      <mep-user-profile-details [profile]="profile()" (manageTrimbleIdClick)="handleManageTrimbleIdClick()"> </mep-user-profile-details>
+
+      <div class="separator"></div>
+
+      <mep-legal-details></mep-legal-details>
+
+      @if (canSignOut()) {
+        <div class="settings-logout">
+          <button id="signOut" class="profile-menu-item-button" data-test="sign-out-button" (click)="logout()">
+            <i class="modus-icons" aria-hidden="true">sign_out</i>
+            {{ t('signOut.signOut') }}
+          </button>
+        </div>
+      }
+
+      <div class="copyright-footer">
+        <span>&copy;{{ currentYear }}, Trimble Inc.</span>
+      </div>
+    </div>
+  }
+</ng-container>

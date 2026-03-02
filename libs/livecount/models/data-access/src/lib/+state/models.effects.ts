@@ -2,8 +2,8 @@ import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
-import { catchError, concatMap, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import { merge, Observable, of } from 'rxjs';
+import { catchError, concatMap, delay, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { concat, merge, Observable, of } from 'rxjs';
 import { Model3D, Template } from '@hcworkspace/livecount/models/model';
 import {
   ApplicationSettingsGroup,
@@ -135,22 +135,32 @@ export class ModelsEffects {
   );
 
   add3DModelAndTakeoffItems$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.addModel),
-      concatMap((_action) => {
-        const model = _action.model;
-        return this.modelsService.addModel(model).pipe(
-          map((addModelResponse) => {
-            const isSuccess = addModelResponse != null;
-            return ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
-          }),
-          catchError((error) => {
-            return of(ModelsActions.addModelError(error));
-          })
-        );
-      })
-    )
-  );
+  this.actions$.pipe(
+    ofType(ModelsActions.addModel),
+    concatMap((_action) => {
+      const model = _action.model;
+      return this.modelsService.addModel(model).pipe(
+        concatMap((addModelResponse) => {
+          const isSuccess = addModelResponse != null;
+          const addSuccessAction = ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
+          
+          // If model already converted, clear progress after showing 100%
+          if (addModelResponse?.isModelConverted === true) {
+            return concat(
+              of(addSuccessAction),
+              of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
+            );
+          }
+          
+          return of(addSuccessAction);
+        }),
+        catchError((error) => {
+          return of(ModelsActions.addModelError(error));
+        })
+      );
+    })
+  )
+);
 
   updateModels$ = createEffect(() =>
     this.actions$.pipe(

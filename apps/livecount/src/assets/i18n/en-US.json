@@ -61,14 +61,6 @@
       "meters": "Meter",
       "feet": "Feet"
     },
-    "annotationMergeToast": {
-      "toastContent": "Select annotation to merge",
-      "cancelButton": "Cancel"
-    },
-    "annotationSplitToast": {
-      "toastContent": "Select section to keep linked to estimating",
-      "cancelButton": "Cancel"
-    },
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
@@ -111,7 +103,7 @@
       "help": "Help",
       "profile": "Profile",
       "mcaaTokenExpired": "MCAA token expired",
-       "trimbleAssistant":"Trimble Assistant"
+      "trimbleAssistant": "Trimble Assistant"
     },
     "companySettings": "Company Settings",
     "inviteOthersToThisProject": "Invite Others to this Project",

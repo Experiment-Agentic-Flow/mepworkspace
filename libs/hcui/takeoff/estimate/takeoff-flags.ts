@@ -6,4 +6,5 @@ export const FeatureFlags = {
   TruEst_Designations: 'TruEst_Designations',
   DEV_TruEst_Quotes: 'DEV_TruEst_Quotes',
   TruEst_ReplaceAssembly: 'TruEst_ReplaceAssembly',
+  TruEst_DxLoaderReplacement: 'TruEst_DxLoaderReplacement',
 };
