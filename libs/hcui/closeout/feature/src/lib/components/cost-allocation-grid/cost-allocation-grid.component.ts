@@ -141,13 +141,31 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private applyNavigationFilter(): void {
     const navigationState = this.router.currentNavigation()?.extras?.state || history.state;
     const filterByCostCategory = navigationState?.['filterByCostCategory'];
+    const selectedCostItemIds = navigationState?.['selectedCostItemIds'] as string[] | undefined;
 
     if (filterByCostCategory && this.mepGrid?.dxGrid?.instance) {
       setTimeout(() => {
         this.mepGrid.dxGrid.instance.columnOption('costGroupName', 'filterValue', filterByCostCategory);
+
+        if (selectedCostItemIds?.length) {
+          this.autoSelectCostItems(filterByCostCategory, selectedCostItemIds);
+        }
       }, 0);
     } else {
       this.mepGrid?.dxGrid?.instance?.clearFilter();
+    }
+  }
+
+  private autoSelectCostItems(costGroupName: string, costItemIds: string[]): void {
+    const matchingIds = this.costAllocations()
+      .filter(ca => ca.costGroupName === costGroupName && costItemIds.includes(ca.costItemId))
+      .map(ca => ca.id);
+
+    if (matchingIds.length > 0) {
+      // Defer selection to allow the grid to re-render after the filter is applied
+      setTimeout(() => {
+        this.mepGrid.dxGrid.instance.selectRows(matchingIds, false);
+      }, 0);
     }
   }
 
