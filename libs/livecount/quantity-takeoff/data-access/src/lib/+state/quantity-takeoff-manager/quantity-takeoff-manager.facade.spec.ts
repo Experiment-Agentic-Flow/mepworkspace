@@ -515,6 +515,34 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
+  describe('createSaveTakeoffWithAnnotationsSignalRConnection', () => {
+    it('should dispatch createSaveTakeoffWithAnnotationsSignalRConnection action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.createSaveTakeoffWithAnnotationsSignalRConnection();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.createSaveTakeoffWithAnnotationsSignalRConnection()
+      );
+    });
+  });
+
+  describe('disconnectSaveTakeoffWithAnnotationsSignalR', () => {
+    it('should dispatch disconnectSaveTakeoffWithAnnotationsSignalR action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.disconnectSaveTakeoffWithAnnotationsSignalR();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.disconnectSaveTakeoffWithAnnotationsSignalR()
+      );
+    });
+  });
+
   describe('updateTakeoffEntry', () => {
     it('should dispatch updateTakeoffEntry action with item, property, and no parent', () => {
       // Arrange
