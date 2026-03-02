@@ -20,6 +20,6 @@ describe('SupplyFaultLevelCalculatorComponent', () => {
       fixture = TestBed.createComponent(SupplyFaultLevelCalculatorComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-    }).toThrowError('SupplyFaultLevelCalculatorComponent is obsolete and should not be used.');
+    }).toThrow('SupplyFaultLevelCalculatorComponent is obsolete and should not be used.');
   });
 });

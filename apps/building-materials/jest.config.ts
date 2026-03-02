@@ -1,14 +1,14 @@
 /* eslint-disable */
-import jestConfigBuilder from '../../jest.config-builder';
+import jestConfigBuilder from '../../jest.config-builder.mts';
 
 const config = {
   ...jestConfigBuilder('building-materials'),
   coverageThreshold: {
     global: {
-      branches: 90,
-      functions: 90,
-      lines: 90,
-      statements: 90,
+      statements: 99,
+      branches: 100,
+      functions: 100,
+      lines: 100,
     },
   },
 };

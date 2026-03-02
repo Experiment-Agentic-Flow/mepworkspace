@@ -11,6 +11,8 @@ import {
   CalibrationKnownLength,
   CircleStyle,
   ImageName,
+  LengthTakeoffAnnotation,
+  LengthTakeoffAnnotationGroup,
   OriginalImageConfig,
   RevisedImageConfig,
   SCALE_TO_BE_CALIBRATED_ID,
@@ -21,7 +23,6 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -633,40 +634,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('pauseActiveTool()', () => {
-    it('should set the ActiveTool.tool.paused property to true', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(
-          signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false })
-        );
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.pauseActiveTool();
-
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true },
-        false
-      );
-    });
-  });
-
-  describe('resumeActiveTool()', () => {
-    it('should set the ActiveTool.tool.paused property to false', () => {
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(
-          signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true })
-        );
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.resumeActiveTool();
-
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false },
-        false
-      );
-    });
-  });
-
   describe('cancelLinkToEstimatingStep', () => {
     it('should do nothing, if takeoff is not in progress', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(null);
@@ -1152,7 +1119,6 @@ describe('CanvasManager', () => {
     [true, false].forEach((continueRun) =>
       it(`it should fire end run for each canvas with continueRun ${continueRun}`, () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'resumeActiveTool');
         canvasManager.endRun(continueRun);
 
         const args = {
@@ -1160,7 +1126,6 @@ describe('CanvasManager', () => {
         };
         expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
         expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.endRun, args);
-        expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
       })
     );
 
@@ -3055,7 +3020,7 @@ describe('CanvasManager', () => {
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3093,7 +3058,7 @@ describe('CanvasManager', () => {
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3136,7 +3101,7 @@ describe('CanvasManager', () => {
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
+          annotations: objects as LengthTakeoffAnnotation[],
         },
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue(canvasObjectsToAdd);
@@ -3624,12 +3589,12 @@ describe('CanvasManager', () => {
       jest.spyOn(canvasManager, 'bindObjectDecorations').mockClear();
       jest.spyOn(canvasManager, 'bindConnectedObjects');
 
-      const annotationGroups = <AnnotationGroup[]>[
+      const annotationGroups = [
         {
           id: objects[0].groupId || 'ng',
           drawingId: 'drawingId',
-          annotations: objects,
-        },
+          annotations: objects as LengthTakeoffAnnotation[],
+        } as LengthTakeoffAnnotationGroup,
       ];
       (fabricAnnotationConverter.fromAnnotationGroups as jest.Mock).mockReturnValue([]);
       await canvasManager.loadAnnotations(annotationGroups);

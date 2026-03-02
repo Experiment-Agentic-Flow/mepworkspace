@@ -26,19 +26,19 @@ export class CostAllocationWbsGridColumnDefinition {
 
   getColumns(): MEPColumnOptions[] {
     const columns: MEPColumnOptions[] = [
-      this.getBreakdownColumn(),
-      this.getPercentageColumn(),
-      this.getAmountColumn(),
+      this.getTagNameColumn(),
+      this.getAllocatedPercentageColumn(),
+      this.getAllocatedCostColumn(),
       this.getContainsTakeoffsColumn()
     ];
 
     return columns;
   }
 
-  private getBreakdownColumn(): MEPColumnOptions {
+  private getTagNameColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'breakdown',
-      caption: 'Breakdown',
+      dataField: 'tagName',
+      caption: 'Breakdown', //todo: translation
       allowEditing: false,
       allowFiltering: false,
       allowSorting: false,
@@ -48,9 +48,9 @@ export class CostAllocationWbsGridColumnDefinition {
     });
   }
 
-  private getPercentageColumn(): MEPColumnOptions {
+  private getAllocatedPercentageColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'percentage',
+      dataField: 'allocatedPercentage',
       caption: '%',
       dataType: 'number',
       format: {
@@ -72,9 +72,9 @@ export class CostAllocationWbsGridColumnDefinition {
     });
   }
 
-  private getAmountColumn(): MEPColumnOptions {
+  private getAllocatedCostColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'amount',
+      dataField: 'allocatedCost',
       caption: this.currencySymbol || '$',
       dataType: 'number',
       format: {
@@ -95,7 +95,7 @@ export class CostAllocationWbsGridColumnDefinition {
   private getContainsTakeoffsColumn(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'containsTakeoffs',
-      caption: 'Contains Takeoffs',
+      caption: 'Contains Takeoffs', //todo: translation
       dataType: 'string',
       allowEditing: false,
       alignment: 'center',

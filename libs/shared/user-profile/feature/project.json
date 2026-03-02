@@ -4,25 +4,20 @@
   "sourceRoot": "libs/shared/user-profile/feature/src",
   "prefix": "mep",
   "projectType": "library",
-  "tags": [
-    "domain:shared type:feature scope:shared"
-  ],
+  "tags": ["domain:shared type:feature scope:shared"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/user-profile/feature/jest.config.ts"
+        "jestConfig": "libs/shared/user-profile/feature/jest.config.ts",
+        "tsConfig": "libs/shared/user-profile/feature/tsconfig.spec.json"
       },
-      "outputs": [
-        "{workspaceRoot}/testreports/shared-user-profile-feature"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-user-profile-feature"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "shared/user-profile/feature/**/*.ts"
-        ]
+        "lintFilePatterns": ["shared/user-profile/feature/**/*.ts"]
       }
     }
   }

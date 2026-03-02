@@ -32,7 +32,6 @@
     "elevationTooltipText": "Voer de hoogte van dit punt in en klik op de knop Toepassen"
   },
   "linkTakeoff": {
-    "cancel": "Annuleren",
     "drawNewAnnotationAndCommit": "Plaats een nieuwe annotatie en koppel deze met uw item.",
     "linkToEstimatingToast": "Selecteer een bestaande annotatie om aan uw item te koppelen."
   },
@@ -181,7 +180,6 @@
     "toast": {
       "toastContent": "Selecteer de volgende tekening om de meting voort te zetten",
       "multiPageRunInprogress": "Multi-pagina run in uitvoering",
-      "cancelButton": "Annuleren",
       "noScale": "De schaal is niet ingesteld voor deze tekening. Selecteer een schaal",
       "deleteWarning": "U kunt een punt niet verwijderen die gelinkt is aan een run op een andere tekening"
     }

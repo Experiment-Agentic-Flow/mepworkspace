@@ -16,8 +16,6 @@ describe('Product Reducer', () => {
           isFergusonApproved: null,
           material: null,
           manufacturer: null,
-          alternativeManufName: null,
-          brand: null,
           path: null,
           downloadPath: {
             advanced: null,
@@ -44,8 +42,6 @@ describe('Product Reducer', () => {
           isFergusonApproved: null,
           material: null,
           manufacturer: null,
-          alternativeManufName: null,
-          brand: null,
           path: null,
           downloadPath: {
             advanced: null,
@@ -68,8 +64,6 @@ describe('Product Reducer', () => {
           isFergusonApproved: null,
           material: null,
           manufacturer: null,
-          alternativeManufName: null,
-          brand: null,
           path: null,
           downloadPath: {
             advanced: null,

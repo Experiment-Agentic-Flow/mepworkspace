@@ -3,6 +3,7 @@ import { FilterData } from '../models/filter.model';
 export const FILTERS_DATA_EMPTY_MOCK = {
   categories: [],
   manufacturers: [],
+  alternateManufacturers: [],
   materials: [],
   installTypes: [],
   productTypes: [],
@@ -39,8 +40,23 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
       },
       {
         key: 'Manufacturer1',
-        field: 'Manufacturer1 Alt',
-        value: 'Manufacturers: Manufacturer1 Alt',
+        field: 'Manufacturer1',
+        value: 'Manufacturers: Manufacturer1',
+      },
+    ],
+  },
+  {
+    type: 'alternateManufacturers',
+    data: [
+      {
+        key: 'all',
+        field: 'All Alternate Manufacturers',
+        value: 'Alternate Manufacturers: All',
+      },
+      {
+        key: 'AltManufacturer1',
+        field: 'AltManufacturer1',
+        value: 'Alternate Manufacturers: AltManufacturer1',
       },
     ],
   },
@@ -74,13 +90,13 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
     data: [
       {
         key: 'all',
-        field: 'All InstallTypes',
-        value: 'InstallTypes: All',
+        field: 'All Install Types',
+        value: 'Install Types: All',
       },
       {
         key: 'Type1',
         field: 'Type1',
-        value: 'InstallTypes: Type1',
+        value: 'Install Types: Type1',
       },
     ],
   },
@@ -89,13 +105,13 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
     data: [
       {
         key: 'all',
-        field: 'All ProductTypes',
-        value: 'ProductTypes: All',
+        field: 'All Product Types',
+        value: 'Product Types: All',
       },
       {
         key: 'ProductType1',
         field: 'ProductType1',
-        value: 'ProductTypes: ProductType1',
+        value: 'Product Types: ProductType1',
       },
     ],
   },
@@ -117,8 +133,14 @@ export const FILTERS_TEST_DATA_MOCK = {
   manufacturers: [
     {
       name: 'Manufacturer1',
-      alternativeName: 'Manufacturer1 Alt',
       value: 'Manufacturer1',
+      count: null,
+    },
+    ],
+  alternateManufacturers: [
+    {
+      name: 'AltManufacturer1',
+      value: 'AltManufacturer1',
       count: null,
     },
   ],

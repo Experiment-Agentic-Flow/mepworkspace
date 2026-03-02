@@ -15,6 +15,7 @@ import {
   SubContractorsPricingModel,
 } from '../models';
 import * as CloseoutActions from './closeout.actions';
+import { CostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
 export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe';
@@ -60,6 +61,7 @@ export interface CloseoutState {
     drawingBreakdowns: LaborHoursBreakdown[];
     wbsBreakdowns: LaborHoursBreakdown[];
   };
+  costAllocations: CostAllocation[];
 }
 
 export enum LaborSection {
@@ -108,6 +110,7 @@ export const initialCloseoutState: CloseoutState = {
     totalPrice: 0,
     totalLabor: 0,
   },
+  costAllocations: [],
 };
 
 const reducer = createReducer(
@@ -316,7 +319,7 @@ const reducer = createReducer(
     };
   }),
 
- on(CloseoutActions.updateQuotesPricingModelUsingLineItem, (state) => ({
+  on(CloseoutActions.updateQuotesPricingModelUsingLineItem, (state) => ({
     ...state,
     quotesAdjusted: false,
     isBusy: true,
@@ -416,6 +419,18 @@ const reducer = createReducer(
         totalLabor: action.totalLabor,
         totalPrice: action.totalPrice,
       },
+    };
+  }),
+  on(CloseoutActions.costAllocationLoaded, (state, action) => {
+    return {
+      ...state,
+      costAllocations: action.payload,
+    };
+  }),
+  on(CloseoutActions.costAllocationLoadError, (state) => {
+    return {
+      ...state,
+      costAllocations: [],
     };
   })
 );

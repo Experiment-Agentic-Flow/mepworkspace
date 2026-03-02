@@ -14,7 +14,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/fabui-design/projects/feature/**/*.ts", "libs/fabui-design/projects/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/fabui-design/projects/feature/**/*.ts",
+          "libs/fabui-design/projects/feature/**/*.html"
+        ]
       }
     },
     "test": {
@@ -23,7 +26,8 @@
         "jestConfig": "libs/fabui-design/projects/feature/jest.config.ts",
         "stylePreprocessorOptions": {
           "includePaths": ["apps/fabui-design/src/styles", "trimbleThemes"]
-        }
+        },
+        "tsConfig": "libs/fabui-design/projects/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-design-projects-feature"]
     }

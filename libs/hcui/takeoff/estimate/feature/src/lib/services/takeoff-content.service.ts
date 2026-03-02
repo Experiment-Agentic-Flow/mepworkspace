@@ -36,7 +36,7 @@ export class TakeoffContentService {
         switchMap(([selectedEstimateId, selectedDrawing, contentProvider]) => {
           return contentProvider.getContentDetails(contentItemId).pipe(
             map((contentItem) => {
-              const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
+              const drawingId = selectedDrawing === undefined ? null : selectedDrawing.id;
               const estimateLineItem = this.mapToEstimateLine(contentItem, selectedEstimateId, drawingId);
 
               estimateLineItem.children = contentItem.children?.map((component) =>
