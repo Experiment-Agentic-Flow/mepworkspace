@@ -34,7 +34,6 @@ import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
   @Output() itemCountChanged = new EventEmitter<number>();
-  @Output() selectionChanged = new EventEmitter<number>();
   @Output() selectedItemsChanged = new EventEmitter<CostAllocation[]>();
   costAllocations = input<CostAllocation[]>([]);
 
@@ -67,8 +66,6 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.showFiltersCount = true;
     this.gridOptions.onSelectionChanged = (e: DxDataGridTypes.SelectionChangedEvent<CostAllocationSource, string>) => {
       this.lastSelectedRowKeys = [...(e.selectedRowKeys || [])];
-      const selectedCount = e.selectedRowKeys?.length || 0;
-      this.selectionChanged.emit(selectedCount);
       
       // Emit the full selected CostAllocation objects
       const selectedIds = e.selectedRowKeys || [];
