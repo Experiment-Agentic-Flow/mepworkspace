@@ -22,6 +22,7 @@ import dxDataGrid, {
 } from 'devextreme/ui/data_grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
+import { MepGridColumnContextMenuService } from '../../services/mep-grid-column-context-menu.service';
 import { MEPGridOptionsDirective } from './configuration/mep-grid-options.directive';
 import {
   createExtensionMethods,
@@ -126,9 +127,15 @@ describe('MEPGridComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [provideZoneChangeDetection()],
     }).compileComponents();
+    const columnContextMenuService = MockService(MepGridColumnContextMenuService, {
+      addMenuItems: jest.fn(),
+      fitColumn: jest.fn(),
+      fitAllColumns: jest.fn(),
+    });
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
     TestBed.overrideProvider(CustomCellTemplateLoaderService, { useValue: customCellTemplateLoaderService });
     TestBed.overrideProvider(FilterRowConfigurationService, { useValue: filterRowConfigurationService });
+    TestBed.overrideProvider(MepGridColumnContextMenuService, { useValue: columnContextMenuService });
   }));
 
   it('should create', () => {
@@ -1922,8 +1929,8 @@ describe('MEPGridComponent', () => {
       it('should NOT show when the datasource finishes re-loading with NO data and has been configured to show on initial load ONLY', () => {
         const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
-       
-         dataSource.on = jest
+
+        dataSource.on = jest
           .fn()
           .mockName('on')
           .mockImplementation((eventName, eventCallBack) => {
@@ -3008,6 +3015,39 @@ describe('MEPGridComponent', () => {
       component.onGridContextMenuPreparing(event);
 
       expect(component.onContextMenuPreparing.emit).toHaveBeenCalledWith(event);
+    });
+
+    it('should call addMenuItems when showContextMenu is enabled', () => {
+      const { fixture, component } = initComponent({ showContextMenu: true, showSortMenuItems: true, filterRow: {} });
+      fixture.detectChanges();
+      const columnContextMenuService = TestBed.inject(MepGridColumnContextMenuService);
+      const event: ContextMenuPreparingEvent = { items: [] } as ContextMenuPreparingEvent;
+
+      component.onGridContextMenuPreparing(event);
+
+      expect(columnContextMenuService.addMenuItems).toHaveBeenCalledWith(event, true);
+    });
+
+    it('should NOT call addMenuItems when showContextMenu is disabled', () => {
+      const { fixture, component } = initComponent({ showContextMenu: false, filterRow: {} });
+      fixture.detectChanges();
+      const columnContextMenuService = TestBed.inject(MepGridColumnContextMenuService);
+      const event: ContextMenuPreparingEvent = { items: [] } as ContextMenuPreparingEvent;
+
+      component.onGridContextMenuPreparing(event);
+
+      expect(columnContextMenuService.addMenuItems).not.toHaveBeenCalled();
+    });
+
+    it('should pass showSortMenuItems flag to addMenuItems', () => {
+      const { fixture, component } = initComponent({ showContextMenu: true, showSortMenuItems: false, filterRow: {} });
+      fixture.detectChanges();
+      const columnContextMenuService = TestBed.inject(MepGridColumnContextMenuService);
+      const event: ContextMenuPreparingEvent = { items: [] } as ContextMenuPreparingEvent;
+
+      component.onGridContextMenuPreparing(event);
+
+      expect(columnContextMenuService.addMenuItems).toHaveBeenCalledWith(event, false);
     });
   });
 
