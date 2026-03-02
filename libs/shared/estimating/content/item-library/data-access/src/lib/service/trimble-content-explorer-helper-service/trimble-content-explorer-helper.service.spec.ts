@@ -837,7 +837,7 @@ describe('TrimbleContentExplorerHelperService', () => {
     it('should throw an error if extended data has not been successfully loaded', () => {
       trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(false);
 
-      expect(service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false)).rejects.toThrowError(
+      expect(service.extendDiscoveryItemsWithCustomProperties([discoveryItem], false)).rejects.toThrow(
         'Unable to load extended data'
       );
     });

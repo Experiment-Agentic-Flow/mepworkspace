@@ -204,7 +204,8 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/vendorweb3d/jest.config.ts",
-        "assets": ["apps/vendorweb3d/src/favicon.ico", "apps/vendorweb3d/src/assets"]
+        "assets": ["apps/vendorweb3d/src/favicon.ico", "apps/vendorweb3d/src/assets"],
+        "tsConfig": "apps/vendorweb3d/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/vendorweb3d"]
     },

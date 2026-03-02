@@ -58,6 +58,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isMultipleDuplicateItemsPopUpVisible = false;
   isChangeWorkBreakdownsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);
+  isDxLoaderReplacementEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DxLoaderReplacement);
   transactionId: string = Guid.create().toString();
   private coreTakeoffFacade = inject(CoreTakeoffFacade);
 
@@ -100,7 +101,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         const requestOptions: RequestOptions = {
           filterOptions: this.filter,
         };
-        this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
+
+        if (this.isDxLoaderReplacementEnabled()) {
+          this.auditTrail = this.estimateLineItemService.getAuditTrailDataSource(selectedEstimateId);
+        } else {
+          this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
+        }
       });
 
     if (!this.hasGraphicalTakeoff) {

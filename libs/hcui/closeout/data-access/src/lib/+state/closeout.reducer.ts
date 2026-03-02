@@ -15,6 +15,7 @@ import {
   SubContractorsPricingModel,
 } from '../models';
 import * as CloseoutActions from './closeout.actions';
+import { CostAllocation } from '@hcworkspace/hcui/closeout/model';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
 export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe';
@@ -60,6 +61,7 @@ export interface CloseoutState {
     drawingBreakdowns: LaborHoursBreakdown[];
     wbsBreakdowns: LaborHoursBreakdown[];
   };
+  costAllocations: CostAllocation[];
 }
 
 export enum LaborSection {
@@ -108,33 +110,8 @@ export const initialCloseoutState: CloseoutState = {
     totalPrice: 0,
     totalLabor: 0,
   },
+  costAllocations: [],
 };
-
-export class PricedItemCopy {
-  id: string;
-  fittingId: string;
-  system: string;
-  material: string;
-  materialImage: string;
-  itemDescription: string;
-  itemType: string;
-  manufacturer: string;
-  size: string;
-  quantity: number;
-  quantityUnit: string;
-  price: number;
-  priceUnit: string;
-  discountMultiplier: number;
-  discountMultiplierManuallyChanged: boolean;
-  netPrice: number;
-  netPriceManuallyChanged: boolean;
-  laborHours: number;
-  laborHoursManuallyChanged: boolean;
-  vendor: string;
-  laborFactor: number;
-  subProductName = 'default';
-  drawingName: string;
-}
 
 const reducer = createReducer(
   initialCloseoutState,
@@ -342,7 +319,7 @@ const reducer = createReducer(
     };
   }),
 
- on(CloseoutActions.updateQuotesPricingModelUsingLineItem, (state) => ({
+  on(CloseoutActions.updateQuotesPricingModelUsingLineItem, (state) => ({
     ...state,
     quotesAdjusted: false,
     isBusy: true,
@@ -442,6 +419,18 @@ const reducer = createReducer(
         totalLabor: action.totalLabor,
         totalPrice: action.totalPrice,
       },
+    };
+  }),
+  on(CloseoutActions.costAllocationLoaded, (state, action) => {
+    return {
+      ...state,
+      costAllocations: action.payload,
+    };
+  }),
+  on(CloseoutActions.costAllocationLoadError, (state) => {
+    return {
+      ...state,
+      costAllocations: [],
     };
   })
 );

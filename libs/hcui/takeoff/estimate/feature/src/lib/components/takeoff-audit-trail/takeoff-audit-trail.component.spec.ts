@@ -51,7 +51,8 @@ describe('TakeoffAuditTrailComponent', () => {
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
-    getDataSourceConfiguration() {},
+    getDataSourceConfiguration() { },
+    getAuditTrailDataSource() { },
   };
 
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
@@ -148,6 +149,39 @@ describe('TakeoffAuditTrailComponent', () => {
       },
     };
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(component.auditTrail, expectedRequestOptions);
+  });
+
+  describe('Feature Flag: TruEst_DxLoaderReplacement', () => {
+    it('should call getAuditTrailDataSource when isDxLoaderReplacementEnabled flag is true', () => {
+      jest.clearAllMocks();
+
+      const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+
+      const estimateId = '12231-544324';
+      jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return flag === 'TruEst_DxLoaderReplacement' ? signal(true) : signal(false);
+      });
+
+      const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const getAuditTrailDataSourceConfigurationSpy = jest.spyOn(
+        estimateLineItemService,
+        'getAuditTrailDataSource'
+      );
+      const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
+
+      const testFixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
+      expect(getDataSourceConfigurationSpy).not.toHaveBeenCalled();
+
+      expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledWith(
+        estimateId
+      );
+    });
   });
 
   it('should refresh audit trail grid when refreshAuditTrail() is called', () => {

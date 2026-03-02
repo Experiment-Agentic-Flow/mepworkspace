@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ManageViewComponent } from '@hcworkspace/livecount/mep-grid-views/feature';
-import {
-  QuantityTakeoffManagerFacade,
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxSpeedDialActionModule } from 'devextreme-angular';
@@ -25,12 +23,11 @@ describe('TakeoffManagerOverviewComponent', () => {
   beforeEach(async () => {
     const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
       getCurrentGridState$: EMPTY,
-      resetIsTakeoffManagerLoaded: () => <any>{},
       isDrawingSelected$: of(true),
     });
 
     const stateServiceStub = MockService(StateService, {
-      showCreateViewDialog: () => {}
+      showCreateViewDialog: () => {},
     });
 
     const mepGridViewsApiServiceStub = MockService(MepGridViewsApi, {
@@ -44,7 +41,7 @@ describe('TakeoffManagerOverviewComponent', () => {
       viewSelector: EMPTY,
       mepGrid: <any>{
         dxGrid: {
-          instance: { updateDimensions: jest.fn()},
+          instance: { updateDimensions: jest.fn() },
         },
       },
     };
@@ -72,7 +69,7 @@ describe('TakeoffManagerOverviewComponent', () => {
         { provide: MepGridViewsApi, useFactory: () => mepGridViewsApiServiceStub },
         { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },
         { provide: Router, useValue: router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -96,7 +93,7 @@ describe('TakeoffManagerOverviewComponent', () => {
 
       component.resizedGridHeight = 100;
       component.ngOnChanges({
-        resizedGridHeight: new SimpleChange(50, 100, false)
+        resizedGridHeight: new SimpleChange(50, 100, false),
       });
 
       expect(updateDimensionsSpy).toHaveBeenCalled();
@@ -133,7 +130,10 @@ describe('TakeoffManagerOverviewComponent', () => {
   describe('SignalR Connection Management', () => {
     it('should create delete takeoff entry SignalR connection on initialization', () => {
       const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
-      const createConnectionSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'createDeleteTakeoffEntrySignalRConnection');
+      const createConnectionSpy = jest.spyOn(
+        quantityTakeoffManagerFacadeStub,
+        'createDeleteTakeoffEntrySignalRConnection'
+      );
 
       component.ngOnInit();
 

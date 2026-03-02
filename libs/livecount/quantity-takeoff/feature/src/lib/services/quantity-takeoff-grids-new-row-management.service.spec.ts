@@ -125,6 +125,13 @@ describe('QuantityTakeoffGridsNewRowManagementService', () => {
   });
 
   describe('setupQuantityUpdateEffect', () => {
+    it('should not update new row when currentAnnotationLinkingInfo is not available', () => {
+      takeoffInProgressQtySignal.set({ countedCount: 5 } as Quantities);
+      TestBed.tick();
+
+      expect(newRowData.count).toBeUndefined();
+    });
+
     it('should update count value in new row when takeoffInProgressQty changes', () => {
       service.linkAnnotationToField('count', QuantityAnnotationType.count);
 

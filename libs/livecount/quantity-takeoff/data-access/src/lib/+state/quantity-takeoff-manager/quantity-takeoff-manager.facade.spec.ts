@@ -84,15 +84,29 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('resetIsTakeoffManagerLoaded', () => {
-    it('should reset takeoff manager loaded', () => {
+  describe('loadTakeoffManager', () => {
+    it('should dispatch loadTakeoffManager action', () => {
+      const parentId = 'parent-id-1';
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.resetIsTakeoffManagerLoaded();
+      subject.loadTakeoffManager(parentId);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.loadTakeoffManager({ parentId }));
+    });
+  });
+
+  describe('takeoffManagerLoadedSuccess', () => {
+    it('should dispatch takeoffManagerLoadedSuccess action', () => {
+      const parentId = 'parent-id-1';
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.takeoffManagerLoadedSuccess(parentId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.takeoffManagerLoadedSuccess({ parentId }));
     });
   });
 

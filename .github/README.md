@@ -23,14 +23,11 @@ This directory contains:
 │   ├── backend-service-discovery.agent.md            # Automates Swagger/OpenAPI extraction
 │   ├── git-operator.agent.md                         # Manage branches, commits, and pushes
 │   ├── jira-analyst.agent.md                         # Extract requirements from Jira tickets
-│   ├── specs-writer.agent.md                         # Generate Story/Task Specs
-│   ├── specs-writer-epic.agent.md                    # Generate Epic Specs with milestones
-│   ├── specs-writer-spike.agent.md                   # Generate Spike research documents
-│   ├── tech-researcher.agent.md                      # Analyze codebase & plan implementation
-│   ├── tech-researcher-epic.agent.md                 # Epic-specific technical research
-│   └── tech-researcher-spike.agent.md                # Spike-specific research agent
+│   ├── specs-writer.agent.md                         # Generate Story/Epic/Spike Specs (polymorphic)
+│   ├── tech-researcher.agent.md                      # Analyze codebase & plan implementation (polymorphic)
+│   └── specs-workflow-orchestrator.agent.md          # Orchestrate end-to-end Specs generation
 ├── instructions/                                     # Documented workflows & standards
-│   ├── nx.instructions.md                            # Nx architecture, layering, conventions
+│   ├── nx.instructions.md                            # Nx tooling guidance (MCP, generators, tasks)
 │   ├── security.instructions.md                      # Security practices & threat patterns
 │   └── workspace-context.instructions.md             # Workspace structure & naming conventions
 ├── prompts/                                          # Code templates & snippets
@@ -38,20 +35,12 @@ This directory contains:
 │   ├── review-branch-changes.prompt.md               # Branch-level review workflow
 │   └── snippet-ts.prompt.md                          # Angular/TypeScript templates
 ├── skills/                                           # Domain-specific knowledge modules
+│   ├── angular-patterns/                             # Angular 20+ patterns & RxJS best practices
 │   ├── backend-service-discovery/                    # Auto-discover backend APIs
-│   └── google-docs-extraction/                       # Extract content from Google Docs
-└── templates/                                        # Spec section building blocks
-    ├── spec-section-architecture.template.md         # Spec architecture section
-    ├── spec-section-background.template.md           # Spec background section
-    ├── spec-section-epic-children.template.md        # Epic child ticket section
-    ├── spec-section-epic-overview.template.md        # Epic overview/milestones section
-    ├── spec-section-implementation.template.md       # Implementation section
-    ├── spec-section-overview.template.md             # Spec overview section
-    ├── spec-section-requirements.template.md         # Requirements section
-    ├── spec-section-risk.template.md                 # Risk section
-    ├── spec-section-security.template.md             # Security section
-    ├── spec-section-spike-details.template.md        # Spike structure section
-    └── spec-section-testing.template.md              # Testing/acceptance section
+│   ├── google-docs-extraction/                       # Extract content from Google Docs
+│   ├── nx-patterns/                                  # Nx monorepo architecture & layering rules
+│   ├── security-practices/                           # Security patterns & threat mitigation
+│   └── specs-generation/                   # Spec section (consolidated)
 ```
 
 ## Key Features
@@ -126,7 +115,7 @@ Returns structured review with:
 
 - **[copilot-instructions.md](copilot-instructions.md)** — Complete Copilot configuration, command reference, PR review workflow
 - **[AGENTS.md](../AGENTS.md)** — Daily workflow snapshot, Nx conventions at a glance
-- **[instructions/nx.instructions.md](instructions/nx.instructions.md)** — Library layering, domain patterns, dependency rules
+- **[skills/nx-patterns/SKILL.md](skills/nx-patterns/SKILL.md)** — Library layering, domain patterns, dependency rules
 
 ### For Code Quality & Security
 
@@ -137,7 +126,7 @@ Returns structured review with:
 
 - **[instructions/workspace-context.instructions.md](instructions/workspace-context.instructions.md)** — Workspace structure, naming conventions
 - **[prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md)** — Code templates for components, services, tests
-- **[templates/spec-section-overview.template.md](templates/spec-section-overview.template.md)** — Spec section building blocks
+- **[skills/specs-generation/SKILL.md](skills/specs-generation/SKILL.md)** — Spec section building blocks
 
 ### For Automation
 
@@ -207,12 +196,12 @@ npx nx lint <project>            # Validate code quality
 | ------- | ------ |
 | Copilot Commands | [copilot-instructions.md](copilot-instructions.md) |
 | Daily Workflow | [AGENTS.md](../AGENTS.md) |
-| Nx Conventions | [instructions/nx.instructions.md](instructions/nx.instructions.md) |
+| Nx Conventions | [skills/nx-patterns/SKILL.md](skills/nx-patterns/SKILL.md) |
 | Security Practices | [instructions/security.instructions.md](instructions/security.instructions.md) |
 | Specs Workflow | [prompts/create-specs.prompt.md](prompts/create-specs.prompt.md) |
 | Code Templates | [prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md) |
 | Branch Review Prompt | [prompts/review-branch-changes.prompt.md](prompts/review-branch-changes.prompt.md) |
-| Spec Section Templates | [templates/spec-section-overview.template.md](templates/spec-section-overview.template.md) |
+| Spec Section | [skills/specs-generation/SKILL.md](skills/specs-generation/SKILL.md) |
 | Agent Personas | [agents/](agents) |
 
 ## Version Information
