@@ -9,6 +9,7 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputData } from 'angular-split';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { CostAllocation } from '@hcworkspace/hcui/closeout/model';
+import { signal } from '@angular/core';
 
 const mockCostAllocations: CostAllocation[] = [
   {
@@ -20,6 +21,10 @@ const mockCostAllocations: CostAllocation[] = [
   } as any,
   { id: 'alloc-2', description: 'Overhead', costGroupName: 'Overhead', cost: 2000, wbsCostAllocations: [] } as any,
 ];
+
+const mockCloseoutFacade = {
+  costAllocations: signal<CostAllocation[]>(mockCostAllocations),
+};
 
 describe('EstimateCloseoutCostAllocationComponent', () => {
   let component: EstimateCloseoutCostAllocationComponent;
@@ -46,6 +51,10 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
             get: jest.fn().mockReturnValue(null),
             set: jest.fn()
           }
+        },
+        {
+          provide: CloseoutFacade,
+          useValue: mockCloseoutFacade
         },
         provideZoneChangeDetection()
       ]
