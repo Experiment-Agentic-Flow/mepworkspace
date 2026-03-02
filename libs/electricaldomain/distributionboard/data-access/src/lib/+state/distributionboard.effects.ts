@@ -70,7 +70,6 @@ export class DistributionBoardEffects {
               (response: ApplyResponse) => {
                 const aptrinsicParams = {
                   AppName: getClientApplicationName(this.uiConfigReaderService.getClientConfiguration()),
-                  ProjectId: action.projectId,
                   ComponentId: action.dbId,
                   ComponentType: "Distribution Board"
                 };
