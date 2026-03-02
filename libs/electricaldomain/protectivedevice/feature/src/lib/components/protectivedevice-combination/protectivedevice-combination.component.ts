@@ -118,6 +118,6 @@ export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
   } 
   
   saveProtectionDevice(projectId: string, protectiveDeviceId: string, locationId: string): void {
-    this.store.dispatch(applyCombinationChanges({ projectId: projectId, ownerId: protectiveDeviceId, locationId: locationId }));
+    this.store.dispatch(applyCombinationChanges({ projectId: projectId, ownerId: protectiveDeviceId, locationId: locationId, triggeredFrom:  "Triggered from protective device combination UI" }));
   }
 }

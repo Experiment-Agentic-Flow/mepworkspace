@@ -1740,7 +1740,6 @@
     "location": "Location",
     "locationPlaceholder": "Optional",
     "accessDenied": "Access Denied",
-    "administration": "Administration",
     "gridView": "Grid View",
     "listView": "List View",
     "createProject": {
@@ -1817,16 +1816,6 @@
       "removePara": "Are you sure you want to remove the user from the project?",
       "removeLabel": "Type \"{{keywordToType}}\" to confirm",
       "keywordToType": "remove"
-    },
-    "admin": {
-      "title": "Project Administration",
-      "numberOfProjects": "Number of Projects",
-      "architects": "Project Architects",
-      "clients": "Project Clients",
-      "name": "Name",
-      "address": "Address",
-      "softDeletedProjects": "Recently Deleted Projects",
-      "hardDelete": "Hard Delete"
     }
   },
   "drawings": {

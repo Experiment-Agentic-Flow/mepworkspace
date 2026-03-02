@@ -1,4 +1,4 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -16,6 +16,7 @@ import {
   MatchSelection,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   DxSliderTestDoubleComponent,
   DxoTooltipTestDoubleComponent,
@@ -30,9 +31,11 @@ import { AutocountDrawComponent } from './autocount-draw.component';
 describe('AutocountDrawComponent', () => {
   let component: AutocountDrawComponent;
   let fixture: ComponentFixture<AutocountDrawComponent>;
+
   let autocountFacade: AutocountFacade;
   let layersFacade: LayersFacade;
   let searchResultService: SearchResultService;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stylesFacade: StylesFacade;
 
   beforeEach(async () => {
@@ -58,6 +61,10 @@ describe('AutocountDrawComponent', () => {
     searchResultService = MockService(SearchResultService);
     spyOnAllFunctions(searchResultService);
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiSymbolLibrary: signal(false),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -81,7 +88,8 @@ describe('AutocountDrawComponent', () => {
         { provide: LayersFacade, useValue: layersFacade },
         { provide: SearchResultService, useValue: searchResultService },
         { provide: StylesFacade, useValue: stylesFacade },
-        provideZoneChangeDetection()
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
