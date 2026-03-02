@@ -27,6 +27,10 @@ import { ManualTakeoffBatchModificationRequest } from '../../models/manual-takeo
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import {
+  TakeoffAnnotationGroup,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import {
@@ -40,6 +44,11 @@ import {
 enum DeleteTakeoffEntryStatus {
   DeleteTakeoffEntrySuccess = 'DeleteTakeoffEntrySuccess',
   DeleteTakeoffEntryFailure = 'DeleteTakeoffEntryFailure',
+}
+
+enum SaveTakeoffWithAnnotationsStatus {
+  SaveTakeoffWithAnnotationsSuccess = 'SaveTakeoffWithAnnotationsSuccess',
+  SaveTakeoffWithAnnotationsFailure = 'SaveTakeoffWithAnnotationsFailure',
 }
 
 export const ngrxSignalr = {
@@ -59,6 +68,13 @@ export class QuantityTakeoffManagerEffects {
    */
   private readonly pendingAsyncDeletions = new Map<string, ConnectFileItem | undefined>();
 
+  /**
+   * Tracks a single pending async save operation to preserve context for SignalR success handler.
+   * Only one save with annotations can be in progress at a time (UI constraint).
+   * Set when async save starts and cleared on success/failure.
+   */
+  private pendingAsyncSave: { manualTakeoffEntries: ConnectFileItem[]; parentToUpdate?: ConnectFileItem } | null = null;
+
   constructor(
     private actions$: Actions,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
@@ -68,7 +84,8 @@ export class QuantityTakeoffManagerEffects {
     private estimatesApi: EstimatesApi,
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private readonly authenticateApi: AuthenticateApi,
-    private readonly customerApi: CustomerApi
+    private readonly customerApi: CustomerApi,
+    private readonly annotationsApi: AnnotationsApi
   ) {}
 
   // clear highlights when the selected row is missing or has Manual origin
@@ -227,8 +244,24 @@ export class QuantityTakeoffManagerEffects {
   addTakeoffEntries$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.addTakeoffEntry),
-      switchMap(({ manualTakeoffEntries, parentToUpdate }) =>
-        this.quantityTakeoffService.applyTakeoffChanges({ itemsToUpsert: manualTakeoffEntries }).pipe(
+      switchMap(({ manualTakeoffEntries, parentToUpdate }) => {
+        const pendingGroups = this.annotationsApi.pendingAnnotationGroups();
+
+        // Transform pending annotation groups to AnnotationGroupSaveObjectRequest[]
+        const annotationGroupsToSave = Object.values(pendingGroups).map((group) => group as TakeoffAnnotationGroup);
+
+        const hasAnnotations = annotationGroupsToSave.length > 0;
+
+        // Build API request with optional annotations and groupId for async processing
+        const request: ManualTakeoffBatchModificationRequest = {
+          itemsToUpsert: manualTakeoffEntries,
+          ...(hasAnnotations && {
+            annotationGroupsToSave,
+            groupId: this.getSaveTakeoffWithAnnotationsGroupId(),
+          }),
+        };
+
+        return this.quantityTakeoffService.applyTakeoffChanges(request).pipe(
           switchMap(async (apiSuccess) => {
             if (!apiSuccess) {
               return QuantityTakeoffManagerAction.addTakeoffEntryFailure({
@@ -236,28 +269,23 @@ export class QuantityTakeoffManagerEffects {
               });
             }
 
-            // Separate entries by type: elements (with parentId) and new parents (without parentId or jobModelId)
-            const elements = manualTakeoffEntries.filter((entry) => !!entry.parentId);
-            const newParents = manualTakeoffEntries.filter(
-              (entry) => !entry.parentId && !entry.jobModelId && !parentToUpdate
-            );
+            // If annotations are present, handle async with SignalR
+            if (hasAnnotations) {
+              // Store context for SignalR success handler
+              this.pendingAsyncSave = { manualTakeoffEntries, parentToUpdate };
 
-            // Persist elements and new parents in parallel
-            const [elementsSuccess, newParentsSuccess, parentUpdateSuccess] = await Promise.all([
-              firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(elements)),
-              newParents.length > 0
-                ? firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(newParents))
-                : Promise.resolve(true),
-              parentToUpdate
-                ? this.quantityTakeoffOPFSService.replaceEstimateItem(parentToUpdate)
-                : Promise.resolve(true),
-            ]);
+              // Discard pending annotation groups from state after API confirms save was queued
+              const groupIds = Object.values(pendingGroups).map((group) => (group as TakeoffAnnotationGroup).id);
+              this.annotationsApi.discardPendingAnnotationGroups(groupIds);
 
-            // Calculate overall success
-            const allSuccess = elementsSuccess && newParentsSuccess && parentUpdateSuccess;
+              // Wait for SignalR event; return NO_ACTION to avoid dispatching anything yet
+              return { type: 'NO_ACTION' };
+            }
 
-            // Return appropriate action based on OPFS success
-            if (!allSuccess) {
+            // Synchronous flow (no annotations) - immediately update OPFS
+            const opfsSuccess = await this.persistTakeoffEntriesToOPFS(manualTakeoffEntries, parentToUpdate);
+
+            if (!opfsSuccess) {
               return QuantityTakeoffManagerAction.addTakeoffEntryFailure({
                 error: new Error('Failed to update OPFS after adding takeoff entries'),
               });
@@ -266,10 +294,39 @@ export class QuantityTakeoffManagerEffects {
             return QuantityTakeoffManagerAction.addTakeoffEntrySuccess({ result: true });
           }),
           catchError((error) => of(QuantityTakeoffManagerAction.addTakeoffEntryFailure({ error })))
-        )
-      )
+        );
+      })
     )
   );
+
+  /**
+   * Persists takeoff entries to OPFS after successful API save.
+   * Handles both elements (with parentId) and new parent items.
+   * Performs parallel persistence of elements, new parents, and parent updates.
+   * @param manualTakeoffEntries - Array of takeoff entries to persist
+   * @param parentToUpdate - Optional parent item to update (when adding elements)
+   * @returns Promise resolving to true if all OPFS operations succeed, false otherwise
+   */
+  private async persistTakeoffEntriesToOPFS(
+    manualTakeoffEntries: ConnectFileItem[],
+    parentToUpdate?: ConnectFileItem
+  ): Promise<boolean> {
+    // Separate entries by type: elements (with parentId) and new parents (without parentId or jobModelId)
+    const elements = manualTakeoffEntries.filter((entry) => !!entry.parentId);
+    const newParents = manualTakeoffEntries.filter((entry) => !entry.parentId && !entry.jobModelId && !parentToUpdate);
+
+    // Persist elements and new parents in parallel
+    const [elementsSuccess, newParentsSuccess, parentUpdateSuccess] = await Promise.all([
+      firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(elements)),
+      newParents.length > 0
+        ? firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(newParents))
+        : Promise.resolve(true),
+      parentToUpdate ? this.quantityTakeoffOPFSService.replaceEstimateItem(parentToUpdate) : Promise.resolve(true),
+    ]);
+
+    // Return true only if all operations succeeded
+    return elementsSuccess && newParentsSuccess && parentUpdateSuccess;
+  }
 
   deleteTakeoffEntry$ = createEffect(() =>
     this.actions$.pipe(
@@ -693,6 +750,30 @@ export class QuantityTakeoffManagerEffects {
   }
 
   /**
+   * Generates the SignalR group ID for save takeoff with annotations notifications.
+   * Group ID format: {customerId}_{userId}_{estimateId}_SAVE_TAKEOFF_WITH_ANNOTATIONS
+   * Used to ensure clients only receive notifications for their own operations.
+   * @returns The formatted group ID string
+   */
+  private getSaveTakeoffWithAnnotationsGroupId(): string {
+    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_SAVE_TAKEOFF_WITH_ANNOTATIONS`;
+  }
+
+  /**
+   * Configures the SignalR hub connection for save takeoff with annotations operations.
+   * Returns hub configuration with URL including groupId query parameter for automatic group joining.
+   * @returns Object containing hub URL and hub name for SignalR connection
+   */
+  private getSaveTakeoffWithAnnotationsHub(): any {
+    const groupId = this.getSaveTakeoffWithAnnotationsGroupId();
+    return {
+      url: `${this.quantityTakeoffBaseURI}/savetakeoffwithannotationshub?groupId=${groupId}`,
+      hubName: 'SaveTakeoffWithAnnotationsHub',
+      options: { automaticReconnect: true },
+    };
+  }
+
+  /**
    * Creates SignalR hub connection for delete takeoff entry notifications.
    * Establishes real-time connection to receive success/failure events from backend.
    * Uses automatic reconnection to handle temporary network issues.
@@ -795,4 +876,119 @@ export class QuantityTakeoffManagerEffects {
       })
     )
   );
+
+  /**
+   * Creates SignalR hub connection for save takeoff with annotations notifications.
+   * Establishes real-time connection to receive success/failure events from backend.
+   * Uses automatic reconnection to handle temporary network issues.
+   */
+  createSaveTakeoffWithAnnotationsConnection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.createSaveTakeoffWithAnnotationsSignalRConnection),
+      map(() => {
+        return ngrxSignalr.createSignalRHub({
+          ...this.getSaveTakeoffWithAnnotationsHub(),
+        });
+      })
+    )
+  );
+
+  /**
+   * Disconnects from the save takeoff with annotations SignalR hub.
+   */
+  disconnectSaveTakeoffWithAnnotations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.disconnectSaveTakeoffWithAnnotationsSignalR),
+      map(() => {
+        return of(ngrxSignalr.stopSignalRHub(this.getSaveTakeoffWithAnnotationsHub()));
+      }),
+      concatMap((action$) => action$)
+    )
+  );
+
+  /**
+   * Listens to events from the save takeoff with annotations SignalR hub.
+   * Sets up event listeners for success and failure notifications.
+   * Starts the hub after setting up event listeners.
+   */
+  listenToSaveTakeoffWithAnnotationsEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ngrxSignalr.signalrHubUnstarted),
+      filter((action) => action.hubName === this.getSaveTakeoffWithAnnotationsHub().hubName),
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+        const onSaveTakeoffWithAnnotationsSuccess$ = hub
+          .on(SaveTakeoffWithAnnotationsStatus.SaveTakeoffWithAnnotationsSuccess)
+          .pipe(
+            map((takeoffEntryIds: string[]) => {
+              return QuantityTakeoffManagerAction.saveTakeoffWithAnnotationsSignalRSuccess({ takeoffEntryIds });
+            })
+          );
+
+        const onSaveTakeoffWithAnnotationsFailure$ = hub
+          .on(SaveTakeoffWithAnnotationsStatus.SaveTakeoffWithAnnotationsFailure)
+          .pipe(
+            map((errorMessage: string) => {
+              return QuantityTakeoffManagerAction.saveTakeoffWithAnnotationsSignalRFailure({ errorMessage });
+            })
+          );
+
+        return merge(
+          onSaveTakeoffWithAnnotationsSuccess$,
+          onSaveTakeoffWithAnnotationsFailure$,
+          of(ngrxSignalr.startSignalRHub(hub))
+        );
+      })
+    )
+  );
+
+  /**
+   * Handles successful save takeoff with annotations SignalR notification.
+   * Retrieves save context from pending map and performs OPFS update.
+   */
+  handleSaveTakeoffWithAnnotationsSignalRSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.saveTakeoffWithAnnotationsSignalRSuccess),
+      concatMap(async () => {
+        // Retrieve and clear pending save context
+        const saveContext = this.pendingAsyncSave;
+        this.pendingAsyncSave = null;
+
+        if (!saveContext) {
+          return QuantityTakeoffManagerAction.addTakeoffEntryFailure({
+            error: new Error('Save context not found for SignalR success notification'),
+          });
+        }
+
+        const { manualTakeoffEntries, parentToUpdate } = saveContext;
+
+        // Perform OPFS persistence for the saved entries
+        const opfsSuccess = await this.persistTakeoffEntriesToOPFS(manualTakeoffEntries, parentToUpdate);
+
+        if (!opfsSuccess) {
+          return QuantityTakeoffManagerAction.addTakeoffEntryFailure({
+            error: new Error('Failed to update OPFS after SignalR save confirmation'),
+          });
+        }
+
+        return QuantityTakeoffManagerAction.addTakeoffEntrySuccess({ result: true });
+      }),
+      catchError((error) => of(QuantityTakeoffManagerAction.addTakeoffEntryFailure({ error })))
+    )
+  );
+
+  /**
+   * Handles failed save takeoff with annotations SignalR notification.
+   * Dispatches failure action with error message from backend.
+   */
+  handleSaveTakeoffWithAnnotationsSignalRFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.saveTakeoffWithAnnotationsSignalRFailure),
+      map(({ errorMessage }) => {
+        return QuantityTakeoffManagerAction.addTakeoffEntryFailure({
+          error: new Error(`SignalR Save Failed: ${errorMessage}`),
+        });
+      })
+    )
+  );
 }
+

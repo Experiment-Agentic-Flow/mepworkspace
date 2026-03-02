@@ -14,10 +14,10 @@ export default jestConfigBuilder('fabui/viewer-3d/feature', {
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@trimble-oss|@jsverse)'],
   coverageThreshold: {
     global: {
-      statements: 80,
-      branches: 19,
-      functions: 80,
-      lines: 80,
+      statements: 86,
+      branches: 79,
+      functions: 82,
+      lines: 89,
     },
   },
 });
