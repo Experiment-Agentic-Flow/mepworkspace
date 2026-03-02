@@ -208,7 +208,7 @@ describe('LaborCellTemplateComponent', () => {
       expect(result.tooltip).toBe('Labor is missing');
     });
 
-    it('should hide missing value notification when labor is greater than zero and not manually changed', () => {
+    it('should not return a missing value notification when labor is greater than zero and not manually changed', () => {
       const cell = {
         column: { dataField: 'labor' },
         data: {
@@ -219,8 +219,7 @@ describe('LaborCellTemplateComponent', () => {
 
       const result = component.showCellNotification(cell);
 
-      expect(result).toBeDefined();
-      expect(result.visible).toBe(false);
+      expect(result).toBeUndefined();
     });
 
     it('should return undefined for non-labor columns', () => {

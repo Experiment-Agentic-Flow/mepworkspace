@@ -9,7 +9,7 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import { createMEPCellNotification } from '../options/mep-cell-notification-options';
-import type dxTooltip from 'devextreme/ui/tooltip';
+import dxTooltip from 'devextreme/ui/tooltip';
 
 let nextNotificationTooltipId = 0;
 
@@ -24,8 +24,7 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
   private hostElement: HTMLElement;
   private tooltipInstance: dxTooltip | null = null;
   private tooltipContainer: HTMLElement | null = null;
-  private prevTooltip: string | null = null;
-  private prevTooltipTargetId: string | null = null;
+  private prevTooltipText: string | null = null;
 
   constructor(
     private elementRef: ElementRef,
@@ -57,8 +56,7 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
       this.tooltipContainer.remove();
       this.tooltipContainer = null;
     }
-    this.prevTooltip = null;
-    this.prevTooltipTargetId = null;
+    this.prevTooltipText = null;
   }
 
   private showNoticationElement() {
@@ -69,36 +67,25 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
       return;
     }
 
-    const row = this.renderer.createElement('div') as HTMLDivElement;
-    row.className = 'row no-gutters flex-nowrap';
+    const cellWrapper = this.renderer.createElement('div') as HTMLDivElement;
+    cellWrapper.className = 'row no-gutters flex-nowrap';
     const cellText = this.renderer.createElement('div') as HTMLDivElement;
     cellText.className = 'col text-truncate';
     cellText.innerHTML = this.hostElement.innerText;
-    row.append(cellText);
+    cellWrapper.append(cellText);
 
-    row.classList.add(...this.notificationOption.notificationCssClass.split(' '));
-    const noticationIcon = this.renderer.createElement('div') as HTMLDivElement;
-    noticationIcon.className = 'col-auto';
-
-    if (this.notificationOption.iconMode === 'image') {
-      const iconElement = this.renderer.createElement('img');
-      iconElement.setAttribute('src', `${this.notificationOption.iconImageUrl}`);
-      noticationIcon.append(iconElement);
-    } else {
-      const iconElement = this.renderer.createElement('i');
-      iconElement.className = this.notificationOption.iconCssClass;
-      noticationIcon.append(iconElement);
-    }
+    cellWrapper.classList.add(...this.notificationOption.notificationCssClass.split(' '));
+    const iconWrapper = this.buildIconWrapper();
 
     if (this.notificationOption.iconPosition === 'left') {
-      noticationIcon.classList.add('mr-2');
-      row.insertAdjacentElement('afterbegin', noticationIcon);
+      iconWrapper.classList.add('mr-2');
+      cellWrapper.insertAdjacentElement('afterbegin', iconWrapper);
     } else {
-      noticationIcon.classList.add('ml-2');
-      row.insertAdjacentElement('beforeend', noticationIcon);
+      iconWrapper.classList.add('ml-2');
+      cellWrapper.insertAdjacentElement('beforeend', iconWrapper);
     }
 
-    this.hostElement.replaceChild(row, this.hostElement.childNodes[0]);
+    this.hostElement.replaceChild(cellWrapper, this.hostElement.childNodes[0]);
 
     const tooltipText = this.notificationOption.tooltip;
     if (!tooltipText) {
@@ -106,40 +93,50 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
       return;
     }
 
-    this.manageTooltip(noticationIcon, tooltipText);
+    this.manageTooltip(iconWrapper, tooltipText);
+  }
+
+  private buildIconWrapper(): HTMLDivElement {
+    const iconWrapper = this.renderer.createElement('div') as HTMLDivElement;
+    iconWrapper.className = 'col-auto';
+
+    if (this.notificationOption.iconMode === 'image') {
+      const iconElement = this.renderer.createElement('img');
+      iconElement.setAttribute('src', `${this.notificationOption.iconImageUrl}`);
+      iconWrapper.append(iconElement);
+    } else {
+      const iconElement = this.renderer.createElement('i');
+      iconElement.className = this.notificationOption.iconCssClass;
+      iconWrapper.append(iconElement);
+    }
+
+    return iconWrapper;
   }
 
   private manageTooltip(targetElement: HTMLElement, tooltipText: string) {
     const tooltipId = `mep-cell-notification-tooltip-target-${nextNotificationTooltipId++}`;
     targetElement.setAttribute('id', tooltipId);
 
-    const createOrUpdateTooltip = async () => {
-      if (!this.tooltipInstance) {
-        const dxTooltipModule = await import('devextreme/ui/tooltip');
-        const TooltipCtor = dxTooltipModule.default;
-        this.tooltipContainer = this.renderer.createElement('div') as HTMLDivElement;
-        document.body.appendChild(this.tooltipContainer);
-        this.tooltipInstance = new TooltipCtor(this.tooltipContainer, {
-          target: `#${tooltipId}`,
-          showEvent: 'mouseenter',
-          hideEvent: 'mouseleave',
-          position: 'top',
-          contentTemplate: (container: Element) => {
-            container.textContent = tooltipText;
-          },
+    if (!this.tooltipInstance) {
+      this.tooltipContainer = this.renderer.createElement('div') as HTMLDivElement;
+      document.body.appendChild(this.tooltipContainer);
+      this.tooltipInstance = new dxTooltip(this.tooltipContainer, {
+        target: `#${tooltipId}`,
+        showEvent: 'mouseenter',
+        hideEvent: 'mouseleave',
+        position: 'top',
+        contentTemplate: (container: Element) => {
+          container.textContent = tooltipText;
+        },
+      });
+    } else {
+      this.tooltipInstance.option('target', `#${tooltipId}`);
+      if (this.prevTooltipText !== tooltipText) {
+        this.tooltipInstance.option('contentTemplate', (container: Element) => {
+          container.textContent = tooltipText;
         });
-      } else {
-        if (this.prevTooltip !== tooltipText || this.prevTooltipTargetId !== tooltipId) {
-          this.tooltipInstance.option('target', `#${tooltipId}`);
-          this.tooltipInstance.option('contentTemplate', (container: Element) => {
-            container.textContent = tooltipText;
-          });
-        }
       }
-      this.prevTooltip = tooltipText;
-      this.prevTooltipTargetId = tooltipId;
-    };
-
-    createOrUpdateTooltip();
+    }
+    this.prevTooltipText = tooltipText;
   }
 }
