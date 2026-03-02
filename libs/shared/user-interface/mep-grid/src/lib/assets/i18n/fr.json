@@ -37,7 +37,7 @@
     "sortAscending": "Trier par ordre croissant",
     "sortDescending": "Trier par ordre décroissant",
     "clearSorting": "Effacer le tri",
-    "bestFit": "Ajuster le contenu",
-    "bestFitAllColumns": "Ajuster le contenu (toutes les colonnes)"
+    "fitContent": "Ajuster le contenu",
+    "fitContentAllColumns": "Ajuster le contenu (toutes les colonnes)"
   }
 }

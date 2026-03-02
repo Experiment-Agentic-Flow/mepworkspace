@@ -37,7 +37,7 @@
     "sortAscending": "Sort Ascending",
     "sortDescending": "Sort Descending",
     "clearSorting": "Clear Sorting",
-    "bestFit": "Fit Content",
-    "bestFitAllColumns": "Fit Content (all columns)"
+    "fitContent": "Fit Content",
+    "fitContentAllColumns": "Fit Content (all columns)"
   }
 }

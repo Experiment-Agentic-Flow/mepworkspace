@@ -3,13 +3,13 @@ import { TranslocoService } from '@jsverse/transloco';
 import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 
 /**
- * Service to handle grid column auto-fitting functionality.
- * Provides utilities for fitting individual columns or all columns to their content.
+ * Service to handle grid column context menu functionality.
+ * Provides utilities for adding context menu items for individual columns or all columns.
  */
 @Injectable({
   providedIn: 'root',
 })
-export class MepGridColumnFittingService {
+export class MepGridColumnContextMenuService {
   constructor(private translocoService: TranslocoService) {}
 
   fitColumn(component: any, columnId: string): void {
@@ -30,7 +30,7 @@ export class MepGridColumnFittingService {
     component.updateDimensions();
   }
 
-  addSortMenuItems(event: ContextMenuPreparingEvent, showSortMenuItems: boolean): void {
+  addMenuItems(event: ContextMenuPreparingEvent, showSortMenuItems: boolean): void {
     if (event.target !== 'header' || !event.column) return;
 
     if (showSortMenuItems) {
@@ -63,14 +63,14 @@ export class MepGridColumnFittingService {
         {
           beginGroup: true,
           icon: '/assets/shared/images/unit-selector.svg',
-          text: this.translocoService.translate(`mepGrid.contextMenu.bestFit`),
+          text: this.translocoService.translate(`mepGrid.contextMenu.fitContent`),
           onItemClick: () => {
             const columnId = event.column!.dataField || event.column!.name;
             this.fitColumn(event.component, columnId!);
           },
         },
         {
-          text: this.translocoService.translate(`mepGrid.contextMenu.bestFitAllColumns`),
+          text: this.translocoService.translate(`mepGrid.contextMenu.fitContentAllColumns`),
           onItemClick: () => {
             this.fitAllColumns(event.component);
           },
@@ -79,14 +79,14 @@ export class MepGridColumnFittingService {
     } else {
       event.items = [
         {
-          text: this.translocoService.translate(`mepGrid.contextMenu.bestFit`),
+          text: this.translocoService.translate(`mepGrid.contextMenu.fitContent`),
           onItemClick: () => {
             const columnId = event.column!.dataField || event.column!.name;
             this.fitColumn(event.component, columnId!);
           },
         },
         {
-          text: this.translocoService.translate(`mepGrid.contextMenu.bestFitAllColumns`),
+          text: this.translocoService.translate(`mepGrid.contextMenu.fitContentAllColumns`),
           onItemClick: () => {
             this.fitAllColumns(event.component);
           },

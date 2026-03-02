@@ -52,6 +52,8 @@ describe('createGridOptions', () => {
     expect(options.noDataInfoGraphic).toEqual(undefined);
     expect(options.showSelectedItemsCount).toEqual(false);
     expect(options.showFiltersCount).toEqual(false);
+    expect(options.showContextMenu).toEqual(false);
+    expect(options.showSortMenuItems).toEqual(false);
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -86,6 +88,8 @@ describe('createGridOptions', () => {
       noDataInfoGraphic: { imageSrc: '', message: '', buttonText: 'Click Me', buttonAction: buttonAction },
       showSelectedItemsCount: true,
       showFiltersCount: true,
+      showContextMenu: true,
+      showSortMenuItems: true,
     });
 
     expect(options.dataSource).toEqual([{}]);
@@ -124,5 +128,7 @@ describe('createGridOptions', () => {
     });
     expect(options.showSelectedItemsCount).toEqual(true);
     expect(options.showFiltersCount).toEqual(true);
+    expect(options.showContextMenu).toEqual(true);
+    expect(options.showSortMenuItems).toEqual(true);
   });
 });
