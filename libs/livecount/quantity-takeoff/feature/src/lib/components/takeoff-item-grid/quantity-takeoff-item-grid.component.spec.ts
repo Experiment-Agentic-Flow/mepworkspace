@@ -44,6 +44,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffGridsCoordinatorService } from '../../services/quantity-takeoff-grids-coordinator.service';
 import { AddTakeoffWorkflow } from '../../models/add-takeoff-workflow.enum';
 import { QuantityTakeoffGridsNewRowManagementService } from '../../services/quantity-takeoff-grids-new-row-management.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 jest.mock('jquery', () => {
   return {
@@ -71,6 +72,7 @@ let cancelRunSuccessSubject = new Subject<any>();
 let annotationsApi: jest.Mocked<Partial<AnnotationsApi>>;
 let canvasManager: jest.Mocked<Partial<CanvasManager>>;
 let drawingsApi: DrawingsApi;
+let featureFlagsApi: jest.Mocked<FeatureFlagsApi>;
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
@@ -239,6 +241,8 @@ describe(TakeoffItemGridComponent.name, () => {
           provide: QuantityTakeoffGridsNewRowManagementService,
           useFactory: () => quantityTakeoffGridsNewRowManagementService,
         },
+        {
+          provide: FeatureFlagsApi, useValue: { getFlagStatus: jest.fn().mockReturnValue(() => false),},},
         provideMockStore({ initialState: {} }),
         provideZoneChangeDetection(),
       ],
@@ -1162,6 +1166,41 @@ describe(TakeoffItemGridComponent.name, () => {
             const result = component.gridOptions.stateStoring.customLoad();
 
             expect(result).toBeInstanceOf(Promise);
+          });
+        });
+
+        describe('createSelectionOptions', () => {
+          beforeEach(() => {
+            featureFlagsApi = TestBed.inject(FeatureFlagsApi) as jest.Mocked<FeatureFlagsApi>;
+          });
+          it('should NOT configure multiselect selection options when LC_3DQTO_Multiselect flag is disabled', () => {
+            featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => false);
+
+            component['setUpGridOptions']();
+
+            expect(component.gridOptions.selection).not.toEqual(
+              expect.objectContaining({
+                mode: 'multiple',
+                selectAllMode: 'page',
+                allowSelectAll: true,
+                showCheckBoxesMode: 'onClick',
+              })
+            );
+          });
+
+          it('should configure multiselect selection options when LC_3DQTO_Multiselect flag is enabled', () => {
+            featureFlagsApi.getFlagStatus = jest.fn().mockReturnValue(() => true);
+
+            component['setUpGridOptions']();
+
+            expect(component.gridOptions.selection).toEqual(
+              expect.objectContaining({
+                mode: 'multiple',
+                selectAllMode: 'page',
+                allowSelectAll: true,
+                showCheckBoxesMode: 'onClick',
+              })
+            );
           });
         });
 
