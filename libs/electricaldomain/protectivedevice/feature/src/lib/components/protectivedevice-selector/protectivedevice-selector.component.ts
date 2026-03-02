@@ -467,8 +467,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
     for (const pattern of ROUTE_PATTERNS) {
       const match = path.match(pattern.regex);
-      context = this.buildContext(path);
       if (match) {
+        context = this.buildContext(path);
         componentId = match[2];
         break;
       }
