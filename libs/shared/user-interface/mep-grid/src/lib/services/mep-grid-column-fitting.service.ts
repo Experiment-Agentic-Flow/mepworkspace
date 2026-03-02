@@ -30,33 +30,15 @@ export class MepGridColumnFittingService {
     component.updateDimensions();
   }
 
-  // addAutoFitContextMenuItems(event: ContextMenuPreparingEvent): void {
-  //   if (event.target !== 'header' || !event.column) return;
-
-  //   event.items.push(
-  //     {
-  //       text: this.translocoService.translate(`mepGrid.contextMenu.bestFit`),
-  //       onItemClick: () => {
-  //         const columnId = event.column!.dataField || event.column!.name;
-  //         this.fitColumn(event.component, columnId!);
-  //       },
-  //     },
-  //     {
-  //       text: this.translocoService.translate(`mepGrid.contextMenu.bestFitAllColumns`),
-  //       onItemClick: () => {
-  //         this.fitAllColumns(event.component);
-  //       },
-  //     }
-  //   );
-  // }
-
   addSortMenuItems(event: ContextMenuPreparingEvent, showSortMenuItems: boolean): void {
     if (event.target !== 'header' || !event.column) return;
 
     if (showSortMenuItems) {
+      const hasSorting = event.component.getVisibleColumns().some((col) => col.sortOrder !== undefined);
+
       event.items = [
         {
-          icon: '/assets/shared/images/sort-asc.svg',
+          icon: '/assets/shared/images/sort-ascending.svg',
           text: this.translocoService.translate('mepGrid.contextMenu.sortAscending'),
           onItemClick: () => {
             const columnId = event.column!.dataField || event.column!.name;
@@ -64,7 +46,7 @@ export class MepGridColumnFittingService {
           },
         },
         {
-          icon: '/assets/shared/images/sort-desc.svg',
+          icon: '/assets/shared/images/sort-descending.svg',
           text: this.translocoService.translate('mepGrid.contextMenu.sortDescending'),
           onItemClick: () => {
             const columnId = event.column!.dataField || event.column!.name;
@@ -73,6 +55,7 @@ export class MepGridColumnFittingService {
         },
         {
           text: this.translocoService.translate('mepGrid.contextMenu.clearSorting'),
+          disabled: !hasSorting,
           onItemClick: () => {
             event.component.clearSorting();
           },
