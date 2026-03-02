@@ -331,6 +331,10 @@ const providers: EnvironmentProviders | Provider = [
       feature_ai_symbol_suggestion: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
       ),
+      feature_ai_symbol_library: computed(
+        () =>
+          !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary')()
+      ),
       feature_ai_rename: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo')()
       ),
@@ -344,19 +348,8 @@ const providers: EnvironmentProviders | Provider = [
   }),
 
   provideUserCompanySettingsConfig(() => {
-    const featureFlagsApi = inject(FeatureFlagsApi);
-    const licenseApi = inject(LicenseApi);
-
-    const disableAiSymbolLibrary = computed(() =>
-      ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
-        licenseApi.productSku()
-      )
-    );
-
-    const aiSymbolLibraryFlag = featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary');
     return {
       feature_companyDetails: signal(env.environment.featureCompanyDetails),
-      feature_aiSymbolLibrary: computed(() => !disableAiSymbolLibrary() && aiSymbolLibraryFlag()),
     };
   }),
   {
