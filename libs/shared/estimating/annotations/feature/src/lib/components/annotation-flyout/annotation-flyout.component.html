@@ -1,12 +1,13 @@
 @if (showFlyout$ | async) {
   <div>
-    <div *transloco="let t; read: 'sharedAnnotations.canvas.flyout'">
+    <div>
       @if (canDisplayFlyoutForCurrentRunGroupType) {
         <div id="annotation-flyout">
           @if (totalCount) {
             <div>
               <label>
-                {{ t('totalCount') }}: {{ countedCount | translocoDecimal }} {{ t('of') }}
+                {{ 'sharedAnnotations.canvas.flyout.totalCount' | transloco }}: {{ countedCount | translocoDecimal }}
+                {{ 'sharedAnnotations.canvas.flyout.of' | transloco }}
                 {{ totalCount | translocoDecimal }}
               </label>
             </div>
@@ -14,17 +15,33 @@
           @if (totalSegments) {
             <div>
               <label>
-                {{ t('totalSegments') }}: {{ countedSegments | translocoDecimal }} {{ t('of') }}
+                {{ 'sharedAnnotations.canvas.flyout.totalSegments' | transloco }}:
+                {{ countedSegments | translocoDecimal }} {{ 'sharedAnnotations.canvas.flyout.of' | transloco }}
                 {{ totalSegments | translocoDecimal }}
               </label>
             </div>
           }
-          @if (countedLength) {
+          @if (totalArea) {
             <div>
               <label>
-                {{ t('totalLength') }}:
+                {{ 'sharedAnnotations.annotationDetails.perimeter' | transloco }}:
                 {{ countedLength | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
-                {{ annotationLengthUom }}</label
+                {{ uom }}</label
+              >
+            </div>
+            <div>
+              <label>
+                {{ 'sharedAnnotations.annotationDetails.area' | transloco }}:
+                {{ totalArea | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+                {{ uom }}²</label
+              >
+            </div>
+          } @else if (countedLength) {
+            <div>
+              <label>
+                {{ 'sharedAnnotations.canvas.flyout.totalLength' | transloco }}:
+                {{ countedLength | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+                {{ uom }}</label
               >
             </div>
           }
