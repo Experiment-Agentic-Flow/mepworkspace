@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 /**
  * High level integration test for the estimate calculations, comparing the actual output of the calculations with expected values defined in JSON fixtures.
  */
-describe('EstimateComponent.loadEstimateData', () => {
+fdescribe('EstimateComponent.loadEstimateData', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
 

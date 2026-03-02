@@ -1,6 +1,6 @@
 import { EstimateLoadData } from './estimate-load-data.test-utils';
 import { exportEstimateLoadData, exportEstimateOutput } from './estimate-data-importer-exporter.test-utils';
-import { Estimate } from '../../../data/Estimate';
+import { EstimateComponent } from '../estimate.component';
 
 /** 
  * This method is intended for ad-hoc use during development to export the data received from the backend services
@@ -26,8 +26,8 @@ export function exportEstimateLoadDataToFile(data: EstimateLoadData) : void {
  * after changes were applied on it.
  * This method can be used in the production (browser) environment.
  */
-export function exportEstimateOutputToFile(estimate: Estimate) : void {  
-  const json = exportEstimateOutput(estimate);
+export function exportEstimateOutputToFile(estimateComponent: EstimateComponent) : void {  
+  const json = exportEstimateOutput(estimateComponent);
 
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
