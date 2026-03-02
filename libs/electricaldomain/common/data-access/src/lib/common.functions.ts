@@ -478,7 +478,7 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string, cal
   return pdName;
 }
 
-function formatDeviceRating(device: ProtectiveDevice, auto: string, calculatedNominalRating?: number | null): string {
+export function formatDeviceRating(device: ProtectiveDevice, auto: string, calculatedNominalRating?: number | null): string {
   const AMPERE_UNIT = 'A';
   if (device.isAutoRating) {
     if (calculatedNominalRating !== undefined && calculatedNominalRating !== null) {
@@ -546,4 +546,17 @@ export function getClientApplicationName(clientConfiguration: string): string {
   };
 
   return configMap[clientConfiguration] ?? clientConfiguration;
+}
+
+export function getDeviceUITypeName(deviceType: number): string {
+    switch (deviceType) {
+      case 0:
+        return 'OCPD';
+      case 1:
+        return 'RCD';
+      case 2:
+        return 'AFDD';
+      default:
+        return 'Unknown';
+    }
 }
