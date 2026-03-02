@@ -67,16 +67,13 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
       return;
     }
 
-    const cellWrapper = this.renderer.createElement('div') as HTMLDivElement;
-    cellWrapper.className = 'row no-gutters flex-nowrap';
-    const cellText = this.renderer.createElement('div') as HTMLDivElement;
-    cellText.className = 'col text-truncate';
-    cellText.innerHTML = this.hostElement.innerText;
-    cellWrapper.append(cellText);
-
+    // Create wrapper cell that contains the original cell content to which we will add the notification icon. 
+    // i.e. maintain the original cell content and styling while adding the notification functionality on top of it.
+    const cellWrapper = this.buildCellWrapper();
     cellWrapper.classList.add(...this.notificationOption.notificationCssClass.split(' '));
     const iconWrapper = this.buildIconWrapper();
 
+    // Create a wrapper for the icon and position it according to the specified option
     if (this.notificationOption.iconPosition === 'left') {
       iconWrapper.classList.add('mr-2');
       cellWrapper.insertAdjacentElement('afterbegin', iconWrapper);
@@ -86,14 +83,26 @@ export class MEPCellNotificationDirective implements OnChanges, OnDestroy {
     }
 
     this.hostElement.replaceChild(cellWrapper, this.hostElement.childNodes[0]);
-
+    
+    // If no tooltip text exists, ensure that any existing tooltip is disposed of to prevent stale tooltips from lingering.
     const tooltipText = this.notificationOption.tooltip;
     if (!tooltipText) {
       this.disposeTooltip();
       return;
     }
 
+    // Otherwise tooltip text is present, initialize or update the tooltip instance to show the tooltip on hover over the notification icon.
     this.manageTooltip(iconWrapper, tooltipText);
+  }
+
+  private buildCellWrapper() {
+    const cellWrapper = this.renderer.createElement('div') as HTMLDivElement;
+    cellWrapper.className = 'row no-gutters flex-nowrap';
+    const cellText = this.renderer.createElement('div') as HTMLDivElement;
+    cellText.className = 'col text-truncate';
+    cellText.innerHTML = this.hostElement.innerText;
+    cellWrapper.append(cellText);
+    return cellWrapper;
   }
 
   private buildIconWrapper(): HTMLDivElement {
