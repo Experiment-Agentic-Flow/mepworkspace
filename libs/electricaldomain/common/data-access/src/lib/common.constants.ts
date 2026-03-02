@@ -57,3 +57,5 @@ export const noExternalNavRequired: string = 'noExternalNavRequired';
 // Gainsight Tracking Event Names
 export const EVENT_ED_APPLY_BUTTON_PRESSED = 'ED_ApplyButtonPressed';
 export const EVENT_ED_COMPONENT_CHANGE_CABLE = 'ED_ComponentChange_Cable';
+export const EVENT_ED_PD_EDITOR = 'ED_PD_Editor';
+export const EVENT_ED_PD_SELECTOR = 'ED_PD_Selector';
