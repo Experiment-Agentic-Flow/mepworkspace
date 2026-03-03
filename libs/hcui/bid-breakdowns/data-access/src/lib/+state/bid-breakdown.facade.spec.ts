@@ -17,7 +17,7 @@ describe('BidBreakdownFacade', () => {
       name: 'System',
       groupedBy: ['System'],
       roundTotal: 10,
-      autoAllocationMethod: 1,
+      autoAllocationMethod: 'Labor',
     },
     {
       id: '2',
@@ -25,7 +25,7 @@ describe('BidBreakdownFacade', () => {
       name: 'Unit',
       groupedBy: ['UnitPrice'],
       roundTotal: 1000,
-      autoAllocationMethod: 2,
+      autoAllocationMethod: 'Material',
     },
   ];
 
@@ -81,7 +81,7 @@ describe('BidBreakdownFacade', () => {
         name: 'Unit',
         groupedBy: ['UnitPrice'],
         roundTotal: 1000,
-        autoAllocationMethod: 2,
+        autoAllocationMethod: 'Material',
       };
       store.overrideSelector(bidBreakdownQuery.getSelectedBidBreakdownDefinition, selectedItem);
       store.refreshState();
@@ -104,7 +104,7 @@ describe('BidBreakdownFacade', () => {
         name: 'System',
         groupedBy: ['System'],
         roundTotal: 10,
-        autoAllocationMethod: 1,
+        autoAllocationMethod: 'Labor',
       };
 
       facade.selectBidBreakdownDefinition(bidBreakdownDefinition);

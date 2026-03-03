@@ -15,7 +15,7 @@ export class BidBreakdownService {
 
   getBidBreakdownDefinitions(): Observable<BidBreakdownDefinition[]> {
     return this.httpClient.get<BidBreakdownDefinition[]>(
-      `${this.closeoutBaseUri}/bidbreakdowndefinitions/${this.estimatesApi.selectedEstimateId()}`
+      `${this.closeoutBaseUri}/bidbreakdowndefinition/${this.estimatesApi.selectedEstimateId()}`
     );
   }
 }

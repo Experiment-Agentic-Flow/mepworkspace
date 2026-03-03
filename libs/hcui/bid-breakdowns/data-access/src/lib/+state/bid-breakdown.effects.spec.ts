@@ -20,7 +20,7 @@ describe('BidBreakdownEffects', () => {
       name: 'System',
       groupedBy: ['System'],
       roundTotal: 10,
-      autoAllocationMethod: 1,
+      autoAllocationMethod: 'Labor',
     },
   ];
 

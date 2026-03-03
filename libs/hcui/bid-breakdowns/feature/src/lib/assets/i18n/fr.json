@@ -7,7 +7,13 @@
       "groupedBy": "Regroupé par",
       "roundTotal": "Total arrondi",
       "autoAllocationMethod": "Méthode d'attribution automatique"
-    }
+    },
+    "noRounding": "Pas d'arrondi",
+    "MaterialAndLabor": "Matériel et main-d'œuvre",
+    "Material": "Matériel",
+    "Labor": "Main-d'œuvre",
+    "WorkBreakdown2": "Système",
+    "UnitPrice": "Prix unitaire"
   },
   "bidBreakdownViewGrid": {
     "columns": {
