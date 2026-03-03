@@ -1,14 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, input, ViewChild } from '@angular/core';
+import { Component, OnInit, inject, input, ViewChild, computed } from '@angular/core';
 import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { MEPGridOptions, SharedUserInterfaceMepGridModule, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+  MEPGridComponent,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { BidBreakdownViewGridColumnDefinition } from './configuration/bid-breakdown-view-grid-column-definition';
 import { BidBreakdownViewGridConfig } from './configuration/bid-breakdown-view-grid-config';
 import { BidBreakdownExportService } from '../../services/bid-breakdown-export.service';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-
 
 @Component({
   selector: 'mep-bid-breakdown-view-grid',
@@ -28,17 +31,19 @@ export class BidBreakdownViewGridComponent implements OnInit {
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
 
-  private readonly selectedEstimateName = this.estimatesApi.selectedEstimate().name;
-  private readonly bidBreakdownName = this.bidBreakdownFacade.selectedBidBreakdownDefinition().name;
- 
+  private readonly selectedEstimateName = computed(() => 
+    this.estimatesApi.selectedEstimate()?.name ?? ''
+  );  
+  private readonly bidBreakdownName = computed(() => 
+    this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.name ?? ''
+  );
+
   gridOptions!: MEPGridOptions;
 
   ngOnInit(): void {
-    this.gridOptions = this.gridConfig.getGridOptions(
-      this.data(),
-      () => this.onExportClick()
-    );
+    this.gridOptions = this.gridConfig.getGridOptions(this.data(), () => this.onExportClick());
     this.gridOptions.stateStoring.storageKey = `bid-breakdown-view-grid-user-state-${this.authenticateApi.userId()}`;
+    
   }
 
   private onExportClick(): void {
@@ -48,8 +53,8 @@ export class BidBreakdownViewGridComponent implements OnInit {
 
     this.exportService.exportGrid({
       gridInstance: this.mepGrid.dxGrid.instance,
-      estimateName: this.selectedEstimateName,
-      bidBreakdownName: this.bidBreakdownName,      
+      estimateName: this.selectedEstimateName(),
+      bidBreakdownName: this.bidBreakdownName(),
     });
   }
 }
