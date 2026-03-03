@@ -17,6 +17,6 @@ export class BidBreakdownsComponent implements OnInit {
   bidBreakdownData: Signal<BidBreakdownDefinition[] | undefined> = this.bidBreakdownFacade.bidBreakdownDefinitions;
 
   ngOnInit(): void {
-    this.bidBreakdownFacade.loadBidBreakdowns();
+    this.bidBreakdownFacade.loadBidBreakdownDefinitions();
   }
 }

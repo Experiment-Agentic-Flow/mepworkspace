@@ -59,7 +59,7 @@ describe('BidBreakdownGridComponent', () => {
 
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdownDefinitions: signal(mockBidBreakdownData),
-      loadBidBreakdowns: jest.fn(),
+      loadBidBreakdownDefinitions: jest.fn(),
       selectedBidBreakdownDefinition: signal(null),
       selectBidBreakdownDefinition: jest.fn(),
     });

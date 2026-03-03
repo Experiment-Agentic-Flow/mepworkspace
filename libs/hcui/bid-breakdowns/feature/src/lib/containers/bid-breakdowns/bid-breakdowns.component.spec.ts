@@ -15,14 +15,14 @@ describe('BidBreakdownsComponent', () => {
     {
       name: 'System',
       unallocatedCost: 9999,
-      groupedBy: 'System',
+      groupedBy: ['System'],
       roundTotal: '10',
       autoAllocationMethod: 'Material',
     },
     {
       name: 'Unit',
       unallocatedCost: 56757,
-      groupedBy: 'Unit',
+      groupedBy: ['Unit'],
       roundTotal: '1000',
       autoAllocationMethod: 'Labour',
     },
@@ -31,7 +31,7 @@ describe('BidBreakdownsComponent', () => {
   beforeEach(async () => {
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdownDefinitions: signal(mockBidBreakdownData),
-      loadBidBreakdowns: jest.fn(),
+      loadBidBreakdownDefinitions: jest.fn(),
     });
     spyOnAllFunctions(bidBreakdownFacade);
 
@@ -49,10 +49,10 @@ describe('BidBreakdownsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should call loadBidBreakdowns from facade', () => {
+    it('should call loadBidBreakdownDefinitions from facade', () => {
       fixture.detectChanges();
 
-      expect(bidBreakdownFacade.loadBidBreakdowns).toHaveBeenCalledTimes(1);
+      expect(bidBreakdownFacade.loadBidBreakdownDefinitions).toHaveBeenCalledTimes(1);
     });
   });
 

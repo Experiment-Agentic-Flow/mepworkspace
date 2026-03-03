@@ -15,11 +15,12 @@ describe('BidBreakdownEffects', () => {
 
   const mockBidBreakdowns: BidBreakdownDefinition[] = [
     {
+      id: '1',
+      estimateId: 'est-1',
       name: 'System',
-      unallocatedCost: 9999,
-      groupedBy: 'System',
+      groupedBy: ['System'],
       roundTotal: 10,
-      autoAllocationMethod: 'Material',
+      autoAllocationMethod: 1,
     },
   ];
 
@@ -37,25 +38,25 @@ describe('BidBreakdownEffects', () => {
     effects = TestBed.inject(BidBreakdownEffects);
   });
 
-  describe('loadBidBreakdowns$', () => {
+  describe('loadBidBreakdownDefinitions$', () => {
     it('should dispatch bidBreakdownsLoaded on success', (done) => {
-      actions$ = of(BidBreakdownActions.loadBidBreakdowns());
-      jest.spyOn(bidBreakdownService, 'getBidBreakdowns').mockReturnValue(of(mockBidBreakdowns));
-      effects.loadBidBreakdowns$.subscribe((action) => {
+      actions$ = of(BidBreakdownActions.loadBidBreakdownDefinitions());
+      jest.spyOn(bidBreakdownService, 'getBidBreakdownDefinitions').mockReturnValue(of(mockBidBreakdowns));
+      effects.loadBidBreakdownDefinitions$.subscribe((action) => {
         expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoaded({ bidBreakdownDefinitions: mockBidBreakdowns }));
-        expect(bidBreakdownService.getBidBreakdowns).toHaveBeenCalled();
+        expect(bidBreakdownService.getBidBreakdownDefinitions).toHaveBeenCalled();
         done();
       });
     });
 
     it('should dispatch bidBreakdownsLoadError on failure', (done) => {
       const error = { message: 'Network error' };
-      jest.spyOn(bidBreakdownService, 'getBidBreakdowns').mockReturnValue(throwError(() => error));
-      actions$ = of(BidBreakdownActions.loadBidBreakdowns());
+      jest.spyOn(bidBreakdownService, 'getBidBreakdownDefinitions').mockReturnValue(throwError(() => error));
+      actions$ = of(BidBreakdownActions.loadBidBreakdownDefinitions());
 
-      effects.loadBidBreakdowns$.subscribe((action) => {
+      effects.loadBidBreakdownDefinitions$.subscribe((action) => {
         expect(action).toEqual(BidBreakdownActions.bidBreakdownsLoadError({ error }));
-        expect(bidBreakdownService.getBidBreakdowns).toHaveBeenCalled();
+        expect(bidBreakdownService.getBidBreakdownDefinitions).toHaveBeenCalled();
         done();
       });
     });

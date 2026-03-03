@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, input } from '@angular/core';
+import { Component, effect, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
@@ -18,7 +18,7 @@ const BID_BREAKDOWN_VIEW_PATH = 'bid-breakdown-view';
   imports: [CommonModule, SharedUserInterfaceMepGridModule],
   providers: [BidBreakdownGridConfig, BidBreakdownGridColumnDefinition],
 })
-export class BidBreakdownGridComponent implements OnInit {
+export class BidBreakdownGridComponent {
   data = input<BidBreakdownDefinition[]>([]);
 
   private readonly gridConfig = inject(BidBreakdownGridConfig);
@@ -26,13 +26,16 @@ export class BidBreakdownGridComponent implements OnInit {
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
   private readonly router = inject(Router);
 
-  gridOptions!: MEPGridOptions;
+  gridOptions: MEPGridOptions;
 
-  ngOnInit(): void {
-    const bidBreakdownData = this.data();
-    this.gridOptions = this.gridConfig.getGridOptions(bidBreakdownData);
+  constructor() {
+    this.gridOptions = this.gridConfig.getGridOptions([]);
     this.gridOptions.stateStoring.storageKey = `bid-breakdown-grid-user-state-${this.authenticateApi.userId()}`;
     this.gridOptions.onRowDblClick = this.onRowDblClick;
+
+    effect(() => {
+      this.gridOptions.dataSource = this.data();
+    });
   }
 
   private readonly onRowDblClick = (e: RowDblClickEvent<BidBreakdownDefinition>) => {
