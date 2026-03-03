@@ -35,8 +35,8 @@ export class ProtectivedeviceFacade {
     this.navigationService.action = NavigationServiceAction.Cancel;
   }
 
-  applyCombinationChanges(projectId: string, ownerId: string, locationId: string): void {
-    this.store.dispatch(ProtectivedeviceActions.applyCombinationChanges({ projectId, ownerId, locationId }));
+  applyCombinationChanges(projectId: string, ownerId: string, locationId: string, triggeredFrom?: string): void {
+    this.store.dispatch(ProtectivedeviceActions.applyCombinationChanges({ projectId, ownerId, locationId, triggeredFrom }));
   }
 
   changeDevice(projectId: string, ownerId: string, locationId: string,

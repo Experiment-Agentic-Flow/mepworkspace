@@ -6,7 +6,7 @@ import {
   inject,
   Output,
   EventEmitter,
-  OnDestroy, 
+  OnDestroy,
   input,
   ElementRef,
 } from '@angular/core';
@@ -21,6 +21,7 @@ import {
 import { CostAllocationGridConfig } from './configuration/cost-allocation-grid-config';
 import { CostAllocationGridColumnDefinition } from './configuration/cost-allocation-grid-column-definition';
 import { AllocationStatus, CostAllocation, CostAllocationSource } from '@hcworkspace/hcui/closeout/model';
+import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
 @Component({
   selector: 'mep-cost-allocation-grid',
@@ -42,6 +43,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private readonly elementRef = inject(ElementRef);
   private observer: MutationObserver | null = null;
   private messageElement: Element | null = null;
+  private lastSelectedRowKeys: string[] = [];
 
   gridOptions: MEPGridOptions;
 
@@ -62,10 +64,12 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions = this.gridConfig.getGridOptions(costAllocationsSource);
     this.gridOptions.showSelectedItemsCount = true;
     this.gridOptions.showFiltersCount = true;
-    this.gridOptions.onSelectionChanged = (e: any) => {
+    this.gridOptions.onSelectionChanged = (e: DxDataGridTypes.SelectionChangedEvent<CostAllocationSource, string>) => {
+      this.lastSelectedRowKeys = [...(e.selectedRowKeys || [])];
       const selectedCount = e.selectedRowKeys?.length || 0;
       this.selectionChanged.emit(selectedCount);
     };
+    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) => this.handleReadOnlyCellClick(e);
     this.itemCountChanged.emit(costAllocationsSource.length);
   }
 
@@ -86,7 +90,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     });
 
     setTimeout(() => {
-      if (this.elementRef.nativeElement.querySelector('#noDataInfographic')) {
+      if (document.getElementById('noDataInfographic')) {
         this.observer.disconnect();
         this.addNoDataText();
       }
@@ -144,6 +148,52 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       }, 0);
     } else {
       this.mepGrid?.dxGrid?.instance?.clearFilter();
+    }
+  }
+
+  /**
+   * Handles cell clicks on read-only cells to select/deselect rows
+   * Implements behavior matching the Audit Trail grid:
+   * - Normal Click: if 0-1 row selected, replace selection; if 2+ rows selected, add clicked row
+   * - CTRL+Click: toggle clicked row (add/remove) while keeping other selections
+   * - SHIFT+Click: Select range from last selected to current
+   */
+  handleReadOnlyCellClick(e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>): void {
+    if (e.rowIndex === undefined || e.rowType !== 'data') {
+      return;
+    }
+    if (e.column?.type === 'selection') {
+      e.event?.stopPropagation?.();
+      e.event?.stopImmediatePropagation?.();
+      return;
+    }
+
+    if (e.column?.type || e.event?.ctrlKey || e.event?.metaKey || e.event?.shiftKey) {
+      return;
+    }
+    this.handleNormalCellClick(e.rowIndex, e.component, e.event);
+  }
+
+  private handleNormalCellClick(rowIndex: number, gridInstance: any, event: any): void {
+    const clickedRowKey = gridInstance.getKeyByRowIndex(rowIndex);
+    if (!clickedRowKey) {
+      return;
+    }
+    event?.preventDefault?.();
+    event?.stopPropagation?.();
+    event?.stopImmediatePropagation?.();
+
+    const selectedRowKeys = this.lastSelectedRowKeys.length
+      ? this.lastSelectedRowKeys
+      : gridInstance.getSelectedRowKeys() || [];
+    const isRowSelected = selectedRowKeys.includes(clickedRowKey);
+
+    if (isRowSelected) {
+      gridInstance.deselectRows([clickedRowKey]);
+    } else if (selectedRowKeys.length <= 1) {
+      gridInstance.selectRows([clickedRowKey], false);
+    } else {
+      gridInstance.selectRows([clickedRowKey], true);
     }
   }
 
