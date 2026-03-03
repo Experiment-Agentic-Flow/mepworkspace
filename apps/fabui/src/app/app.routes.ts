@@ -8,6 +8,14 @@ import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { menuType } from './menu/menu-type';
 import { canCaptureReturnUrl } from './guards/return-url.guard';
 
+//---
+import { ProjectListPageComponent } from '@hcworkspace/fabui/projects/feature';
+import { ProjectDetailsPageComponent } from '@hcworkspace/fabui/projects/feature';
+import { ProjectWizardPageComponent } from '@hcworkspace/fabui/projects/feature';
+import { ProjectEditorPageComponent } from '@hcworkspace/fabui/projects/feature';
+//import { Viewer3DPageComponent } from '@hcworkspace/fabui/viewer3D/feature';
+//---
+
 export const appRoutes: Route[] = [
   {
     path: '',
@@ -101,10 +109,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'projects',
-    loadComponent: () =>
-      import('libs/fabui/projects/feature/src/lib/components/projects/projects-page.component').then(
-        (m) => m.ProjectsPageComponent
-      ),
+    loadComponent: () => ProjectListPageComponent,
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -119,10 +124,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'projects/:projectId',
-    loadComponent: () =>
-      import('libs/fabui/projects/feature/src/lib/components/project-details/project-details.component').then(
-        (m) => m.ProjectDetailsComponent
-      ),
+    loadComponent: () => ProjectDetailsPageComponent,
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -136,11 +138,8 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'projects/edit/wizard',
-    loadComponent: () =>
-      import('libs/fabui/projects/feature/src/lib/components/project-wizard/project-wizard-page.component').then(
-        (m) => m.ProjectWizardPageComponent
-      ),
+    path: 'projects/new/wizard',
+    loadComponent: () => ProjectWizardPageComponent,
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -153,7 +152,21 @@ export const appRoutes: Route[] = [
       menuType: menuType.home,
     },
   },
-
+  {
+    path: 'projects/:projectId/editor',
+    loadComponent: () => ProjectEditorPageComponent,
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
   {
     path: '3Dviewer',
     loadComponent: () =>

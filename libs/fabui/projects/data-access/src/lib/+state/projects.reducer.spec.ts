@@ -39,7 +39,9 @@ describe('projectsReducer', () => {
 			initialState,
 			ProjectsActions.getProjectsSuccess({
 				projects: projects as any,
-				totalCount: 5,
+				pagination: { totalItems: 5, pageIndex: 0 },
+				totalProjectCount: 5,
+				totalAssembliesCount: 1,
 				totalActiveProjects: 2,
 				totalAvgCompletion: 70,
 				append: false,
@@ -49,6 +51,7 @@ describe('projectsReducer', () => {
 		expect(state.projects).toEqual(projects);
 		expect(state.loading).toBe(false);
 		expect(state.totalProjectCount).toBe(5);
+		expect(state.totalAssembliesCount).toBe(1);
 	});
 
 	it('should append projects on getProjectsSuccess when append is true', () => {
@@ -61,7 +64,7 @@ describe('projectsReducer', () => {
 			existingState,
 			ProjectsActions.getProjectsSuccess({
 				projects: [newProject] as any,
-				totalCount: 2,
+				pagination: { totalItems: 2, pageIndex: 1 },
 				totalActiveProjects: 1,
 				totalAvgCompletion: 60,
 				append: true,
@@ -97,19 +100,78 @@ describe('projectsReducer', () => {
 		expect(state.error).toEqual(error);
 	});
 
+	it('should set loading true on updateProject', () => {
+		const project = createProject();
+		const state = projectsReducer(initialState, ProjectsActions.updateProject({ id: project.id, project }));
+		expect(state.loading).toBe(true);
+		expect(state.error).toBeNull();
+	});
+
+	it('should update existing project on updateProjectSuccess', () => {
+		const existing = createProject({ id: 'update-me', name: 'Old' });
+		const updated = createProject({ id: 'update-me', name: 'New' });
+		const populated: ProjectsState = { ...initialState, projects: [existing] };
+		const state = projectsReducer(populated, ProjectsActions.updateProjectSuccess({ project: updated }));
+
+		expect(state.projects).toEqual([updated]);
+		expect(state.loading).toBe(false);
+	});
+
+	it('should update selectedProject when updateProjectSuccess matches selection', () => {
+		const existing = createProject({ id: 'update-me', name: 'Old' });
+		const updated = createProject({ id: 'update-me', name: 'New' });
+		const populated: ProjectsState = {
+			...initialState,
+			projects: [existing],
+			selectedProject: existing,
+		};
+		const state = projectsReducer(populated, ProjectsActions.updateProjectSuccess({ project: updated }));
+
+		expect(state.selectedProject).toEqual(updated);
+	});
+
+	it('should add project when updateProjectSuccess does not find existing', () => {
+		const updated = createProject({ id: 'new-project' });
+		const populated: ProjectsState = { ...initialState, projects: [createProject({ id: 'other' })] };
+		const state = projectsReducer(populated, ProjectsActions.updateProjectSuccess({ project: updated }));
+
+		expect(state.projects).toHaveLength(2);
+		expect(state.projects[1]).toEqual(updated);
+		expect(state.loading).toBe(false);
+	});
+
+	it('should capture error on updateProjectFailure', () => {
+		const error = { message: 'update failed' };
+		const state = projectsReducer(initialState, ProjectsActions.updateProjectFailure({ error }));
+		expect(state.error).toEqual(error);
+		expect(state.loading).toBe(false);
+	});
+
 	it('should set loading true on deleteProject', () => {
 		const project = createProject();
 		const populated: ProjectsState = { ...initialState, projects: [project] };
-		const state = projectsReducer(populated, ProjectsActions.deleteProject({ project }));
+		const state = projectsReducer(populated, ProjectsActions.deleteProject({ id: project.id }));
 		expect(state.loading).toBe(true);
 	});
 
 	it('should remove project on deleteProjectSuccess', () => {
 		const project = createProject({ id: 'remove-me' });
 		const populated: ProjectsState = { ...initialState, projects: [project] };
-		const state = projectsReducer(populated, ProjectsActions.deleteProjectSuccess({ project }));
+		const state = projectsReducer(populated, ProjectsActions.deleteProjectSuccess({ id: project.id }));
 		expect(state.projects).toHaveLength(0);
 		expect(state.loading).toBe(false);
+	});
+
+	it('should clear selectedProject when deleteProjectSuccess matches selection', () => {
+		const project = createProject({ id: 'remove-selected' });
+		const populated: ProjectsState = {
+			...initialState,
+			projects: [project],
+			selectedProject: project,
+		};
+		const state = projectsReducer(populated, ProjectsActions.deleteProjectSuccess({ id: project.id }));
+
+		expect(state.selectedProject).toBeNull();
 	});
 
 	it('should capture error on deleteProjectFailure', () => {
