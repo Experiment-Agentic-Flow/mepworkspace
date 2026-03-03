@@ -20,7 +20,7 @@
       required="true"
       custom-class="file-upload-content-label"
     ></modus-wc-input-label>
-    @if (selectedFile()) {
+    @if (!!selectedFile()) {
       <mep-uploaded-file-info
         [uploadedFile]="selectedFile()"
         [uploadStatus]="uploadFileStatus()"
@@ -43,7 +43,10 @@
         </span>
       </modus-wc-file-dropzone>
     }
-    <mep-uploaded-file-metadata [manufacturers]="manufacturers()"></mep-uploaded-file-metadata>
+
+    @if (!!selectedFile() && uploadFileStatus() === uploadFileStatusModel.Done) {
+      <mep-uploaded-file-metadata [manufacturers]="manufacturers()"></mep-uploaded-file-metadata>
+    }
   </span>
   <modus-wc-button slot="footer" color="tertiary" id="close-modal-btn" (click)="closeModal()">Close</modus-wc-button>
   <modus-wc-button

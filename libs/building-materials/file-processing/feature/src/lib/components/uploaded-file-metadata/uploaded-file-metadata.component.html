@@ -1,8 +1,6 @@
 <form [formGroup]="uploadFileMetadataForm">
   <div class="uploaded-file-metadata mt-4">
     <modus-wc-autocomplete
-      aria-label="Manufacturer autocomplete"
-      debounce-ms="300"
       include-clear="true"
       include-search="true"
       label="Manufacturer"
@@ -18,8 +16,6 @@
 
     <modus-wc-autocomplete
       custom-class="country-autocomplete"
-      aria-label="Country select"
-      debounce-ms="300"
       label="Country"
       name="country"
       placeholder="Select country"
@@ -45,7 +41,6 @@
       <modus-wc-radio
         label="Yes"
         name="hasPricing"
-        input-id="hasPricing-yes"
         size="sm"
         [value]="uploadFileMetadataForm.controls.hasPricing.value === true"
         (inputChange)="onHasPricingChange(true)"
@@ -53,38 +48,36 @@
       <modus-wc-radio
         label="No"
         name="hasPricing"
-        input-id="hasPricing-no"
         size="sm"
         [value]="uploadFileMetadataForm.controls.hasPricing.value === false"
         (inputChange)="onHasPricingChange(false)"
       ></modus-wc-radio>
     </div>
+    @if (!!uploadFileMetadataForm.controls.hasPricing.value) {
+      <modus-wc-date
+        bordered=""
+        format="mm/dd/yyyy"
+        label="Effective Date"
+        required="true"
+        size="sm"
+        week-start-day="sunday"
+        placeholder="MM/DD/YYYY"
+        (inputChange)="onEffectiveDateChange($event)"
+      ></modus-wc-date>
 
-    <modus-wc-date
-      aria-label="Effective date"
-      bordered=""
-      format="mm/dd/yyyy"
-      label="Effective Date"
-      required="true"
-      size="sm"
-      week-start-day="sunday"
-      placeholder="MM/DD/YYYY"
-      (inputChange)="onEffectiveDateChange($event)"
-    ></modus-wc-date>
-
-    <modus-wc-autocomplete
-      aria-label="Currency autocomplete"
-      debounce-ms="300"
-      include-clear="true"
-      label="Currency"
-      name="currency"
-      placeholder="Search for currency"
-      size="sm"
-      required="true"
-      show-menu-on-focus="true"
-      [items]="currencyItems"
-      (itemSelect)="onCurrencySelect($event)"
-      (clearClick)="onCurrencyClear()"
-    ></modus-wc-autocomplete>
+      <modus-wc-autocomplete
+        include-clear="true"
+        label="Currency"
+        name="currency"
+        placeholder="Search for currency"
+        size="sm"
+        required="true"
+        show-menu-on-focus="true"
+        [items]="currencyItems"
+        [value]="currencyValue()"
+        (itemSelect)="onCurrencySelect($event)"
+        (clearClick)="onCurrencyClear()"
+      ></modus-wc-autocomplete>
+    }
   </div>
 </form>
