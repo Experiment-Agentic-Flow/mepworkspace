@@ -1,4 +1,4 @@
-import { ElementRef, Signal, signal, provideZoneChangeDetection } from '@angular/core';
+import { ElementRef, provideZoneChangeDetection, Signal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -16,6 +16,7 @@ import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ColumnPickerItem, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid, { Column, ContextMenuPreparingEvent, InitializedEvent } from 'devextreme/ui/data_grid';
@@ -38,6 +39,7 @@ describe('MeasurementSummaryComponent', () => {
   let measurementsFacade: MeasurementsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let userSettingsApi: UserSettingsApi;
+  let mepToastService: MepToastService;
 
   beforeEach(async () => {
     annotationLayersApi = MockService(AnnotationLayersApi, {
@@ -67,6 +69,9 @@ describe('MeasurementSummaryComponent', () => {
       linkedSetting: (_key, defaultValue) => signal(defaultValue),
     });
 
+    mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
+
     await TestBed.configureTestingModule({
       imports: [
         MeasurementSummaryComponent,
@@ -85,6 +90,7 @@ describe('MeasurementSummaryComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: MeasurementsFacade, useValue: measurementsFacade },
+        { provide: MepToastService, useValue: mepToastService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: UserSettingsApi, useValue: userSettingsApi },
         provideZoneChangeDetection(),
@@ -832,6 +838,17 @@ describe('MeasurementSummaryComponent', () => {
       );
     });
 
+    it('should display a error toast if exportDataGrid throws an error', async () => {
+      const { comp } = setupDownload();
+      jest.spyOn(comp.excelExporter, 'exportDataGrid').mockRejectedValue(new Error('Export failed'));
+
+      await comp.download();
+
+      expect(mepToastService.error).toHaveBeenCalledExactlyOnceWith(
+        'sharedAnnotations.measurementSummary.toast.errorNotification'
+      );
+    });
+
     it('should save file with estimate name and current date', async () => {
       const { comp, downloaded } = setupDownload();
       comp.download();
@@ -840,6 +857,9 @@ describe('MeasurementSummaryComponent', () => {
       expect(blob).toBeInstanceOf(Blob);
       expect(blob.type).toBe('application/octet-stream');
       expect(fileName).toMatch(/^Test Estimate_\d{8}\.xlsx$/);
+      expect(mepToastService.success).toHaveBeenCalledExactlyOnceWith(
+        'sharedAnnotations.measurementSummary.toast.completeMsg'
+      );
     });
 
     it('should detect band columns to determine header row count', async () => {

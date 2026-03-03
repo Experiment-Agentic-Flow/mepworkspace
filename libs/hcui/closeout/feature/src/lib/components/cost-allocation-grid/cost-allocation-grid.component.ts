@@ -155,6 +155,10 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
       this.mepGrid?.dxGrid?.instance?.clearFilter();
     }
   }
+  
+  refreshGridDimensions(): void {
+    this.mepGrid?.dxGrid?.instance?.updateDimensions();
+  }
 
   /**
    * Handles cell clicks on read-only cells to select/deselect rows

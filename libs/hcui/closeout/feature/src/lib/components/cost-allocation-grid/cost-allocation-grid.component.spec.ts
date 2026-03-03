@@ -726,4 +726,36 @@ describe('CostAllocationGridComponent', () => {
       expect(mockGridInstance.deselectRows).not.toHaveBeenCalled();
     });
   });
+  
+  describe('refreshGridDimensions', () => {
+    it('should call updateDimensions on the dxGrid instance', () => {
+      const updateDimensionsMock = jest.fn();
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            updateDimensions: updateDimensionsMock,
+          },
+        },
+      } as any;
+
+      component.refreshGridDimensions();
+
+      expect(updateDimensionsMock).toHaveBeenCalled();
+    });
+
+    it('should not throw when mepGrid is undefined', () => {
+      component.mepGrid = undefined as any;
+      expect(() => component.refreshGridDimensions()).not.toThrow();
+    });
+
+    it('should not throw when dxGrid is undefined', () => {
+      component.mepGrid = {} as any;
+      expect(() => component.refreshGridDimensions()).not.toThrow();
+    });
+
+    it('should not throw when dxGrid instance is undefined', () => {
+      component.mepGrid = { dxGrid: {} } as any;
+      expect(() => component.refreshGridDimensions()).not.toThrow();
+    });
+  });
 });
