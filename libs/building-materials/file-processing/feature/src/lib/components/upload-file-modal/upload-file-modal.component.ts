@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal, viewChild } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal, viewChild } from '@angular/core';
 import { UploadedFileInfoComponent } from '../uploaded-file-info/uploaded-file-info.component';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -12,13 +12,14 @@ import { UploadedFileMetadataComponent } from '../uploaded-file-metadata/uploade
   styleUrls: ['./upload-file-modal.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class UploadFileModalComponent {
+export class UploadFileModalComponent implements OnInit {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
 
   readonly uploadedFileMetadataComponent = viewChild(UploadedFileMetadataComponent);
 
-  readonly selectedFile = signal<File | null>(null);
   readonly uploadFileStatus = toSignal(this.fileProcessingFacade.uploadFileStatus$);
+  readonly manufacturers = toSignal(this.fileProcessingFacade.manufacturers$, { initialValue: [] });
+  readonly selectedFile = signal<File | null>(null);
   readonly showInvalidFileToast = signal(false);
   readonly toastErrorMessage = signal('');
 
@@ -29,6 +30,10 @@ export class UploadFileModalComponent {
     fileTooLarge: 'File size exceeds the 100MB limit. Please upload a smaller file.',
   } as const;
   readonly toastDismissDelay = 5000;
+
+  ngOnInit(): void {
+    this.fileProcessingFacade.getManufacturers();
+  }
 
   openModal(): void {
     this.clearFileDropzone();
@@ -89,7 +94,13 @@ export class UploadFileModalComponent {
     if (!form) return;
     form.markAllAsTouched();
     if (form.valid) {
-      console.log(form.value);
+      this.fileProcessingFacade.saveFileMetadata({
+        ...form.value,
+        fileName: this.selectedFile()?.name,
+      });
+      this.uploadedFileMetadataComponent()?.uploadFileMetadataForm.reset();
+      this.onCancelUpload();
+      this.closeModal();
     }
   }
 

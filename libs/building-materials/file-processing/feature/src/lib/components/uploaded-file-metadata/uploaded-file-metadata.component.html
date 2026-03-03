@@ -11,7 +11,7 @@
       required="true"
       size="sm"
       show-menu-on-focus="true"
-      [items]="manufacturerItems"
+      [items]="manufacturerItems()"
       (itemSelect)="onManufacturerSelect($event)"
       (clearClick)="onManufacturerClear()"
     ></modus-wc-autocomplete>

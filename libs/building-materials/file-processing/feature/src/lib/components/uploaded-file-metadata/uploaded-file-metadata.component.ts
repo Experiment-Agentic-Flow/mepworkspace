@@ -1,16 +1,27 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { IAutocompleteItem } from '@trimble-oss/moduswebcomponents';
+import { Manufacturer } from '@hcworkspace/building-materials/file-processing/model';
 
 @Component({
   selector: 'mep-uploaded-file-metadata',
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './uploaded-file-metadata.component.html',
-  styleUrl: './uploaded-file-metadata.component.scss',
+  styleUrls: ['./uploaded-file-metadata.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class UploadedFileMetadataComponent {
+  readonly manufacturers = input<Manufacturer[]>([]);
+
+  readonly manufacturerItems = computed<IAutocompleteItem[]>(() =>
+    this.manufacturers().map((manufacturer) => ({
+      label: manufacturer.name,
+      value: manufacturer.id,
+      visibleInMenu: true,
+    }))
+  );
+
   uploadFileMetadataForm = new FormGroup({
     manufacturer: new FormControl<string>(null, { nonNullable: true, validators: Validators.required }),
     countries: new FormControl<string[]>([], { nonNullable: true, validators: Validators.required }),
@@ -18,12 +29,6 @@ export class UploadedFileMetadataComponent {
     effectiveDate: new FormControl<string>(null, { nonNullable: true, validators: Validators.required }),
     currency: new FormControl<string>(null, { nonNullable: true, validators: Validators.required }),
   });
-
-  manufacturerItems: IAutocompleteItem[] = [
-    { label: 'ASAP Construction', value: 'asap_construction', visibleInMenu: true },
-    { label: 'Mindful Builders', value: 'mindful_builders', visibleInMenu: true },
-    { label: 'Concrete Solutions', value: 'concrete_solutions', visibleInMenu: true },
-  ];
 
   countryItems: IAutocompleteItem[] = [
     { label: 'USA', value: 'usa', visibleInMenu: true, checkbox: true },

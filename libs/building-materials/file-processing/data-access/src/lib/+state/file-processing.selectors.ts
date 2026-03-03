@@ -36,3 +36,8 @@ export const selectUploadFileStatus = createSelector(
   selectFileProcessingState,
   (state: FileProcessingState) => state.uploadFileStatus
 );
+
+export const selectManufacturers = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.manufacturers
+);
