@@ -1,18 +1,21 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, signal, viewChild } from '@angular/core';
 import { UploadedFileInfoComponent } from '../uploaded-file-info/uploaded-file-info.component';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
+import { UploadedFileMetadataComponent } from '../uploaded-file-metadata/uploaded-file-metadata.component';
 
 @Component({
   selector: 'mep-upload-file-modal',
-  imports: [UploadedFileInfoComponent],
+  imports: [UploadedFileInfoComponent, UploadedFileMetadataComponent],
   templateUrl: './upload-file-modal.component.html',
   styleUrls: ['./upload-file-modal.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class UploadFileModalComponent {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
+
+  readonly uploadedFileMetadataComponent = viewChild(UploadedFileMetadataComponent);
 
   readonly selectedFile = signal<File | null>(null);
   readonly uploadFileStatus = toSignal(this.fileProcessingFacade.uploadFileStatus$);
@@ -78,6 +81,16 @@ export class UploadFileModalComponent {
     this.onCancelUpload();
     this.closeDiscardModal();
     document.querySelector<HTMLDialogElement>('#upload-file-modal')?.close();
+  }
+
+  onSave(): void {
+    const form = this.uploadedFileMetadataComponent()?.uploadFileMetadataForm;
+
+    if (!form) return;
+    form.markAllAsTouched();
+    if (form.valid) {
+      console.log(form.value);
+    }
   }
 
   private showValidationError(message: string): void {

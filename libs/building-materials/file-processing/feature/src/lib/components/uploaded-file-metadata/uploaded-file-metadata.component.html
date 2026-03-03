@@ -1,0 +1,90 @@
+<form [formGroup]="uploadFileMetadataForm">
+  <div class="uploaded-file-metadata mt-4">
+    <modus-wc-autocomplete
+      aria-label="Manufacturer autocomplete"
+      debounce-ms="300"
+      include-clear="true"
+      include-search="true"
+      label="Manufacturer"
+      name="manufacturer"
+      placeholder="Search for manufacturer"
+      required="true"
+      size="sm"
+      show-menu-on-focus="true"
+      [items]="manufacturerItems"
+      (itemSelect)="onManufacturerSelect($event)"
+      (clearClick)="onManufacturerClear()"
+    ></modus-wc-autocomplete>
+
+    <modus-wc-autocomplete
+      custom-class="country-autocomplete"
+      aria-label="Country select"
+      debounce-ms="300"
+      label="Country"
+      name="country"
+      placeholder="Select country"
+      required="true"
+      show-menu-on-focus="true"
+      leave-menu-open="true"
+      multi-select="true"
+      size="sm"
+      max-chips="2"
+      [items]="countryItems"
+      (itemSelect)="onCountrySelect($event)"
+      (chipRemove)="onCountryChipRemove($event)"
+    ></modus-wc-autocomplete>
+
+    <div class="radio-group" role="group" aria-labelledby="pricing-label">
+      <modus-wc-input-label
+        id="pricing-label"
+        label-text="Does this file contain Pricing?"
+        size="md"
+        required="true"
+        custom-class="m-0"
+      ></modus-wc-input-label>
+      <modus-wc-radio
+        label="Yes"
+        name="hasPricing"
+        input-id="hasPricing-yes"
+        size="sm"
+        [value]="uploadFileMetadataForm.controls.hasPricing.value === true"
+        (inputChange)="onHasPricingChange(true)"
+      ></modus-wc-radio>
+      <modus-wc-radio
+        label="No"
+        name="hasPricing"
+        input-id="hasPricing-no"
+        size="sm"
+        [value]="uploadFileMetadataForm.controls.hasPricing.value === false"
+        (inputChange)="onHasPricingChange(false)"
+      ></modus-wc-radio>
+    </div>
+
+    <modus-wc-date
+      aria-label="Effective date"
+      bordered=""
+      format="mm/dd/yyyy"
+      label="Effective Date"
+      required="true"
+      size="sm"
+      week-start-day="sunday"
+      placeholder="MM/DD/YYYY"
+      (inputChange)="onEffectiveDateChange($event)"
+    ></modus-wc-date>
+
+    <modus-wc-autocomplete
+      aria-label="Currency autocomplete"
+      debounce-ms="300"
+      include-clear="true"
+      label="Currency"
+      name="currency"
+      placeholder="Search for currency"
+      size="sm"
+      required="true"
+      show-menu-on-focus="true"
+      [items]="currencyItems"
+      (itemSelect)="onCurrencySelect($event)"
+      (clearClick)="onCurrencyClear()"
+    ></modus-wc-autocomplete>
+  </div>
+</form>
