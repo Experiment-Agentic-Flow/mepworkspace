@@ -13,6 +13,7 @@ import {
   SearchResult,
   SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
@@ -37,6 +38,7 @@ export class AutocountDrawComponent implements OnDestroy {
   drawingRotation = 0;
   allResultsSelected = false;
   isAnyMatchSelected = false;
+  readonly aiSymbolLibrary = this.sharedGraphicalTakeoffFeatures.aiSymbolLibrary;
   private readonly unsubscribe$ = new Subject<void>();
   private primarySearchName: string;
 
@@ -44,6 +46,7 @@ export class AutocountDrawComponent implements OnDestroy {
     private autocountFacade: AutocountFacade,
     private layersFacade: LayersFacade,
     private searchResultService: SearchResultService,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade
   ) {}
 

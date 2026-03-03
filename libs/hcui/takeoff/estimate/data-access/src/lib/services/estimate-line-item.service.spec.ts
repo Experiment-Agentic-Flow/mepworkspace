@@ -9,7 +9,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
 import { MockService } from 'ng-mocks';
@@ -18,8 +18,9 @@ import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AssemblyCalculationService } from './assembly-calculation.service';
-import { AuditTrailLoadService } from './audit-trail-load.service';
 import { EstimateLineItemService } from './estimate-line-item.service';
+import DataSource from 'devextreme/data/data_source';
+import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 
 describe('EstimateLineItemService', () => {
   const accessTokenValue = 'accessToken';
@@ -31,10 +32,6 @@ describe('EstimateLineItemService', () => {
     authenticateApi = MockService(AuthenticateApi, {
       accessToken$: of(accessTokenValue),
     });
-
-    const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
-      getLoadFunction() { },
-    };
 
     estimateItemUpdateNotificationsService = MockService(EstimateItemUpdateNotificationsService);
     spyOnAllFunctions(estimateItemUpdateNotificationsService);
@@ -54,7 +51,6 @@ describe('EstimateLineItemService', () => {
         EstimateLineItemService,
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: AssemblyCalculationService, useFactory: () => MockService(AssemblyCalculationService) },
         provideMockStore(),
@@ -101,12 +97,6 @@ describe('EstimateLineItemService', () => {
   });
 
   it('getDataSourceConfiguration should check the value of the data source', () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-
-    jest.spyOn(auditTrailLoadService, 'getLoadFunction').mockReturnValue(() => {
-      return Promise.resolve([{ id: 123, itemName: 'widget' }]);
-    });
-
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
@@ -119,6 +109,24 @@ describe('EstimateLineItemService', () => {
 
     expect(result).toBeDefined();
     expect(result.key()).toEqual('id');
+  });
+
+  it('should dispatch getDataSourceConfiguration when datasource onChanged fires', () => {
+    const service = TestBed.inject(EstimateLineItemService);
+    const store = TestBed.inject(MockStore);
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: 'testEstimateId',
+      },
+    };
+    const datasource: DataSource = service.getDataSourceConfiguration(null, requestOptions);
+
+    // Trigger the 'changed' event that onChanged is wired to
+    (datasource as any)._fireChanged();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(auditTrailLoadedSuccess());
   });
 
   it('should append token on header before making request', () => {
@@ -380,12 +388,6 @@ describe('EstimateLineItemService', () => {
   });
 
   it('getDataSourceConfiguration should set the filter with estimateId and catalog', async () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-
-    jest.spyOn(auditTrailLoadService, 'getLoadFunction').mockReturnValue(() => {
-      return Promise.resolve([{ id: 123, itemName: 'widget' }]);
-    });
-
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
@@ -406,12 +408,6 @@ describe('EstimateLineItemService', () => {
   });
 
   it('getDataSourceConfiguration should set the filter only with estimateId when catalog is undefined', () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-
-    jest.spyOn(auditTrailLoadService, 'getLoadFunction').mockReturnValue(() => {
-      return Promise.resolve([{ id: 123, itemName: 'widget' }]);
-    });
-
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         catalog: undefined,
@@ -429,12 +425,6 @@ describe('EstimateLineItemService', () => {
   });
 
   it('getDataSourceConfiguration should set DataSource when requestOptions is defined', () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-
-    jest.spyOn(auditTrailLoadService, 'getLoadFunction').mockReturnValue(() => {
-      return Promise.resolve([{ id: 123, itemName: 'test item' }]);
-    });
-
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
@@ -1035,7 +1025,7 @@ describe('EstimateLineItemService', () => {
     });
   });
 
-  describe('getAuditTrailDataSourceConfiguration', () => {
+  describe('getAuditTrailDataSource', () => {
     it('should validate that an estimate id has been specified', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const getStore = (options: any) => {
@@ -1054,18 +1044,12 @@ describe('EstimateLineItemService', () => {
 
       jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
       
-      expect(() => estimateLineItemService.getAuditTrailDataSourceConfiguration(null, '')).toThrow('Invalid options provided: estimate id was not provided!');
+      expect(() => estimateLineItemService.getAuditTrailDataSource('')).toThrow('Invalid options provided: estimate id was not provided!');
     });
 
     it('should check the value of the data source', () => {
-      const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-
-      jest.spyOn(auditTrailLoadService, 'getLoadFunction').mockReturnValue(() => {
-        return Promise.resolve([{ id: 123, itemName: 'widget' }]);
-      });
-
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      const result: any = service.getAuditTrailDataSourceConfiguration(null, 'testEstimateId');
+      const result: any = service.getAuditTrailDataSource('testEstimateId');
 
       expect(result).toBeDefined();
       expect(result.key()).toEqual('id');
@@ -1091,7 +1075,7 @@ describe('EstimateLineItemService', () => {
 
       const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
       
-      estimateLineItemService.getAuditTrailDataSourceConfiguration(null, '123');
+      estimateLineItemService.getAuditTrailDataSource('123');
       const beforeSendOptions = { headers: <any>{} };
       createStoreSpy.mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
 
@@ -1118,7 +1102,7 @@ describe('EstimateLineItemService', () => {
 
       const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
      
-      estimateLineItemService.getAuditTrailDataSourceConfiguration(null, '123');
+      estimateLineItemService.getAuditTrailDataSource('123');
       const beforeSendOptions = { headers: <any>{}, data: { values: '{"netPrice":1}' } as any };
       createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
 
@@ -1145,7 +1129,7 @@ describe('EstimateLineItemService', () => {
 
       const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
       
-      estimateLineItemService.getAuditTrailDataSourceConfiguration(null, '123');
+      estimateLineItemService.getAuditTrailDataSource('123');
       const beforeSendOptions = { headers: <any>{}, data: null } as any;
       createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
 
@@ -1166,7 +1150,7 @@ describe('EstimateLineItemService', () => {
           };
           const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
           
-          var datasourceConfig = estimateLineItemService.getAuditTrailDataSourceConfiguration(null, '123');
+          var datasourceConfig = estimateLineItemService.getAuditTrailDataSource('123');
 
           const updateItem = {
             id: '1',
@@ -1216,7 +1200,7 @@ describe('EstimateLineItemService', () => {
 
       const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
       
-      estimateLineItemService.getAuditTrailDataSourceConfiguration(null, '123');
+      estimateLineItemService.getAuditTrailDataSource('123');
       const beforeSendOptions = { headers: {}, data: {} } as any;
       createStoreSpy.mock.calls[0][0].onBeforeSend('load', beforeSendOptions);
 
@@ -1233,7 +1217,7 @@ describe('EstimateLineItemService', () => {
       });
 
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      service.getAuditTrailDataSourceConfiguration(null, '123');
+      service.getAuditTrailDataSource('123');
 
       expect(createStoreSpy).toHaveBeenCalled();
     });
@@ -1260,7 +1244,7 @@ describe('EstimateLineItemService', () => {
       });
 
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      service.getAuditTrailDataSourceConfiguration(null, 'testEstimateId');
+      service.getAuditTrailDataSource('testEstimateId');
 
       // Act
       configuredOptions.onBeforeSend('update', {});
@@ -1285,7 +1269,7 @@ describe('EstimateLineItemService', () => {
       });
 
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      service.getAuditTrailDataSourceConfiguration(null, 'testEstimateId');
+      service.getAuditTrailDataSource('testEstimateId');
 
       // Act
       configuredOptions.onBeforeSend('load', {});
@@ -1293,5 +1277,20 @@ describe('EstimateLineItemService', () => {
 
       expect(toastService.error).toHaveBeenCalledWith('load error');
     });
+
+    it('should dispatch auditTrailLoadedSuccess when datasource onChanged fires', () => {
+    const service = TestBed.inject(EstimateLineItemService);
+    const store = TestBed.inject(MockStore);
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+    const estimateId = 'testEstimateId';
+
+    const datasource: DataSource = service.getAuditTrailDataSource(estimateId);
+
+    // Trigger the 'changed' event that onChanged is wired to
+    (datasource as any)._fireChanged();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(auditTrailLoadedSuccess());
+  });
   });
 });
