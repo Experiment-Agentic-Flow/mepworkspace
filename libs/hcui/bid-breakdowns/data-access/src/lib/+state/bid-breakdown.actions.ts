@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
 
-export const loadBidBreakdowns = createAction('[Bid Breakdown] Load Bid Breakdowns');
+export const loadBidBreakdownDefinitions = createAction('[Bid Breakdown] Load Bid Breakdown Definitions');
 
 export const bidBreakdownsLoaded = createAction(
   '[Bid Breakdown] Bid Breakdowns Loaded',

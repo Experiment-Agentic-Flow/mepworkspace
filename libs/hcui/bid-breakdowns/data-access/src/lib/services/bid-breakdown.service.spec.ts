@@ -17,9 +17,9 @@ describe('BidBreakdownService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('getBidBreakdowns()', () => {
+  describe('getBidBreakdownDefinitions()', () => {
     it('should return an observable of bid breakdown items', (done) => {
-      service.getBidBreakdowns().subscribe((items: BidBreakdownDefinition[]) => {
+      service.getBidBreakdownDefinitions().subscribe((items: BidBreakdownDefinition[]) => {
         expect(items).toBeDefined();
         expect(Array.isArray(items)).toBe(true);
         expect(items.length).toBe(3);

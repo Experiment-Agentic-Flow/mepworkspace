@@ -22,7 +22,7 @@ export const initialBidBreakdownState: BidBreakdownState = {
 
 export const bidBreakdownReducer = createReducer(
   initialBidBreakdownState,
-  on(BidBreakdownActions.loadBidBreakdowns, (state) => ({
+  on(BidBreakdownActions.loadBidBreakdownDefinitions, (state) => ({
     ...state,
     loaded: false,
     bidBreakdownDefinitions: [],

@@ -20,7 +20,7 @@ describe('BidBreakdown Reducer', () => {
     },
   ];
 
-  describe('loadBidBreakdowns action', () => {
+  describe('loadBidBreakdownDefinitions action', () => {
     it('should set loaded to false and reset the selected bid breakdown definition', () => {
       const state = {
         ...initialBidBreakdownState,
@@ -28,7 +28,7 @@ describe('BidBreakdown Reducer', () => {
         loaded: true,
         selectedBidBreakdownDefinition: mockBidBreakdowns[0],
       };
-      const action = BidBreakdownActions.loadBidBreakdowns();
+      const action = BidBreakdownActions.loadBidBreakdownDefinitions();
       const result = bidBreakdownReducer(state, action);
 
       expect(result.loaded).toBe(false);
@@ -39,7 +39,7 @@ describe('BidBreakdown Reducer', () => {
 
   describe('bidBreakdownsLoaded action', () => {
     it('should set bidBreakdownDefinitions and loaded to true', () => {
-      let state = bidBreakdownReducer(initialBidBreakdownState, BidBreakdownActions.loadBidBreakdowns());
+      let state = bidBreakdownReducer(initialBidBreakdownState, BidBreakdownActions.loadBidBreakdownDefinitions());
       expect(state.loaded).toBe(false);
 
       state = bidBreakdownReducer(
