@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
 
 setupZoneTestEnv();
@@ -30,10 +31,8 @@ console.warn = (...args: unknown[]) => {
 	originalConsoleWarn(...args);
 };
 
-const createModusStub = (selector: string) => {
-	const { Component } = require('@angular/core') as typeof import('@angular/core');
-	return Component({ selector, standalone: true, template: '' })(class {});
-};
+const createModusStub = (selector: string) =>
+	Component({ selector, standalone: true, template: '' })(class {});
 
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => ({
 	ModusWcAccordion: createModusStub('modus-wc-accordion'),
