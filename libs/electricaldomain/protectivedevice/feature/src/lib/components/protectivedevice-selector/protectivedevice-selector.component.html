@@ -161,7 +161,7 @@
                         color="secondary"
                         icon-only="view_list"
                         aria-label="View List"
-                        (click)="isLayoutListMode = true"
+                        (click)="setListLayout()"
                         [disabled]="!isInputEnabledSignal()"
                       ></modus-button>
                       <modus-button
@@ -171,7 +171,7 @@
                         icon-only="view_grid"
                         color="secondary"
                         aria-label="View Grid"
-                        (click)="isLayoutListMode = false"
+                        (click)="setGridLayout()"
                         [disabled]="!isInputEnabledSignal()"
                       >
                       </modus-button>
@@ -208,8 +208,9 @@
                             <mat-select
                               id="rating"
                               class="dropdown-input-text dropdown-icon-16"
-                              [(ngModel)]="item.rating"
+                              [ngModel]="item.rating"
                               [disabled]="!isInputEnabledSignal()"
+                              (ngModelChange)="onRatingChanged(item.rating)"
                             >
                               @for (rating of item!.ratings; track rating) {
                                 <mat-option class="dropdown-input-text dropdown-option-notick" [value]="rating">

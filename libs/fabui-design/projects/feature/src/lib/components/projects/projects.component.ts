@@ -525,7 +525,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     // Check if we need to scroll to a newly created project
-    const navigation = this.router.getCurrentNavigation();
+    const navigation = this.router.currentNavigation();
     const state = navigation?.extras?.state || (window.history.state as any);
     if (state?.scrollToProjectId) {
       this.scrollToProject(state.scrollToProjectId);

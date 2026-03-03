@@ -63,7 +63,11 @@
 }
 
 .member-panel-container {
-  margin: 0px 15px 0px 15px; 
-  height: calc(100vh - 280px); 
-  overflow-y: hidden;
+  margin: 0px 15px 0px 15px;
+  height: calc(100vh - 280px);
+  overflow-y: auto;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

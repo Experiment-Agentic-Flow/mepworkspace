@@ -173,6 +173,30 @@ export const appRoutes: Route[] = [
     },
   },
   {
+    path: 'detached-bom',
+    loadComponent: () =>
+      import('libs/fabui/viewer-3d/feature/src/lib/components/viewer-3d/side-panel/detached-bom-panel/detached-bom-panel.component').then(
+        (m) => m.DetachedBOMPanelComponent
+      ),
+    // Authentication required but token synced from parent window in background
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+        isUserMenuHidden: true,
+        isNotificationHidden: true,
+        isBreadcrumbHidden: true,
+      },
+      isSidebarShown: false,
+      isNavigationHidden: true,
+      isMenuHidden: true,
+      layout: 'minimal'
+    },
+  },
+  {
     path: 'sandbox/viewer-3d',
     loadComponent: () =>
       import('libs/fabui/sandbox/feature/src/lib/components/viewer-3d/viewer-3d-page.component').then(

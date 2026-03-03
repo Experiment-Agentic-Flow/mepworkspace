@@ -750,7 +750,7 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
-      expect(toastService.error).toBeCalledTimes(0);
+      expect(toastService.error).toHaveBeenCalledTimes(0);
       expect(saveAssemblySpy).toHaveBeenCalledWith(
         assembly.description,
         assemblyItems,
@@ -825,7 +825,7 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
-      expect(toastService.error).toBeCalledTimes(0);
+      expect(toastService.error).toHaveBeenCalledTimes(0);
       expect(saveAssemblySpy).toHaveBeenCalledWith(expectedAssembly);
     });
 
@@ -894,7 +894,7 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
-      expect(toastService.error).toBeCalledTimes(0);
+      expect(toastService.error).toHaveBeenCalledTimes(0);
       expect(saveAssemblySpy).toHaveBeenCalledWith(expectedAssembly);
     });
 
@@ -947,7 +947,7 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
-      expect(toastService.error).toBeCalledTimes(0);
+      expect(toastService.error).toHaveBeenCalledTimes(0);
       expect(saveAssemblySpy).toHaveBeenCalledWith(
         assembly.description,
         assemblyItems,
@@ -1005,7 +1005,7 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
-      expect(toastService.error).toBeCalledTimes(0);
+      expect(toastService.error).toHaveBeenCalledTimes(0);
       expect(saveNewAssemblySpy).toHaveBeenCalledWith(
         'Dummy name',
         AssemblyCategory.Designation,
@@ -1061,7 +1061,7 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
-      expect(toastService.error).toBeCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledTimes(1);
       expect(saveAssemblySpy).toHaveBeenCalledTimes(0);
     });
 
@@ -1112,7 +1112,7 @@ describe('AssemblyBuilderComponent', () => {
       await component.onSaveAssembly();
 
       expect(dataGrid.hasEditData).toHaveBeenCalled();
-      expect(toastService.error).toBeCalledTimes(0);
+      expect(toastService.error).toHaveBeenCalledTimes(0);
       expect(saveAssemblySpy).toHaveBeenCalledWith(
         assembly.description,
         assemblyItems,
@@ -1168,7 +1168,7 @@ describe('AssemblyBuilderComponent', () => {
       await component.onSaveAssembly();
 
       expect(dataGrid.hasEditData).toHaveBeenCalled();
-      expect(toastService.error).toBeCalledTimes(0);
+      expect(toastService.error).toHaveBeenCalledTimes(0);
       expect(saveNewAssemblySpy).toHaveBeenCalledWith(
         undefined,
         AssemblyCategory.Designation,
@@ -1393,8 +1393,8 @@ describe('AssemblyBuilderComponent', () => {
       flush();
       result$.subscribe((result) => {
         expect(result).toBe(false);
-        expect(routerSpy).toBeCalledTimes(0);
-        expect(dialogSpy).toBeCalledTimes(1);
+        expect(routerSpy).toHaveBeenCalledTimes(0);
+        expect(dialogSpy).toHaveBeenCalledTimes(1);
         expect(component.leaveDialog).toBe(null);
         done();
       });

@@ -91,6 +91,6 @@ describe('SourceFilterFactory', () => {
     const subject = TestBed.inject(SourceFilterFactory);
     const getFiltersWithError = () => subject.getFilters('unconfigured' as TopazComponentProvider);
 
-    expect(getFiltersWithError).toThrowError();
+    expect(getFiltersWithError).toThrow();
   });
 });

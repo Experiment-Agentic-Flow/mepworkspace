@@ -1,8 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { select, Store, Action } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 
 import * as FileProcessingActions from './file-processing.actions';
-import * as FileProcessingFeature from './file-processing.reducer';
 import * as FileProcessingSelectors from './file-processing.selectors';
 
 @Injectable()
@@ -12,8 +11,13 @@ export class FileProcessingFacade {
   loaded$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingLoaded));
   allFileProcessing$ = this.store.pipe(select(FileProcessingSelectors.selectAllFileProcessing));
   selectedFileProcessing$ = this.store.pipe(select(FileProcessingSelectors.selectEntity));
+  uploadFileStatus$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileStatus));
 
-  init() {
-    this.store.dispatch(FileProcessingActions.fileProcessingInit());
+  uploadFile(file: File) {
+    this.store.dispatch(FileProcessingActions.uploadFile({ file }));
+  }
+
+  deleteFile(id: string) {
+    this.store.dispatch(FileProcessingActions.deleteFile({ id }));
   }
 }
