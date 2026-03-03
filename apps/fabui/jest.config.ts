@@ -4,10 +4,10 @@ const baseConfig = jestConfigBuilder('fabui', {
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
   coverageThreshold: {
     global: {
-      statements: 80,
-      branches: 19,
-      functions: 80,
-      lines: 80,
+      statements: 95,
+      branches: 91,
+      functions: 84,
+      lines: 95,
     },
   },
 });

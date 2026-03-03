@@ -4,7 +4,7 @@ export default jestConfigBuilder('hcui/takeoff/summary/data-access', {
   coverageThreshold: {
     global: {
       statements: 99,
-      branches: 19,
+      branches: 98,
       functions: 99,
       lines: 99,
     },

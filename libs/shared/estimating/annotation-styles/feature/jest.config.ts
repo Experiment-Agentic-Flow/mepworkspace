@@ -4,7 +4,7 @@ export default jestConfigBuilder('shared/estimating/annotation-styles/feature', 
   coverageThreshold: {
     global: {
       statements: 100,
-      branches: 19,
+      branches: 99,
       functions: 100,
       lines: 100,
     },

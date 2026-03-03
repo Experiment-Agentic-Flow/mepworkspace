@@ -5,10 +5,10 @@ const config = {
   ...jestConfigBuilder('building-materials'),
   coverageThreshold: {
     global: {
-      branches: 19,
-      functions: 90,
-      lines: 90,
-      statements: 90,
+      statements: 99,
+      branches: 100,
+      functions: 100,
+      lines: 100,
     },
   },
 };

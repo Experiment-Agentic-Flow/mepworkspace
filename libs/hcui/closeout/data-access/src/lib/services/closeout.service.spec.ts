@@ -357,4 +357,13 @@ describe('CloseoutService', () => {
       expect(request.request.method).toEqual('GET');
     });
   });
+
+  describe('getCostAllocation()', () => {
+    it('should get cost allocation by estimate id', () => {
+      closeoutService.getCostAllocation('est1').subscribe();
+
+      const req = httpTestingController.expectOne('http://service/closeouts/costallocation/est1');
+      expect(req.request.method).toEqual('GET');
+    });
+  });
 });
