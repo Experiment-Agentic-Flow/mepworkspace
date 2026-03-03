@@ -16,7 +16,7 @@ describe('ChatBotComponent', () => {
     error: jest.fn()
   } as Partial<MepToastService>;
 
-  const chatBotApiStub = { 
+  const chatBotApiStub = {
     closeChatBot: jest.fn(),
     initializeSession: jest.fn(),
     sessionStarted: jest.fn(),
@@ -106,7 +106,7 @@ describe('ChatBotComponent', () => {
 
     it('should call createDirectLine when all values are truthy', () => {
       const mockSessionResponse = { token: 'abc123', conversationId: 'test', expiresIn: 1 } as SessionResponse;
-      
+
       chatBotApiStub.userEmail$ = of('test@test.com');
       chatBotApiStub.userName$ = of('Tester');
       chatBotApiStub.sessionResponse$ = of(mockSessionResponse);
@@ -124,7 +124,7 @@ describe('ChatBotComponent', () => {
 
     it('should call handleError if combineLatest emits error', () => {
       const mockSessionResponse = { token: 'abc123', conversationId: 'test', expiresIn: 1 } as SessionResponse;
-    
+
       chatBotApiStub.userEmail$ = throwError(() => new Error('test error'));
       chatBotApiStub.userName$ = of('Tester');
       chatBotApiStub.sessionResponse$ = of(mockSessionResponse);
@@ -160,7 +160,7 @@ describe('ChatBotComponent', () => {
     it('should call handleError if connectionStatus$ errors', () => {
       const error = new Error('connection failed');
       const postSpy = jest.fn();
-        
+
       window.WebChat = {
         createDirectLine: jest.fn(() => ({
           connectionStatus$: throwError(() => error),
@@ -168,15 +168,15 @@ describe('ChatBotComponent', () => {
         })),
         renderWebChat: jest.fn()
       };
-    
+
       const handleErrorSpy = jest.spyOn(component as any, 'handleError');
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    
+
       component['createDirectLine']('test@test.com', 'Tester', { token: 'abc123' });
-    
+
       expect(consoleSpy).toHaveBeenCalledWith('DirectLine connection error:', error);
       expect(handleErrorSpy).toHaveBeenCalled();
-    
+
       consoleSpy.mockRestore();
     });
   });
@@ -209,9 +209,9 @@ describe('ChatBotComponent', () => {
 
       const handleErrorSpy = jest.spyOn(component as any, 'handleError');
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    
+
       component['handleConnectionStatus'](2, directLineMock, 'test@test.com', 'Tester');
-    
+
       expect(directLineMock.postActivity).toHaveBeenCalledWith({
         type: 'event',
         name: 'startConversation',
@@ -219,10 +219,10 @@ describe('ChatBotComponent', () => {
         localTimezone: expect.any(String),
         value: { userName: 'Tester', email: 'test@test.com', product: 'TestApp' }
       });
-    
+
       expect(consoleSpy).toHaveBeenCalledWith('Error posting startConversation event:', error);
       expect(handleErrorSpy).toHaveBeenCalled();
-    
+
       consoleSpy.mockRestore();
     });
   });
