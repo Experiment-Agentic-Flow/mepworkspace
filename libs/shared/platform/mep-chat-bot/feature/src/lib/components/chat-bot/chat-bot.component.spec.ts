@@ -6,6 +6,7 @@ import { SessionResponse } from '@hcworkspace/shared-platform-mep-chat-bot-data-
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { ChatBotApi } from '@hcworkspace/shared-platform-mep-chat-bot-api';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('ChatBotComponent', () => {
   let component: ChatBotComponent;
@@ -32,6 +33,7 @@ describe('ChatBotComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [SharedUserInterfaceMepSpinnerModule],
       declarations: [ChatBotComponent],
       providers: [
         { provide: MepToastService, useValue: toastServiceStub },
@@ -47,6 +49,40 @@ describe('ChatBotComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('spinner visibility delay', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should not emit true when loading finishes before 1 second', () => {
+      const emissions: boolean[] = [];
+      const sub = component.isSpinnerVisible$.subscribe((value) => emissions.push(value));
+
+      component['setPanelBusy'](true);
+      jest.advanceTimersByTime(500);
+      component['setPanelBusy'](false);
+      jest.advanceTimersByTime(1000);
+
+      expect(emissions).not.toContain(true);
+      sub.unsubscribe();
+    });
+
+    it('should emit true when loading lasts longer than 1 second', () => {
+      const emissions: boolean[] = [];
+      const sub = component.isSpinnerVisible$.subscribe((value) => emissions.push(value));
+
+      component['setPanelBusy'](true);
+      jest.advanceTimersByTime(1001);
+
+      expect(emissions).toContain(true);
+      sub.unsubscribe();
+    });
   });
 
   describe('initializeSession', () => {
