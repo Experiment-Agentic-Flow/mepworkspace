@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { PdfLoader, PdfRenderer, RenderViewport } from '@hcworkspace/shared/utilities/pdf';
 import { PDFPageProxy, RenderTask } from 'pdfjs-dist';
+import { RenderParameters } from 'pdfjs-dist/types/src/display/api';
 import Config from '../config/config';
 
 @Injectable({
@@ -10,7 +11,10 @@ export class FabricPdfRenderer {
   private readonly MAX_ZOOM_DIMENSION = { height: 10800, width: 15266 };
   private _renderTask: RenderTask;
 
-  constructor(private pdfLoader: PdfLoader, private pdfRenderer: PdfRenderer) {}
+  constructor(
+    private pdfLoader: PdfLoader,
+    private pdfRenderer: PdfRenderer
+  ) {}
 
   async renderPdfV2(
     pdfFilePath: string,
@@ -49,7 +53,7 @@ export class FabricPdfRenderer {
       const renderContext = {
         canvasContext,
         viewport,
-      };
+      } as RenderParameters;
       this._renderTask = page.render(renderContext);
       await this._renderTask.promise;
 
