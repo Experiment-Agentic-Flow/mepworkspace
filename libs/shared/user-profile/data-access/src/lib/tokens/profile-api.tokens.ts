@@ -84,3 +84,12 @@ export const MY_TRIMBLE_PRODUCTS_URL = new InjectionToken<string>('MY_TRIMBLE_PR
     return env === 'prod' ? 'https://accounts.trimble.com/products' : 'https://stage.accounts.trimble.com/products';
   },
 });
+
+/**
+ * Trimble Contact Support URL
+ */
+export const TRIMBLE_CONTACT_SUPPORT_URL = new InjectionToken<string>('TRIMBLE_CONTACT_SUPPORT_URL', {
+  providedIn: 'root',
+  factory: () =>
+    'https://my.trimble.com/s/contactsupport',
+});

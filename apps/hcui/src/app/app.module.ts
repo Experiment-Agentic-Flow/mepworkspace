@@ -452,7 +452,6 @@ const providers: EnvironmentProviders | Provider = [
   }),
    provideUserProfileFeatureConfig(() => {
       return {
-        canSignOut: signal(true),
         networkUrl: signal('https://networkcommunity.trimble.com/estimation-mep-589'),
         showMCAATokenLink: signal(true),
       };

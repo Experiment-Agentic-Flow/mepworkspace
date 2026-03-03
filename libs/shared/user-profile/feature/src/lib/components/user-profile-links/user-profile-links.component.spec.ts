@@ -1,7 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserProfileLinksComponent } from './user-profile-links.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MY_TRIMBLE_PRODUCTS_URL, MY_TRIMBLE_PROFILE_URL } from '@hcworkspace/shared/user-profile/data-access';
+import {
+  MY_TRIMBLE_PRODUCTS_URL,
+  MY_TRIMBLE_PROFILE_URL,
+  TRIMBLE_CONTACT_SUPPORT_URL,
+} from '@hcworkspace/shared/user-profile/data-access';
 import { UserProfileFeatureConfigService } from '../../config/user-profile-feature.config';
 
 describe('UserProfileLinksComponent', () => {
@@ -25,6 +29,7 @@ describe('UserProfileLinksComponent', () => {
       providers: [
         { provide: MY_TRIMBLE_PROFILE_URL, useValue: 'https://test.myprofile.trimble.com' },
         { provide: MY_TRIMBLE_PRODUCTS_URL, useValue: 'https://test.myproducts.trimble.com' },
+        { provide: TRIMBLE_CONTACT_SUPPORT_URL, useValue: 'https://test.my.trimble.com/s/contactsupport' },
         {
           provide: UserProfileFeatureConfigService,
           useValue: { networkUrl: () => 'https://test.myproducts.trimble.com' },
@@ -60,6 +65,6 @@ describe('UserProfileLinksComponent', () => {
   it('should open the support center url in a new tab', () => {
     component.supportCenter();
 
-    expect(windowOpenSpy).toHaveBeenCalledWith('https://my.trimble.com/s/contactsupport', '_blank');
+    expect(windowOpenSpy).toHaveBeenCalledWith('https://test.my.trimble.com/s/contactsupport', '_blank');
   });
 });
