@@ -156,14 +156,13 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.onToolbarPreparing = (e) => {
       e.toolbarOptions.visible = false;
     };
-    if(isMultiselectEnabled){
+    if (isMultiselectEnabled) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         selectAllMode: 'page',
         allowSelectAll: true,
         showCheckBoxesMode: 'onClick',
-        showRowSelector: true,
-    });
+      });
     }
   }
 
