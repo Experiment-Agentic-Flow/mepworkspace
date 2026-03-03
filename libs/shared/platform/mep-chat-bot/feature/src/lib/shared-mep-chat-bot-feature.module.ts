@@ -5,12 +5,14 @@ import { featureScopeFactory } from './transloco.scope';
 import { ChatBotComponent } from './components/chat-bot/chat-bot.component';
 import { ChatBotButtonComponent } from './components/chat-bot-button/chat-bot-button.component';
 import { DxTooltipModule } from 'devextreme-angular';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({
   imports: [
     CommonModule,
     TranslocoModule,
-    DxTooltipModule
+    DxTooltipModule,
+    SharedUserInterfaceMepSpinnerModule
   ],
   declarations: [
     ChatBotComponent,
