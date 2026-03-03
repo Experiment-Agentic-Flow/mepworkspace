@@ -121,7 +121,10 @@ export class ChatBotComponent implements OnInit, OnDestroy {
           value: { userName: name, email: email, product: this.applicationName() },
         })
         .subscribe({
-          next: () => this.chatBotApi.sessionStarted(),
+          next: () => {
+            this.chatBotApi.sessionStarted();
+            this.setPanelBusy(false);
+          },
           error: (err) => {
             console.error('Error posting startConversation event:', err);
             this.handleError();
@@ -146,8 +149,6 @@ export class ChatBotComponent implements OnInit, OnDestroy {
       },
       webChatContainer
     );
-
-    this.setPanelBusy(false);
   }
 
   private handleError(): void {
