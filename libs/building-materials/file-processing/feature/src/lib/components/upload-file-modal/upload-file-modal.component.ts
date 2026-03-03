@@ -17,6 +17,8 @@ export class UploadFileModalComponent implements OnInit {
 
   readonly uploadedFileMetadataComponent = viewChild(UploadedFileMetadataComponent);
 
+  readonly uploadFileStatusModel = UploadFileStatus;
+
   readonly uploadFileStatus = toSignal(this.fileProcessingFacade.uploadFileStatus$);
   readonly manufacturers = toSignal(this.fileProcessingFacade.manufacturers$, { initialValue: [] });
   readonly selectedFile = signal<File | null>(null);
