@@ -5,15 +5,15 @@
 }
 
 :host ::ng-deep #takeoffItemGrid {
-   --command-select-width: 32px;
-   --command-expand-width: 32px;
+  --command-select-width: 32px;
+  --command-expand-width: 32px;
   .dx-command-select {
     width: var(--command-select-width);
     min-width: var(--command-select-width);
   }
   .dx-command-expand {
-    width: var(--command-select-width);
-    min-width: var(--command-select-width);
+    width: var(--command-expand-width);
+    min-width: var(--command-expand-width);
   }
 
   .dx-datagrid-content {
