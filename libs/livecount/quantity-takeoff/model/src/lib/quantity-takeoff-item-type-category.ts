@@ -21,6 +21,7 @@ export enum ArchitecturalItemTypes {
   window = 'window',
   railing = 'railing',
   stair = 'stair',
+  rebar = 'rebar',
   room = 'room',
   surface = 'surface',
   objectType = 'objectType',

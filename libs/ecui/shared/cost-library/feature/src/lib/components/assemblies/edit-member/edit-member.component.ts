@@ -8,7 +8,6 @@ import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 
 @Component({
@@ -19,7 +18,6 @@ import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-acc
 })
 export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild("changeMemberBrowserPopup") changeMemberBrowserPopup: BsComponentModalComponent;
-  @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;  
   @Input() id: string;
   @Input("assemblyMember") set setAssemblyMember(event: AssemblyMember) {
     this.initializeFromAssemblyMember(event);
@@ -61,7 +59,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   @Output() fieldChanged = new EventEmitter<{ fieldName: string, value: string | number | boolean | object, isAddItem?: boolean }>();
   @Output() tabSelectionReset = new EventEmitter<boolean>();
   private translationLanguageChanged: TranslationLanguageChanged;
-  private testCalculationLabel = "";
   public chooseItemDialogLabel = "";
 
   constructor(
@@ -77,7 +74,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
   }
 
   languageChanged() {
-    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
     this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToUpdateForAssembly");
   }
 
@@ -104,8 +100,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
       formulaForCalculator.formulaMetaData = new FormulaMetaData(this.assemblyMember.formulaMetaData);
       formulaForCalculator.unit = this.assemblyMember.unit;
       formulaForCalculator.variables = this.variables ? [...this.variables] : [];
-      
-      formulaForCalculator.name = this.testCalculationLabel;
     }
     return formulaForCalculator;
   }
@@ -118,7 +112,6 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy, AfterView
     this.itemDescriptionLogic.setInitialValue(assemblyMember.description);
     this.formulaForCalculator = this.getFormulaForCalculator();
   }
-
 
   private onChange(fieldName: string, value: string | number) {
     this.fieldChanged.emit({ fieldName: fieldName, value: value });
