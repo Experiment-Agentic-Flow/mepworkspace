@@ -130,10 +130,12 @@ describe('ChatBotComponent', () => {
       chatBotApiStub.sessionResponse$ = of(mockSessionResponse);
 
       const handleErrorSpy = jest.spyOn(component as any, 'handleError');
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       component.ngOnInit();
 
       expect(handleErrorSpy).toHaveBeenCalled();
+      consoleSpy.mockRestore();
     });
   });
 
