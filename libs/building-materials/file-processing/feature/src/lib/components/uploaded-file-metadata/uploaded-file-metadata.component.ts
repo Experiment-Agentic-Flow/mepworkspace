@@ -59,17 +59,21 @@ export class UploadedFileMetadataComponent {
   }
 
   onCountrySelect(event: CustomEvent<IAutocompleteItem>): void {
-    const updatedCountries = [...this.uploadFileMetadataForm.controls.countries.value, event.detail.value];
+    const selectedCountries = this.uploadFileMetadataForm.controls.countries.value;
+    const updatedCountries = selectedCountries.includes(event.detail.value)
+      ? selectedCountries.filter((country) => country !== event.detail.value)
+      : [...selectedCountries, event.detail.value];
 
     this.updateCountrySelection(updatedCountries);
   }
 
   onCountryChipRemove(event: CustomEvent<IAutocompleteItem>): void {
-    const updatedCountries = this.uploadFileMetadataForm.controls.countries.value.filter(
-      (country) => country !== event.detail.value
-    );
-
-    this.updateCountrySelection(updatedCountries);
+    setTimeout(() => {
+      const updatedCountries = this.uploadFileMetadataForm.controls.countries.value.filter(
+        (country) => country !== event.detail.value
+      );
+      this.updateCountrySelection(updatedCountries);
+    }, 0);
   }
 
   updateCountrySelection(updatedCountries: string[]): void {
@@ -81,7 +85,6 @@ export class UploadedFileMetadataComponent {
   setPreselectedCurrency(): void {
     if (this.uploadFileMetadataForm.controls.hasPricing.value) {
       const selectedCountries = this.uploadFileMetadataForm.controls.countries.value;
-
       if (selectedCountries.includes(Country.US)) {
         this.uploadFileMetadataForm.controls.currency.setValue(Currency.USD);
       } else if (selectedCountries.includes(Country.Canada)) {

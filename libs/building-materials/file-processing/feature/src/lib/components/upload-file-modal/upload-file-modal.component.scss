@@ -105,9 +105,10 @@
     }
   }
 
-  .invalid-file-toast {
+  .upload-file-toast {
     z-index: 1000;
-    .invalid-file-alert {
+
+    .upload-file-alert {
       .title {
         font-size: 16px;
         font-weight: 400;

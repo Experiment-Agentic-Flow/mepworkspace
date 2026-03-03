@@ -63,6 +63,14 @@ const reducer = createReducer(
     ...state,
     manufacturers: [],
     error,
+  })),
+  on(FileProcessingActions.saveFileMetadataSuccess, (state) => ({
+    ...state,
+    uploadFileStatus: null,
+  })),
+  on(FileProcessingActions.saveFileMetadataFailure, (state, { error }) => ({
+    ...state,
+    error,
   }))
 );
 
