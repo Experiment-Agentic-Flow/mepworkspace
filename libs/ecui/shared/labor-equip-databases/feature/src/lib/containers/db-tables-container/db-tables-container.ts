@@ -10,8 +10,8 @@ import { LabEqItem } from '../../models/labeqitemrow';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
-import { cloneDeep } from 'lodash-es';
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'twineworkspace-labeqdb-tables',
