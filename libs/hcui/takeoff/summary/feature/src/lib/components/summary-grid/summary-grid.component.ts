@@ -655,7 +655,8 @@ export class SummaryGridComponent implements OnInit {
           this.downloadBom();
         },
         iconOnly: true,
-        templateCssClass: 'ticons ticons-file_download',
+        icon: 'download_line',
+        templateCssClass: 'modus-icons modus-icons--outlined',
         tooltipText: this.translocoService.translate('summary.footer.downloadBom'),
       },
       {
@@ -758,10 +759,10 @@ export class SummaryGridComponent implements OnInit {
     )
 
     this.stateService.publishItemsForDistributorPricing(
-      this.applicationId,
+      this.applicationId, 
       this.estimate?.id,
-      items
-    );
+       items
+      );
 
     this.stateService.isPublishItemsForDistributorPricingSuccess$.pipe(take(1)).subscribe(() => {
       this.router.navigate(['/summary/pricing']);
@@ -942,7 +943,7 @@ export class SummaryGridComponent implements OnInit {
 
   private isUnsupportedItemForSupplierPricing(item: EstimateLineItem): boolean {
     if (this.isSupplierPricingEnabled()) {
-
+      
       return this.unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
         (item.catalog === Catalog.ItemLibrary && !this.checkPriceCode(item));
     } else {
