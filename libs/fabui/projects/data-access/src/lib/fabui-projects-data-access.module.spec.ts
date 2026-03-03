@@ -1,4 +1,6 @@
+import { BrowserModule } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -28,6 +30,17 @@ describe('FabuiProjectsDataAccessModule', () => {
 				{ provide: ENVIRONMENT_TYPE, useValue: 'dev' },
 				{ provide: ENVIRONMENT_REGION, useValue: 'NA' },
 			],
+		}).overrideModule(FabuiProjectsDataAccessModule, {
+			remove: {
+				imports: [
+					// BrowserModule is already provided by the Angular testing platform.
+					// Importing it again causes "BrowserModule has already been loaded" errors.
+					BrowserModule,
+				],
+			},
+			add: {
+				imports: [HttpClientTestingModule],
+			},
 		});
 
 		expect(TestBed.inject(ProjectsFacade)).toBeTruthy();

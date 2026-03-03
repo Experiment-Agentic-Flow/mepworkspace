@@ -1,0 +1,11 @@
+<modus-wc-menu orientation="vertical" size="md" bordered="false">
+  @for (tab of tabs(); track tab.id) {
+    <modus-wc-menu-item
+      label="{{ tab.labelKey | transloco }}"
+      value="{{ tab.id }}"
+      size="md"
+      bordered="false"
+      [selected]="tab.id === activeTab()"
+      (click)="selectTab(tab.id)"></modus-wc-menu-item>
+  }
+</modus-wc-menu>

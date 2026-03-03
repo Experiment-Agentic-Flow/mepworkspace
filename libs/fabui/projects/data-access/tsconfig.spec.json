@@ -4,8 +4,7 @@
     "outDir": "../../../../dist/out-tsc",
     "types": ["jest"],
     "target": "ES2022",
-    "useDefineForClassFields": false,
-    "isolatedModules": true
+    "useDefineForClassFields": false
   },
   "include": ["src/**/*.spec.ts", "src/**/*.test.ts", "src/**/*.d.ts"],
   "files": ["src/test.ts"]
