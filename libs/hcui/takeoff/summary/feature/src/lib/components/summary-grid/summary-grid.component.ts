@@ -152,6 +152,7 @@ export class SummaryGridComponent implements OnInit {
   excelExporter: excelExporterType = { exportDataGrid };
 
   private estimate: Estimate;
+  private currentEstimateId: string;
   private applicationId = 'mep'; // Need to inject this as a token
   private readonly destroyRef = inject(DestroyRef);
   private priceUpdateItems: { [key: string]: boolean } = {};
@@ -183,6 +184,7 @@ export class SummaryGridComponent implements OnInit {
     private readonly userSettingsApi: UserSettingsApi
   ) {
     this.stateService.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((estimate) => (this.estimate = estimate));
+    this.stateService.selectedEstimateId$.pipe(takeUntilDestroyed()).subscribe((id) => (this.currentEstimateId = id));
 
     this.summaryFacade.createAndSendQuoteSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.toastService.success(this.translocoService.translate('newSummary.sendQuote.quoteRequestSuccessMessage'));
@@ -577,17 +579,58 @@ export class SummaryGridComponent implements OnInit {
   }
 
   private customLoad(gridStoreKey: string): any {
-    return this.userSettingsApi.userSettings()?.[gridStoreKey];
+    const globalSettings = this.userSettingsApi.userSettings()?.[gridStoreKey];
+    if (!globalSettings?.columns || !this.currentEstimateId) {
+      return globalSettings;
+    }
+
+    // Merge per-estimate grouping into the global column settings
+    const estimateGroupingKey = this.getEstimateGroupingKey(gridStoreKey);
+    const estimateGrouping: Record<string, number> | undefined =
+      this.userSettingsApi.userSettings()?.[estimateGroupingKey];
+
+    if (estimateGrouping) {
+      const columns = globalSettings.columns.map((col) => {
+        const groupIndex = estimateGrouping[col.dataField];
+        return groupIndex !== undefined ? { ...col, groupIndex } : col;
+      });
+      return { ...globalSettings, columns };
+    }
+
+    return globalSettings;
   }
 
   private customSave(state: any, gridStoreKey: string) {
-    // Store only column settings and exclude estimate-specific data
+    // Store column settings globally (without groupIndex) — shared across estimates
+    const columns = state.columns?.map(({ groupIndex, ...rest }) => rest);
     const settingsToStore = {
-      columns: state.columns, // Stores visibility, width and order
+      columns, // Stores visibility, width and order (without grouping)
       filterValues: state.filterValues,
       filterPanel: state.filterPanel,
     };
     this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
+
+    // Store grouping per estimate (only if estimateId is known)
+    if (!this.currentEstimateId) {
+      return;
+    }
+    const estimateGroupingKey = this.getEstimateGroupingKey(gridStoreKey);
+    const grouping: Record<string, number> = {};
+    state.columns?.forEach((col) => {
+      if (col.groupIndex !== undefined && col.groupIndex >= 0) {
+        grouping[col.dataField] = col.groupIndex;
+      }
+    });
+
+    if (Object.keys(grouping).length > 0) {
+      this.userSettingsApi.updateUserSettings(estimateGroupingKey, grouping);
+    } else {
+      this.userSettingsApi.updateUserSettings(estimateGroupingKey, undefined);
+    }
+  }
+
+  private getEstimateGroupingKey(gridStoreKey: string): string {
+    return `${gridStoreKey}_grouping_${this.currentEstimateId}`;
   }
 
   private setupGridOptions() {
@@ -607,6 +650,7 @@ export class SummaryGridComponent implements OnInit {
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'custom',
+      savingTimeout: 0,
       customSave: (state) => {
         this.customSave(state, summaryGrid_settingsKey);
       },
