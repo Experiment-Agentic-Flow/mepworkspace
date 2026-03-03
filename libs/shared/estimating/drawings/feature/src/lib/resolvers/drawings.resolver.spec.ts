@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
@@ -33,7 +34,7 @@ describe('drawingsResolver', () => {
     };
     router = MockService(Router, {
       navigate: jest.fn().mockName('router.navigate'),
-      getCurrentNavigation: jest.fn().mockName('router.getCurrentNavigation').mockReturnValue({}),
+      currentNavigation: signal(null),
     });
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId$: EMPTY,
@@ -50,7 +51,9 @@ describe('drawingsResolver', () => {
     });
   });
   it('should redirect to graphical take-off when physical drawings exist', async () => {
-    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    jest
+      .spyOn(router, 'currentNavigation')
+      .mockImplementation(signal({ extras: { state: { waitForResolver: true } } } as any));
     const drawing1 = { name: 'drawing1', isDigitalDrawing: true } as Drawing;
     actions$ = of(drawingsLoaded({ drawings: [drawing1] }));
     const result = await TestBed.runInInjectionContext(() =>
@@ -61,7 +64,9 @@ describe('drawingsResolver', () => {
   });
 
   it('should redirect to fullscreen takeoff when no physical drawings exist', async () => {
-    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    jest
+      .spyOn(router, 'currentNavigation')
+      .mockImplementation(signal({ extras: { state: { waitForResolver: true } } } as any));
     const drawing1 = { name: 'drawing1', isDigitalDrawing: false } as Drawing;
     actions$ = of(drawingsLoaded({ drawings: [drawing1] }));
     const result = await TestBed.runInInjectionContext(() =>
@@ -80,9 +85,9 @@ describe('drawingsResolver', () => {
   });
 
   it('should NOT perform any redirects when the router state has specified not to wait for the resolver', () => {
-    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{
-      extras: { state: { waitForResolver: false } },
-    });
+    jest
+      .spyOn(router, 'currentNavigation')
+      .mockImplementation(signal({ extras: { state: { waitForResolver: false } } } as any));
     actions$ = of(drawingsLoaded({ drawings: [<any>'drawing'] }));
     TestBed.runInInjectionContext(() => drawingsResolver(undefined, undefined) as Observable<boolean>);
     expect(router.navigate).not.toHaveBeenCalled();
@@ -90,7 +95,9 @@ describe('drawingsResolver', () => {
 
   it('should NOT perform any redirects when there is an error loading drawings ', async () => {
     actions$ = of(drawingsLoadError({ error: Error('error') }));
-    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    jest
+      .spyOn(router, 'currentNavigation')
+      .mockImplementation(signal({ extras: { state: { waitForResolver: true } } } as any));
     await expect(
       TestBed.runInInjectionContext(() => firstValueFrom(drawingsResolver(undefined, undefined) as Observable<boolean>))
     ).rejects.toEqual({ error: Error('error'), type: '[Drawings] Drawings Load Error' });

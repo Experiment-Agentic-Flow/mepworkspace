@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/livecount/connect-viewer/feature/jest.conf.ts"
+        "jestConfig": "libs/livecount/connect-viewer/feature/jest.conf.ts",
+        "tsConfig": "libs/livecount/connect-viewer/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount-connect-viewer-feature"]
     }

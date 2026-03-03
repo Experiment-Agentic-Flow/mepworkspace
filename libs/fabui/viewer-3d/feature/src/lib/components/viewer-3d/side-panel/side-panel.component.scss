@@ -90,30 +90,6 @@
         gap: 8px;
         flex-shrink: 0;
       }
-
-      .close-button {
-        background: transparent;
-        border: none;
-        padding: 8px;
-        cursor: pointer;
-        color: $col_neutral_gray_10;
-        border-radius: 4px;
-        transition: background-color 0.2s;
-        flex-shrink: 0;
-        width: 36px;
-        height: 36px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        &:hover {
-          background: $col_neutral_gray_light;
-        }
-
-        i {
-          font-size: 20px;
-        }
-      }
     }
 
     .bom-panel-content {
@@ -172,11 +148,6 @@
         flex: 1;
         min-height: 0;
         overflow: hidden;
-
-        .transparent-background {
-          background-color: transparent !important;
-          font-size: 12px;
-        }
       }
     }
   }

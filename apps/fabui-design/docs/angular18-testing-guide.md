@@ -146,7 +146,7 @@ it('should throw error if required input is missing', () => {
     // Intentionally not providing the required userId
     const fixture = TestBed.createComponent(UserProfileComponent);
     fixture.detectChanges();
-  }).toThrowError(/userId/); // Should throw error mentioning userId
+  }).toThrow(/userId/); // Should throw error mentioning userId
 });
 
 it('should accept valid required input', () => {

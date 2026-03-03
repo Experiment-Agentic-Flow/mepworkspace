@@ -26,7 +26,7 @@ export default {
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
   coverageThreshold: {
     global: {
-      branches: 100,
+      branches: 19,
       functions: 100,
       lines: 100,
       statements: 100,
@@ -60,13 +60,13 @@ export default {
 Each application and library has its own Jest configuration file (e.g., `apps/fabui-design/jest.config.ts`) that extends the root configuration with project-specific settings. For example, the `fabui` app uses the following configuration:
 
 ```typescript
-import jestConfigBuilder from '../../jest.config-builder';
+import jestConfigBuilder from '../../jest.config-builder.mts';
 
 export default jestConfigBuilder('fabui', {
   coverageThreshold: {
     global: {
       statements: 80,
-      branches: 70,
+      branches: 19,
       functions: 80,
       lines: 80,
     },

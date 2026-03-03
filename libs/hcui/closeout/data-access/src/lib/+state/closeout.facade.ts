@@ -8,7 +8,6 @@ import {
   Breakdown,
   BreakdownPayloadModel,
   BreakdownsPayload,
-  CloseoutQuote,
   ContractPayloadModel,
   EquipmentPayloadModel,
   FinalPricingPayloadModel,
@@ -66,6 +65,8 @@ export class CloseoutFacade {
 
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
   isBusy$ = this.store.select(closeoutQuery.getStatus);
+
+  costAllocations = this.store.selectSignal(closeoutQuery.getCostAllocations);
 
   constructor(private store: Store<CloseoutPartialState>) {}
 
@@ -343,5 +344,9 @@ export class CloseoutFacade {
     estimateId: string
   ) {
     this.store.dispatch(CloseoutActions.updateSubPayloadState({ contractPayload, subContractorGroup, estimateId }));
+  }
+
+  loadCostAllocation(estimateId: string) {
+    this.store.dispatch(CloseoutActions.loadCostAllocation({ estimateId }));
   }
 }
