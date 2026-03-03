@@ -82,36 +82,36 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
   });
 
   describe('signals and computed signals', () => {
-    describe('selectedItems signal', () => {
-      it('should be initialized to 0', () => {
-        expect(component.selectedItems()).toBe(0);
+    describe('selectedCostAllocations signal', () => {
+      it('should be initialized to empty array', () => {
+        expect(component.selectedCostAllocations()).toEqual([]);
       });
 
       it('should update when set', () => {
-        component.selectedItems.set(3);
-        expect(component.selectedItems()).toBe(3);
+        component.selectedCostAllocations.set(mockCostAllocations);
+        expect(component.selectedCostAllocations()).toEqual(mockCostAllocations);
       });
     });
 
     describe('hasSelection computed signal', () => {
-      it('should return false when selectedItems is 0', () => {
-        component.selectedItems.set(0);
+      it('should return false when selectedCostAllocations is empty', () => {
+        component.selectedCostAllocations.set([]);
         expect(component.hasSelection()).toBe(false);
       });
 
-      it('should return true when selectedItems is greater than 0', () => {
-        component.selectedItems.set(2);
+      it('should return true when selectedCostAllocations has items', () => {
+        component.selectedCostAllocations.set(mockCostAllocations);
         expect(component.hasSelection()).toBe(true);
       });
 
-      it('should reactively update when selectedItems changes', () => {
-        component.selectedItems.set(0);
+      it('should reactively update when selectedCostAllocations changes', () => {
+        component.selectedCostAllocations.set([]);
         expect(component.hasSelection()).toBe(false);
 
-        component.selectedItems.set(5);
+        component.selectedCostAllocations.set(mockCostAllocations);
         expect(component.hasSelection()).toBe(true);
 
-        component.selectedItems.set(0);
+        component.selectedCostAllocations.set([]);
         expect(component.hasSelection()).toBe(false);
       });
     });

@@ -1757,4 +1757,46 @@ describe('CloseoutEffects', () => {
       );
     });
   });
+
+  describe('updateCostAllocation$', () => {
+    it('should dispatch updateCostAllocationSuccess with data from service on success', () => {
+      const updates = [{ wbsId: 'wbs-1', amount: 500 }];
+      const updatedAllocations = [
+        {
+          id: 'ca-1',
+          estimateId: 'est-1',
+          description: 'Labor',
+          costGroupName: 'Labor',
+          costGroupId: 'cg-1',
+          costItemId: 'ci-1',
+          cost: 500,
+          wbsCostAllocations: [],
+        },
+      ];
+      jest.spyOn(closeoutService, 'updateCostAllocation').mockReturnValue(of(updatedAllocations as any));
+
+      actions = hot('-a-|', {
+        a: CloseoutActions.updateCostAllocation({ estimateId: 'est-1', updates: updates as any }),
+      });
+
+      expect(effects.updateCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.updateCostAllocationSuccess({ payload: updatedAllocations as any }) })
+      );
+    });
+
+    it('should dispatch updateCostAllocationError on service error', () => {
+      const updates = [{ wbsId: 'wbs-1', amount: 500 }];
+      const error = new Error('update cost allocation error');
+      jest.spyOn(closeoutService, 'updateCostAllocation').mockReturnValue(throwError(() => error));
+
+      actions = hot('-a-|', {
+        a: CloseoutActions.updateCostAllocation({ estimateId: 'est-1', updates: updates as any }),
+      });
+
+      expect(effects.updateCostAllocation$).toBeObservable(
+        hot('-a-|', { a: CloseoutActions.updateCostAllocationError({ error }) })
+      );
+    });
+  });
+  
 });

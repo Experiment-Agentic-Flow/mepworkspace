@@ -602,4 +602,11 @@ describe('CloseoutFacade', () => {
   it('costAllocations signal should select costAllocations from store', () => {
     expect(facade.costAllocations).toBeDefined();
   });
+
+   it('updateCostAllocation() should dispatch updateCostAllocation action', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    const updates = <any>[{ wbsId: 'wbs-1', amount: 500 }];
+    facade.updateCostAllocation(estimateId, updates);
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.updateCostAllocation({ estimateId, updates }));
+  });
 });
