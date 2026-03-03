@@ -19,7 +19,7 @@ export function provideUserProfileFeatureConfig(configFactory: () => UserProfile
 })
 export class UserProfileFeatureConfigService {
   private readonly defaultCanSignOut = signal(true);
-  private readonly defaultIsNewUserProfilePanel = signal(true);
+  private readonly defaultUseNewUserProfilePanel = signal(true);
 
   constructor(@Optional() @Inject(USER_PROFILE_FEATURE_CONFIG) private config?: UserProfileFeatureConfig) {}
 
@@ -27,7 +27,7 @@ export class UserProfileFeatureConfigService {
     return this.config?.canSignOut ?? this.defaultCanSignOut;
   }
 
-  get isNewUserProfilePanel(): Signal<boolean> {
-    return this.config?.isNewUserProfilePanel ?? this.defaultIsNewUserProfilePanel;
+  get useNewUserProfilePanel(): Signal<boolean> {
+    return this.config?.isNewUserProfilePanel ?? this.defaultUseNewUserProfilePanel;
   }
 }

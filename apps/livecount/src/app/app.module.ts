@@ -380,7 +380,7 @@ import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-man
       const authenticateApi = inject(AuthenticateApi);
       return {
         canSignOut: authenticateApi.hasIdToken,
-        isNewUserProfilePanel: authenticateApi.hasIdToken,
+        useNewUserProfilePanel: authenticateApi.hasIdToken,
       };
     }),
     provideSchedulesListDeletionHandler(),

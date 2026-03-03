@@ -17,7 +17,7 @@ describe('UserSettingsMenuComponent', () => {
   let navigationFacade: NavigationFacade;
   let mockFeatureFlagsApi: FeatureFlagsApi;
   let mockUserProfileFeatureConfigService: UserProfileFeatureConfigService;
-  let isNewUserProfilePanelSignal: WritableSignal<boolean>;
+  let useNewUserProfilePanelSignal: WritableSignal<boolean>;
 
   beforeEach(() => {
     navigationFacade = MockService(NavigationFacade);
@@ -31,9 +31,9 @@ describe('UserSettingsMenuComponent', () => {
       getFlagStatus: jest.fn().mockReturnValue(signal(false)),
     });
 
-    isNewUserProfilePanelSignal = signal(true);
+    useNewUserProfilePanelSignal = signal(true);
     mockUserProfileFeatureConfigService = MockService(UserProfileFeatureConfigService, {
-      isNewUserProfilePanel: isNewUserProfilePanelSignal,
+      useNewUserProfilePanel: useNewUserProfilePanelSignal,
     });
 
     TestBed.configureTestingModule({
@@ -123,13 +123,13 @@ describe('UserSettingsMenuComponent', () => {
     });
   });
 
-  [true, false].forEach((isNewUserProfilePanel) => {
-    it(`should set isNewUserProfilePanel with value from signal = "${isNewUserProfilePanel}"`, () => {
-      isNewUserProfilePanelSignal.set(isNewUserProfilePanel);
+  [true, false].forEach((useNewUserProfilePanel) => {
+    it(`should set useNewUserProfilePanel with value from signal = "${useNewUserProfilePanel}"`, () => {
+      useNewUserProfilePanelSignal.set(useNewUserProfilePanel);
 
       initComponent();
 
-      expect(component.isNewUserProfilePanel()).toEqual(isNewUserProfilePanel);
+      expect(component.useNewUserProfilePanel()).toEqual(useNewUserProfilePanel);
     });
   });
 
@@ -354,8 +354,8 @@ describe('UserSettingsMenuComponent', () => {
         (mockFeatureFlagsApi.getFlagStatus as jest.Mock).mockReturnValue(signal(true));
       });
 
-      it('should use old panel when isNewUserProfilePanel signal is false', () => {
-        isNewUserProfilePanelSignal.set(false);
+      it('should use old panel when useNewUserProfilePanel signal is false', () => {
+        useNewUserProfilePanelSignal.set(false);
 
         initComponent();
         component.togglePopover();
@@ -365,8 +365,8 @@ describe('UserSettingsMenuComponent', () => {
         expect(navigationFacade.toggleUserSettingsPopover).toHaveBeenCalled();
       });
 
-      it('should open new profile panel when isNewUserProfilePanel signal is true', () => {
-        isNewUserProfilePanelSignal.set(true);
+      it('should open new profile panel when useNewUserProfilePanel signal is true', () => {
+        useNewUserProfilePanelSignal.set(true);
 
         initComponent();
         component.isProfilePanelOpen.set(false);
