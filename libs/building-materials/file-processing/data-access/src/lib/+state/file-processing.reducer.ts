@@ -2,7 +2,11 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as FileProcessingActions from './file-processing.actions';
-import { FileProcessingEntity, UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
+import {
+  FileProcessingEntity,
+  Manufacturer,
+  UploadFileStatus,
+} from '@hcworkspace/building-materials/file-processing/model';
 
 export const FILE_PROCESSING_FEATURE_KEY = 'fileProcessing';
 
@@ -11,6 +15,7 @@ export interface FileProcessingState extends EntityState<FileProcessingEntity> {
   loaded: boolean;
   error?: string | null;
   uploadFileStatus: UploadFileStatus | null;
+  manufacturers: Manufacturer[];
 }
 
 export interface FileProcessingPartialState {
@@ -22,6 +27,7 @@ export const fileProcessingAdapter: EntityAdapter<FileProcessingEntity> = create
 export const initialFileProcessingState: FileProcessingState = fileProcessingAdapter.getInitialState({
   loaded: false,
   uploadFileStatus: null,
+  manufacturers: [],
 });
 
 const reducer = createReducer(
@@ -47,6 +53,16 @@ const reducer = createReducer(
   on(FileProcessingActions.uploadFileFailure, (state) => ({
     ...state,
     uploadFileStatus: UploadFileStatus.Failed,
+  })),
+
+  on(FileProcessingActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
+    ...state,
+    manufacturers,
+  })),
+  on(FileProcessingActions.loadManufacturersFailure, (state, { error }) => ({
+    ...state,
+    manufacturers: [],
+    error,
   }))
 );
 

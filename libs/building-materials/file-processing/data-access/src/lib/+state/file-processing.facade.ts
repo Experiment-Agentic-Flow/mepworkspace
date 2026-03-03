@@ -12,6 +12,7 @@ export class FileProcessingFacade {
   allFileProcessing$ = this.store.pipe(select(FileProcessingSelectors.selectAllFileProcessing));
   selectedFileProcessing$ = this.store.pipe(select(FileProcessingSelectors.selectEntity));
   uploadFileStatus$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileStatus));
+  manufacturers$ = this.store.pipe(select(FileProcessingSelectors.selectManufacturers));
 
   uploadFile(file: File) {
     this.store.dispatch(FileProcessingActions.uploadFile({ file }));
@@ -19,5 +20,13 @@ export class FileProcessingFacade {
 
   deleteFile(id: string) {
     this.store.dispatch(FileProcessingActions.deleteFile({ id }));
+  }
+
+  getManufacturers() {
+    this.store.dispatch(FileProcessingActions.loadManufacturers());
+  }
+
+  saveFileMetadata(metadata: any) {
+    this.store.dispatch(FileProcessingActions.saveFileMetadata({ metadata }));
   }
 }
