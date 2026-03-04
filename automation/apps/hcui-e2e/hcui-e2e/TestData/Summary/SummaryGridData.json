@@ -901,21 +901,21 @@
   // 62
   // *********************** Count based Luckins Item after Supplier Priced in the DEV Environment ***********************
   {
-    "ItemType": "Consumer Unit Components",
-    "CatalogNumber": "IKL1",
+    "ItemType": "Accessories",
+    "CatalogNumber": "VZ313",
     "ItemDescription": "Lock, c/w 2 Keys",
     "Size": "No Size",
     "Manufacturer": "Hager Ltd - Energy Distribution",
     "Supplier": "UK Test Distributor 1",
     "QuoteRequest": "",
     "Count": "10.00",
-    "Price": "20.07",
+    "Price": "11.66",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "20.07",
+    "NetPrice": "11.66",
     "Labor": "0.000",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "200.70",
+    "TotalPrice": "116.58",
     "TotalLabor": "0.000",
     "Notification": "Net Price set by Supplier Pricing"
   },
