@@ -20,12 +20,48 @@
 
 .focus-label {
   flex: 1;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   font-size: 12px;
   font-weight: 600;
   color: #fff;
   white-space: nowrap;
   letter-spacing: 0.02em;
+}
+
+.breadcrumb-parent {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 2px;
+  letter-spacing: inherit;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 1px solid #fff;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+.breadcrumb-separator {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  user-select: none;
+}
+
+.breadcrumb-current {
+  color: #fff;
 }
 
 .focus-close-btn {

@@ -19,6 +19,7 @@ export class AssemblyListItemComponent {
   readonly disabled = input<boolean>(false);
   readonly showFocusAction = input<boolean>(true);
   readonly showDeleteAction = input<boolean>(true);
+  readonly allowModelSourcedActions = input<boolean>(false);
 
   /** True when the assembly was detected from model data (e.g. SysQue / Revit spool tags). */
   readonly isModelSourced = computed(() => this.assembly().id.includes('drawing-spool:'));

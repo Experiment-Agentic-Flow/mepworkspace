@@ -109,6 +109,10 @@ export class WorkPackagesTabComponent {
     this.viewerStateMachine.focusedWorkPackageId()
   );
 
+  readonly assemblySubFocusId = computed(() =>
+    this.viewerStateMachine.assemblySubFocusId()
+  );
+
   readonly usedWpColors = computed(() =>
     this.workPackages().map((wp) => wp.workPackageColor).filter((c): c is string => !!c)
   );
@@ -341,8 +345,36 @@ export class WorkPackagesTabComponent {
     this.workPackageClicked.emit(wp);
   }
 
-  onAssemblyClickedInWp(assembly: IFabItem): void {
-    this.viewerIntegration.highlightAssembly(assembly);
+  async onAssemblyClickedInWp(assembly: IFabItem): Promise<void> {
+    if (this.viewerStateMachine.assemblySubFocusId() === assembly.id) {
+      this.viewerStateMachine.clearAssemblySubFocus();
+    } else {
+      this.viewerStateMachine.setAssemblySubFocus(assembly.id, assembly.name);
+    }
+    await this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.workPackages()
+    );
+  }
+
+  async onAssemblyExitFocusInWp(): Promise<void> {
+    this.viewerStateMachine.clearAssemblySubFocus();
+    await this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.workPackages()
+    );
+  }
+
+  async onAssemblyDeleteInWp(assembly: IFabItem): Promise<void> {
+    this.viewerStateMachine.clearAssemblySubFocus();
+    this.assemblyFacade.deleteAssembly(assembly.id);
+    await this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.workPackages()
+    );
   }
 
   async onAssemblyEditInWp(assembly: IFabItem): Promise<void> {
