@@ -11,8 +11,7 @@
       <as-split-area id="costAllocationBottomPanelSplit" [size]="bottomPanelSize" [maxSize]="maxBottomPanelSize" [order]="2">
         <div id="costAllocationBottom" class="bottom-panel">
           @if (hasSelection()) {
-            <mep-cost-allocation-wbs-tabs 
-              [selectedCostsCount]="selectedCostAllocations().length"
+            <mep-cost-allocation-wbs-tabs
               [selectedCostAllocations]="selectedCostAllocations()"
             ></mep-cost-allocation-wbs-tabs>
           } @else {
