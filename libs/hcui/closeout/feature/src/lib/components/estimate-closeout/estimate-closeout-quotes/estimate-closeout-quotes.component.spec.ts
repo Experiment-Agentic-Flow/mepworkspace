@@ -1057,13 +1057,14 @@ describe('EstimateCloseoutQuotesComponent', () => {
     });
 
     describe('itemClicked', () => {
-      it('should navigate to cost-allocation route with correct state when clicked', () => {
+      it('should navigate to cost-allocation route with correct state when no quotes are selected', () => {
         const router = TestBed.inject(Router);
         jest.spyOn(router, 'navigate');
 
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
 
+        component.mepGrid = { dxGrid: { instance: { getSelectedRowKeys: jest.fn().mockReturnValue([]) } } } as any;
         component.ngOnInit();
 
         const allocateCostButton = component.gridOptions.toolbarOptions.items.find(
@@ -1077,10 +1078,32 @@ describe('EstimateCloseoutQuotesComponent', () => {
         });
       });
 
+      it('should pass selectedCostItemIds in navigation state when quotes are selected', () => {
+        const router = TestBed.inject(Router);
+        jest.spyOn(router, 'navigate');
+
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+
+        component.mepGrid = { dxGrid: { instance: { getSelectedRowKeys: jest.fn().mockReturnValue(['quote-1', 'quote-2']) } } } as any;
+        component.ngOnInit();
+
+        const allocateCostButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'allocateCost'
+        );
+
+        allocateCostButton.itemClicked({});
+
+        expect(router.navigate).toHaveBeenCalledWith(['/estimate-closeout/cost-allocation'], {
+          state: { filterByCostCategory: 'Quotes', selectedCostItemIds: ['quote-1', 'quote-2'] },
+        });
+      });
+
       it('should call onAllocateCostClicked method when itemClicked is invoked', () => {
         const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
         const component = fixture.componentInstance;
 
+        component.mepGrid = { dxGrid: { instance: { getSelectedRowKeys: jest.fn().mockReturnValue([]) } } } as any;
         jest.spyOn(component as any, 'onAllocateCostClicked');
 
         component.ngOnInit();

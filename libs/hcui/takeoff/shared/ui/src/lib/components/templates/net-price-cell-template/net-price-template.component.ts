@@ -54,7 +54,11 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
       return cell.text;
     }
 
-    if (cell.data.isDesignation && this.isDesignationsEditPriceLaborEnabled() && cell.data.assemblyType !== AssemblyType.Count) {
+    if (
+      cell.data.isDesignation &&
+      this.isDesignationsEditPriceLaborEnabled() &&
+      cell.data.assemblyType !== AssemblyType.Count
+    ) {
       return this.translocoService.translateObject(`${featureScopeName}.notifications.netPriceReadOnlyTooltip`);
     }
 
@@ -67,27 +71,30 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
     }
 
     if (cell.data.priceOrigin === PriceOrigin.UserDefined || cell.data.priceOrigin === PriceOrigin.UserDiscounted) {
-      return this.showNetPriceCellNotification();
+      return this.createUserModifiedNetPriceNotification();
     }
 
     if (cell.data?.priceOrigin === PriceOrigin.SupplierPriced) {
-      return this.showSupplierPricedCellNotification();
+      return this.createSupplierPricedCellNotification();
     }
 
     if (!(cell.data[cell.column.dataField] > 0)) {
-      return this.showMissingValueCellNotification();
+      return this.createMissingValueCellNotification();
     }
 
     return;
   };
 
-  private showMissingValueCellNotification() {
+  private createMissingValueCellNotification() {
     const notification = amberCellNotificationOption();
+    notification.tooltip = this.translocoService.translateObject(
+      `${featureScopeName}.notifications.missingPriceTooltip`
+    );
     notification.visible = true;
     return notification;
   }
 
-  private showSupplierPricedCellNotification() {
+  private createSupplierPricedCellNotification() {
     return createMEPCellNotification({
       iconMode: 'image',
       iconImageUrl: './assets/images/truck.svg',
@@ -96,7 +103,7 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
     });
   }
 
-  private showNetPriceCellNotification() {
+  private createUserModifiedNetPriceNotification() {
     return createMEPCellNotification({
       iconMode: 'image',
       iconImageUrl: './assets/images/user-icon.svg',

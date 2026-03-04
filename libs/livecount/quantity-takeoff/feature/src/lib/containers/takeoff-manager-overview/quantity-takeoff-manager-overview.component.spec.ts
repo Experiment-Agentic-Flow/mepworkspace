@@ -128,7 +128,7 @@ describe('TakeoffManagerOverviewComponent', () => {
   });
 
   describe('SignalR Connection Management', () => {
-    it('should create SignalR connection on initialization', () => {
+    it('should create delete takeoff entry SignalR connection on initialization', () => {
       const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
       const createConnectionSpy = jest.spyOn(
         quantityTakeoffManagerFacadeStub,
@@ -140,9 +140,27 @@ describe('TakeoffManagerOverviewComponent', () => {
       expect(createConnectionSpy).toHaveBeenCalled();
     });
 
-    it('should disconnect SignalR connection on destroy', () => {
+    it('should create save takeoff with annotations SignalR connection on initialization', () => {
+      const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
+      const createConnectionSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'createSaveTakeoffWithAnnotationsSignalRConnection');
+
+      component.ngOnInit();
+
+      expect(createConnectionSpy).toHaveBeenCalled();
+    });
+
+    it('should disconnect delete takeoff entry SignalR connection on destroy', () => {
       const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
       const disconnectSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'disconnectDeleteTakeoffEntrySignalR');
+
+      component.ngOnDestroy();
+
+      expect(disconnectSpy).toHaveBeenCalled();
+    });
+
+    it('should disconnect save takeoff with annotations SignalR connection on destroy', () => {
+      const quantityTakeoffManagerFacadeStub = TestBed.inject(QuantityTakeoffManagerFacade);
+      const disconnectSpy = jest.spyOn(quantityTakeoffManagerFacadeStub, 'disconnectSaveTakeoffWithAnnotationsSignalR');
 
       component.ngOnDestroy();
 
