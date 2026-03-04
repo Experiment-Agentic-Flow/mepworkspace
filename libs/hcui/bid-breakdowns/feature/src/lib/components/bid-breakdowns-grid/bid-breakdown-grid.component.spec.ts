@@ -73,6 +73,7 @@ describe('BidBreakdownGridComponent', () => {
 
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdownDefinitions: signal(mockBidBreakdownData),
+      loaded: signal(true),
       loadBidBreakdownDefinitions: jest.fn(),
       selectedBidBreakdownDefinition: signal(null),
       selectBidBreakdownDefinition: jest.fn(),
@@ -135,6 +136,14 @@ describe('BidBreakdownGridComponent', () => {
     });
 
     it('should initialize with empty dataSource for default empty input', () => {
+      fixture.detectChanges();
+      expect(component.gridOptions.dataSource).toEqual([]);
+    });
+
+    it('should not set dataSource when loaded is false', () => {
+      (bidBreakdownFacade as unknown as { loaded: ReturnType<typeof signal> }).loaded = signal(false);
+      createFixture();
+      fixture.componentRef.setInput('data', mockBidBreakdownData);
       fixture.detectChanges();
       expect(component.gridOptions.dataSource).toEqual([]);
     });

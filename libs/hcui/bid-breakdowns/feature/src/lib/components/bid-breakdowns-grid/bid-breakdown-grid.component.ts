@@ -9,6 +9,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
+import { SharedUserInterfaceMepSpinnerModule } from "@hcworkspace/shared/user-interface/mep-spinner";
 
 const BID_BREAKDOWN_VIEW_PATH = 'bid-breakdown-view';
 @Component({
@@ -16,11 +17,11 @@ const BID_BREAKDOWN_VIEW_PATH = 'bid-breakdown-view';
   templateUrl: './bid-breakdown-grid.component.html',
   styleUrls: ['./bid-breakdown-grid.component.scss'],
   standalone: true,
-  imports: [CommonModule, SharedUserInterfaceMepGridModule],
+  imports: [CommonModule, SharedUserInterfaceMepGridModule, SharedUserInterfaceMepSpinnerModule],
   providers: [BidBreakdownGridConfig, BidBreakdownGridColumnDefinition],
 })
 export class BidBreakdownGridComponent {
-  data = input<BidBreakdownDefinition[]>([]);
+  data = input<BidBreakdownDefinition[]>([]);  
 
   private readonly gridConfig = inject(BidBreakdownGridConfig);
   private readonly authenticateApi = inject(AuthenticateApi);
@@ -31,12 +32,14 @@ export class BidBreakdownGridComponent {
   gridOptions: MEPGridOptions;
 
   constructor() {
-    this.gridOptions = this.gridConfig.getGridOptions([]);
+    this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.stateStoring.storageKey = `bid-breakdown-grid-user-state-${this.authenticateApi.userId()}`;
     this.gridOptions.onRowDblClick = this.onRowDblClick;
 
     effect(() => {
-      this.gridOptions.dataSource = this.data().map((d) => this.toDefinitionView(d));
+      if (this.bidBreakdownFacade.loaded()) {        
+        this.gridOptions.dataSource = this.data().map((d) => this.toDefinitionView(d));
+      }
     });
   }
 
