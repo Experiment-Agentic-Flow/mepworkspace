@@ -8,4 +8,5 @@ export enum ToolbarOptions {
   HVAC = 'hvac',
   Recommended = 'recommended',
   Designations = 'designations',
+  Specialized = 'specialized',
 }

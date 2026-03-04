@@ -82,6 +82,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
   readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
+  readonly showSpecializedTakeoff = this.takeoffToolbarItemsService.showSpecializedTakeoff();
 
   constructor() {
     this.takeoffContainersStorageKey = `takeoff-containers-user-state-${this.mepAuthenticationApi.userId()}`;
@@ -153,6 +154,8 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
         return TakeoffContainerType.Recommended;
       case ToolbarOptions.Designations:
         return TakeoffContainerType.Designations;
+      case ToolbarOptions.Specialized:
+        return TakeoffContainerType.Specialized;
       default:
         return TakeoffContainerType.Library;
     }

@@ -37,7 +37,8 @@ describe('TakeoffContainerComponent', () => {
       showAssembliesTakeoff: signal(false),
       showEstimateAssembliesTakeoff: signal(true),
       showRecommendedTakeoff: signal(false),
-            designationsEnabled: signal(true),
+      designationsEnabled: signal(true),
+      showSpecializedTakeoff: signal(false),
     };
 
     TestBed.configureTestingModule({
@@ -70,7 +71,7 @@ describe('TakeoffContainerComponent', () => {
         { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
         { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
         { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -125,6 +126,12 @@ describe('TakeoffContainerComponent', () => {
 
         expect(component.designationsEnabled).toBe(true);
       });
+
+      it('should return showSpecializedTakeoff with correct value from takeoffToolbarItemsService ', () => {
+        createComponent();
+
+        expect(component.showSpecializedTakeoff).toBe(false);
+      });
     });
   });
 
@@ -134,7 +141,6 @@ describe('TakeoffContainerComponent', () => {
     component = fixture.componentInstance;
     component.isChevronDownButton.set(true);
     fixture.detectChanges();
-
 
     const selectedItemIdSpy = jest.spyOn(component.selectItemIdFromAuditTrail, 'emit');
     component.onSelectItemId(expectedId);
@@ -155,6 +161,7 @@ describe('TakeoffContainerComponent', () => {
       { toolbar: ToolbarOptions.HVAC, containerType: TakeoffContainerType.HVAC },
       { toolbar: ToolbarOptions.Recommended, containerType: TakeoffContainerType.Recommended },
       { toolbar: ToolbarOptions.Designations, containerType: TakeoffContainerType.Designations },
+      { toolbar: ToolbarOptions.Specialized, containerType: TakeoffContainerType.Specialized },
     ].forEach((testCase) => {
       it('should emit onTakeoffToolbarMenuClicked with corresponding TakeoffContainerType', () => {
         createComponent();
@@ -166,5 +173,4 @@ describe('TakeoffContainerComponent', () => {
       });
     });
   });
-
 });
