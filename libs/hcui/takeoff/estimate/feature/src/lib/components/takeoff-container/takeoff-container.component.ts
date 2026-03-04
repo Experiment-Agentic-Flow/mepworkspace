@@ -32,6 +32,7 @@ export class TakeoffContainerComponent implements OnInit {
   readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
   readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
+  readonly showSpecializedTakeoff = this.takeoffToolbarItemsService.showSpecializedTakeoff();
 
   summaryRouterLink = '/summary';
   activeToolbarItem: ToolbarOptions;
@@ -72,6 +73,9 @@ export class TakeoffContainerComponent implements OnInit {
         break;
       case ToolbarOptions.Designations:
         this.onTakeoffToolbarMenuClicked.emit(TakeoffContainerType.Designations);
+        break;
+      case ToolbarOptions.Specialized:
+        this.onTakeoffToolbarMenuClicked.emit(TakeoffContainerType.Specialized);
         break;
     }
   }

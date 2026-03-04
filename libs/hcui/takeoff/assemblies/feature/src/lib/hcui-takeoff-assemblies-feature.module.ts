@@ -23,6 +23,7 @@ import { EditAssemblyPanelComponent } from './components/edit-assembly-panel/edi
 import { AssemblyTakeoffSearchComponent } from './container/assembly-takeoff-search/assembly-takeoff-search.component';
 import { DesignationTakeoffSearchComponent } from './container/designation-takeoff-search/designation-takeoff-search.component';
 import { featureScopeFactory } from './transloco.scope';
+import { SpecializedTakeoffSearchComponent } from './container/specialized-takeoff-search/specialized-takeoff-search.component';
 
 @NgModule({
   imports: [
@@ -51,6 +52,7 @@ import { featureScopeFactory } from './transloco.scope';
     AssemblyItemSearchComponent,
     EditAssemblyPanelComponent,
     DesignationTakeoffSearchComponent,
+    SpecializedTakeoffSearchComponent
   ],
   providers: [
     {
@@ -66,6 +68,7 @@ import { featureScopeFactory } from './transloco.scope';
     AssemblyTakeoffPanelComponent,
     EditAssemblyPanelComponent,
     DesignationTakeoffSearchComponent,
+    SpecializedTakeoffSearchComponent
   ],
 })
 export class HcuiTakeoffAssembliesFeatureModule {}

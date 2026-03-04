@@ -57,4 +57,23 @@ describe('TakeoffToolbarItemsService', () => {
   it('designationsEnabled should reflect the flag status', () => {
     expect(service.designationsEnabled()).toBe(true);
   });
+
+  describe('showSpecializedTakeoff', () => {
+    [
+      { region: 'US', expected: true },
+      { region: 'CA', expected: true },
+      { region: 'UK', expected: false },
+    ].forEach((testCase) => {
+      it(`should be ${testCase.expected} when region is ${testCase.region} and flag enabled`, () => {
+        estimatesApi.selectedEstimate.mockReturnValue({ region: testCase.region });
+        expect(service.showSpecializedTakeoff()).toBe(testCase.expected);
+      });
+
+      it(`should be false when flag is disabled regardless of region`, () => {
+        featureFlagsApi.getFlagStatus.mockReturnValue(() => false);
+        estimatesApi.selectedEstimate.mockReturnValue({ region: testCase.region });
+        expect(service.showSpecializedTakeoff()).toBe(false);
+      });
+    });
+  });
 });
