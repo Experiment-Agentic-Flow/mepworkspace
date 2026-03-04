@@ -8,12 +8,16 @@ import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { MockService } from 'ng-mocks';
 import { BidBreakdownViewGridColumnDefinition } from './bid-breakdown-view-grid-column-definition';
 import { BidBreakdownViewGridConfig } from './bid-breakdown-view-grid-config';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('BidBreakdownViewGridConfig', () => {
   let service: BidBreakdownViewGridConfig;
   let mockColumnDefinition: BidBreakdownViewGridColumnDefinition;
   let mockRegionService: RegionService;
   let mockApplicationSettingsApi: ApplicationSettingsApi;
+  let mockTranslocoService: TranslocoService;
+
+  const mockExportCallback = jest.fn();
 
   const mockColumns = [
     { dataField: 'description', caption: 'Description' },
@@ -134,12 +138,25 @@ describe('BidBreakdownViewGridConfig', () => {
     });
     spyOnAllFunctions(mockApplicationSettingsApi);
 
+    mockTranslocoService = MockService(TranslocoService);
+
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+
       providers: [
         BidBreakdownViewGridConfig,
         { provide: BidBreakdownViewGridColumnDefinition, useValue: mockColumnDefinition },
         { provide: RegionService, useValue: mockRegionService },
         { provide: ApplicationSettingsApi, useValue: mockApplicationSettingsApi },
+        { provide: TranslocoService, useValue: mockTranslocoService },
       ],
     });
 
@@ -152,7 +169,7 @@ describe('BidBreakdownViewGridConfig', () => {
 
   describe('getGridOptions', () => {
     it('should return properly configured grid options', () => {
-      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+      const gridOptions = service.getGridOptions(mockBidBreakdownViewData, mockExportCallback);
 
       expect(gridOptions).toBeDefined();
       expect(gridOptions.dataSource).toBeDefined();
@@ -167,25 +184,72 @@ describe('BidBreakdownViewGridConfig', () => {
   });
 
   describe('toolbar options', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
     it('should have toolbar options defined', () => {
-      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+      const gridOptions = service.getGridOptions(mockBidBreakdownViewData, mockExportCallback);
 
       expect(gridOptions.toolbarOptions).toBeDefined();
       expect(gridOptions.toolbarOptions.visible).toBe(true);
       expect(gridOptions.toolbarOptions.showColumnPicker).toBe(true);
       expect(gridOptions.toolbarOptions.columnPickerLocation).toBe('right');
     });
+
+    it('should configure download BidBreakdown button toolbar item', () => {
+      const gridOptions = service.getGridOptions(mockBidBreakdownViewData, mockExportCallback);
+
+      expect(gridOptions.toolbarOptions.items).toBeDefined();
+      expect(gridOptions.toolbarOptions.items).toHaveLength(1);
+
+      const exportButton = gridOptions.toolbarOptions.items![0];
+      expect(exportButton.id).toBe('download-bid-breakdown');
+      expect(exportButton.dataProductId).toBe('downloadBidBreakdownButton');
+      expect(exportButton.iconOnly).toBe(true);
+      expect(exportButton.icon).toBe('download_line');
+      expect(exportButton.templateCssClass).toBe('modus-icons modus-icons--outlined');
+      expect(exportButton.disabled).toBe(false);
+    });
+
+    it('should translate tooltip text for download BidBreakdown button', () => {
+      jest.spyOn(mockTranslocoService, 'translate').mockReturnValue('Download bid breakdown');
+      const gridOptions = service.getGridOptions(mockBidBreakdownViewData, mockExportCallback);
+
+      const exportButton = gridOptions.toolbarOptions.items![0];
+      expect(exportButton.tooltipText).toBe('Download bid breakdown');
+      expect(mockTranslocoService.translate).toHaveBeenCalledWith(expect.stringContaining('export.downloadTooltip'));
+    });
+
+    it('should wire export callback to toolbar item click handler', () => {
+      const gridOptions = service.getGridOptions(mockBidBreakdownViewData, mockExportCallback);
+
+      const exportButton = gridOptions.toolbarOptions.items![0];
+      expect(exportButton.itemClicked).toBe(mockExportCallback);
+
+      // Verify the callback can be invoked
+      exportButton.itemClicked!(null);
+      expect(mockExportCallback).toHaveBeenCalledTimes(1);
+    });
+
+    it('should use modus-outlined icon style', () => {
+      const gridOptions = service.getGridOptions(mockBidBreakdownViewData, mockExportCallback);
+
+      const exportButton = gridOptions.toolbarOptions.items![0];
+      expect(exportButton.templateCssClass).toContain('modus-icons');
+      expect(exportButton.templateCssClass).toContain('modus-icons--outlined');
+    });
   });
 
   describe('currency symbol', () => {
     it('should set currencySymbol based on region service', () => {
-      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+      const gridOptions = service.getGridOptions(mockBidBreakdownViewData, mockExportCallback);
 
       expect(mockRegionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalled();
       expect(gridOptions.currencySymbol).toBe('$');
 
       jest.spyOn(mockRegionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue('£');
-      const gridOptionsWithPound = service.getGridOptions(mockBidBreakdownViewData);
+      const gridOptionsWithPound = service.getGridOptions(mockBidBreakdownViewData, mockExportCallback);
 
       expect(gridOptionsWithPound.currencySymbol).toBe('£');
     });
@@ -193,7 +257,7 @@ describe('BidBreakdownViewGridConfig', () => {
 
   describe('columns', () => {
     it('should retrieve and set columns from column definition service', () => {
-      const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
+      const gridOptions = service.getGridOptions(mockBidBreakdownViewData, mockExportCallback);
 
       expect(mockColumnDefinition.getColumns).toHaveBeenCalled();
       expect(gridOptions.columns).toBeDefined();

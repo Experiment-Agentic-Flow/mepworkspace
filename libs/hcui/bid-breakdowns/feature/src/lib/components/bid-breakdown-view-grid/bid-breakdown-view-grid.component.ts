@@ -23,7 +23,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 })
 export class BidBreakdownViewGridComponent implements OnInit {
   data = input<BidBreakdownView[]>([]);
-  @ViewChild(MEPGridComponent, { static: true }) mepGrid!: MEPGridComponent;
+  @ViewChild(MEPGridComponent) mepGrid!: MEPGridComponent;
 
   private readonly gridConfig = inject(BidBreakdownViewGridConfig);
   private readonly authenticateApi = inject(AuthenticateApi);
