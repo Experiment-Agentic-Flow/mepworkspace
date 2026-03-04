@@ -52,11 +52,22 @@ describe('ElementSuggestionOverlayComponent', () => {
 
     it('should render keyboard shortcut hints', () => {
       const el: HTMLElement = fixture.nativeElement;
-      const kbdElements = el.querySelectorAll('.shortcuts-section kbd');
-      expect(kbdElements.length).toBe(3);
-      expect(kbdElements[0].textContent).toBe('R');
-      expect(kbdElements[1].textContent).toBe('T');
-      expect(kbdElements[2].textContent).toBe('P');
+      const groups = el.querySelectorAll('.shortcuts-section .kbd-group');
+      expect(groups.length).toBe(3);
+      // First row: Tab
+      const firstKbds = groups[0].querySelectorAll('kbd');
+      expect(firstKbds.length).toBe(1);
+      expect(firstKbds[0].textContent).toBe('Tab');
+      // Second row: Shift + Tab
+      const secondKbds = groups[1].querySelectorAll('kbd');
+      expect(secondKbds.length).toBe(2);
+      expect(secondKbds[0].textContent).toBe('Shift');
+      expect(secondKbds[1].textContent).toBe('Tab');
+      // Third row: Shift + Click
+      const thirdKbds = groups[2].querySelectorAll('kbd');
+      expect(thirdKbds.length).toBe(2);
+      expect(thirdKbds[0].textContent).toBe('Shift');
+      expect(thirdKbds[1].textContent).toBe('Click');
     });
 
     it('should not render touch action buttons', () => {
@@ -64,13 +75,13 @@ describe('ElementSuggestionOverlayComponent', () => {
       expect(el.querySelector('.touch-actions')).toBeNull();
     });
 
-    it('should show Esc kbd in path mode header hint', () => {
+    it('should show shift+click hint in path mode header (desktop)', () => {
       fixture.componentRef.setInput('pathSelectionMode', true);
       fixture.detectChanges();
       const hint = fixture.nativeElement.querySelector('.header-path-hint');
       expect(hint).toBeTruthy();
-      expect(hint.querySelector('kbd')).toBeTruthy();
-      expect(hint.textContent).toContain('Esc');
+      expect(hint.querySelector('kbd')?.textContent).toBe('Shift');
+      expect(hint.textContent).toContain('Click end element');
     });
   });
 
@@ -129,13 +140,14 @@ describe('ElementSuggestionOverlayComponent', () => {
       expect(component.cancelPath.emit).toHaveBeenCalled();
     });
 
-    it('should not show Esc kbd in path mode header hint', () => {
+    it('should show Esc kbd and tap hint in path mode header (mobile)', () => {
       fixture.componentRef.setInput('pathSelectionMode', true);
       fixture.detectChanges();
       const hint = fixture.nativeElement.querySelector('.header-path-hint');
       expect(hint).toBeTruthy();
-      expect(hint.querySelector('kbd')).toBeNull();
+      expect(hint.querySelector('kbd')).toBeTruthy();
       expect(hint.textContent).toContain('Tap end element');
+      expect(hint.textContent).toContain('Esc');
     });
 
     it('should add mobile class to overlay', () => {

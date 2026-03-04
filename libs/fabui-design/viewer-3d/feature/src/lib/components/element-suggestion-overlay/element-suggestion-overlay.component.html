@@ -9,9 +9,9 @@
       <div class="header-right">
         @if (pathSelectionMode()) {
           @if (isMobileViewport()) {
-            <span class="header-path-hint">Tap end element…</span>
+            <span class="header-path-hint">Tap end element… <kbd>Esc</kbd></span>
           } @else {
-            <span class="header-path-hint">Click end element… <kbd>Esc</kbd></span>
+            <span class="header-path-hint"><kbd>Shift</kbd> + Click end element</span>
           }
         } @else {
           <span class="header-count">{{ selectionLabel() }}</span>
@@ -56,7 +56,7 @@
               </button>
             } @else {
               <button class="touch-action-btn" [class.touch-action-active]="pathSelectionMode()" (click)="pathToggle.emit(); $event.stopPropagation()" aria-label="Select path to element">
-                <modus-wc-icon name="pin" decorative size="sm"></modus-wc-icon>
+                <modus-wc-icon name="polygon_line_tool" decorative size="sm"></modus-wc-icon>
                 <span class="touch-action-label">Path</span>
               </button>
             }
@@ -65,19 +65,28 @@
           <!-- Keyboard shortcuts (desktop) -->
           <div class="shortcuts-section">
             <div class="shortcut-item">
-              <kbd>R</kbd>
+              <span class="kbd-group">
+                <kbd>Tab</kbd>
+              </span>
               <span class="shortcut-label">Grow selection forward</span>
               <modus-wc-icon name="arrow_right" decorative size="sm" class="direction-forward"></modus-wc-icon>
             </div>
             <div class="shortcut-item">
-              <kbd>T</kbd>
+              <span class="kbd-group">
+                <kbd>Shift</kbd>
+                <kbd>Tab</kbd>
+              </span>
               <span class="shortcut-label">Grow selection backward</span>
               <modus-wc-icon name="arrow_left" decorative size="sm" class="direction-backward"></modus-wc-icon>
             </div>
-            <div class="shortcut-item" [class.active]="pathSelectionMode()">
-              <kbd>P</kbd>
+            <div class="shortcut-item" [class.active]="shiftHeld()">
+              <span class="kbd-group">
+                <kbd>Shift</kbd>
+                <span class="kbd-separator">+</span>
+                <kbd>Click</kbd>
+              </span>
               <span class="shortcut-label">Select path to element</span>
-              <modus-wc-icon name="pin" decorative size="sm" class="direction-pin"></modus-wc-icon>
+              <modus-wc-icon name="polygon_line_tool" decorative size="sm" class="direction-pin"></modus-wc-icon>
             </div>
           </div>
         }

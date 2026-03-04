@@ -23,6 +23,7 @@ export class ElementSuggestionOverlayComponent {
   readonly statusType = input<'info' | 'success' | 'error'>('info');
   readonly pathSelectionMode = input<boolean>(false);
   readonly isMobileViewport = input<boolean>(false);
+  readonly shiftHeld = input<boolean>(false);
 
   readonly growForward = output<void>();
   readonly growBackward = output<void>();

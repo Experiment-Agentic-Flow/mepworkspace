@@ -122,10 +122,7 @@
 .wp-assemblies {
   flex-basis: 100%;
   margin-top: 4px;
-  padding: 8px;
-  background: var(--fab-color-surface-page);
-  border: 1px solid var(--fab-color-border-default);
-  border-radius: var(--fab-radius-md);
+  padding: 0;
 
   fabui-assembly-list-item {
     display: block;

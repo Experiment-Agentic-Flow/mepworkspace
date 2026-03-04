@@ -159,7 +159,6 @@ export class ModelPanelContentComponent {
   modelLoadingStateChanged = output<Map<string, boolean>>();
   projectSelected = output<Project>();
   activeFilterCountChanged = output<number>();
-  assemblyEditFromWpRequested = output<IFabItem>();
 
   private store = inject(Store);
   private fabUi3DViewerService = inject(FabUi3DViewerService);

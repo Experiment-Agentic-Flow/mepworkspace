@@ -1,8 +1,10 @@
 <div class="tab-content">
   @if (showAssemblyForm()) {
-    <!-- Inline assembly creation within WP focus -->
+    <!-- Inline assembly creation/edit within WP focus -->
     <div class="creation-mode-header">
-      <span class="creation-mode-title">Creating Assembly</span>
+      <span class="creation-mode-title">
+        {{ editingAssemblyInWp() ? 'Editing Assembly' : 'Creating Assembly' }}
+      </span>
     </div>
 
     <fabui-assembly-form
@@ -13,6 +15,7 @@
       [allAssemblies]="allAssemblies()"
       [nextColor]="nextAssemblyColor()"
       [loading]="loading()"
+      [editingAssembly]="editingAssemblyInWp()"
       (formSubmitted)="onAssemblyFormSubmitted($event)"
       (cancelRequested)="onCancelAssemblyForm()">
     </fabui-assembly-form>
