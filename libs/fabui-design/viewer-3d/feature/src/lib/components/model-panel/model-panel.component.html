@@ -46,7 +46,8 @@
           (filterStateChanged)="filterState.set($event)"
           (assemblyShowCreateFormChanged)="assemblyShowCreateForm.set($event)"
           (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)"
-          (colorByModeOutput)="onColorByModeChanged($event)" />
+          (colorByModeOutput)="onColorByModeChanged($event)"
+          (assemblyEditFromWpRequested)="onAssemblyEditFromWp($event)" />
       } @else {
         <fabui-bom-panel
           #bomPanel
@@ -120,7 +121,8 @@
                 (filterStateChanged)="filterState.set($event)"
                 (assemblyShowCreateFormChanged)="assemblyShowCreateForm.set($event)"
                 (assemblyBatchModeEnabledChanged)="assemblyBatchModeEnabled.set($event)"
-                (colorByModeOutput)="onColorByModeChanged($event)" />
+                (colorByModeOutput)="onColorByModeChanged($event)"
+                (assemblyEditFromWpRequested)="onAssemblyEditFromWp($event)" />
             } @else {
               <fabui-bom-panel
                 #bomPanel

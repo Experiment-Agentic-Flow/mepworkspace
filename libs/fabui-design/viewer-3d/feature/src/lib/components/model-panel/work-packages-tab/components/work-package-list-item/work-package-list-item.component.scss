@@ -3,6 +3,7 @@
 .wp-item {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 10px 12px;
   background: var(--fab-color-surface-primary);
@@ -34,8 +35,18 @@
     box-shadow: 0 0 0 1px var(--modus-primary, #0063a3);
   }
 
+  &.focused {
+    align-items: flex-start;
+  }
+
   &.highlighted {
     animation: highlight-pulse 2s ease-out;
+  }
+
+  &.disabled {
+    opacity: 0.45;
+    pointer-events: none;
+    cursor: default;
   }
 }
 
@@ -105,6 +116,47 @@
   transition: opacity 0.15s ease;
 
   // Buttons use size="xs" — no size token overrides needed
+}
+
+// Nested assemblies shown when WP is focused (inside .wp-item)
+.wp-assemblies {
+  flex-basis: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  background: var(--fab-color-surface-page);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md);
+
+  fabui-assembly-list-item {
+    display: block;
+    margin-bottom: 4px;
+
+    &:last-of-type {
+      margin-bottom: 0;
+    }
+
+    ::ng-deep .assembly-item {
+      padding: 6px 8px;
+      gap: 8px;
+      font-size: 12px;
+    }
+  }
+}
+
+.wp-assemblies-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fab-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 6px;
+}
+
+.wp-create-assembly {
+  margin-top: 8px;
 }
 
 // Delete confirmation modal styles

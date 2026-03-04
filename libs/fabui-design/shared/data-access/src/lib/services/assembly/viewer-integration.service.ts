@@ -8,6 +8,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { AssemblyFacade } from '../../+state/assembly/assembly.facade';
 import { DomainType, IFabItem, AssemblyStatusType, STATUS_COLORS, getStatusColor, getNextWorkPackageColor } from '../../models/assembly.model';
+import { ViewerStateMachineService } from '../viewer/viewer-state-machine.service';
 
 /**
  * Element info extracted from the viewer
@@ -49,12 +50,16 @@ export interface ViewerColorBridge {
 @Injectable({ providedIn: 'root' })
 export class ViewerIntegrationService {
   private assemblyFacade = inject(AssemblyFacade);
+  private stateMachine = inject(ViewerStateMachineService);
 
   // Current viewer instance reference (direct/tarball mode)
   private viewerInstance = signal<any>(null);
 
   // Iframe color bridge (federated mode)
   private iframeBridge: ViewerColorBridge | null = null;
+
+  /** Element IDs hidden by the silent filter (focus modes). Tracked for cleanup. */
+  private silentFilterHiddenIds = new Set<string>();
 
   /**
    * True while a programmatic selection (e.g. assembly highlight) is in progress.
@@ -279,17 +284,21 @@ export class ViewerIntegrationService {
         }
       }
 
-      // During assembly creation mode, filter out already-assigned element IDs
-      // so users cannot accidentally select parts that belong to another assembly
-      const filteredIds = this.creationModeActive()
-        ? allSelectedIds.filter(id => !this.assignedElementIds.has(id))
-        : allSelectedIds;
+      // Delegate filtering and expansion to the state machine
+      const interceptedIds = this.stateMachine.interceptSelection(allSelectedIds);
 
-      // In WP mode, expand to full assemblies when a member is selected
-      const expandedIds = this.expandSelectionForWpAssemblies(filteredIds);
+      // Sync viewer when interception changed the set (e.g. expanded to full assembly)
+      if (interceptedIds.length !== allSelectedIds.length ||
+          !interceptedIds.every((id, i) => id === allSelectedIds[i])) {
+        if (interceptedIds.length === 0) {
+          this.clearViewerSelection();
+        } else {
+          this.selectElementsInViewer(interceptedIds);
+        }
+      }
 
       // Update facade with selected IDs
-      this.assemblyFacade.setSelectedElements(expandedIds);
+      this.assemblyFacade.setSelectedElements(interceptedIds);
     } catch (error) {
     }
   }
@@ -305,11 +314,21 @@ export class ViewerIntegrationService {
     try {
       const selectedIds = event.detail?.selectedIds || event.selectedIds || [];
 
-      // In WP mode, expand to full assemblies when a member is selected
-      const expandedIds = this.expandSelectionForWpAssemblies(selectedIds);
+      // Delegate filtering and expansion to the state machine
+      const interceptedIds = this.stateMachine.interceptSelection(selectedIds);
+
+      // Sync viewer when interception changed the set
+      if (interceptedIds.length !== selectedIds.length ||
+          !interceptedIds.every((id: string, i: number) => id === selectedIds[i])) {
+        if (interceptedIds.length === 0) {
+          this.clearViewerSelection();
+        } else {
+          this.selectElementsInViewer(interceptedIds);
+        }
+      }
 
       // Update the assembly facade with selected element IDs
-      this.assemblyFacade.setSelectedElements(expandedIds);
+      this.assemblyFacade.setSelectedElements(interceptedIds);
 
     } catch (error) {
     }
@@ -2151,50 +2170,144 @@ export class ViewerIntegrationService {
     }
   }
 
+  // ============================================
+  // ELEMENT VISIBILITY (TRUE HIDE — removes edges too)
+  // ============================================
+
   /**
-   * Show all elements (cancel isolation)
+   * Truly hide elements by toggling the web3d model-level visibility flag.
+   * Unlike `setCustomMaterial({opacity:0})`, this removes both surfaces
+   * AND edges from the render passes.
+   *
+   * Falls back to opacity-based hiding for iframe mode and viewers
+   * that do not expose `setVisibility`.
    */
-  async showAllElements(): Promise<void> {
+  async hideElements(elementIds: string[]): Promise<void> {
+    if (elementIds.length === 0) return;
+
+    const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
+
+    // --- Iframe (federated) mode: opacity-based fallback ---
+    if (!viewer && this.iframeBridge) {
+      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
+        modelId,
+        entityIds: ids,
+        color: '#000000',
+        opacity: 0,
+      }));
+      this.iframeBridge.colorizeElements(entries);
+      return;
+    }
+
     if (!viewer) return;
 
-    try {
-      if (viewer.showAll) {
-        await viewer.showAll();
-      } else if (viewer.resetVisibility) {
-        await viewer.resetVisibility();
-      }
+    for (const [modelId, entityIds] of modelGroups) {
+      const model = this.getModelById(viewer, modelId);
+      if (!model) continue;
 
-    } catch (error) {
+      // Prefer true visibility toggle (hides edges + faces)
+      if (typeof model.setVisibility === 'function') {
+        try { await model.setVisibility(entityIds, false); continue; } catch { /* fall through */ }
+      }
+      if (typeof model.setEntityVisibility === 'function') {
+        try { await model.setEntityVisibility(entityIds, false); continue; } catch { /* fall through */ }
+      }
+      // Last resort: opacity 0 (edges may still show)
+      if (typeof model.setCustomMaterial === 'function') {
+        await model.setCustomMaterial(entityIds, { opacity: 0 });
+      }
     }
+
+    this.requestViewerRedraw(viewer);
   }
 
   /**
-   * Apply filter to viewer - show only elements matching filter criteria
-   * @param visibleElementIds Array of element IDs that should be visible
+   * Re-show elements previously hidden by `hideElements`.
+   * Reverses the visibility flag set by the model API.
    */
-  async applyFilter(visibleElementIds: string[]): Promise<void> {
+  async unhideElements(elementIds: string[]): Promise<void> {
+    if (elementIds.length === 0) return;
+
+    const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
+
+    // --- Iframe mode ---
+    if (!viewer && this.iframeBridge) {
+      const entries = Array.from(modelGroups.entries()).map(([modelId, ids]) => ({
+        modelId,
+        entityIds: ids,
+      }));
+      this.iframeBridge.resetElementColors(entries);
+      return;
+    }
+
     if (!viewer) return;
 
-    try {
-      // If no filters (all visible), show all
-      if (visibleElementIds.length === 0) {
-        await this.showAllElements();
-        return;
-      }
+    for (const [modelId, entityIds] of modelGroups) {
+      const model = this.getModelById(viewer, modelId);
+      if (!model) continue;
 
-      // Use isolateObjects to show only filtered elements
-      if (viewer.isolateObjects) {
-        await viewer.isolateObjects(visibleElementIds);
-      } else if (viewer.showOnly) {
-        await viewer.showOnly(visibleElementIds);
-      } else if (viewer.setVisibility) {
-        // Alternative: set visibility for each element
-        // This would require getting all elements first and setting visibility individually
+      if (typeof model.setVisibility === 'function') {
+        try { await model.setVisibility(entityIds, true); continue; } catch { /* fall through */ }
       }
+      if (typeof model.setEntityVisibility === 'function') {
+        try { await model.setEntityVisibility(entityIds, true); continue; } catch { /* fall through */ }
+      }
+      // Fallback: reset custom materials (removes the opacity-0 override)
+      if (typeof model.resetCustomMaterials === 'function') {
+        await model.resetCustomMaterials(entityIds);
+      }
+    }
 
-    } catch (error) {
+    this.requestViewerRedraw(viewer);
+  }
+
+  /**
+   * Restore elements hidden by a previous `applyFilter` call.
+   */
+  async showAllElements(): Promise<void> {
+    if (this.silentFilterHiddenIds.size === 0) return;
+
+    await this.unhideElements(Array.from(this.silentFilterHiddenIds));
+    this.silentFilterHiddenIds.clear();
+  }
+
+  /**
+   * Apply silent filter — truly hide every element NOT in `visibleElementIds`.
+   *
+   * Uses the web3d model visibility API to remove both surfaces and edges.
+   * Falls back to opacity-based hiding in iframe mode.
+   *
+   * @param visibleElementIds Element IDs that should remain visible.
+   * @param allElementIds     Full set of known element IDs so we can
+   *                          compute the complement to hide.
+   */
+  async applyFilter(visibleElementIds: string[], allElementIds?: string[]): Promise<void> {
+    if (visibleElementIds.length === 0) {
+      await this.showAllElements();
+      return;
+    }
+
+    const visibleSet = new Set(visibleElementIds);
+
+    const all = allElementIds?.length
+      ? allElementIds
+      : await this.getAvailableElementIds();
+
+    const toHide = all.filter(id => !visibleSet.has(id));
+
+    // Restore any previous silent-filter hidden elements first
+    if (this.silentFilterHiddenIds.size > 0) {
+      await this.unhideElements(Array.from(this.silentFilterHiddenIds));
+      this.silentFilterHiddenIds.clear();
+    }
+
+    if (toHide.length > 0) {
+      await this.hideElements(toHide);
+      for (const id of toHide) {
+        this.silentFilterHiddenIds.add(id);
+      }
     }
   }
 
@@ -2237,54 +2350,36 @@ export class ViewerIntegrationService {
   }
 
   // ============================================
-  // ASSEMBLY CREATION MODE
+  // ASSEMBLY CREATION MODE (delegated to state machine)
   // ============================================
-
-  /** Whether assembly creation mode is active (ghosts assigned elements, filters selection) */
-  private creationModeActive = signal(false);
-
-  /** Element IDs already assigned to existing assemblies (used for ghost + filter) */
-  private assignedElementIds = new Set<string>();
 
   /**
    * Enter assembly creation mode.
-   * - Hides elements that already belong to an assembly (opacity 0)
-   *   so they are invisible and effectively non-selectable
-   * - Keeps unassigned elements fully visible and selectable
-   * - Filters future selection events to exclude assigned elements as a safety net
-   *
-   * @param assemblies Assemblies whose element IDs should be hidden
-   * @param extraExcludeIds Additional element IDs to hide and exclude from selection
-   *        (e.g. loose elements already assigned to other work packages)
+   * Delegates to the state machine for state tracking and to this service
+   * for visual effects (ghosting assigned elements).
    */
   async enterAssemblyCreationMode(assemblies: IFabItem[], extraExcludeIds?: string[]): Promise<void> {
-    // Build the set of already-assigned element IDs
-    this.assignedElementIds.clear();
+    const assignedIds = new Set<string>();
     for (const assembly of assemblies) {
       if (assembly.itemIds) {
         for (const id of assembly.itemIds) {
-          this.assignedElementIds.add(id);
+          assignedIds.add(id);
         }
       }
     }
-
-    // Also exclude any extra IDs (e.g. loose elements from other WPs)
     if (extraExcludeIds) {
       for (const id of extraExcludeIds) {
-        this.assignedElementIds.add(id);
+        assignedIds.add(id);
       }
     }
 
-    this.creationModeActive.set(true);
+    this.stateMachine.setAssignedElementIds(assignedIds);
 
-    // Clear any existing colorization first
     await this.clearAllColors();
 
-    // Hide assigned elements by setting opacity to 0
-    // This makes them invisible so users can't click them
-    const assignedIds = Array.from(this.assignedElementIds);
-    if (assignedIds.length > 0) {
-      await this.colorizeElements(assignedIds, '#000000', 0);
+    const ids = Array.from(assignedIds);
+    if (ids.length > 0) {
+      await this.colorizeElements(ids, '#000000', 0);
     }
   }
 
@@ -2296,13 +2391,10 @@ export class ViewerIntegrationService {
     assemblies: IFabItem[],
     workPackages: IFabItem[]
   ): Promise<void> {
-    this.creationModeActive.set(false);
-    this.assignedElementIds.clear();
+    this.stateMachine.setAssignedElementIds(new Set());
 
-    // First, clear all custom materials (including the opacity=0 hiding)
     await this.clearAllColors();
 
-    // Then restore the active color mode
     const allElementIds = await this.getAvailableElementIds();
 
     switch (colorByMode) {
@@ -2316,7 +2408,6 @@ export class ViewerIntegrationService {
         await this.colorizeByStatus(assemblies, allElementIds);
         break;
       default:
-        // Already cleared above
         break;
     }
   }
@@ -2325,90 +2416,47 @@ export class ViewerIntegrationService {
    * Whether assembly creation mode is currently active.
    */
   isCreationModeActive(): boolean {
-    return this.creationModeActive();
+    return this.stateMachine.isCreationMode();
   }
 
   /**
-   * Filter selection events during assembly creation mode.
-   * Removes IDs that belong to already-assigned elements.
-   * Returns the filtered list (or the original list if not in creation mode).
-   *
-   * Call this from any code path that receives selection events (direct or iframe).
+   * Filter selection events during creation mode.
+   * @deprecated Use stateMachine.interceptSelection() instead.
    */
   filterSelectionForCreationMode(elementIds: string[]): string[] {
-    if (!this.creationModeActive() || this.assignedElementIds.size === 0) {
-      return elementIds;
-    }
-    return elementIds.filter(id => !this.assignedElementIds.has(id));
+    return this.stateMachine.interceptSelection(elementIds);
   }
 
-  // ---- WP-mode assembly expansion ----
-  // When active, selecting any element of an assembly auto-selects the full assembly.
-
-  /** elementId → all itemIds of the assembly that element belongs to */
-  private wpAssemblyExpansionMap = new Map<string, string[]>();
-
   /**
-   * Populate the assembly expansion map for WP creation/edit mode.
-   * Call this when entering WP form mode so that selection events
-   * can expand a single element click to the full assembly.
+   * @deprecated Use stateMachine.updateExpansionMaps() instead.
    */
   setWpAssemblyExpansionMap(assemblies: IFabItem[], editingWpId: string | null): void {
-    this.wpAssemblyExpansionMap.clear();
-    for (const assembly of assemblies) {
-      if (assembly.workPackageId && assembly.workPackageId !== editingWpId) continue;
-      if (assembly.itemIds && assembly.itemIds.length > 0) {
-        for (const eid of assembly.itemIds) {
-          this.wpAssemblyExpansionMap.set(eid, assembly.itemIds);
-        }
-      }
-    }
-  }
-
-  /** Clear the assembly expansion map (call when exiting WP form mode). */
-  clearWpAssemblyExpansionMap(): void {
-    this.wpAssemblyExpansionMap.clear();
+    this.stateMachine.updateExpansionMaps(assemblies, []);
   }
 
   /**
-   * Expand element IDs to include full assemblies.
-   * If any element belongs to an assembly tracked by the expansion map,
-   * all elements of that assembly are included in the result.
-   * Returns the original array unchanged when no expansion is needed.
+   * @deprecated Use stateMachine.updateExpansionMaps() instead.
+   */
+  clearWpAssemblyExpansionMap(): void {
+    this.stateMachine.updateExpansionMaps([], []);
+  }
+
+  /**
+   * @deprecated Use stateMachine.interceptSelection() instead.
    */
   expandSelectionForWpAssemblies(elementIds: string[]): string[] {
-    if (this.wpAssemblyExpansionMap.size === 0 || elementIds.length === 0) {
-      return elementIds;
-    }
-    const result = new Set(elementIds);
-    let expanded = false;
-    for (const eid of elementIds) {
-      const assemblyItemIds = this.wpAssemblyExpansionMap.get(eid);
-      if (assemblyItemIds) {
-        for (const aid of assemblyItemIds) {
-          if (!result.has(aid)) {
-            result.add(aid);
-            expanded = true;
-          }
-        }
-      }
-    }
-    return expanded ? [...result] : elementIds;
+    return this.stateMachine.interceptSelection(elementIds);
   }
 
   /**
    * Add newly created assembly elements to the hidden set during creation mode.
-   * Called after an assembly is successfully created while staying in creation mode
    * ("Create & Continue" flow). Hides the new elements so they can't be re-selected.
    */
   async addToCreationModeHiddenElements(elementIds: string[]): Promise<void> {
-    if (!this.creationModeActive()) return;
+    if (!this.stateMachine.isCreationMode()) return;
 
-    for (const id of elementIds) {
-      this.assignedElementIds.add(id);
-    }
+    this.stateMachine.addAssignedElementIds(elementIds);
 
-    // Hide the newly assigned elements
     if (elementIds.length > 0) {
       await this.colorizeElements(elementIds, '#000000', 0);
     }
@@ -2445,6 +2493,15 @@ export class ViewerIntegrationService {
       await new Promise(resolve => setTimeout(resolve, 500));
     } finally {
       this.isProgrammaticSelection.set(false);
+    }
+  }
+
+  /**
+   * Zoom the camera to fit the current selection.
+   */
+  fitToSelection(): void {
+    if (this.iframeBridge?.fitToSelection) {
+      this.iframeBridge.fitToSelection();
     }
   }
 

@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, inject, ViewChild, DestroyRef } from '@angular/core';
+import { Component, input, output, signal, computed, inject, effect, ViewChild, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -10,10 +10,13 @@ import {
 import {
   IFabItem,
   AssemblyFacade,
+  AssemblyCreateRequest,
   ViewerIntegrationService,
+  ViewerStateMachineService,
   WorkPackageCreateRequest,
   WorkPackageUpdateRequest,
   getNextWorkPackageColor,
+  getNextAssemblyColor,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   WorkPackageFormComponent,
@@ -23,6 +26,7 @@ import {
   WorkPackageLooseData,
 } from './components/work-package-form/work-package-form.component';
 import { WorkPackageListComponent } from './components/work-package-list/work-package-list.component';
+import { AssemblyFormComponent, AssemblyFormData } from '../assemblies-tab/components/assembly-form/assembly-form.component';
 
 /**
  * Work Packages Tab Component
@@ -52,6 +56,7 @@ import { WorkPackageListComponent } from './components/work-package-list/work-pa
     ModusWcProgressComponent,
     WorkPackageFormComponent,
     WorkPackageListComponent,
+    AssemblyFormComponent,
   ],
   templateUrl: './work-packages-tab.component.html',
   styleUrl: './work-packages-tab.component.scss',
@@ -59,6 +64,7 @@ import { WorkPackageListComponent } from './components/work-package-list/work-pa
 export class WorkPackagesTabComponent {
   private assemblyFacade = inject(AssemblyFacade);
   private viewerIntegration = inject(ViewerIntegrationService);
+  private viewerStateMachine = inject(ViewerStateMachineService);
 
   @ViewChild(WorkPackageFormComponent) private wpForm?: WorkPackageFormComponent;
 
@@ -73,12 +79,18 @@ export class WorkPackagesTabComponent {
   // Outputs
   readonly createRequested = output<void>();
   readonly workPackageClicked = output<IFabItem>();
+  readonly focusRequested = output<IFabItem>();
+  readonly assemblyEditRequested = output<IFabItem>();
 
   // Local state
   readonly showForm = signal(false);
   readonly editingWorkPackage = signal<IFabItem | null>(null);
   readonly selectedWorkPackageId = signal<string | null>(null);
   readonly loosePartToWpMap = signal<Record<string, string>>({});
+
+  // Inline assembly creation state (within WP focus)
+  readonly showAssemblyForm = signal(false);
+  readonly assemblyCreationWpId = signal<string | null>(null);
 
   // Pending form data for post-create assignments
   private pendingFormData: WorkPackageFormData | null = null;
@@ -91,19 +103,38 @@ export class WorkPackagesTabComponent {
   readonly showSuccessToast = signal(false);
 
   // Computed
+  readonly viewerFocusedWpId = computed(() =>
+    this.viewerStateMachine.focusedWorkPackageId()
+  );
+
   readonly usedWpColors = computed(() =>
     this.workPackages().map((wp) => wp.workPackageColor).filter((c): c is string => !!c)
   );
   readonly nextWpColor = computed(() => getNextWorkPackageColor(this.usedWpColors()));
+
+  readonly usedAssemblyColors = computed(() =>
+    this.allAssemblies().map(a => a.assemblyColor).filter((c): c is string => !!c)
+  );
+  readonly nextAssemblyColor = computed(() => getNextAssemblyColor(this.usedAssemblyColors()));
 
   constructor() {
     // Create success — apply pending assignments, show feedback, reset form for next WP
     this.assemblyFacade.createWorkPackageSuccess$
       .pipe(takeUntilDestroyed())
       .subscribe(({ workPackage }) => {
-        if (this.pendingFormData) {
-          this.applyAssignments(workPackage.id, this.pendingFormData);
+        const formData = this.pendingFormData;
+        if (formData) {
+          this.applyAssignments(workPackage.id, formData);
           this.pendingFormData = null;
+        }
+
+        // Hide the newly-created WP's elements so they can't be re-selected
+        // (same pattern as assembly creation's addToCreationModeHiddenElements)
+        if (formData) {
+          const idsToHide = this.collectFormElementIds(formData);
+          if (idsToHide.length > 0) {
+            this.viewerIntegration.addToCreationModeHiddenElements(idsToHide);
+          }
         }
 
         // Show success feedback
@@ -130,6 +161,42 @@ export class WorkPackagesTabComponent {
     this.assemblyFacade.loosePartToWorkPackageMap$
       .pipe(takeUntilDestroyed())
       .subscribe((map) => this.loosePartToWpMap.set(map));
+
+    // Assembly creation success — auto-assign to the focused WP
+    this.assemblyFacade.createAssemblySuccess$
+      .pipe(takeUntilDestroyed())
+      .subscribe(({ result }) => {
+        if (!result.success || !result.assembly) return;
+        const targetWpId = this.assemblyCreationWpId();
+        if (!targetWpId) return;
+
+        // Auto-assign the new assembly to the focused WP
+        this.assemblyFacade.assignAssemblyToWorkPackage(result.assembly.id, targetWpId);
+
+        // Hide newly created assembly's elements so they can't be re-selected
+        if (result.assembly.itemIds?.length) {
+          this.viewerIntegration.addToCreationModeHiddenElements(result.assembly.itemIds);
+        }
+
+        // Clear selection and stay in creation mode for next assembly
+        this.viewerIntegration.clearViewerSelection();
+        this.assemblyFacade.clearSelectedElements();
+      });
+
+    // React to external creation-mode exits (e.g. breadcrumb Close button).
+    effect(() => {
+      const inCreation = this.viewerStateMachine.isCreationMode();
+      if (!inCreation && this.showForm()) {
+        this.editingWorkPackage.set(null);
+        this.selectedWorkPackageId.set(null);
+        this.showForm.set(false);
+        this.dismissSuccessToast();
+      }
+      if (!inCreation && this.showAssemblyForm()) {
+        this.showAssemblyForm.set(false);
+        this.assemblyCreationWpId.set(null);
+      }
+    }, { allowSignalWrites: true });
   }
 
   // ============================================
@@ -139,9 +206,6 @@ export class WorkPackagesTabComponent {
   private async enterWpFormMode(): Promise<void> {
     const editingWpId = this.editingWorkPackage()?.id || null;
 
-    // Collect element IDs that should be hidden/non-selectable:
-    // - Loose elements from OTHER work packages (can't belong to two WPs)
-    // - Assembly elements from assemblies already assigned to OTHER WPs
     const excludeIds: string[] = [];
     for (const wp of this.workPackages()) {
       if (wp.id === editingWpId) continue;
@@ -153,7 +217,6 @@ export class WorkPackagesTabComponent {
         }
       }
     }
-    // Also hide elements of assemblies assigned to OTHER work packages
     for (const assembly of this.allAssemblies()) {
       if (assembly.workPackageId && assembly.workPackageId !== editingWpId) {
         if (assembly.itemIds) {
@@ -162,15 +225,15 @@ export class WorkPackagesTabComponent {
       }
     }
 
-    // Populate the expansion map immediately (before any async work) so it's
-    // ready the moment the user clicks an element in the viewer.
+    // Transition the state machine
+    this.viewerStateMachine.enterWorkPackageCreation();
+
+    // Update expansion maps in the state machine for assembly-level selection
+    this.viewerStateMachine.updateExpansionMaps(this.allAssemblies(), this.workPackages());
     this.viewerIntegration.setWpAssemblyExpansionMap(this.allAssemblies(), editingWpId);
 
-    // Don't ghost ALL assembly elements — in WP mode, users can select
-    // assembly parts to auto-add that assembly. Only ghost the excluded ones.
     await this.viewerIntegration.enterAssemblyCreationMode([], excludeIds);
 
-    // If editing, pre-select the WP's existing loose parts in the viewer
     const wp = this.editingWorkPackage();
     if (wp?.children) {
       const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
@@ -192,8 +255,16 @@ export class WorkPackagesTabComponent {
     this.selectedWorkPackageId.set(null);
     this.showForm.set(false);
     this.dismissSuccessToast();
+
+    // Transition the state machine back
+    this.viewerStateMachine.exitWorkPackageCreation();
+
     this.viewerIntegration.clearWpAssemblyExpansionMap();
-    this.viewerIntegration.exitAssemblyCreationMode('default', this.allAssemblies(), this.workPackages());
+    this.viewerIntegration.exitAssemblyCreationMode(
+      this.viewerStateMachine.colorByMode(),
+      this.allAssemblies(),
+      this.workPackages()
+    );
     this.assemblyFacade.clearSelectedElements();
   }
 
@@ -222,28 +293,91 @@ export class WorkPackagesTabComponent {
     this.createRequested.emit();
   }
 
+  async onWorkPackageFocus(wp: IFabItem): Promise<void> {
+    this.viewerStateMachine.focusWorkPackage(wp.id, wp.name);
+    await this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.workPackages()
+    );
+    this.focusRequested.emit(wp);
+  }
+
+  async onExitWorkPackageFocus(): Promise<void> {
+    this.viewerStateMachine.exitWorkPackageFocus();
+    await this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.workPackages()
+    );
+  }
+
   async onWorkPackageClick(wp: IFabItem): Promise<void> {
-    // Toggle selection: clicking the same WP deselects it
     const currentId = this.selectedWorkPackageId();
     if (currentId === wp.id) {
       this.selectedWorkPackageId.set(null);
-      await this.viewerIntegration.clearAllColors();
+      this.viewerIntegration.clearViewerSelection();
       return;
     }
 
     this.selectedWorkPackageId.set(wp.id);
 
     const elementIds = this.collectWorkPackageElementIds(wp);
-    console.log(`[WorkPackagesTab] onWorkPackageClick: wp="${wp.name}", elements=${elementIds.length}`);
-
     if (elementIds.length > 0) {
-      if (wp.workPackageColor) {
-        await this.viewerIntegration.clearAllColors();
-        await this.viewerIntegration.colorizeElements(elementIds, wp.workPackageColor);
-      }
       await this.viewerIntegration.selectAndZoomToElements(elementIds);
     }
     this.workPackageClicked.emit(wp);
+  }
+
+  onAssemblyClickedInWp(assembly: IFabItem): void {
+    this.viewerIntegration.highlightAssembly(assembly);
+  }
+
+  onAssemblyEditInWp(assembly: IFabItem): void {
+    this.assemblyEditRequested.emit(assembly);
+  }
+
+  async onCreateAssemblyInWp(wpId: string): Promise<void> {
+    this.assemblyCreationWpId.set(wpId);
+    this.showAssemblyForm.set(true);
+
+    this.viewerStateMachine.enterAssemblyCreation();
+    await this.viewerIntegration.enterAssemblyCreationMode(this.allAssemblies());
+  }
+
+  onAssemblyFormSubmitted(formData: AssemblyFormData): void {
+    const elementIds = this.selectedElementIds();
+    if (elementIds.length === 0 || !formData.name) return;
+
+    const request: AssemblyCreateRequest = {
+      name: formData.name,
+      elementIds,
+      modelId: 'current-model',
+      domain: formData.domain,
+      workPackageId: this.assemblyCreationWpId() || undefined,
+      color: formData.color || this.nextAssemblyColor(),
+    };
+    this.assemblyFacade.createAssembly(request);
+  }
+
+  async onCancelAssemblyForm(): Promise<void> {
+    this.showAssemblyForm.set(false);
+    this.assemblyCreationWpId.set(null);
+
+    this.viewerStateMachine.exitAssemblyCreation();
+    await this.viewerIntegration.exitAssemblyCreationMode(
+      this.viewerStateMachine.colorByMode(),
+      this.allAssemblies(),
+      this.workPackages()
+    );
+    this.assemblyFacade.clearSelectedElements();
+
+    // Re-apply WP focus visual rules now that we're back in WorkPackageFocus
+    await this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.workPackages()
+    );
   }
 
   onEditWorkPackage(wp: IFabItem): void {
@@ -377,6 +511,27 @@ export class WorkPackagesTabComponent {
       clearTimeout(this.successTimer);
       this.successTimer = null;
     }
+  }
+
+  /**
+   * Collect all viewer element IDs referenced by form data
+   * (assembly itemIds + loose element IDs) for transparency hiding.
+   */
+  private collectFormElementIds(formData: WorkPackageFormData): string[] {
+    const ids: string[] = [];
+
+    // Resolve assembly IDs → actual element IDs via the assemblies list
+    for (const assemblyId of formData.assemblyIds) {
+      const assembly = this.allAssemblies().find(a => a.id === assemblyId);
+      if (assembly?.itemIds) {
+        ids.push(...assembly.itemIds);
+      }
+    }
+
+    // Loose element IDs are already viewer-level IDs
+    ids.push(...formData.looseElementIds);
+
+    return ids;
   }
 
   private applyAssignments(wpId: string, formData: WorkPackageFormData): void {

@@ -3,6 +3,7 @@
   [class.active]="isActive()"
   [class.focused]="isFocused()"
   [class.highlighted]="isHighlighted()"
+  [class.disabled]="disabled()"
   (click)="onItemClick()">
 
   <!-- Color indicator -->
@@ -28,29 +29,84 @@
     </div>
   </div>
 
-  <!-- Actions (show on hover) -->
-  <div class="wp-actions">
-    <modus-wc-button
-      variant="borderless"
-      color="tertiary"
-      size="xs"
-      icon-only
-      aria-label="Edit work package"
-      title="Edit work package"
-      (buttonClick)="onEdit($event)">
-      <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
-    </modus-wc-button>
-    <modus-wc-button
-      variant="borderless"
-      color="danger"
-      size="xs"
-      icon-only
-      aria-label="Delete work package"
-      title="Delete work package"
-      (buttonClick)="onDeleteClick($event)">
-      <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
-    </modus-wc-button>
-  </div>
+  <!-- Actions (show on hover, hidden when disabled) -->
+  @if (!disabled()) {
+    <div class="wp-actions" (click)="$event.stopPropagation()">
+      @if (isFocused()) {
+        <modus-wc-button
+          variant="borderless"
+          color="tertiary"
+          size="xs"
+          icon-only
+          aria-label="Exit focus"
+          title="Exit focus"
+          (buttonClick)="onExitFocus($event)">
+          <modus-wc-icon name="expand" decorative size="sm"></modus-wc-icon>
+        </modus-wc-button>
+      } @else {
+        <modus-wc-button
+          variant="borderless"
+          color="tertiary"
+          size="xs"
+          icon-only
+          aria-label="Focus on work package"
+          title="Focus on work package"
+          (buttonClick)="onFocus($event)">
+          <modus-wc-icon name="collapse" decorative size="sm"></modus-wc-icon>
+        </modus-wc-button>
+      }
+      <modus-wc-button
+        variant="borderless"
+        color="tertiary"
+        size="xs"
+        icon-only
+        aria-label="Edit work package"
+        title="Edit work package"
+        (buttonClick)="onEdit($event)">
+        <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+      </modus-wc-button>
+      <modus-wc-button
+        variant="borderless"
+        color="danger"
+        size="xs"
+        icon-only
+        aria-label="Delete work package"
+        title="Delete work package"
+        (buttonClick)="onDeleteClick($event)">
+        <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+      </modus-wc-button>
+    </div>
+  }
+
+  <!-- Contained assemblies (inside the WP card when focused) -->
+  @if (isFocused()) {
+    <div class="wp-assemblies" (click)="$event.stopPropagation()">
+      <div class="wp-assemblies-header">
+        <modus-wc-icon name="layer" decorative size="sm"></modus-wc-icon>
+        Assemblies ({{ containedAssemblies().length }})
+      </div>
+      @for (assembly of containedAssemblies(); track assembly.id) {
+        <fabui-assembly-list-item
+          [assembly]="assembly"
+          [showFocusAction]="false"
+          [showDeleteAction]="false"
+          (itemClicked)="onAssemblyClicked($event)"
+          (editRequested)="onAssemblyEdit($event)">
+        </fabui-assembly-list-item>
+      }
+      <div class="wp-create-assembly">
+        <modus-wc-button
+          variant="outlined"
+          color="primary"
+          size="sm"
+          [fullWidth]="true"
+          (buttonClick)="onCreateAssemblyInWp()">
+          <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+          Assembly
+        </modus-wc-button>
+      </div>
+    </div>
+  }
 </div>
 
 <!-- Delete confirmation modal -->

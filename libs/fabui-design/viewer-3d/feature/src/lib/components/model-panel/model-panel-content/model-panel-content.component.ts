@@ -25,6 +25,8 @@ import {
   getStatusColor,
   IFabItem,
   ViewerIntegrationService,
+  ViewerStateMachineService,
+  ViewerState,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
@@ -156,12 +158,14 @@ export class ModelPanelContentComponent {
   modelVisibilityStateChanged = output<Map<string, boolean>>();
   modelLoadingStateChanged = output<Map<string, boolean>>();
   projectSelected = output<Project>();
-  activeFilterCountChanged = output<number>(); // Emit filter count changes
+  activeFilterCountChanged = output<number>();
+  assemblyEditFromWpRequested = output<IFabItem>();
 
   private store = inject(Store);
   private fabUi3DViewerService = inject(FabUi3DViewerService);
   private assemblyFacade = inject(AssemblyFacade);
   private viewerIntegration = inject(ViewerIntegrationService);
+  private viewerStateMachine = inject(ViewerStateMachineService);
   private toastService = inject(MepToastService);
 
   // Assembly-related state
@@ -239,13 +243,29 @@ export class ModelPanelContentComponent {
       this.colorByModeOutput.emit(mode);
     });
 
-    // Effect to handle side effects when view changes
+    // Effect to handle side effects when view changes — including state machine transitions
     effect(() => {
       const view = this.activeView();
+      const sm = this.viewerStateMachine;
+      const current = sm.currentState();
 
-      // NOTE: Do NOT auto-set colorByMode based on active tab.
-      // The user's explicit color-by selection (from the overlay or appearance tab)
-      // must always be respected. Switching tabs should not change the colorization.
+      // Skip state transitions if in focus or creation mode (those are managed explicitly)
+      if (!sm.isFocusMode() && !sm.isCreationMode()) {
+        if (view === 'assemblies' && current !== ViewerState.AssemblyMode) {
+          sm.enterAssemblyMode();
+          this.applyCurrentVisualRules();
+        } else if (view === 'workPackages' && current !== ViewerState.WorkPackageMode) {
+          sm.enterWorkPackageMode();
+          this.applyCurrentVisualRules();
+        } else if (
+          view !== 'assemblies' && view !== 'workPackages' &&
+          (current === ViewerState.AssemblyMode || current === ViewerState.WorkPackageMode)
+        ) {
+          if (current === ViewerState.AssemblyMode) sm.exitAssemblyMode();
+          else sm.exitWorkPackageMode();
+          this.applyCurrentVisualRules();
+        }
+      }
 
       // Load BOM data when switching to filters tab if not already loaded
       if (view === 'filters' && this.bomParts().length === 0 && !this.bomLoading()) {
@@ -1006,7 +1026,16 @@ export class ModelPanelContentComponent {
    * in-progress creation doesn't leak into the viewer state.
    */
   cancelActiveCreation(): void {
-    if (!this.viewerIntegration.isCreationModeActive()) return;
+    // Only run viewer cleanup if creation mode is still active in the state machine.
+    // The breadcrumb close may have already exited the state, but the form UI still needs resetting.
+    if (this.viewerIntegration.isCreationModeActive()) {
+      this.assemblyFacade.cancelAssemblyCreation();
+      this.viewerIntegration.exitAssemblyCreationMode(
+        this.colorByMode(),
+        this.allAssemblies(),
+        this.allWorkPackages()
+      );
+    }
 
     this.assemblyFacade.cancelAssemblyCreation();
     this.viewerIntegration.exitAssemblyCreationMode(this.colorByMode(), this.allAssemblies(), this.allWorkPackages());
@@ -1014,6 +1043,49 @@ export class ModelPanelContentComponent {
     this.showCreateForm.set(false);
     this.assemblyShowCreateForm.set(false);
     this.assemblyShowCreateFormChanged.emit(false);
+  }
+
+  /**
+   * Apply the state machine's visual rules using current assembly/WP data.
+   * Used after state transitions triggered by tab switches or panel close.
+   */
+  private applyCurrentVisualRules(): void {
+    this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.allWorkPackages()
+    );
+  }
+
+  /**
+   * Reset the viewer state machine to Default and reapply visual rules.
+   * Called when the model panel is closed.
+   */
+  resetViewerState(): void {
+    const current = this.viewerStateMachine.currentState();
+    if (current === ViewerState.Default) return;
+
+    // Exit creation modes first (they need special cleanup via viewerIntegration)
+    if (this.viewerStateMachine.isCreationMode()) {
+      this.cancelActiveCreation();
+    }
+
+    // Step back from any non-Default state
+    const sm = this.viewerStateMachine;
+    let safety = 7;
+    while (sm.currentState() !== ViewerState.Default && safety-- > 0) {
+      const s = sm.currentState();
+      switch (s) {
+        case ViewerState.AssemblyCreation: sm.exitAssemblyCreation(); break;
+        case ViewerState.WorkPackageCreation: sm.exitWorkPackageCreation(); break;
+        case ViewerState.WorkPackageFocus: sm.exitWorkPackageFocus(); break;
+        case ViewerState.AssemblyFocus: sm.exitAssemblyFocus(); break;
+        case ViewerState.WorkPackageMode: sm.exitWorkPackageMode(); break;
+        case ViewerState.AssemblyMode: sm.exitAssemblyMode(); break;
+        default: safety = 0; break;
+      }
+    }
+    this.applyCurrentVisualRules();
   }
 
   /**

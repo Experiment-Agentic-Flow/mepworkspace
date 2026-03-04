@@ -34,12 +34,19 @@
         <fabui-work-package-list-item
           [workPackage]="wp"
           [isActive]="activeWorkPackageId() === wp.id"
-          [isFocused]="focusedIndex() === i"
+          [isFocused]="viewerFocusedWpId() === wp.id"
           [isHighlighted]="highlightedWpId() === wp.id"
           [assemblyCount]="getAssemblyCount(wp.id)"
+          [allAssemblies]="allAssemblies()"
+          [disabled]="disabled() || (viewerFocusedWpId() !== null && viewerFocusedWpId() !== wp.id)"
           (itemClicked)="workPackageClicked.emit($event)"
+          (focusRequested)="focusRequested.emit($event)"
+          (exitFocusRequested)="exitFocusRequested.emit()"
           (editRequested)="editRequested.emit($event)"
-          (deleteRequested)="deleteRequested.emit($event)">
+          (deleteRequested)="deleteRequested.emit($event)"
+          (assemblyClicked)="assemblyClicked.emit($event)"
+          (assemblyEditRequested)="assemblyEditRequested.emit($event)"
+          (createAssemblyRequested)="createAssemblyInWpRequested.emit($event)">
         </fabui-work-package-list-item>
       }
     }

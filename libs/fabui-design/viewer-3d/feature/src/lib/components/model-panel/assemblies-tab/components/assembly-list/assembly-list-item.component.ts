@@ -17,12 +17,16 @@ export class AssemblyListItemComponent {
   readonly isFocused = input<boolean>(false);
   readonly isHighlighted = input<boolean>(false);
   readonly disabled = input<boolean>(false);
+  readonly showFocusAction = input<boolean>(true);
+  readonly showDeleteAction = input<boolean>(true);
 
   /** True when the assembly was detected from model data (e.g. SysQue / Revit spool tags). */
   readonly isModelSourced = computed(() => this.assembly().id.includes('drawing-spool:'));
 
   // Outputs
   readonly itemClicked = output<IFabItem>();
+  readonly focusRequested = output<IFabItem>();
+  readonly exitFocusRequested = output<void>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
 
@@ -66,6 +70,16 @@ export class AssemblyListItemComponent {
 
   getStatusLabel(): string {
     return this.assembly().fabDataAssembly?.assemblyStatus || 'None';
+  }
+
+  onFocus(event: Event): void {
+    event.stopPropagation();
+    this.focusRequested.emit(this.assembly());
+  }
+
+  onExitFocus(event: Event): void {
+    event.stopPropagation();
+    this.exitFocusRequested.emit();
   }
 
   onEdit(event: Event): void {

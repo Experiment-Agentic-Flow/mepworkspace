@@ -10,6 +10,7 @@ import {
   AssemblyCreateRequest,
   AssemblyUpdateRequest,
   ViewerIntegrationService,
+  ViewerStateMachineService,
   getNextAssemblyColor
 } from '@hcworkspace/fabui-design/shared/data-access';
 // Child components
@@ -41,6 +42,7 @@ import { AssemblyListComponent } from './components/assembly-list/assembly-list.
 export class AssembliesTabComponent implements OnInit {
   private assemblyFacade = inject(AssemblyFacade);
   private viewerIntegration = inject(ViewerIntegrationService);
+  private viewerStateMachine = inject(ViewerStateMachineService);
 
   // Inputs (from parent model-panel component)
   readonly allAssemblies = input<IFabItem[]>([]);
@@ -59,6 +61,7 @@ export class AssembliesTabComponent implements OnInit {
   readonly createRequested = output<AssemblyCreateRequest>();
   readonly cancelRequested = output<void>();
   readonly assemblyClicked = output<IFabItem>();
+  readonly focusRequested = output<IFabItem>();
   readonly editRequested = output<IFabItem>();
   readonly showAllRequested = output<void>();
   readonly deleteRequested = output<IFabItem>();
@@ -92,6 +95,10 @@ export class AssembliesTabComponent implements OnInit {
   private loosePartToWpMap: Record<string, string> = {};
 
   // Computed
+  readonly viewerFocusedAssemblyId = computed(() =>
+    this.viewerStateMachine.focusedAssemblyId()
+  );
+
   readonly usedAssemblyColors = computed(() => 
     this.allAssemblies()
       .map(a => a.assemblyColor)
@@ -113,6 +120,20 @@ export class AssembliesTabComponent implements OnInit {
         this.batchModeEnabled.set(batchMode);
       }
     });
+
+    // React to external creation-mode exits (e.g. breadcrumb Close button).
+    // The state machine may exit creation mode without going through onCancelCreate(),
+    // so we watch the signal and clean up the form when that happens.
+    effect(() => {
+      const inCreation = this.viewerStateMachine.isCreationMode();
+      if (!inCreation && this.showCreateForm()) {
+        this.editingAssembly.set(null);
+        this.creationError.set(null);
+        this.wpConflictWarning.set(null);
+        this.dismissSuccessToast();
+        this.setShowCreateForm(false);
+      }
+    }, { allowSignalWrites: true });
     
     // Keep a live snapshot of loose-part → WP mapping
     this.assemblyFacade.loosePartToWorkPackageMap$
@@ -226,20 +247,17 @@ export class AssembliesTabComponent implements OnInit {
   // ============================================
 
   async onShowCreateForm(): Promise<void> {
-    this.editingAssembly.set(null); // ensure we're in create mode, not edit
+    this.editingAssembly.set(null);
 
-    // Capture any pre-existing viewer selection before entering creation mode.
-    // The viewer may fire a spurious empty-selection event during the
-    // material reset in enterAssemblyCreationMode, which would wipe the facade state.
     const preExistingSelection = [...this.selectedElementIds()];
 
     this.setShowCreateForm(true);
     this.generatePreview();
 
-    // Enter creation mode: ghost already-assigned elements, filter selections
+    // Transition the state machine to Assembly Creation
+    this.viewerStateMachine.enterAssemblyCreation();
     await this.viewerIntegration.enterAssemblyCreationMode(this.allAssemblies());
 
-    // Restore selection if it was cleared by the creation-mode transition
     if (preExistingSelection.length > 0 && this.selectedElementIds().length === 0) {
       this.assemblyFacade.setSelectedElements(preExistingSelection);
       await this.viewerIntegration.selectElementsInViewer(preExistingSelection);
@@ -255,9 +273,10 @@ export class AssembliesTabComponent implements OnInit {
     this.setShowCreateForm(false);
     this.cancelRequested.emit();
 
-    // Exit creation mode: restore the active color mode
+    // Transition state machine and restore visual state
+    this.viewerStateMachine.exitAssemblyCreation();
     this.viewerIntegration.exitAssemblyCreationMode(
-      this.colorByMode(),
+      this.viewerStateMachine.colorByMode(),
       this.allAssemblies(),
       this.allWorkPackages()
     );
@@ -283,13 +302,12 @@ export class AssembliesTabComponent implements OnInit {
 
       this.assemblyFacade.updateAssembly(updateRequest);
 
-      // Exit edit mode and close the form
       this.editingAssembly.set(null);
       this.setShowCreateForm(false);
 
-      // Exit creation mode: restore the active color mode
+      this.viewerStateMachine.exitAssemblyCreation();
       this.viewerIntegration.exitAssemblyCreationMode(
-        this.colorByMode(),
+        this.viewerStateMachine.colorByMode(),
         this.allAssemblies(),
         this.allWorkPackages()
       );
@@ -318,25 +336,36 @@ export class AssembliesTabComponent implements OnInit {
 
   onAssemblyClick(assembly: IFabItem): void {
     this.assemblyFacade.setActiveAssembly(assembly.id);
-    // Highlight the assembly elements in the 3D viewer when the card is clicked
     this.viewerIntegration.highlightAssembly(assembly);
-    
-    // Apply assembly color if in assemblies color mode
-    if (this.colorByMode() === 'assemblies' && assembly.itemIds?.length && assembly.assemblyColor) {
-      this.viewerIntegration.colorizeElements(assembly.itemIds, assembly.assemblyColor);
-    }
-    
     this.assemblyClicked.emit(assembly);
   }
 
+  async onAssemblyFocus(assembly: IFabItem): Promise<void> {
+    this.viewerStateMachine.focusAssembly(assembly.id, assembly.name);
+    await this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.allWorkPackages()
+    );
+    this.focusRequested.emit(assembly);
+  }
+
+  async onExitAssemblyFocus(): Promise<void> {
+    this.viewerStateMachine.exitAssemblyFocus();
+    await this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      this.allAssemblies(),
+      this.allWorkPackages()
+    );
+  }
+
   async onAssemblyEdit(assembly: IFabItem): Promise<void> {
-    // 1. Set this assembly as active and track it for edit mode
     this.assemblyFacade.setActiveAssembly(assembly.id);
     this.editingAssembly.set(assembly);
 
-    // 2. Enter creation mode but exclude this assembly so its elements
-    //    stay visible and selectable instead of being ghosted out.
+    // Exclude the editing assembly so its elements stay visible
     const otherAssemblies = this.allAssemblies().filter(a => a.id !== assembly.id);
+    this.viewerStateMachine.enterAssemblyCreation();
     await this.viewerIntegration.enterAssemblyCreationMode(otherAssemblies);
 
     // 3. Set the assembly's elements as the current selection — both in

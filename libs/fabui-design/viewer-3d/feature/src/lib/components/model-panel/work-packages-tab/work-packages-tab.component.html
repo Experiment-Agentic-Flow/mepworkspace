@@ -1,6 +1,23 @@
 <div class="tab-content">
-  @if (showForm()) {
-    <!-- Create / Edit header -->
+  @if (showAssemblyForm()) {
+    <!-- Inline assembly creation within WP focus -->
+    <div class="creation-mode-header">
+      <span class="creation-mode-title">Creating Assembly</span>
+    </div>
+
+    <fabui-assembly-form
+      [selectedCount]="selectedElementIds().length"
+      [selectedElementIds]="selectedElementIds()"
+      [loosePartToWpMap]="loosePartToWpMap()"
+      [workPackages]="workPackages()"
+      [allAssemblies]="allAssemblies()"
+      [nextColor]="nextAssemblyColor()"
+      [loading]="loading()"
+      (formSubmitted)="onAssemblyFormSubmitted($event)"
+      (cancelRequested)="onCancelAssemblyForm()">
+    </fabui-assembly-form>
+  } @else if (showForm()) {
+    <!-- Create / Edit WP header -->
     <div class="creation-mode-header">
       <span class="creation-mode-title">
         {{ editingWorkPackage() ? 'Editing Work Package' : 'Creating Work Packages' }}
@@ -35,13 +52,14 @@
       (removeElementRequested)="onRemoveElement($event)">
     </fabui-work-package-form>
   } @else {
-    <!-- Create button (visible when form is not active) -->
+    <!-- Create button (disabled in focus mode) -->
     <div class="create-button-section">
       <modus-wc-button
         variant="filled" color="primary" size="md" [fullWidth]="true"
+        [disabled]="viewerFocusedWpId() !== null"
         (buttonClick)="onShowCreateForm()">
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-        Create New Work Package
+        Work Package
       </modus-wc-button>
     </div>
   }
@@ -63,10 +81,16 @@
     [allAssemblies]="allAssemblies()"
     [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
     [highlightedWpId]="lastCreatedWpId()"
-    [disabled]="showForm()"
+    [viewerFocusedWpId]="viewerFocusedWpId()"
+    [disabled]="showForm() || showAssemblyForm()"
     (workPackageClicked)="onWorkPackageClick($event)"
+    (focusRequested)="onWorkPackageFocus($event)"
+    (exitFocusRequested)="onExitWorkPackageFocus()"
     (editRequested)="onEditWorkPackage($event)"
-    (deleteRequested)="onDeleteWorkPackage($event)">
+    (deleteRequested)="onDeleteWorkPackage($event)"
+    (assemblyClicked)="onAssemblyClickedInWp($event)"
+    (assemblyEditRequested)="onAssemblyEditInWp($event)"
+    (createAssemblyInWpRequested)="onCreateAssemblyInWp($event)">
   </fabui-work-package-list>
 </div>
 

@@ -26,12 +26,18 @@ export class WorkPackageListComponent {
   readonly allAssemblies = input<IFabItem[]>([]);
   readonly activeWorkPackageId = input<string | null>(null);
   readonly highlightedWpId = input<string | null>(null);
+  readonly viewerFocusedWpId = input<string | null>(null);
   readonly disabled = input<boolean>(false);
 
   // Outputs
   readonly workPackageClicked = output<IFabItem>();
+  readonly focusRequested = output<IFabItem>();
+  readonly exitFocusRequested = output<void>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
+  readonly assemblyClicked = output<IFabItem>();
+  readonly assemblyEditRequested = output<IFabItem>();
+  readonly createAssemblyInWpRequested = output<string>();
 
   // Local state
   readonly searchTerm = signal<string>('');
