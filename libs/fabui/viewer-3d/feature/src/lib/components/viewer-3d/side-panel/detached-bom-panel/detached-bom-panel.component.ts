@@ -12,6 +12,9 @@ import { BomGridComponent } from '../bom-grid/bom-grid.component';
 const BOM_SYNC_CHANNEL = 'bom-sync-channel';
 const MAIN_WINDOW_NOTIFY_DELAY_MS = 500;
 const WINDOW_CLOSE_DELAY_MS = 100;
+const STORAGE_KEYS = {
+  IS_DETACHED: 'bom-panel-is-detached'
+} as const;
 const GRID_STATE_CHANGE_PATTERNS = [
   'columns', 'sorting', 'searchPanel', 'grouping',
   'filterRow', 'headerFilter', '.visible', '.visibleIndex',
@@ -64,6 +67,8 @@ export class DetachedBOMPanelComponent implements OnInit {
   ngOnInit(): void {
     this.setupFacadeIntegration();
 
+    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'true');
+
     // Setup BroadcastChannel for communication with main window
     this.viewer3DFacade.getBillOfMaterials(); // Initial data load
     this.setupBroadcastChannel();
@@ -108,6 +113,7 @@ export class DetachedBOMPanelComponent implements OnInit {
     }
 
     this.hasNotifiedAttach = true;
+    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'false');
     this.sendBroadcastMessage({
       type: 'PANEL_ATTACHED',
       timestamp: Date.now(),
@@ -120,6 +126,7 @@ export class DetachedBOMPanelComponent implements OnInit {
     }
 
     this.hasNotifiedClosed = true;
+    localStorage.setItem(STORAGE_KEYS.IS_DETACHED, 'false');
     this.sendBroadcastMessage({
       type: 'PANEL_CLOSED',
       timestamp: Date.now(),

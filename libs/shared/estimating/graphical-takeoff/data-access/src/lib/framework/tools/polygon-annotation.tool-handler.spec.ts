@@ -246,6 +246,69 @@ describe('PolygonAnnotationToolHandler', () => {
       expect(objectFactory.buildPolygon).not.toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.resetActiveTool).not.toHaveBeenCalled();
     });
+
+    it('should remove the additional cursor point and set polygon position', () => {
+      // click 3 points with mouse moves in between
+      spyResults.canvas.getPointer = points[0];
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[1];
+      tool.onMouseMove(event);
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[2];
+      tool.onMouseMove(event);
+      tool.onMouseUp(event);
+
+      // move the mouse without clicking
+      spyResults.canvas.getPointer = points[3];
+      spyResults.PolarUtils.getPolarCoords = points[3];
+      tool.onMouseMove(event);
+
+      tool.endRun();
+
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(
+        [
+          expect.objectContaining({
+            points: [points[0], points[1], points[2]],
+          }),
+        ],
+        { actionType: ActionType.createGroup }
+      );
+      expect(polygonUtils.setPolygonPositionBasedOnPoints).toHaveBeenCalledWith(
+        expect.objectContaining({
+          points: [points[0], points[1], points[2]],
+        })
+      );
+    });
+
+    it('should save polygon and move to main canvas', () => {
+      spyResults.canvas.getPointer = points[0];
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[1];
+      tool.onMouseMove(event);
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[2];
+      tool.onMouseMove(event);
+      tool.onMouseUp(event);
+
+      tool.endRun();
+
+      expect(utilities.moveToMainCanvas).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: AnnotationType.polygon,
+          groupType: AnnotationGroupType.polygon,
+        })
+      );
+      expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalledWith(
+        [expect.objectContaining({ type: AnnotationType.polygon })],
+        { actionType: ActionType.createGroup }
+      );
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
+    });
   });
 
   describe('cancelRun', () => {

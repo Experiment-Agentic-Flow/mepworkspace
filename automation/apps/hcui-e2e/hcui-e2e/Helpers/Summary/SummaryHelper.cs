@@ -189,6 +189,10 @@ namespace hcui_e2e.Helpers.Summary
       enterDataAction(value, index);
       _waitHelper.PowerNap("large");
       _waitHelper.PowerNap("large");
+      if (scroll)
+      {
+        _summaryPage.MoveSummaryScrollbarToLeft(xyCoords);
+      }
     }
 
     public void UpdateDiscountMultiplier(string discountMultiplier, int index, bool scroll, bool updateInItemLibrary = false)
