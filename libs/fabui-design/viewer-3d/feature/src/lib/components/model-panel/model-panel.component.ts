@@ -2,9 +2,10 @@ import { Component, signal, output, input, ViewChild, computed, AfterViewInit, O
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, ModusWcStaticToolbarComponent, FloatingToolbarItem, PanelMode, MOBILE_BREAKPOINT, PanelPosition, SidePanelHeaderAction, StaticToolbarDockPosition } from '@hcworkspace/fabui-design/shared/feature';
-import { AssemblyFacade, IFabItem, ViewerStateMachineService, ViewerIntegrationService, ViewerState } from '@hcworkspace/fabui-design/shared/data-access';
+import { AssemblyFacade, IFabItem, ViewerStateMachineService, ViewerIntegrationService, ViewerState, ModeSettingsOverride, VIEWER_STATE_CONFIGS } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModelPanelContentComponent } from './model-panel-content/model-panel-content.component';
 import { BomPanelComponent } from '../bom-panel/bom-panel.component';
+import { ModeSettingsDropdownComponent } from './mode-settings-dropdown/mode-settings-dropdown.component';
 import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.models';
 import { ColorByMode } from './appearance-tab/appearance.models';
 import { firstValueFrom, map } from 'rxjs';
@@ -28,7 +29,8 @@ import { firstValueFrom, map } from 'rxjs';
     ModusWcFloatingToolbarComponent,
     ModusWcStaticToolbarComponent,
     ModelPanelContentComponent,
-    BomPanelComponent
+    BomPanelComponent,
+    ModeSettingsDropdownComponent,
   ],
   templateUrl: './model-panel.component.html',
   styleUrls: ['./model-panel.component.scss'],
@@ -168,6 +170,26 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   
   // Color-by mode - exposed so the viewer overlay button can read/write it
   colorByMode = signal<ColorByMode>('default');
+
+  // Mode settings dropdown state
+  showModeSettings = signal<boolean>(false);
+
+  /** Whether the gear icon should be visible (only for assemblies/WP tabs). */
+  private showModeSettingsGear = computed(() => {
+    const view = this.activeView();
+    return view === 'assemblies' || view === 'workPackages';
+  });
+
+  /** Current override values for the active viewer state. */
+  currentModeOverride = computed<ModeSettingsOverride>(() => {
+    const state = this.viewerStateMachine.currentState();
+    return this.viewerStateMachine.getModeOverride(state);
+  });
+
+  /** Static defaults for the active viewer state (used by the dropdown for reference). */
+  currentStateDefaults = computed(() => {
+    return VIEWER_STATE_CONFIGS[this.viewerStateMachine.currentState()];
+  });
   
   /**
    * Style object for the panel-slider element.
@@ -268,10 +290,17 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   // Header actions for SidePanel
   headerActions = computed<SidePanelHeaderAction[]>(() => {
     const actions: SidePanelHeaderAction[] = [];
+
+    // Gear icon for mode settings (assemblies / work packages tabs only)
+    if (this.showModeSettingsGear()) {
+      actions.push({
+        icon: 'settings',
+        title: 'Mode Settings',
+        action: () => this.showModeSettings.update(v => !v),
+      });
+    }
     
     // For BOM view, add detach and refresh buttons
-    // Note: bomComponent may not be available during initial computed run,
-    // but will be available when user clicks the action
     if (this.activeView() === 'bom') {
       actions.push({
         icon: 'window_dock_undock',
@@ -299,13 +328,6 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // Always add close button
-    actions.push({
-      icon: 'close',
-      title: 'Close panel',
-      action: () => this.close()
-    });
-    
     return actions;
   });
 
@@ -386,6 +408,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
    * Close the panel
    */
   close(): void {
+    this.showModeSettings.set(false);
     this.activeView.set('models');
     this.contentComponent?.resetViewerState();
 
@@ -468,6 +491,7 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
    * Otherwise, open panel and switch to that view
    */
   onToolbarItemClick(item: FloatingToolbarItem): void {
+    this.showModeSettings.set(false);
     if (item.id === 'master-data') {
       // Toggle panel and set view to models
       if (this.isOpen() && this.activeView() === 'models') {
@@ -553,6 +577,23 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     this.colorByMode.set(mode);
     // Emit so viewer-3d can apply the actual colorization
     this.colorByModeChanged.emit(mode);
+  }
+
+  /**
+   * Handle mode settings override change from the dropdown.
+   * Persists the override and re-applies visual rules.
+   */
+  async onModeSettingsChanged(override: ModeSettingsOverride): Promise<void> {
+    const state = this.viewerStateMachine.currentState();
+    this.viewerStateMachine.setModeOverride(state, override);
+
+    const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
+    const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
+  }
+
+  onModeSettingsClosed(): void {
+    this.showModeSettings.set(false);
   }
 
   /**

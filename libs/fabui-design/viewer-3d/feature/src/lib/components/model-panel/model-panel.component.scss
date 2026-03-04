@@ -167,6 +167,15 @@
   z-index: 1050;
 }
 
+/* Wrapper for panel content — positions the dropdown overlay */
+.panel-content-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: auto;
+}
+
 /* Sheet animation keyframes */
 @keyframes slideInSheet {
   from {
