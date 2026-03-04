@@ -1,8 +1,7 @@
 import { collectDeepDifferences } from './object-difference-collector.test-utils';
 
 describe('collectDeepDifferences', () => {
-  const metadataKeysToRemove = new Set<string>();
-  const circularKeys = new Set<string>();
+  const keysToRemove = new Set<string>();
 
   it('should report differences when keysToIgnore is not provided', () => {
     const expected = {
@@ -20,7 +19,7 @@ describe('collectDeepDifferences', () => {
       },
     };
 
-    const differences = collectDeepDifferences(expected, actual, metadataKeysToRemove, circularKeys);
+    const differences = collectDeepDifferences(expected, actual, keysToRemove);
 
     expect(differences.length).toBe(1);
     expect(differences[0]).toContain('$.costItemsByCode.labor.id');
@@ -49,8 +48,7 @@ describe('collectDeepDifferences', () => {
     const differences = collectDeepDifferences(
       expected,
       actual,
-      metadataKeysToRemove,
-      circularKeys,
+      keysToRemove,
       ['**.costItemsByCode.*.id']
     );
 
@@ -84,8 +82,7 @@ describe('collectDeepDifferences', () => {
     const differences = collectDeepDifferences(
       expected,
       actual,
-      metadataKeysToRemove,
-      circularKeys,
+      keysToRemove,
       ['**.wbsItemsByCode.*.id']
     );
 
@@ -121,8 +118,7 @@ describe('collectDeepDifferences', () => {
     const differences = collectDeepDifferences(
       expected,
       actual,
-      metadataKeysToRemove,
-      circularKeys,
+      keysToRemove,
       ['**.costItemsByCode.*.id']
     );
 
@@ -141,8 +137,7 @@ describe('collectDeepDifferences', () => {
     const differences = collectDeepDifferences(
       expected,
       actual,
-      metadataKeysToRemove,
-      circularKeys,
+      keysToRemove,
       ['**.id']
     );
 
@@ -168,8 +163,7 @@ describe('collectDeepDifferences', () => {
     const differences = collectDeepDifferences(
       expected,
       actual,
-      metadataKeysToRemove,
-      circularKeys,
+      keysToRemove,
       ['$.estimate.totals.id']
     );
 
@@ -195,8 +189,7 @@ describe('collectDeepDifferences', () => {
     const differences = collectDeepDifferences(
       expected,
       actual,
-      metadataKeysToRemove,
-      circularKeys,
+      keysToRemove,
       ['**.costItemsByCode.*.id']
     );
 
@@ -231,8 +224,7 @@ describe('collectDeepDifferences', () => {
     const differences = collectDeepDifferences(
       expected,
       actual,
-      metadataKeysToRemove,
-      circularKeys,
+      keysToRemove,
       ['**.wbsItemsByCode.*.parentWbsItemId']
     );
 
@@ -266,8 +258,7 @@ describe('collectDeepDifferences', () => {
     const differences = collectDeepDifferences(
       expected,
       actual,
-      metadataKeysToRemove,
-      circularKeys,
+      keysToRemove,
       [
         '**.costItemsByCode.*.id',
         '**.wbsItemsByCode.*.id',
@@ -306,8 +297,7 @@ describe('collectDeepDifferences', () => {
     const differences = collectDeepDifferences(
       expected,
       actual,
-      metadataKeysToRemove,
-      circularKeys,
+      keysToRemove,
       ['**.itemId']
     );
 

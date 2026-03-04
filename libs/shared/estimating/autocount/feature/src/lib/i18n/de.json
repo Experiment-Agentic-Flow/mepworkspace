@@ -73,6 +73,8 @@
     "selectAllResults": "Alle Ergebnisse auswählen",
     "deleteSelectedResults": "Ausgewählte Ergebnisse löschen",
     "editSearchButton": "Suche bearbeiten",
+    "addClassToAILibrary": "[Add class to AI symbol library]",
+    "addClassToAILibraryTooltip": "[Add this symbol class to your company AI symbol library for use in Auto takeoff from the Drawings page. Symbol classes can be managed in Settings.]",
     "styleLabel": "Stil",
     "layerLabel": "Ebene"
   },
