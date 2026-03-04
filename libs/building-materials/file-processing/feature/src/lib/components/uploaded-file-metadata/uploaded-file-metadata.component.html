@@ -4,10 +4,10 @@
       include-clear="true"
       include-search="true"
       label="Manufacturer"
+      min-chars="2"
       name="manufacturer"
       placeholder="Search for manufacturer"
       required="true"
-      show-menu-on-focus="true"
       size="sm"
       [items]="manufacturerItems()"
       (clearClick)="onManufacturerClear()"
@@ -29,7 +29,9 @@
       [placeholder]="!uploadFileMetadataForm.controls.countries.value.length ? 'Select country' : ''"
       (chipRemove)="onCountryChipRemove($event)"
       (itemSelect)="onCountrySelect($event)"
-    ></modus-wc-autocomplete>
+    >
+      <modus-wc-icon slot="custom-icon" name="caret_down" size="sm"></modus-wc-icon>
+    </modus-wc-autocomplete>
 
     <div class="radio-group" role="group" aria-labelledby="pricing-label">
       <modus-wc-input-label
@@ -67,6 +69,7 @@
       ></modus-wc-date>
 
       <modus-wc-autocomplete
+        custom-class="currency-autocomplete"
         label="Currency"
         name="currency"
         placeholder="Search for currency"
@@ -77,6 +80,8 @@
         [value]="currencyValue()"
         (clearClick)="onCurrencyClear()"
         (itemSelect)="onCurrencySelect($event)"
+      >
+        <modus-wc-icon slot="custom-icon" name="caret_down" size="sm"></modus-wc-icon
       ></modus-wc-autocomplete>
     }
   </div>

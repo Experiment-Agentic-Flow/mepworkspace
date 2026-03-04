@@ -44,7 +44,7 @@
       </modus-wc-file-dropzone>
     }
 
-    @if (!!selectedFile() && uploadFileStatus() === uploadFileStatusModel.Done) {
+    @if (showMetadata()) {
       <mep-uploaded-file-metadata [manufacturers]="manufacturers()"></mep-uploaded-file-metadata>
     }
   </span>
@@ -53,8 +53,10 @@
     slot="footer"
     color="primary"
     id="save-modal-btn"
-    custom-class="save-modal-btn"
-    [disabled]="!uploadedFileMetadataComponent()?.uploadFileMetadataForm?.valid"
+    [disabled]="
+      !uploadedFileMetadataComponent()?.uploadFileMetadataForm?.valid ||
+      uploadFileStatus() !== uploadFileStatusList.Done
+    "
     (buttonClick)="onSave()"
     >Save</modus-wc-button
   >
@@ -76,9 +78,7 @@
     <p class="">Are you sure you want to cancel? All entered metadata will be discarded.</p>
   </span>
   <modus-wc-button slot="footer" color="tertiary" (click)="closeDiscardModal()">Keep Editing</modus-wc-button>
-  <modus-wc-button slot="footer" color="danger" custom-class="discard-btn" (click)="discardChanges()"
-    >Discard</modus-wc-button
-  >
+  <modus-wc-button slot="footer" color="danger" (click)="discardChanges()">Discard</modus-wc-button>
 </modus-wc-modal>
 
 @if (showFileToast()) {
