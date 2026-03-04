@@ -55,7 +55,6 @@ export class FileUploadService {
         metadata,
         message: 'Metadata Saved',
       };
-      console.log(mockResponse);
 
       return of(mockResponse).pipe(delay(2000));
     }
