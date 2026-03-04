@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { PDFPageProxy, RenderTask } from 'pdfjs-dist';
-import { RenderParameters } from 'pdfjs-dist/types/src/display/api';
 import { PdfLoader } from './pdf-loader';
 
 export interface RenderViewport {
@@ -46,13 +45,10 @@ export class PdfRenderer {
       canvas.width = targetViewport ? targetViewport.width : viewport.width;
       canvas.height = targetViewport ? targetViewport.height : viewport.height;
 
-      const canvasContext = canvas.getContext('2d');
-      canvasContext.imageSmoothingEnabled = true;
-
       const renderContext = {
-        canvasContext,
+        canvas,
         viewport,
-      } as RenderParameters;
+      };
       this._renderTask = page.render(renderContext);
       await this._renderTask.promise;
 

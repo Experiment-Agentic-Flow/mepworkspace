@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { PdfLoader, PdfRenderer, RenderViewport } from '@hcworkspace/shared/utilities/pdf';
 import { PDFPageProxy, RenderTask } from 'pdfjs-dist';
-import { RenderParameters } from 'pdfjs-dist/types/src/display/api';
 import Config from '../config/config';
 
 @Injectable({
@@ -47,13 +46,10 @@ export class FabricPdfRenderer {
       canvas.width = viewport.width;
       canvas.height = viewport.height;
 
-      const canvasContext = canvas.getContext('2d');
-      canvasContext.imageSmoothingEnabled = true;
-
       const renderContext = {
-        canvasContext,
+        canvas,
         viewport,
-      } as RenderParameters;
+      };
       this._renderTask = page.render(renderContext);
       await this._renderTask.promise;
 
