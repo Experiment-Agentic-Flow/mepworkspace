@@ -577,14 +577,6 @@
     "takeoff": {
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"
     },
-    "annotationMergeToast": {
-      "toastContent": "Sélectionner l'annotation à fusionner",
-      "cancelButton": "Annuler"
-    },
-    "annotationSplitToast": {
-      "toastContent": "Sélectionner la section pour rester lié à l'estimation",
-      "cancelButton": "Annuler"
-    },
     "styles": {
       "companyStylesMigrationFailed": "Échec de la configuration des styles"
     }

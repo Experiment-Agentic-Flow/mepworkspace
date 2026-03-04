@@ -17,13 +17,15 @@
         "lintFilePatterns": [
           "libs/hcui/takeoff/automatic-fittings/feature/**/*.ts",
           "libs/hcui/takeoff/automatic-fittings/feature/**/*.html"
-        ]
+        ],
+        "tsConfig": "libs/hcui/takeoff/automatic-fittings/feature/tsconfig.spec.json"
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/hcui/takeoff/automatic-fittings/feature/jest.config.ts"
+        "jestConfig": "libs/hcui/takeoff/automatic-fittings/feature/jest.config.ts",
+        "tsConfig": "libs/hcui/takeoff/automatic-fittings/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-automatic-fittings-feature"]
     }

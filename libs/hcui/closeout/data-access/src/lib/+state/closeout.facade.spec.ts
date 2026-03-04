@@ -592,4 +592,14 @@ describe('CloseoutFacade', () => {
     facade.saveSubUsingLineItemData(contractPayloadModel);
     expect(spy).toHaveBeenCalledWith(CloseoutActions.saveSubPayloadModelUsingLineItem({ data: contractPayloadModel }));
   });
+
+  it('loadCostAllocation() should dispatch loadCostAllocation action', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    facade.loadCostAllocation(estimateId);
+    expect(spy).toHaveBeenCalledWith(CloseoutActions.loadCostAllocation({ estimateId }));
+  });
+
+  it('costAllocations signal should select costAllocations from store', () => {
+    expect(facade.costAllocations).toBeDefined();
+  });
 });

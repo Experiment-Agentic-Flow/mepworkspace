@@ -10,7 +10,8 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-pdf"],
       "options": {
-        "jestConfig": "libs/shared/utilities/pdf/jest.config.ts"
+        "jestConfig": "libs/shared/utilities/pdf/jest.config.ts",
+        "tsConfig": "libs/shared/utilities/pdf/tsconfig.spec.json"
       }
     },
     "lint": {

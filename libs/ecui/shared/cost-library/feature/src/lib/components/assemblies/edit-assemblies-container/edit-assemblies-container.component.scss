@@ -52,11 +52,7 @@
   min-height: 225px;
 }
 
-// .assembly-card:last-child { 
-//   margin-bottom: 20px;
-// }
 
-// wbs card
 .tab-div {
   background-color: white;
   overflow: hidden;
@@ -138,5 +134,9 @@
 .edit-assemblies-container {
   flex-wrap: nowrap; 
   padding-top: 16px; 
-  height: calc(100vh - 150px);
+}
+
+.right-panel {
+  height: calc(100vh - 270px);
+  overflow: hidden;
 }

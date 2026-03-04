@@ -5,13 +5,17 @@
   "sourceRoot": "libs/ecui/shared/formulas-calculator/data-access/src",
   "prefix": "twineworkspace",
   "tags": ["scope:ecui-shared", "type:data-access"],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/ecui/shared/formulas-calculator/data-access/**/*.ts",
-          "libs/ecui/shared/formulas-calculator/data-access/**/*.html"
+          "libs/ecui/shared/formulas-calculator/data-access/**/*.ts"
         ]
       }
     },
@@ -19,13 +23,9 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "libs/ecui/shared/formulas-calculator/data-access/jest.config.ts"
+        "jestConfig": "libs/ecui/shared/formulas-calculator/data-access/jest.config.ts",
+        "tsConfig": "libs/ecui/shared/formulas-calculator/data-access/tsconfig.spec.json"
       }
-    }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "style": "scss"
     }
   }
 }

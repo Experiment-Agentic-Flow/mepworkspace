@@ -216,7 +216,7 @@
     "messageRight": "you need to associate this job with a Trimble Connect project."
   },
   "runAIOnDrawings": {
-    "runAI": "Run AI (Beta)",
+    "autoTakeoff": "[Auto takeoff]",
     "selectFirstDrawing": "Select first the drawings on which you would like to run the AI processes",
     "aiTakeoff": "Automatic takeoff",
     "runaiTakeoff": "Run auto takeoff",
