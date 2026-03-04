@@ -9,16 +9,14 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/fabui/projects/feature/**/*.ts",
-          "libs/fabui/projects/feature/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/fabui/projects/feature/**/*.ts", "libs/fabui/projects/feature/**/*.html"]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/fabui/projects/feature/jest.config.ts"
+        "jestConfig": "libs/fabui/projects/feature/jest.config.ts",
+        "tsConfig": "libs/fabui/projects/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-projects-feature"]
     }

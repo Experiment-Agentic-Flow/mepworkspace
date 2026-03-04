@@ -9,7 +9,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/sysque/toolbelt/feature/jest.config.ts"
+        "jestConfig": "libs/sysque/toolbelt/feature/jest.config.ts",
+        "tsConfig": "libs/sysque/toolbelt/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/sysque-toolbelt-feature"]
     },

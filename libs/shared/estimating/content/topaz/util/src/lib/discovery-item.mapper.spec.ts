@@ -933,7 +933,7 @@ describe('Discovery Item Mapper', () => {
 
   describe('mapFromDiscoveryItemResponse', () => {
     it('should throw an error if item details is null', () => {
-      expect(() => discoveryItemMapper.mapFromDiscoveryItemResponse(null, null)).toThrowError();
+      expect(() => discoveryItemMapper.mapFromDiscoveryItemResponse(null, null)).toThrow();
     });
 
     it('should map netPrice, pricePerUnit, currency, and priceQuantity to the pricing field', () => {

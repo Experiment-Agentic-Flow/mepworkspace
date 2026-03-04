@@ -17,13 +17,15 @@
         "lintFilePatterns": [
           "libs/shared/estimating/user-interface/directives/**/*.ts",
           "libs/shared/estimating/user-interface/directives/**/*.html"
-        ]
+        ],
+        "tsConfig": "libs/shared/estimating/user-interface/directives/tsconfig.spec.json"
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/user-interface/directives/jest.config.ts"
+        "jestConfig": "libs/shared/estimating/user-interface/directives/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/user-interface/directives/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-user-interface-directives"]
     }

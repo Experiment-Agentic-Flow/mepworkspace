@@ -22,20 +22,20 @@ import { ExportDrawingsComponent } from '../export-drawings/export-drawings.comp
       [position]="{ my: 'right top', at: 'right bottom', offset: '0 2' }"
       showEvent="click"
     >
-      <dxi-item [onClick]="syncDrawingsNameToTrimbleConnect" [disabled]="disableSyncDrawingsNamesButton()">
+      <dxi-item [onClick]="syncDrawingsNameToTrimbleConnect" [disabled]="inProgress()">
         <div class="menu-item" data-test-id="syncDrawingsNameToTrimbleConnect">
           <div class="icon drawings"></div>
           <span>{{ t('syncDrawingsNameToTrimbleConnect') }}</span>
         </div>
       </dxi-item>
 
-      <dxi-item [onClick]="uploadIndividualDrawingsToTrimbleConnect">
+      <dxi-item [onClick]="uploadIndividualDrawingsToTrimbleConnect" [disabled]="inProgress()">
         <div class="menu-item" data-test-id="uploadIndividualDrawingsToConnect">
           <div class="icon multiple-drawing-upload"></div>
 
           <span>{{ t('uploadIndividualDrawingsToConnect') }}</span>
 
-          <div #helpIcon class="icon help-outlined"></div>
+          <i #helpIcon class="modus-icons">help_outlined</i>
         </div>
         <dx-tooltip [target]="helpIcon" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend">
           <div *dxTemplate="let data of 'content'" style="max-width: 256px; text-wrap: wrap">
@@ -81,14 +81,14 @@ export class ConnectDrawingsSyncMenuComponent {
     this.showPublishDialog.set(false);
   };
 
-  readonly disableSyncDrawingsNamesButton = signal(false);
+  readonly inProgress = signal(false);
 
   syncDrawingsNameToTrimbleConnect = async () => {
-    this.disableSyncDrawingsNamesButton.set(true);
+    this.inProgress.set(true);
     const existingFilesAndFolders = this.projectsApi.filesAndFolders();
     const existingFiles = existingFilesAndFolders
       .filter((item) => item.tp === FILE_TYPE)
-      .map((item) => ({ id: item.id, name: item.nm }));
+      .map((item) => ({ id: item.id, name: item.nm, parentId: item.pid }));
 
     const drawings = this.drawingsFacade.allActiveDrawings();
     const drawingsToSync = drawings.filter((drawing) => {
@@ -115,24 +115,35 @@ export class ConnectDrawingsSyncMenuComponent {
     });
 
     if (drawingsToSync.length === 0) {
-      this.disableSyncDrawingsNamesButton.set(false);
+      this.inProgress.set(false);
       return;
     }
 
     const syncDrawing = async (drawing: Drawing) => {
       try {
         if (!drawing.connectFileId) {
-          await this.uploadDrawingToTrimbleConnect(drawing);
+          await this.uploadDrawingToTrimbleConnect(drawing, existingFiles);
         } else {
           const existingFile = existingFiles.find((file) => file.id === drawing.connectFileId);
 
           if (!existingFile) {
-            await this.uploadDrawingToTrimbleConnect(drawing);
+            await this.uploadDrawingToTrimbleConnect(drawing, existingFiles);
           } else {
             const drawingFileName = this.getDrawingFileName(drawing);
 
             if (existingFile.name !== drawingFileName) {
-              await this.projectFilesFacade.renameFileInConnect(drawing.connectFileId, drawingFileName);
+              const uniqueDrawingFileName = this.getUniqueDrawingFileName(
+                drawingFileName,
+                existingFile.parentId,
+                existingFiles
+              );
+
+              //update file name into existing files array to prevent conflicts with other drawings that are being synced later
+              const existingFileIndex = existingFiles.findIndex((file) => file.id === drawing.connectFileId);
+              if (existingFileIndex !== -1) {
+                existingFiles[existingFileIndex].name = uniqueDrawingFileName;
+              }
+              await this.projectFilesFacade.renameFileInConnect(drawing.connectFileId, uniqueDrawingFileName);
             }
           }
         }
@@ -145,12 +156,16 @@ export class ConnectDrawingsSyncMenuComponent {
     await lastValueFrom(from(drawingsToSync).pipe(mergeMap((drawing) => syncDrawing(drawing), maxConcurrentCount)));
 
     this.projectsApi.getFilesAndFolders();
-    this.disableSyncDrawingsNamesButton.set(false);
+    this.inProgress.set(false);
   };
 
   uploadIndividualDrawingsToTrimbleConnect = async () => {
+    this.inProgress.set(true);
     // arrow function to preserve 'this' context
     const existingFilesAndFolders = this.projectsApi.filesAndFolders();
+    const existingFiles = existingFilesAndFolders
+      .filter((item) => item.tp === FILE_TYPE)
+      .map((item) => ({ id: item.id, name: item.nm, parentId: item.pid }));
 
     const drawings = this.drawingsFacade.allActiveDrawings();
     const drawingsToSync = drawings.filter((drawing) => {
@@ -162,7 +177,7 @@ export class ConnectDrawingsSyncMenuComponent {
         return true;
       }
 
-      const fileStillExistsInConnect = existingFilesAndFolders.some((item) => item.id === drawing.connectFileId);
+      const fileStillExistsInConnect = existingFiles.some((item) => item.id === drawing.connectFileId);
       if (!fileStillExistsInConnect) {
         return true;
       }
@@ -185,9 +200,9 @@ export class ConnectDrawingsSyncMenuComponent {
 
     const syncDrawing = async (drawing: Drawing) => {
       try {
-        await this.uploadDrawingToTrimbleConnect(drawing);
+        await this.uploadDrawingToTrimbleConnect(drawing, existingFiles);
 
-        // 4. notify progress/success
+        // notify progress
         successCount++;
         if (successCount + failedCount < drawingsToSync.length) {
           this.mepToastService.info(
@@ -201,42 +216,49 @@ export class ConnectDrawingsSyncMenuComponent {
         this.logger.error('Error uploading individual drawing to Trimble Connect.', e);
         failedCount++;
       }
-
-      if (successCount + failedCount === drawingsToSync.length) {
-        this.projectsApi.getFilesAndFolders();
-
-        if (failedCount > 0) {
-          this.mepToastService.error(this.translate('failCountFailedToUpload', { failCount: failedCount }));
-        } else {
-          this.mepToastService.success(this.translate('totalCountUploaded', { totalCount: successCount }));
-        }
-      }
     };
 
     const maxConcurrentCount = 20;
     await lastValueFrom(from(drawingsToSync).pipe(mergeMap((drawing) => syncDrawing(drawing), maxConcurrentCount)));
+
+    if (failedCount > 0) {
+      this.mepToastService.error(this.translate('failCountFailedToUpload', { failCount: failedCount }));
+    } else {
+      this.mepToastService.success(this.translate('totalCountUploaded', { totalCount: successCount }));
+    }
+
+    this.projectsApi.getFilesAndFolders();
+
+    this.inProgress.set(false);
   };
 
-  private async uploadDrawingToTrimbleConnect(drawing: Drawing) {
+  private async uploadDrawingToTrimbleConnect(
+    drawing: Drawing,
+    existingFiles: { id: string; name: string; parentId: string }[]
+  ) {
     // 1. get drawing file (download from S3)
     const blob = await fetch(drawing.pdfPath || drawing.pngPath).then((res) => res.blob());
 
     const selectedProject = this.projectsApi.selectedProject();
-    const existingFilesAndFolders = this.projectsApi.filesAndFolders();
     const existingFolderId =
-      drawing.connectFileId && existingFilesAndFolders.find((item) => item.id === drawing.connectFileId)?.pid;
+      drawing.connectFileId && existingFiles.find((item) => item.id === drawing.connectFileId)?.parentId;
     const uploadFolderId = existingFolderId || selectedProject.rootId;
 
     const drawingFileName = this.getDrawingFileName(drawing);
-    const uniqueDrawingFileName = this.getUniqueDrawingFileName(drawingFileName, uploadFolderId);
+    const uniqueDrawingFileName = this.getUniqueDrawingFileName(drawingFileName, uploadFolderId, existingFiles);
 
     const file = new File([blob], uniqueDrawingFileName, { type: blob.type });
+
+    const existingFile = { id: undefined, name: uniqueDrawingFileName, parentId: uploadFolderId };
+    existingFiles.push(existingFile);
 
     // 2. upload drawing file to Connect
     const uploadResult = await this.projectFilesFacade.uploadFileToConnect(file, uploadFolderId);
 
     // 3. update drawing with new Connect file id
     const connectFileId = await uploadResult.connectFileIdPromise;
+
+    existingFile.id = connectFileId;
 
     // known issue: patch is not awaited here, so potential failures are not shown to the user
     this.drawingsFacade.patchDrawing(drawing.id, { connectFileId });
@@ -249,11 +271,12 @@ export class ConnectDrawingsSyncMenuComponent {
     return `${sanitizedFileName.trim()}.${extension}`;
   }
 
-  private getUniqueDrawingFileName(drawingFileName: string, folderId: string): string {
-    const existingFilesAndFolders = this.projectsApi.filesAndFolders();
-    const existingFileNames = existingFilesAndFolders
-      .filter((item) => item.tp === FILE_TYPE && item.pid === folderId)
-      .map((file) => file.nm);
+  private getUniqueDrawingFileName(
+    drawingFileName: string,
+    folderId: string,
+    existingFiles: { id: string; name: string; parentId: string }[]
+  ): string {
+    const existingFileNames = existingFiles.filter((item) => item.parentId === folderId).map((file) => file.name);
 
     let uniqueFileName = drawingFileName;
     let counter = 1;
