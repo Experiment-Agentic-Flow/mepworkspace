@@ -1,6 +1,5 @@
 # SXMobile
 
-//TO DO
 **MepWorkspace Trigger**  
 [![Build Status](https://builddashboardservice.mepdevelopment.com/api/build/MEPPTF-V2PWTS-latest)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS/latest)    
 [![Build Status](https://builddashboardservice.mepdevelopment.com/api/history/MEPPTF-V2PWTS)](https://bamboo.trimble.tools/browse/MEPPTF-V2PWTS-3649)  
@@ -14,14 +13,11 @@ SXMobile is an Angular application in the MEP Workspace Monorepo focused on mobi
 
 ## Overview <a name="overview" id="overview"></a>
 
-
-**TO DO**
-SXMobile supports field and office purchasing flows with a streamlined mobile UX.
+SXMobile provides a mobile-first experience that helps field and office teams efficiently search products, build and manage Quick Lists, and submit requisitions with the key details needed to move work forward.
 
 It supports practical workflows such as:
 
-**TSL**
-- Browsing projects and opening purchase/preset lists.
+- Browsing projects (sourced from TSL - Trade Service Live) and opening purchase/preset lists.
 - Searching products and applying filters/sort.
 - Switching industry context where applicable.
 - Managing a Quick List, including custom items.
