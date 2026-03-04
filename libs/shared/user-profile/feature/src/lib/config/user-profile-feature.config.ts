@@ -2,7 +2,7 @@ import { Inject, Injectable, InjectionToken, Optional, Signal, signal } from '@a
 
 export interface UserProfileFeatureConfig {
   canSignOut?: Signal<boolean>;
-  isNewUserProfilePanel?: Signal<boolean>;
+  useNewUserProfilePanel?: Signal<boolean>;
 }
 
 const USER_PROFILE_FEATURE_CONFIG = new InjectionToken<UserProfileFeatureConfig>('USER_PROFILE_FEATURE_CONFIG');
@@ -28,6 +28,6 @@ export class UserProfileFeatureConfigService {
   }
 
   get useNewUserProfilePanel(): Signal<boolean> {
-    return this.config?.isNewUserProfilePanel ?? this.defaultUseNewUserProfilePanel;
+    return this.config?.useNewUserProfilePanel ?? this.defaultUseNewUserProfilePanel;
   }
 }
