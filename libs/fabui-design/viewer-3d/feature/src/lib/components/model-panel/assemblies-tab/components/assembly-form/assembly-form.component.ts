@@ -9,7 +9,7 @@ import {
   ModusWcChipComponent,
   ModusWcInputLabelComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { DomainType, IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
+import { DomainType, IFabItem, AssemblyPreview } from '@hcworkspace/fabui-design/shared/data-access';
 
 export interface AssemblyFormData {
   name: string;
@@ -44,6 +44,7 @@ export class AssemblyFormComponent implements OnInit {
   readonly nextColor = input<string>('#0063a3');
   readonly loading = input<boolean>(false);
   readonly suggestedName = input<string>('');
+  readonly preview = input<AssemblyPreview | null>(null);
   /** When set, the form is in edit mode — pre-populates and uses "Save" instead of "Create" */
   readonly editingAssembly = input<IFabItem | null>(null);
 
@@ -52,8 +53,22 @@ export class AssemblyFormComponent implements OnInit {
   readonly cancelRequested = output<void>();
   readonly formChanged = output<AssemblyFormData>();
 
-  // Form state signals (replacing FormGroup for simplicity)
-  readonly selectedDomain = signal<DomainType>(DomainType.Pipe);
+  // Form state signals
+  /** Domain auto-detected from the majority domain of the preview's parts */
+  readonly detectedDomain = computed(() => {
+    const p = this.preview();
+    if (!p?.parts?.length) return DomainType.Pipe;
+    const counts = new Map<DomainType, number>();
+    for (const part of p.parts) {
+      counts.set(part.domain, (counts.get(part.domain) || 0) + 1);
+    }
+    let best = DomainType.Pipe;
+    let max = 0;
+    for (const [domain, count] of counts) {
+      if (count > max) { max = count; best = domain; }
+    }
+    return best;
+  });
   readonly selectedWorkPackageId = signal<string>('');
   readonly selectedColor = signal<string | null>(null);
 
@@ -131,13 +146,6 @@ export class AssemblyFormComponent implements OnInit {
     }
     return opts;
   });
-
-  // Domain options
-  readonly domainOptions = [
-    { value: DomainType.Pipe, label: 'Piping' },
-    { value: DomainType.Duct, label: 'Ductwork' },
-    { value: DomainType.Electrical, label: 'Electrical' },
-  ];
 
   /** Tracks whether the user manually picked a WP — don't override their choice */
   private userSetWorkPackage = false;
@@ -283,10 +291,6 @@ export class AssemblyFormComponent implements OnInit {
   // FORM HANDLERS
   // ============================================
 
-  onDomainSelect(domain: DomainType): void {
-    this.selectedDomain.set(domain);
-  }
-
   onWorkPackageChange(event: any): void {
     const value = event?.target?.value ?? event?.detail?.target?.value ?? '';
     this.selectedWorkPackageId.set(value || '');
@@ -297,7 +301,7 @@ export class AssemblyFormComponent implements OnInit {
     if (this.isFormValid()) {
       const data: AssemblyFormData = {
         name: this.assembledName(),
-        domain: this.selectedDomain(),
+        domain: this.detectedDomain(),
         workPackageId: this.selectedWorkPackageId() || null,
         color: this.selectedColor(),
       };
@@ -315,7 +319,6 @@ export class AssemblyFormComponent implements OnInit {
   }
 
   reset(): void {
-    this.selectedDomain.set(DomainType.Pipe);
     this.selectedWorkPackageId.set('');
     this.selectedColor.set(null);
     // Keep prefix, reset number suffix to auto

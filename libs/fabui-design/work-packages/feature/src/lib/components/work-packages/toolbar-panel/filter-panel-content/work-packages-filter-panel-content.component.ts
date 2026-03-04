@@ -64,7 +64,7 @@ export class WorkPackagesFilterPanelContentComponent {
   // Assignment status filter: 'assigned' | 'unassigned' | undefined (all)
   readonly assignmentFilter = signal<'assigned' | 'unassigned' | undefined>(undefined);
   
-  // Date range state for Need By Date filter
+  // Date range state for Due Date filter
   readonly needByDateFrom = signal<string | null>(null);
   readonly needByDateTo = signal<string | null>(null);
   
@@ -367,11 +367,11 @@ export class WorkPackagesFilterPanelContentComponent {
     return section?.visible !== false ? section : null;
   });
   
-  // Computed: Should show Need By Date section based on search
+  // Computed: Should show Due Date section based on search
   readonly showNeedByDateSection = computed(() => {
     const search = this.mainSearchTerm().toLowerCase().trim();
     if (!search) return true;
-    return 'need by date'.includes(search) || 'date'.includes(search) || 'need'.includes(search);
+    return 'due date'.includes(search) || 'date'.includes(search) || 'due'.includes(search);
   });
   
   // Computed: Should show Released to Shop section based on search
@@ -498,7 +498,7 @@ export class WorkPackagesFilterPanelContentComponent {
     this.emitFilterChange();
   }
   
-  // Clear Need By Date range
+  // Clear Due Date range
   onClearNeedByDate(): void {
     this.needByDateFrom.set(null);
     this.needByDateTo.set(null);

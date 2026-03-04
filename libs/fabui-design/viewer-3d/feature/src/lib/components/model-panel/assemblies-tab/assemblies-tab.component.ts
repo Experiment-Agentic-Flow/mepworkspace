@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, inject, OnInit, effect } from '@angular/core';
+import { Component, input, output, signal, computed, inject, OnInit, effect, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcAlertComponent } from '@hcworkspace/fabui-design/ui-components';
@@ -77,6 +77,13 @@ export class AssembliesTabComponent implements OnInit {
   readonly creationError = signal<string | null>(null);
   /** Warning when assembly parts span multiple work packages */
   readonly wpConflictWarning = signal<string | null>(null);
+
+  // Success feedback state
+  readonly lastCreatedName = signal<string | null>(null);
+  readonly lastCreatedAssemblyId = signal<string | null>(null);
+  readonly showSuccessToast = signal(false);
+  private destroyRef = inject(DestroyRef);
+  private successTimer: ReturnType<typeof setTimeout> | null = null;
   
   // Track if UI state has been initialized from inputs
   private uiStateInitialized = false;
@@ -123,6 +130,9 @@ export class AssembliesTabComponent implements OnInit {
         this.wpConflictWarning.set(null);
 
         if (result.success && result.assembly) {
+          // Show success feedback
+          this.showCreateSuccess(result.assembly.name, result.assembly.id);
+
           // Hide the newly created assembly's elements so they can't be re-selected
           if (result.assembly.itemIds?.length) {
             this.viewerIntegration.addToCreationModeHiddenElements(result.assembly.itemIds);
@@ -134,10 +144,12 @@ export class AssembliesTabComponent implements OnInit {
           // Clear selection in the 3D viewer and the facade state
           this.viewerIntegration.clearViewerSelection();
           this.assemblyFacade.clearSelectedElements();
-
-          // Stay in creation mode — inline alert will reappear since selection is cleared
         }
       });
+
+    this.destroyRef.onDestroy(() => {
+      if (this.successTimer) clearTimeout(this.successTimer);
+    });
 
     // Subscribe to creation failure — show error to user
     this.assemblyFacade.createAssemblyFailure$
@@ -213,19 +225,33 @@ export class AssembliesTabComponent implements OnInit {
   // FORM HANDLERS
   // ============================================
 
-  onShowCreateForm(): void {
+  async onShowCreateForm(): Promise<void> {
     this.editingAssembly.set(null); // ensure we're in create mode, not edit
+
+    // Capture any pre-existing viewer selection before entering creation mode.
+    // The viewer may fire a spurious empty-selection event during the
+    // material reset in enterAssemblyCreationMode, which would wipe the facade state.
+    const preExistingSelection = [...this.selectedElementIds()];
+
     this.setShowCreateForm(true);
     this.generatePreview();
 
     // Enter creation mode: ghost already-assigned elements, filter selections
-    this.viewerIntegration.enterAssemblyCreationMode(this.allAssemblies());
+    await this.viewerIntegration.enterAssemblyCreationMode(this.allAssemblies());
+
+    // Restore selection if it was cleared by the creation-mode transition
+    if (preExistingSelection.length > 0 && this.selectedElementIds().length === 0) {
+      this.assemblyFacade.setSelectedElements(preExistingSelection);
+      await this.viewerIntegration.selectElementsInViewer(preExistingSelection);
+      this.generatePreview();
+    }
   }
 
   onCancelCreate(): void {
     this.editingAssembly.set(null);
     this.creationError.set(null);
     this.wpConflictWarning.set(null);
+    this.dismissSuccessToast();
     this.setShowCreateForm(false);
     this.cancelRequested.emit();
 
@@ -454,6 +480,26 @@ export class AssembliesTabComponent implements OnInit {
   // ============================================
   // HELPERS
   // ============================================
+
+  private showCreateSuccess(name: string, assemblyId: string): void {
+    if (this.successTimer) clearTimeout(this.successTimer);
+    this.lastCreatedName.set(name);
+    this.lastCreatedAssemblyId.set(assemblyId);
+    this.showSuccessToast.set(true);
+    this.successTimer = setTimeout(() => {
+      this.dismissSuccessToast();
+    }, 3500);
+  }
+
+  private dismissSuccessToast(): void {
+    this.showSuccessToast.set(false);
+    this.lastCreatedName.set(null);
+    this.lastCreatedAssemblyId.set(null);
+    if (this.successTimer) {
+      clearTimeout(this.successTimer);
+      this.successTimer = null;
+    }
+  }
 
   private generatePreview(): void {
     const elementIds = this.selectedElementIds();

@@ -35,6 +35,7 @@
           [assembly]="assembly"
           [isActive]="activeAssemblyId() === assembly.id"
           [isFocused]="focusedIndex() === i"
+          [isHighlighted]="highlightedAssemblyId() === assembly.id"
           [disabled]="disabled()"
           (itemClicked)="assemblyClicked.emit($event)"
           (editRequested)="editRequested.emit($event)"

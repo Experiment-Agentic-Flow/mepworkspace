@@ -170,10 +170,10 @@
       </modus-wc-collapse>
     }
     
-    <!-- Need By Date Range Section -->
+    <!-- Due Date Range Section -->
     @if (showNeedByDateSection()) {
       <fabui-filter-date-section
-        title="Need By Date"
+        title="Due Date"
         [dateFrom]="needByDateFrom()"
         [dateTo]="needByDateTo()"
         (dateChanged)="onNeedByDateChanged($event)"

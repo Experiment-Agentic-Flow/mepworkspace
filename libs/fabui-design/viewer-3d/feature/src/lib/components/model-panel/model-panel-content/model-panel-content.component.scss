@@ -300,10 +300,14 @@ modus-wc-tabs {
   }
 }
 
-// Panel content area (scrollable)
+// Panel content area — flex column so tab components can fill the available
+// height and manage their own internal scrolling.  overflow-y: auto is kept
+// as a fallback for tabs that grow beyond the viewport (e.g. models list).
 .panel-content {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;

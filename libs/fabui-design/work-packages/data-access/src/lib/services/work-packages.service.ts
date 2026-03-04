@@ -31,9 +31,9 @@ export interface WorkPackageFilter {
   /** Filter by Package ID (partial match, case-insensitive) */
   packageIdSearch?: string;
   dueDateRange?: DueDateRange;
-  /** Custom date range - "from" date (ISO string) for Need By Date filtering */
+  /** Custom date range - "from" date (ISO string) for Due Date filtering */
   needByDateFrom?: string | null;
-  /** Custom date range - "to" date (ISO string) for Need By Date filtering */
+  /** Custom date range - "to" date (ISO string) for Due Date filtering */
   needByDateTo?: string | null;
   /** Filter by released to shop status: true = released only, false = not released only, undefined = all */
   isReleasedToShop?: boolean;

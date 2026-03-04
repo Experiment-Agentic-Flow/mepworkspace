@@ -3,16 +3,19 @@
     <!-- Create / Edit header -->
     <div class="creation-mode-header">
       <span class="creation-mode-title">
-        {{ editingWorkPackage() ? 'Edit Work Package' : 'Create Work Package' }}
+        {{ editingWorkPackage() ? 'Editing Work Package' : 'Creating Work Packages' }}
       </span>
-      <modus-wc-button
-        variant="outlined"
-        color="primary"
-        size="sm"
-        (buttonClick)="onCancelForm()">
-        {{ editingWorkPackage() ? 'Done' : 'Cancel' }}
-      </modus-wc-button>
     </div>
+
+    @if (showSuccessToast() && lastCreatedName()) {
+      <div class="inline-success">
+        <modus-wc-alert
+          variant="success"
+          [alertTitle]="lastCreatedName() + ' created'"
+          icon="check_circle">
+        </modus-wc-alert>
+      </div>
+    }
 
     <fabui-work-package-form
       [nextColor]="editingWorkPackage()?.workPackageColor || nextWpColor()"
@@ -59,9 +62,11 @@
     [workPackages]="workPackages()"
     [allAssemblies]="allAssemblies()"
     [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
+    [highlightedWpId]="lastCreatedWpId()"
     [disabled]="showForm()"
     (workPackageClicked)="onWorkPackageClick($event)"
     (editRequested)="onEditWorkPackage($event)"
     (deleteRequested)="onDeleteWorkPackage($event)">
   </fabui-work-package-list>
 </div>
+

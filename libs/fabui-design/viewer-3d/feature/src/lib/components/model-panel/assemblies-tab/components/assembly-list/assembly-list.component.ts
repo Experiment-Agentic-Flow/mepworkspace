@@ -16,6 +16,7 @@ export class AssemblyListComponent {
   // Inputs
   readonly assemblies = input<IFabItem[]>([]);
   readonly activeAssemblyId = input<string | null>(null);
+  readonly highlightedAssemblyId = input<string | null>(null);
   readonly disabled = input<boolean>(false);
 
   // Outputs

@@ -1,5 +1,86 @@
 <div class="wp-form">
   <!-- ============================================ -->
+  <!-- DETAILS SECTION (name, dates, color, desc)   -->
+  <!-- ============================================ -->
+  <modus-wc-collapse
+    collapse-id="wp-details"
+    [bordered]="true"
+    [expanded]="detailsSectionExpanded()">
+    <div slot="header" class="section-header">
+      <modus-wc-icon name="document" decorative size="sm" class="section-header-icon"></modus-wc-icon>
+      <modus-wc-input-label label-text="Details" size="md"></modus-wc-input-label>
+      @if (name().trim()) {
+        <span class="section-summary">{{ name() }}</span>
+      }
+    </div>
+    <div slot="content">
+      <div class="details-content">
+        <div class="form-field">
+          <div class="name-row">
+            <div class="prefix-field">
+              <modus-wc-input-label label-text="Prefix" size="md"></modus-wc-input-label>
+              <modus-wc-autocomplete
+                [value]="prefix()"
+                placeholder="e.g. WP"
+                size="md"
+                debounce-ms="0"
+                [items]="prefixAutocompleteItems()"
+                (inputChange)="onPrefixInputChange($event)"
+                (itemSelect)="onPrefixItemSelect($event)">
+              </modus-wc-autocomplete>
+            </div>
+
+            <div class="number-field">
+              <modus-wc-input-label label-text="Number" size="md"></modus-wc-input-label>
+              <modus-wc-text-input
+                [value]="numberSuffix()"
+                placeholder="001"
+                size="md"
+                (inputChange)="onNumberChange($event)">
+              </modus-wc-text-input>
+            </div>
+          </div>
+          @if (prefix() && numberSuffix()) {
+            <div class="name-preview">
+              <modus-wc-chip
+                [label]="name()"
+                variant="outlined"
+                size="sm">
+                <modus-wc-icon name="label" decorative size="xs"></modus-wc-icon>
+              </modus-wc-chip>
+            </div>
+          }
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <modus-wc-text-input label="Start Date" type="date" [value]="startDate()"
+              size="md" (inputChange)="onDateInputChange($event, 'start')">
+            </modus-wc-text-input>
+          </div>
+          <div class="form-field">
+            <modus-wc-text-input label="Due Date" type="date" [value]="endDate()"
+              size="md" (inputChange)="onDateInputChange($event, 'end')">
+            </modus-wc-text-input>
+          </div>
+        </div>
+        <div class="form-field">
+          <modus-wc-input-label label-text="Color" size="md"></modus-wc-input-label>
+          <div class="color-picker-row">
+            <div class="color-swatch" [style.background-color]="color()"></div>
+            <span class="color-value">{{ color() }}</span>
+          </div>
+        </div>
+        <div class="form-field">
+          <modus-wc-textarea label="Description (optional)" [value]="description()"
+            placeholder="Describe this work package..." [rows]="3"
+            (valueChange)="onDescriptionChange($event)">
+          </modus-wc-textarea>
+        </div>
+      </div>
+    </div>
+  </modus-wc-collapse>
+
+  <!-- ============================================ -->
   <!-- SELECTION HINT (create mode only)            -->
   <!-- ============================================ -->
   @if (isCreateMode()) {
@@ -106,87 +187,6 @@
     </div>
   </modus-wc-collapse>
 
-  <!-- ============================================ -->
-  <!-- DETAILS SECTION (name, dates, color, desc)   -->
-  <!-- ============================================ -->
-  <modus-wc-collapse
-    collapse-id="wp-details"
-    [bordered]="true"
-    [expanded]="detailsSectionExpanded()">
-    <div slot="header" class="section-header">
-      <modus-wc-icon name="document" decorative size="sm" class="section-header-icon"></modus-wc-icon>
-      <modus-wc-input-label label-text="Details" size="md"></modus-wc-input-label>
-      @if (name().trim()) {
-        <span class="section-summary">{{ name() }}</span>
-      }
-    </div>
-    <div slot="content">
-      <div class="details-content">
-        <div class="form-field">
-          <div class="name-row">
-            <div class="prefix-field">
-              <modus-wc-input-label label-text="Prefix" size="md"></modus-wc-input-label>
-              <modus-wc-autocomplete
-                [value]="prefix()"
-                placeholder="e.g. WP"
-                size="md"
-                debounce-ms="0"
-                [items]="prefixAutocompleteItems()"
-                (inputChange)="onPrefixInputChange($event)"
-                (itemSelect)="onPrefixItemSelect($event)">
-              </modus-wc-autocomplete>
-            </div>
-
-            <div class="number-field">
-              <modus-wc-input-label label-text="Number" size="md"></modus-wc-input-label>
-              <modus-wc-text-input
-                [value]="numberSuffix()"
-                placeholder="001"
-                size="md"
-                (inputChange)="onNumberChange($event)">
-              </modus-wc-text-input>
-            </div>
-          </div>
-          @if (prefix() && numberSuffix()) {
-            <div class="name-preview">
-              <modus-wc-chip
-                [label]="name()"
-                variant="outlined"
-                size="sm">
-                <modus-wc-icon name="label" decorative size="xs"></modus-wc-icon>
-              </modus-wc-chip>
-            </div>
-          }
-        </div>
-        <div class="form-row">
-          <div class="form-field">
-            <modus-wc-text-input label="Start Date" type="date" [value]="startDate()"
-              size="md" (inputChange)="onDateInputChange($event, 'start')">
-            </modus-wc-text-input>
-          </div>
-          <div class="form-field">
-            <modus-wc-text-input label="End Date" type="date" [value]="endDate()"
-              size="md" (inputChange)="onDateInputChange($event, 'end')">
-            </modus-wc-text-input>
-          </div>
-        </div>
-        <div class="form-field">
-          <modus-wc-input-label label-text="Color" size="md"></modus-wc-input-label>
-          <div class="color-picker-row">
-            <div class="color-swatch" [style.background-color]="color()"></div>
-            <span class="color-value">{{ color() }}</span>
-          </div>
-        </div>
-        <div class="form-field">
-          <modus-wc-textarea label="Description (optional)" [value]="description()"
-            placeholder="Describe this work package..." [rows]="3"
-            (valueChange)="onDescriptionChange($event)">
-          </modus-wc-textarea>
-        </div>
-      </div>
-    </div>
-  </modus-wc-collapse>
-
   <!-- Bottom actions -->
   <div class="form-actions">
     @if (isCreateMode()) {
@@ -194,7 +194,10 @@
         (buttonClick)="onCancel()">Cancel</modus-wc-button>
       <modus-wc-button variant="filled" color="primary" size="md"
         [disabled]="!isCreateValid()"
-        (buttonClick)="onCreate()">Create</modus-wc-button>
+        (buttonClick)="onCreate()">
+        <modus-wc-icon name="add" decorative size="md"></modus-wc-icon>
+        Create & Continue
+      </modus-wc-button>
     } @else {
       <modus-wc-button variant="filled" color="primary" size="md"
         [disabled]="!isCreateValid()"

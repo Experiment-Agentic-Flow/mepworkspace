@@ -1423,19 +1423,20 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // During assembly creation mode, filter out already-assigned element IDs
     const filtered = this.viewerIntegration.filterSelectionForCreationMode(elements);
 
-    // If we filtered some out, update the viewer's selection to match
-    if (filtered.length !== elements.length) {
-      if (filtered.length === 0) {
-        // Clear selection entirely in the viewer
+    // In WP creation mode, expand to full assemblies when a member is selected
+    const expanded = this.viewerIntegration.expandSelectionForWpAssemblies(filtered);
+
+    // If filter or expansion changed the set, update the viewer to match
+    if (expanded.length !== elements.length) {
+      if (expanded.length === 0) {
         this.fabViewerIframe?.clearSelection();
       } else {
-        // Replace viewer selection with only the allowed IDs
-        this.viewerIntegration.selectElementsInViewer(filtered);
+        this.viewerIntegration.selectElementsInViewer(expanded);
       }
     }
 
-    this.selectedElements.set(filtered);
-    this.assemblyFacade.setSelectedElements(filtered);
+    this.selectedElements.set(expanded);
+    this.assemblyFacade.setSelectedElements(expanded);
   }
 
   /** Handle a model-loaded event from the iframe. */

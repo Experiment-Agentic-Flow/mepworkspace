@@ -30,7 +30,7 @@
           WORKSHOP
         </th>
         <th class="col-date sortable" (click)="onSort('dueDate')">
-          NEED BY DATE
+          DUE DATE
           <modus-wc-icon [name]="getSortIcon('dueDate')" decorative size="sm" class="sort-icon"></modus-wc-icon>
         </th>
         <th class="col-progress sortable" (click)="onSort('progress')">
@@ -87,7 +87,7 @@
               </div>
             </td>
             
-            <!-- Need By Date Skeleton -->
+            <!-- Due Date Skeleton -->
             <td class="col-date">
               <div class="skeleton-text skeleton-date"></div>
             </td>
@@ -205,7 +205,7 @@
               </div>
             </td>
             
-            <!-- Need By Date -->
+            <!-- Due Date -->
             <td class="col-date">
               <span class="date-text" [class.past-due]="isPastDue(wp.dueDate)">
                 @if (isPastDue(wp.dueDate)) {
