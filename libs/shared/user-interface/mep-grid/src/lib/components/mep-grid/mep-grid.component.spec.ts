@@ -131,6 +131,7 @@ describe('MEPGridComponent', () => {
       addMenuItems: jest.fn(),
       fitColumn: jest.fn(),
       fitAllColumns: jest.fn(),
+      setupColumnAutoFitOnSeparatorDblClick: jest.fn(),
     });
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
     TestBed.overrideProvider(CustomCellTemplateLoaderService, { useValue: customCellTemplateLoaderService });
@@ -3048,6 +3049,38 @@ describe('MEPGridComponent', () => {
       component.onGridContextMenuPreparing(event);
 
       expect(columnContextMenuService.addMenuItems).toHaveBeenCalledWith(event, false);
+    });
+  });
+
+  describe('setupColumnAutoFitOnSeparatorDblClick', () => {
+    const setupWithGrid = (showContextMenu: boolean) => {
+      const { fixture, component } = initComponent({ showContextMenu, filterRow: {} });
+      fixture.detectChanges();
+      const nativeElement = document.createElement('div');
+      component.dxGridElementRef = { nativeElement } as any;
+      return { component, nativeElement };
+    };
+
+    it('should call the service with the native element, grid instance and destroyed$ when showContextMenu is enabled', () => {
+      const { component, nativeElement } = setupWithGrid(true);
+      const columnContextMenuService = TestBed.inject(MepGridColumnContextMenuService);
+
+      component.ngAfterViewInit();
+
+      expect(columnContextMenuService.setupColumnAutoFitOnSeparatorDblClick).toHaveBeenCalledWith(
+        nativeElement,
+        component.dxGrid.instance,
+        expect.any(Object) // destroyed$ Subject
+      );
+    });
+
+    it('should NOT call the service when showContextMenu is disabled', () => {
+      const { component } = setupWithGrid(false);
+      const columnContextMenuService = TestBed.inject(MepGridColumnContextMenuService);
+
+      component.ngAfterViewInit();
+
+      expect(columnContextMenuService.setupColumnAutoFitOnSeparatorDblClick).not.toHaveBeenCalled();
     });
   });
 
