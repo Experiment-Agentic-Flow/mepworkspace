@@ -15,7 +15,7 @@ export class BidBreakdownViewGridConfig {
   private readonly regionService = inject(RegionService);
   private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
   private readonly translocoService = inject(TranslocoService);
-  
+
   getGridOptions(dataSource: DataSource | BidBreakdownView[], onExportClick: () => void): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,
