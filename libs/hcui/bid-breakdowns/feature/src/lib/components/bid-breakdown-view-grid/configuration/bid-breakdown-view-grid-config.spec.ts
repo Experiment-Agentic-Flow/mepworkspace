@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
@@ -223,16 +223,41 @@ describe('BidBreakdownViewGridConfig', () => {
   });
 
   describe('noDataInfoGraphic', () => {
-    it('should have noDataInfoGraphic configured with translated title', () => {
+    it('should have noDataInfoGraphic configured with translated title for template-based rendering', () => {
       const gridOptions = service.getGridOptions(mockBidBreakdownViewData);
       const transaltionSpy = jest.spyOn(mockTranslocoService, 'translate');
 
       expect(gridOptions.noDataInfoGraphic).toBeDefined();
       expect(gridOptions.noDataInfoGraphic.imageSrc).toBe('');
-      expect(gridOptions.noDataInfoGraphic.message).toBe(' ');
+      expect(gridOptions.noDataInfoGraphic.message).toBe(''); // Message managed by component template
       expect(gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBe(false);
-
       expect(transaltionSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.noDataTitle');
+    });
+
+    [
+      {
+        scenario: 'no template is provided',
+        template: undefined,
+        shouldBeDefined: false,
+      },
+      {
+        scenario: 'template is provided',
+        template: {} as TemplateRef<any>,
+        shouldBeDefined: true,
+      },
+    ].forEach(({ scenario, template, shouldBeDefined }) => {
+      it(`should handle messageTemplate when ${scenario}`, () => {
+        const gridOptions = template
+          ? service.getGridOptions(mockBidBreakdownViewData, template)
+          : service.getGridOptions(mockBidBreakdownViewData);
+
+        if (shouldBeDefined) {
+          expect(gridOptions.noDataInfoGraphic.messageTemplate).toBeDefined();
+          expect(gridOptions.noDataInfoGraphic.messageTemplate).toBe(template);
+        } else {
+          expect(gridOptions.noDataInfoGraphic.messageTemplate).toBeUndefined();
+        }
+      });
     });
   });
 

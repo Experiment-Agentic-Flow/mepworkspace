@@ -10,22 +10,23 @@
   }
 }
 
-:host ::ng-deep #bidBreakdownViewGrid {
-  #noDataInfographic {
+:host ::ng-deep {
+  #bidBreakdownViewGrid #noDataInfographic {
     left: 40%;
     top: 45%;
 
     .infographic-content {
-      padding: 28px;
+      padding: $spacing-04;
       width: 460px;
     }
 
     .infographic-title {
-      margin-bottom: 15px;
+      margin-bottom: $spacing-03;
     }
 
     .infographic-message {
       text-align: center;
+      margin: 0 auto;
     }
   }
 }
