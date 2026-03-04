@@ -1,4 +1,4 @@
-import { provideZoneChangeDetection, signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
 import { BidBreakdownDefinition } from '@hcworkspace/hcui/bid-breakdowns/model';
@@ -31,6 +31,7 @@ describe('BidBreakdownsComponent', () => {
   beforeEach(async () => {
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdownDefinitions: signal(mockBidBreakdownData),
+      loaded: signal(true),
       loadBidBreakdownDefinitions: jest.fn(),
     });
     spyOnAllFunctions(bidBreakdownFacade);
@@ -56,21 +57,19 @@ describe('BidBreakdownsComponent', () => {
     });
   });
 
+  describe('loaded', () => {
+    it('should reflect loaded signal from facade', () => {
+      expect(component.loaded()).toBe(true);
+    });
+  });
+
   describe('bidBreakdownData', () => {
-    it('should return bid breakdown data from facade with correct structure', () => {
+    it('should return bid breakdown definitions from facade', () => {
       const data = component.bidBreakdownData();
 
       expect(data).toBeDefined();
       expect(Array.isArray(data)).toBe(true);
       expect(data).toEqual(mockBidBreakdownData);
-      expect(data!.length).toBe(2);
-
-      const firstItem = data![0];
-      expect(firstItem.name).toBeDefined();
-      expect(firstItem.unallocatedCost).toBeDefined();
-      expect(firstItem.groupedBy).toBeDefined();
-      expect(firstItem.roundTotal).toBeDefined();
-      expect(firstItem.autoAllocationMethod).toBeDefined();
     });
   });
 });
