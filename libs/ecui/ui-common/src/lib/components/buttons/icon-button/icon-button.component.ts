@@ -118,19 +118,10 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
       }
   }
 
-
   // (ED - 020819) TODO: Can't a lot of this be handled in CSS?
   // It can.  Added style twine-icon-button which replicates most
   // this or can in the future, and can be applied directly to <i></i>.
   // This component may not really be needed.
-
-
-
-  // ngOnInit() {
-  //   // Uncomment when needed
-  //   //if (!this.id)
-  //   //    this.id = `ib${IconButtonComponent.idBase++}`;
-  // }
 
   ngOnChanges(changes: SimpleChanges) {
       const keys = changes ? Object.keys(changes) : []; 
@@ -170,12 +161,6 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
     }
   }
 
-  // onMouseDown() {
-  // }
-
-  // onMouseUp() {
-  // }
-
   onFocus() {
       const oldValue = this.focused;
       this.focused = true;
@@ -202,7 +187,4 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
         super.buttonClicked(event);
     }
   }
-
-  // DEBUG only
-  //private static idBase = 0;
 }

@@ -48,18 +48,7 @@
           >
         </view-manager>
       </div>
-      @if (viewTypeIsEstimateItem) {
-        <div id="add-item-button" class="col-auto pl-3 pr-4">
-          <primary-button
-            text="{{ tl('commands.labels.estimate.AddEstimateItems') }}"
-            title="{{ tl('commands.tooltips.estimate.AddEstimateItems') }}"
-            [rightIcon]="false"
-            [isButtonMedium]="true"
-            height="2.5em"
-            (onButton)="showEstimateAddItemPopup()"
-          ></primary-button>
-        </div>
-      }
+      
       @if (viewTypeIsTotalsPageItem) {
         <div id="totalspage-manage-button" class="col-auto pl-3 pr-4">
           <primary-button
@@ -95,54 +84,83 @@
           </bs-combo-box>
         </div>
       }
-      @for (item of toolbarHelper.items; track item) {
-        <icon-button
-          [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [pressed]="item.checked"
-          (onButton)="onToolbarButton(item.id)">
-        </icon-button>
-      }
-      <icon-button
-        [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip"
-        [disabled]="findState.toggleToolbarItem.disabled"
-        (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
-      </icon-button>
-      @if (findState.findIsExpanded) {
-        <div [style.margin-right]="'20px'">
-          <text-input
-            #findTextInput
-            [id]="'find-text-input'"
-            [textInput]="findState.findLogic"
-            [placeHolder]="findState.textInputPlaceHolder"
-            [isCssMedium]="true"
-            [inheritBackground]="false"
-            [isCssNoBorder]="false"
-            [dontCompleteWhenLoseFocus]="true"
-            (onKey)="findState.findTextOnKeyDown($event)"
-            (escape)="findState.findTextInputEscaped()"
-            (initialized)="findTextInput.autoFocus(false)"
-            [isBubbleErrorToolTip]="true"
-            [maxLength]="undefined"
-            [restoreFocusOnError]="false"
-            [simulateNextInputControlOnEnter]="false"
-            [escapeKeyReverts]="false"
-            backgroundColor="white"
-            divWidth="300px"
-            leftIcon="search"
-          ></text-input>
-        </div>
-        @for (item of findState.toolbarItems; track item) {
-          <icon-button
-            [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
-            (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
-          </icon-button>
+      <div class="col d-flex flex-row align-items-center toolbar-buttons toolbar-section">
+        <!-- Left toolbar items -->
+        @for (item of toolbarHelper.items; track item) {
+          @if (item.isSeparator) {
+            <div class="toolbar-divider"></div>
+          } @else {
+            <icon-button
+              [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled" [pressed]="item.checked"
+              (onButton)="onToolbarButton(item.id)">
+            </icon-button>
+          }
         }
-      }
-      <div class="row" style="position: absolute; right: 5px;">
+        <!-- Spacer to push right-side icons to the end -->
+        <div class="flex-grow-1"></div>
+        <!-- Right toolbar: search, print, export, settings -->
         <icon-button
-          [isSvgIcon]="false" [icon]="'settings'" [id]="'settings'" [title]="tl('settings')" [disabled]="false"
+          [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip"
+          [disabled]="findState.toggleToolbarItem.disabled"
+          (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
+        </icon-button>
+        @if (findState.findIsExpanded) {
+          <div class="find-input-wrapper">
+            <text-input
+              #findTextInput
+              [id]="'find-text-input'"
+              [textInput]="findState.findLogic"
+              [placeHolder]="findState.textInputPlaceHolder"
+              [isCssMedium]="true"
+              [inheritBackground]="false"
+              [isCssNoBorder]="false"
+              [dontCompleteWhenLoseFocus]="true"
+              (onKey)="findState.findTextOnKeyDown($event)"
+              (escape)="findState.findTextInputEscaped()"
+              (initialized)="findTextInput.autoFocus(false)"
+              [isBubbleErrorToolTip]="true"
+              [restoreFocusOnError]="false"
+              [simulateNextInputControlOnEnter]="false"
+              [escapeKeyReverts]="false"
+              backgroundColor="white"
+              divWidth="300px"
+              leftIcon="search"
+            ></text-input>
+          </div>
+          @for (item of findState.toolbarItems; track item) {
+            <icon-button
+              [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
+              (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
+            </icon-button>
+          }
+          <div class="toolbar-divider"></div>
+        }
+        <icon-button
+          [isSvgIcon]="true" [icon]="'print.svg'" [id]="'print'" [title]="tl('commands.labels.spreadsheetRowCell.PrintView')" [disabled]="false"
+          (onButton)="onToolbarButton('print')" [pressed]="false">
+        </icon-button>
+        <icon-button
+          [isSvgIcon]="true" [icon]="'export.svg'" [id]="'export'" [title]="tl('commands.labels.spreadsheetRowCell.ExportView')" [disabled]="false"
+          (onButton)="onToolbarButton('export')" [pressed]="false">
+        </icon-button>
+        <div class="toolbar-divider"></div>
+        <icon-button
+          [isSvgIcon]="true" [icon]="'spreadsheet-settings.svg'" [id]="'settings'" [title]="tl('settings')" [disabled]="false"
           (onButton)="onToolbarButton('settings')" [pressed]="false">
         </icon-button>
       </div>
+      @if (viewTypeIsEstimateItem) {
+        <div id="add-item-button" class="col-auto pl-3 pr-4">
+          <primary-button
+            text="{{ tl('commands.labels.estimate.AddEstimateItems') }}"
+            title="{{ tl('commands.tooltips.estimate.AddEstimateItems') }}"
+            [rightIcon]="false"
+            [isButtonMedium]="true"
+            height="2.5em"
+            (onButton)="showEstimateAddItemPopup()"
+          ></primary-button>
+        </div>
+      }
     </div>
 
     <!-- Chip Lists like CL's chip panels. If needed, make it a component -->
