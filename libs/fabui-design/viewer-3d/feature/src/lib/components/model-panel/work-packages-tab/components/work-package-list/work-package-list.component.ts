@@ -25,6 +25,7 @@ export class WorkPackageListComponent {
   readonly workPackages = input<IFabItem[]>([]);
   readonly allAssemblies = input<IFabItem[]>([]);
   readonly activeWorkPackageId = input<string | null>(null);
+  readonly highlightedWpId = input<string | null>(null);
   readonly disabled = input<boolean>(false);
 
   // Outputs

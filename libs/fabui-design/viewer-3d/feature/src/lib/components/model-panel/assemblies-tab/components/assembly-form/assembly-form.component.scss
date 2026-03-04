@@ -64,48 +64,6 @@
   }
 }
 
-.domain-buttons {
-  display: flex;
-  gap: 8px;
-
-  .domain-btn {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 10px 12px;
-    background: var(--fab-color-surface-page);
-    border: 1px solid var(--fab-color-border-default);
-    border-radius: var(--fab-radius-md);
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 500;
-    color: #6a6e79;
-    transition: all 0.15s ease;
-
-    &:hover:not(:disabled) {
-      background: var(--fab-color-surface-secondary);
-      border-color: var(--fab-color-border-strong);
-    }
-
-    &.active {
-      background: var(--modus-primary, #0063a3);
-      border-color: var(--modus-primary, #0063a3);
-      color: white;
-
-      modus-wc-icon {
-        color: white;
-      }
-    }
-
-    &:disabled {
-      cursor: not-allowed;
-      opacity: 0.5;
-    }
-  }
-}
-
 .color-preview-group {
   .color-preview {
     display: flex;

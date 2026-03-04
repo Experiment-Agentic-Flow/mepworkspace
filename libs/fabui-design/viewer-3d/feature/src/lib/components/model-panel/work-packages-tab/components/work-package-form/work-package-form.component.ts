@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, OnInit, effect } from '@angular/core';
+import { Component, input, output, signal, computed, OnInit, effect, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -232,22 +232,30 @@ export class WorkPackageFormComponent implements OnInit {
       }
     });
 
-    // Auto-detect assemblies from viewer selection (create mode)
+    // Sync assemblies checklist from viewer selection (create mode).
+    // Adds assemblies whose elements are selected, removes those whose
+    // elements are no longer in the selection.  Uses untracked() to read
+    // selectedAssemblyIds so manual checklist toggles don't re-trigger.
     effect(() => {
       if (!this.isCreateMode()) return;
       const selectedIds = this.selectedElementIds();
       const map = this.elementToAssemblyMap();
-      const current = new Set(this.selectedAssemblyIds());
-      let changed = false;
+
+      const detected = new Set<string>();
       for (const eid of selectedIds) {
         const assemblyId = map[eid];
-        if (assemblyId && !current.has(assemblyId)) {
-          current.add(assemblyId);
-          changed = true;
+        if (assemblyId) {
+          detected.add(assemblyId);
         }
       }
-      if (changed) {
-        this.selectedAssemblyIds.set(current);
+
+      const current = untracked(() => this.selectedAssemblyIds());
+      const same =
+        detected.size === current.size &&
+        [...detected].every((id) => current.has(id));
+
+      if (!same) {
+        this.selectedAssemblyIds.set(detected);
       }
     });
 
@@ -350,6 +358,13 @@ export class WorkPackageFormComponent implements OnInit {
       assemblyIds: [...this.selectedAssemblyIds()],
       looseElementIds: [...this.selectedElementIds()],
     });
+
+    // Auto-bump number for next WP (Create & Continue), preserving padding
+    const currentSuffix = this.numberSuffix();
+    const currentNum = this.numberValue();
+    const padLen = currentSuffix.length;
+    this.numberSuffix.set(String(currentNum + 1).padStart(padLen, '0'));
+    this.userSetNumber = true;
   }
 
   /** Save all sections at once (edit mode). */
@@ -370,6 +385,19 @@ export class WorkPackageFormComponent implements OnInit {
   }
 
   onCancel(): void { this.cancelRequested.emit(); }
+
+  /** Reset form fields for the next WP while preserving prefix + bumped number. */
+  resetForNextCreate(nextColor: string): void {
+    this.startDate.set('');
+    this.endDate.set('');
+    this.color.set(nextColor);
+    this.description.set('');
+    this.selectedAssemblyIds.set(new Set());
+    this.assemblySearch.set('');
+    this.detailsSectionExpanded.set(true);
+    this.assemblySectionExpanded.set(false);
+    this.looseSectionExpanded.set(false);
+  }
 
   // ============================================
   // HELPERS

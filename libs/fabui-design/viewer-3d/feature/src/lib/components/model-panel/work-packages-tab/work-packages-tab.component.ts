@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, inject } from '@angular/core';
+import { Component, input, output, signal, computed, inject, ViewChild, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -60,6 +60,8 @@ export class WorkPackagesTabComponent {
   private assemblyFacade = inject(AssemblyFacade);
   private viewerIntegration = inject(ViewerIntegrationService);
 
+  @ViewChild(WorkPackageFormComponent) private wpForm?: WorkPackageFormComponent;
+
   // Inputs
   readonly workPackages = input<IFabItem[]>([]);
   readonly allAssemblies = input<IFabItem[]>([]);
@@ -80,6 +82,13 @@ export class WorkPackagesTabComponent {
 
   // Pending form data for post-create assignments
   private pendingFormData: WorkPackageFormData | null = null;
+  private destroyRef = inject(DestroyRef);
+  private successTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // Success feedback state
+  readonly lastCreatedName = signal<string | null>(null);
+  readonly lastCreatedWpId = signal<string | null>(null);
+  readonly showSuccessToast = signal(false);
 
   // Computed
   readonly usedWpColors = computed(() =>
@@ -88,7 +97,7 @@ export class WorkPackagesTabComponent {
   readonly nextWpColor = computed(() => getNextWorkPackageColor(this.usedWpColors()));
 
   constructor() {
-    // Create success — apply pending assignments, then close form
+    // Create success — apply pending assignments, show feedback, reset form for next WP
     this.assemblyFacade.createWorkPackageSuccess$
       .pipe(takeUntilDestroyed())
       .subscribe(({ workPackage }) => {
@@ -96,9 +105,19 @@ export class WorkPackagesTabComponent {
           this.applyAssignments(workPackage.id, this.pendingFormData);
           this.pendingFormData = null;
         }
-        // Close the form and return to the list
-        this.exitFormMode();
+
+        // Show success feedback
+        this.showCreateSuccess(workPackage.name, workPackage.id);
+
+        // Stay in creation mode — clear selection and reset form for next WP
+        this.assemblyFacade.clearSelectedElements();
+        this.viewerIntegration.clearViewerSelection();
+        this.wpForm?.resetForNextCreate(this.nextWpColor());
       });
+
+    this.destroyRef.onDestroy(() => {
+      if (this.successTimer) clearTimeout(this.successTimer);
+    });
 
     // Delete success — close form if we were editing the deleted WP
     this.assemblyFacade.deleteWorkPackageSuccess$
@@ -143,6 +162,10 @@ export class WorkPackagesTabComponent {
       }
     }
 
+    // Populate the expansion map immediately (before any async work) so it's
+    // ready the moment the user clicks an element in the viewer.
+    this.viewerIntegration.setWpAssemblyExpansionMap(this.allAssemblies(), editingWpId);
+
     // Don't ghost ALL assembly elements — in WP mode, users can select
     // assembly parts to auto-add that assembly. Only ghost the excluded ones.
     await this.viewerIntegration.enterAssemblyCreationMode([], excludeIds);
@@ -168,6 +191,8 @@ export class WorkPackagesTabComponent {
     this.editingWorkPackage.set(null);
     this.selectedWorkPackageId.set(null);
     this.showForm.set(false);
+    this.dismissSuccessToast();
+    this.viewerIntegration.clearWpAssemblyExpansionMap();
     this.viewerIntegration.exitAssemblyCreationMode('default', this.allAssemblies(), this.workPackages());
     this.assemblyFacade.clearSelectedElements();
   }
@@ -176,12 +201,24 @@ export class WorkPackagesTabComponent {
   // LIST MODE
   // ============================================
 
-  onShowCreateForm(): void {
+  async onShowCreateForm(): Promise<void> {
     this.editingWorkPackage.set(null);
     this.selectedWorkPackageId.set(null);
-    this.assemblyFacade.clearSelectedElements();
+
+    // Capture any pre-existing viewer selection so it survives the mode transition.
+    // enterWpFormMode calls enterAssemblyCreationMode which may trigger a viewer
+    // re-render that fires a spurious empty-selection event, wiping the facade state.
+    const preExistingSelection = [...this.selectedElementIds()];
+
     this.showForm.set(true);
-    this.enterWpFormMode();
+    await this.enterWpFormMode();
+
+    // Restore selection if it was cleared by the mode transition
+    if (preExistingSelection.length > 0 && this.selectedElementIds().length === 0) {
+      this.assemblyFacade.setSelectedElements(preExistingSelection);
+      await this.viewerIntegration.selectElementsInViewer(preExistingSelection);
+    }
+
     this.createRequested.emit();
   }
 
@@ -320,6 +357,26 @@ export class WorkPackagesTabComponent {
     }
 
     return ids;
+  }
+
+  private showCreateSuccess(name: string, wpId: string): void {
+    if (this.successTimer) clearTimeout(this.successTimer);
+    this.lastCreatedName.set(name);
+    this.lastCreatedWpId.set(wpId);
+    this.showSuccessToast.set(true);
+    this.successTimer = setTimeout(() => {
+      this.dismissSuccessToast();
+    }, 3500);
+  }
+
+  private dismissSuccessToast(): void {
+    this.showSuccessToast.set(false);
+    this.lastCreatedName.set(null);
+    this.lastCreatedWpId.set(null);
+    if (this.successTimer) {
+      clearTimeout(this.successTimer);
+      this.successTimer = null;
+    }
   }
 
   private applyAssignments(wpId: string, formData: WorkPackageFormData): void {

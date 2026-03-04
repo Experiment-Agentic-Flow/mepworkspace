@@ -285,8 +285,11 @@ export class ViewerIntegrationService {
         ? allSelectedIds.filter(id => !this.assignedElementIds.has(id))
         : allSelectedIds;
 
+      // In WP mode, expand to full assemblies when a member is selected
+      const expandedIds = this.expandSelectionForWpAssemblies(filteredIds);
+
       // Update facade with selected IDs
-      this.assemblyFacade.setSelectedElements(filteredIds);
+      this.assemblyFacade.setSelectedElements(expandedIds);
     } catch (error) {
     }
   }
@@ -301,9 +304,12 @@ export class ViewerIntegrationService {
   private handleSelectionChange(event: any): void {
     try {
       const selectedIds = event.detail?.selectedIds || event.selectedIds || [];
-      
+
+      // In WP mode, expand to full assemblies when a member is selected
+      const expandedIds = this.expandSelectionForWpAssemblies(selectedIds);
+
       // Update the assembly facade with selected element IDs
-      this.assemblyFacade.setSelectedElements(selectedIds);
+      this.assemblyFacade.setSelectedElements(expandedIds);
 
     } catch (error) {
     }
@@ -2334,6 +2340,60 @@ export class ViewerIntegrationService {
       return elementIds;
     }
     return elementIds.filter(id => !this.assignedElementIds.has(id));
+  }
+
+  // ---- WP-mode assembly expansion ----
+  // When active, selecting any element of an assembly auto-selects the full assembly.
+
+  /** elementId → all itemIds of the assembly that element belongs to */
+  private wpAssemblyExpansionMap = new Map<string, string[]>();
+
+  /**
+   * Populate the assembly expansion map for WP creation/edit mode.
+   * Call this when entering WP form mode so that selection events
+   * can expand a single element click to the full assembly.
+   */
+  setWpAssemblyExpansionMap(assemblies: IFabItem[], editingWpId: string | null): void {
+    this.wpAssemblyExpansionMap.clear();
+    for (const assembly of assemblies) {
+      if (assembly.workPackageId && assembly.workPackageId !== editingWpId) continue;
+      if (assembly.itemIds && assembly.itemIds.length > 0) {
+        for (const eid of assembly.itemIds) {
+          this.wpAssemblyExpansionMap.set(eid, assembly.itemIds);
+        }
+      }
+    }
+  }
+
+  /** Clear the assembly expansion map (call when exiting WP form mode). */
+  clearWpAssemblyExpansionMap(): void {
+    this.wpAssemblyExpansionMap.clear();
+  }
+
+  /**
+   * Expand element IDs to include full assemblies.
+   * If any element belongs to an assembly tracked by the expansion map,
+   * all elements of that assembly are included in the result.
+   * Returns the original array unchanged when no expansion is needed.
+   */
+  expandSelectionForWpAssemblies(elementIds: string[]): string[] {
+    if (this.wpAssemblyExpansionMap.size === 0 || elementIds.length === 0) {
+      return elementIds;
+    }
+    const result = new Set(elementIds);
+    let expanded = false;
+    for (const eid of elementIds) {
+      const assemblyItemIds = this.wpAssemblyExpansionMap.get(eid);
+      if (assemblyItemIds) {
+        for (const aid of assemblyItemIds) {
+          if (!result.has(aid)) {
+            result.add(aid);
+            expanded = true;
+          }
+        }
+      }
+    }
+    return expanded ? [...result] : elementIds;
   }
 
   /**

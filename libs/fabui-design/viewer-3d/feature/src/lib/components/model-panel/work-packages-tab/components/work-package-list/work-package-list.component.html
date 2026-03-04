@@ -35,6 +35,7 @@
           [workPackage]="wp"
           [isActive]="activeWorkPackageId() === wp.id"
           [isFocused]="focusedIndex() === i"
+          [isHighlighted]="highlightedWpId() === wp.id"
           [assemblyCount]="getAssemblyCount(wp.id)"
           (itemClicked)="workPackageClicked.emit($event)"
           (editRequested)="editRequested.emit($event)"

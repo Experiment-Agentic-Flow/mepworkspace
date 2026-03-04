@@ -15,6 +15,7 @@ export class AssemblyListItemComponent {
   readonly assembly = input.required<IFabItem>();
   readonly isActive = input<boolean>(false);
   readonly isFocused = input<boolean>(false);
+  readonly isHighlighted = input<boolean>(false);
   readonly disabled = input<boolean>(false);
 
   /** True when the assembly was detected from model data (e.g. SysQue / Revit spool tags). */

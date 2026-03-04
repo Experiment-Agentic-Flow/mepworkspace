@@ -40,25 +40,6 @@
     }
   </div>
 
-  <!-- Domain Selection -->
-  <div class="form-group">
-    <modus-wc-input-label label-text="Domain" size="md"></modus-wc-input-label>
-    <div class="domain-buttons">
-      @for (option of domainOptions; track option.value) {
-        <modus-wc-button
-          type="button"
-          [variant]="selectedDomain() === option.value ? 'fill' : 'outlined'"
-          color="primary"
-          size="md"
-          custom-class="domain-btn"
-          [disabled]="!canCreate()"
-          (buttonClick)="onDomainSelect(option.value)">
-          {{ option.label }}
-        </modus-wc-button>
-      }
-    </div>
-  </div>
-
   <!-- Work Package (Optional) -->
   @if (workPackages().length > 0) {
     <div class="form-group">

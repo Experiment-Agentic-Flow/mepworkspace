@@ -4,14 +4,33 @@
     <!-- Creation/Edit mode header -->
     <div class="creation-mode-header">
       <span class="creation-mode-title">{{ editingAssembly() ? 'Editing Assembly' : 'Creating Assemblies' }}</span>
-      <modus-wc-button
-        variant="outlined"
-        color="primary"
-        size="sm"
-        (buttonClick)="onCancelCreate()">
-        Done
-      </modus-wc-button>
     </div>
+
+    @if (showSuccessToast() && lastCreatedName()) {
+      <div class="inline-success">
+        <modus-wc-alert
+          variant="success"
+          [alertTitle]="lastCreatedName() + ' created'"
+          icon="check_circle">
+        </modus-wc-alert>
+      </div>
+    }
+
+    <!-- Assembly Form (always visible in creation mode, button disabled until selection) -->
+    <fabui-assembly-form
+      [selectedCount]="selectedElementIds().length"
+      [selectedElementIds]="selectedElementIds()"
+      [loosePartToWpMap]="loosePartToWpMap"
+      [workPackages]="allWorkPackages()"
+      [allAssemblies]="allAssemblies()"
+      [nextColor]="nextAssemblyColor()"
+      [loading]="assemblyLoading()"
+      [suggestedName]="currentPreview()?.suggestedName || ''"
+      [preview]="currentPreview()"
+      [editingAssembly]="editingAssembly()"
+      (formSubmitted)="onFormSubmitted($event)"
+      (cancelRequested)="onCancelCreate()">
+    </fabui-assembly-form>
 
     <!-- Validation error alert -->
     @if (creationError()) {
@@ -57,21 +76,6 @@
       (elementToggled)="onElementToggled($event)"
       (addMoreToggled)="onAddMoreToggled($event)">
     </fabui-selection-section>
-
-    <!-- Assembly Form (always visible in creation mode, button disabled until selection) -->
-    <fabui-assembly-form
-      [selectedCount]="selectedElementIds().length"
-      [selectedElementIds]="selectedElementIds()"
-      [loosePartToWpMap]="loosePartToWpMap"
-      [workPackages]="allWorkPackages()"
-      [allAssemblies]="allAssemblies()"
-      [nextColor]="nextAssemblyColor()"
-      [loading]="assemblyLoading()"
-      [suggestedName]="currentPreview()?.suggestedName || ''"
-      [editingAssembly]="editingAssembly()"
-      (formSubmitted)="onFormSubmitted($event)"
-      (cancelRequested)="onCancelCreate()">
-    </fabui-assembly-form>
   } @else {
     <!-- Default state: "Create New Assembly" button always visible -->
     <div class="create-button-section">
@@ -91,6 +95,7 @@
   <fabui-assembly-list
     [assemblies]="allAssemblies()"
     [activeAssemblyId]="activeAssembly()?.id || null"
+    [highlightedAssemblyId]="lastCreatedAssemblyId()"
     [disabled]="showCreateForm()"
     (assemblyClicked)="onAssemblyClick($event)"
     (editRequested)="onAssemblyEdit($event)"
@@ -99,3 +104,4 @@
     (colorizeAllRequested)="onColorizeAllAssemblies()">
   </fabui-assembly-list>
 </div>
+
