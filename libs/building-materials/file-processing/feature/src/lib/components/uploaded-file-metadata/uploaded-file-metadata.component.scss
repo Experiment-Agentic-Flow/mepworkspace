@@ -33,6 +33,7 @@
           .modus-wc-text-input {
             margin: 0;
             border: none;
+            flex-direction: row-reverse;
           }
 
           .modus-wc-chip {
@@ -41,6 +42,12 @@
             }
           }
         }
+      }
+    }
+
+    .currency-autocomplete {
+      .modus-wc-text-input {
+        flex-direction: row-reverse;
       }
     }
   }

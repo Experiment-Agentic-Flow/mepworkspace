@@ -7,6 +7,8 @@
 
 @import '@trimble-oss/moduswebcomponents/modus-wc-styles.css';
 
+@import './styles/buttons.scss';
+
 modus-wc-side-navigation .modus-wc-side-navigation {
   background: var(--fab-color-surface-primary) !important;
   background-image: none !important;
@@ -50,12 +52,16 @@ button:focus {
 
 .modus-wc-input-label {
   color: #464b52;
+  &.modus-wc-input-label-size-sm {
+    --modus-wc-font-size-xs: 12px;
+  }
 }
 
 .modus-wc-text-input,
-.modus-wc-autocomplete-multi-select,
+.modus-wc-autocomplete .modus-wc-autocomplete-multi-select.modus-wc-input,
 .modus-wc-date-input {
   border-color: #6a6e79;
+  border-radius: 8px;
 
   input::placeholder {
     color: #6a6e79;
