@@ -1,0 +1,6 @@
+@if (isVisible()) {
+  <div class="focus-bar" [class.focus-mode]="isFocusMode()" [class.creation-mode]="isCreationMode()">
+    <span class="focus-label">{{ barLabel() }}</span>
+    <button class="focus-close-btn" (click)="onClose()" aria-label="Exit focus mode">Close</button>
+  </div>
+}

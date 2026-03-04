@@ -21,93 +21,107 @@
            [class.animations-enabled]="viewerAnimationsEnabled()"
            [class.panel-closing]="modelPanelClosing()"
            [style.margin-right.px]="viewerRightMargin()">
-        @if (useIframeMode()) {
-          <!-- Iframe mode: 3D viewer runs in fab-viewer-host on a separate port -->
-          <fabui-fab-viewer-iframe
-            [initialTheme]="currentTheme()"
-            [initialProjectUnit]="currentProjectUnit()"
-            (selectionChanged)="onIframeSelectionChanged($event)"
-            (modelLoaded)="onIframeModelLoaded($event)"
-            (modelError)="onIframeModelError($event)"
-            (loadingProgress)="onIframeLoadingProgress($event)"
-            (viewerReady)="onIframeViewerReady()" />
-        } @else {
-          <!-- Direct mode: tc-fab-viewer-3d web component rendered inline -->
-          <tc-fab-viewer-3d
-            #viewer
-            web3d-path="/assets/web3d/"
-            [attr.project-unit]="currentProjectUnit()"
-            [attr.theme]="currentTheme()"
-            show-toolbar="true"
-            use-connect-toolbar="true"
-            toolbar-preset="full"
-            toolbar-position="floating"
-            fit-to-view="true">
-          </tc-fab-viewer-3d>
-        }
-        
-        <!-- Color-by mode overlay (top-left, shifts down at narrower widths to avoid toolbars) -->
-        @if (hasLoadedModel() && !isModelLoading()) {
-          <fabui-color-by-overlay
-            [colorByMode]="modelPanel.colorByMode()"
-            [positionMode]="overlayPositionMode()"
-            (colorByModeChanged)="onColorByModeChanged($event)" />
-        }
-        
-        <!-- Loading toast - always compact, never covers the viewer -->
-        @if (isModelLoading()) {
-          <div class="viewer-loading-toast">
-            <div class="loading-spinner loading-spinner--small"></div>
-            <span class="loading-toast-text">{{ loadingModelName() }}</span>
-            <div class="loading-toast-progress">
-              <div class="download-progress-bar">
-                <div class="download-progress-fill" [style.width.%]="downloadProgress()"></div>
-              </div>
-              <span class="download-progress-text">{{ downloadProgress() }}%</span>
-            </div>
-          </div>
-        }
-        
-        <!-- AI Suggestion overlay - shown when elements are selected (prototype) -->
-        <fabui-element-suggestion-overlay
-          [selectedCount]="selectedElements().length"
-          [chainLength]="selectedElements().length"
-          [isCompact]="isOverlayCompact()"
-          [statusMessage]="overlayStatusMessage()"
-          [statusType]="overlayStatusType()"
-          [pathSelectionMode]="pathSelectionMode()"
-          [isMobileViewport]="isMobileViewport()"
-          (growForward)="growSelection('forward')"
-          (growBackward)="growSelection('backward')"
-          (pathToggle)="togglePathSelectionMode()"
-          (cancelPath)="cancelPathSelectionMode()">
-        </fabui-element-suggestion-overlay>
 
-        <!-- Empty state overlay - shown when no model is loaded and not loading -->
-        @if (!hasLoadedModel() && !isModelLoading()) {
-          <div class="viewer-empty-state">
-            <div class="empty-state-content">
-              <div class="empty-state-icon">
-                <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
+        <!-- Focus frame: wraps viewer + overlays; shows a border in focus/creation modes -->
+        <div class="focus-frame"
+             [class.focus-active]="viewerStateMachine.isFocusMode()"
+             [class.creation-active]="viewerStateMachine.isCreationMode()">
+
+          <!-- Focus bar (structural, above the canvas) -->
+          @if (hasLoadedModel() && !isModelLoading()) {
+            <fabui-viewer-breadcrumb
+              (navigated)="onBreadcrumbNavigated($event)" />
+          }
+
+          <!-- Viewer canvas area -->
+          <div class="focus-frame-canvas">
+            @if (useIframeMode()) {
+              <fabui-fab-viewer-iframe
+                [initialTheme]="currentTheme()"
+                [initialProjectUnit]="currentProjectUnit()"
+                (selectionChanged)="onIframeSelectionChanged($event)"
+                (modelLoaded)="onIframeModelLoaded($event)"
+                (modelError)="onIframeModelError($event)"
+                (loadingProgress)="onIframeLoadingProgress($event)"
+                (viewerReady)="onIframeViewerReady()" />
+            } @else {
+              <tc-fab-viewer-3d
+                #viewer
+                web3d-path="/assets/web3d/"
+                [attr.project-unit]="currentProjectUnit()"
+                [attr.theme]="currentTheme()"
+                show-toolbar="true"
+                use-connect-toolbar="true"
+                toolbar-preset="full"
+                toolbar-position="floating"
+                fit-to-view="true">
+              </tc-fab-viewer-3d>
+            }
+
+            <!-- Color-by mode overlay (hidden when state machine drives colorization) -->
+            @if (hasLoadedModel() && !isModelLoading() && viewerStateMachine.currentState() === 'default') {
+              <fabui-color-by-overlay
+                [colorByMode]="modelPanel.colorByMode()"
+                [positionMode]="overlayPositionMode()"
+                (colorByModeChanged)="onColorByModeChanged($event)" />
+            }
+
+            <!-- Loading toast -->
+            @if (isModelLoading()) {
+              <div class="viewer-loading-toast">
+                <div class="loading-spinner loading-spinner--small"></div>
+                <span class="loading-toast-text">{{ loadingModelName() }}</span>
+                <div class="loading-toast-progress">
+                  <div class="download-progress-bar">
+                    <div class="download-progress-fill" [style.width.%]="downloadProgress()"></div>
+                  </div>
+                  <span class="download-progress-text">{{ downloadProgress() }}%</span>
+                </div>
               </div>
-              <h3 class="empty-state-title">No Model Loaded</h3>
-              <p class="empty-state-description">
-                Select a project, then click the eye icon next to a model to load it.
-              </p>
-              <modus-wc-button
-                type="button"
-                variant="outlined"
-                color="primary"
-                size="sm"
-                custom-class="panel-reference-button"
-                (buttonClick)="openProjectDataPanel()"
-                aria-label="Open Project Data panel">
-                <modus-wc-icon name="master_data" decorative size="sm"></modus-wc-icon>
-                Open Project Data
-              </modus-wc-button>
-            </div>
+            }
+
+            <!-- Auto-select overlay -->
+            <fabui-element-suggestion-overlay
+              [selectedCount]="selectedElements().length"
+              [chainLength]="selectedElements().length"
+              [isCompact]="isOverlayCompact()"
+              [statusMessage]="overlayStatusMessage()"
+              [statusType]="overlayStatusType()"
+              [pathSelectionMode]="pathSelectionMode()"
+              [isMobileViewport]="isMobileViewport()"
+              (growForward)="growSelection('forward')"
+              (growBackward)="growSelection('backward')"
+              (pathToggle)="togglePathSelectionMode()"
+              (cancelPath)="cancelPathSelectionMode()">
+            </fabui-element-suggestion-overlay>
+
+            <!-- Empty state overlay -->
+            @if (!hasLoadedModel() && !isModelLoading()) {
+              <div class="viewer-empty-state">
+                <div class="empty-state-content">
+                  <div class="empty-state-icon">
+                    <modus-wc-icon name="cube" decorative size="lg"></modus-wc-icon>
+                  </div>
+                  <h3 class="empty-state-title">No Model Loaded</h3>
+                  <p class="empty-state-description">
+                    Select a project, then click the eye icon next to a model to load it.
+                  </p>
+                  <modus-wc-button
+                    type="button"
+                    variant="outlined"
+                    color="primary"
+                    size="sm"
+                    custom-class="panel-reference-button"
+                    (buttonClick)="openProjectDataPanel()"
+                    aria-label="Open Project Data panel">
+                    <modus-wc-icon name="master_data" decorative size="sm"></modus-wc-icon>
+                    Open Project Data
+                  </modus-wc-button>
+                </div>
+              </div>
+            }
           </div>
-        }
+        </div>
       </div>
     </div>
     

@@ -8,6 +8,7 @@ import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
 import { ColorByOverlayComponent, ColorByPositionMode } from './components/color-by-overlay/color-by-overlay.component';
 import { ElementSuggestionOverlayComponent } from './components/element-suggestion-overlay/element-suggestion-overlay.component';
+import { ViewerBreadcrumbComponent } from './components/viewer-breadcrumb/viewer-breadcrumb.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
 import { PanelPosition, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { FEATURE_FLAGS, STORAGE_KEYS, VIEWER_TIMING } from '@hcworkspace/fabui-design/shared/util';
@@ -16,6 +17,8 @@ import {
   AssemblyFacade, 
   AssemblyCreateRequest,
   ViewerIntegrationService,
+  ViewerStateMachineService,
+  ViewerState,
   ConnectedElementSelectionService,
   IFabItem,
   DomainType,
@@ -28,7 +31,7 @@ import { environment } from 'apps/fabui-design/src/environments/environment';
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent, FabViewerIframeComponent, ColorByOverlayComponent, ModusWcButtonComponent, ModusWcIconComponent, ElementSuggestionOverlayComponent],
+  imports: [CommonModule, ModelPanelComponent, FabViewerIframeComponent, ColorByOverlayComponent, ModusWcButtonComponent, ModusWcIconComponent, ElementSuggestionOverlayComponent, ViewerBreadcrumbComponent],
   // CUSTOM_ELEMENTS_SCHEMA required: <tc-fab-viewer-3d> is a native web component with no Angular wrapper
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
@@ -40,6 +43,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private modelCache = inject(ModelCacheService);
   private assemblyFacade = inject(AssemblyFacade);
   private viewerIntegration = inject(ViewerIntegrationService);
+  protected viewerStateMachine = inject(ViewerStateMachineService);
   private destroyRef = inject(DestroyRef);
   private toastService = inject(MepToastService);
   private connectedElementSelection = inject(ConnectedElementSelectionService);
@@ -1415,28 +1419,38 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Handle selection changes forwarded from the iframe. */
   onIframeSelectionChanged(elements: string[]): void {
     // Skip if a programmatic selection (e.g. assembly highlight) is in progress.
-    // Without this guard, the flow creates a re-entrancy loop:
-    //   highlightAssembly → selectElementsInViewer → iframe fires selection event →
-    //   onIframeSelectionChanged → filterSelectionForCreationMode → selectElementsInViewer (again)
     if (this.viewerIntegration.isProgrammaticSelection()) return;
 
-    // During assembly creation mode, filter out already-assigned element IDs
-    const filtered = this.viewerIntegration.filterSelectionForCreationMode(elements);
+    // Delegate all filtering and expansion to the state machine
+    const intercepted = this.viewerStateMachine.interceptSelection(elements);
 
-    // In WP creation mode, expand to full assemblies when a member is selected
-    const expanded = this.viewerIntegration.expandSelectionForWpAssemblies(filtered);
-
-    // If filter or expansion changed the set, update the viewer to match
-    if (expanded.length !== elements.length) {
-      if (expanded.length === 0) {
+    // If interception changed the set, update the viewer to match
+    if (intercepted.length !== elements.length || !intercepted.every((id, i) => id === elements[i])) {
+      if (intercepted.length === 0) {
         this.fabViewerIframe?.clearSelection();
       } else {
-        this.viewerIntegration.selectElementsInViewer(expanded);
+        this.viewerIntegration.selectElementsInViewer(intercepted);
       }
     }
 
-    this.selectedElements.set(expanded);
-    this.assemblyFacade.setSelectedElements(expanded);
+    this.selectedElements.set(intercepted);
+    this.assemblyFacade.setSelectedElements(intercepted);
+  }
+
+  /** Handle breadcrumb navigation from the viewer breadcrumb overlay. */
+  async onBreadcrumbNavigated(_targetState: ViewerState): Promise<void> {
+    // If we just left creation mode, tell the panel to clean up the form UI
+    if (!this.viewerStateMachine.isCreationMode()) {
+      this.modelPanel?.cancelCreation();
+    }
+
+    const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
+    const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+    await this.viewerStateMachine.applyVisualRules(
+      this.viewerIntegration,
+      assemblies,
+      workPackages
+    );
   }
 
   /** Handle a model-loaded event from the iframe. */

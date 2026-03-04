@@ -6,6 +6,7 @@ import {
   ModusWcModalComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
+import { AssemblyListItemComponent } from '../../../assemblies-tab/components/assembly-list/assembly-list-item.component';
 
 @Component({
   selector: 'fabui-work-package-list-item',
@@ -15,6 +16,7 @@ import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
     ModusWcButtonComponent,
     ModusWcIconComponent,
     ModusWcModalComponent,
+    AssemblyListItemComponent,
   ],
   templateUrl: './work-package-list-item.component.html',
   styleUrl: './work-package-list-item.component.scss',
@@ -25,14 +27,25 @@ export class WorkPackageListItemComponent {
   readonly isActive = input<boolean>(false);
   readonly isFocused = input<boolean>(false);
   readonly isHighlighted = input<boolean>(false);
+  readonly disabled = input<boolean>(false);
   readonly assemblyCount = input<number>(0);
+  readonly allAssemblies = input<IFabItem[]>([]);
 
   // Outputs
   readonly itemClicked = output<IFabItem>();
+  readonly focusRequested = output<IFabItem>();
+  readonly exitFocusRequested = output<void>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
+  readonly assemblyClicked = output<IFabItem>();
+  readonly assemblyEditRequested = output<IFabItem>();
+  readonly createAssemblyRequested = output<string>();
 
   // Computed
+  readonly containedAssemblies = computed(() =>
+    this.allAssemblies().filter(a => a.workPackageId === this.workPackage().id)
+  );
+
   readonly loosePartCount = computed(() => {
     const wp = this.workPackage();
     if (!wp.children) return 0;
@@ -66,7 +79,19 @@ export class WorkPackageListItemComponent {
   }
 
   onItemClick(): void {
-    this.itemClicked.emit(this.workPackage());
+    if (!this.disabled()) {
+      this.itemClicked.emit(this.workPackage());
+    }
+  }
+
+  onFocus(event: Event): void {
+    event.stopPropagation();
+    this.focusRequested.emit(this.workPackage());
+  }
+
+  onExitFocus(event: Event): void {
+    event.stopPropagation();
+    this.exitFocusRequested.emit();
   }
 
   onEdit(event: Event): void {
@@ -90,5 +115,17 @@ export class WorkPackageListItemComponent {
 
   onDeleteModalClose(): void {
     // Modal closed via ESC or backdrop click — no action needed
+  }
+
+  onAssemblyClicked(assembly: IFabItem): void {
+    this.assemblyClicked.emit(assembly);
+  }
+
+  onAssemblyEdit(assembly: IFabItem): void {
+    this.assemblyEditRequested.emit(assembly);
+  }
+
+  onCreateAssemblyInWp(): void {
+    this.createAssemblyRequested.emit(this.workPackage().id);
   }
 }

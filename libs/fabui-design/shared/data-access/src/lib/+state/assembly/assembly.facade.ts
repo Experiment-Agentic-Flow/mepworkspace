@@ -5,7 +5,7 @@
  * Following Mike Warden's Facade pattern for NgRx state management.
  */
 
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -23,6 +23,7 @@ import {
 } from '../../models/assembly.model';
 import * as AssemblyActions from './assembly.actions';
 import { assemblyQuery } from './assembly.selectors';
+import { ViewerStateMachineService } from '../../services/viewer/viewer-state-machine.service';
 
 @Injectable({ providedIn: 'root' })
 export class AssemblyFacade {
@@ -94,6 +95,9 @@ export class AssemblyFacade {
   public readonly isEditingMode = signal<boolean>(false);
   public readonly showDimensions = signal<boolean>(true);
   public readonly showPieceNumbers = signal<boolean>(true);
+
+  /** Viewer state machine — the single source of truth for viewer mode. */
+  public readonly viewerStateMachine = inject(ViewerStateMachineService);
 
   constructor(
     private store: Store,
@@ -329,6 +333,7 @@ export class AssemblyFacade {
   // UI STATE
   // ============================================
 
+  /** @deprecated Use viewerStateMachine transitions instead. */
   public setViewMode(mode: AssemblyActions.AssemblyViewMode): void {
     this.store.dispatch(AssemblyActions.setAssemblyViewMode({ mode }));
   }

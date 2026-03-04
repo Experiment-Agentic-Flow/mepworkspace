@@ -60,7 +60,8 @@
         [selectedElementIds]="selectedElementIds()"
         [colorByMode]="colorByMode()"
         (createRequested)="onWorkPackageCreateRequested()"
-        (workPackageClicked)="onWorkPackageClick($event)">
+        (workPackageClicked)="onWorkPackageClick($event)"
+        (assemblyEditRequested)="assemblyEditFromWpRequested.emit($event)">
       </fabui-work-packages-tab>
     }
     

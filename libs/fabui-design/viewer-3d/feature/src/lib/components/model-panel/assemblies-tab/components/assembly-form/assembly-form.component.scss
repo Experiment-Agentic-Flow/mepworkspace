@@ -11,8 +11,10 @@
   border: 1px solid var(--fab-color-border-default);
 
   &.disabled {
-    opacity: 0.6;
-    pointer-events: none;
+    .form-group {
+      opacity: 0.6;
+      pointer-events: none;
+    }
   }
 }
 

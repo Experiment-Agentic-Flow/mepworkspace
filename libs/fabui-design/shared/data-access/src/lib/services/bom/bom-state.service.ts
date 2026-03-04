@@ -20,20 +20,20 @@ import {
   BOMSyncMessage, 
   BOMSyncMessageType 
 } from './bom-state.models';
+import { ViewerStateMachineService } from '../viewer/viewer-state-machine.service';
+import { BomGroupingMode } from '../../models/viewer-state.model';
 
 @Injectable({ providedIn: 'root' })
 export class BomStateService implements OnDestroy {
   private platformId = inject(PLATFORM_ID);
+  private viewerStateMachine = inject(ViewerStateMachineService);
   private readonly STORAGE_KEY = 'fabui-bom-state';
   private readonly CHANNEL_NAME = 'bom-state-sync';
   
-  // Unique window ID to avoid self-echoing in BroadcastChannel
   private readonly windowId = crypto.randomUUID();
   
-  // BroadcastChannel for cross-window communication
   private channel: BroadcastChannel | null = null;
   
-  // Centralized state signals
   readonly gridState = signal<BOMGridFilterState>({
     searchTerm: '',
     groupBy: 'none',
@@ -48,9 +48,37 @@ export class BomStateService implements OnDestroy {
   readonly selectedItemIds = signal<string[]>([]);
   readonly viewerSelectedElementIds = signal<string[]>([]);
   
-  // Computed values
   readonly hasSelection = computed(() => this.selectedItemIds().length > 0);
   readonly hasViewerSelection = computed(() => this.viewerSelectedElementIds().length > 0);
+
+  /**
+   * BOM grouping mode derived from the viewer state machine.
+   * Components can use this to determine how to group BOM items
+   * without knowing which viewer state is active.
+   */
+  readonly bomGroupingMode = computed<BomGroupingMode>(
+    () => this.viewerStateMachine.bomGroupingMode()
+  );
+
+  /**
+   * The `groupBy` value for the BOM grid, derived from the viewer state.
+   * When the viewer is in a focus or specialized mode, this overrides
+   * the user's manual groupBy selection.
+   */
+  readonly effectiveGroupBy = computed<BOMGridFilterState['groupBy']>(() => {
+    const mode = this.bomGroupingMode();
+    switch (mode) {
+      case 'byAssembly':
+        return 'assembly';
+      case 'byWorkPackage':
+        return 'workPackage';
+      case 'singleAssembly':
+        return 'none';
+      case 'flat':
+      default:
+        return this.gridState().groupBy;
+    }
+  });
   
   constructor() {
     // Only initialize BroadcastChannel and localStorage in browser

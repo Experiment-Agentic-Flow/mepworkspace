@@ -2,12 +2,12 @@ import { Component, signal, output, input, ViewChild, computed, AfterViewInit, O
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ModusWcSidePanelComponent, ModusWcFloatingToolbarComponent, ModusWcStaticToolbarComponent, FloatingToolbarItem, PanelMode, MOBILE_BREAKPOINT, PanelPosition, SidePanelHeaderAction, StaticToolbarDockPosition } from '@hcworkspace/fabui-design/shared/feature';
-import { AssemblyFacade } from '@hcworkspace/fabui-design/shared/data-access';
+import { AssemblyFacade, IFabItem, ViewerStateMachineService, ViewerIntegrationService, ViewerState } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModelPanelContentComponent } from './model-panel-content/model-panel-content.component';
 import { BomPanelComponent } from '../bom-panel/bom-panel.component';
 import { ModelFilterState, DEFAULT_FILTER_STATE } from './filters-tab/filter.models';
 import { ColorByMode } from './appearance-tab/appearance.models';
-import { map } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 
 /**
  * ModelPanelComponent - Thin wrapper around SidePanel + ModelPanelContentComponent
@@ -41,6 +41,8 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   private readonly panelAnimationMs = 200;
   private readonly panelOpenBufferMs = 30;
   private readonly assemblyFacade = inject(AssemblyFacade);
+  private readonly viewerStateMachine = inject(ViewerStateMachineService);
+  private readonly viewerIntegration = inject(ViewerIntegrationService);
 
   @ViewChild(ModelPanelContentComponent) contentComponent?: ModelPanelContentComponent;
   @ViewChild('bomPanel') bomComponent?: BomPanelComponent;
@@ -288,6 +290,15 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       });
     }
     
+    // "Done" button — exits the current focus/creation mode, keeps the panel open
+    if (this.viewerStateMachine.isFocusMode() || this.viewerStateMachine.isCreationMode()) {
+      actions.push({
+        icon: 'check',
+        title: 'Done',
+        action: () => this.exitCurrentMode()
+      });
+    }
+
     // Always add close button
     actions.push({
       icon: 'close',
@@ -310,11 +321,47 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Cancel any in-progress assembly or WP creation before closing.
+   * Cancel any in-progress assembly or WP creation.
+   * Public so the viewer can call it when the breadcrumb exits creation mode.
    */
-  private cancelActiveCreation(): void {
+  cancelCreation(): void {
     this.contentComponent?.cancelActiveCreation();
     this.assemblyShowCreateForm.set(false);
+  }
+
+  /**
+   * Exit the current focus or creation mode, returning to the parent panel mode.
+   * Keeps the panel open. Called by the "Done" header action.
+   */
+  async exitCurrentMode(): Promise<void> {
+    const sm = this.viewerStateMachine;
+    const wasCreation = sm.isCreationMode();
+
+    const current = sm.currentState();
+    switch (current) {
+      case ViewerState.WorkPackageFocus:
+        sm.exitWorkPackageFocus();
+        break;
+      case ViewerState.AssemblyFocus:
+        sm.exitAssemblyFocus();
+        break;
+      case ViewerState.WorkPackageCreation:
+        sm.exitWorkPackageCreation();
+        break;
+      case ViewerState.AssemblyCreation:
+        sm.exitAssemblyCreation();
+        break;
+      default:
+        return;
+    }
+
+    if (wasCreation) {
+      this.cancelCreation();
+    }
+
+    const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
+    const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+    await sm.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
   }
 
   /**
@@ -339,7 +386,8 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
    * Close the panel
    */
   close(): void {
-    this.cancelActiveCreation();
+    this.activeView.set('models');
+    this.contentComponent?.resetViewerState();
 
     // Cancel any pending open-animation timer and re-enable clipping
     if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
@@ -365,7 +413,8 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
    * Handle panel closed event from SidePanel
    */
   onPanelClosed(): void {
-    this.cancelActiveCreation();
+    this.activeView.set('models');
+    this.contentComponent?.resetViewerState();
 
     // Re-enable clipping before starting close animation
     if (this.openAnimationTimer) { clearTimeout(this.openAnimationTimer); this.openAnimationTimer = null; }
@@ -495,6 +544,17 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
     setTimeout(() => {
       this.contentComponent?.openAssembliesCreate();
     }, 0);
+  }
+
+  /**
+   * Handle assembly edit request triggered from within a focused WP card.
+   * Switch to assemblies tab — the assemblies tab handles the edit flow internally.
+   */
+  onAssemblyEditFromWp(assembly: IFabItem): void {
+    this.activeView.set('assemblies');
+    if (!this.isOpen()) {
+      this.open();
+    }
   }
 
   /**
