@@ -20,6 +20,7 @@ import {
   BomGroupingMode,
   BreadcrumbItem,
   ColorByMode,
+  ModeSettingsOverride,
 } from '../../models/viewer-state.model';
 import { IFabItem } from '../../models/assembly.model';
 
@@ -72,6 +73,63 @@ export class ViewerStateMachineService {
   readonly autoZoom = computed<boolean>(
     () => this.stateConfig().autoZoom
   );
+
+  // ============================================
+  // PER-STATE USER OVERRIDES
+  // ============================================
+
+  /**
+   * Per-state user overrides. When a state has an entry here, the
+   * effective* computed signals use the override values instead of
+   * the static VIEWER_STATE_CONFIGS defaults.
+   */
+  readonly modeOverrides = signal<Map<ViewerState, ModeSettingsOverride>>(new Map());
+
+  /** Effective colorByMode: respects per-state override when present. */
+  readonly effectiveColorByMode = computed<ColorByMode>(() => {
+    const override = this.modeOverrides().get(this.currentState());
+    if (override && !override.colorize) return 'default';
+    return this.stateConfig().colorByMode;
+  });
+
+  /** Effective selectionMode: respects per-state override when present. */
+  readonly effectiveSelectionMode = computed<SelectionMode>(() => {
+    const override = this.modeOverrides().get(this.currentState());
+    if (override) return override.selectionMode;
+    return this.stateConfig().selectionMode;
+  });
+
+  /** Effective showTags: respects per-state override when present. */
+  readonly effectiveShowTags = computed<ViewerStateConfig['showTags']>(() => {
+    const override = this.modeOverrides().get(this.currentState());
+    if (override && !override.showTags) return 'off';
+    return this.stateConfig().showTags;
+  });
+
+  /**
+   * Get the override for a specific state, or build the default from static config.
+   */
+  getModeOverride(state: ViewerState): ModeSettingsOverride {
+    const existing = this.modeOverrides().get(state);
+    if (existing) return existing;
+    const config = VIEWER_STATE_CONFIGS[state];
+    return {
+      colorize: config.colorByMode !== 'default',
+      showTags: config.showTags !== 'off',
+      selectionMode: config.selectionMode,
+    };
+  }
+
+  /**
+   * Set or update the override for a specific state.
+   */
+  setModeOverride(state: ViewerState, override: ModeSettingsOverride): void {
+    this.modeOverrides.update(map => {
+      const next = new Map(map);
+      next.set(state, override);
+      return next;
+    });
+  }
 
   readonly bomGroupingMode = computed<BomGroupingMode>(() => {
     switch (this.currentState()) {
@@ -289,7 +347,7 @@ export class ViewerStateMachineService {
   interceptSelection(rawElementIds: string[]): string[] {
     if (rawElementIds.length === 0) return rawElementIds;
 
-    const mode = this.selectionMode();
+    const mode = this.effectiveSelectionMode();
 
     let filtered = rawElementIds;
 
@@ -628,7 +686,8 @@ export class ViewerStateMachineService {
       ? (this.getFocusedElementIds(assemblies, workPackages) ?? allElementIds)
       : allElementIds;
 
-    switch (config.colorByMode) {
+    const effectiveColor = this.effectiveColorByMode();
+    switch (effectiveColor) {
       case 'assemblies':
         await viewer.colorizeByAssemblies(assemblies, colorableIds);
         break;

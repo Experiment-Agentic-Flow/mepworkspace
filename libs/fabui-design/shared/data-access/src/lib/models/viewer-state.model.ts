@@ -144,6 +144,23 @@ export const VIEWER_STATE_CONFIGS: Record<ViewerState, ViewerStateConfig> = {
 };
 
 // ============================================
+// MODE SETTINGS OVERRIDE (per-state user overrides)
+// ============================================
+
+/**
+ * User-configurable overrides for a specific viewer state.
+ * When present, these take precedence over the static ViewerStateConfig values.
+ */
+export interface ModeSettingsOverride {
+  /** false = force 'default' (no colorization), true = use the state's colorByMode */
+  colorize: boolean;
+  /** false = 'off', true = use the state's showTags value */
+  showTags: boolean;
+  /** Overrides the state's selectionMode */
+  selectionMode: SelectionMode;
+}
+
+// ============================================
 // VALID TRANSITIONS
 // ============================================
 

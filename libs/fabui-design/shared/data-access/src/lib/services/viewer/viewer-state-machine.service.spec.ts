@@ -370,6 +370,100 @@ describe('ViewerStateMachineService', () => {
   });
 
   // ============================================
+  // MODE SETTINGS OVERRIDES
+  // ============================================
+
+  describe('mode overrides', () => {
+    it('should return static defaults when no override is set', () => {
+      expect(service.effectiveColorByMode()).toBe('default');
+      expect(service.effectiveSelectionMode()).toBe('part');
+      expect(service.effectiveShowTags()).toBe('off');
+    });
+
+    it('getModeOverride should return static defaults for unconfigured state', () => {
+      const override = service.getModeOverride(ViewerState.AssemblyMode);
+      expect(override.colorize).toBe(true);
+      expect(override.selectionMode).toBe('assembly');
+      expect(override.showTags).toBe(true);
+    });
+
+    it('getModeOverride should return stored override when set', () => {
+      const custom = { colorize: false, showTags: false, selectionMode: 'part' as const };
+      service.setModeOverride(ViewerState.AssemblyMode, custom);
+      expect(service.getModeOverride(ViewerState.AssemblyMode)).toEqual(custom);
+    });
+
+    it('should disable colorization when override.colorize is false', () => {
+      service.enterAssemblyMode();
+      expect(service.effectiveColorByMode()).toBe('assemblies');
+
+      service.setModeOverride(ViewerState.AssemblyMode, {
+        colorize: false,
+        showTags: true,
+        selectionMode: 'assembly',
+      });
+      expect(service.effectiveColorByMode()).toBe('default');
+    });
+
+    it('should disable tags when override.showTags is false', () => {
+      service.enterAssemblyMode();
+      expect(service.effectiveShowTags()).toBe('assembly');
+
+      service.setModeOverride(ViewerState.AssemblyMode, {
+        colorize: true,
+        showTags: false,
+        selectionMode: 'assembly',
+      });
+      expect(service.effectiveShowTags()).toBe('off');
+    });
+
+    it('should override selectionMode', () => {
+      service.enterAssemblyMode();
+      expect(service.effectiveSelectionMode()).toBe('assembly');
+
+      service.setModeOverride(ViewerState.AssemblyMode, {
+        colorize: true,
+        showTags: true,
+        selectionMode: 'part',
+      });
+      expect(service.effectiveSelectionMode()).toBe('part');
+    });
+
+    it('should use effective selectionMode in interceptSelection', () => {
+      const assemblies: IFabItem[] = [
+        { id: 'asm-1', fabItemType: 'assembly', name: 'Spool 1', itemIds: ['a', 'b'] },
+      ];
+      service.updateExpansionMaps(assemblies, []);
+      service.enterAssemblyMode();
+
+      // Default: assembly mode expands selection
+      let result = service.interceptSelection(['a']);
+      expect(result).toContain('b');
+
+      // Override to part mode: should not expand
+      service.setModeOverride(ViewerState.AssemblyMode, {
+        colorize: true,
+        showTags: true,
+        selectionMode: 'part',
+      });
+      result = service.interceptSelection(['a']);
+      expect(result).toEqual(['a']);
+    });
+
+    it('overrides should not affect other states', () => {
+      service.setModeOverride(ViewerState.AssemblyMode, {
+        colorize: false,
+        showTags: false,
+        selectionMode: 'part',
+      });
+
+      service.enterWorkPackageMode();
+      expect(service.effectiveColorByMode()).toBe('workPackages');
+      expect(service.effectiveSelectionMode()).toBe('workPackage');
+    });
+  });
+
+  // ============================================
   // STATE CONFIG CONSISTENCY
   // ============================================
 
