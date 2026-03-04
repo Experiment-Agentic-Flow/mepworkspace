@@ -2,6 +2,31 @@
   height: 100%;
 }
 
+.toolbar-section {
+  min-width: 0;
+}
+
+.find-input-wrapper {
+  margin-right: 8px;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 16px;
+  background-color: #E2E2E7;
+  margin: 0 6px;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.toolbar-buttons {
+  gap: 4px;
+}
+
+.toolbar-buttons ::ng-deep .highlight-square {
+  border-radius: 4px !important;
+}
+
 .showComponent {
     visibility:visible;
 }
