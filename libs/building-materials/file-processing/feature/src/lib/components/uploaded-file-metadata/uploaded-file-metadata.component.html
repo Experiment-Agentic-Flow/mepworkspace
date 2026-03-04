@@ -7,27 +7,28 @@
       name="manufacturer"
       placeholder="Search for manufacturer"
       required="true"
-      size="sm"
       show-menu-on-focus="true"
+      size="sm"
       [items]="manufacturerItems()"
-      (itemSelect)="onManufacturerSelect($event)"
       (clearClick)="onManufacturerClear()"
+      (itemSelect)="onManufacturerSelect($event)"
     ></modus-wc-autocomplete>
 
     <modus-wc-autocomplete
       custom-class="country-autocomplete"
       label="Country"
+      leave-menu-open="true"
+      max-chips="2"
+      multi-select="true"
       name="country"
       placeholder="Select country"
       required="true"
       show-menu-on-focus="true"
-      leave-menu-open="true"
-      multi-select="true"
       size="sm"
-      max-chips="2"
       [items]="countryItems"
-      (itemSelect)="onCountrySelect($event)"
+      [placeholder]="!uploadFileMetadataForm.controls.countries.value.length ? 'Select country' : ''"
       (chipRemove)="onCountryChipRemove($event)"
+      (itemSelect)="onCountrySelect($event)"
     ></modus-wc-autocomplete>
 
     <div class="radio-group" role="group" aria-labelledby="pricing-label">
@@ -55,28 +56,27 @@
     </div>
     @if (!!uploadFileMetadataForm.controls.hasPricing.value) {
       <modus-wc-date
-        bordered=""
+        custom-class="text-uppercase"
         format="mm/dd/yyyy"
-        label="Effective Date"
+        label="Price Effective Date"
+        placeholder="MM/DD/YYYY"
         required="true"
         size="sm"
         week-start-day="sunday"
-        placeholder="MM/DD/YYYY"
         (inputChange)="onEffectiveDateChange($event)"
       ></modus-wc-date>
 
       <modus-wc-autocomplete
-        include-clear="true"
         label="Currency"
         name="currency"
         placeholder="Search for currency"
-        size="sm"
         required="true"
         show-menu-on-focus="true"
+        size="sm"
         [items]="currencyItems"
         [value]="currencyValue()"
-        (itemSelect)="onCurrencySelect($event)"
         (clearClick)="onCurrencyClear()"
+        (itemSelect)="onCurrencySelect($event)"
       ></modus-wc-autocomplete>
     }
   </div>
