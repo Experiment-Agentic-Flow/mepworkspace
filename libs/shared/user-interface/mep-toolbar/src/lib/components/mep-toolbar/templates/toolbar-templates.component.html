@@ -137,9 +137,9 @@
       [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
       (click)="onItemClicked('custom', action, customButtonActionElement)"
     >
-      <ng-container *ngIf="action.iconOnly && action.templateCssClass?.includes('modus-icons') && action.icon">
+      @if (action.iconOnly && action.templateCssClass?.includes('modus-icons') && action.icon) {
         <i [ngClass]="action.templateCssClass">{{ action.icon }}</i>
-      </ng-container>
+      }
       <ng-container *ngTemplateOutlet="action.imageSrc ? btnImageContent : ''"></ng-container>
       <ng-container *ngTemplateOutlet="action.text && !action.iconOnly ? btnTextContent : ''"></ng-container>
 
