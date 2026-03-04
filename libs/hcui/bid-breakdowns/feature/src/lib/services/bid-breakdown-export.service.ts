@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Workbook } from 'exceljs';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import saveAs from 'file-saver';
@@ -11,10 +11,8 @@ import dxDataGrid from 'devextreme/ui/data_grid';
   providedIn: 'root',
 })
 export class BidBreakdownExportService {
-  constructor(
-    private readonly transloco: TranslocoService,
-    private readonly toastService: MepToastService
-  ) {}
+  private readonly transloco = inject(TranslocoService);
+  private readonly toastService = inject(MepToastService);
 
   async exportGrid({
     gridInstance,
@@ -33,7 +31,7 @@ export class BidBreakdownExportService {
 
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
-    
+
     try {
       await exportDataGrid({
         component: gridInstance,
