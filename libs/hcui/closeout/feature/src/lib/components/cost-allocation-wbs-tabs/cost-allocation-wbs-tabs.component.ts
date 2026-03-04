@@ -46,7 +46,6 @@ interface WbsCategoryTab {
 })
 export class CostAllocationWbsTabsComponent implements AfterViewInit {
   @ViewChild(MEPGridComponent, { static: false }) mepGrid!: MEPGridComponent;
-  selectedCostsCount = input<number>(0);
   selectedCostAllocations = input<CostAllocation[]>([]);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
@@ -92,7 +91,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
     });
 
     effect(() => {
-      const shouldShowAmountColumn = this.selectedCostsCount() <= 1;
+      const shouldShowAmountColumn = this.selectedCostAllocations().length <= 1;
       if (this.mepGrid?.dxGrid?.instance) {
         const instance = this.mepGrid.dxGrid.instance;
         if (typeof instance.columnOption === 'function') {

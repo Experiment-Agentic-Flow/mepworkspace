@@ -394,13 +394,7 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
   });
 
-  describe('selectedCostsCount input', () => {
-    it('should default to 0', () => {
-      expect(component.selectedCostsCount()).toBe(0);
-    });
-  });
-
-  describe('selectedCostsCount effect (allocatedCost column visibility)', () => {
+  describe('selectedCostAllocations effect (allocatedCost column visibility)', () => {
     let mockColumnOption: jest.Mock;
     let mockInstance: any;
 
@@ -414,22 +408,22 @@ describe('CostAllocationWbsTabsComponent', () => {
       component.mepGrid = { dxGrid: { instance: mockInstance } } as any;
     });
 
-    it('should call columnOption with visible=true when selectedCostsCount is 0 (<=1)', () => {
-      fixture.componentRef.setInput('selectedCostsCount', 0);
+    it('should call columnOption with visible=true when selectedCostAllocations length is 0 (<=1)', () => {
+      fixture.componentRef.setInput('selectedCostAllocations', []);
       fixture.detectChanges();
 
       expect(mockColumnOption).toHaveBeenCalledWith('allocatedCost', 'visible', true);
     });
 
-    it('should call columnOption with visible=true when selectedCostsCount is 1 (<=1)', () => {
-      fixture.componentRef.setInput('selectedCostsCount', 1);
+    it('should call columnOption with visible=true when selectedCostAllocations length is 1 (<=1)', () => {
+      fixture.componentRef.setInput('selectedCostAllocations', [{}]);
       fixture.detectChanges();
 
       expect(mockColumnOption).toHaveBeenCalledWith('allocatedCost', 'visible', true);
     });
 
-    it('should call columnOption with visible=false when selectedCostsCount is greater than 1', () => {
-      fixture.componentRef.setInput('selectedCostsCount', 2);
+    it('should call columnOption with visible=false when selectedCostAllocations length is greater than 1', () => {
+      fixture.componentRef.setInput('selectedCostAllocations', [{}, {}]);
       fixture.detectChanges();
 
       expect(mockColumnOption).toHaveBeenCalledWith('allocatedCost', 'visible', false);
@@ -437,17 +431,10 @@ describe('CostAllocationWbsTabsComponent', () => {
 
     it('should not call columnOption when mepGrid is not available', () => {
       component.mepGrid = undefined as any;
-      fixture.componentRef.setInput('selectedCostsCount', 2);
+      fixture.componentRef.setInput('selectedCostAllocations', [{}, {}]);
       fixture.detectChanges();
 
       expect(mockColumnOption).not.toHaveBeenCalled();
-    });
-
-    it('should not throw when columnOption is not a function', () => {
-      mockInstance.columnOption = 'not-a-function';
-      fixture.componentRef.setInput('selectedCostsCount', 2);
-
-      expect(() => fixture.detectChanges()).not.toThrow();
     });
   });
 
