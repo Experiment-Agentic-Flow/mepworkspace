@@ -1,6 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -16,16 +15,26 @@ jest.unmock('./bid-breakdown-view-grid.component');
 @Injectable()
 class MockBidBreakdownViewGridConfig {
   getGridOptions = jest.fn(
-    (data: BidBreakdownView[]) =>
+    (data: BidBreakdownView[], messageTemplate?: TemplateRef<any>) =>
       ({
         dataSource: data,
         keyExpr: 'description',
         columns: [],
         stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
+        filterRow: { visible: false, operationDescriptions: {} },
         toolbarOptions: {
           visible: true,
           showColumnGrouping: true,
           showColumnPicker: true,
+          reorderItems: { isDisabled: () => false },
+          items: [],
+        },
+        noDataInfoGraphic: {
+          imageSrc: '',
+          title: '',
+          message: '',
+          messageTemplate: messageTemplate,
+          showOnlyOnInitialLoad: false,
         },
       }) as MEPGridOptions
   );
@@ -36,7 +45,6 @@ describe('BidBreakdownViewGridComponent', () => {
   let fixture: ComponentFixture<BidBreakdownViewGridComponent>;
   let mockGridConfig: MockBidBreakdownViewGridConfig;
   let mockAuthenticateApi: AuthenticateApi;
-  let mockRouter: Router;
   let mockTranslocoService: TranslocoService;
 
   const mockBidBreakdownViewData: BidBreakdownView[] = [
@@ -116,9 +124,6 @@ describe('BidBreakdownViewGridComponent', () => {
     mockTranslocoService = MockService(TranslocoService);
     spyOnAllFunctions(mockTranslocoService);
 
-    mockRouter = MockService(Router);
-    spyOnAllFunctions(mockRouter);
-
     await TestBed.configureTestingModule({
       imports: [
         BidBreakdownViewGridComponent,
@@ -132,7 +137,6 @@ describe('BidBreakdownViewGridComponent', () => {
       ],
       providers: [
         { provide: AuthenticateApi, useValue: mockAuthenticateApi },
-        { provide: Router, useValue: mockRouter },
         { provide: TranslocoService, useValue: mockTranslocoService },
       ],
     })
@@ -161,13 +165,16 @@ describe('BidBreakdownViewGridComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should initialize grid options with data and user-specific storage', () => {
+    it('should initialize grid options with data, template, and user-specific storage', () => {
       fixture.componentRef.setInput('data', mockBidBreakdownViewData);
       component.ngOnInit();
 
       expect(component.gridOptions).toBeDefined();
       expect(component.gridOptions.dataSource).toBeDefined();
-      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(mockBidBreakdownViewData);
+      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
+        mockBidBreakdownViewData,
+        component.noDataMessageTemplate
+      );
       expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-view-grid-user-state-test-user-123');
     });
 
@@ -187,7 +194,7 @@ describe('BidBreakdownViewGridComponent', () => {
         setupInput();
         component.ngOnInit();
 
-        expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(expectedData);
+        expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(expectedData, component.noDataMessageTemplate);
         expect(component.gridOptions).toBeDefined();
       });
     });
@@ -238,7 +245,7 @@ describe('BidBreakdownViewGridComponent', () => {
       fixture.componentRef.setInput('data', newData);
       component.ngOnInit();
 
-      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(newData);
+      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(newData, component.noDataMessageTemplate);
     });
   });
 
@@ -301,299 +308,16 @@ describe('BidBreakdownViewGridComponent', () => {
     });
   });
 
-  describe('noDataInfoGraphic', () => {
-    beforeEach(() => {
+  describe('Empty State Rendering', () => {
+    it('should define noDataMessageTemplate', () => {
+      expect(component.noDataMessageTemplate).toBeDefined();
+    });
+
+    it('should pass template to grid options', () => {
       fixture.componentRef.setInput('data', []);
       component.ngOnInit();
-    });
 
-    afterEach(() => {
-      // Clean up any remaining timers if they exist
-      if (jest.isMockFunction(setTimeout)) {
-        jest.runOnlyPendingTimers();
-        jest.useRealTimers();
-      }
-    });
-
-    it('should setup MutationObserver in ngAfterViewInit', () => {
-      const observeSpy = jest.spyOn(MutationObserver.prototype, 'observe');
-
-      component.ngAfterViewInit();
-
-      expect(observeSpy).toHaveBeenCalledWith(component['elementRef'].nativeElement, {
-        childList: true,
-        subtree: true,
-      });
-
-      observeSpy.mockRestore();
-    });
-
-    it('should trigger MutationObserver callback when infographic is added to DOM', () => {
-      jest.useFakeTimers();
-      const mockInfographic = document.createElement('div');
-      mockInfographic.id = 'noDataInfographic';
-      const mockMessage = document.createElement('div');
-      mockMessage.className = 'infographic-message';
-      mockInfographic.appendChild(mockMessage);
-      document.body.appendChild(mockInfographic);
-
-      jest.spyOn(document, 'querySelector').mockReturnValue(mockMessage);
-      const disconnectSpy = jest.fn();
-
-      // Create a real MutationObserver that we can control
-      let observerCallback: MutationCallback;
-      jest.spyOn(window, 'MutationObserver').mockImplementation((callback) => {
-        observerCallback = callback;
-        return {
-          observe: jest.fn(),
-          disconnect: disconnectSpy,
-          takeRecords: jest.fn(),
-        } as any;
-      });
-
-      component.ngAfterViewInit();
-
-      // Simulate a mutation where the infographic is added
-      jest.spyOn(component['elementRef'].nativeElement, 'querySelector').mockReturnValue(mockInfographic);
-      observerCallback!([] as MutationRecord[], component['observer']!);
-
-      expect(disconnectSpy).toHaveBeenCalled();
-
-      // Fast-forward the 100ms setTimeout
-      jest.advanceTimersByTime(100);
-
-      // Verify the DOM was updated with links
-      expect(mockMessage.innerHTML).toContain('estimate-takeoff');
-      expect(mockMessage.querySelectorAll('a').length).toBe(6);
-
-      document.body.removeChild(mockInfographic);
-    });
-
-    it('should not modify DOM when infographic is not found in mutation', () => {
-      jest.useFakeTimers();
-      const disconnectSpy = jest.fn();
-      const querySelectorSpy = jest.spyOn(document, 'querySelector').mockReturnValue(null);
-
-      let observerCallback: MutationCallback;
-      jest.spyOn(window, 'MutationObserver').mockImplementation((callback) => {
-        observerCallback = callback;
-        return {
-          observe: jest.fn(),
-          disconnect: disconnectSpy,
-          takeRecords: jest.fn(),
-        } as any;
-      });
-
-      component.ngAfterViewInit();
-
-      // Simulate a mutation where the infographic is NOT found
-      jest.spyOn(component['elementRef'].nativeElement, 'querySelector').mockReturnValue(null);
-      observerCallback!([] as MutationRecord[], component['observer']!);
-
-      expect(disconnectSpy).not.toHaveBeenCalled();
-
-      jest.advanceTimersByTime(100);
-
-      // Verify no DOM queries were attempted after the mutation check
-      expect(querySelectorSpy).not.toHaveBeenCalledWith('#noDataInfographic .infographic-message');
-    });
-
-    it('should use fallback timeout to add text when infographic exists on init', () => {
-      jest.useFakeTimers();
-      const mockInfographic = document.createElement('div');
-      mockInfographic.id = 'noDataInfographic';
-      const mockMessage = document.createElement('div');
-      mockMessage.className = 'infographic-message';
-      mockInfographic.appendChild(mockMessage);
-      document.body.appendChild(mockMessage);
-
-      jest.spyOn(component['elementRef'].nativeElement, 'querySelector').mockReturnValue(mockInfographic);
-      jest.spyOn(document, 'querySelector').mockReturnValue(mockMessage);
-      const disconnectSpy = jest.spyOn(MutationObserver.prototype, 'disconnect');
-
-      component.ngAfterViewInit();
-
-      // Fast-forward the 200ms fallback timeout
-      jest.advanceTimersByTime(200);
-
-      expect(disconnectSpy).toHaveBeenCalled();
-      // Verify the DOM was updated with the expected navigation links
-      expect(mockMessage.innerHTML).toContain('estimate-takeoff');
-      expect(mockMessage.querySelectorAll('a').length).toBe(6);
-
-      disconnectSpy.mockRestore();
-      document.body.removeChild(mockMessage);
-    });
-
-    it('should not modify DOM when fallback timeout fires but infographic not found', () => {
-      jest.useFakeTimers();
-      jest.spyOn(component['elementRef'].nativeElement, 'querySelector').mockReturnValue(null);
-      const querySelectorSpy = jest.spyOn(document, 'querySelector');
-      const disconnectSpy = jest.fn();
-
-      component['observer'] = { disconnect: disconnectSpy } as any;
-
-      component.ngAfterViewInit();
-
-      // Fast-forward the 200ms fallback timeout
-      jest.advanceTimersByTime(200);
-
-      expect(disconnectSpy).not.toHaveBeenCalled();
-      // Verify no attempt to query for the message element since infographic doesn't exist
-      expect(querySelectorSpy).not.toHaveBeenCalledWith('#noDataInfographic .infographic-message');
-    });
-
-    it('should translate all message parts and links', () => {
-      jest.useFakeTimers();
-      const mockInfographic = document.createElement('div');
-      mockInfographic.id = 'noDataInfographic';
-      const mockMessage = document.createElement('div');
-      mockMessage.className = 'infographic-message';
-      mockInfographic.appendChild(mockMessage);
-
-      jest.spyOn(component['elementRef'].nativeElement, 'querySelector').mockReturnValue(mockInfographic);
-      jest.spyOn(document, 'querySelector').mockReturnValue(mockMessage);
-      const translationSpy = jest.spyOn(mockTranslocoService, 'translate');
-
-      component.ngAfterViewInit();
-      jest.advanceTimersByTime(200);
-
-      expect(translationSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.noDataMessagePart1');
-      expect(translationSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.noDataMessagePart2');
-      expect(translationSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.noDataMessagePart3');
-      expect(translationSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.noDataMessagePart4');
-      expect(translationSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.links.takeoff');
-      expect(translationSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.links.indirectLabor');
-      expect(translationSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.links.rentalEquipment');
-      expect(translationSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.links.generalExpenses');
-      expect(translationSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.links.subContractors');
-      expect(translationSpy).toHaveBeenCalledWith('bidBreakdownFeature.bidBreakdownViewGrid.links.quotes');
-    });
-
-    it('should create clickable links with correct routes', () => {
-      jest.useFakeTimers();
-      const mockInfographic = document.createElement('div');
-      mockInfographic.id = 'noDataInfographic';
-      const mockMessage = document.createElement('div');
-      mockMessage.className = 'infographic-message';
-      mockInfographic.appendChild(mockMessage);
-
-      jest.spyOn(component['elementRef'].nativeElement, 'querySelector').mockReturnValue(mockInfographic);
-      jest.spyOn(document, 'querySelector').mockReturnValue(mockMessage);
-
-      component.ngAfterViewInit();
-      jest.advanceTimersByTime(200);
-
-      const links = mockMessage.querySelectorAll('a');
-      expect(links.length).toBe(6);
-
-      const routes = [
-        '/estimate-takeoff',
-        '/estimate-closeout/labor',
-        '/estimate-closeout/rental-equipment',
-        '/estimate-closeout/general-expenses',
-        '/estimate-closeout/sub-contractors',
-        '/estimate-closeout/quotes',
-      ];
-
-      links.forEach((link, index) => {
-        expect(link.className).toBe('link');
-        expect(link.getAttribute('href')).toBe('javascript:;');
-        expect(link.getAttribute('onclick')).toContain(routes[index]);
-      });
-    });
-
-    it('should navigate when link is clicked', () => {
-      jest.useFakeTimers();
-      const mockInfographic = document.createElement('div');
-      mockInfographic.id = 'noDataInfographic';
-      const mockMessage = document.createElement('div');
-      mockMessage.className = 'infographic-message';
-      mockInfographic.appendChild(mockMessage);
-      document.body.appendChild(mockMessage);
-
-      jest.spyOn(component['elementRef'].nativeElement, 'querySelector').mockReturnValue(mockInfographic);
-      jest.spyOn(document, 'querySelector').mockReturnValue(mockMessage);
-
-      component.ngAfterViewInit();
-      jest.advanceTimersByTime(200);
-
-      const links = mockMessage.querySelectorAll('a');
-      const firstLink = links[0];
-
-      // Simulate the custom event that the onclick handler creates
-      const navigateEvent = new CustomEvent('navigate', { detail: '/estimate-takeoff', bubbles: true });
-      firstLink.dispatchEvent(navigateEvent);
-
-      expect(mockRouter.navigate).toHaveBeenCalledWith(['/estimate-takeoff']);
-
-      document.body.removeChild(mockMessage);
-    });
-
-    it('should not add text if message element already has links', () => {
-      jest.useFakeTimers();
-      const mockInfographic = document.createElement('div');
-      mockInfographic.id = 'noDataInfographic';
-      const mockMessage = document.createElement('div');
-      mockMessage.className = 'infographic-message';
-      const existingLink = document.createElement('a');
-      mockMessage.appendChild(existingLink);
-      mockInfographic.appendChild(mockMessage);
-
-      jest.spyOn(component['elementRef'].nativeElement, 'querySelector').mockReturnValue(mockInfographic);
-      jest.spyOn(document, 'querySelector').mockReturnValue(mockMessage);
-
-      const initialHTML = mockMessage.innerHTML;
-      component.ngAfterViewInit();
-      jest.advanceTimersByTime(200);
-
-      expect(mockMessage.innerHTML).toBe(initialHTML);
-    });
-
-    it('should not throw error if message element is not found', () => {
-      jest.useFakeTimers();
-      const mockInfographic = document.createElement('div');
-      mockInfographic.id = 'noDataInfographic';
-
-      jest.spyOn(component['elementRef'].nativeElement, 'querySelector').mockReturnValue(mockInfographic);
-      jest.spyOn(document, 'querySelector').mockReturnValue(null);
-
-      expect(() => {
-        component.ngAfterViewInit();
-        jest.advanceTimersByTime(200);
-      }).not.toThrow();
-    });
-
-    it('should disconnect observer and clean up on destroy', () => {
-      jest.useFakeTimers();
-      const mockInfographic = document.createElement('div');
-      mockInfographic.id = 'noDataInfographic';
-      const mockMessage = document.createElement('div');
-      mockMessage.className = 'infographic-message';
-      mockInfographic.appendChild(mockMessage);
-
-      const removeEventListenerSpy = jest.spyOn(mockMessage, 'removeEventListener');
-      jest.spyOn(component['elementRef'].nativeElement, 'querySelector').mockReturnValue(mockInfographic);
-      jest.spyOn(document, 'querySelector').mockReturnValue(mockMessage);
-      const disconnectSpy = jest.spyOn(MutationObserver.prototype, 'disconnect');
-
-      component.ngAfterViewInit();
-      jest.advanceTimersByTime(200);
-      component.ngOnDestroy();
-
-      expect(disconnectSpy).toHaveBeenCalled();
-      expect(removeEventListenerSpy).toHaveBeenCalled();
-      expect(mockMessage.innerHTML).toBe('');
-
-      disconnectSpy.mockRestore();
-    });
-
-    it('should handle destroy gracefully when observer is null', () => {
-      // Use existing component instead of creating new fixture
-      component['observer'] = null;
-      component['messageElement'] = null;
-
-      expect(() => component.ngOnDestroy()).not.toThrow();
+      expect(component.gridOptions.noDataInfoGraphic.messageTemplate).toBe(component.noDataMessageTemplate);
     });
   });
 });

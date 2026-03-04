@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -17,7 +17,7 @@ export class BidBreakdownViewGridConfig {
   private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
 
-  getGridOptions(dataSource: DataSource | BidBreakdownView[]): MEPGridOptions {
+  getGridOptions(dataSource: DataSource | BidBreakdownView[], messageTemplate?: TemplateRef<any>): MEPGridOptions {
     const options = createGridOptions({
       dataSource: dataSource,
       height: '100%',
@@ -41,7 +41,8 @@ export class BidBreakdownViewGridConfig {
       noDataInfoGraphic: {
         imageSrc: '',
         title: this.translocoService.translate('bidBreakdownFeature.bidBreakdownViewGrid.noDataTitle'),
-        message: ' ', // Will be populated dynamically with links
+        message: '',
+        messageTemplate: messageTemplate,
         showOnlyOnInitialLoad: false,
       },
     });
