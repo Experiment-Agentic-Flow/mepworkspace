@@ -118,7 +118,8 @@ export function exportEstimateLoadData(data: EstimateLoadData) : string {
     labEqAllData: labEqAllData,
   };
 
-  const keysToRemove = new Set(['lastModified', 'lastModifiedBy', 'lastModifiedById', 'created', 'createdBy', 'createdById', 'customerId', 'applicationId']);
+  const keysToRemove = new Set(['lastModified', 'lastModifiedBy', 'lastModifiedById', 'created', 
+    'createdBy', 'createdById', 'customerId', 'applicationId', 'wbsItemsByCode']);
   const json = JSON.stringify(exportData, (key, value) => {
     if (keysToRemove.has(key)) {
       return undefined;
@@ -158,8 +159,7 @@ export function importEstimateLoadData(jsonText: string): EstimateLoadData {
 }
 
 export function getEstimateFieldsToExport(estimateComponent: EstimateComponent):
-{ metadataKeysToRemove : Set<string>, 
-  circularKeysToRemove : Set<string>,
+{ keysToRemove : Set<string>,
   output : unknown
 } {
   const metadataKeysToRemove = new Set([
@@ -171,6 +171,12 @@ export function getEstimateFieldsToExport(estimateComponent: EstimateComponent):
   const circularKeysToRemove = new Set([
     'estimate', 'estimateItems',
   ]);
+
+  const otherKeysToRemove = new Set([
+    'wbsItemsByCode', // We don't need these for the calculations validation, can be readded for other use cases if needed
+  ]);
+
+  const keysToRemove = new Set([...metadataKeysToRemove, ...circularKeysToRemove, ...otherKeysToRemove]);
 
   const totals = estimateComponent.statusbarEntries.map(entry => {
     return { 
@@ -184,16 +190,16 @@ export function getEstimateFieldsToExport(estimateComponent: EstimateComponent):
     totals: totals,
     footer: estimateComponent.viewState.getFooterRow().dataItem,
   };
-  return { metadataKeysToRemove, circularKeysToRemove, output };
+  return { keysToRemove, output };
 }
 
 export function exportEstimateOutput(
   estimateComponent: EstimateComponent
 ): string {
-  const { metadataKeysToRemove, circularKeysToRemove, output } = getEstimateFieldsToExport(estimateComponent);
+  const { keysToRemove, output } = getEstimateFieldsToExport(estimateComponent);
 
   const json = JSON.stringify(output, (key, value) => {
-    if (metadataKeysToRemove.has(key) || circularKeysToRemove.has(key)) {
+    if (keysToRemove.has(key)) {
       return undefined;
     }
     if (value === null) {

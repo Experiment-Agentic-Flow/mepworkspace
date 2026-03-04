@@ -222,7 +222,7 @@
     "messageRight": "you need to associate this job with a Trimble Connect project."
   },
   "runAIOnDrawings": {
-    "runAI": "AI uitvoeren (bèta)",
+    "autoTakeoff": "Automatisch tellen",
     "selectFirstDrawing": "Selecteer eerst de tekeningen waarop u het AI-processen wilt laten uitvoeren",
     "aiTakeoff": "Automatisch tellen",
     "runaiTakeoff": "Automatisch tellen",

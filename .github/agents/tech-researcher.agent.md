@@ -138,7 +138,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
 6. Invoke Plan Agent (**REQUIRED**):
    - Use `runSubagent` to call planning with clear prompt including Requirement Brief and impacted projects
-   - Follow invocation pattern in `.github/agents/_specs-workflow/subagent-invocation-guide.md`
+  - Follow invocation pattern in `.github/skills/specs-subagent-invocation/SKILL.md`
    - Request plan output include:
      - Exact file paths with line number references
      - Nx generator commands with all flags populated (no `{placeholder}` values)
@@ -205,28 +205,11 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 - **Automated Steps**: No user confirmation required for analysis/generation
 - **External Operations**: Confirmation may be required for external tool usage if policy mandates
 
-## Quality Gates (Self-Check Before Returning to Orchestrator)
+## Validation (Use specs-validation Skill)
 
-Before returning Technical Context to orchestrator, verify:
+Before returning Technical Context, apply the validation gates defined in `.github/skills/specs-validation/SKILL.md` and include the validation summary block from that skill. If a backend is required, run the backend validation gate as defined in `.github/skills/specs-backend-validation-gate/SKILL.md`.
 
-- [ ] Used `nx_workspace` or `nx_project_details` tools (document tool usage in output)
-- [ ] Listed at least 3 concrete file paths with no `{placeholder}` or `{component}` syntax
-- [ ] **For each file modification: included line numbers or line ranges** (e.g., "Lines ~45-52")
-- [ ] **Included before/after code snippets** for at least 2 key changes (5-10 lines of context each)
-- [ ] Included actual class/component names (not "ComponentName" or "ServiceName" generics)
-- [ ] **State changes show complete interface/action/selector code** (not just property names)
-- [ ] **Component changes show method signatures with parameters and return types**
-- [ ] **Template changes show actual Angular syntax** (`@if`, `@for`, etc.) not pseudo-code
-- [ ] Backend decision explicit: `Backend services required: Yes|No` stated prominently
-- [ ] If backend Yes: "Backend Service Dependencies" section with real Swagger data OR documented blocker with error details
-- [ ] Plan Agent output embedded OR manual plan (3-10 steps) with availability note
-- [ ] **Nx generator commands have all flags populated** (no `{flag}` placeholders)
-- [ ] Feasibility section with specific risks (not generic "may require refactoring" statements)
-- [ ] File saved to `CONTEXT-{JIRA_KEY}.md` in repository root using `create_file` tool
-- [ ] File size > 2KB (indicates comprehensive analysis)
-
-**On Quality Gate Failure**: Document which checks failed and include remediation notes. Orchestrator may reject and request revision.
-
+## Required Deliverables
 ## Required Deliverables
 
 - `Technical Context` (Markdown) that includes:
@@ -351,7 +334,7 @@ Before returning Technical Context to orchestrator, verify:
 
 **CRITICAL**: This step MUST be executed. Do NOT proceed to Specs Writer if validation fails without explicit user confirmation.
 
-Follow the full validation criteria, failure conditions, and escalation procedures defined in `.github/agents/_specs-workflow/validation-gate.md`.
+Follow the full validation criteria, failure conditions, and escalation procedures defined in `.github/skills/specs-backend-validation-gate/SKILL.md`.
 
 **Key requirements**:
 - Declare `Backend services required: Yes/No` near the top of Technical Context

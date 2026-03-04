@@ -224,7 +224,7 @@
     "messageRight": "you need to associate this job with a Trimble Connect project."
   },
   "runAIOnDrawings": {
-    "runAI": "Exécuter l'IA (Bêta)",
+    "autoTakeoff": "Comptage automatique",
     "selectFirstDrawing": "Sélectionnez d'abord les dessins sur lesquels vous souhaitez exécuter les processus d'IA",
     "aiTakeoff": "Décollage automatique",
     "runaiTakeoff": "Décollage automatique",

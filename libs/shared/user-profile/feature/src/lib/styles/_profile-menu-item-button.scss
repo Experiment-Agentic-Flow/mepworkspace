@@ -1,3 +1,5 @@
+@use 'trimbleThemes/theme.scss' as *;
+
 .profile-menu-item-button {
   display: flex;
   flex-direction: row;
@@ -9,7 +11,7 @@
 
   font-size: $font-size-14;
   font-weight: $font-weight-regular;
-  line-height: $tb_button_small_height;
+  line-height: $tb_button_height;
   text-align: left;
   color: $col_neutral_gray_10;
   border: none;
