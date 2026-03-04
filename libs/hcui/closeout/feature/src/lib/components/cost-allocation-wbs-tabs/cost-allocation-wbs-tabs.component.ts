@@ -178,14 +178,14 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
 
     if (selectedAllocations.length === 1) {
       // Use the store's costAllocations to get the latest data after updates
-      const latestAllocation = this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id) 
+      const costAllocation = this.closeoutFacade.costAllocations().find((a) => a.id === selectedAllocations[0].id) 
         ?? selectedAllocations[0];
       
-      const existingWbsAllocation = latestAllocation.wbsCostAllocations?.find(
+      const wbsAllocation = costAllocation.wbsCostAllocations?.find(
         (wbs) => wbs.tagId === node.id
       );
-      allocatedPercentage = existingWbsAllocation?.allocatedPercentage ?? 0;
-      allocatedCost = existingWbsAllocation?.allocatedCost ?? 0;
+      allocatedPercentage = wbsAllocation?.allocatedPercentage ?? 0;
+      allocatedCost = wbsAllocation?.allocatedCost ?? 0;
     }
 
     return {
