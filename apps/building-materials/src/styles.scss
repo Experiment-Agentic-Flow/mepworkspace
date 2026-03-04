@@ -47,3 +47,22 @@ button:focus {
 .modus-wc-radio:checked {
   --fallback-bc: #0063a3;
 }
+
+.modus-wc-input-label {
+  color: #464b52;
+}
+
+.modus-wc-text-input,
+.modus-wc-autocomplete-multi-select,
+.modus-wc-date-input {
+  border-color: #6a6e79;
+
+  input::placeholder {
+    color: #6a6e79;
+  }
+
+  &:focus-within {
+    border-color: #217cbb;
+    outline: none;
+  }
+}
