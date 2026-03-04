@@ -85,10 +85,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
   
   constructor(
-    private projectsFacade: SxmobileProjectsFacade,
-    private popupControlService: PopupControlService,
-    private router: Router,
-    private cdr: ChangeDetectorRef
+    private readonly projectsFacade: SxmobileProjectsFacade,
+    private readonly popupControlService: PopupControlService,
+    private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -306,12 +306,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       } else if (this.selectedIndustry === IndustryType.P) {
         mainIconClass = 'icon-plumbing-black';
       }
-    } else {
-      if (this.selectedIndustry === IndustryType.E) {
-        mainIconClass = 'icon-electrical-white';
-      } else if (this.selectedIndustry === IndustryType.P) {
-        mainIconClass = 'icon-plumbing-white';
-      }
+    } else if (this.selectedIndustry === IndustryType.E) {
+      mainIconClass = 'icon-electrical-white';
+    } else if (this.selectedIndustry === IndustryType.P) {
+      mainIconClass = 'icon-plumbing-white';
     }
   
     // Determine chevron icon class based on popup visibility and user selection

@@ -28,7 +28,7 @@ export class DefaultPopupComponent implements OnInit, OnChanges {
   titleHeight: number;
   @ViewChild(DefaultPopupTitleComponent) titleComponent: DefaultPopupTitleComponent;
 
-  constructor(private popupControlService: PopupControlService) {}
+  constructor(private readonly popupControlService: PopupControlService) {}
 
   ngOnInit(): void {
     this.popupVisible$ = combineLatest([

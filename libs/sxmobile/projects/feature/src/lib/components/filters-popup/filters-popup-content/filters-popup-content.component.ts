@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { FacetsItem, FilterConfig, FilterItemState, FilterType, Property } from '@hcworkspace/sxmobile/projects/model';
+import { FacetsItem, FilterConfig, FilterItemState, FilterType } from '@hcworkspace/sxmobile/projects/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -15,28 +15,28 @@ export class FiltersPopupContentComponent {
   @Output() loadProducts = new EventEmitter<boolean>();
   filterConfig: FilterConfig[] = [
     {
-      text: Property.CAT,
+      text: FilterType.Commodity,
       id: FilterType.Commodity,
       items: [],
       listOpen: false,
       loading: false,
     },
     {
-      text: Property.M,
+      text: FilterType.Material,
       id: FilterType.Material,
       items: [],
       listOpen: false,
       loading: false,
     },
     {
-      text: Property.S,
+      text: FilterType.Size,
       id: FilterType.Size,
       items: [],
       listOpen: false,
       loading: false,
     },
     {
-      text: Property.MAN,
+      text: FilterType.Manufacturer,
       id: FilterType.Manufacturer,
       items: [],
       listOpen: false,
@@ -53,7 +53,7 @@ export class FiltersPopupContentComponent {
   private filterState: FilterItemState[];
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private projectsFacade: SxmobileProjectsFacade) {}
+  constructor(private readonly projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
     this.projectsFacade.isUpdateChildFiltersFailure$
