@@ -464,6 +464,65 @@ describe('ViewerStateMachineService', () => {
   });
 
   // ============================================
+  // ASSEMBLY SUB-FOCUS (within WP Focus)
+  // ============================================
+
+  describe('assembly sub-focus', () => {
+    it('should start with null sub-focus', () => {
+      expect(service.assemblySubFocusId()).toBeNull();
+      expect(service.assemblySubFocusName()).toBeNull();
+    });
+
+    it('should set and read sub-focus', () => {
+      service.setAssemblySubFocus('asm-1', 'Spool 1');
+      expect(service.assemblySubFocusId()).toBe('asm-1');
+      expect(service.assemblySubFocusName()).toBe('Spool 1');
+    });
+
+    it('should clear sub-focus', () => {
+      service.setAssemblySubFocus('asm-1', 'Spool 1');
+      service.clearAssemblySubFocus();
+      expect(service.assemblySubFocusId()).toBeNull();
+      expect(service.assemblySubFocusName()).toBeNull();
+    });
+
+    it('should clear sub-focus when exiting WP focus', () => {
+      service.enterWorkPackageMode();
+      service.focusWorkPackage('wp-1');
+      service.setAssemblySubFocus('asm-1', 'Spool 1');
+
+      service.exitWorkPackageFocus();
+      expect(service.assemblySubFocusId()).toBeNull();
+    });
+
+    it('should clear sub-focus when transitioning out of WP focus', () => {
+      service.enterWorkPackageMode();
+      service.focusWorkPackage('wp-1');
+      service.setAssemblySubFocus('asm-1', 'Spool 1');
+
+      // Transition to AssemblyFocus (valid from WPFocus)
+      service.focusAssembly('asm-1');
+      expect(service.assemblySubFocusId()).toBeNull();
+    });
+
+    it('should clear sub-focus on reset', () => {
+      service.setAssemblySubFocus('asm-1', 'Spool 1');
+      service.reset();
+      expect(service.assemblySubFocusId()).toBeNull();
+      expect(service.assemblySubFocusName()).toBeNull();
+    });
+
+    it('should preserve sub-focus when staying in WP focus', () => {
+      service.enterWorkPackageMode();
+      service.focusWorkPackage('wp-1');
+      service.setAssemblySubFocus('asm-1', 'Spool 1');
+
+      expect(service.currentState()).toBe(ViewerState.WorkPackageFocus);
+      expect(service.assemblySubFocusId()).toBe('asm-1');
+    });
+  });
+
+  // ============================================
   // STATE CONFIG CONSISTENCY
   // ============================================
 

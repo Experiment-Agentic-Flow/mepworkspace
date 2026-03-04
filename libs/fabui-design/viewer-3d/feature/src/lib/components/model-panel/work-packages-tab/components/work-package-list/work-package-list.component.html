@@ -38,6 +38,7 @@
           [isHighlighted]="highlightedWpId() === wp.id"
           [assemblyCount]="getAssemblyCount(wp.id)"
           [allAssemblies]="allAssemblies()"
+          [assemblySubFocusId]="assemblySubFocusId()"
           [disabled]="disabled() || (viewerFocusedWpId() !== null && viewerFocusedWpId() !== wp.id)"
           (itemClicked)="workPackageClicked.emit($event)"
           (focusRequested)="focusRequested.emit($event)"
@@ -45,7 +46,9 @@
           (editRequested)="editRequested.emit($event)"
           (deleteRequested)="deleteRequested.emit($event)"
           (assemblyClicked)="assemblyClicked.emit($event)"
+          (assemblyExitFocusRequested)="assemblyExitFocusRequested.emit()"
           (assemblyEditRequested)="assemblyEditRequested.emit($event)"
+          (assemblyDeleteRequested)="assemblyDeleteRequested.emit($event)"
           (createAssemblyRequested)="createAssemblyInWpRequested.emit($event)">
         </fabui-work-package-list-item>
       }

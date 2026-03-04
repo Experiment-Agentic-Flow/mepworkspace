@@ -85,6 +85,7 @@
     [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
     [highlightedWpId]="lastCreatedWpId()"
     [viewerFocusedWpId]="viewerFocusedWpId()"
+    [assemblySubFocusId]="assemblySubFocusId()"
     [disabled]="showForm() || showAssemblyForm()"
     (workPackageClicked)="onWorkPackageClick($event)"
     (focusRequested)="onWorkPackageFocus($event)"
@@ -92,7 +93,9 @@
     (editRequested)="onEditWorkPackage($event)"
     (deleteRequested)="onDeleteWorkPackage($event)"
     (assemblyClicked)="onAssemblyClickedInWp($event)"
+    (assemblyExitFocusRequested)="onAssemblyExitFocusInWp()"
     (assemblyEditRequested)="onAssemblyEditInWp($event)"
+    (assemblyDeleteRequested)="onAssemblyDeleteInWp($event)"
     (createAssemblyInWpRequested)="onCreateAssemblyInWp($event)">
   </fabui-work-package-list>
 </div>

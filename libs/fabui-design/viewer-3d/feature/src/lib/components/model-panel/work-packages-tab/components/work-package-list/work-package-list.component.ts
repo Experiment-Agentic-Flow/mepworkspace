@@ -27,6 +27,7 @@ export class WorkPackageListComponent {
   readonly activeWorkPackageId = input<string | null>(null);
   readonly highlightedWpId = input<string | null>(null);
   readonly viewerFocusedWpId = input<string | null>(null);
+  readonly assemblySubFocusId = input<string | null>(null);
   readonly disabled = input<boolean>(false);
 
   // Outputs
@@ -36,7 +37,9 @@ export class WorkPackageListComponent {
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
   readonly assemblyClicked = output<IFabItem>();
+  readonly assemblyExitFocusRequested = output<void>();
   readonly assemblyEditRequested = output<IFabItem>();
+  readonly assemblyDeleteRequested = output<IFabItem>();
   readonly createAssemblyInWpRequested = output<string>();
 
   // Local state

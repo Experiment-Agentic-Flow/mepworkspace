@@ -187,6 +187,29 @@ export class ViewerStateMachineService {
     this._pendingAssemblyWpId.set(null);
   }
 
+  /**
+   * Sub-focus on an assembly within WP Focus mode.
+   * When active, the 3D viewer behaves like AssemblyFocus: other assemblies
+   * are hidden, selection is part-level, and the viewer zooms to the assembly.
+   */
+  private readonly _assemblySubFocusId = signal<string | null>(null);
+  private readonly _assemblySubFocusName = signal<string | null>(null);
+  readonly assemblySubFocusId = computed(() => this._assemblySubFocusId());
+  readonly assemblySubFocusName = computed(() => this._assemblySubFocusName());
+
+  /** True when assembly sub-focus is active — drives visual rule overrides. */
+  readonly isAssemblySubFocusActive = computed(() => this._assemblySubFocusId() !== null);
+
+  setAssemblySubFocus(assemblyId: string, name: string): void {
+    this._assemblySubFocusId.set(assemblyId);
+    this._assemblySubFocusName.set(name);
+  }
+
+  clearAssemblySubFocus(): void {
+    this._assemblySubFocusId.set(null);
+    this._assemblySubFocusName.set(null);
+  }
+
   readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
     const state = this.currentState();
     const ctx = this.context();
@@ -347,7 +370,9 @@ export class ViewerStateMachineService {
   interceptSelection(rawElementIds: string[]): string[] {
     if (rawElementIds.length === 0) return rawElementIds;
 
-    const mode = this.effectiveSelectionMode();
+    // During assembly sub-focus, use part-level selection like AssemblyFocus
+    const subFocusActive = this.isAssemblySubFocusActive() && this.currentState() === ViewerState.WorkPackageFocus;
+    const mode: SelectionMode = subFocusActive ? 'part' : this.effectiveSelectionMode();
 
     let filtered = rawElementIds;
 
@@ -382,6 +407,12 @@ export class ViewerStateMachineService {
   getFocusedElementIds(assemblies: IFabItem[], workPackages: IFabItem[]): string[] | null {
     const state = this.currentState();
     const ctx = this.context();
+
+    // Assembly sub-focus within WP Focus: narrow to just that assembly
+    if (state === ViewerState.WorkPackageFocus && this._assemblySubFocusId()) {
+      const assembly = assemblies.find(a => a.id === this._assemblySubFocusId());
+      return assembly?.itemIds ?? null;
+    }
 
     if (state === ViewerState.WorkPackageFocus && ctx.focusedWorkPackageId) {
       const elementIds: string[] = [];
@@ -522,6 +553,7 @@ export class ViewerStateMachineService {
   }
 
   exitWorkPackageFocus(): void {
+    this.clearAssemblySubFocus();
     this.transitionTo(ViewerState.WorkPackageMode, {
       focusedWorkPackageId: null,
       focusedAssemblyId: null,
@@ -615,6 +647,7 @@ export class ViewerStateMachineService {
   reset(): void {
     this.currentState.set(ViewerState.Default);
     this.context.set({ ...INITIAL_CONTEXT });
+    this.clearAssemblySubFocus();
     this.assignedElementIds.clear();
     this.assemblyExpansionMap.clear();
     this.wpExpansionMap.clear();
@@ -656,7 +689,13 @@ export class ViewerStateMachineService {
     workPackages: IFabItem[]
   ): Promise<void> {
     const state = this.currentState();
-    const config = VIEWER_STATE_CONFIGS[state];
+    const baseConfig = VIEWER_STATE_CONFIGS[state];
+
+    // When assembly sub-focus is active, behave like AssemblyFocus
+    const subFocusActive = this.isAssemblySubFocusActive() && state === ViewerState.WorkPackageFocus;
+    const config: ViewerStateConfig = subFocusActive
+      ? VIEWER_STATE_CONFIGS[ViewerState.AssemblyFocus]
+      : baseConfig;
 
     // Keep expansion maps current so selection interception works
     this.updateExpansionMaps(assemblies, workPackages);
@@ -686,7 +725,7 @@ export class ViewerStateMachineService {
       ? (this.getFocusedElementIds(assemblies, workPackages) ?? allElementIds)
       : allElementIds;
 
-    const effectiveColor = this.effectiveColorByMode();
+    const effectiveColor = subFocusActive ? config.colorByMode : this.effectiveColorByMode();
     switch (effectiveColor) {
       case 'assemblies':
         await viewer.colorizeByAssemblies(assemblies, colorableIds);
@@ -749,6 +788,11 @@ export class ViewerStateMachineService {
         `[ViewerStateMachine] Invalid transition: ${this.currentState()} → ${target}`
       );
       return;
+    }
+
+    // Auto-clear assembly sub-focus when leaving WorkPackageFocus
+    if (this.currentState() === ViewerState.WorkPackageFocus && target !== ViewerState.WorkPackageFocus) {
+      this.clearAssemblySubFocus();
     }
 
     this.context.update((prev) => ({

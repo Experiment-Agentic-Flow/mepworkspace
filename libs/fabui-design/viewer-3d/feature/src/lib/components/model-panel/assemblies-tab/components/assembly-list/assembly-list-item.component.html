@@ -61,7 +61,7 @@
           </modus-wc-button>
         }
       }
-      @if (!isModelSourced()) {
+      @if (!isModelSourced() || allowModelSourcedActions()) {
         <modus-wc-button
           variant="borderless"
           color="tertiary"

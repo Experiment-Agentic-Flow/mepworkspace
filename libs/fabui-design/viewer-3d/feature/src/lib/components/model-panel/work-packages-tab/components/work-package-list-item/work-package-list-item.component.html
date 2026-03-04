@@ -29,8 +29,8 @@
     </div>
   </div>
 
-  <!-- Actions (show on hover, hidden when disabled) -->
-  @if (!disabled()) {
+  <!-- Actions (show on hover, hidden when disabled or sub-focus active) -->
+  @if (!disabled() && !assemblySubFocusId()) {
     <div class="wp-actions" (click)="$event.stopPropagation()">
       @if (isFocused()) {
         <modus-wc-button
@@ -88,23 +88,31 @@
       @for (assembly of containedAssemblies(); track assembly.id) {
         <fabui-assembly-list-item
           [assembly]="assembly"
-          [showFocusAction]="false"
-          [showDeleteAction]="false"
+          [isFocused]="assemblySubFocusId() === assembly.id"
+          [disabled]="assemblySubFocusId() !== null && assemblySubFocusId() !== assembly.id"
+          [showFocusAction]="true"
+          [showDeleteAction]="true"
+          [allowModelSourcedActions]="true"
           (itemClicked)="onAssemblyClicked($event)"
-          (editRequested)="onAssemblyEdit($event)">
+          (focusRequested)="onAssemblyClicked($event)"
+          (exitFocusRequested)="onAssemblyExitFocus()"
+          (editRequested)="onAssemblyEdit($event)"
+          (deleteRequested)="onAssemblyDelete($event)">
         </fabui-assembly-list-item>
       }
-      <div class="wp-create-assembly">
-        <modus-wc-button
-          variant="outlined"
-          color="primary"
-          size="sm"
-          [fullWidth]="true"
-          (buttonClick)="onCreateAssemblyInWp()">
-          <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-          Assembly
-        </modus-wc-button>
-      </div>
+      @if (!assemblySubFocusId()) {
+        <div class="wp-create-assembly">
+          <modus-wc-button
+            variant="outlined"
+            color="primary"
+            size="sm"
+            [fullWidth]="true"
+            (buttonClick)="onCreateAssemblyInWp()">
+            <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+            Assembly
+          </modus-wc-button>
+        </div>
+      }
     </div>
   }
 </div>

@@ -25,13 +25,22 @@ export class ViewerBreadcrumbComponent {
   private stateMachine = inject(ViewerStateMachineService);
 
   readonly isVisible = computed(() => {
-    return this.stateMachine.isFocusMode() || this.stateMachine.isCreationMode();
+    return this.stateMachine.isFocusMode()
+      || this.stateMachine.isCreationMode()
+      || this.stateMachine.assemblySubFocusId() !== null;
   });
 
   readonly isFocusMode = computed(() => this.stateMachine.isFocusMode());
   readonly isCreationMode = computed(() => this.stateMachine.isCreationMode());
 
+  readonly hasSubFocus = computed(() => this.stateMachine.assemblySubFocusId() !== null);
+
+  readonly parentLabel = computed(() => this.stateMachine.focusedItemName());
+
   readonly barLabel = computed(() => {
+    const subFocusName = this.stateMachine.assemblySubFocusName();
+    if (subFocusName) return subFocusName;
+
     const name = this.stateMachine.focusedItemName();
     if (name) return name;
 
@@ -42,7 +51,19 @@ export class ViewerBreadcrumbComponent {
   /** Emitted after exiting so the parent can react. */
   readonly navigated = output<ViewerState>();
 
+  onNavigateToParent(): void {
+    this.stateMachine.clearAssemblySubFocus();
+    this.navigated.emit(this.stateMachine.currentState());
+  }
+
   onClose(): void {
+    // If assembly sub-focus is active, just clear it (step back one level)
+    if (this.stateMachine.assemblySubFocusId()) {
+      this.stateMachine.clearAssemblySubFocus();
+      this.navigated.emit(this.stateMachine.currentState());
+      return;
+    }
+
     // Exit focus/creation mode back to its parent panel mode.
     // For nested focus (e.g. AssemblyFocus inside WPFocus), step back one level.
     // The panel stays open, so we stop at the panel-level state (AssemblyMode / WorkPackageMode).
