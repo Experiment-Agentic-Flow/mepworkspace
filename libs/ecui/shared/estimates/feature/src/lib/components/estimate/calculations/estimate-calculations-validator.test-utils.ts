@@ -13,7 +13,7 @@ export function validateEstimateCalculations(
   ignoreEstimateItemIds: boolean = false,
 ): void {
 
-  const { metadataKeysToRemove, circularKeysToRemove, output } = getEstimateFieldsToExport(estimateComponent);
+  const { keysToRemove, output } = getEstimateFieldsToExport(estimateComponent);
   const keysToIgnore = [
     // These ids are generated at runtime
     '**.costItemsByCode.*.id',
@@ -32,8 +32,7 @@ export function validateEstimateCalculations(
   const differences: string[] = collectDeepDifferences(
     expectedRaw,
     output,
-    metadataKeysToRemove,
-    circularKeysToRemove,
+    keysToRemove,
     keysToIgnore
   );
 
