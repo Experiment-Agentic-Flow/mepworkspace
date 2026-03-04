@@ -6,7 +6,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
-import { ColorByOverlayComponent, ColorByPositionMode } from './components/color-by-overlay/color-by-overlay.component';
 import { ElementSuggestionOverlayComponent } from './components/element-suggestion-overlay/element-suggestion-overlay.component';
 import { ViewerBreadcrumbComponent } from './components/viewer-breadcrumb/viewer-breadcrumb.component';
 import { ColorByMode } from './components/model-panel/appearance-tab/appearance.models';
@@ -31,7 +30,7 @@ import { environment } from 'apps/fabui-design/src/environments/environment';
 @Component({
   selector: 'fabui-viewer-3d',
   standalone: true,
-  imports: [CommonModule, ModelPanelComponent, FabViewerIframeComponent, ColorByOverlayComponent, ModusWcButtonComponent, ModusWcIconComponent, ElementSuggestionOverlayComponent, ViewerBreadcrumbComponent],
+  imports: [CommonModule, ModelPanelComponent, FabViewerIframeComponent, ModusWcButtonComponent, ModusWcIconComponent, ElementSuggestionOverlayComponent, ViewerBreadcrumbComponent],
   // CUSTOM_ELEMENTS_SCHEMA required: <tc-fab-viewer-3d> is a native web component with no Angular wrapper
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './viewer-3d.component.html',
@@ -109,9 +108,15 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // Track currently selected elements (for keyboard shortcuts)
   selectedElements = signal<string[]>([]);
   
-  // Path selection mode: press P to set start element, then click end element
+  // Path selection mode (mobile only: tap Path button to toggle mode, then tap end element)
   pathSelectionMode = signal<boolean>(false);
   private pathSelectionStart = signal<string | null>(null);
+
+  // Track whether Shift is held for shift+click path selection (desktop)
+  shiftHeld = signal<boolean>(false);
+
+  // Track Cmd (Mac) / Ctrl (PC) for additive multi-select
+  private ctrlCmdHeld = signal<boolean>(false);
   
   // Inline status for the auto-select overlay (replaces toasts for selection feedback)
   overlayStatusMessage = signal<string>('');
@@ -122,8 +127,21 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   isSelectingConnected = signal<boolean>(false);
   
   // Track selection chain order for grow selection feature
-  // This preserves the order in which elements were added via R/T keys
+  // This preserves the order in which elements were added via Tab/Shift+Tab keys
   private selectionChain: string[] = [];
+
+  // Stable reference to the last non-empty selection.
+  // In tarball mode the viewer may briefly emit an empty selection during
+  // clear+add cycles, which would wipe out the previous selection before the
+  // real selection arrives. This field survives those transient empties so
+  // shift+click path detection always has a valid "start" element.
+  private lastNonEmptySelection: string[] = [];
+
+  // Bound keyboard handlers for capture-phase listeners (needed because the
+  // 3D viewer web component may stop keyboard event propagation, preventing
+  // bubble-phase listeners on `document` from firing).
+  private boundKeyDown = this.onKeyDown.bind(this);
+  private boundKeyUp = this.onKeyUp.bind(this);
   
   // Models whose entities should be excluded from selection events (e.g. architecture reference models)
   private nonSelectableModelIds = new Set<string>();
@@ -158,18 +176,6 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.viewerAreaWidth() < 750;
   });
 
-  // Three-tier positioning for the color-by dropdown so it clears the
-  // viewer's floating toolbar (and contextual toolbar on narrow widths):
-  //   default           – top-left, enough room beside the toolbar
-  //   below-toolbar     – shifted below the main floating toolbar
-  //   below-contextual  – shifted below both toolbars (stacked on narrow screens)
-  overlayPositionMode = computed<ColorByPositionMode>(() => {
-    const width = this.viewerAreaWidth();
-    if (width < 580) return 'below-contextual';
-    if (width < 950) return 'below-toolbar';
-    return 'default';
-  });
-  
   // Track current theme for passing to tc-fab-viewer-3d
   // Note: backgroundColor is now auto-detected by fab-3d-viewer from document's data-theme
   currentTheme: WritableSignal<'light' | 'dark'>;
@@ -357,24 +363,71 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!this.show3DViewer()) {
       return;
     }
+
+    // Use capture-phase listeners so modifier keys (Shift, Cmd/Ctrl) are tracked
+    // even when the 3D viewer web component stops event propagation internally.
+    document.addEventListener('keydown', this.boundKeyDown, true);
+    document.addEventListener('keyup', this.boundKeyUp, true);
     
     // Subscribe to selected elements from the facade
     this.assemblyFacade.selectedElementIds$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((elements) => {
-        const previousElements = this.selectedElements();
         this.selectedElements.set(elements);
 
-        if (this.pathSelectionMode() && elements.length > 0) {
-          const isNewSelection = elements.some(e => !previousElements.includes(e));
+        // Skip transient empty emissions (e.g. viewer clear+add cycle).
+        // Keep lastNonEmptySelection intact so the next real emission
+        // still has a valid "previous" reference.
+        if (elements.length === 0) return;
+
+        // Use the stable previous selection that survives intermediate empties
+        const previous = this.lastNonEmptySelection;
+        this.lastNonEmptySelection = elements;
+
+        // Diagnostic: trace modifier state during selection changes
+        if (this.shiftHeld() || this.ctrlCmdHeld()) {
+          console.log('[Viewer3D:Selection] modifiers:', { shift: this.shiftHeld(), ctrlCmd: this.ctrlCmdHeld() },
+            'previous:', previous.length, 'incoming:', elements.length,
+            'new:', elements.filter(e => !previous.includes(e)).length);
+        }
+
+        // Shift+click: path selection between previous and new element
+        if (this.shiftHeld() && previous.length > 0) {
+          const newElements = elements.filter(e => !previous.includes(e));
+          if (newElements.length > 0) {
+            this.shiftHeld.set(false);
+            this.selectPathBetween(previous[0], newElements[0]);
+            return;
+          }
+        }
+
+        // Cmd/Ctrl+click: additive multi-select
+        if (this.ctrlCmdHeld() && previous.length > 0) {
+          const merged = this.applyAdditiveSelection(previous, elements);
+          if (merged.length !== elements.length || !merged.every((id, i) => id === elements[i])) {
+            this.selectedElements.set(merged);
+            this.lastNonEmptySelection = merged;
+            this.assemblyFacade.setSelectedElements(merged);
+            this.viewerIntegration.selectElementsInViewer(merged);
+          }
+          return;
+        }
+
+        // Mobile: path mode button toggles mode, then next tap selects end element
+        if (this.pathSelectionMode()) {
+          const isNewSelection = elements.some(e => !previous.includes(e));
           if (isNewSelection) {
-            this.handlePathSelection(elements);
+            this.handleMobilePathSelection(elements);
           }
         }
       });
   }
   
   ngOnDestroy(): void {
+    // Clean up capture-phase keyboard listeners
+    document.removeEventListener('keydown', this.boundKeyDown, true);
+    document.removeEventListener('keyup', this.boundKeyUp, true);
+
     // Clean up media query listener
     if (this.mediaQuery && this.mediaQueryHandler) {
       if (this.mediaQuery.removeEventListener) {
@@ -608,16 +661,29 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   // ============================================
 
   /**
-   * Handle keyboard shortcuts for the 3D viewer
-   * 'R' key: Grow selection forward (add next connected element in direction 1)
-   * 'T' key: Grow selection backward (add next connected element in direction 2)
-   * 'D' key: Debug - log properties of selected elements
+   * Handle keyboard shortcuts for the 3D viewer.
+   * Registered via capture-phase addEventListener in ngOnInit (not @HostListener)
+   * so the event is received even when the 3D viewer web component stops propagation.
+   *
+   * Tab: Grow selection forward
+   * Shift+Tab: Grow selection backward
+   * Shift+Click: Select path between two elements (detected in selection handler)
+   * D: Debug - log properties of selected elements
    */
-  @HostListener('document:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
+    // Track modifier states for selection gestures
+    if (event.key === 'Shift') {
+      this.shiftHeld.set(true);
+      console.log('[Viewer3D:Key] Shift DOWN (capture phase)');
+    }
+    if (event.key === 'Control' || event.key === 'Meta') {
+      this.ctrlCmdHeld.set(true);
+      console.log('[Viewer3D:Key] Ctrl/Cmd DOWN (capture phase)');
+    }
+
     const key = event.key.toLowerCase();
     
-    // Don't trigger if user is typing in an input field
+    // Don't trigger shortcuts if user is typing in an input field
     const target = event.target as HTMLElement;
     if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
       return;
@@ -634,27 +700,42 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     
-    if (key === 'r') {
-      // Grow selection forward (direction 1)
+    if (key === 'tab') {
       event.preventDefault();
-      this.growSelection('forward');
-    } else if (key === 't') {
-      // Grow selection backward (direction 2)
-      event.preventDefault();
-      this.growSelection('backward');
-    } else if (key === 'p') {
-      event.preventDefault();
-      this.togglePathSelectionMode();
+      if (event.shiftKey) {
+        this.growSelection('backward');
+      } else {
+        this.growSelection('forward');
+      }
     } else if (key === 'escape') {
       if (this.pathSelectionMode()) {
         event.preventDefault();
         this.cancelPathSelectionMode();
       }
     } else if (key === 'd') {
-      // Debug: log properties of selected elements
       event.preventDefault();
       this.debugSelectedElements();
     }
+  }
+
+  onKeyUp(event: KeyboardEvent): void {
+    if (event.key === 'Shift') {
+      this.shiftHeld.set(false);
+    }
+    if (event.key === 'Control' || event.key === 'Meta') {
+      this.ctrlCmdHeld.set(false);
+    }
+  }
+
+  /**
+   * When the window regains focus (e.g., after clicking outside the iframe),
+   * reset modifier signals. This prevents stale state when a key was released
+   * while the iframe held focus and the keyup event was missed.
+   */
+  @HostListener('window:focus')
+  onWindowFocus(): void {
+    this.shiftHeld.set(false);
+    this.ctrlCmdHeld.set(false);
   }
 
   /**
@@ -717,9 +798,78 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // ============================================
-  // PATH SELECTION MODE (P key)
+  // MULTI-SELECT (Cmd/Ctrl + Click)
   // ============================================
 
+  /**
+   * Toggle an element in/out of the selection.
+   * If the viewer sent just the clicked element, we merge it with (or remove
+   * it from) the previous selection. If the viewer already accumulated, we
+   * detect that and pass through without duplicates.
+   */
+  private applyAdditiveSelection(previous: string[], incoming: string[]): string[] {
+    const newElements = incoming.filter(e => !previous.includes(e));
+
+    if (newElements.length > 0) {
+      // Viewer sent new element(s) — add them to the existing selection
+      return [...previous, ...newElements];
+    }
+
+    // No new elements: the clicked element was already selected → toggle it off.
+    // The "clicked" element is the one in incoming that we want to remove.
+    // If the viewer replaced the selection with just the clicked element,
+    // incoming.length === 1 and it's in previous → remove it.
+    if (incoming.length === 1 && previous.includes(incoming[0]) && previous.length > 1) {
+      return previous.filter(e => e !== incoming[0]);
+    }
+
+    // Viewer already handled multi-select (incoming ⊆ previous) — pass through
+    return incoming;
+  }
+
+  // ============================================
+  // PATH SELECTION
+  // Desktop: Shift+Click selects path between first selected element and shift-clicked element
+  // Mobile:  Tap "Path" button to toggle mode, then tap end element
+  // ============================================
+
+  /**
+   * Select the path between two elements using BFS connectivity.
+   * Used by both shift+click (desktop) and path mode button (mobile).
+   */
+  private async selectPathBetween(startElementId: string, endElementId: string): Promise<void> {
+    if (startElementId === endElementId) {
+      this.setOverlayStatus('Start and end are the same element', 'error', 2000);
+      return;
+    }
+
+    console.log('[Viewer3D] Calculating path from', startElementId, 'to', endElementId);
+    this.setOverlayStatus('Finding path...', 'info', 3000);
+
+    try {
+      const result = await this.connectedElementSelection.selectPath(startElementId, endElementId);
+
+      if (!result.success) {
+        this.setOverlayStatus(result.message, 'error', 3000);
+        return;
+      }
+
+      const pathChain = this.connectedElementSelection.getChain();
+
+      await this.viewerIntegration.selectElementsInViewer(pathChain);
+      await new Promise(resolve => setTimeout(resolve, 100));
+      this.assemblyFacade.setSelectedElements([...pathChain]);
+      this.selectedElements.set([...pathChain]);
+
+      this.selectionChain = [...pathChain];
+      this.setOverlayStatus(result.message, 'success', 3000);
+    } catch (error) {
+      console.error('[Viewer3D] Error finding path:', error);
+      this.setOverlayStatus('Error finding path', 'error', 2000);
+    }
+  }
+
+  /** Mobile only: toggle path selection mode via the touch button */
   togglePathSelectionMode(): void {
     const selected = this.selectedElements();
 
@@ -735,8 +885,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.pathSelectionMode.set(true);
     this.pathSelectionStart.set(selected[0]);
-    this.setOverlayStatus('Click end element (Esc to cancel)', 'info', 5000);
-    console.log('[Viewer3D] Path selection mode enabled, start:', selected[0]);
+    this.setOverlayStatus('Tap end element (Esc to cancel)', 'info', 5000);
+    console.log('[Viewer3D] Path selection mode enabled (mobile), start:', selected[0]);
   }
 
   cancelPathSelectionMode(): void {
@@ -746,7 +896,8 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     console.log('[Viewer3D] Path selection mode cancelled');
   }
 
-  async handlePathSelection(newSelection: string[]): Promise<void> {
+  /** Mobile path mode: handle selection of the end element */
+  private async handleMobilePathSelection(newSelection: string[]): Promise<void> {
     if (!this.pathSelectionMode() || newSelection.length === 0) {
       return;
     }
@@ -758,38 +909,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const endElement = newSelection[0];
-
     this.pathSelectionMode.set(false);
     this.pathSelectionStart.set(null);
 
-    if (startElement === endElement) {
-      this.setOverlayStatus('Start and end are the same element', 'error', 2000);
-      return;
-    }
-
-    console.log('[Viewer3D] Calculating path from', startElement, 'to', endElement);
-    this.setOverlayStatus('Finding path...', 'info', 3000);
-
-    try {
-      const result = await this.connectedElementSelection.selectPath(startElement, endElement);
-
-      if (!result.success) {
-        this.setOverlayStatus(result.message, 'error', 3000);
-        return;
-      }
-
-      const pathChain = this.connectedElementSelection.getChain();
-
-      await this.viewerIntegration.selectElementsInViewer(pathChain);
-      await new Promise(resolve => setTimeout(resolve, 100));
-      this.assemblyFacade.setSelectedElements([...pathChain]);
-
-      this.selectionChain = [...pathChain];
-      this.setOverlayStatus(result.message, 'success', 3000);
-    } catch (error) {
-      console.error('[Viewer3D] Error finding path:', error);
-      this.setOverlayStatus('Error finding path', 'error', 2000);
-    }
+    await this.selectPathBetween(startElement, endElement);
   }
 
   /**
@@ -1416,15 +1539,64 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  /**
+   * Re-focus the parent viewer area after an iframe selection event.
+   * When the user clicks in the 3D viewer iframe, the iframe captures keyboard
+   * focus. Without re-focusing, subsequent Shift / Cmd presses go to the iframe
+   * and our HostListener never fires. By returning focus to the viewer area,
+   * the next modifier keypress is captured so shift+click path selection and
+   * Cmd/Ctrl multi-select work reliably.
+   */
+  private refocusViewerArea(): void {
+    setTimeout(() => {
+      this.viewerMainAreaRef?.nativeElement?.focus({ preventScroll: true });
+    }, 100);
+  }
+
   /** Handle selection changes forwarded from the iframe. */
   onIframeSelectionChanged(elements: string[]): void {
     // Skip if a programmatic selection (e.g. assembly highlight) is in progress.
     if (this.viewerIntegration.isProgrammaticSelection()) return;
 
-    // Delegate all filtering and expansion to the state machine
     const intercepted = this.viewerStateMachine.interceptSelection(elements);
+    const previousElements = this.selectedElements();
 
-    // If interception changed the set, update the viewer to match
+    // Shift+click: select path between first selected element and shift-clicked element
+    if (this.shiftHeld() && previousElements.length > 0 && intercepted.length > 0) {
+      const newElements = intercepted.filter(e => !previousElements.includes(e));
+      if (newElements.length > 0) {
+        this.shiftHeld.set(false);
+        this.selectPathBetween(previousElements[0], newElements[0]);
+        this.refocusViewerArea();
+        return;
+      }
+    }
+
+    // Cmd/Ctrl+click: additive toggle multi-select
+    if (this.ctrlCmdHeld() && previousElements.length > 0 && intercepted.length > 0) {
+      const merged = this.applyAdditiveSelection(previousElements, intercepted);
+      this.selectedElements.set(merged);
+      this.assemblyFacade.setSelectedElements(merged);
+      if (merged.length === 0) {
+        this.fabViewerIframe?.clearSelection();
+      } else {
+        this.viewerIntegration.selectElementsInViewer(merged);
+      }
+      this.refocusViewerArea();
+      return;
+    }
+
+    // Mobile: path mode handles end-element tap
+    if (this.pathSelectionMode() && intercepted.length > 0) {
+      const isNewSelection = intercepted.some(e => !previousElements.includes(e));
+      if (isNewSelection) {
+        this.handleMobilePathSelection(intercepted);
+        this.refocusViewerArea();
+        return;
+      }
+    }
+
+    // Normal selection update (single click replaces selection)
     if (intercepted.length !== elements.length || !intercepted.every((id, i) => id === elements[i])) {
       if (intercepted.length === 0) {
         this.fabViewerIframe?.clearSelection();
@@ -1435,6 +1607,9 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.selectedElements.set(intercepted);
     this.assemblyFacade.setSelectedElements(intercepted);
+
+    // Re-focus so next modifier keypress is captured by the parent
+    this.refocusViewerArea();
   }
 
   /** Handle breadcrumb navigation from the viewer breadcrumb overlay. */

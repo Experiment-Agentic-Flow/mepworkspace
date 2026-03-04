@@ -16,11 +16,14 @@
         (colorByModeChanged)="onColorByModeChanged($event)" />
       
       <!-- Main viewer area (resizes with panels) -->
+      <!-- tabindex allows re-focusing after iframe selection so modifier keys (Shift, Cmd/Ctrl) are captured -->
       <div class="viewer-main-area"
            #viewerMainArea
+           tabindex="-1"
            [class.animations-enabled]="viewerAnimationsEnabled()"
            [class.panel-closing]="modelPanelClosing()"
-           [style.margin-right.px]="viewerRightMargin()">
+           [style.margin-right.px]="viewerRightMargin()"
+           style="outline: none;">
 
         <!-- Focus frame: wraps viewer + overlays; shows a border in focus/creation modes -->
         <div class="focus-frame"
@@ -58,13 +61,6 @@
               </tc-fab-viewer-3d>
             }
 
-            <!-- Color-by mode overlay (hidden when state machine drives colorization) -->
-            @if (hasLoadedModel() && !isModelLoading() && viewerStateMachine.currentState() === 'default') {
-              <fabui-color-by-overlay
-                [colorByMode]="modelPanel.colorByMode()"
-                [positionMode]="overlayPositionMode()"
-                (colorByModeChanged)="onColorByModeChanged($event)" />
-            }
 
             <!-- Loading toast -->
             @if (isModelLoading()) {
@@ -89,6 +85,7 @@
               [statusType]="overlayStatusType()"
               [pathSelectionMode]="pathSelectionMode()"
               [isMobileViewport]="isMobileViewport()"
+              [shiftHeld]="shiftHeld()"
               (growForward)="growSelection('forward')"
               (growBackward)="growSelection('backward')"
               (pathToggle)="togglePathSelectionMode()"

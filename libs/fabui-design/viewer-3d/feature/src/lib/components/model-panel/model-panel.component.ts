@@ -547,17 +547,6 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
-   * Handle assembly edit request triggered from within a focused WP card.
-   * Switch to assemblies tab — the assemblies tab handles the edit flow internally.
-   */
-  onAssemblyEditFromWp(assembly: IFabItem): void {
-    this.activeView.set('assemblies');
-    if (!this.isOpen()) {
-      this.open();
-    }
-  }
-
-  /**
    * Handle color-by mode change from content component
    */
   onColorByModeChanged(mode: ColorByMode): void {

@@ -477,7 +477,12 @@ export class ViewerStateMachineService {
   }
 
   exitWorkPackageCreation(): void {
-    this.transitionTo(ViewerState.WorkPackageMode);
+    const ctx = this.context();
+    if (ctx.focusedWorkPackageId) {
+      this.transitionTo(ViewerState.WorkPackageFocus);
+    } else {
+      this.transitionTo(ViewerState.WorkPackageMode);
+    }
   }
 
   enterAssemblyMode(): void {

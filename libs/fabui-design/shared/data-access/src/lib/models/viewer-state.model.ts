@@ -166,9 +166,11 @@ export const VALID_TRANSITIONS: Record<ViewerState, ViewerState[]> = {
     ViewerState.WorkPackageMode,
     ViewerState.AssemblyFocus,
     ViewerState.AssemblyCreation,
+    ViewerState.WorkPackageCreation,
   ],
   [ViewerState.WorkPackageCreation]: [
     ViewerState.WorkPackageMode,
+    ViewerState.WorkPackageFocus,
   ],
   [ViewerState.AssemblyMode]: [
     ViewerState.Default,
