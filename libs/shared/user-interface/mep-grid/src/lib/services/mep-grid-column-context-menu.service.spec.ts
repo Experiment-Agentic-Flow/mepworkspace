@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
+import { Subject } from 'rxjs';
 import { MepGridColumnContextMenuService } from './mep-grid-column-context-menu.service';
 
 describe('MepGridColumnContextMenuService', () => {
@@ -300,6 +301,126 @@ describe('MepGridColumnContextMenuService', () => {
           expect(subject.fitAllColumns).toHaveBeenCalledWith(event.component);
         });
       });
+    });
+  });
+
+  describe('setupColumnAutoFitOnSeparatorDblClick', () => {
+    let destroyed$: Subject<void>;
+
+    const createGridStructure = () => {
+      const gridElement = document.createElement('div');
+      const headersContainer = document.createElement('div');
+      headersContainer.className = 'dx-datagrid-headers';
+      const headerRow = document.createElement('tr');
+      headerRow.className = 'dx-header-row';
+      headersContainer.appendChild(headerRow);
+      gridElement.appendChild(headersContainer);
+      return { gridElement, headerRow };
+    };
+
+    const addCell = (headerRow: HTMLElement, rightEdge: number): HTMLTableCellElement => {
+      const cell = document.createElement('td') as HTMLTableCellElement;
+      jest.spyOn(cell, 'getBoundingClientRect').mockReturnValue({ right: rightEdge } as DOMRect);
+      headerRow.appendChild(cell);
+      return cell;
+    };
+
+    const createComponent = (columns: any[]) => ({
+      columnOption: jest.fn(),
+      updateDimensions: jest.fn(),
+      getVisibleColumns: jest.fn().mockReturnValue(columns),
+    });
+
+    const fireDblClick = (from: HTMLElement, clientX: number) => {
+      from.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX }));
+    };
+
+    beforeEach(() => {
+      destroyed$ = new Subject<void>();
+    });
+
+    afterEach(() => {
+      destroyed$.complete();
+    });
+
+    it('should call fitColumn with the column dataField when double-clicking within threshold of a column edge', () => {
+      const subject = TestBed.inject(MepGridColumnContextMenuService);
+      const { gridElement, headerRow } = createGridStructure();
+      const component = createComponent([{ dataField: 'myField' }]);
+      const cell = addCell(headerRow, 100);
+      jest.spyOn(subject, 'fitColumn');
+
+      subject.setupColumnAutoFitOnSeparatorDblClick(gridElement, component, destroyed$);
+      fireDblClick(cell, 105); // 5px from right edge — within 8px threshold
+
+      expect(subject.fitColumn).toHaveBeenCalledWith(component, 'myField');
+    });
+
+    it('should use column name when dataField is absent', () => {
+      const subject = TestBed.inject(MepGridColumnContextMenuService);
+      const { gridElement, headerRow } = createGridStructure();
+      const component = createComponent([{ name: 'namedColumn' }]);
+      const cell = addCell(headerRow, 100);
+      jest.spyOn(subject, 'fitColumn');
+
+      subject.setupColumnAutoFitOnSeparatorDblClick(gridElement, component, destroyed$);
+      fireDblClick(cell, 96); // 4px from right edge — within 8px threshold
+
+      expect(subject.fitColumn).toHaveBeenCalledWith(component, 'namedColumn');
+    });
+
+    it('should not call fitColumn when double-click is outside the threshold', () => {
+      const subject = TestBed.inject(MepGridColumnContextMenuService);
+      const { gridElement, headerRow } = createGridStructure();
+      const component = createComponent([{ dataField: 'myField' }]);
+      const cell = addCell(headerRow, 100);
+      jest.spyOn(subject, 'fitColumn');
+
+      subject.setupColumnAutoFitOnSeparatorDblClick(gridElement, component, destroyed$);
+      fireDblClick(cell, 50); // 50px from right edge — outside 8px threshold
+
+      expect(subject.fitColumn).not.toHaveBeenCalled();
+    });
+
+    it('should not call fitColumn when double-click target is outside the header area', () => {
+      const subject = TestBed.inject(MepGridColumnContextMenuService);
+      const { gridElement } = createGridStructure();
+      const outsideTarget = document.createElement('div');
+      gridElement.appendChild(outsideTarget);
+      const component = createComponent([{ dataField: 'myField' }]);
+      jest.spyOn(subject, 'fitColumn');
+
+      subject.setupColumnAutoFitOnSeparatorDblClick(gridElement, component, destroyed$);
+      fireDblClick(outsideTarget, 100);
+
+      expect(subject.fitColumn).not.toHaveBeenCalled();
+    });
+
+    it('should not call fitColumn for columns that have a type (selection or command columns)', () => {
+      const subject = TestBed.inject(MepGridColumnContextMenuService);
+      const { gridElement, headerRow } = createGridStructure();
+      const component = createComponent([{ type: 'selection', dataField: 'myField' }]);
+      const cell = addCell(headerRow, 100);
+      jest.spyOn(subject, 'fitColumn');
+
+      subject.setupColumnAutoFitOnSeparatorDblClick(gridElement, component, destroyed$);
+      fireDblClick(cell, 100);
+
+      expect(subject.fitColumn).not.toHaveBeenCalled();
+    });
+
+    it('should stop listening after destroyed$ emits', () => {
+      const subject = TestBed.inject(MepGridColumnContextMenuService);
+      const { gridElement, headerRow } = createGridStructure();
+      const component = createComponent([{ dataField: 'myField' }]);
+      const cell = addCell(headerRow, 100);
+      jest.spyOn(subject, 'fitColumn');
+
+      subject.setupColumnAutoFitOnSeparatorDblClick(gridElement, component, destroyed$);
+      destroyed$.next();
+      fireDblClick(cell, 100);
+
+      expect(subject.fitColumn).not.toHaveBeenCalled();
     });
   });
 });

@@ -18,7 +18,7 @@ import {
   TemplateRef,
   ViewChild,
 } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -245,6 +245,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     //set up toolbar before loading the Group state
     this.prepareToolbar();
     this.loadColumnGroupingState();
+    this.setupColumnAutoFitOnSeparatorDblClick();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -878,5 +879,15 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnDestroy(): void {
     this.destroyed$.next();
+  }
+
+  /** When context menu is enabled, double-clicking near a column separator auto-fits that column. */
+  private setupColumnAutoFitOnSeparatorDblClick(): void {
+    if (!this.gridOptions.showContextMenu) return;
+    this.mepGridColumnContextMenuService.setupColumnAutoFitOnSeparatorDblClick(
+      this.dxGridElementRef.nativeElement,
+      this.dxGrid.instance,
+      this.destroyed$
+    );
   }
 }
