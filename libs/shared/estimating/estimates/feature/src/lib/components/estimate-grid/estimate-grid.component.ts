@@ -200,7 +200,12 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   }
 
   private copyEstimateWithTakeoff() {
-    this.copyEstimateWithTakeoffEvent.emit({ ...this.selectedRowsBehavior?.value[0] });
+    const selectedEstimate = this.selectedRowsBehavior?.value[0];
+
+    const gridDataSource = this.mepGrid?.dxGrid?.instance.getDataSource();
+    const freshEstimate = gridDataSource?.items()?.find((e) => e.id === selectedEstimate.id);
+
+    this.copyEstimateWithTakeoffEvent.emit(freshEstimate || selectedEstimate);
   }
 
   private deleteEstimate(estimate: Estimate) {

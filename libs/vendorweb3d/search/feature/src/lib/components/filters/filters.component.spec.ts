@@ -185,10 +185,10 @@ describe('FiltersComponent', () => {
       const result = component['createFilterData']('alternateManufacturers', items);
 
       expect(result.type).toBe('alternateManufacturers');
-      expect(result.data[0].value).toBe('Alternate Manufacturers: All');
-      expect(result.data[0].field).toBe('All Alternate Manufacturers');
-      expect(result.data[1].value).toBe('Alternate Manufacturers: Item1');
-      expect(result.data[2].value).toBe('Alternate Manufacturers: Item2');
+      expect(result.data[0].value).toBe('Manufacturers: All');
+      expect(result.data[0].field).toBe('All Manufacturers');
+      expect(result.data[1].value).toBe('Manufacturers: Item1');
+      expect(result.data[2].value).toBe('Manufacturers: Item2');
     });
 
     it('should use formatted key for installTypes', () => {
@@ -211,6 +211,13 @@ describe('FiltersComponent', () => {
 
       expect(result.data[0].value).toBe('Materials: All');
       expect(result.data[1].value).toBe('Materials: Material1');
+    });
+
+    it('should hide manufacturers facet from adapted filters', () => {
+      const result = component['filtersAdapter'](FILTERS_TEST_DATA_MOCK as Filters);
+
+      expect(result.some((item) => item.type === 'manufacturers')).toBeFalsy();
+      expect(result.some((item) => item.type === 'alternateManufacturers')).toBeTruthy();
     });
   });
 });

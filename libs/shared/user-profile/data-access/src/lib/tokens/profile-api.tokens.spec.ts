@@ -6,6 +6,8 @@ import {
   TRIMBLE_TERMS_OF_USE_URL,
   TRIMBLE_CA_NOTICE_URL,
   TRIMBLE_PRIVACY_CHOICES_URL,
+  MY_TRIMBLE_PRODUCTS_URL,
+  TRIMBLE_CONTACT_SUPPORT_URL,
 } from './profile-api.tokens';
 import { ENVIRONMENT_TYPE, ENVIRONMENT_REGION } from '@hcworkspace/shared/platform/tokens';
 
@@ -124,6 +126,43 @@ describe('Profile API Tokens', () => {
       expect(token).toBe(
         'https://www.trimble.com/en/our-commitment/responsible-business/data-privacy-and-security/data-privacy-center/your-privacy-choices'
       );
+    });
+  });
+
+  describe('MY_TRIMBLE_PRODUCTS_URL', () => {
+    it('should resolve dev environment URL', () => {
+      TestBed.configureTestingModule({
+        providers: [{ provide: ENVIRONMENT_TYPE, useValue: 'dev' }],
+      });
+      const token = TestBed.inject(MY_TRIMBLE_PRODUCTS_URL);
+
+      expect(token).toBe('https://stage.accounts.trimble.com/products');
+    });
+
+    it('should resolve stg environment URL', () => {
+      TestBed.configureTestingModule({
+        providers: [{ provide: ENVIRONMENT_TYPE, useValue: 'stg' }],
+      });
+      const token = TestBed.inject(MY_TRIMBLE_PRODUCTS_URL);
+
+      expect(token).toBe('https://stage.accounts.trimble.com/products');
+    });
+
+    it('should resolve prod environment URL', () => {
+      TestBed.configureTestingModule({
+        providers: [{ provide: ENVIRONMENT_TYPE, useValue: 'prod' }],
+      });
+      const token = TestBed.inject(MY_TRIMBLE_PRODUCTS_URL);
+
+      expect(token).toBe('https://accounts.trimble.com/products');
+    });
+  });
+
+  describe('TRIMBLE_CONTACT_SUPPORT_URL', () => {
+    it('should resolve to Trimble contact support URL', () => {
+      const token = TestBed.inject(TRIMBLE_CONTACT_SUPPORT_URL);
+
+      expect(token).toBe('https://my.trimble.com/s/contactsupport');
     });
   });
 });

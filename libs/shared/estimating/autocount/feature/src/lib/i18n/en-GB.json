@@ -75,6 +75,8 @@
     "deleteSelectedResults": "Delete Selected Results",
     "editSearchButton": "Edit Search",
     "editSearchButtonDisabledTooltip": "Searches found using the Automate Takeoff process cannot be edited",
+    "addClassToAILibrary": "Add class to AI symbol library",
+    "addClassToAILibraryTooltip": "Add this symbol class to your company AI symbol library for use in Auto takeoff from the Drawings page. Symbol classes can be managed in Settings.",
     "styleLabel": "Style",
     "layerLabel": "Layer"
   },
