@@ -108,10 +108,10 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         expect(col.dataType).toBe('number');
       });
 
-      it('should use fixedPoint format with precision 2', () => {
+      it('should use fixedPoint format with precision 3', () => {
         const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
-        expect(col.format).toEqual({ type: 'fixedPoint', precision: 2 });
+        expect(col.format).toEqual({ type: 'fixedPoint', precision: 3 });
       });
 
       it('should be right-aligned', () => {
@@ -138,16 +138,51 @@ describe('CostAllocationWbsGridColumnDefinition', () => {
         expect(col.allowSorting).toBe(false);
       });
 
+      it('should not allow resizing', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+        expect(col.allowResizing).toBe(false);
+      });
+
+      it('should not allow reordering', () => {
+        const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+
+        expect(col.allowReordering).toBe(false);
+      });
+
       it('should have width 140', () => {
         const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
         expect(col.width).toBe(140);
       });
 
-      it('should have editorOptions with min 0, max 100, step 0.01', () => {
+      it('should have editorOptions with format #0.000, step 0, and validationMessageMode auto', () => {
         const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
 
-        expect(col.editorOptions).toEqual({ min: 0, max: 100, step: 0.01 });
+        expect(col.editorOptions).toEqual({ format: '#0.000', step: 0, validationMessageMode: 'auto' });
+      });
+
+      describe('validationRules', () => {
+        it('should have a range validation rule with min 0', () => {
+          const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+          const rule = col.validationRules![0] as any;
+
+          expect(rule.min).toBe(0);
+        });
+
+        it('should have a range validation rule with max 100', () => {
+          const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+          const rule = col.validationRules![0] as any;
+
+          expect(rule.max).toBe(100);
+        });
+
+        it('should have a range validation rule of type range', () => {
+          const col = service.getColumns().find((c) => c.dataField === 'allocatedPercentage')!;
+          const rule = col.validationRules![0] as any;
+
+          expect(rule.type).toBe('range');
+        });
       });
     });
 
