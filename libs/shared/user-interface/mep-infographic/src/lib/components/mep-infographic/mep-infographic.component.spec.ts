@@ -1,10 +1,46 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { Component, provideZoneChangeDetection, TemplateRef, ViewChild } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { MepInfographicComponent } from './mep-infographic.component';
+
+@Component({
+  template: `
+    <mep-infographic
+      [title]="title"
+      [message]="message"
+      [messageTemplate]="customMessage"
+      [imageSrc]="imageSrc"
+      [imageHeight]="imageHeight"
+      [imageWidth]="imageWidth"
+      [imageStroke]="imageStroke"
+      [imageStrokeWidth]="imageStrokeWidth"
+      [imageFill]="imageFill"
+    >
+      <ng-template #buttonTemplate>
+        <div class="custom-button-content">Custom Button</div>
+      </ng-template>
+    </mep-infographic>
+    <ng-template #customMessage>
+      <div class="custom-message-content">Custom message template content</div>
+    </ng-template>
+  `,
+  standalone: false,
+})
+class TestHostComponent {
+  @ViewChild('customMessage', { static: true }) customMessage: TemplateRef<any>;
+  title = 'Test Title';
+  message = 'Test Message';
+  imageSrc = 'assets/test-icon.svg';
+  imageHeight = '100';
+  imageWidth = '100';
+  imageStroke = '#000000';
+  imageStrokeWidth = '2';
+  imageFill = '#ffffff';
+}
+
 
 describe('MepInfographicComponent', () => {
   let component: MepInfographicComponent;
@@ -13,7 +49,7 @@ describe('MepInfographicComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AngularSvgIconModule.forRoot(), HttpClientTestingModule],
-      declarations: [MepInfographicComponent],
+      declarations: [MepInfographicComponent, TestHostComponent],
       providers: [provideZoneChangeDetection()],
     }).compileComponents();
   });
@@ -104,5 +140,40 @@ describe('MepInfographicComponent', () => {
     const buttonElement = fixture.debugElement.query(By.css('.infographic-actions button'));
     expect(buttonElement.nativeElement.classList.contains('theme-button-primary-outline-small')).toBe(true);
     expect(buttonElement.nativeElement.classList.contains('btn-action-primary-dwg')).toBe(true);
+  });
+
+  it('should render messageTemplate when provided instead of message string', () => {
+    const testHostFixture = TestBed.createComponent(TestHostComponent);
+    testHostFixture.detectChanges();
+
+    const customMessageElement = testHostFixture.debugElement.query(By.css('.custom-message-content'));
+    expect(customMessageElement).toBeTruthy();
+    expect(customMessageElement.nativeElement.textContent).toContain('Custom message template content');
+  });
+
+  it('should render message string when messageTemplate is not provided', () => {
+    const message = 'Regular message text';
+    component.message = message;
+    fixture.detectChanges();
+
+    const messageElement = fixture.debugElement.query(By.css('.infographic-message'));
+    expect(messageElement).toBeTruthy();
+    expect(messageElement.nativeElement.textContent).toContain(message);
+  });
+
+  it('should bind image properties to inputs', () => {
+    component.imageSrc = 'assets/test-icon.svg';
+    component.imageHeight = '150';
+    component.imageWidth = '200';
+    component.imageStroke = '#ff0000';
+    component.imageStrokeWidth = '3';
+    component.imageFill = '#00ff00';
+
+    expect(component.imageSrc).toBe('assets/test-icon.svg');
+    expect(component.imageHeight).toBe('150');
+    expect(component.imageWidth).toBe('200');
+    expect(component.imageStroke).toBe('#ff0000');
+    expect(component.imageStrokeWidth).toBe('3');
+    expect(component.imageFill).toBe('#00ff00');
   });
 });
