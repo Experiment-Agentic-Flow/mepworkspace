@@ -1,1 +1,5 @@
 <mep-grid id="bidBreakdownViewGrid" [gridOptions]="gridOptions"></mep-grid>
+
+<ng-template #downloadBidBreakdownTemplate>
+  <button class="theme-download-outlined-button" (click)="onExportClick()"></button>
+</ng-template>

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, input, ViewChild, computed } from '@angular/core';
+import { Component, OnInit, inject, input, ViewChild, TemplateRef, computed } from '@angular/core';
 import { BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
@@ -24,6 +24,8 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 export class BidBreakdownViewGridComponent implements OnInit {
   data = input<BidBreakdownView[]>([]);
   @ViewChild(MEPGridComponent) mepGrid!: MEPGridComponent;
+  @ViewChild('downloadBidBreakdownTemplate', { static: true }) downloadBidBreakdownTemplate: TemplateRef<any>;
+  @ViewChild('downloadBtn', { static: true }) downloadBtn: any;
 
   private readonly gridConfig = inject(BidBreakdownViewGridConfig);
   private readonly authenticateApi = inject(AuthenticateApi);
@@ -31,22 +33,19 @@ export class BidBreakdownViewGridComponent implements OnInit {
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
 
-  private readonly selectedEstimateName = computed(() => 
-    this.estimatesApi.selectedEstimate()?.name ?? ''
-  );  
-  private readonly bidBreakdownName = computed(() => 
-    this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.name ?? ''
+  private readonly selectedEstimateName = computed(() => this.estimatesApi.selectedEstimate()?.name ?? '');
+  private readonly bidBreakdownName = computed(
+    () => this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.name ?? ''
   );
 
   gridOptions!: MEPGridOptions;
 
   ngOnInit(): void {
-    this.gridOptions = this.gridConfig.getGridOptions(this.data(), () => this.onExportClick());
+    this.gridOptions = this.gridConfig.getGridOptions(this.data(), this.downloadBidBreakdownTemplate);
     this.gridOptions.stateStoring.storageKey = `bid-breakdown-view-grid-user-state-${this.authenticateApi.userId()}`;
-    
   }
 
-  private onExportClick(): void {
+  onExportClick(): void {
     if (!this.mepGrid?.dxGrid?.instance) {
       return;
     }
