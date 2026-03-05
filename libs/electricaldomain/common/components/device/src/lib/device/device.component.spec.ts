@@ -1,23 +1,33 @@
 import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { getDeviceName } from '../../../../../data-access/src/lib/common.functions';
 import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { DeviceComponent } from './device.component';
+import { EVENT_ED_PD_EDITOR } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+
+jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
+  AptrinsicService: jest.fn().mockImplementation(() => ({}))
+}));
 
 describe('DeviceComponent', () => {
   let component: DeviceComponent;
   let fixture: ComponentFixture<DeviceComponent>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade>;
+  let aptrinsicService : jest.Mocked<AptrinsicService>;
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
       updateIsExemptFromEarthFaultSelectivityChecks: jest.fn()
     };
+    aptrinsicService = {
+      aptrinsicTrack: jest.fn(),
+    } as unknown as jest.Mocked<AptrinsicService>;
 
     await TestBed.configureTestingModule({
       imports: [DeviceComponent,
@@ -28,7 +38,8 @@ describe('DeviceComponent', () => {
       ],
       providers: [ProtectivedeviceSelectorNavigationService,
         provideZoneChangeDetection(),
-        { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub }
+        { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
+        { provide: AptrinsicService, useValue: aptrinsicService }
       ]
     }).compileComponents();
 
@@ -37,6 +48,10 @@ describe('DeviceComponent', () => {
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
 
     fixture.detectChanges();
+  });
+  
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
@@ -90,15 +105,20 @@ describe('DeviceComponent', () => {
 
   it('should switchClickOnOff -> On', () => {
     (component as any).isDeviceAdded.set(false);
-    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    const deviceType = CircuitProtectionDeviceType.Ocpd;
     component.deviceType = deviceType;
     const addDevice = jest.spyOn(component.addDevice, 'emit');
     const removeDevice = jest.spyOn(component.removeDevice, 'emit');
 
     component.switchClickOnOff(true);
+    
     expect((component as any).isDeviceAdded()).toBe(true);
     expect(addDevice).toHaveBeenCalledWith(deviceType);
     expect(removeDevice).not.toHaveBeenCalled();
+    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_PD_EDITOR, {
+      IsProtectiveDeviceOn: true,
+      DeviceUIType: 'OCPD',
+    });
   });
 
   it('should switchClickOnOff -> Off', () => {
@@ -109,9 +129,14 @@ describe('DeviceComponent', () => {
     const removeDevice = jest.spyOn(component.removeDevice, 'emit');
 
     component.switchClickOnOff(false);
+
     expect((component as any).isDeviceAdded()).toBe(false);
     expect(addDevice).not.toHaveBeenCalled();
     expect(removeDevice).toHaveBeenCalledWith(deviceType);
+    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_PD_EDITOR, {
+      IsProtectiveDeviceOn: false,
+      DeviceUIType: 'RCD',
+    });
   });
 
   it('should isCheckedOnOff', () => {
@@ -356,6 +381,7 @@ describe('DeviceComponent', () => {
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.changeDevice();
     expect(navigationService.deviceType).toBe(component.deviceType);
+    expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(EVENT_ED_PD_EDITOR, { ChangeDeviceClicked: 'Clicked'});
   });
 
   describe('device input setter/getter', () => {
@@ -404,11 +430,66 @@ describe('DeviceComponent', () => {
     });
   });
 
-  it('onUpdateIsExemptFromEarthFaultSelectivityChecks should emit updateIsExemptFromEarthFaultSelectivityChecks with correct payload', () => {
-    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
-    component.deviceType = deviceType;
-    const emitSpy = jest.spyOn(component.updateIsExemptFromEarthFaultSelectivityChecks, 'emit');
-    component.onUpdateIsExemptFromEarthFaultSelectivityChecks(true);
-    expect(emitSpy).toHaveBeenCalledWith({ isExempt: true, deviceType: deviceType });
+  describe('onUpdateIsExemptFromEarthFaultSelectivityChecks', () => {
+    it('should do nothing if deviceValue is null', () => {
+      component.device = null;
+      const emitSpy = jest.spyOn(component.updateIsExemptFromEarthFaultSelectivityChecks, 'emit');
+
+      component.onUpdateIsExemptFromEarthFaultSelectivityChecks(true);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+      expect(aptrinsicService.aptrinsicTrack).not.toHaveBeenCalled();
+    });
+
+    it('should emit updateIsExemptFromEarthFaultSelectivityChecks and call aptrinsicTrack with correct payload when deviceValue is set and isAutoRating is false', () => {
+      const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+      component.deviceType = deviceType;
+      component.calculatedNominalRating = 42;
+      component.device = {
+        manufacturer: "M1",
+        family: "F1",
+        type: "T1",
+        protection: "P1",
+        rating: 99,
+        isAutoRating: false
+      } as ProtectiveDevice;
+      const emitSpy = jest.spyOn(component.updateIsExemptFromEarthFaultSelectivityChecks, 'emit');
+
+      component.onUpdateIsExemptFromEarthFaultSelectivityChecks(true);
+
+      expect(emitSpy).toHaveBeenCalledWith({ isExempt: true, deviceType: deviceType });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_EDITOR,
+        expect.objectContaining({
+          SelectedRCD: expect.stringContaining('M1 F1 T1 P1')
+        })
+      );
+    });
+
+    it('should use calculatedNominalRating when isAutoRating is true', () => {
+      const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+      component.deviceType = deviceType;
+      component.calculatedNominalRating = 123;
+      component.device = {
+        manufacturer: "M2",
+        family: "F2",
+        type: "T2",
+        protection: "P2",
+        rating: 88,
+        isAutoRating: true
+      } as ProtectiveDevice;
+      const emitSpy = jest.spyOn(component.updateIsExemptFromEarthFaultSelectivityChecks, 'emit');
+
+      component.onUpdateIsExemptFromEarthFaultSelectivityChecks(false);
+
+      expect(emitSpy).toHaveBeenCalledWith({ isExempt: false, deviceType: deviceType });
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+        EVENT_ED_PD_EDITOR,
+        expect.objectContaining({
+          SelectedRCD: expect.stringContaining('M2 F2 T2 P2 common.device.auto (123 A)'),
+          IsExemptedFromEarthFaultSelectivityChecks: false,
+        })
+      );
+    });
   });
 });
