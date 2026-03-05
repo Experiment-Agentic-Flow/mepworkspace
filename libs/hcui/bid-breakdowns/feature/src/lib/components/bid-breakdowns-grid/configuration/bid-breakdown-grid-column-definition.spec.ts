@@ -32,7 +32,7 @@ describe('BidBreakdownGridColumnDefinition', () => {
       const columns = service.getColumns();
 
       expect(columns).toBeDefined();
-      expect(columns.length).toBe(4);
+      expect(columns.length).toBe(5);
     });
 
     it('should include name column', () => {
