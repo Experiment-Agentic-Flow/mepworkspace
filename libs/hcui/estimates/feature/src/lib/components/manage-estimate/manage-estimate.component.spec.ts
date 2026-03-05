@@ -1,18 +1,26 @@
-import { getDebugNode, signal, provideZoneChangeDetection } from '@angular/core';
+import { getDebugNode, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { NO_PROJECT, Project } from '@hcworkspace/shared/platform/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { Guid } from 'guid-typescript';
@@ -20,14 +28,6 @@ import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 
 validateDevExtremeLicense();
 
@@ -144,7 +144,7 @@ describe('ManageEstimateComponent', () => {
         { provide: HcuiMcaaApi, useFactory: () => hcuiMcaaApiStub },
         { provide: ProjectsApi, useFactory: () => projectsApiStub },
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApiStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -939,7 +939,7 @@ describe('ManageEstimateComponent', () => {
             startDate: '',
             endDate: '',
           },
-        ] as ProjectResponse[];
+        ] as Project[];
         component.selectedProjectId = '2';
 
         component.mapViewModelToFormFields();
@@ -1005,7 +1005,7 @@ describe('ManageEstimateComponent', () => {
             startDate: '',
             endDate: '',
           },
-        ] as ProjectResponse[];
+        ] as Project[];
         component.projectId = null;
 
         component.mapViewModelToFormFields();
@@ -1049,7 +1049,7 @@ describe('ManageEstimateComponent', () => {
             id: '2',
             name: 'test2',
           },
-        ] as ProjectResponse[];
+        ] as Project[];
         component.selectedProjectId = '1';
 
         component.mapViewModelToFormFields();
@@ -1080,7 +1080,7 @@ describe('ManageEstimateComponent', () => {
             id: '2',
             name: 'test2',
           },
-        ] as ProjectResponse[];
+        ] as Project[];
         component.selectedProjectId = 'noproject';
 
         component.mapViewModelToFormFields();
@@ -1141,9 +1141,9 @@ describe('ManageEstimateComponent', () => {
             id: '2',
             name: 'test2',
           },
-        ] as ProjectResponse[];
+        ] as Project[];
         component.selectedProjectId = '3';
-        const projectWithoutAccessOption: Partial<ProjectResponse> = {
+        const projectWithoutAccessOption: Partial<Project> = {
           id: '3',
           name: 'Project without access',
         };
