@@ -2,7 +2,7 @@
   <mep-takeoff-search
     id="specializedTakeoffSearch"
     data-test="specialized-search"
-    [providerConfigs]="providerConfigs$ | async"
+    [providerConfigs]="searchProviderConfigs()"
     (takeoffClicked)="onTakeoffClicked($event)"
   ></mep-takeoff-search>
 </div>

@@ -43,6 +43,7 @@ import { SpecializedTakeoffSearchComponent } from './container/specialized-takeo
     HcuiWbsFeatureModule,
     DataLoadErrorComponent,
     WbsSelectComponent,
+    SpecializedTakeoffSearchComponent,
   ],
   declarations: [
     AssemblyTakeoffSearchComponent,
@@ -52,7 +53,6 @@ import { SpecializedTakeoffSearchComponent } from './container/specialized-takeo
     AssemblyItemSearchComponent,
     EditAssemblyPanelComponent,
     DesignationTakeoffSearchComponent,
-    SpecializedTakeoffSearchComponent
   ],
   providers: [
     {
