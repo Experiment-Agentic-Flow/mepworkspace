@@ -1686,6 +1686,7 @@ export class FabricAnnotationConverter {
       order: firstAnnotation.order,
       sourceName: firstAnnotation.sourceName,
       subJobId: firstAnnotation.subJobId,
+      totalIsoLength: firstAnnotation.totalIsoLength,
       user: { id: firstAnnotation.userId, name: firstAnnotation.userName },
       workspaceId: firstAnnotation.workspaceId,
       annotations,
