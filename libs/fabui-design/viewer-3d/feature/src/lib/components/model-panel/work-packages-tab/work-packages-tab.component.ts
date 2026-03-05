@@ -345,6 +345,12 @@ export class WorkPackagesTabComponent {
     this.workPackageClicked.emit(wp);
   }
 
+  async onAssemblySelectedInWp(assembly: IFabItem): Promise<void> {
+    if (assembly.itemIds?.length) {
+      await this.viewerIntegration.selectAndZoomToElements(assembly.itemIds);
+    }
+  }
+
   async onAssemblyClickedInWp(assembly: IFabItem): Promise<void> {
     if (this.viewerStateMachine.assemblySubFocusId() === assembly.id) {
       this.viewerStateMachine.clearAssemblySubFocus();
