@@ -136,6 +136,16 @@ For SXMobile, the DevExtreme license is required for production deployments. Loc
 | STG | Merge event | merge from `develop` into `main/sxmobile` | Not required |
 | PROD | Tag event + Spinnaker manual judgment approval | tag latest commit on `main/sxmobile` | `sxmobile/prod/<year>/<week-number>/<deploy-number>` |
 
+**STG merge flow (recommended)**:
+
+```bash
+git checkout develop
+git pull
+git checkout main/sxmobile
+git pull
+git merge develop
+```
+
 **Production policy:** PROD deployment is performed only upon Ferguson request and only with Ferguson approval.
 
 **PROD tag example:** `sxmobile/prod/2026/10/1`
