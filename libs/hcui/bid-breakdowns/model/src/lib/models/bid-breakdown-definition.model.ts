@@ -1,5 +1,5 @@
 // Flags enum serialized as strings via JsonStringEnumConverter
-export type AllocationMethod = 'None' | 'Labor' | 'Material' | 'MaterialAndLabor';
+export type AllocationMethod = 'None' | 'Labour' | 'Material' | 'MaterialAndLabour';
 
 export interface BidBreakdownDefinition {
   id: string;

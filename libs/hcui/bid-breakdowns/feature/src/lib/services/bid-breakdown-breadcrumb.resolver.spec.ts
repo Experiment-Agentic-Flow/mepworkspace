@@ -109,7 +109,7 @@ describe('BidBreakdownBreadcrumbResolver', () => {
       name: 'System - Unit',
       groupedBy: ['WorkBreakdown2'],
       roundTotal: 5000,
-      autoAllocationMethod: 'Labor',
+      autoAllocationMethod: 'Labour',
     };
 
     const expectedSelectedBreadcrumb: BreadcrumbData = {

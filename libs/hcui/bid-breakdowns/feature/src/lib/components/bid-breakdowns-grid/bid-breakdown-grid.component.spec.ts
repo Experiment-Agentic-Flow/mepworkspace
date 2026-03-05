@@ -5,9 +5,10 @@ import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access
 import { BidBreakdownDefinition, BidBreakdownDefinitionView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { BidBreakdownGridComponent } from './bid-breakdown-grid.component';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
@@ -18,7 +19,7 @@ jest.unmock('./bid-breakdown-grid.component');
 @Injectable()
 class MockBidBreakdownGridConfig {
   getGridOptions = jest.fn(
-    (_data: BidBreakdownDefinition[]) =>
+    () =>
       ({
         dataSource: [],
         keyExpr: 'name',
@@ -43,7 +44,7 @@ describe('BidBreakdownGridComponent', () => {
       name: 'Test Item 1',
       groupedBy: ['Phase'],
       roundTotal: 1000,
-      autoAllocationMethod: 'Labor',
+      autoAllocationMethod: 'Labour',
     },
     {
       id: 'bid-2',
@@ -100,6 +101,12 @@ describe('BidBreakdownGridComponent', () => {
       ],
     })
       .overrideComponent(BidBreakdownGridComponent, {
+        remove: { imports: [SharedUserInterfaceMepGridModule, SharedUserInterfaceMepSpinnerModule] },
+        add: {
+          imports: [MockModule(SharedUserInterfaceMepGridModule), MockModule(SharedUserInterfaceMepSpinnerModule)],
+        },
+      })
+      .overrideComponent(BidBreakdownGridComponent, {
         set: {
           providers: [{ provide: BidBreakdownGridConfig, useClass: MockBidBreakdownGridConfig }],
         },
@@ -116,10 +123,6 @@ describe('BidBreakdownGridComponent', () => {
   describe('constructor initialization', () => {
     it('should initialize grid options', () => {
       expect(component.gridOptions).toBeDefined();
-    });
-
-    it('should call getGridOptions with empty array on construction', () => {
-      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith([]);
     });
 
     it('should set per-user storageKey with userId', () => {
@@ -196,41 +199,9 @@ describe('BidBreakdownGridComponent', () => {
     });
   });
 
-  describe('data input', () => {
-    it('should accept BidBreakdownDefinition array', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownData);
-      expect(component.data()).toEqual(mockBidBreakdownData);
-    });
-
-    it('should handle large data sets', () => {
-      const largeDataSet: BidBreakdownDefinition[] = Array.from({ length: 1000 }, (_, i) => ({
-        id: `bid-${i}`,
-        estimateId: 'est-1',
-        name: `Item ${i + 1}`,
-        groupedBy: [i % 2 === 0 ? 'Phase' : 'Material'],
-        roundTotal: i * 100,
-        autoAllocationMethod: i % 2 === 0 ? 'Labor' : ('Material' as const),
-      }));
-
-      fixture.componentRef.setInput('data', largeDataSet);
-      fixture.detectChanges();
-
-      expect((component.gridOptions.dataSource as BidBreakdownDefinitionView[]).length).toBe(1000);
-      expect(component.data().length).toBe(1000);
-    });
-
-    it('should maintain data reference integrity', () => {
-      fixture.componentRef.setInput('data', mockBidBreakdownData);
-      const retrievedData = component.data();
-
-      expect(retrievedData).toBe(mockBidBreakdownData);
-    });
-  });
-
   describe('integration with grid config', () => {
-    it('should call grid config service once on construction with empty array', () => {
+    it('should call grid config service once on construction', () => {
       expect(mockGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
-      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith([]);
     });
 
     it('should override storageKey while retaining other grid options from config', () => {

@@ -13,17 +13,19 @@ describe('BidBreakdownsComponent', () => {
 
   const mockBidBreakdownData: BidBreakdownDefinition[] = [
     {
+      id: '1',
+      estimateId: 'estimate1',
       name: 'System',
-      unallocatedCost: 9999,
       groupedBy: ['System'],
-      roundTotal: '10',
+      roundTotal: 10,
       autoAllocationMethod: 'Material',
     },
     {
+      id: '2',
+      estimateId: 'estimate1',
       name: 'Unit',
-      unallocatedCost: 56757,
       groupedBy: ['Unit'],
-      roundTotal: '1000',
+      roundTotal: 1000,
       autoAllocationMethod: 'Labour',
     },
   ];
