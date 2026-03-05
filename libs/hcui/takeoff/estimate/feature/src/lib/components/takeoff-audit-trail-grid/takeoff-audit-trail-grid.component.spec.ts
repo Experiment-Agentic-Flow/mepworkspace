@@ -2782,6 +2782,89 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
     });
 
+    [
+      { isUnlinkedSuccessfully: true, linkSuccessResult: null },
+      { isUnlinkedSuccessfully: true, linkSuccessResult: undefined },
+      {
+        isUnlinkedSuccessfully: false,
+        linkSuccessResult: {
+          success: true,
+          estimateLineItemId: '',
+          measurementId: 'measurementId',
+          itemDescription: '',
+        },
+      },
+    ].forEach((testcase) => {
+      it(`should call auditTrailRowUpdated when selected row isAssembly and isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and linkSuccessResult$ is ${JSON.stringify(testcase.linkSuccessResult)}`, () => {
+        const isUnlinkedSuccessfully$ = new Subject<boolean>();
+        const linkSuccessResult$ = new Subject<any>();
+        const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+        jest.spyOn(takeoffOrchestratorApi, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(isUnlinkedSuccessfully$);
+        jest.spyOn(takeoffOrchestratorApi, 'linkSuccessResult$', 'get').mockReturnValue(linkSuccessResult$);
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+
+        const component = fixture.componentInstance;
+        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: 'assembly-row-id', isAssembly: true, annotationGroupId: 'groupId' }],
+        });
+
+        isUnlinkedSuccessfully$.next(testcase.isUnlinkedSuccessfully);
+        linkSuccessResult$.next(testcase.linkSuccessResult);
+        fixture.detectChanges();
+
+        expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('assembly-row-id');
+      });
+    });
+
+    [
+      { isUnlinkedSuccessfully: true, linkSuccessResult: null },
+      {
+        isUnlinkedSuccessfully: false,
+        linkSuccessResult: {
+          success: true,
+          estimateLineItemId: '',
+          measurementId: 'measurementId',
+          itemDescription: '',
+        },
+      },
+    ].forEach((testcase) => {
+      it(`should NOT call auditTrailRowUpdated when selected row is not an assembly and isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully}`, () => {
+        const isUnlinkedSuccessfully$ = new Subject<boolean>();
+        const linkSuccessResult$ = new Subject<any>();
+        const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+        jest.spyOn(takeoffOrchestratorApi, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(isUnlinkedSuccessfully$);
+        jest.spyOn(takeoffOrchestratorApi, 'linkSuccessResult$', 'get').mockReturnValue(linkSuccessResult$);
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+
+        const component = fixture.componentInstance;
+        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: 'item-row-id', isAssembly: false, annotationGroupId: 'groupId' }],
+        });
+
+        isUnlinkedSuccessfully$.next(testcase.isUnlinkedSuccessfully);
+        linkSuccessResult$.next(testcase.linkSuccessResult);
+        fixture.detectChanges();
+
+        expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+      });
+    });
+
     it('should stop the spinner when unlinkErrorInformation$ is not null', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       jest.spyOn(takeoffOrchestratorApi, 'unlinkErrorInformation$', 'get').mockReturnValue(of(undefined));
