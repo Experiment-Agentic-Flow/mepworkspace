@@ -1210,7 +1210,7 @@ export class CloseoutEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.updateCostAllocation),
       switchMap((action) => {
-        return this.closeoutService.updateCostAllocation(action.estimateId, action.updates).pipe(
+        return this.closeoutService.updateCostAllocation(action.updates).pipe(
           map((data) => {
             return CloseoutActions.updateCostAllocationSuccess({ payload: data });
           }),

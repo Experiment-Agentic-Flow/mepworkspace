@@ -370,9 +370,9 @@ describe('CloseoutService', () => {
   describe('updateCostAllocation()', () => {
     it('should post cost allocation updates for the given estimate id', () => {
       const updates = [{ wbsId: 'wbs-1', amount: 500 }];
-      closeoutService.updateCostAllocation('est1', updates).subscribe();
+      closeoutService.updateCostAllocation(updates).subscribe();
 
-      const req = httpTestingController.expectOne('http://service/closeouts/costallocation/est1');
+      const req = httpTestingController.expectOne('http://service/closeouts/costallocation');
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual(updates);
     });

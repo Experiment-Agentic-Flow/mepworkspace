@@ -1776,7 +1776,7 @@ describe('CloseoutEffects', () => {
       jest.spyOn(closeoutService, 'updateCostAllocation').mockReturnValue(of(updatedAllocations as any));
 
       actions = hot('-a-|', {
-        a: CloseoutActions.updateCostAllocation({ estimateId: 'est-1', updates: updates as any }),
+        a: CloseoutActions.updateCostAllocation({ updates: updates as any }),
       });
 
       expect(effects.updateCostAllocation$).toBeObservable(
@@ -1790,7 +1790,7 @@ describe('CloseoutEffects', () => {
       jest.spyOn(closeoutService, 'updateCostAllocation').mockReturnValue(throwError(() => error));
 
       actions = hot('-a-|', {
-        a: CloseoutActions.updateCostAllocation({ estimateId: 'est-1', updates: updates as any }),
+        a: CloseoutActions.updateCostAllocation({ updates: updates as any }),
       });
 
       expect(effects.updateCostAllocation$).toBeObservable(
