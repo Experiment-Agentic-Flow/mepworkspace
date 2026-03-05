@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { PdfLoader, PdfRenderer, RenderViewport } from '@hcworkspace/shared/utilities/pdf';
+import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { PDFPageProxy, RenderTask } from 'pdfjs-dist';
 import Config from '../config/config';
 import { FabricPdfRenderer } from './fabric-pdf-renderer';
-import { fabric } from 'fabric';
 
 describe('PdfRenderer', () => {
   let pdfLoader: PdfLoader;
@@ -20,15 +20,21 @@ describe('PdfRenderer', () => {
     } as RenderTask;
 
     pdfPageProxy = {
-      getViewport: jest.fn().mockName('getViewport').mockImplementation(function ({ scale, offsetX, offsetY }) {
-        if (offsetX || offsetY) {
-          return { height: 100 * scale + offsetX, width: 200 * scale + offsetY };
-        }
-        return { height: 100 * scale, width: 200 * scale };
-      }) as any,
-      render: jest.fn().mockName('render').mockImplementation(function () {
-        return renderTask;
-      }) as any,
+      getViewport: jest
+        .fn()
+        .mockName('getViewport')
+        .mockImplementation(function ({ scale, offsetX, offsetY }) {
+          if (offsetX || offsetY) {
+            return { height: 100 * scale + offsetX, width: 200 * scale + offsetY };
+          }
+          return { height: 100 * scale, width: 200 * scale };
+        }) as any,
+      render: jest
+        .fn()
+        .mockName('render')
+        .mockImplementation(function () {
+          return renderTask;
+        }) as any,
     } as PDFPageProxy;
 
     pdfLoader = MockService(PdfLoader);
@@ -41,14 +47,16 @@ describe('PdfRenderer', () => {
     });
 
     pdfRenderer = MockService(PdfRenderer);
-    jest.spyOn(pdfRenderer, 'renderPdfToCanvas').mockImplementation(
-      async (pdfFilePath: string, dpi: number, targetViewport: RenderViewport, pageNumber: number) => {
-        const canvas = document.createElement('canvas');
-        canvas.width = targetViewport.width;
-        canvas.height = targetViewport.height;
-        return canvas;
-      }
-    );
+    jest
+      .spyOn(pdfRenderer, 'renderPdfToCanvas')
+      .mockImplementation(
+        async (pdfFilePath: string, dpi: number, targetViewport: RenderViewport, pageNumber: number) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = targetViewport.width;
+          canvas.height = targetViewport.height;
+          return canvas;
+        }
+      );
 
     const fakeImageConstructor = function (canvas) {
       this.testingCanvas = canvas;
@@ -76,10 +84,10 @@ describe('PdfRenderer', () => {
 
       expect(pdfPageProxy.render).toHaveBeenCalled();
 
-      const latestRenderArgs  = jest.spyOn(pdfPageProxy, 'render').mock.lastCall[0];
+      const latestRenderArgs = jest.spyOn(pdfPageProxy, 'render').mock.lastCall[0];
       expect(latestRenderArgs.viewport).toEqual({ height: 500, width: 1000 });
 
-      expect((generatedImage as any).testingCanvas).toEqual(latestRenderArgs.canvasContext.canvas);
+      expect((generatedImage as any).testingCanvas).toEqual(latestRenderArgs.canvas);
 
       const latestGeneratedImageArgs = jest.spyOn(generatedImage, 'scale').mock.lastCall[0];
       expect(latestGeneratedImageArgs).toBeCloseTo(0.26666666666666666);

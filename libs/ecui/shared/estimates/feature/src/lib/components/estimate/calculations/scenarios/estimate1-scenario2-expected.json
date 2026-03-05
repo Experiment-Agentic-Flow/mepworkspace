@@ -320,51 +320,6 @@
           "flags": 0
         }
       },
-      "wbsItemsByCode": {
-        "RSMeans#1": {
-          "id": "0e7acb43-255a-cde6-800c-ecfc403463e1",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        },
-        "RSMeans#2": {
-          "id": "80c98b71-dfab-2349-384d-630dd43732a9",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "0e7acb43-255a-cde6-800c-ecfc403463e1",
-          "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        },
-        "RSMeans#3": {
-          "id": "b5c1bd49-1be0-13dd-03f6-d6b9806adf08",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "80c98b71-dfab-2349-384d-630dd43732a9",
-          "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        },
-        "RSMeans#4": {
-          "id": "bc86a90b-1b1e-7f07-0884-0d7002122883",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "b5c1bd49-1be0-13dd-03f6-d6b9806adf08",
-          "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        }
-      },
       "isCombinedTotalItem": false,
       "isAssemblyHeader": false,
       "isAssemblyFooter": false,
@@ -428,51 +383,6 @@
           "grossUnitCost": 33
         }
       },
-      "wbsItemsByCode": {
-        "RSMeans#1": {
-          "id": "0e7acb43-255a-cde6-800c-ecfc403463e1",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        },
-        "RSMeans#2": {
-          "id": "80c98b71-dfab-2349-384d-630dd43732a9",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "0e7acb43-255a-cde6-800c-ecfc403463e1",
-          "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        },
-        "RSMeans#3": {
-          "id": "b5c1bd49-1be0-13dd-03f6-d6b9806adf08",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "80c98b71-dfab-2349-384d-630dd43732a9",
-          "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        },
-        "RSMeans#4": {
-          "id": "bc86a90b-1b1e-7f07-0884-0d7002122883",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "b5c1bd49-1be0-13dd-03f6-d6b9806adf08",
-          "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        }
-      },
       "isCombinedTotalItem": false,
       "isAssemblyHeader": false,
       "isAssemblyFooter": false,
@@ -511,51 +421,6 @@
       "takeoffId": "",
       "passesByNumber": {},
       "costItemsByCode": {},
-      "wbsItemsByCode": {
-        "RSMeans#1": {
-          "id": "0e7acb43-255a-cde6-800c-ecfc403463e1",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        },
-        "RSMeans#2": {
-          "id": "80c98b71-dfab-2349-384d-630dd43732a9",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "0e7acb43-255a-cde6-800c-ecfc403463e1",
-          "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        },
-        "RSMeans#3": {
-          "id": "b5c1bd49-1be0-13dd-03f6-d6b9806adf08",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "80c98b71-dfab-2349-384d-630dd43732a9",
-          "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        },
-        "RSMeans#4": {
-          "id": "bc86a90b-1b1e-7f07-0884-0d7002122883",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "b5c1bd49-1be0-13dd-03f6-d6b9806adf08",
-          "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        }
-      },
       "isCombinedTotalItem": false,
       "isAssemblyHeader": false,
       "isAssemblyFooter": false,
@@ -594,51 +459,6 @@
       "takeoffId": "",
       "passesByNumber": {},
       "costItemsByCode": {},
-      "wbsItemsByCode": {
-        "RSMeans#1": {
-          "id": "0e7acb43-255a-cde6-800c-ecfc403463e1",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        },
-        "RSMeans#2": {
-          "id": "80c98b71-dfab-2349-384d-630dd43732a9",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "0e7acb43-255a-cde6-800c-ecfc403463e1",
-          "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        },
-        "RSMeans#3": {
-          "id": "b5c1bd49-1be0-13dd-03f6-d6b9806adf08",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "80c98b71-dfab-2349-384d-630dd43732a9",
-          "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        },
-        "RSMeans#4": {
-          "id": "bc86a90b-1b1e-7f07-0884-0d7002122883",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "b5c1bd49-1be0-13dd-03f6-d6b9806adf08",
-          "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
-          "order": 0,
-          "code": "",
-          "name": "",
-          "wbsFlags": 1
-        }
-      },
       "isCombinedTotalItem": false,
       "isAssemblyHeader": false,
       "isAssemblyFooter": false,
@@ -754,55 +574,6 @@
           "flags": 0
         }
       },
-      "wbsItemsByCode": {
-        "RSMeans#1": {
-          "id": "63ca9eab-c3b8-492c-b030-e324e13c497a",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
-          "order": 0,
-          "code": "03",
-          "name": "Concrete",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#2": {
-          "id": "a58d4d53-e1da-4b42-af66-630ed3b4f780",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "63ca9eab-c3b8-492c-b030-e324e13c497a",
-          "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
-          "order": 0,
-          "code": "0339",
-          "name": "Concrete Curing",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#3": {
-          "id": "fe29af82-2768-4057-b4ec-ea81acc9a0c2",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "a58d4d53-e1da-4b42-af66-630ed3b4f780",
-          "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
-          "order": 0,
-          "code": "033913",
-          "name": "Water Concrete Curing",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#4": {
-          "id": "eaac39e3-38e3-4b60-8d23-4f1b92211050",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "fe29af82-2768-4057-b4ec-ea81acc9a0c2",
-          "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
-          "order": 0,
-          "code": "03391350",
-          "name": "Water Curing",
-          "unit": "",
-          "keyQuantityType": ""
-        }
-      },
       "isCombinedTotalItem": false,
       "isAssemblyHeader": false,
       "isAssemblyFooter": false,
@@ -872,55 +643,6 @@
           "grossTotal": 0,
           "grossUnitCost": 628.63,
           "flags": 0
-        }
-      },
-      "wbsItemsByCode": {
-        "RSMeans#1": {
-          "id": "ef2be862-7e7c-49ba-9850-bf75b38d9493",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
-          "order": 0,
-          "code": "01",
-          "name": "General Requirements",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#2": {
-          "id": "ef0cccf3-80ef-44f4-80b6-fc64c65138a1",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "ef2be862-7e7c-49ba-9850-bf75b38d9493",
-          "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
-          "order": 0,
-          "code": "0154",
-          "name": "Construction Aids",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#3": {
-          "id": "e81734b1-3fc8-4a5a-a0a1-a3d134c8764d",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "ef0cccf3-80ef-44f4-80b6-fc64c65138a1",
-          "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
-          "order": 0,
-          "code": "015433",
-          "name": "Miscellanious Equipment Rental without operators",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#4": {
-          "id": "526e8e0a-83e2-47ef-97fa-55b4158c1919",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "e81734b1-3fc8-4a5a-a0a1-a3d134c8764d",
-          "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
-          "order": 0,
-          "code": "01543340",
-          "name": "General equipment rental without operators",
-          "unit": "",
-          "keyQuantityType": ""
         }
       },
       "isCombinedTotalItem": false,
@@ -994,55 +716,6 @@
           "flags": 0
         }
       },
-      "wbsItemsByCode": {
-        "RSMeans#1": {
-          "id": "ef2be862-7e7c-49ba-9850-bf75b38d9493",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
-          "order": 0,
-          "code": "01",
-          "name": "General Requirements",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#2": {
-          "id": "ef0cccf3-80ef-44f4-80b6-fc64c65138a1",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "ef2be862-7e7c-49ba-9850-bf75b38d9493",
-          "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
-          "order": 0,
-          "code": "0154",
-          "name": "Construction Aids",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#3": {
-          "id": "e81734b1-3fc8-4a5a-a0a1-a3d134c8764d",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "ef0cccf3-80ef-44f4-80b6-fc64c65138a1",
-          "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
-          "order": 0,
-          "code": "015433",
-          "name": "Miscellanious Equipment Rental without operators",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#4": {
-          "id": "526e8e0a-83e2-47ef-97fa-55b4158c1919",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "e81734b1-3fc8-4a5a-a0a1-a3d134c8764d",
-          "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
-          "order": 0,
-          "code": "01543340",
-          "name": "General equipment rental without operators",
-          "unit": "",
-          "keyQuantityType": ""
-        }
-      },
       "isCombinedTotalItem": false,
       "isAssemblyHeader": false,
       "isAssemblyFooter": false,
@@ -1112,55 +785,6 @@
           "grossTotal": 0,
           "grossUnitCost": 1259.05,
           "flags": 0
-        }
-      },
-      "wbsItemsByCode": {
-        "RSMeans#1": {
-          "id": "ef2be862-7e7c-49ba-9850-bf75b38d9493",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
-          "order": 0,
-          "code": "01",
-          "name": "General Requirements",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#2": {
-          "id": "ef0cccf3-80ef-44f4-80b6-fc64c65138a1",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "ef2be862-7e7c-49ba-9850-bf75b38d9493",
-          "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
-          "order": 0,
-          "code": "0154",
-          "name": "Construction Aids",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#3": {
-          "id": "e81734b1-3fc8-4a5a-a0a1-a3d134c8764d",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "ef0cccf3-80ef-44f4-80b6-fc64c65138a1",
-          "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
-          "order": 0,
-          "code": "015433",
-          "name": "Miscellanious Equipment Rental without operators",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#4": {
-          "id": "526e8e0a-83e2-47ef-97fa-55b4158c1919",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "e81734b1-3fc8-4a5a-a0a1-a3d134c8764d",
-          "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
-          "order": 0,
-          "code": "01543340",
-          "name": "General equipment rental without operators",
-          "unit": "",
-          "keyQuantityType": ""
         }
       },
       "isCombinedTotalItem": false,
@@ -1284,55 +908,6 @@
           "grossTotal": 172.5,
           "grossUnitCost": 34.5,
           "flags": 0
-        }
-      },
-      "wbsItemsByCode": {
-        "RSMeans#1": {
-          "id": "63ca9eab-c3b8-492c-b030-e324e13c497a",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
-          "order": 0,
-          "code": "03",
-          "name": "Concrete",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#2": {
-          "id": "773d179b-f18f-4c6d-a985-ca766c0133d3",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "63ca9eab-c3b8-492c-b030-e324e13c497a",
-          "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
-          "order": 0,
-          "code": "0321",
-          "name": "Reinforcement Bars",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#3": {
-          "id": "df9a6105-f8e2-44d7-a373-8d895923de18",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "773d179b-f18f-4c6d-a985-ca766c0133d3",
-          "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
-          "order": 0,
-          "code": "032105",
-          "name": "Reinforcing Steel Accessories",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#4": {
-          "id": "6c39fb68-af64-41f7-b487-01c1a886e87f",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "df9a6105-f8e2-44d7-a373-8d895923de18",
-          "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
-          "order": 0,
-          "code": "03210575",
-          "name": "Splicing Reinforcing Bars",
-          "unit": "",
-          "keyQuantityType": ""
         }
       },
       "isCombinedTotalItem": false,
@@ -1501,55 +1076,6 @@
           "flags": 0
         }
       },
-      "wbsItemsByCode": {
-        "RSMeans#1": {
-          "id": "e86aaf10-a221-4815-b6a6-91ea82c2949f",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
-          "order": 0,
-          "code": "05",
-          "name": "Metals",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#2": {
-          "id": "3671c185-6f35-44ab-9e34-41e7d56563b9",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "e86aaf10-a221-4815-b6a6-91ea82c2949f",
-          "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
-          "order": 0,
-          "code": "0512",
-          "name": "Structural Steel Framing",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#3": {
-          "id": "23d6f79e-8edf-4aa8-b300-6f8cfb18c697",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "3671c185-6f35-44ab-9e34-41e7d56563b9",
-          "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
-          "order": 0,
-          "code": "051223",
-          "name": "Structural Steel For Buildings",
-          "unit": "",
-          "keyQuantityType": ""
-        },
-        "RSMeans#4": {
-          "id": "bb0c998a-3659-4846-8fc4-bb03e486bda6",
-          "isDeleted": false,
-          "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-          "parentWbsItemId": "23d6f79e-8edf-4aa8-b300-6f8cfb18c697",
-          "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
-          "order": 0,
-          "code": "05122315",
-          "name": "Columns, Lightweight",
-          "unit": "",
-          "keyQuantityType": ""
-        }
-      },
       "isCombinedTotalItem": false,
       "isAssemblyHeader": false,
       "isAssemblyFooter": false,
@@ -1647,51 +1173,6 @@
         "totalAdjusted": 41.139554346000004,
         "grossTotal": 41.139554346000004,
         "grossUnitCost": 0
-      }
-    },
-    "wbsItemsByCode": {
-      "RSMeans#1": {
-        "id": "0e7acb43-255a-cde6-800c-ecfc403463e1",
-        "isDeleted": false,
-        "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-        "wbsTypeId": "1748e78c-ee2c-45b8-970e-462ab8453c62",
-        "order": 0,
-        "code": "",
-        "name": "",
-        "wbsFlags": 1
-      },
-      "RSMeans#2": {
-        "id": "80c98b71-dfab-2349-384d-630dd43732a9",
-        "isDeleted": false,
-        "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-        "parentWbsItemId": "0e7acb43-255a-cde6-800c-ecfc403463e1",
-        "wbsTypeId": "749151c8-e21e-46f5-aa61-6042fe0584a5",
-        "order": 0,
-        "code": "",
-        "name": "",
-        "wbsFlags": 1
-      },
-      "RSMeans#3": {
-        "id": "b5c1bd49-1be0-13dd-03f6-d6b9806adf08",
-        "isDeleted": false,
-        "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-        "parentWbsItemId": "80c98b71-dfab-2349-384d-630dd43732a9",
-        "wbsTypeId": "773d566b-cbb1-418b-8ede-dade77422ee1",
-        "order": 0,
-        "code": "",
-        "name": "",
-        "wbsFlags": 1
-      },
-      "RSMeans#4": {
-        "id": "bc86a90b-1b1e-7f07-0884-0d7002122883",
-        "isDeleted": false,
-        "estimateId": "e340c582-c12e-42e8-824a-725e3cfa1d45",
-        "parentWbsItemId": "b5c1bd49-1be0-13dd-03f6-d6b9806adf08",
-        "wbsTypeId": "0d55a721-6559-475f-a7c5-9aca2c758feb",
-        "order": 0,
-        "code": "",
-        "name": "",
-        "wbsFlags": 1
       }
     },
     "isCombinedTotalItem": false,

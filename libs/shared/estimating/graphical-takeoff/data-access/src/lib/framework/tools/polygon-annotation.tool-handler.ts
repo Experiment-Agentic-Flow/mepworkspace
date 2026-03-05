@@ -203,7 +203,6 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
       x2: this.objectsToRemove[0].left,
       y2: this.objectsToRemove[0].top,
     });
-
     this.line.setCoords();
 
     if (this.polygon.groupType === AnnotationGroupType.areaTakeoff) {
@@ -216,8 +215,11 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
       }
     }
 
-    //clear placeholder lines
     this.canvas.remove(...this.objectsToRemove);
+
+    // rebuilding polygon from points because on mouse move we added an extra point at cursor position
+    this.polygon.points = [...this.points];
+    this.polygonUtils.setPolygonPositionBasedOnPoints(this.polygon);
 
     this.utilities.moveToMainCanvas(this.polygon);
 

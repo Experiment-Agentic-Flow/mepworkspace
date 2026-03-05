@@ -1,19 +1,20 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+:host ::ng-deep #takeoff-item-element-container {
+  .dx-command-select {
+    width: 32px;
+    min-width: 32px;
+  }
+}
+
 :host #takeoff-item-element-container {
   height: 100%;
-  margin-left: 28.5px;
+  margin-left: 31.5px;
 
   ::ng-deep .dx-datagrid-rowsview {
     margin-top: -2px;
     border: none;
     width: 100%;
-  }
-
-  ::ng-deep .row-selector.read-only-cell {
-    border-left: 3.5px solid #217cbb;
-    border-top: none;
-    border-bottom: none;
   }
 
   ::ng-deep dx-data-grid#mepGrid.dx-widget.dx-visibility-change-handler {
