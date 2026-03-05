@@ -71,6 +71,16 @@ npm start sxmobile
 # Run all tests for sxmobile
 npx nx run-many --target=test --projects=sxmobile*
 
+# Same command (short flags)
+npx nx run-many -t test -p "sxmobile*"
+
+# Run all sxmobile tests in parallel (faster overall execution)
+# --parallel=5 means up to 5 test tasks run at the same time
+npx nx run-many --target=test --projects="sxmobile*" --parallel=5
+
+# Same command (short flags)
+npx nx run-many -t test -p "sxmobile*" --parallel=5
+
 #Run tests for apps/sxmobile
 npx nx test sxmobile
 
