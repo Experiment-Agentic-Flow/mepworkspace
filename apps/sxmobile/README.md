@@ -110,6 +110,13 @@ npx nx serve sxmobile --configuration=prod-eu
 npx nx serve sxmobile --configuration=prod
 ```
 
+### Install on Desktop
+
+SXMobile can be installed on your computer directly from the browser.
+When the app is open, use the `Install/Download` icon shown in the browser address bar, then confirm installation.
+
+You can use the installed app when you verify or work on SXMobile in local and in other environments or you can open SXMobile locally in the browser, without installing it.
+
 ### Full Setup Guide
 
 See [Workspace README](../../README.md) for workspace-wide prerequisites, setup, and conventions.
@@ -133,7 +140,7 @@ For SXMobile, the DevExtreme license is required for production deployments. Loc
 | Environment | Trigger | Branch Flow | Tag Rule |
 | ----------- | ------- | ----------- | -------- |
 | DEV | Merge event | merge into `develop` | Not required |
-| STG | Merge event | merge from `develop` into `main/sxmobile` | Not required |
+| STG | Merge event | merge from `develop` into `main/sxmobile` | tag latest commit on `main/sxmobile` using `sxmobile/stg/<year>/<week-number>/<deploy-number>` |
 | PROD | Tag event + Spinnaker manual judgment approval | tag latest commit on `main/sxmobile` | `sxmobile/prod/<year>/<week-number>/<deploy-number>` |
 
 **STG merge flow (recommended)**:
@@ -149,6 +156,8 @@ git merge develop
 **Production policy:** PROD deployment is performed only upon Ferguson request and only with Ferguson approval.
 
 **PROD tag example:** `sxmobile/prod/2026/10/1`
+
+**STG tag example:** `sxmobile/stg/2026/10/1`
 
 Tag format explanation:
 - `2026` = release year
