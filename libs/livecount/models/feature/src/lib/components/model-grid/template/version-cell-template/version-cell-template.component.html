@@ -1,0 +1,19 @@
+<div *dxTemplate="let cell of 'versionTemplate'" class="version-cell-container">
+  <ng-container *transloco="let t; read: 'modelsFeature.newModelList'">
+    <button #addNewVersionBtn class="version-add-icon-button" type="button">
+      <img class="version-add-icon-image" src="assets/images/add-new-version.svg" alt="" />
+    </button>
+    <dx-tooltip
+      [target]="addNewVersionBtn"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+      position="top"
+      [container]="'body'"
+      [wrapperAttr]="{ class: 'add-new-version-tooltip' }"
+    >
+      <div *dxTemplate="let _ of 'content'">
+        {{ t('addNewVersionTooltip') }}
+      </div>
+    </dx-tooltip>
+  </ng-container>
+</div>

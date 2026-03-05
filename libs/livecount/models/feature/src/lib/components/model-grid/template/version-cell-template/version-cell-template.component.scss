@@ -1,0 +1,63 @@
+.version-cell-container {
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.version-add-icon-button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  outline: none;
+}
+
+::ng-deep .dx-datagrid-rowsview .dx-row:hover .version-add-icon-button,
+::ng-deep .dx-datagrid-rowsview .dx-row.dx-state-hover .version-add-icon-button {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.version-add-icon-image {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+::ng-deep .add-new-version-tooltip .dx-overlay-content {
+  background-color: #1f2329;
+  color: #ffffff;
+  border-radius: 4px;
+
+  width: 125px;
+  min-width: 100px;
+  height: 33px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: -20px;
+  border: none;
+  filter: none;
+}
+
+::ng-deep .add-new-version-tooltip .dx-popup-content {
+  padding: 0 0px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 28px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+::ng-deep .add-new-version-tooltip .dx-popover-arrow::after {
+  background-color: #1f2329 !important;
+  border: none !important;
+}
