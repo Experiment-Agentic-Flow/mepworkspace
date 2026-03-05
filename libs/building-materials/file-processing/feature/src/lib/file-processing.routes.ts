@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { FileProcessingComponent } from './containers/file-processing.component';
+import { FileProcessingDashboardComponent } from './containers/file-processing-dashboard/file-processing-dashboard.component';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import {
@@ -13,13 +13,16 @@ import { importProvidersFrom } from '@angular/core';
 export const fileProcessingRoutes: Route[] = [
   {
     path: '',
-    component: FileProcessingComponent,
     providers: [
       FileProcessingFacade,
       importProvidersFrom(
         StoreModule.forFeature(FILE_PROCESSING_FEATURE_KEY, fileProcessingReducer),
         EffectsModule.forFeature([FileProcessingEffects])
       ),
+    ],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: FileProcessingDashboardComponent },
     ],
   },
 ];

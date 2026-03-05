@@ -1,0 +1,10 @@
+<div class="file-processing-dashboard-container">
+  <div class="file-processing-dashboard-header">
+    <h2 class="file-processing-dashboard-title">File Processing</h2>
+    <modus-wc-button id="open-modal-btn" (click)="openModal()">
+      <modus-wc-icon name="upload" size="xs"></modus-wc-icon>Upload file</modus-wc-button
+    >
+  </div>
+  <mep-empty-file-processing-screen (uploadClicked)="openModal()"></mep-empty-file-processing-screen>
+  <mep-upload-file-modal></mep-upload-file-modal>
+</div>
