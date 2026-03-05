@@ -9,6 +9,7 @@ import { defaultScrollOptions } from './scroll-options';
 import { defaultSelectionOptions } from './selection-options';
 import { defaultStateStoreOptions } from './state-store-options';
 import { defaultToolbarOptions } from './toolbar-options';
+import { TemplateRef } from '@angular/core';
 
 describe('createGridOptions', () => {
   it('should validate that column options have been specified', () => {
@@ -52,6 +53,8 @@ describe('createGridOptions', () => {
     expect(options.noDataInfoGraphic).toEqual(undefined);
     expect(options.showSelectedItemsCount).toEqual(false);
     expect(options.showFiltersCount).toEqual(false);
+    expect(options.showColumnHeaderTooltips).toEqual(false);
+    expect(options.disableCellEditor).toEqual(undefined);
     expect(options.showContextMenu).toEqual(false);
     expect(options.showSortMenuItems).toEqual(false);
   });
@@ -60,6 +63,8 @@ describe('createGridOptions', () => {
     const onContentReady = (event) => {};
     const onEditorPreparing = (event) => {};
     const buttonAction = () => {};
+    const disableCellEditor = (dataField: string, rowIndex: number, rowData: any) => true;
+    const mockMessageTemplate = {} as TemplateRef<any>;
 
     const options = createGridOptions({
       dataSource: [{}],
@@ -85,9 +90,19 @@ describe('createGridOptions', () => {
         groupItems: [],
       },
       columnMinWidth: 20,
-      noDataInfoGraphic: { imageSrc: '', message: '', buttonText: 'Click Me', buttonAction: buttonAction },
+      noDataInfoGraphic: {
+        imageSrc: '',
+        title: 'No Data',
+        message: '',
+        messageTemplate: mockMessageTemplate,
+        showOnlyOnInitialLoad: true,
+        buttonText: 'Click Me',
+        buttonAction: buttonAction,
+      },
       showSelectedItemsCount: true,
       showFiltersCount: true,
+      showColumnHeaderTooltips: true,
+      disableCellEditor: disableCellEditor,
       showContextMenu: true,
       showSortMenuItems: true,
     });
@@ -122,12 +137,17 @@ describe('createGridOptions', () => {
     expect(options.columnMinWidth).toEqual(20);
     expect(options.noDataInfoGraphic).toEqual({
       imageSrc: '',
+      title: 'No Data',
       message: '',
+      messageTemplate: mockMessageTemplate,
+      showOnlyOnInitialLoad: true,
       buttonText: 'Click Me',
       buttonAction: buttonAction,
     });
     expect(options.showSelectedItemsCount).toEqual(true);
     expect(options.showFiltersCount).toEqual(true);
+    expect(options.showColumnHeaderTooltips).toEqual(true);
+    expect(options.disableCellEditor).toEqual(disableCellEditor);
     expect(options.showContextMenu).toEqual(true);
     expect(options.showSortMenuItems).toEqual(true);
   });

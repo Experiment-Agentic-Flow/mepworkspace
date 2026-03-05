@@ -446,6 +446,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   estimateDataAccess: EstimateDataAccess;
 
   private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+  wbsHierarchyAlternateCandidates: WbsHierarchy[] = [];
 
   public readonly spinnerLoading = computed(() => {
     // EDA may not be ready yet
@@ -1581,8 +1582,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (estimateItemDtos) {
       this.estimateItemsLoaded(estimateItemDtos);
     }
-
-    this.loadCombineLikeItemsInfo(); // TODOSS - duplicated in wbsHierarchiesChanged
 
     this.repriceItemDisplayCategories = this.transition.getRepriceFieldDisplayCategories(
       this.estimate.costTypes.getAll(),
@@ -2911,8 +2910,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       ),
     ];
   }
-
-  wbsHierarchyAlternateCandidates: WbsHierarchy[] = [];
 
   private wbsHierarchiesChanged() {
     this.loadItemTotalsByWbsViews();
