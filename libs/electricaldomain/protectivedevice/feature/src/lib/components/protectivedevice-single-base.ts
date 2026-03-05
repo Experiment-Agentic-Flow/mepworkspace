@@ -114,8 +114,8 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
     }
 
     saveCableProtection(): void {
-        if (this._projectId && this._ownerId && this._locationId) {
-            this.protectivedeviceFacade.applyCombinationChanges(this._projectId, this._ownerId, this._locationId);
-        }
+      if (this._projectId && this._ownerId && this._locationId) {
+        this.protectivedeviceFacade.applyCombinationChanges(this._projectId, this._ownerId, this._locationId, CircuitProtectionDeviceType[this.pdType] + ' UI');
+      }
     }
 }
