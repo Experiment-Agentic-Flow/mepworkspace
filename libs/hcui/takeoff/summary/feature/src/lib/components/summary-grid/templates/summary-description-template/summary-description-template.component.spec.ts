@@ -1,6 +1,7 @@
 import { Component, getDebugNode, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AlternateItemsFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { AlternateDialogComponent } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
 import { ItemInfoComponent } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
@@ -55,7 +56,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
           },
         }),
       ],
-      declarations: [WrapperComponent, SummaryDescriptionCellTemplateComponent, MockComponent(ItemInfoComponent)],
+      declarations: [WrapperComponent, SummaryDescriptionCellTemplateComponent, MockComponent(ItemInfoComponent), MockComponent(AlternateDialogComponent)],
       providers: [{ provide: AlternateItemsFacade, useFactory: () => alternateItemsFacadeStub },
         provideZoneChangeDetection()
       ],
@@ -112,6 +113,43 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
       const alternateIcon = descriptionCellTemplate.querySelector('.summary-description-alternate-icon');
 
       expect(alternateIcon).not.toBeNull();
+    }));
+  });
+
+  describe('Alternate Icon Hover', () => {
+    it('should dispatch alternateItemSelected and map ReplacedItemDetail to ItemDetails on hover', fakeAsync(() => {
+      const alternateItemsFacade = TestBed.inject(AlternateItemsFacade);
+      alternateItemsFacade.selectedReplacedItemDetail$ = of({
+        id: 'replaced-id-1',
+        catalogNumber: 'catalog-number-1',
+        itemDescription: 'item-description-1',
+        manufacturer: 'manufacturer-1',
+        sizeString: 'size-string-1',
+      });
+      const spy = jest.spyOn(alternateItemsFacade, 'alternateItemSelected');
+
+      const fixture = TestBed.createComponent(WrapperComponent);
+      fixture.componentInstance.dataSource = [
+        {
+          itemDescription: 'item-description-1',
+          replacedId: 'replaced-id-1',
+        },
+      ];
+      fixture.detectChanges();
+      tick(100);
+
+      const summaryDescriptionComponent = fixture.debugElement.children[0].children[0].children[0]
+        .componentInstance as SummaryDescriptionCellTemplateComponent;
+      summaryDescriptionComponent.onAlternateIconHover('replaced-id-1');
+      tick(100);
+
+      expect(spy).toHaveBeenCalledWith('replaced-id-1');
+      expect(summaryDescriptionComponent.alternateItemDetailsForTooltip).toEqual({
+        catalogNumber: 'catalog-number-1',
+        itemDescription: 'item-description-1',
+        size: 'size-string-1',
+        manufacturer: 'manufacturer-1',
+      });
     }));
   });
 
