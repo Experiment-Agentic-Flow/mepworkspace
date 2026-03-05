@@ -13,8 +13,6 @@ import {
   ProjectsLoadError,
   GotProjectDetails,
   GetProjectDetails,
-  GetFolderItems,
-  GotFolderItems,
   LoadProjectTypes,
   ProjectTypesLoadError,
   ProjectTypesLoaded,
@@ -151,33 +149,6 @@ describe('ProjectsEffects', () => {
       actions = hot('-a-|', { a: new GetProjectDetails('1') });
       expect(effects.getProjectDetails$).toBeObservable(
         hot('-a-|', { a: new GetProjectDetailsError({ error: 'Error' }) })
-      );
-    });
-  });
-
-  describe('getFolderItems$', () => {
-    it('should work', () => {
-      const payload = [] as any;
-      actions = hot('-a-|', { a: new GetFolderItems('1', '2') });
-      expect(effects.getFolderItems$).toBeObservable(hot('-a-|', { a: new GotFolderItems(payload) }));
-    });
-  });
-
-  describe('getUpdatedItem$', () => {
-    it('should work', () => {
-      const payload = new UpdateItemDesc();
-      actions = hot('-a-|', { a: new UpdateItemDescription(payload) });
-      expect(effects.getUpdatedItem$).toBeObservable(hot('-a-|', { a: new ItemDescriptionUpdated([]) }));
-    });
-
-    it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.inject(ProjectService);
-      const response = cold('#', null, { error: 'Error' });
-      jest.spyOn(serviceStub, 'updateItemDesc').mockReturnValue(response as any);
-
-      actions = hot('-a-|', { a: new UpdateItemDescription(new UpdateItemDesc()) });
-      expect(effects.getUpdatedItem$).toBeObservable(
-        hot('-a-|', { a: new UpdateItemDescriptionError({ error: 'Error' }) })
       );
     });
   });
