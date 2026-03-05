@@ -5,7 +5,7 @@ export default jestConfigBuilder('ecui/shared/cost-library/data-access', {
     global: {
       statements: 82,
       branches: 57,
-      functions: 78,
+      functions: 77,
       lines: 83,
     },
   },
