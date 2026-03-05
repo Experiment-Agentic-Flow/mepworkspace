@@ -1,7 +1,7 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .contacts-view-container {
-  height: 100%;
+  height: calc(100% - 34px);
 
   #mepGrid {
     margin-right: 2px;
