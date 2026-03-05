@@ -29,6 +29,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
     categories: [],
     manufacturers: [],
     alternateManufacturers: [],
+    brands: [],
     materials: [],
     installTypes: [],
     productTypes: [],
