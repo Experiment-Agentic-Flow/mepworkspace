@@ -50,7 +50,6 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly translocoService = inject(TranslocoService);
   private readonly estimatesApi = inject(HcuiEstimatesApi);
-  private readonly estimatesFacade = inject(EstimatesFacade);
   private readonly closeoutFacade = inject(CloseoutFacade);
   private readonly wbsApi = inject(HcuiWbsApi);
   private readonly localStorageService = inject(LocalStorageService);
@@ -132,10 +131,9 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
    * Handle row updating event when user edits allocatedPercentage or allocatedCost
    */
   private onRowUpdating(e: any): void {
-    const estimateId = this.estimatesFacade.selectedEstimateId();
     const selectedAllocations = this.selectedCostAllocations();
     
-    if (!estimateId || selectedAllocations.length === 0) {
+    if (selectedAllocations.length === 0) {
       return;
     }
 
@@ -150,7 +148,7 @@ export class CostAllocationWbsTabsComponent implements AfterViewInit {
       wbsCostAllocations: [updatedWbsAllocation],
     }));
 
-    this.closeoutFacade.updateCostAllocation(estimateId, updates);
+    this.closeoutFacade.updateCostAllocation(updates);
   }
 
   ngAfterViewInit(): void {

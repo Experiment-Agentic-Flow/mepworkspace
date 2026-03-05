@@ -12,7 +12,6 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
 import { CostAllocationWbsGridColumnDefinition } from './configuration/cost-allocation-wbs-grid-column-definition';
 import { CostAllocationWbsGridConfig } from './configuration/cost-allocation-wbs-grid-config';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { CostAllocation, UpdateWbsCostAllocation, WbsCostAllocation } from '@hcworkspace/hcui/closeout/model';
 
@@ -22,7 +21,6 @@ describe('CostAllocationWbsTabsComponent', () => {
   let mockEstimatesApi: jest.Mocked<HcuiEstimatesApi>;
   let mockWbsApi: jest.Mocked<HcuiWbsApi>;
   let mockLocalStorageService: jest.Mocked<LocalStorageService>;
-  let mockEstimatesFacade: { selectedEstimateId: jest.Mock };
   let mockCloseoutFacade: { costAllocations: jest.Mock; updateCostAllocation: jest.Mock };
 
   const mockWbsTrees = [
@@ -78,10 +76,6 @@ describe('CostAllocationWbsTabsComponent', () => {
       set: jest.fn(),
     } as any;
 
-    mockEstimatesFacade = {
-      selectedEstimateId: jest.fn().mockReturnValue('est-1'),
-    };
-
     mockCloseoutFacade = {
       costAllocations: jest.fn().mockReturnValue([]),
       updateCostAllocation: jest.fn(),
@@ -119,7 +113,6 @@ describe('CostAllocationWbsTabsComponent', () => {
           provide: UserSettingsApi,
           useValue: { userSettings: signal({}), updateUserSettings: jest.fn() },
         },
-        { provide: EstimatesFacade, useValue: mockEstimatesFacade },
         { provide: CloseoutFacade, useValue: mockCloseoutFacade },
         provideZoneChangeDetection(),
       ],
@@ -597,17 +590,7 @@ describe('CostAllocationWbsTabsComponent', () => {
       { id: 'ca-2', wbsCostAllocations: [] } as any,
     ];
 
-    it('should not call updateCostAllocation when estimateId is falsy', () => {
-      mockEstimatesFacade.selectedEstimateId.mockReturnValue(null);
-      fixture.componentRef.setInput('selectedCostAllocations', mockSelectedAllocations);
-
-      component['onRowUpdating'](mockEvent);
-
-      expect(mockCloseoutFacade.updateCostAllocation).not.toHaveBeenCalled();
-    });
-
     it('should not call updateCostAllocation when selectedAllocations is empty', () => {
-      mockEstimatesFacade.selectedEstimateId.mockReturnValue('est-1');
       fixture.componentRef.setInput('selectedCostAllocations', []);
 
       component['onRowUpdating'](mockEvent);
@@ -616,7 +599,6 @@ describe('CostAllocationWbsTabsComponent', () => {
     });
 
     it('should call updateCostAllocation with merged WbsCostAllocation for each selected allocation', () => {
-      mockEstimatesFacade.selectedEstimateId.mockReturnValue('est-1');
       fixture.componentRef.setInput('selectedCostAllocations', mockSelectedAllocations);
 
       component['onRowUpdating'](mockEvent);
@@ -631,11 +613,10 @@ describe('CostAllocationWbsTabsComponent', () => {
           wbsCostAllocations: [{ ...mockEvent.oldData, ...mockEvent.newData }] as WbsCostAllocation[],
         },
       ];
-      expect(mockCloseoutFacade.updateCostAllocation).toHaveBeenCalledWith('est-1', expectedUpdates);
+      expect(mockCloseoutFacade.updateCostAllocation).toHaveBeenCalledWith(expectedUpdates);
     });
 
     it('should spread newData over oldData so newData fields win', () => {
-      mockEstimatesFacade.selectedEstimateId.mockReturnValue('est-1');
       fixture.componentRef.setInput('selectedCostAllocations', [{ id: 'ca-1' } as CostAllocation]);
 
       const event = {
@@ -645,7 +626,7 @@ describe('CostAllocationWbsTabsComponent', () => {
 
       component['onRowUpdating'](event);
 
-      const [[, updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
+      const [[updates]] = mockCloseoutFacade.updateCostAllocation.mock.calls;
       expect(updates[0].wbsCostAllocations[0].allocatedPercentage).toBe(99);
       expect(updates[0].wbsCostAllocations[0].allocatedCost).toBe(50);
     });
