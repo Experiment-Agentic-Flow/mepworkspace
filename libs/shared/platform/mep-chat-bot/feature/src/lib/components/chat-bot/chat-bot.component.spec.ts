@@ -47,18 +47,20 @@ describe('ChatBotComponent', () => {
     component = fixture.componentInstance;
   });
 
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
   describe('spinner visibility delay', () => {
-    beforeEach(() => {
-      jest.useFakeTimers();
-    });
 
-    afterEach(() => {
-      jest.useRealTimers();
-    });
 
     it('should not emit true when loading finishes before 1 second', () => {
       const emissions: boolean[] = [];
