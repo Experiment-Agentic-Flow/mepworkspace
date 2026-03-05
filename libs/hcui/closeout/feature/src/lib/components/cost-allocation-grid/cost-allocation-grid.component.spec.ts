@@ -470,7 +470,7 @@ describe('CostAllocationGridComponent', () => {
           },
         },
       };
-      
+
       component.mepGrid = mockMepGrid;
       mockRouter.currentNavigation.set(null);
     });
@@ -484,12 +484,82 @@ describe('CostAllocationGridComponent', () => {
         },
       };
       mockRouter.currentNavigation.set(mockNavigation);
-      
+
       (component as any).applyNavigationFilter();
 
       setTimeout(() => {
         expect(mockMepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('costGroupName', 'filterValue', 'Quotes');
         expect(mockMepGrid.dxGrid.instance.clearFilter).not.toHaveBeenCalled();
+        done();
+      }, 10);
+    });
+
+    it('should auto-select matching cost items when selectedCostItemIds are present', (done) => {
+      const costAllocationsWithQuotes: CostAllocation[] = [
+        { id: 'alloc-q1', description: 'Quote 1', costGroupName: 'Quotes', costItemId: 'quote-1', cost: 100, wbsCostAllocations: [] } as any,
+        { id: 'alloc-q2', description: 'Quote 2', costGroupName: 'Quotes', costItemId: 'quote-2', cost: 200, wbsCostAllocations: [] } as any,
+        { id: 'alloc-l1', description: 'Labor 1', costGroupName: 'IndirectLabor', costItemId: 'labor-1', cost: 300, wbsCostAllocations: [] } as any,
+      ];
+      fixture.componentRef.setInput('costAllocations', costAllocationsWithQuotes);
+      mockMepGrid.dxGrid.instance.selectRows = jest.fn();
+
+      const mockNavigation = {
+        extras: {
+          state: {
+            filterByCostCategory: 'Quotes',
+            selectedCostItemIds: ['quote-1'],
+          },
+        },
+      };
+      mockRouter.currentNavigation.set(mockNavigation);
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        setTimeout(() => {
+          expect(mockMepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['alloc-q1'], false);
+          done();
+        }, 10);
+      }, 10);
+    });
+
+    it('should not auto-select when selectedCostItemIds is empty', (done) => {
+      mockMepGrid.dxGrid.instance.selectRows = jest.fn();
+
+      const mockNavigation = {
+        extras: {
+          state: {
+            filterByCostCategory: 'Quotes',
+            selectedCostItemIds: [],
+          },
+        },
+      };
+      mockRouter.currentNavigation.set(mockNavigation);
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        expect(mockMepGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
+        done();
+      }, 10);
+    });
+
+    it('should not auto-select when no selectedCostItemIds in navigation state', (done) => {
+      mockMepGrid.dxGrid.instance.selectRows = jest.fn();
+
+      const mockNavigation = {
+        extras: {
+          state: {
+            filterByCostCategory: 'Quotes',
+          },
+        },
+      };
+      mockRouter.currentNavigation.set(mockNavigation);
+
+      (component as any).applyNavigationFilter();
+
+      setTimeout(() => {
+        expect(mockMepGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
         done();
       }, 10);
     });
