@@ -39,6 +39,7 @@ export class WorkPackageListItemComponent {
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
   readonly assemblyClicked = output<IFabItem>();
+  readonly assemblySelected = output<IFabItem>();
   readonly assemblyExitFocusRequested = output<void>();
   readonly assemblyEditRequested = output<IFabItem>();
   readonly assemblyDeleteRequested = output<IFabItem>();
@@ -122,6 +123,10 @@ export class WorkPackageListItemComponent {
 
   onAssemblyClicked(assembly: IFabItem): void {
     this.assemblyClicked.emit(assembly);
+  }
+
+  onAssemblySelected(assembly: IFabItem): void {
+    this.assemblySelected.emit(assembly);
   }
 
   onAssemblyExitFocus(): void {

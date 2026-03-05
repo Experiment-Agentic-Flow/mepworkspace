@@ -37,6 +37,7 @@ export class WorkPackageListComponent {
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
   readonly assemblyClicked = output<IFabItem>();
+  readonly assemblySelected = output<IFabItem>();
   readonly assemblyExitFocusRequested = output<void>();
   readonly assemblyEditRequested = output<IFabItem>();
   readonly assemblyDeleteRequested = output<IFabItem>();
