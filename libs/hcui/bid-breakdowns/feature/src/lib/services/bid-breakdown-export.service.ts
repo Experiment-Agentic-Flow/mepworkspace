@@ -29,10 +29,9 @@ export class BidBreakdownExportService {
     const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}`;
     const filename = `${estimateName} - ${bidBreakdownName} ${dateStr}.xlsx`;
 
-    const workbook = new Workbook();
-    const worksheet = workbook.addWorksheet();
-
+    const workbook = new Workbook();    
     try {
+      const worksheet = workbook.addWorksheet();
       await exportDataGrid({
         component: gridInstance,
         worksheet,
