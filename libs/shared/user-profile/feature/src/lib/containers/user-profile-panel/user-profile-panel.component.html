@@ -2,7 +2,32 @@
 <ng-container *transloco="let t; read: 'userProfile'">
   @if (isOpen()) {
     <div class="profile-panel-overlay">
-      <mep-user-profile-details [profile]="profile()" (manageTrimbleIdClick)="handleManageTrimbleIdClick()"> </mep-user-profile-details>
+      <mep-user-profile-details [profile]="profile()" (manageTrimbleIdClick)="handleManageTrimbleIdClick()">
+      </mep-user-profile-details>
+
+      <mep-user-profile-links></mep-user-profile-links>
+      <div class="separator"></div>
+      @if ((region() === Discriminator.US || region() === Discriminator.CA) && showMCAATokenLink()) {
+        <button
+          id="setMcaToken"
+          class="profile-menu-item-button"
+          data-test="set-mca-token-button"
+          (click)="setMcaToken()"
+        >
+          <i class="modus-icons" aria-hidden="true">offers</i>
+          {{ t('links.setMcaToken') }}
+        </button>
+      }
+
+      <button
+        id="regionSetting"
+        class="profile-menu-item-button"
+        data-test="region-setting-button"
+        (click)="regionSetting()"
+      >
+        <i class="modus-icons" aria-hidden="true">compass</i>
+        {{ t('links.regionSetting') }}
+      </button>
 
       <div class="separator"></div>
 

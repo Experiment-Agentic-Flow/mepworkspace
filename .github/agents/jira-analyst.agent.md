@@ -1,8 +1,8 @@
 ---
 name: Jira Analyst
 description: Produce a concise, verifiable Requirement Brief from a Jira ticket using MCP tools
-tools: ['execute/runInTerminal', 'mcp-atlassian/jira_get_issue', 'mcp-atlassian/jira_search', 'edit/createFile', 'edit/editFiles', 'search/textSearch', 'agent/runSubagent']
-user-invokable: false
+tools: ['execute/runInTerminal', 'mcp-atlassian/jira_get_issue', 'mcp-atlassian/jira_search', 'edit/createFile', 'edit/editFiles', 'search/textSearch', 'agent/runSubagent', 'vscode/runCommand']
+user-invokable: true
 disable-model-invocation: false
 handoffs:
   - label: Continue to Technical Research
