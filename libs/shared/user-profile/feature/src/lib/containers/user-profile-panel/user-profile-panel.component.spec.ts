@@ -16,7 +16,11 @@ import { signal, WritableSignal } from '@angular/core';
 import { UserProfile } from '@hcworkspace/shared/user-profile/model';
 import { of } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Region } from '@hcworkspace/data-models/estimate-models';
+import { UserProfileLinksComponent } from '../../components/user-profile-links/user-profile-links.component';
+import { Router } from '@angular/router';
 
 describe('UserProfilePanelComponent', () => {
   let component: UserProfilePanelComponent;
@@ -26,6 +30,8 @@ describe('UserProfilePanelComponent', () => {
   let mockAuthenticateApi: AuthenticateApi;
   let mockDialogService: MepDialogService;
   let consoleErrorSpy: jest.SpyInstance;
+  let windowOpenSpy: jest.SpyInstance;
+  let routerMock: Partial<Router>;
 
   const mockProfile: UserProfile = {
     firstName: 'John',
@@ -59,9 +65,13 @@ describe('UserProfilePanelComponent', () => {
       }),
     });
 
+    routerMock = { navigate: jest.fn() } as Partial<Router>;
+    windowOpenSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
+
     await TestBed.configureTestingModule({
       imports: [
         UserProfilePanelComponent,
+        MockComponent(UserProfileLinksComponent),
         TranslocoTestingModule.forRoot({
           langs: { 'en-US': {} },
           translocoConfig: {
@@ -81,6 +91,11 @@ describe('UserProfilePanelComponent', () => {
         { provide: TRIMBLE_CA_NOTICE_URL, useValue: 'https://test.trimble.com/ca-notice' },
         { provide: TRIMBLE_PRIVACY_CHOICES_URL, useValue: 'https://test.trimble.com/privacy-choices' },
         { provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true },
+        {
+          provide: ApplicationSettingsApi,
+          useFactory: () => MockService(ApplicationSettingsApi, { region: signal<Region>(null) }),
+        },
+        { provide: Router, useValue: routerMock },
       ],
     }).compileComponents();
 
@@ -200,5 +215,17 @@ describe('UserProfilePanelComponent', () => {
       expect(mockDialogService.customDialog).toHaveBeenCalled();
       expect(mockAuthenticateApi.logout).not.toHaveBeenCalled();
     });
+  });
+
+  it('should open the MCAA url', () => {
+    component.setMcaToken();
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/mcaaauthentication']);
+  });
+
+  it('should open the company settings url', () => {
+    component.regionSetting();
+
+    expect(routerMock.navigate).toHaveBeenCalledWith(['/companysettings']);
   });
 });
