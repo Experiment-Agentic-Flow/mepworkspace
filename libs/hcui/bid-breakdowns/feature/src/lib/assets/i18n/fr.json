@@ -45,7 +45,7 @@
     }
   },
   "export": {
-      "downloadTooltip": "Télécharger la répartition des offres",
-      "failed": "Échec du téléchargement de la répartition des offres"
-    }
+    "downloadTooltip": "Télécharger la répartition des offres",
+    "failed": "Échec du téléchargement de la répartition des offres"
+  }
 }

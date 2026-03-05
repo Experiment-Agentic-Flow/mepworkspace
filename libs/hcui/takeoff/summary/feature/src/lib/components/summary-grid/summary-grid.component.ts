@@ -101,7 +101,7 @@ export class SummaryGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
   @ViewChild('notificationsFilterApplied', { static: true }) notificationsFilterApplied: TemplateRef<any>;
-  @ViewChild('downloadBomTemplate', { static: true }) downloadBomTemplate: TemplateRef<any>;
+  @ViewChild('downloadBomTemplate', { static: true }) downloadBomTemplate: TemplateRef<void>;
 
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly distributorManagementApi = inject(DistributorManagementApi);
@@ -300,7 +300,7 @@ export class SummaryGridComponent implements OnInit {
     }
   };
 
-  downloadBom() {
+  protected downloadBom() {
     this.exportDataGrid(this.selectedRows$.value.length > 0);
   }
 
@@ -651,8 +651,8 @@ export class SummaryGridComponent implements OnInit {
       {
         ...defaultCustomHtmlToolbarItem,
         id: 'summary-download-bom',
-        dataProductId: 'downloadBomToolbarItem',        
-        htmlTemplateRef: this.downloadBomTemplate, //
+        dataProductId: 'downloadBomToolbarItem',
+        htmlTemplateRef: this.downloadBomTemplate,
         tooltipText: this.translocoService.translate('summary.footer.downloadBom'),
       },
       {
