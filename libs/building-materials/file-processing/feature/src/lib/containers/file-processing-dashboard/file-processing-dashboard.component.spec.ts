@@ -1,15 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
-import { FileProcessingComponent } from './file-processing.component';
+import { FileProcessingDashboardComponent } from './file-processing-dashboard.component';
 
-describe('FileProcessingComponent', () => {
-  let component: FileProcessingComponent;
-  let fixture: ComponentFixture<FileProcessingComponent>;
+describe('FileProcessingDashboardComponent', () => {
+  let component: FileProcessingDashboardComponent;
+  let fixture: ComponentFixture<FileProcessingDashboardComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FileProcessingComponent],
+      imports: [FileProcessingDashboardComponent],
       providers: [
         {
           provide: FileProcessingFacade,
@@ -18,7 +18,7 @@ describe('FileProcessingComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(FileProcessingComponent);
+    fixture = TestBed.createComponent(FileProcessingDashboardComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
