@@ -36,7 +36,7 @@ import { Location } from '@angular/common';
   templateUrl: './order-items.component.html',
   styleUrls: ['./order-items.component.scss'],
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
-  standalone: false
+  standalone: false,
 })
 export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild(MEPGridComponent) set setGridInitialization(mepGrid: MEPGridComponent) {
@@ -90,9 +90,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private dialogService: MepDialogService,
     private toastService: MepToastService,
-    private location: Location,
-  ) {
-  }
+    private location: Location
+  ) {}
 
   ngOnInit(): void {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
@@ -154,11 +153,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.onEditCanceled = (e) => this.onEditCanceled(e);
     this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
     this.gridOptions.onRowUpdated = () => {
-      this.orderLineSavedInGrid.emit(true)
-      this.editingChanged.emit(false)
+      this.orderLineSavedInGrid.emit(true);
+      this.editingChanged.emit(false);
     };
     this.gridOptions.onSaved = () => {
-      this.orderLineSavedInGrid.emit(true)
+      this.orderLineSavedInGrid.emit(true);
     };
     this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
     this.gridOptions.onCellClick = this.onCellClick.bind(this);
@@ -246,7 +245,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
       case isSupplierQuantitySmaller:
         notification = amberCellNotificationOption();
-        notification.notificationCssClass = 'notification';
         notification.tooltip = this.translocoService.translate(
           `${this.translationBaseSelector}.smallerSupplierQuantityTooltip`
         );
@@ -259,12 +257,13 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private showSupplierPriceCellNotification = (cell) => {
     const notification = amberCellNotificationOption();
-    notification.notificationCssClass = 'notification';
     notification.tooltip = this.translocoService.translate(
       `${this.translationBaseSelector}.supplierPriceDifferentTooltip`
     );
 
-    notification.visible = cell.data.responsePricing?.totalPrice !== cell.data.requestPricing.totalPrice && cell.data.responsePricing?.quantity > 0;
+    notification.visible =
+      cell.data.responsePricing?.totalPrice !== cell.data.requestPricing.totalPrice &&
+      cell.data.responsePricing?.quantity > 0;
     return notification;
   };
 
@@ -308,7 +307,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       const lastCellIndex = cells.length - 1;
 
       cells.forEach((cell: any, index: number) => {
-        if(index !== lastCellIndex) {
+        if (index !== lastCellIndex) {
           cell.style.textDecoration = 'line-through';
         }
       });
@@ -317,7 +316,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private onEditCanceled = (event) => {
     this.editingChanged.emit(false);
-    this.orderLineSavedInGrid.emit(false)
+    this.orderLineSavedInGrid.emit(false);
   };
 
   private setupToolbar() {
@@ -342,7 +341,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           .pipe(
             map((selectedRows) =>
               this.translocoService.translate(
-                `${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteIconTooltip': 'deleteOrderIconTooltip'}.${selectedRows.length > 0 ? 'enabled' : 'disabled'}`
+                `${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteIconTooltip' : 'deleteOrderIconTooltip'}.${selectedRows.length > 0 ? 'enabled' : 'disabled'}`
               )
             )
           ),
@@ -371,7 +370,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private deleteOrderLine(orderLineId: string) {
     let numberOfItems = this.orderLines.length;
-    const deleteConfirmationKey = `${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteConfirmation': 'deleteOrderConfirmation'}`;
+    const deleteConfirmationKey = `${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteConfirmation' : 'deleteOrderConfirmation'}`;
 
     const confirmationDialogTitle = this.translocoService.translate(`${deleteConfirmationKey}.title`);
     const confirmationDialogMessage =
@@ -420,7 +419,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         title: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.title`),
         message: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.message`),
         primaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.continue`),
-        secondaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.cancel`)
+        secondaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.syncConfirmation.cancel`),
       });
 
       const result = this.dialogService.customDialog(dialogOptions);
@@ -441,7 +440,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
             const orderNumber = this.order.number;
 
             this.toastService.error(
-              this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber, reason: response.reason }),
+              this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, {
+                orderNumber,
+                reason: response.reason,
+              }),
               null,
               3000
             );
@@ -474,26 +476,40 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private displaySuccessMessage() {
     this.toastService.success(
-      this.translocoService.translateObject(`${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteSuccess': 'deleteOrderSuccess'}`),
+      this.translocoService.translateObject(
+        `${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteSuccess' : 'deleteOrderSuccess'}`
+      ),
       null,
       750
     );
   }
 
   private displayErrorMessage() {
-    this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteFailure': 'deleteOrderFailure'}`));
+    this.toastService.error(
+      this.translocoService.translateObject(
+        `${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteFailure' : 'deleteOrderFailure'}`
+      )
+    );
   }
 
   private deleteOrder(selectedOrderId: string) {
     this.ordersFacade.deleteOrder(selectedOrderId);
 
     this.ordersFacade.isDeleteOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteSuccess': 'deleteOrderSuccess'}`), null, 800);
+      this.toastService.success(
+        this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteSuccess' : 'deleteOrderSuccess'}`),
+        null,
+        800
+      );
       this.navigateToPreviousPage();
     });
 
     this.ordersFacade.isDeleteOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteFailure': 'deleteOrderFailure'}`), null, 800);
+      this.toastService.error(
+        this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteFailure' : 'deleteOrderFailure'}`),
+        null,
+        800
+      );
     });
   }
 
@@ -504,7 +520,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private validateOrderItems(): boolean {
     let wrongPriceMessage: string;
 
-    const orderLinesCountWithWrongPrice = this.orderLines.filter((orderLine) => orderLine.requestPricing.totalPrice === 0).length;
+    const orderLinesCountWithWrongPrice = this.orderLines.filter(
+      (orderLine) => orderLine.requestPricing.totalPrice === 0
+    ).length;
     const orderLinesValidCostCode = this.orderLines.every((orderLine) => orderLine.costCode);
 
     if (orderLinesCountWithWrongPrice !== 0) {
@@ -534,7 +552,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.isAcceptAllChangesEnabled$ = combineLatest([
       this.ordersFacade.orderLines$.pipe(
         map((orderLines) =>
-          orderLines.items.some((orderLine) => this.isOrderLineWithChangesNeeded(orderLine) && orderLine?.resolution === ResolutionEnum.NoAction)
+          orderLines.items.some(
+            (orderLine) =>
+              this.isOrderLineWithChangesNeeded(orderLine) && orderLine?.resolution === ResolutionEnum.NoAction
+          )
         )
       ),
       this.ordersFacade.order$.pipe(
@@ -555,7 +576,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private isOrderLineWithChangesNeeded(orderLine: OrderLineResponse): boolean {
     return (
-      (orderLine.responsePricing?.totalPrice !== orderLine.requestPricing.totalPrice || orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
+      (orderLine.responsePricing?.totalPrice !== orderLine.requestPricing.totalPrice ||
+        orderLine.responsePricing?.quantity !== orderLine.requestPricing.quantity) &&
       orderLine.responsePricing?.quantity > 0
     );
   }
@@ -565,7 +587,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       switchMap((orderLines) => {
         if (orderLines?.length === 0) return of(0);
         return of(
-          orderLines?.map((orderLine) => orderLine[field] ?? orderLine.requestPricing[field] as number).reduce((value1, value2) => value1 + value2)
+          orderLines
+            ?.map((orderLine) => orderLine[field] ?? (orderLine.requestPricing[field] as number))
+            .reduce((value1, value2) => value1 + value2)
         );
       })
     );
@@ -613,8 +637,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private setGridHeight(order: OrderResponse) {
     let height = '500px';
 
-    if(order.isDigital){
-      switch(order.status.value) {
+    if (order.isDigital) {
+      switch (order.status.value) {
         case OrderStatusEnum.ChangesPending:
           height = '385px';
           break;

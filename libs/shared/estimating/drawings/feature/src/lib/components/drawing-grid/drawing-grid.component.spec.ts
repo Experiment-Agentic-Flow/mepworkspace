@@ -239,7 +239,7 @@ describe('DrawingGridComponent', () => {
           useFactory: () => configFactory(),
         },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -408,7 +408,7 @@ describe('DrawingGridComponent', () => {
         if (shouldShow) {
           expect(mepGrid.gridOptions.toolbarOptions.items).toEqual(
             expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })]) &&
-              expect.arrayContaining([expect.objectContaining({ text: 'drawingsFeature.runAIOnDrawings.runAI' })])
+              expect.arrayContaining([expect.objectContaining({ text: 'drawingsFeature.runAIOnDrawings.autoTakeoff' })])
           );
         } else {
           expect(mepGrid.gridOptions.toolbarOptions.items).not.toEqual(

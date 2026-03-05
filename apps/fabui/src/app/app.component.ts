@@ -50,16 +50,18 @@ export class AppComponent implements OnInit, OnDestroy {
     const initialShowLayout =
       !this.router.url.includes('/login') &&
       !this.router.url.includes('/logout') &&
-      !this.router.url.includes('/externalRedirect');
+      !this.router.url.includes('/externalRedirect') &&
+      !this.router.url.includes('/detached-bom');
 
     this.showLayout$ = this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
       map(() => {
         const currentUrl = this.router.url;
         // Hide layout for login, logout, external redirect routes
-        return !currentUrl.includes('/login') &&
-              !currentUrl.includes('/logout') &&
-              !currentUrl.includes('/externalRedirect');
+          return !currentUrl.includes('/login') &&
+            !currentUrl.includes('/logout') &&
+            !currentUrl.includes('/externalRedirect') &&
+            !currentUrl.includes('/detached-bom');
       }),
       startWith(initialShowLayout)
     );

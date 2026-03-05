@@ -1,4 +1,2 @@
+import '@hcworkspace/shared/testing/utilities/jest-extensions';
 import 'jest-canvas-mock';
-import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
-
-setupZoneTestEnv();

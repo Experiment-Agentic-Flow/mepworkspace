@@ -1,11 +1,13 @@
 import { Location } from '@angular/common';
-import { Component, EventEmitter, Input, Output, signal, provideZoneChangeDetection } from '@angular/core';
+import { Component, EventEmitter, Input, Output, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StylesOverviewComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { ScalesSettingsComponent } from '@hcworkspace/shared/estimating/drawing-scales/feature';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { UserCompanySettingsFeatures } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import {
@@ -18,7 +20,6 @@ import {
   VerticalLengths,
   verticalLength,
 } from '@hcworkspace/shared/estimating/user-company-settings/model';
-import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -35,10 +36,12 @@ import { SettingsManagementComponent } from './settings-management.component';
 describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
   let fixture: ComponentFixture<SettingsManagementComponent>;
+
+  let activatedRoute: ActivatedRoute;
   let location;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let sharedUserCompanySettingsFacade: SharedUserCompanySettingsFacade;
   let userSettingsApi: UserSettingsApi;
-  let activatedRoute: ActivatedRoute;
 
   @Component({
     selector: 'mep-user-settings',
@@ -118,6 +121,8 @@ describe('SettingsManagementComponent', () => {
     });
     userCompanySettingsFeatures = MockService(UserCompanySettingsFeatures, {
       companyDetails: signal(false),
+    });
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
       aiSymbolLibrary: signal(false),
     });
     activatedRoute = MockService(ActivatedRoute);
@@ -157,6 +162,10 @@ describe('SettingsManagementComponent', () => {
         {
           provide: UserCompanySettingsFeatures,
           useValue: userCompanySettingsFeatures,
+        },
+        {
+          provide: SharedGraphicalTakeoffFeatures,
+          useValue: sharedGraphicalTakeoffFeatures,
         },
         {
           provide: ActivatedRoute,
@@ -321,8 +330,8 @@ describe('SettingsManagementComponent', () => {
 
   describe('AI Symbol Library settings link', () => {
     it('aiSymbolLibrary feature is enabled', () => {
-      const userCompanySettingsFeatures = TestBed.inject(UserCompanySettingsFeatures);
-      jest.spyOn(userCompanySettingsFeatures, 'aiSymbolLibrary').mockReturnValue(true);
+      const sharedGraphicalTakeoffFeatures = TestBed.inject(SharedGraphicalTakeoffFeatures);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockReturnValue(true);
 
       createComponent();
 
@@ -337,8 +346,8 @@ describe('SettingsManagementComponent', () => {
     });
 
     it('aiSymbolLibrary feature is disabled', () => {
-      const userCompanySettingsFeatures = TestBed.inject(UserCompanySettingsFeatures);
-      jest.spyOn(userCompanySettingsFeatures, 'aiSymbolLibrary').mockReturnValue(false);
+      const sharedGraphicalTakeoffFeatures = TestBed.inject(SharedGraphicalTakeoffFeatures);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockReturnValue(false);
 
       createComponent();
 
