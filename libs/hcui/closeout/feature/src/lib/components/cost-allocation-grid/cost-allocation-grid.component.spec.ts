@@ -213,32 +213,45 @@ describe('CostAllocationGridComponent', () => {
     });
   });
 
-  describe('selectionChanged output', () => {
-    it('should emit selectionChanged with count of selected rows', () => {
+  describe('selectedItemsChanged output', () => {
+    it('should emit selectedItemsChanged with the matching CostAllocation objects for the selected row keys', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       component.ngOnInit();
-      const emitSpy = jest.spyOn(component.selectionChanged, 'emit');
+      const emitSpy = jest.spyOn(component.selectedItemsChanged, 'emit');
 
-      component.gridOptions.onSelectionChanged?.({ selectedRowKeys: ['1', '2', '3'] } as any);
+      component.gridOptions.onSelectionChanged?.({ selectedRowKeys: ['alloc-1', 'alloc-2'] } as any);
 
-      expect(emitSpy).toHaveBeenCalledWith(3);
+      expect(emitSpy).toHaveBeenCalledWith(mockCostAllocations);
     });
 
-    it('should emit 0 when selection is empty', () => {
+    it('should emit only the allocations matching the selected row keys', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       component.ngOnInit();
-      const emitSpy = jest.spyOn(component.selectionChanged, 'emit');
+      const emitSpy = jest.spyOn(component.selectedItemsChanged, 'emit');
+
+      component.gridOptions.onSelectionChanged?.({ selectedRowKeys: ['alloc-1'] } as any);
+
+      expect(emitSpy).toHaveBeenCalledWith([mockCostAllocations[0]]);
+    });
+
+    it('should emit an empty array when selection is empty', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
+      component.ngOnInit();
+      const emitSpy = jest.spyOn(component.selectedItemsChanged, 'emit');
 
       component.gridOptions.onSelectionChanged?.({ selectedRowKeys: [] } as any);
 
-      expect(emitSpy).toHaveBeenCalledWith(0);
+      expect(emitSpy).toHaveBeenCalledWith([]);
     });
 
-    it('should emit 0 when selectedRowKeys is undefined', () => {
+    it('should emit an empty array when selectedRowKeys is undefined', () => {
+      fixture.componentRef.setInput('costAllocations', mockCostAllocations);
       component.ngOnInit();
-      const emitSpy = jest.spyOn(component.selectionChanged, 'emit');
+      const emitSpy = jest.spyOn(component.selectedItemsChanged, 'emit');
 
       component.gridOptions.onSelectionChanged?.({} as any);
 
-      expect(emitSpy).toHaveBeenCalledWith(0);
+      expect(emitSpy).toHaveBeenCalledWith([]);
     });
   });
 
