@@ -1,4 +1,4 @@
-import { Component, getDebugNode, provideZoneChangeDetection } from '@angular/core';
+import { ChangeDetectorRef, Component, getDebugNode, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AlternateItemsFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { AlternateDialogComponent } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
@@ -117,7 +117,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
   });
 
   describe('Alternate Icon Hover', () => {
-    it('should dispatch alternateItemSelected and map ReplacedItemDetail to ItemDetails on hover', fakeAsync(() => {
+    it('should dispatch alternateItemSelected and map ReplacedItemDetail to ItemDetails on hover', () => {
       const alternateItemsFacade = TestBed.inject(AlternateItemsFacade);
       alternateItemsFacade.selectedReplacedItemDetail$ = of({
         id: 'replaced-id-1',
@@ -127,30 +127,25 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
         sizeString: 'size-string-1',
       });
       const spy = jest.spyOn(alternateItemsFacade, 'alternateItemSelected');
+      const cdr = { detectChanges: jest.fn() } as unknown as ChangeDetectorRef;
 
-      const fixture = TestBed.createComponent(WrapperComponent);
-      fixture.componentInstance.dataSource = [
-        {
-          itemDescription: 'item-description-1',
-          replacedId: 'replaced-id-1',
-        },
-      ];
-      fixture.detectChanges();
-      tick(100);
+      const component = new SummaryDescriptionCellTemplateComponent(
+        alternateItemsFacade,
+        {} as any,
+        cdr
+      );
 
-      const summaryDescriptionComponent = fixture.debugElement.children[0].children[0].children[0]
-        .componentInstance as SummaryDescriptionCellTemplateComponent;
-      summaryDescriptionComponent.onAlternateIconHover('replaced-id-1');
-      tick(100);
+      component.onAlternateIconHover('replaced-id-1');
 
       expect(spy).toHaveBeenCalledWith('replaced-id-1');
-      expect(summaryDescriptionComponent.alternateItemDetailsForTooltip).toEqual({
+      expect(component.alternateItemDetailsForTooltip).toEqual({
         catalogNumber: 'catalog-number-1',
         itemDescription: 'item-description-1',
         size: 'size-string-1',
         manufacturer: 'manufacturer-1',
       });
-    }));
+      expect(cdr.detectChanges).toHaveBeenCalled();
+    });
   });
 
   describe('Description Field', () => {
