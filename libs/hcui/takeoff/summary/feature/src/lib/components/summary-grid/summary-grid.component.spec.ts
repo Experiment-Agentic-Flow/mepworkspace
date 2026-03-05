@@ -586,7 +586,7 @@ describe('SummaryGridComponent', () => {
       const exportPromise = Promise.resolve(true);
       component.excelExporter.exportDataGrid = jest.fn().mockReturnValue(exportPromise);
 
-      component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      component.downloadBom();
 
       expect(component.excelExporter.exportDataGrid).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -605,7 +605,7 @@ describe('SummaryGridComponent', () => {
       const exportPromise = Promise.resolve(true);
       component.excelExporter.exportDataGrid = jest.fn().mockReturnValue(exportPromise);
 
-      component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
+      component.downloadBom();
 
       expect(component.excelExporter.exportDataGrid).toHaveBeenCalledWith(
         expect.objectContaining({

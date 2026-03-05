@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BidBreakdownDefinition, BidBreakdownView } from '@hcworkspace/hcui/bid-breakdowns/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -19,24 +19,22 @@ jest.unmock('./bid-breakdown-view-grid.component');
 
 @Injectable()
 class MockBidBreakdownViewGridConfig {
-  capturedExportCallback: (() => void) | null = null;
-
-  getGridOptions = jest.fn((data: BidBreakdownView[], onExportClick: () => void): MEPGridOptions => {
-    // Store the callback for easy access in tests
-    this.capturedExportCallback = onExportClick;
-    return {
-      dataSource: data,
-      keyExpr: 'description',
-      columns: [],
-      stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
-      toolbarOptions: {
-        visible: true,
-        showColumnGrouping: true,
-        showColumnPicker: true,
-        items: [],
-      },
-    } as MEPGridOptions;
-  });
+  getGridOptions = jest.fn(
+    (data: BidBreakdownView[], downloadBidBreakdownTemplate: TemplateRef<unknown> | null): MEPGridOptions => {
+      return {
+        dataSource: data,
+        keyExpr: 'description',
+        columns: [],
+        stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
+        toolbarOptions: {
+          visible: true,
+          showColumnGrouping: true,
+          showColumnPicker: true,
+          items: [],
+        },
+      } as MEPGridOptions;
+    }
+  );
 }
 
 describe('BidBreakdownViewGridComponent', () => {
@@ -179,17 +177,19 @@ describe('BidBreakdownViewGridComponent', () => {
       expect(component.gridOptions.dataSource).toBeDefined();
       expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
         mockBidBreakdownViewData,
-        mockGridConfig.capturedExportCallback
+        component.downloadBidBreakdownTemplate
       );
       expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-view-grid-user-state-test-user-123');
     });
 
-    it('should pass export callback to grid config', () => {
+    it('should pass download template to grid config', () => {
       fixture.componentRef.setInput('data', mockBidBreakdownViewData);
       component.ngOnInit();
 
-      expect(mockGridConfig.capturedExportCallback).toBeDefined();
-      expect(typeof mockGridConfig.capturedExportCallback).toBe('function');
+      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
+        mockBidBreakdownViewData,
+        component.downloadBidBreakdownTemplate
+      );
     });
 
     [
@@ -208,7 +208,10 @@ describe('BidBreakdownViewGridComponent', () => {
         setupInput();
         component.ngOnInit();
 
-        expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(expectedData, mockGridConfig.capturedExportCallback);
+        expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(
+          expectedData,
+          component.downloadBidBreakdownTemplate
+        );
         expect(component.gridOptions).toBeDefined();
       });
     });
@@ -259,7 +262,7 @@ describe('BidBreakdownViewGridComponent', () => {
       fixture.componentRef.setInput('data', newData);
       component.ngOnInit();
 
-      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(newData, mockGridConfig.capturedExportCallback);
+      expect(mockGridConfig.getGridOptions).toHaveBeenCalledWith(newData, component.downloadBidBreakdownTemplate);
     });
   });
 
@@ -336,7 +339,7 @@ describe('BidBreakdownViewGridComponent', () => {
         } as Partial<DxDataGridComponent>,
       } as Partial<MEPGridComponent> as MEPGridComponent;
 
-      mockGridConfig.capturedExportCallback!();
+      component.onExportClick();
 
       expect(mockExportService.exportGrid).toHaveBeenCalledWith({
         gridInstance: component.mepGrid.dxGrid.instance,
@@ -348,7 +351,7 @@ describe('BidBreakdownViewGridComponent', () => {
     it('should not call export service if grid instance is not available', () => {
       component.mepGrid = null as unknown as MEPGridComponent;
 
-      mockGridConfig.capturedExportCallback!();
+      component.onExportClick();
 
       expect(mockExportService.exportGrid).not.toHaveBeenCalled();
     });
@@ -356,7 +359,7 @@ describe('BidBreakdownViewGridComponent', () => {
     it('should not call export service if dxGrid is not available', () => {
       component.mepGrid = { dxGrid: null } as Partial<MEPGridComponent> as MEPGridComponent;
 
-      mockGridConfig.capturedExportCallback!();
+      component.onExportClick();
 
       expect(mockExportService.exportGrid).not.toHaveBeenCalled();
     });
@@ -366,7 +369,7 @@ describe('BidBreakdownViewGridComponent', () => {
         dxGrid: { instance: null } as Partial<DxDataGridComponent>,
       } as Partial<MEPGridComponent> as MEPGridComponent;
 
-      mockGridConfig.capturedExportCallback!();
+      component.onExportClick();
 
       expect(mockExportService.exportGrid).not.toHaveBeenCalled();
     });
@@ -383,7 +386,7 @@ describe('BidBreakdownViewGridComponent', () => {
         .spyOn(mockEstimatesApi, 'selectedEstimate')
         .mockReturnValue({ id: '2', name: 'Updated Estimate' } as Estimate);
 
-      mockGridConfig.capturedExportCallback!();
+      component.onExportClick();
 
       expect(mockExportService.exportGrid).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -404,7 +407,7 @@ describe('BidBreakdownViewGridComponent', () => {
         .spyOn(mockBidBreakdownFacade, 'selectedBidBreakdownDefinition')
         .mockReturnValue({ name: 'Updated Breakdown' } as BidBreakdownDefinition);
 
-      mockGridConfig.capturedExportCallback!();
+      component.onExportClick();
 
       expect(mockExportService.exportGrid).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -422,7 +425,7 @@ describe('BidBreakdownViewGridComponent', () => {
 
       jest.spyOn(mockEstimatesApi, 'selectedEstimate').mockReturnValue(null as unknown as Estimate);
 
-      mockGridConfig.capturedExportCallback!();
+      component.onExportClick();
 
       expect(mockExportService.exportGrid).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -441,7 +444,7 @@ describe('BidBreakdownViewGridComponent', () => {
         } as Partial<DxDataGridComponent>,
       } as Partial<MEPGridComponent> as MEPGridComponent;
 
-      mockGridConfig.capturedExportCallback!();
+      component.onExportClick();
 
       expect(mockExportService.exportGrid).toHaveBeenCalledWith(
         expect.objectContaining({

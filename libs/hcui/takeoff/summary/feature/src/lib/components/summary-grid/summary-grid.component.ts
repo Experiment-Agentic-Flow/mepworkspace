@@ -101,6 +101,7 @@ export class SummaryGridComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('notificationsTemplate', { static: true }) notificationsTemplate: TemplateRef<any>;
   @ViewChild('notificationsFilterApplied', { static: true }) notificationsFilterApplied: TemplateRef<any>;
+  @ViewChild('downloadBomTemplate', { static: true }) downloadBomTemplate: TemplateRef<any>;
 
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly distributorManagementApi = inject(DistributorManagementApi);
@@ -299,11 +300,11 @@ export class SummaryGridComponent implements OnInit {
     }
   };
 
-  private downloadBom() {
+  downloadBom() {
     this.exportDataGrid(this.selectedRows$.value.length > 0);
   }
 
-  exportDataGrid(areSelectedRows: boolean) {
+  private exportDataGrid(areSelectedRows: boolean) {
     /*https://jira.trimble.tools/browse/HON-23579 workaround to solve the issue.
     Temporarily disabling remoteOperations for filtering.*/
     (this.mepGrid.dxGrid.remoteOperations as any).filtering = !areSelectedRows;
@@ -648,15 +649,10 @@ export class SummaryGridComponent implements OnInit {
     this.gridOptions.toolbarOptions.showColumnGrouping = true;
     this.gridOptions.toolbarOptions.items = [
       {
-        ...defaultCustomButtonToolbarItem,
+        ...defaultCustomHtmlToolbarItem,
         id: 'summary-download-bom',
-        dataProductId: 'downloadBomButton',
-        itemClicked: () => {
-          this.downloadBom();
-        },
-        iconOnly: true,
-        icon: 'download_line',
-        templateCssClass: 'modus-icons modus-icons--outlined',
+        dataProductId: 'downloadBomToolbarItem',        
+        htmlTemplateRef: this.downloadBomTemplate, //
         tooltipText: this.translocoService.translate('summary.footer.downloadBom'),
       },
       {
