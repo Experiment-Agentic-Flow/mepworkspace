@@ -13,5 +13,13 @@
     "termsOfUse": "Conditions d'utilisation",
     "caNotice": "Avis de collecte de la Californie",
     "privacyChoices": "Vos choix en matière de confidentialité (États-Unis)"
+  },
+  "links": {
+    "myProfile": "Mon profil",
+    "myProducts": "Mes produits",
+    "network": "Le réseau",
+    "supportCenter": "Centre d'assistance",
+    "setMcaToken": "Définir le jeton MCAA",
+    "regionSetting": "Paramètres régionaux"
   }
 }

@@ -10,6 +10,21 @@
     }
   },
   "bidBreakdownViewGrid": {
+    "noDataTitle": "Pas de données sur la répartition des offres",
+    "noDataMessagePart1": "Pour remplir cette vue, ajoutez des",
+    "noDataMessagePart2": "ou définissez des coûts (tels que",
+    "noDataMessagePart3": "ou",
+    "noDataMessagePart4": "). Une fois ces dépenses attribuées à une répartition des travaux, le total de votre offre apparaîtra ici.",
+    "links": {
+      "takeoff": "articles",
+      "indirectLabor": "la main-d'œuvre indirecte",
+      "rentalEquipment": "le matériel de location",
+      "generalExpenses": "les frais généraux",
+      "subContractors": "les sous-traitants",
+      "quotes": "les devis"
+    },
+    "allocateCost": "Allouer les coûts",
+    "allocateCostTooltip": "Allouer les coûts aux répartitions du travail",
     "columns": {
       "description": "Description",
       "total": "Total",

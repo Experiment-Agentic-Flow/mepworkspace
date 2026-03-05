@@ -37,7 +37,7 @@ describe('createGroupingOptions', () => {
     const amberCellNotification = amberCellNotificationOption();
     expect(amberCellNotification.iconMode).toEqual('image');
     expect(amberCellNotification.iconImageUrl).toEqual('assets/shared/images/priority-amber.svg');
-    expect(amberCellNotification.notificationCssClass).toEqual('notification amber-notification');
+    expect(amberCellNotification.notificationCssClass).toEqual('notification');
   });
 
   it('should show green notification in grid cell', () => {

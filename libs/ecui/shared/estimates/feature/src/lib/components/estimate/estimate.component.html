@@ -22,7 +22,6 @@
     </div>
   }
 
-  <!-- <div *ngIf="!deleted && !showManageTotalsPage" class="col row-header h-100" > -->
   <div [ngClass]="[displayingSpreadsheetAndToolbarAndSidePanel ? 'showComponent' : 'hideComponent', 'col', 'row-header', 'h-100']" >
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <!-- Button is 2/3 of menu width -->
@@ -108,7 +107,7 @@
         (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
       </icon-button>
       @if (findState.findIsExpanded) {
-        <div style.margin-right="20px">
+        <div [style.margin-right]="'20px'">
           <text-input
             #findTextInput
             [id]="'find-text-input'"
@@ -140,7 +139,7 @@
       }
       <div class="row" style="position: absolute; right: 5px;">
         <icon-button
-          [isSvgIcon]="false" [icon]="'settings'" [id]="settings" [title]="tl('settings')" [disabled]="false"
+          [isSvgIcon]="false" [icon]="'settings'" [id]="'settings'" [title]="tl('settings')" [disabled]="false"
           (onButton)="onToolbarButton('settings')" [pressed]="false">
         </icon-button>
       </div>
@@ -208,7 +207,6 @@
     <!-- calculateHeight sets grid height -->
     <div #gridDiv id="gridDiv" class="row">
       <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
-        <!-- [commandExecuter]="commandExecuter" -->
         <twine-spreadsheet
           #spreadsheet
           [customUnitEditor]="customUnitEditor"
@@ -375,16 +373,6 @@
           </div>
         </div>
       }
-      <!-- <div *ngIf="estimateWbsHierarchyId" class="col h-100 wbs-popup">
-      <twineworkspace-wbs
-        [wbsHierarchyId]="estimateWbsHierarchyId"
-        [wbsCreateCaller]="wbsCreateCaller"
-        [estimateDataAccess]="estimateDataAccess"
-        (close)="onCloseWbsItemsTable($event)"
-        >
-        Loading WBS...
-      </twineworkspace-wbs>
-    </div> -->
   </div>
 
   <statusbar [columnInfos]="statusbarEntries" [entryTextGetter]="statusbarEntryTextGetter"></statusbar>

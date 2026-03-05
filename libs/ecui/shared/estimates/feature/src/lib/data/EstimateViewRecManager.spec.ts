@@ -500,4 +500,16 @@ describe('estimateViewRecManager', () => {
     tpri.totalsPageItem = undefined;
     estimateViewRecManager.rowWasDeleted(tpri, ChangeMethod.RowDelete);
   });
+
+  it('destroy should unsubscribe totals page engine resources', () => {
+    const totalsPageEngineSub = jasmine.createSpyObj('Subscription', ['unsubscribe']);
+
+    (estimateViewRecManager as any).totalsPageEngineSub = totalsPageEngineSub;
+
+    estimateViewRecManager.destroy();
+
+    expect(totalsPageEngineSub.unsubscribe).toHaveBeenCalledTimes(1);
+    expect((estimateViewRecManager as any).totalsPageEngineSub).toBeUndefined();
+    expect(() => estimateViewRecManager.destroy()).not.toThrow();
+  });
 });
