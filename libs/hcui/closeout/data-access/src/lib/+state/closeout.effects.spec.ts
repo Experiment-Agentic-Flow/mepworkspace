@@ -1712,42 +1712,28 @@ describe('CloseoutEffects', () => {
     }, 0);
   });
 
-  it('should not raise global api error for validation HttpErrorResponse status 400', () => {
-    const errorResponse = new HttpErrorResponse({
-      error: 'validation error',
-      status: 400,
-      statusText: 'Bad Request',
+  [
+    { status: 400, statusText: 'Bad Request' },
+    { status: 422, statusText: 'Unprocessable Entity' },
+  ].forEach(({ status, statusText }) => {
+    it(`should not raise global api error for validation HttpErrorResponse status ${status}`, () => {
+      const errorResponse = new HttpErrorResponse({
+        error: 'validation error',
+        status,
+        statusText,
+      });
+      closeoutService.saveLabor = () => throwError(() => errorResponse);
+
+      actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Breakdown) });
+
+      expect(effects.startReview$).toBeObservable(
+        hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
+      );
+
+      setTimeout(() => {
+        expect(closeoutFacade.raiseApiError).not.toHaveBeenCalled();
+      }, 0);
     });
-    closeoutService.saveLabor = () => throwError(() => errorResponse);
-
-    actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Breakdown) });
-
-    expect(effects.startReview$).toBeObservable(
-      hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
-    );
-
-    setTimeout(() => {
-      expect(closeoutFacade.raiseApiError).not.toHaveBeenCalled();
-    }, 0);
-  });
-
-  it('should not raise global api error for validation HttpErrorResponse status 422', () => {
-    const errorResponse = new HttpErrorResponse({
-      error: 'validation error',
-      status: 422,
-      statusText: 'Unprocessable Entity',
-    });
-    closeoutService.saveLabor = () => throwError(() => errorResponse);
-
-    actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Breakdown) });
-
-    expect(effects.startReview$).toBeObservable(
-      hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
-    );
-
-    setTimeout(() => {
-      expect(closeoutFacade.raiseApiError).not.toHaveBeenCalled();
-    }, 0);
   });
 
   it('should log error in apiErrorRaise method for NOT HttpErrorResponse instance', () => {
