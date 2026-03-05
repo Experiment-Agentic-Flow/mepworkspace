@@ -1731,6 +1731,25 @@ describe('CloseoutEffects', () => {
     }, 0);
   });
 
+  it('should not raise global api error for validation HttpErrorResponse status 422', () => {
+    const errorResponse = new HttpErrorResponse({
+      error: 'validation error',
+      status: 422,
+      statusText: 'Unprocessable Entity',
+    });
+    closeoutService.saveLabor = () => throwError(() => errorResponse);
+
+    actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Breakdown) });
+
+    expect(effects.startReview$).toBeObservable(
+      hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
+    );
+
+    setTimeout(() => {
+      expect(closeoutFacade.raiseApiError).not.toHaveBeenCalled();
+    }, 0);
+  });
+
   it('should log error in apiErrorRaise method for NOT HttpErrorResponse instance', () => {
     const errorResponse = new ErrorEvent('ERROR', { error: 400, message: 'error message' });
     closeoutService.saveLabor = () => throwError(() => errorResponse);
