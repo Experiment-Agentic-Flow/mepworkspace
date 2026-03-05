@@ -18,3 +18,22 @@
     }
   }
 }
+
+::ng-deep .summary-alternate-tooltip {
+  .dx-overlay-content {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .dx-popover-arrow:after {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+#alternateDialog {
+  text-align: left;
+  position: fixed;
+  top: -10px;
+  left: 8px;
+}
