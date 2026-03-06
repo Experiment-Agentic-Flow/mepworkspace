@@ -609,24 +609,6 @@ export class SummaryGridComponent implements OnInit {
       filterPanel: state.filterPanel,
     };
     this.userSettingsApi.updateUserSettings(gridStoreKey, settingsToStore);
-
-    // Store grouping per estimate (only if estimateId is known)
-    if (!this.currentEstimateId) {
-      return;
-    }
-    const estimateGroupingKey = this.getEstimateGroupingKey(gridStoreKey);
-    const grouping: Record<string, number> = {};
-    state.columns?.forEach((col) => {
-      if (col.groupIndex !== undefined && col.groupIndex >= 0) {
-        grouping[col.dataField] = col.groupIndex;
-      }
-    });
-
-    if (Object.keys(grouping).length > 0) {
-      this.userSettingsApi.updateUserSettings(estimateGroupingKey, grouping);
-    } else {
-      this.userSettingsApi.updateUserSettings(estimateGroupingKey, undefined);
-    }
   }
 
   private getEstimateGroupingKey(gridStoreKey: string): string {
@@ -650,7 +632,6 @@ export class SummaryGridComponent implements OnInit {
     this.gridOptions.stateStoring = {
       enabled: true,
       type: 'custom',
-      savingTimeout: 0,
       customSave: (state) => {
         this.customSave(state, summaryGrid_settingsKey);
       },
@@ -944,6 +925,23 @@ export class SummaryGridComponent implements OnInit {
 
   private onGroupingSelectionChanged(groupKeys: string[]) {
     this.requestOptions.groupKeys = [...groupKeys];
+    this.saveEstimateGrouping(groupKeys);
+  }
+
+  private saveEstimateGrouping(groupKeys: string[]) {
+    if (!this.currentEstimateId) {
+      return;
+    }
+    const estimateGroupingKey = this.getEstimateGroupingKey(summaryGrid_settingsKey);
+    if (groupKeys.length > 0) {
+      const grouping: Record<string, number> = {};
+      groupKeys.forEach((key, index) => {
+        grouping[key] = index;
+      });
+      this.userSettingsApi.updateUserSettings(estimateGroupingKey, grouping);
+    } else {
+      this.userSettingsApi.updateUserSettings(estimateGroupingKey, undefined);
+    }
   }
 
   private setupGetPriceButtonOptions() {
