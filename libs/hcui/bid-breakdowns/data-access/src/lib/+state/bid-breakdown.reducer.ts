@@ -7,7 +7,7 @@ export const BID_BREAKDOWN_FEATURE_KEY = 'bidBreakdown';
 export interface BidBreakdownState {
   bidBreakdownDefinitions: BidBreakdownDefinition[];
   selectedBidBreakdownDefinition: BidBreakdownDefinition | null;
-  loaded: boolean;
+  bidBreakdownDefinitionsLoaded: boolean;
 }
 
 export interface BidBreakdownPartialState {
@@ -17,26 +17,26 @@ export interface BidBreakdownPartialState {
 export const initialBidBreakdownState: BidBreakdownState = {
   bidBreakdownDefinitions: [],
   selectedBidBreakdownDefinition: null,
-  loaded: false,
+  bidBreakdownDefinitionsLoaded: false,
 };
 
 export const bidBreakdownReducer = createReducer(
   initialBidBreakdownState,
   on(BidBreakdownActions.loadBidBreakdownDefinitions, (state) => ({
     ...state,
-    loaded: false,
+    bidBreakdownDefinitionsLoaded: false,
     bidBreakdownDefinitions: [],
     selectedBidBreakdownDefinition: null,
   })),
-  on(BidBreakdownActions.bidBreakdownsLoaded, (state, { bidBreakdownDefinitions }) => ({
+  on(BidBreakdownActions.bidBreakdownDefinitionsLoaded, (state, { bidBreakdownDefinitions }) => ({
     ...state,
     bidBreakdownDefinitions,
-    loaded: true,
+    bidBreakdownDefinitionsLoaded: true,
   })),
-  on(BidBreakdownActions.bidBreakdownsLoadError, (state) => ({
+  on(BidBreakdownActions.bidBreakdownDefinitionsLoadError, (state) => ({
     ...state,
     bidBreakdownDefinitions: [],
-    loaded: false,
+    bidBreakdownDefinitionsLoaded: false,
   })),
   on(BidBreakdownActions.selectBidBreakdownDefinition, (state, { bidBreakdownDefinition }) => ({
     ...state,

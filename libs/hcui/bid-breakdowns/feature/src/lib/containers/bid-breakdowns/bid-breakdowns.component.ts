@@ -14,7 +14,7 @@ import { BidBreakdownGridComponent } from '../../components/bid-breakdowns-grid/
 export class BidBreakdownsComponent implements OnInit {
   private readonly bidBreakdownFacade = inject(BidBreakdownFacade);
 
-  readonly loaded = this.bidBreakdownFacade.loaded;
+  readonly bidBreakdownDefinitionsLoaded = this.bidBreakdownFacade.bidBreakdownDefinitionsLoaded;
   readonly bidBreakdownData = this.bidBreakdownFacade.bidBreakdownDefinitions;
 
   ngOnInit(): void {

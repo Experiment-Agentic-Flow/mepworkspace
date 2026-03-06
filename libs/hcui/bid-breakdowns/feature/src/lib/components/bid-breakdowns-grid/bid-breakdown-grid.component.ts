@@ -9,7 +9,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { BidBreakdownGridColumnDefinition } from './configuration/bid-breakdown-grid-column-definition';
 import { BidBreakdownGridConfig } from './configuration/bid-breakdown-grid-config';
 import { RowDblClickEvent } from 'devextreme/ui/data_grid';
-import { SharedUserInterfaceMepSpinnerModule } from "@hcworkspace/shared/user-interface/mep-spinner";
 
 const BID_BREAKDOWN_VIEW_PATH = 'bid-breakdown-view';
 @Component({
@@ -17,11 +16,11 @@ const BID_BREAKDOWN_VIEW_PATH = 'bid-breakdown-view';
   templateUrl: './bid-breakdown-grid.component.html',
   styleUrls: ['./bid-breakdown-grid.component.scss'],
   standalone: true,
-  imports: [CommonModule, SharedUserInterfaceMepGridModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [CommonModule, SharedUserInterfaceMepGridModule],
   providers: [BidBreakdownGridConfig, BidBreakdownGridColumnDefinition],
 })
 export class BidBreakdownGridComponent {
-  data = input<BidBreakdownDefinition[]>([]);  
+  data = input<BidBreakdownDefinition[]>([]);
 
   private readonly gridConfig = inject(BidBreakdownGridConfig);
   private readonly authenticateApi = inject(AuthenticateApi);
@@ -37,8 +36,8 @@ export class BidBreakdownGridComponent {
     this.gridOptions.onRowDblClick = this.onRowDblClick;
 
     effect(() => {
-      if (this.bidBreakdownFacade.loaded()) {        
-        this.gridOptions.dataSource = this.data().map((d) => this.toDefinitionView(d));
+      if (this.bidBreakdownFacade.bidBreakdownDefinitionsLoaded()) {
+        this.gridOptions.dataSource = this.data().map((definition) => this.toDefinitionView(definition));
       }
     });
   }
@@ -49,7 +48,7 @@ export class BidBreakdownGridComponent {
       estimateId: definition.estimateId,
       name: definition.name,
       groupedBy: definition.groupedBy
-        .map((g) => this.translocoService.translate(`bidBreakdownFeature.bidBreakdownsGrid.${g}`))
+        .map((group) => this.translocoService.translate(`bidBreakdownFeature.bidBreakdownsGrid.${group}`))
         .join(' -> '),
       roundTotal:
         definition.roundTotal === 0
@@ -63,7 +62,7 @@ export class BidBreakdownGridComponent {
   }
 
   private readonly onRowDblClick = (e: RowDblClickEvent<BidBreakdownDefinitionView>) => {
-    const original = this.data().find((d) => d.id === e.data.id);
+    const original = this.data().find((definition) => definition.id === e.data.id);
     if (original) {
       this.bidBreakdownFacade.selectBidBreakdownDefinition(original);
     }

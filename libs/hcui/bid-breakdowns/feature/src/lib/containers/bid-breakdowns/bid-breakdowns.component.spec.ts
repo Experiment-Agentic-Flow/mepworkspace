@@ -33,7 +33,7 @@ describe('BidBreakdownsComponent', () => {
   beforeEach(async () => {
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdownDefinitions: signal(mockBidBreakdownData),
-      loaded: signal(true),
+      bidBreakdownDefinitionsLoaded: signal(true),
       loadBidBreakdownDefinitions: jest.fn(),
     });
     spyOnAllFunctions(bidBreakdownFacade);
@@ -59,9 +59,9 @@ describe('BidBreakdownsComponent', () => {
     });
   });
 
-  describe('loaded', () => {
-    it('should reflect loaded signal from facade', () => {
-      expect(component.loaded()).toBe(true);
+  describe('bidBreakdownDefinitionsLoaded', () => {
+    it('should reflect bidBreakdownDefinitionsLoaded signal from facade', () => {
+      expect(component.bidBreakdownDefinitionsLoaded()).toBe(true);
     });
   });
 
