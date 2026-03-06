@@ -1,5 +1,5 @@
 import { Estimate, EstimateInfo, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { createAction, props } from '@ngrx/store';
 
 export const estimatesEffectsInit = createAction('[Estimates] Init');
@@ -8,7 +8,7 @@ export const apiErrorEstimates = createAction('[Estimates] API Error Estimates',
 
 export const loadAllEstimatesInfo = createAction(
   '[Estimates] Load All Estimates Info',
-  props<{ userProjects: ProjectResponse[] }>()
+  props<{ userProjects: Project[] }>()
 );
 
 export const loadAllEstimatesInfoSuccess = createAction(
@@ -72,4 +72,3 @@ export const clearSelectedEstimate = createAction('[Estimates] Clear Selected Es
 export const selectSubJob = createAction('[Estimates] Select Sub Job', props<{ subJob: SubJob }>());
 
 export const clearSelectedSubJob = createAction('[Estimates] Clear Selected Sub Job');
-

@@ -14,7 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { FabUi3DViewerService } from '@hcworkspace/fabui/shared/data-access';
 import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { Store } from '@ngrx/store';
 import {
@@ -52,8 +52,8 @@ export class ModelPanelComponent {
   private startWidth = 0;
 
   // Trimble Connect project selection state
-  tcProjects = signal<ProjectResponse[]>([]);
-  selectedProject = signal<ProjectResponse | null>(null);
+  tcProjects = signal<Project[]>([]);
+  selectedProject = signal<Project | null>(null);
   showProjectDropdown = signal<boolean>(false);
   loadingProjects = signal<boolean>(false);
 
@@ -87,7 +87,7 @@ export class ModelPanelComponent {
   modelVisibilityChanged = output<{ modelId: string; visible: boolean; fileName?: string }>();
 
   // Output event when TC project is selected
-  projectSelected = output<ProjectResponse>();
+  projectSelected = output<Project>();
 
   private store = inject(Store);
   private fabUi3DViewerService = inject(FabUi3DViewerService);
@@ -433,7 +433,7 @@ export class ModelPanelComponent {
   /**
    * Select a TC project from dropdown
    */
-  selectProjectFromDropdown(project: ProjectResponse): void {
+  selectProjectFromDropdown(project: Project): void {
     this.selectedProject.set(project);
     this.showProjectDropdown.set(false);
     this.projectSelected.emit(project);

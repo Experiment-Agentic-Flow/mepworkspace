@@ -16,7 +16,13 @@
       <div class="infographic-title">
         <h2>{{ title }}</h2>
       </div>
-      <div class="infographic-message" [innerHTML]="message"></div>
+      <div class="infographic-message">
+        @if (messageTemplate) {
+          <ng-container *ngTemplateOutlet="messageTemplate"></ng-container>
+        } @else {
+          <div [innerHTML]="message"></div>
+        }
+      </div>
       <ng-template [ngTemplateOutlet]="buttonTemplate"></ng-template>
       @if (buttonText && buttonAction) {
         <div class="infographic-actions">

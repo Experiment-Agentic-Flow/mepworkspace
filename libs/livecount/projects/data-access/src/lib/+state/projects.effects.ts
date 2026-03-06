@@ -1,13 +1,18 @@
 import { Injectable } from '@angular/core';
-import { ProfilesService, ProjectsActions, ProjectsEffects, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import {
+  ProfilesService,
+  ProjectsActions,
+  ProjectsEffects,
+  ProjectsService,
+} from '@hcworkspace/shared/platform/projects/data-access';
+import { Project, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, switchMap, withLatestFrom } from 'rxjs/operators';
-import { LivecountProjectsFacade } from './projects.facade';
 import * as LivecountProjectsActions from './projects.actions';
+import { LivecountProjectsFacade } from './projects.facade';
 
 @Injectable()
 export class LivecountProjectsEffects extends ProjectsEffects {
@@ -26,7 +31,8 @@ export class LivecountProjectsEffects extends ProjectsEffects {
         };
 
         return this.projectsService.createProject(project).pipe(
-          switchMap((project: ProjectResponse) => {
+          switchMap((projectResponse: ProjectResponse) => {
+            const project: Project = { ...projectResponse, currentUserRole: 'ADMIN' };
             return of(LivecountProjectsActions.createProjectForJobSuccess(project));
           }),
           catchError(() => {
