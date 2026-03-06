@@ -55,6 +55,8 @@ describe('createGridOptions', () => {
     expect(options.showFiltersCount).toEqual(false);
     expect(options.showColumnHeaderTooltips).toEqual(false);
     expect(options.disableCellEditor).toEqual(undefined);
+    expect(options.showContextMenu).toEqual(false);
+    expect(options.showSortMenuItems).toEqual(false);
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -101,6 +103,8 @@ describe('createGridOptions', () => {
       showFiltersCount: true,
       showColumnHeaderTooltips: true,
       disableCellEditor: disableCellEditor,
+      showContextMenu: true,
+      showSortMenuItems: true,
     });
 
     expect(options.dataSource).toEqual([{}]);
@@ -144,5 +148,7 @@ describe('createGridOptions', () => {
     expect(options.showFiltersCount).toEqual(true);
     expect(options.showColumnHeaderTooltips).toEqual(true);
     expect(options.disableCellEditor).toEqual(disableCellEditor);
+    expect(options.showContextMenu).toEqual(true);
+    expect(options.showSortMenuItems).toEqual(true);
   });
 });
