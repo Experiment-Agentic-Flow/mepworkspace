@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Project, ProjectStatus } from '@hcworkspace/fabui/projects/models';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import {
   ActiveFilterChip,
   applyFiltersExcept,
@@ -9,16 +10,15 @@ import {
   CascadingSectionDefinition,
   countByAccessor,
   DateFilterChangeEvent,
+  FilterAccessorMap,
   FilterChangeEvent,
   FilterPanelComponent,
-  FilterPanelDateSection,
   FilterPanelConfig,
-  FilterAccessorMap,
+  FilterPanelDateSection,
   FilterSelectAllEvent,
   uniqueValuesByAccessor,
 } from '@hcworkspace/fabui/shared/feature';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { combineLatest } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
 import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
@@ -31,11 +31,7 @@ import {
 @Component({
   selector: 'fabui-projects-filter-panel-content',
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoModule,
-    FilterPanelComponent,
-  ],
+  imports: [CommonModule, TranslocoModule, FilterPanelComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
