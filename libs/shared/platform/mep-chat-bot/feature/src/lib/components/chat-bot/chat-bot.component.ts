@@ -1,5 +1,5 @@
 import { Component, input, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { combineLatest, filter, Subject, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, distinctUntilChanged, filter, map, of, Subject, switchMap, take, takeUntil, timer } from 'rxjs';
 import { DirectLineStatus } from '../../enum/direct-line-status.enum';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
@@ -24,6 +24,11 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   applicationName = input<string>('');
 
   private readonly unsubscribe$ = new Subject<void>();
+  private readonly panelBusy$ = new BehaviorSubject<boolean>(false);
+  readonly isSpinnerVisible$ = this.panelBusy$.pipe(
+    distinctUntilChanged(),
+    switchMap((isBusy) => (isBusy ? timer(1000).pipe(map(() => true)) : of(false)))
+  );
   private readonly agentStyle = {
     hideUploadButton: true,
     accent: '#00809d',
@@ -65,6 +70,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.setPanelBusy(true);
     const agentName = this.agentName || this.chatBotApi.agentName;
 
     this.chatBotApi.initializeSession(agentName);
@@ -115,7 +121,10 @@ export class ChatBotComponent implements OnInit, OnDestroy {
           value: { userName: name, email: email, product: this.applicationName() },
         })
         .subscribe({
-          next: () => this.chatBotApi.sessionStarted(),
+          next: () => {
+            this.chatBotApi.sessionStarted();
+            this.setPanelBusy(false);
+          },
           error: (err) => {
             console.error('Error posting startConversation event:', err);
             this.handleError();
@@ -129,6 +138,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
 
     if (!webChatContainer) {
       console.warn('WebChat container not found');
+      this.setPanelBusy(false);
       return;
     }
 
@@ -142,6 +152,7 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   }
 
   private handleError(): void {
+    this.setPanelBusy(false);
     this.chatBotApi.closeChatBot();
 
     const errorMessage = this.translocoService.translate(`${this.translationBaseSelector}.errorMessage`);
@@ -151,5 +162,10 @@ export class ChatBotComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
+    this.panelBusy$.complete();
+  }
+
+  private setPanelBusy(isBusy: boolean): void {
+    this.panelBusy$.next(isBusy);
   }
 }
