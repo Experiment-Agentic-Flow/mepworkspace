@@ -58,7 +58,6 @@ The fix process follows this sequence:
 ### 1. Fetch PR Details
 
 Request PR information from the user or via manual Bitbucket access:
-
 - PR title, description, and status
 - Source and target branches
 - Review comments and inline feedback
@@ -67,7 +66,6 @@ Request PR information from the user or via manual Bitbucket access:
 - Changed files in the PR
 
 **User Prompt**:
-
 ```
 Please provide the PR details for PR #<PR_ID>:
 1. Link to the PR: https://bitbucket.org/trimbleprojectmep/MP/mepworkspace/pull-requests/<PR_ID>
@@ -83,14 +81,12 @@ Or simply share the PR URL and I'll guide you through gathering the needed infor
 Classify and prioritize issues:
 
 **Priority Levels**:
-
 - 🔴 **Critical**: Build failures, test failures, security vulnerabilities
 - 🟠 **High**: Architectural violations, forbidden imports, memory leaks
 - 🟡 **Medium**: Code style, complexity issues, missing tests
 - 🟢 **Low**: Nitpicks, suggestions, documentation improvements
 
 **Issue Categories**:
-
 - **Build Errors**: Compilation failures, missing dependencies
 - **Test Failures**: Failing unit/e2e tests
 - **Lint Issues**: ESLint, Prettier violations
@@ -108,7 +104,6 @@ Execute fixes in priority order:
 #### 3.1 Critical Fixes (Automated)
 
 **Build Errors**:
-
 ```bash
 # Check for compilation errors
 npx nx build <affected-project> --verbose
@@ -121,7 +116,6 @@ npx nx graph --affected
 ```
 
 **Test Failures**:
-
 ```bash
 # Run failed tests
 npx nx test <affected-project> --watch=false
@@ -132,7 +126,6 @@ npx nx test <affected-project> --updateSnapshot
 ```
 
 **Security Issues**:
-
 - Remove exposed secrets/tokens immediately
 - Replace `bypassSecurityTrust*` with safe alternatives
 - Sanitize user inputs using Angular's DomSanitizer
@@ -141,13 +134,11 @@ npx nx test <affected-project> --updateSnapshot
 #### 3.2 High Priority Fixes
 
 **Nx Boundary Violations**:
-
 - Identify forbidden imports using `nx_project_details`
 - Refactor to respect layering rules (ui → util, data-access → util/domain)
 - Move shared logic to appropriate shared libraries
 
 **Angular Pattern Violations**:
-
 ```typescript
 // ❌ Before: Legacy patterns
 @Component({
@@ -156,7 +147,7 @@ npx nx test <affected-project> --updateSnapshot
 })
 export class ExampleComponent {
   value = signal(0);
-
+  
   ngOnInit() {
     // Imperative logic
   }
@@ -171,7 +162,7 @@ export class ExampleComponent {
 })
 export class ExampleComponent {
   readonly value = signal(0);
-
+  
   constructor() {
     // Use constructor or signals
   }
@@ -179,7 +170,6 @@ export class ExampleComponent {
 ```
 
 **Control Flow Migration**:
-
 ```html
 <!-- ❌ Before: Legacy structural directives -->
 <div *ngIf="items.length > 0">
@@ -187,15 +177,16 @@ export class ExampleComponent {
 </div>
 
 <!-- ✅ After: Modern control flow -->
-@if (items().length > 0) { @for (item of items(); track item.id) {
-<div>{{ item.name }}</div>
-} }
+@if (items().length > 0) {
+  @for (item of items(); track item.id) {
+    <div>{{ item.name }}</div>
+  }
+}
 ```
 
 #### 3.3 Medium Priority Fixes
 
 **Code Style & Formatting**:
-
 ```bash
 # Auto-fix linting issues
 npx nx lint <affected-project> --fix
@@ -205,7 +196,6 @@ npx nx format:write --uncommitted
 ```
 
 **Missing readonly Modifiers**:
-
 ```typescript
 // ❌ Before
 class ExampleService {
@@ -221,7 +211,6 @@ class ExampleService {
 ```
 
 **Reduce Nesting (≤4 levels)**:
-
 ```typescript
 // ❌ Before: Deep nesting
 function process() {
@@ -229,8 +218,7 @@ function process() {
     if (condition2) {
       if (condition3) {
         if (condition4) {
-          if (condition5) {
-            // Level 5 - too deep!
+          if (condition5) { // Level 5 - too deep!
             // logic
           }
         }
@@ -282,7 +270,7 @@ npx nx graph --affected --base=origin/develop --head=HEAD
 
 Generate a comprehensive fix report:
 
-````markdown
+```markdown
 ## PR #<PR_ID> Fix Summary
 
 **Status**: ✅ Fixed | ⚠️ Partially Fixed | ❌ Failed
@@ -290,41 +278,34 @@ Generate a comprehensive fix report:
 ### Issues Addressed
 
 #### 🔴 Critical (X/Y resolved)
-
 - [x] Build failure in `libs/example/feature` - Fixed missing import
 - [x] Test failure in `ExampleComponent.spec.ts` - Updated mock data
 - [ ] Security: Exposed API key in config - **MANUAL REVIEW REQUIRED**
 
 #### 🟠 High Priority (X/Y resolved)
-
 - [x] Nx boundary violation: `feature` importing from sibling `feature`
 - [x] Missing `standalone: true` in 3 components
 
 #### 🟡 Medium Priority (X/Y resolved)
-
 - [x] ESLint errors: 12 issues fixed
 - [x] Missing `readonly` on 8 class fields
 
 #### 🟢 Low Priority (X/Y resolved)
-
 - [x] Code formatting applied
 - [ ] Missing JSDoc comments - Skipped (low priority)
 
 ### Changes Applied
 
 **Modified Files**: 14
-
 - `libs/example/feature/src/lib/example.component.ts`
 - `libs/example/data-access/src/lib/example.service.ts`
 - ...
 
 **Tests Updated**: 3
-
 - `example.component.spec.ts`
 - `example.service.spec.ts`
 
 **Verification Results**:
-
 - ✅ Build: Passing
 - ✅ Tests: 127 passed
 - ✅ Lint: No errors
@@ -332,8 +313,7 @@ Generate a comprehensive fix report:
 
 ### Remaining Issues
 
-1. **Manual Review Required**:
-
+1. **Manual Review Required**: 
    - Security: Line 42 in `config.ts` contains potential secret
    - Architecture: Consider extracting shared logic to `libs/shared/util`
 
@@ -361,7 +341,6 @@ Resolves feedback from PR #<PR_ID>"
 # Push to feature branch
 git push origin <feature-branch>
 ```
-````
 
 ### Commit Message Template
 
@@ -377,7 +356,6 @@ fix(pr-<PR_ID>): <Short description>
 Addresses feedback from PR #<PR_ID>
 Reviewers: @<reviewer-names>
 ```
-
 ```
 
 ## Flags & Options
@@ -407,34 +385,27 @@ The fix process addresses issues identified by the Angular Reviewer agent:
 
 **PR Not Found**:
 ```
-
 ❌ Error: PR #<PR_ID> not found in Bitbucket
 Please verify the PR ID and ensure you have access to the repository.
 Project: MP | Repository: mepworkspace
-
 ```
 
 **Merge Conflicts**:
 ```
-
 ⚠️ Warning: Merge conflicts detected
 Please resolve conflicts manually before applying automated fixes.
 
 Files with conflicts:
-
 - libs/example/feature/src/lib/example.component.ts
 - libs/shared/data-access/src/lib/api.service.ts
-
 ```
 
 **Build Failures After Fixes**:
 ```
-
 ❌ Error: Build failed after applying fixes
 Reverting changes and generating diagnostic report...
 
 Check the error output above and address manually, or run with --dry-run to preview changes.
-
 ```
 
 ## Integration with Other Agents

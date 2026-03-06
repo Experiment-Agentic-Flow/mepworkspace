@@ -47,14 +47,14 @@ This directory contains:
 
 ### 🤖 AI-Powered Workflows
 
-| Feature              | Command                    | Purpose                                                      |
-| -------------------- | -------------------------- | ------------------------------------------------------------ |
-| **Specs Generation** | `/create-specs <JIRA-KEY>` | Convert Jira ticket → implementation-ready Spec              |
-| **Code Review**      | `/review pr <ID>`          | Comprehensive PR review (architecture, security, testing)    |
-| **Branch Review**    | `/review branch`           | Compare current branch vs develop using branch review prompt |
-| **Code Snippets**    | `/snippet component`       | Generate Angular component template                          |
-| **Snippets**         | `/snippet service`         | Generate service/facade template                             |
-| **Snippets**         | `/snippet test`            | Generate test boilerplate                                    |
+| Feature | Command | Purpose |
+| --------- | --------- | --------- |
+| **Specs Generation** | `/create-specs <JIRA-KEY>` | Convert Jira ticket → implementation-ready Spec |
+| **Code Review** | `/review pr <ID>` | Comprehensive PR review (architecture, security, testing) |
+| **Branch Review** | `/review branch` | Compare current branch vs develop using branch review prompt |
+| **Code Snippets** | `/snippet component` | Generate Angular component template |
+| **Snippets** | `/snippet service` | Generate service/facade template |
+| **Snippets** | `/snippet test` | Generate test boilerplate |
 
 ### 📋 Specialized Agents
 
@@ -199,27 +199,27 @@ npx nx lint <project>            # Validate code quality
 
 ## Resources & References
 
-| Topic                | File                                                                               |
-| -------------------- | ---------------------------------------------------------------------------------- |
-| Copilot Commands     | [copilot-instructions.md](copilot-instructions.md)                                 |
-| Daily Workflow       | [AGENTS.md](../AGENTS.md)                                                          |
-| Nx Conventions       | [skills/nx-patterns/SKILL.md](skills/nx-patterns/SKILL.md)                         |
-| Security Practices   | [instructions/security.instructions.md](instructions/security.instructions.md)     |
-| Specs Workflow       | [prompts/create-specs.prompt.md](prompts/create-specs.prompt.md)                   |
-| Code Templates       | [prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md)                       |
+| Topic | File |
+| ------- | ------ |
+| Copilot Commands | [copilot-instructions.md](copilot-instructions.md) |
+| Daily Workflow | [AGENTS.md](../AGENTS.md) |
+| Nx Conventions | [skills/nx-patterns/SKILL.md](skills/nx-patterns/SKILL.md) |
+| Security Practices | [instructions/security.instructions.md](instructions/security.instructions.md) |
+| Specs Workflow | [prompts/create-specs.prompt.md](prompts/create-specs.prompt.md) |
+| Code Templates | [prompts/snippet-ts.prompt.md](prompts/snippet-ts.prompt.md) |
 | Branch Review Prompt | [prompts/review-branch-changes.prompt.md](prompts/review-branch-changes.prompt.md) |
-| Spec Section         | [skills/specs-generation/SKILL.md](skills/specs-generation/SKILL.md)               |
-| Agent Personas       | [agents/](agents)                                                                  |
+| Spec Section | [skills/specs-generation/SKILL.md](skills/specs-generation/SKILL.md) |
+| Agent Personas | [agents/](agents) |
 
 ## Version Information
 
-| Component      | Version       |
-| -------------- | ------------- |
-| **Angular**    | ^20.0.0       |
-| **Nx**         | 21.2.1        |
-| **RxJS**       | 7.8+          |
+| Component | Version |
+| ---------- | --------- |
+| **Angular** | ^20.0.0 |
+| **Nx** | 21.2.1 |
+| **RxJS** | 7.8+ |
 | **TypeScript** | Latest stable |
-| **Node.js**    | Per `.nvmrc`  |
+| **Node.js** | Per `.nvmrc` |
 
 ## Support & Contributions
 
