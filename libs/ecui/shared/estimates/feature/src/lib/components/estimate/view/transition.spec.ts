@@ -128,8 +128,7 @@ describe('transition', () => {
         const settings:StateService = TestBed.inject(StateService);
         const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
         const vil = new ViewInfoLoader(trans, service, settings);
-        const el = new EstimateLoader(undefined);
-        //let eis = new EstimateItemService(undefined, {takeoffURI: ""});
+        const el = new EstimateLoader();
         transition = new Transition(new ViewState(), el, undefined, trans, vil, undefined);
     });
 
@@ -137,17 +136,6 @@ describe('transition', () => {
         expect(transition).toBeTruthy();
         // Just for coverage
         transition.setUpViewManagerForEstimate(undefined, TypeId.TotalsPageRowItem);
-    });
-
-    it('should get-set-WbsTypes', () => {
-        EstimateDataSource.buildMockEstimate(estimate);
-        transition.setWbsHierarchies([],'');
-        let got = transition.getWbsHierarchies();
-        expect(got.length).toBe(0);
-
-        transition.setWbsHierarchies([],undefined);
-        got = transition.getWbsHierarchies();
-        expect(got.length).toBe(0);
     });
 
     it('should get-set-CostTypes', () => {
@@ -283,22 +271,5 @@ describe('transition', () => {
       transition.setEstimateItems([estimateItem]);
 
       expect(transition.estimateViewRecManager.estimate === estimate);
-      //expect(transition.estimateDataSourceParts.costTypes.length).toBe(1);
-      //expect(transition.estimateDataSourceParts.wbsTypes.length).toBe(1);
-      //expect(transition.estimateDataSourceParts.wbsItems.length).toBe(1);
     });
-
-    it('Coverage', () => {
-        const backup = transition.estimateViewRecManager.estimateDataAccess;
-        transition.estimateViewRecManager.estimateDataAccess = undefined;
-        expect(transition.updateEstimate()).toBeUndefined();
-        transition.estimateViewRecManager.estimateDataAccess = backup;
-
-        transition.addEstimateItems(undefined, []);
-
-        const ei = new EstimateItem(estimate, 'ei1');
-        ei.code = '10';
-        ei.description = 'U210';
-        transition.addEstimateItems(estimate, [ei], true);
-    })
 });

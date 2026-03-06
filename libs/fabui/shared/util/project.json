@@ -23,7 +23,8 @@
         "jestConfig": "libs/fabui/shared/util/jest.config.ts",
         "stylePreprocessorOptions": {
           "includePaths": ["apps/fabui/src/styles", "trimbleThemes"]
-        }
+        },
+        "tsConfig": "libs/fabui/shared/util/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/fabui-shared-util"]
     }

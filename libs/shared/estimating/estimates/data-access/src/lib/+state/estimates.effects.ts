@@ -4,7 +4,7 @@ import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, Project } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
@@ -179,7 +179,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     this.estimatesFacade.raiseApiError(this.errorMessage);
   }
 
-  private updateProjectDetailsForEstimates(estimates: EstimateInfo[], projects: ProjectResponse[]) {
+  private updateProjectDetailsForEstimates(estimates: EstimateInfo[], projects: Project[]) {
     const allEstimatesInfo: EstimateInfo[] = [];
 
     estimates.forEach((estimate) => {
@@ -189,7 +189,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     return allEstimatesInfo;
   }
 
-  private setProjectDetailsOnEstimate(estimate: EstimateInfo, projects: ProjectResponse[]): EstimateInfo {
+  private setProjectDetailsOnEstimate(estimate: EstimateInfo, projects: Project[]): EstimateInfo {
     let projectMap = new Map(projects.map((project) => [project.id, project.name]));
     let newEstimate = {
       ...estimate,

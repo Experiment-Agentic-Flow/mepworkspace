@@ -27,7 +27,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { environment } from '../environments/environment';
 import { AppComponent } from './app.component';
@@ -69,7 +69,7 @@ describe('AppComponent', () => {
     spyOnAllFunctions(navigationFacade);
 
     const projectsFacadeStub = <ProjectsFacade>{
-      selectedProject$: of(<ProjectResponse>{}),
+      selectedProject$: of(<Project>{}),
     };
 
     const estimationsFacadeStub = <EstimatesFacade>{
@@ -121,7 +121,7 @@ describe('AppComponent', () => {
         },
         { provide: NavigationSidebarPersistenceService, useValue: navigationSidebarPersistenceService },
         provideTranslocoLocale(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -153,7 +153,7 @@ describe('AppComponent', () => {
       navigationFacade.menuType$ = of(menuType.projects);
 
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });
+      projectsFacade.selectedProject$ = of(<Project>{ name: 'test-project' });
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(<Estimate>{});
@@ -168,7 +168,7 @@ describe('AppComponent', () => {
       navigationFacade.menuType$ = of(menuType.estimates);
 
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.selectedProject$ = of(<ProjectResponse>{});
+      projectsFacade.selectedProject$ = of(<Project>{});
 
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(<Estimate>{ name: 'test-estimate' });
@@ -216,7 +216,7 @@ describe('AppComponent', () => {
         navigationFacade.menuType$ = of(menuType as string);
 
         const projectsFacade = TestBed.inject(ProjectsFacade);
-        projectsFacade.selectedProject$ = of({} as ProjectResponse);
+        projectsFacade.selectedProject$ = of({} as Project);
 
         const estimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimate$ = of({} as Estimate);

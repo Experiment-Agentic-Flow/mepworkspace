@@ -10,8 +10,8 @@ import { LabEqItem } from '../../models/labeqitemrow';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
-
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'twineworkspace-labeqdb-tables',
@@ -118,7 +118,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   setDatabase(database: LabEqDbDto) {
-    this.database = database;
+    this.database = cloneDeep(database);
     if (this.database) {
       this.isEquipment = this.database.type === LabEqType.Equipment; 
       this.databaseNameLogic.value = this.database.name;

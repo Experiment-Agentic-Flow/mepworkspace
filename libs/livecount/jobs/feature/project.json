@@ -20,7 +20,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/livecount/jobs/feature/jest.config.ts"
+        "jestConfig": "libs/livecount/jobs/feature/jest.config.ts",
+        "tsConfig": "libs/livecount/jobs/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount-jobs-feature"]
     }

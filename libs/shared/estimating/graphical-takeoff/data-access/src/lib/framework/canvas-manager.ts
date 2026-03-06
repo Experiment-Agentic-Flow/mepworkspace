@@ -675,21 +675,6 @@ export class CanvasManager {
     });
   }
 
-  //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
-  pauseActiveTool() {
-    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    if (tool && 'paused' in tool) {
-      this.sharedGraphicalTakeoffFacade.setCanvasTool({ ...tool, paused: true }, false);
-    }
-  }
-
-  resumeActiveTool() {
-    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    if (tool && 'paused' in tool) {
-      this.sharedGraphicalTakeoffFacade.setCanvasTool({ ...tool, paused: false }, false);
-    }
-  }
-
   private panAndZoomToSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
     const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({ ...secondarySearchArea });
 
@@ -866,7 +851,6 @@ export class CanvasManager {
     this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
-    this.resumeActiveTool();
   }
 
   undoInRun() {

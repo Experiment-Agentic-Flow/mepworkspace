@@ -23,7 +23,8 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/hcui/takeoff/custom-items/data-access/jest.config.ts"
+        "jestConfig": "libs/hcui/takeoff/custom-items/data-access/jest.config.ts",
+        "tsConfig": "libs/hcui/takeoff/custom-items/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-custom-items-data-access"]
     }

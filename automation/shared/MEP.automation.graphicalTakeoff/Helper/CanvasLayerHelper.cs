@@ -32,7 +32,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasLayerPage.SendKeysNewLayerNameField("LCN Auto Layer");
       _canvasLayerPage.ClickDefaultStyleDropdown();
       _canvasLayerPage.MoveToStyleDropDown();
-      _actionsHelper.PressUpArrowKey();
       _canvasLayerPage.ClickSpecificRecordDefaultStyleDropdown("_LCN AUTO STYLE");
       _canvasLayerPage.ClickCreateLayerButton();
       _canvasLayerPage.WaitUntilCustomLayerIsVisible();

@@ -142,9 +142,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   navToCreate() {
     this.router.navigate(['/projects/create']);
   }
-  navToAdmin() {
-    this.router.navigate(['/projects/admin']);
-  }
 
   navigateToProject(id: string) {
     this.router.navigate([`/projects/${id}`]);

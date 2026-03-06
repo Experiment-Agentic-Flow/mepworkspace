@@ -40,6 +40,8 @@ export const initialState: Vendorweb3dSearchState = {
     facets: {
       categories: [],
       manufacturers: [],
+      alternateManufacturers: [],
+      brands: [],
       materials: [],
       installTypes: [],
       productTypes: [],
@@ -70,6 +72,8 @@ const emptyStateCopy: Vendorweb3dSearchState = {
     facets: {
       categories: [],
       manufacturers: [],
+      alternateManufacturers: [],
+      brands: [],
       materials: [],
       installTypes: [],
       productTypes: [],
@@ -87,6 +91,8 @@ const emptyStateCopy: Vendorweb3dSearchState = {
   filtersState: {
     categories: 'all',
     manufacturers: 'all',
+    alternateManufacturers: 'all',
+    brands: 'all',
     materials: 'all',
     installTypes: 'all',
     productTypes: 'all',

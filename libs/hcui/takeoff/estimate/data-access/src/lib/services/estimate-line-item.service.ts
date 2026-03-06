@@ -18,7 +18,6 @@ import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer'
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AssemblyCalculationService } from './assembly-calculation.service';
-import { AuditTrailLoadService } from './audit-trail-load.service';
 
 @Injectable({
   providedIn: 'root',
@@ -29,7 +28,6 @@ export class EstimateLineItemService {
 
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
-    private auditTrailLoadService: AuditTrailLoadService,
     private httpClient: HttpClient,
     private toastService: ToastService,
     private translocoService: TranslocoService,
@@ -150,11 +148,6 @@ export class EstimateLineItemService {
       estimateId: requestOptions.filterOptions.estimateId,
     };
     const store = AspNetData.createStore(options);
-    const loadFunction = this.auditTrailLoadService.getLoadFunction();
-
-    if (loadFunction !== undefined) {
-      store.load = loadFunction;
-    }
 
     datasource = new DataSource({
       store: store,
@@ -168,7 +161,7 @@ export class EstimateLineItemService {
     return datasource;
   }
 
-  getAuditTrailDataSourceConfiguration(datasource: DataSource, estimateId: string) {
+  getAuditTrailDataSource(estimateId: string) {
     if (!estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
 
@@ -210,13 +203,8 @@ export class EstimateLineItemService {
       estimateId: estimateId,
     };
     const store = AspNetData.createStore(options);
-    const loadFunction = this.auditTrailLoadService.getLoadFunction();
-
-    if (loadFunction !== undefined) {
-      store.load = loadFunction;
-    }
-
-    datasource = new DataSource({
+    
+    var datasource = new DataSource({
       store: store,
       onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
       reshapeOnPush: true,

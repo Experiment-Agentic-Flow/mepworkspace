@@ -1,6 +1,9 @@
-import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { CombineBomsDialogComponent } from './combine-boms-dialog';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
   BomLineResponse,
   BomModel,
@@ -10,15 +13,12 @@ import {
   Product,
   SourceEnum,
 } from '@hcworkspace/sxui/procurement-projects/model';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, Subject, of } from 'rxjs';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxPopupModule } from 'devextreme-angular';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { MockDirective, MockService } from 'ng-mocks';
+import { EMPTY, Subject, of } from 'rxjs';
+import { CombineBomsDialogComponent } from './combine-boms-dialog';
 
 describe('CombineBomsDialog', () => {
   let component: CombineBomsDialogComponent;
@@ -113,7 +113,7 @@ describe('CombineBomsDialog', () => {
       providers: [
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -226,7 +226,7 @@ describe('CombineBomsDialog', () => {
 
       projectsFacade.selectedBoms$ = of(selectedBoms);
       projectsFacade.bomLines$ = of(mockBomLines);
-      projectsFacade.selectedProject$ = of({ id: 'projectId', name: 'projectName' } as ProjectResponse);
+      projectsFacade.selectedProject$ = of({ id: 'projectId', name: 'projectName' } as Project);
 
       toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'error');
@@ -330,7 +330,10 @@ describe('CombineBomsDialog', () => {
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
-      const result = component['getCrossReferences']([{ source: 'ComponentId', identifier: '1234' }], SourceEnum.UpcCode);
+      const result = component['getCrossReferences'](
+        [{ source: 'ComponentId', identifier: '1234' }],
+        SourceEnum.UpcCode
+      );
 
       expect(result).toEqual([{ source: 'UpcCode', identifier: '1234' }]);
     });

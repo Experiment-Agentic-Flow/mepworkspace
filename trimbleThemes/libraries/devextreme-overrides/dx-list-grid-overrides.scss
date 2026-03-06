@@ -18,19 +18,6 @@
       }
     }
 
-    &.dx-gridbase-container {
-      div.dx-datagrid-headers {
-        .dx-datagrid-rowsview {
-          border: none;
-        }
-        .dx-datagrid-table .dx-row {
-          > td {
-            border: none;
-          }
-        }
-      }
-    }
-
     .dx-datagrid-content {
       tr.dx-data-row {
         td {
@@ -117,5 +104,9 @@
       border-left: none;
       border-right: none;
     }
+  }
+
+  .dx-datagrid-headers:hover .dx-datagrid-table .dx-header-row > td {
+    border-right: 1px solid colors.$col_neutral_gray_1 !important;
   }
 }
