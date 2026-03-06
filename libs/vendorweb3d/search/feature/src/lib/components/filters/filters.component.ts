@@ -29,6 +29,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
     categories: [],
     manufacturers: [],
     alternateManufacturers: [],
+    brands: [],
     materials: [],
     installTypes: [],
     productTypes: [],
@@ -36,6 +37,10 @@ export class FiltersComponent implements OnInit, OnDestroy {
     pressureClass: [],
   };
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
+  private readonly hiddenFilterTypes = new Set<string>(['manufacturers']);
+  private readonly filterDisplayNameMap: Record<string, string> = {
+    alternateManufacturers: 'Manufacturers',
+  };
   private readonly unsubscribe = new Subject<void>();
 
   constructor(
@@ -95,17 +100,23 @@ export class FiltersComponent implements OnInit, OnDestroy {
   }
 
   private filtersAdapter(filters: Filters): FilterData[] {
-    return Object.keys(filters).map((key) => this.createFilterData(key, filters[key as keyof Filters]));
+    return Object.keys(filters)
+      .filter((key) => !this.hiddenFilterTypes.has(key))
+      .map((key) => this.createFilterData(key, filters[key as keyof Filters]));
   }
 
   private createFilterData(type: string, items: SubFiltersItem[]): FilterData {
-    const formattedKey = this.formatCamelCaseToSpaces(type);
+    const formattedKey = this.getFilterDisplayName(type);
     const data = this.createFilterItems(formattedKey, items);
 
     return {
       type: type,
       data: data,
     };
+  }
+
+  private getFilterDisplayName(type: string): string {
+    return this.filterDisplayNameMap[type] ?? this.formatCamelCaseToSpaces(type);
   }
 
   private createFilterItems(formattedKey: string, items: SubFiltersItem[]): FilterItem[] {

@@ -1,21 +1,21 @@
-import { Component, Input, signal, provideZoneChangeDetection } from '@angular/core';
+import { Component, Input, provideZoneChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, ParamMap, Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { hot } from 'jest-marbles';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EstimatesComponent } from './estimates.component';
-import { MockService } from 'ng-mocks';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 class MockRouter {
   public navigate() {}
@@ -34,7 +34,7 @@ describe('EstimatesComponent', () => {
   let estimateFacadeStub: Partial<HcuiEstimatesFacade>;
   let activatedRouteStub: Partial<ActivatedRoute>;
   let projectsApiStub: Partial<ProjectsApi>;
-  let authenticateApiStub: Partial<AuthenticateApi>
+  let authenticateApiStub: Partial<AuthenticateApi>;
 
   beforeEach(async () => {
     estimateFacadeStub = MockService(HcuiEstimatesFacade, {
@@ -99,7 +99,7 @@ describe('EstimatesComponent', () => {
         { provide: Router, useClass: MockRouter },
         { provide: ProjectsApi, useFactory: () => projectsApiStub },
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -243,7 +243,7 @@ describe('EstimatesComponent', () => {
         of([
           { id: 'id1', name: 'name1' },
           { id: 'id2', name: 'name2' },
-        ] as ProjectResponse[])
+        ] as Project[])
       );
 
       const fixture = TestBed.createComponent(EstimatesComponent);
@@ -270,7 +270,7 @@ describe('EstimatesComponent', () => {
         of([
           { id: 'id1', name: 'name1' },
           { id: 'id2', name: 'name2' },
-        ] as ProjectResponse[])
+        ] as Project[])
       );
 
       const fixture = TestBed.createComponent(EstimatesComponent);

@@ -28,6 +28,8 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
     });
 
+    jest.spyOn(console, 'error').mockImplementation();
+
     await TestBed.configureTestingModule({
       declarations: [
         AddDrawingsWithoutConnectComponent,
