@@ -1226,8 +1226,15 @@ export class CloseoutEffects {
 
   errorMessage = { customText: '', error: '' };
 
+  private isValidationError(error: HttpErrorResponse): boolean {
+    return error.status === 400 || error.status === 422;
+  }
+
   private apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
+      if (this.isValidationError(error)) {
+        return;
+      }
       //Backend returns unsuccessful response codes such as 404, 500 etc.
       console.error('Backend returned status code: ', error.status);
       console.error('Response body:', error.message);
