@@ -31,6 +31,7 @@ describe('CloseoutEffects', () => {
   let actions: Observable<any>;
   let effects: CloseoutEffects;
   let closeoutService: CloseoutService;
+  let closeoutFacade: CloseoutFacade;
 
   beforeEach(() => {
     const fp: FinalPricingPayloadModel = <any>{
@@ -76,7 +77,7 @@ describe('CloseoutEffects', () => {
 
     const closeoutFacadeStub: CloseoutFacade = <any>{
       closeoutState$: of(<any>{}),
-      raiseApiError: function () {},
+      raiseApiError: jest.fn(),
       breakdown$: of(<any>{}),
       finalPricing$: of(<any>{}),
       labor$: of(<any>{}),
@@ -107,6 +108,7 @@ describe('CloseoutEffects', () => {
     });
 
     effects = TestBed.inject(CloseoutEffects);
+    closeoutFacade = TestBed.inject(CloseoutFacade);
     jest.spyOn(console, 'error').mockImplementation(() => {});
   });
 
@@ -386,8 +388,8 @@ describe('CloseoutEffects', () => {
         totalLabor: 0,
         totalPrice: 0,
       };
-
-      actions = hot('-a-|', { a: new CloseoutActions.LoadTotalLaborUsingLineItemData(payload) });
+      const estimateId = '123456';
+      actions = hot('-a-|', { a: new CloseoutActions.LoadTotalLaborUsingLineItemData(estimateId, payload) });
       expect(effects.loadTotalLaborUsingLineItemData$).toBeObservable(
         hot('-a-|', { a: new CloseoutActions.TotalLaborLoaded(response) })
       );
@@ -405,7 +407,8 @@ describe('CloseoutEffects', () => {
         totalPrice: 0,
       };
 
-      actions = hot('-a-|', { a: new CloseoutActions.LoadTotalLaborUsingLineItemData(payload) });
+      const estimateId = '123456';
+      actions = hot('-a-|', { a: new CloseoutActions.LoadTotalLaborUsingLineItemData(estimateId, payload) });
 
       expect(effects.loadTotalLaborUsingLineItemData$).toBeObservable(
         hot('-a-|', { a: new CloseoutActions.LaborLoadError(error) })
@@ -1702,7 +1705,32 @@ describe('CloseoutEffects', () => {
     setTimeout(() => {
       expect(effects.errorMessage.error).toBe('"Http failure response for (unknown url): 404 Not Found"');
       expect(effects.errorMessage.customText).toBe('Backend returned error message in action: StartLabor.');
+      expect(closeoutFacade.raiseApiError).toHaveBeenCalled();
     }, 0);
+  });
+
+  [
+    { status: 400, statusText: 'Bad Request' },
+    { status: 422, statusText: 'Unprocessable Entity' },
+  ].forEach(({ status, statusText }) => {
+    it(`should not raise global api error for validation HttpErrorResponse status ${status}`, () => {
+      const errorResponse = new HttpErrorResponse({
+        error: 'validation error',
+        status,
+        statusText,
+      });
+      closeoutService.saveLabor = () => throwError(() => errorResponse);
+
+      actions = hot('-a-|', { a: new CloseoutActions.StartLabor(LaborSection.Breakdown) });
+
+      expect(effects.startReview$).toBeObservable(
+        hot('-a-|', { a: new CloseoutActions.LaborStartedError(errorResponse) })
+      );
+
+      setTimeout(() => {
+        expect(closeoutFacade.raiseApiError).not.toHaveBeenCalled();
+      }, 0);
+    });
   });
 
   it('should log error in apiErrorRaise method for NOT HttpErrorResponse instance', () => {

@@ -328,9 +328,6 @@ const providers: EnvironmentProviders | Provider = [
       feature_ai_scales: computed(
         () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()
       ),
-      feature_ai_symbol_suggestion: computed(
-        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
-      ),
       feature_ai_symbol_library: computed(
         () =>
           !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffCompanyAILibrary')()
