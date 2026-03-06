@@ -64,6 +64,10 @@
         white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
+
+        & .input-required {
+          color: var(--fab-color-status-error);
+        }
       }
       & input[type="text"],
       & input[type="date"],

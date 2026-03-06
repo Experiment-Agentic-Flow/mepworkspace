@@ -1,8 +1,8 @@
-<div class="project-list__layout--widget-controls-container">
+<div class="project-list__layout--widget-controls-container PROJECTS__PROJECT-LIST--TOOLBAR">
   <div class="project-list__layout--widget">
     <div class="project-list__controls">
 
-      <div class="project-list__control-group">
+      <div class="project-list__control-group view-mode-group">
         <modus-wc-button-group [color]="'primary'" [variant]="'outlined'" selection-type="'single'">
           <modus-wc-button [size]="'md'" [color]="'primary'" [variant]="'outlined'" (click)="onViewModeChange('grid')" [pressed]="viewMode() === 'grid'">
             <modus-wc-icon name="view_grid"></modus-wc-icon>
@@ -69,7 +69,15 @@
         ></modus-wc-text-input>
       </div>
   
-      <div class="project-list__control-group">
+      <div class="project-list__control-group sort-group">
+        <modus-wc-button
+          [size]="'sm'"
+          [color]="'tertiary'"
+          [variant]="'borderless'"
+          [title]="sortOrder() === 'desc' ? 'Sort ascending' : 'Sort descending'"
+          (click)="onSortOrderChange(sortOrder() === 'desc' ? 'asc' : 'desc')">
+          <modus-wc-icon [name]="sortOrder() === 'desc' ? 'sort_down' : 'sort_up'"></modus-wc-icon>
+        </modus-wc-button>
         <modus-wc-select
           [style.fontWeight]="'500'"
           [style.width.%]="100"
@@ -83,15 +91,6 @@
           (change)="onSortFieldChange($any($event.target).value)"
         >
         </modus-wc-select>
-        <!-- this button allows us to specify the sort order for the project list, keep hidden - pm/ux request -->
-        <modus-wc-button [style.display]="'none'"
-          [size]="'md'"
-          [color]="'tertiary'"
-          [variant]="'borderless'"
-          [title]="sortOrder() === 'desc' ? 'Sort ascending' : 'Sort descending'"
-          (click)="onSortOrderChange(sortOrder() === 'desc' ? 'asc' : 'desc')">
-          <modus-wc-icon [name]="sortOrder() === 'desc' ? 'sort_up' : 'sort_down'"></modus-wc-icon>
-        </modus-wc-button>
       </div>
 
       <!-- these buttons allow us to clear/default the project list controls and refresh list, keep hidden - pm/ux request -->

@@ -59,7 +59,7 @@
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('projectName') }}</span>
+            <span class="wizard-step-form__label">{{ t('projectName') }} <span class="input-required">*</span></span>
             <input type="text" formControlName="name" 
             class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
             [placeholder]="t('projectNamePlaceholder')" />
@@ -101,7 +101,7 @@
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('startDate') }}</span>
+            <span class="wizard-step-form__label">{{ t('startDate') }} <span class="input-required">*</span></span>
             <input type="date" formControlName="startDate"
             class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md" />
           </label>
@@ -113,7 +113,7 @@
         </div>
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('status') }}</span>
+            <span class="wizard-step-form__label">{{ t('status') }} <span class="input-required">*</span></span>
             <select formControlName="status"
             class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md">
               <option value="">{{ t('selectPlaceholder') }}</option>
@@ -123,7 +123,7 @@
             </select>
           </label>
           <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('priority') }}</span>
+            <span class="wizard-step-form__label">{{ t('priority') }} <span class="input-required">*</span></span>
             <select formControlName="priority"
             class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md">
               <option value="">{{ t('selectPlaceholder') }}</option>
@@ -140,7 +140,7 @@
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('projectType') }}</span>
+            <span class="wizard-step-form__label">{{ t('projectType') }} <span class="input-required">*</span></span>
             <select formControlName="projectType"
             class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md">
               <option value="">{{ t('selectPlaceholder') }}</option>
@@ -150,7 +150,7 @@
             </select>
           </label>
           <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('primaryMaterial') }}</span>
+            <span class="wizard-step-form__label">{{ t('primaryMaterial') }} <span class="input-required">*</span></span>
             <select formControlName="materialType"
             class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md">
               <option value="">{{ t('selectPlaceholder') }}</option>
@@ -177,7 +177,7 @@
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('overview') }}</span>
+            <span class="wizard-step-form__label">{{ t('overview') }} <span class="input-required">*</span></span>
             <textarea formControlName="description" rows="4"
             [placeholder]="t('overviewPlaceholder')"
             class="modus-wc-textarea modus-wc-w-full modus-wc-textarea-bordered modus-wc-textarea-md"></textarea>
