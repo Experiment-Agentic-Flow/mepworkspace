@@ -579,87 +579,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
     });
   });
 
-  describe('Search Filtering', () => {
-    beforeEach(() => {
-      fixture.componentRef.setInput('projects', mockProjects);
-      fixture.componentRef.setInput('currentFilterState', mockInitialFilterState);
-      fixture.detectChanges();
-    });
-
-    it('should filter sections by search term', () => {
-      component.mainSearchTerm.set('status');
-      fixture.detectChanges();
-
-      const visibleSections = component.visibleSections();
-      const statusSection = visibleSections.find((s) => s.id === 'status');
-      expect(statusSection?.visible).toBe(true);
-    });
-
-    it('should show all sections when search is empty', () => {
-      component.mainSearchTerm.set('');
-      fixture.detectChanges();
-
-      const visibleSections = component.visibleSections();
-      const visibleCount = visibleSections.filter((s) => s.visible !== false).length;
-      expect(visibleCount).toBe(visibleSections.length);
-    });
-
-    it('should filter sections by option labels', () => {
-      component.mainSearchTerm.set('priority');
-      fixture.detectChanges();
-
-      const visibleSections = component.visibleSections();
-      const prioritySection = visibleSections.find((s) => s.id === 'priority');
-      // Priority section should be visible when searching for "priority"
-      expect(prioritySection?.visible).toBe(true);
-
-      // Other sections may not be visible
-      const buildingTypeSection = visibleSections.find((s) => s.id === 'buildingType');
-      expect(buildingTypeSection?.visible).toBe(false);
-    });
-
-    it('should show due date section when searching for date', () => {
-      component.mainSearchTerm.set('date');
-      fixture.detectChanges();
-
-      const showDueDate = component.showDueDateSection();
-      expect(showDueDate).toBe(true);
-    });
-
-    it('should hide due date section when search does not match', () => {
-      component.mainSearchTerm.set('xyz123notfound');
-      fixture.detectChanges();
-
-      const showDueDate = component.showDueDateSection();
-      expect(showDueDate).toBe(false);
-    });
-  });
-
-  describe('Computed Sections', () => {
-    beforeEach(() => {
-      fixture.componentRef.setInput('projects', mockProjects);
-      fixture.componentRef.setInput('currentFilterState', mockInitialFilterState);
-      fixture.detectChanges();
-    });
-
-    it('should compute status section correctly', () => {
-      const statusSection = component.statusSection();
-      expect(statusSection).toBeDefined();
-      expect(statusSection?.id).toBe('status');
-    });
-
-    it('should compute priority section correctly', () => {
-      const prioritySection = component.prioritySection();
-      expect(prioritySection).toBeDefined();
-      expect(prioritySection?.id).toBe('priority');
-    });
-
-    it('should compute other sections excluding status and priority', () => {
-      const otherSections = component.otherSections();
-      expect(otherSections.every((s) => s.id !== 'status' && s.id !== 'priority')).toBe(true);
-    });
-  });
-
   describe('Helper Methods', () => {
     beforeEach(() => {
       fixture.componentRef.setInput('projects', mockProjects);
@@ -889,20 +808,18 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(chips.some((chip) => chip.value === 'unassigned')).toBe(false);
     });
 
-    it('should handle visibleSections and showDueDateSection for all search term branches', () => {
-      // Empty search
+    it('should keep filter config and due date section stable for search term branches', () => {
       component.mainSearchTerm.set('');
-      let sections = component.visibleSections();
-      expect(sections.every((s) => s.visible)).toBe(true);
-      expect(component.showDueDateSection()).toBe(true);
-      // Search for "date"
+      expect(component.filterConfig().sections.length).toBeGreaterThan(0);
+      expect(component.dueDateSection().id).toBe('dueDate');
+
       component.mainSearchTerm.set('date');
-      sections = component.visibleSections();
-      expect(component.showDueDateSection()).toBe(true);
-      // Search for non-matching
+      expect(component.filterConfig().sections.length).toBeGreaterThan(0);
+      expect(component.dueDateSection().id).toBe('dueDate');
+
       component.mainSearchTerm.set('xyznotfound');
-      sections = component.visibleSections();
-      expect(component.showDueDateSection()).toBe(false);
+      expect(component.filterConfig().sections.length).toBeGreaterThan(0);
+      expect(component.dueDateSection().id).toBe('dueDate');
     });
   });
 
@@ -997,13 +914,15 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(chips.some((chip) => chip.sectionId === 'dueDate')).toBe(true);
     });
 
-    it('should handle computed properties for all search term branches', () => {
+    it('should keep panel config available for all search term branches', () => {
       component.mainSearchTerm.set('status');
-      expect(component.statusSection()).toBeDefined();
+      expect(component.filterConfig().sections.length).toBeGreaterThan(0);
+
       component.mainSearchTerm.set('priority');
-      expect(component.prioritySection()).toBeDefined();
+      expect(component.filterConfig().sections.length).toBeGreaterThan(0);
+
       component.mainSearchTerm.set('');
-      expect(component.otherSections().length).toBeGreaterThan(0);
+      expect(component.filterConfig().sections.length).toBeGreaterThan(0);
     });
   });
 

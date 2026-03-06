@@ -17,6 +17,9 @@ export * from './lib/components/tag-badge/project-tag-badge.component';
 export * from './lib/components/side-panel-header/side-panel-header.component';
 
 export * from './lib/components/filter-panel/filter-panel.models';
+export * from './lib/components/filter-panel/filter-panel.component';
+export * from './lib/components/filter-panel/filter-cascade.utils';
+export * from './lib/components/filter-panel/filter-section-builder.utils';
 export * from './lib/components/filter-panel/filter-section/filter-section.component';
 export * from './lib/components/filter-panel/filter-range-section/filter-range-section.component';
 export * from './lib/components/filter-panel/filter-date-section/filter-date-section.component';

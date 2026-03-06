@@ -4,19 +4,29 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Project, ProjectStatus } from '@hcworkspace/fabui/projects/models';
 import {
   ActiveFilterChip,
-  ActiveFiltersBarComponent,
+  applyFiltersExcept,
+  buildCascadingCheckboxSections,
+  CascadingSectionDefinition,
+  countByAccessor,
+  DateFilterChangeEvent,
   FilterChangeEvent,
-  FilterDateSectionComponent,
+  FilterPanelComponent,
+  FilterPanelDateSection,
   FilterPanelConfig,
-  FilterSectionComponent,
+  FilterAccessorMap,
   FilterSelectAllEvent,
+  uniqueValuesByAccessor,
 } from '@hcworkspace/fabui/shared/feature';
-import { ModusWcTextInputComponent } from '@hcworkspace/fabui/shared/ui-components';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { combineLatest } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
 import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
+import {
+  buildDateRangeFromProjectsFilterState,
+  buildProjectsFilterStateFromSelection,
+  buildSelectionStateFromProjectsFilterState,
+} from './projects-filter-state.adapter';
 
 @Component({
   selector: 'fabui-projects-filter-panel-content',
@@ -24,10 +34,7 @@ import { ProjectsFilterState } from '../project-list-filter/project-list-filter.
   imports: [
     CommonModule,
     TranslocoModule,
-    ActiveFiltersBarComponent,
-    FilterSectionComponent,
-    FilterDateSectionComponent,
-    ModusWcTextInputComponent,
+    FilterPanelComponent,
   ],
   providers: [
     {
@@ -41,6 +48,18 @@ import { ProjectsFilterState } from '../project-list-filter/project-list-filter.
 })
 export class ProjectsFilterPanelContentComponent {
   private readonly translocoService = inject(TranslocoService);
+  private readonly filterAccessors: FilterAccessorMap<Project> = {
+    status: (project) => project.status,
+    priority: (project) => project.priority,
+    projectType: (project) => project.projectType,
+    buildingType: (project) => project.buildingType,
+    assignedShop: (project) => project.assignedShop,
+    company: (project) => project.company,
+    generalContractor: (project) => project.generalContractor,
+    projectManager: (project) => project.projectManager,
+    shopForeman: (project) => project.foreman,
+    siteSuperintendent: (project) => project.superintendent,
+  };
 
   // Inputs
   readonly projects = input<Project[]>([]);
@@ -60,6 +79,14 @@ export class ProjectsFilterPanelContentComponent {
 
   // Main search term
   readonly mainSearchTerm = signal<string>('');
+
+  readonly dueDateSection = computed<FilterPanelDateSection>(() => ({
+    id: 'dueDate',
+    title: this.translocoService.translate('projects.filter.dueDate'),
+    dateFrom: this.dueDateFrom(),
+    dateTo: this.dueDateTo(),
+    expanded: false,
+  }));
 
   // Picklists
   public readonly sharedFacade = inject(DataAccessFacade);
@@ -85,43 +112,12 @@ export class ProjectsFilterPanelContentComponent {
       const state = this.currentFilterState();
       if (state && !this.initialized) {
         this.initialized = true;
-        const initialState: Record<string, string[]> = {};
 
-        // Helper to convert filter value to array
-        const toArray = (val: string | string[] | undefined): string[] => {
-          if (!val || val === 'all') return [];
-          return Array.isArray(val) ? val : [val];
-        };
+        this.filterState.set(buildSelectionStateFromProjectsFilterState(state));
 
-        initialState['status'] = toArray(state.selectedStatus);
-        initialState['priority'] = toArray(state.selectedPriority);
-        initialState['projectType'] = toArray(state.selectedProjectType);
-        initialState['buildingType'] = toArray(state.selectedBuildingType);
-        initialState['assignedShop'] = toArray(state.selectedAssignedShop);
-        initialState['company'] = toArray(state.selectedCompany);
-        initialState['generalContractor'] = toArray(state.selectedGeneralContractor);
-        initialState['projectManager'] = toArray(state.selectedProjectManager);
-        initialState['shopForeman'] = toArray(state.selectedShopForeman);
-        initialState['siteSuperintendent'] = toArray(state.selectedSiteSuperintendent);
-
-        this.filterState.set(initialState);
-
-        // Initialize date range if present (validate dates)
-        if (state.selectedDueDate && state.selectedDueDate !== 'all') {
-          const dates = Array.isArray(state.selectedDueDate) ? state.selectedDueDate : [state.selectedDueDate];
-          if (dates.length >= 1 && dates[0]) {
-            const date1 = new Date(dates[0]);
-            this.dueDateFrom.set(!isNaN(date1.getTime()) ? dates[0] : null);
-          }
-          if (dates.length >= 2 && dates[1]) {
-            const date2 = new Date(dates[1]);
-            this.dueDateTo.set(!isNaN(date2.getTime()) ? dates[1] : null);
-          }
-        } else {
-          // Ensure dates are cleared if no valid date range
-          this.dueDateFrom.set(null);
-          this.dueDateTo.set(null);
-        }
+        const dateRange = buildDateRangeFromProjectsFilterState(state);
+        this.dueDateFrom.set(dateRange.dateFrom);
+        this.dueDateTo.set(dateRange.dateTo);
       }
     });
   }
@@ -130,296 +126,182 @@ export class ProjectsFilterPanelContentComponent {
   // Uses cascading filter logic: each filter shows only options available based on other active filters
   filterConfig = computed<FilterPanelConfig>(() => {
     const filterState = this.currentFilterState();
-
-    // Build filter sections with cascading logic
-    const sections = [];
-
-    // Status Filter - uses projects filtered by all OTHER filters
-    const statusProjects = this.getProjectsExcludingFilter('status');
-    const statusCounts = this.countByField(statusProjects, 'status');
-    const statusOptions = [
+    const definitions: CascadingSectionDefinition<Project>[] = [
       {
-        value: ProjectStatus.Planning,
-        label: this.translocoService.translate('projects.picklists.status.planning'),
-        count: statusCounts[ProjectStatus.Planning] || 0,
-      },
-      {
-        value: ProjectStatus.Active,
-        label: this.translocoService.translate('projects.picklists.status.active'),
-        count: statusCounts[ProjectStatus.Active] || 0,
-      },
-      {
-        value: ProjectStatus.OnHold,
-        label: this.translocoService.translate('projects.picklists.status.onHold'),
-        count: statusCounts[ProjectStatus.OnHold] || 0,
-      },
-      {
-        value: ProjectStatus.Completed,
-        label: this.translocoService.translate('projects.picklists.status.completed'),
-        count: statusCounts[ProjectStatus.Completed] || 0,
-      },
-    ].filter((opt) => opt.count > 0); // Only show options with matching projects
-
-    if (statusOptions.length > 0) {
-      sections.push({
         id: 'status',
         title: this.translocoService.translate('projects.sidebar.status'),
-        options: statusOptions,
-        selectedValues:
-          this.filterState()[`status`] ||
-          (filterState?.selectedStatus && filterState.selectedStatus !== 'all' ? [filterState.selectedStatus] : []),
-        expanded: false,
-      });
-    }
-
-    // Priority Filter - uses projects filtered by all OTHER filters
-    const priorityProjects = this.getProjectsExcludingFilter('priority');
-    const priorityCounts = this.countByField(priorityProjects, 'priority');
-    const priorityOptions = this.priorityPicklist
-      .map((p) => ({
-        value: p.value,
-        label: this.translocoService.translate(`projects.picklists.priority.${p.value}`),
-        count: priorityCounts[p.value] || 0,
-      }))
-      .filter((opt) => opt.count > 0);
-
-    if (priorityOptions.length > 0) {
-      sections.push({
+        getSelectedValues: () => this.getSingleSelectedValues('status', filterState?.selectedStatus),
+        getOptions: (projects) => {
+          const counts = this.countByField(projects, 'status');
+          return [
+            {
+              value: ProjectStatus.Planning,
+              label: this.translocoService.translate('projects.picklists.status.planning'),
+              count: counts[ProjectStatus.Planning] || 0,
+            },
+            {
+              value: ProjectStatus.Active,
+              label: this.translocoService.translate('projects.picklists.status.active'),
+              count: counts[ProjectStatus.Active] || 0,
+            },
+            {
+              value: ProjectStatus.OnHold,
+              label: this.translocoService.translate('projects.picklists.status.onHold'),
+              count: counts[ProjectStatus.OnHold] || 0,
+            },
+            {
+              value: ProjectStatus.Completed,
+              label: this.translocoService.translate('projects.picklists.status.completed'),
+              count: counts[ProjectStatus.Completed] || 0,
+            },
+          ].filter((option) => (option.count || 0) > 0);
+        },
+      },
+      {
         id: 'priority',
         title: this.translocoService.translate('projects.sidebar.priority'),
-        options: priorityOptions,
-        selectedValues:
-          this.filterState()[`priority`] ||
-          (filterState?.selectedPriority && filterState.selectedPriority !== 'all'
-            ? [filterState.selectedPriority]
-            : []),
-        expanded: false,
-      });
-    }
-
-    // Project Type Filter - uses projects filtered by all OTHER filters
-    const projectTypeProjects = this.getProjectsExcludingFilter('projectType');
-    const projectTypeCounts = this.countByField(projectTypeProjects, 'projectType');
-    const projectTypeOptions = this.projectTypePicklist
-      .map((p) => ({
-        value: p.value,
-        label: this.translocoService.translate(`projects.picklists.projectType.${p.value}`),
-        count: projectTypeCounts[p.value] || 0,
-      }))
-      .filter((opt) => opt.count > 0);
-
-    if (projectTypeOptions.length > 0) {
-      sections.push({
+        getSelectedValues: () => this.getSingleSelectedValues('priority', filterState?.selectedPriority),
+        getOptions: (projects) => {
+          const counts = this.countByField(projects, 'priority');
+          return this.priorityPicklist
+            .map((priority) => ({
+              value: priority.value,
+              label: this.translocoService.translate(`projects.picklists.priority.${priority.value}`),
+              count: counts[priority.value] || 0,
+            }))
+            .filter((option) => (option.count || 0) > 0);
+        },
+      },
+      {
         id: 'projectType',
         title: this.translocoService.translate('projects.filter.projectType'),
-        options: projectTypeOptions,
-        selectedValues:
-          this.filterState()[`projectType`] ||
-          (filterState?.selectedProjectType && filterState.selectedProjectType !== 'all'
-            ? [filterState.selectedProjectType]
-            : []),
-        expanded: false,
-      });
-    }
-
-    // Building Type Filter - uses projects filtered by all OTHER filters
-    const buildingTypeProjects = this.getProjectsExcludingFilter('buildingType');
-    const buildingTypeCounts = this.countByField(buildingTypeProjects, 'buildingType');
-    const buildingTypeOptions = this.buildingTypePicklist
-      .map((p) => ({
-        value: p.value,
-        label: this.translocoService.translate(`projects.picklists.buildingType.${p.value}`),
-        count: buildingTypeCounts[p.value] || 0,
-      }))
-      .filter((opt) => opt.count > 0);
-
-    if (buildingTypeOptions.length > 0) {
-      sections.push({
+        getSelectedValues: () => this.getSingleSelectedValues('projectType', filterState?.selectedProjectType),
+        getOptions: (projects) => {
+          const counts = this.countByField(projects, 'projectType');
+          return this.projectTypePicklist
+            .map((projectType) => ({
+              value: projectType.value,
+              label: this.translocoService.translate(`projects.picklists.projectType.${projectType.value}`),
+              count: counts[projectType.value] || 0,
+            }))
+            .filter((option) => (option.count || 0) > 0);
+        },
+      },
+      {
         id: 'buildingType',
         title: this.translocoService.translate('projects.filter.buildingType'),
-        options: buildingTypeOptions,
-        selectedValues:
-          this.filterState()[`buildingType`] ||
-          (filterState?.selectedBuildingType && filterState.selectedBuildingType !== 'all'
-            ? Array.isArray(filterState.selectedBuildingType)
-              ? filterState.selectedBuildingType
-              : [filterState.selectedBuildingType]
-            : []),
-        expanded: false,
-      });
-    }
+        getSelectedValues: () => this.getMultiSelectedValues('buildingType', filterState?.selectedBuildingType),
+        getOptions: (projects) => {
+          const counts = this.countByField(projects, 'buildingType');
+          return this.buildingTypePicklist
+            .map((buildingType) => ({
+              value: buildingType.value,
+              label: this.translocoService.translate(`projects.picklists.buildingType.${buildingType.value}`),
+              count: counts[buildingType.value] || 0,
+            }))
+            .filter((option) => (option.count || 0) > 0);
+        },
+      },
+      {
+        id: 'assignedShop',
+        title: this.translocoService.translate('projects.filter.assignedShop'),
+        getSelectedValues: () => this.getMultiSelectedValues('assignedShop', filterState?.selectedAssignedShop),
+        getOptions: (projects) => {
+          const counts = this.countByField(projects, 'assignedShop');
+          return this.getUniqueValues(projects, 'assignedShop')
+            .map((assignedShop) => ({
+              value: assignedShop,
+              label: assignedShop,
+              count: counts[assignedShop] || 0,
+            }))
+            .filter((option) => (option.count || 0) > 0);
+        },
+      },
+      {
+        id: 'company',
+        title: this.translocoService.translate('projects.filter.company'),
+        getSelectedValues: () => this.getMultiSelectedValues('company', filterState?.selectedCompany),
+        getOptions: (projects) => {
+          const counts = this.countByField(projects, 'company');
+          return this.getUniqueValues(projects, 'company')
+            .map((company) => ({
+              value: company,
+              label: company,
+              count: counts[company] || 0,
+            }))
+            .filter((option) => (option.count || 0) > 0);
+        },
+      },
+      {
+        id: 'generalContractor',
+        title: this.translocoService.translate('projects.filter.generalContractor'),
+        getSelectedValues: () =>
+          this.getSingleSelectedValues('generalContractor', filterState?.selectedGeneralContractor),
+        getOptions: (projects) => {
+          const counts = this.countByField(projects, 'generalContractor');
+          return this.getUniqueValues(projects, 'generalContractor')
+            .map((generalContractor) => ({
+              value: generalContractor,
+              label: generalContractor,
+              count: counts[generalContractor] || 0,
+            }))
+            .filter((option) => (option.count || 0) > 0);
+        },
+      },
+      {
+        id: 'projectManager',
+        title: this.translocoService.translate('projects.filter.projectManager'),
+        getSelectedValues: () => this.getSingleSelectedValues('projectManager', filterState?.selectedProjectManager),
+        getOptions: (projects) => {
+          const counts = this.countByField(projects, 'projectManager');
+          return this.getUniqueValues(projects, 'projectManager')
+            .map((projectManager) => ({
+              value: projectManager,
+              label: projectManager,
+              count: counts[projectManager] || 0,
+            }))
+            .filter((option) => (option.count || 0) > 0);
+        },
+      },
+      {
+        id: 'shopForeman',
+        title: this.translocoService.translate('projects.filter.shopForeman'),
+        getSelectedValues: () => this.getSingleSelectedValues('shopForeman', filterState?.selectedShopForeman),
+        getOptions: (projects) => {
+          const counts = this.countByField(projects, 'foreman');
+          return this.getUniqueValues(projects, 'foreman')
+            .map((foreman) => ({
+              value: foreman,
+              label: foreman,
+              count: counts[foreman] || 0,
+            }))
+            .filter((option) => (option.count || 0) > 0);
+        },
+      },
+      {
+        id: 'siteSuperintendent',
+        title: this.translocoService.translate('projects.filter.siteSuperintendent'),
+        getSelectedValues: () =>
+          this.getSingleSelectedValues('siteSuperintendent', filterState?.selectedSiteSuperintendent),
+        getOptions: (projects) => {
+          const counts = this.countByField(projects, 'superintendent');
+          return this.getUniqueValues(projects, 'superintendent')
+            .map((superintendent) => ({
+              value: superintendent,
+              label: superintendent,
+              count: counts[superintendent] || 0,
+            }))
+            .filter((option) => (option.count || 0) > 0);
+        },
+      },
+    ];
 
-    // Assigned Shop Filter - uses projects filtered by all OTHER filters
-    const assignedShopProjects = this.getProjectsExcludingFilter('assignedShop');
-    const assignedShops = this.getUniqueValues(assignedShopProjects, 'assignedShop');
-    if (assignedShops.length > 0) {
-      const shopCounts = this.countByField(assignedShopProjects, 'assignedShop');
-      const shopOptions = assignedShops
-        .map((s) => ({
-          value: s,
-          label: s,
-          count: shopCounts[s] || 0,
-        }))
-        .filter((opt) => opt.count > 0);
-
-      if (shopOptions.length > 0) {
-        sections.push({
-          id: 'assignedShop',
-          title: this.translocoService.translate('projects.filter.assignedShop'),
-          options: shopOptions,
-          selectedValues:
-            this.filterState()[`assignedShop`] ||
-            (filterState?.selectedAssignedShop && filterState.selectedAssignedShop !== 'all'
-              ? Array.isArray(filterState.selectedAssignedShop)
-                ? filterState.selectedAssignedShop
-                : [filterState.selectedAssignedShop]
-              : []),
-          expanded: false,
-        });
-      }
-    }
-
-    // Company Filter - uses projects filtered by all OTHER filters
-    const companyProjects = this.getProjectsExcludingFilter('company');
-    const companies = this.getUniqueValues(companyProjects, 'company');
-    if (companies.length > 0) {
-      const companyCounts = this.countByField(companyProjects, 'company');
-      const companyOptions = companies
-        .map((c) => ({
-          value: c,
-          label: c,
-          count: companyCounts[c] || 0,
-        }))
-        .filter((opt) => opt.count > 0);
-
-      if (companyOptions.length > 0) {
-        sections.push({
-          id: 'company',
-          title: this.translocoService.translate('projects.filter.company'),
-          options: companyOptions,
-          selectedValues:
-            this.filterState()[`company`] ||
-            (filterState?.selectedCompany && filterState.selectedCompany !== 'all'
-              ? Array.isArray(filterState.selectedCompany)
-                ? filterState.selectedCompany
-                : [filterState.selectedCompany]
-              : []),
-          expanded: false,
-        });
-      }
-    }
-
-    // General Contractor Filter - uses projects filtered by all OTHER filters
-    const contractorProjects = this.getProjectsExcludingFilter('generalContractor');
-    const generalContractors = this.getUniqueValues(contractorProjects, 'generalContractor');
-    if (generalContractors.length > 0) {
-      const contractorCounts = this.countByField(contractorProjects, 'generalContractor');
-      const contractorOptions = generalContractors
-        .map((c) => ({
-          value: c,
-          label: c,
-          count: contractorCounts[c] || 0,
-        }))
-        .filter((opt) => opt.count > 0);
-
-      if (contractorOptions.length > 0) {
-        sections.push({
-          id: 'generalContractor',
-          title: this.translocoService.translate('projects.filter.generalContractor'),
-          options: contractorOptions,
-          selectedValues:
-            this.filterState()[`generalContractor`] ||
-            (filterState?.selectedGeneralContractor && filterState.selectedGeneralContractor !== 'all'
-              ? [filterState.selectedGeneralContractor]
-              : []),
-          expanded: false,
-        });
-      }
-    }
-
-    // Project Manager Filter - uses projects filtered by all OTHER filters
-    const managerProjects = this.getProjectsExcludingFilter('projectManager');
-    const projectManagers = this.getUniqueValues(managerProjects, 'projectManager');
-    if (projectManagers.length > 0) {
-      const managerCounts = this.countByField(managerProjects, 'projectManager');
-      const managerOptions = projectManagers
-        .map((m) => ({
-          value: m,
-          label: m,
-          count: managerCounts[m] || 0,
-        }))
-        .filter((opt) => opt.count > 0);
-
-      if (managerOptions.length > 0) {
-        sections.push({
-          id: 'projectManager',
-          title: this.translocoService.translate('projects.filter.projectManager'),
-          options: managerOptions,
-          selectedValues:
-            this.filterState()[`projectManager`] ||
-            (filterState?.selectedProjectManager && filterState.selectedProjectManager !== 'all'
-              ? [filterState.selectedProjectManager]
-              : []),
-          expanded: false,
-        });
-      }
-    }
-
-    // Shop Foreman Filter - uses projects filtered by all OTHER filters
-    const foremanProjects = this.getProjectsExcludingFilter('shopForeman');
-    const shopForemen = this.getUniqueValues(foremanProjects, 'foreman');
-    if (shopForemen.length > 0) {
-      const foremanCounts = this.countByField(foremanProjects, 'foreman');
-      const foremanOptions = shopForemen
-        .map((f) => ({
-          value: f,
-          label: f,
-          count: foremanCounts[f] || 0,
-        }))
-        .filter((opt) => opt.count > 0);
-
-      if (foremanOptions.length > 0) {
-        sections.push({
-          id: 'shopForeman',
-          title: this.translocoService.translate('projects.filter.shopForeman'),
-          options: foremanOptions,
-          selectedValues:
-            this.filterState()[`shopForeman`] ||
-            (filterState?.selectedShopForeman && filterState.selectedShopForeman !== 'all'
-              ? [filterState.selectedShopForeman]
-              : []),
-          expanded: false,
-        });
-      }
-    }
-
-    // Site Superintendent Filter - uses projects filtered by all OTHER filters
-    const superintendentProjects = this.getProjectsExcludingFilter('siteSuperintendent');
-    const siteSuperintendents = this.getUniqueValues(superintendentProjects, 'superintendent');
-    if (siteSuperintendents.length > 0) {
-      const superintendentCounts = this.countByField(superintendentProjects, 'superintendent');
-      const superintendentOptions = siteSuperintendents
-        .map((s) => ({
-          value: s,
-          label: s,
-          count: superintendentCounts[s] || 0,
-        }))
-        .filter((opt) => opt.count > 0);
-
-      if (superintendentOptions.length > 0) {
-        sections.push({
-          id: 'siteSuperintendent',
-          title: this.translocoService.translate('projects.filter.siteSuperintendent'),
-          options: superintendentOptions,
-          selectedValues:
-            this.filterState()[`siteSuperintendent`] ||
-            (filterState?.selectedSiteSuperintendent && filterState.selectedSiteSuperintendent !== 'all'
-              ? [filterState.selectedSiteSuperintendent]
-              : []),
-          expanded: false,
-        });
-      }
-    }
+    const sections = buildCascadingCheckboxSections(
+      this.projects(),
+      this.filterState(),
+      this.filterAccessors,
+      definitions
+    );
 
     return {
       sections,
@@ -442,121 +324,44 @@ export class ProjectsFilterPanelContentComponent {
     };
   });
 
+  private getSingleSelectedValues(sectionId: string, filterValue: string | string[] | undefined): string[] {
+    const selected = this.filterState()[sectionId];
+    if (selected !== undefined) {
+      return selected;
+    }
+
+    if (!filterValue || filterValue === 'all') {
+      return [];
+    }
+
+    return [Array.isArray(filterValue) ? filterValue[0] : filterValue];
+  }
+
+  private getMultiSelectedValues(sectionId: string, filterValue: string | string[] | undefined): string[] {
+    const selected = this.filterState()[sectionId];
+    if (selected !== undefined) {
+      return selected;
+    }
+
+    if (!filterValue || filterValue === 'all') {
+      return [];
+    }
+
+    return Array.isArray(filterValue) ? filterValue : [filterValue];
+  }
+
   // Helper methods
 
-  /**
-   * Get projects filtered by all active filters EXCEPT the specified one.
-   * This enables cascading filter behavior where each filter shows options
-   * based on what's available given all other active filters.
-   */
   private getProjectsExcludingFilter(excludeFilter: string): Project[] {
-    let projects = this.projects();
-    const state = this.filterState();
-
-    // Apply status filter (unless excluded)
-    if (excludeFilter !== 'status') {
-      const statusValues = state['status'] || [];
-      if (statusValues.length > 0) {
-        projects = projects.filter((p) => p.status && statusValues.includes(p.status));
-      }
-    }
-
-    // Apply priority filter (unless excluded)
-    if (excludeFilter !== 'priority') {
-      const priorityValues = state['priority'] || [];
-      if (priorityValues.length > 0) {
-        projects = projects.filter((p) => p.priority && priorityValues.includes(p.priority));
-      }
-    }
-
-    // Apply projectType filter (unless excluded)
-    if (excludeFilter !== 'projectType') {
-      const projectTypeValues = state['projectType'] || [];
-      if (projectTypeValues.length > 0) {
-        projects = projects.filter((p) => p.projectType && projectTypeValues.includes(p.projectType));
-      }
-    }
-
-    // Apply buildingType filter (unless excluded)
-    if (excludeFilter !== 'buildingType') {
-      const buildingTypeValues = state['buildingType'] || [];
-      if (buildingTypeValues.length > 0) {
-        projects = projects.filter((p) => p.buildingType && buildingTypeValues.includes(p.buildingType));
-      }
-    }
-
-    // Apply assignedShop filter (unless excluded)
-    if (excludeFilter !== 'assignedShop') {
-      const assignedShopValues = state['assignedShop'] || [];
-      if (assignedShopValues.length > 0) {
-        projects = projects.filter((p) => p.assignedShop && assignedShopValues.includes(p.assignedShop));
-      }
-    }
-
-    // Apply company filter (unless excluded)
-    if (excludeFilter !== 'company') {
-      const companyValues = state['company'] || [];
-      if (companyValues.length > 0) {
-        projects = projects.filter((p) => p.company && companyValues.includes(p.company));
-      }
-    }
-
-    // Apply generalContractor filter (unless excluded)
-    if (excludeFilter !== 'generalContractor') {
-      const contractorValues = state['generalContractor'] || [];
-      if (contractorValues.length > 0) {
-        projects = projects.filter((p) => p.generalContractor && contractorValues.includes(p.generalContractor));
-      }
-    }
-
-    // Apply projectManager filter (unless excluded)
-    if (excludeFilter !== 'projectManager') {
-      const managerValues = state['projectManager'] || [];
-      if (managerValues.length > 0) {
-        projects = projects.filter((p) => p.projectManager && managerValues.includes(p.projectManager));
-      }
-    }
-
-    // Apply shopForeman filter (unless excluded)
-    if (excludeFilter !== 'shopForeman') {
-      const foremanValues = state['shopForeman'] || [];
-      if (foremanValues.length > 0) {
-        projects = projects.filter((p) => p.foreman && foremanValues.includes(p.foreman));
-      }
-    }
-
-    // Apply siteSuperintendent filter (unless excluded)
-    if (excludeFilter !== 'siteSuperintendent') {
-      const superintendentValues = state['siteSuperintendent'] || [];
-      if (superintendentValues.length > 0) {
-        projects = projects.filter((p) => p.superintendent && superintendentValues.includes(p.superintendent));
-      }
-    }
-
-    return projects;
+    return applyFiltersExcept(this.projects(), this.filterState(), this.filterAccessors, excludeFilter);
   }
 
   private countByField(projects: Project[], field: keyof Project): Record<string, number> {
-    const counts: Record<string, number> = {};
-    projects.forEach((p) => {
-      const value = p[field];
-      if (value) {
-        const key = String(value);
-        counts[key] = (counts[key] || 0) + 1;
-      }
-    });
-    return counts;
+    return countByAccessor(projects, (project) => project[field]);
   }
 
   private getUniqueValues(projects: Project[], field: keyof Project): string[] {
-    const values = new Set<string>();
-    projects.forEach((p) => {
-      const value = p[field];
-      if (value) {
-        values.add(String(value));
-      }
-    });
-    return Array.from(values).sort();
+    return uniqueValuesByAccessor(projects, (project) => project[field]);
   }
 
   // Event handlers
@@ -624,42 +429,11 @@ export class ProjectsFilterPanelContentComponent {
 
   // Emit filter state to parent
   private emitFilterChange(): void {
-    const state = this.filterState();
-
-    // Helper function to convert array to single value or 'all'
-    const toFilterValue = (values: string[] | undefined): string | string[] => {
-      if (!values || values.length === 0) return 'all';
-      return values; // Return the full array for multi-select support
-    };
-
-    // Handle date range - convert to array format for compatibility
-    const fromDate = this.dueDateFrom();
-    const toDate = this.dueDateTo();
-    let selectedDueDate: string | string[] = 'all';
-    if (fromDate || toDate) {
-      selectedDueDate =
-        [fromDate || '', toDate || ''].filter((d) => d).length > 0
-          ? [fromDate || '', toDate || ''].filter((d) => d)
-          : 'all';
-    }
-
-    const filterState: ProjectsFilterState = {
-      searchTerm: this.currentFilterState()?.searchTerm || '',
-      selectedStatus: toFilterValue(state['status']),
-      selectedPriority: toFilterValue(state['priority']),
-      selectedProjectType: toFilterValue(state['projectType']),
-      selectedBuildingType: toFilterValue(state['buildingType']),
-      selectedDueDate: selectedDueDate,
-      selectedAssignedShop: toFilterValue(state['assignedShop']),
-      selectedCompany: toFilterValue(state['company']),
-      selectedGeneralContractor: toFilterValue(state['generalContractor']),
-      selectedProjectManager: toFilterValue(state['projectManager']),
-      selectedShopForeman: toFilterValue(state['shopForeman']),
-      selectedSiteSuperintendent: toFilterValue(state['siteSuperintendent']),
-      selectedTags: this.currentFilterState()?.selectedTags || [],
-      hideCompleted: this.currentFilterState()?.hideCompleted || false,
-      sortBy: this.currentFilterState()?.sortBy || 'number',
-    };
+    const filterState = buildProjectsFilterStateFromSelection(
+      this.filterState(),
+      { dateFrom: this.dueDateFrom(), dateTo: this.dueDateTo() },
+      this.currentFilterState()
+    );
     this.filterChange.emit(filterState);
   }
 
@@ -670,58 +444,20 @@ export class ProjectsFilterPanelContentComponent {
     this.emitFilterChange();
   }
 
+  onDateSectionChanged(event: DateFilterChangeEvent): void {
+    if (event.sectionId !== 'dueDate') {
+      return;
+    }
+
+    this.onDueDateChanged({ dateFrom: event.dateFrom, dateTo: event.dateTo });
+  }
+
   // Clear Due Date range
   onClearDueDate(): void {
     this.dueDateFrom.set(null);
     this.dueDateTo.set(null);
     this.emitFilterChange();
   }
-
-  // Computed: Visible sections based on search (including Due Date)
-  readonly visibleSections = computed(() => {
-    const config = this.filterConfig();
-    const search = this.mainSearchTerm().toLowerCase().trim();
-
-    if (!search || !config.showMainSearch) {
-      return config.sections.map((s) => ({ ...s, visible: s.visible !== false }));
-    }
-
-    return config.sections.map((section) => {
-      const titleMatch = section.title.toLowerCase().includes(search);
-      const optionMatch = section.options.some(
-        (opt) => opt.label.toLowerCase().includes(search) || opt.value.toLowerCase().includes(search)
-      );
-
-      return {
-        ...section,
-        visible: section.visible !== false && (titleMatch || optionMatch),
-      };
-    });
-  });
-
-  // Computed: Should show Due Date section based on search
-  readonly showDueDateSection = computed(() => {
-    const search = this.mainSearchTerm().toLowerCase().trim();
-    if (!search) return true;
-    return 'due date'.includes(search) || 'date'.includes(search);
-  });
-
-  // Computed: Status section (respects search filter)
-  readonly statusSection = computed(() => {
-    const section = this.visibleSections().find((s) => s.id === 'status');
-    return section?.visible !== false ? section : null;
-  });
-
-  // Computed: Priority section (respects search filter)
-  readonly prioritySection = computed(() => {
-    const section = this.visibleSections().find((s) => s.id === 'priority');
-    return section?.visible !== false ? section : null;
-  });
-
-  // Computed: Other sections (excluding status and priority)
-  readonly otherSections = computed(() => {
-    return this.visibleSections().filter((s) => s.id !== 'status' && s.id !== 'priority');
-  });
 
   // Computed: All active chips including date range
   readonly allActiveChips = computed<ActiveFilterChip[]>(() => {
