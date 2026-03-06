@@ -251,7 +251,11 @@ dx-button.dx-button-default.t-button {
 }
 
 .dx-tooltip-wrapper .dx-overlay-content .dx-popup-content {
-  font-size: 12px;
+  font-size: 14px;
+  font-family: Open Sans;
+  font-weight: 400;
+  line-height: 21px;
+  letter-spacing: 0.15%;
   padding: 0px 8px 0px 8px !important;
   margin: 4px !important;
 }
@@ -259,6 +263,7 @@ dx-button.dx-button-default.t-button {
 .dx-tooltip-wrapper.dx-popover-wrapper .dx-popover-arrow:after {
   background-color: $col_trimble_brand_neutral_gray;
   border: 0;
+  height: 5px;
 }
 
 .dx-tooltip-wrapper {
